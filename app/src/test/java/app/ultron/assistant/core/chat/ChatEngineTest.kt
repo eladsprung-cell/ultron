@@ -172,6 +172,25 @@ class ChatEngineTest {
         assertTrue(brain.requests.isEmpty())
     }
 
+    @Test fun `what has no text on the screen becomes a task that looks at the screen`() = test {
+        val tasks = mutableListOf<String>()
+        val withScreen = ActionRegistry(
+            setOf(
+                action("screen_tap", "נגיעה", "Taps", text("name", "שם", "Name"), prepare = { Preparation.NotUnderstood(LocalizedText("אין", "Not here")) }) { done("נגעתי.", "Tapped.") },
+                action("app_task", "משימה", "Does a task", text("task", "משימה", "Task")) { tasks += it.text("task"); done("על זה.", "On it.") },
+            ),
+            device,
+        )
+        val engine = ChatEngine(
+            ChatRepository(dao), brain, commands, ActionPicker(commands, withScreen), withScreen, memories, settings, ears, speaker,
+            object : VoiceInterrupt { override suspend fun awaitVoice(): Boolean = awaitCancellation() }, texts, ringing, scope,
+        )
+        engine.send("תלחץ על הסרטון באמצע המסך")
+        advanceUntilIdle()
+        assertEquals(listOf("תלחץ על הסרטון באמצע המסך"), tasks)
+        assertTrue(brain.requests.isEmpty())
+    }
+
     @Test fun `an insult gets an answer on the phone, and breaks nothing`() = test {
         engine.send("fuck you")
         advanceUntilIdle()

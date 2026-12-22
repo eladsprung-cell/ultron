@@ -1,5 +1,9 @@
 package app.ultron.assistant.core.wake
 
+import dagger.hilt.android.qualifiers.ApplicationContext
+import android.media.audiofx.AcousticEchoCanceler
+import android.media.AudioManager
+import android.content.Context
 import android.annotation.SuppressLint
 import android.media.AudioFormat
 import android.media.AudioRecord
@@ -83,7 +87,7 @@ interface WakeEvents {
 }
 
 /** Listens for wake words, all of it on the phone. Nothing is saved or sent. */
-class WakeListener @Inject constructor(private val phrases: WakePhrases) {
+class WakeListener @Inject constructor(@param:ApplicationContext private val context: Context, private val phrases: WakePhrases) {
 
     /** Goes on until it is cancelled or [keepGoing] says no. Returns false when the microphone cannot be opened. */
     @SuppressLint("MissingPermission") // Whoever starts it checks.
@@ -92,6 +96,8 @@ class WakeListener @Inject constructor(private val phrases: WakePhrases) {
         val features = phrases.features()
         var microphone: AudioRecord? = null
         var feed: AudioFeed? = null
+        var echo: AcousticEchoCanceler? = null
+        val audio = context.getSystemService(AudioManager::class.java)
         try {
             val size = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
             microphone = AudioRecord(
@@ -118,6 +124,11 @@ class WakeListener @Inject constructor(private val phrases: WakePhrases) {
                 val now = SystemClock.elapsedRealtime()
                 if (now - checkedAt > 1_000) {
                     checkedAt = now
+                    // Takes the phone's own music out of the sound. Without music it stays off, so that nothing else changes.
+                    if (audio.isMusicActive != (echo?.enabled == true)) {
+                        if (echo == null && AcousticEchoCanceler.isAvailable()) echo = AcousticEchoCanceler.create(microphone.audioSessionId)
+                        echo?.enabled = audio.isMusicActive
+                    }
                     val quiet = microphone.activeRecordingConfiguration?.isClientSilenced == true
                     if (quiet != silenced) {
                         silenced = quiet
@@ -146,6 +157,7 @@ class WakeListener @Inject constructor(private val phrases: WakePhrases) {
             true
         } finally {
             feed?.close()
+            echo?.release()
             microphone?.release()
             models.forEach(WakeModel::close)
             features.close()

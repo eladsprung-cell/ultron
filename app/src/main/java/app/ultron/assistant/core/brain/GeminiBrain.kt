@@ -6,6 +6,9 @@ import app.ultron.assistant.core.control.RequestCounter
 import app.ultron.assistant.core.security.ApiKeyStore
 import app.ultron.assistant.core.settings.SettingsStore
 import java.io.IOException
+import java.time.LocalDate
+import java.time.ZoneId
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Named
@@ -51,6 +54,18 @@ class GeminiBrain @Inject constructor(
         .readTimeout(60, TimeUnit.SECONDS)
         .build()
 
+    /** Models whose free limit is used up, and until when. Asking them again would only waste time. */
+    private val resting = ConcurrentHashMap<String, Long>()
+    private fun rests(key: String, model: String) = (resting["${key.hashCode()} $model"] ?: 0) > System.currentTimeMillis()
+    private var known: Triple<String, Long, List<BrainModel>>? = null
+
+    /** The list hardly ever changes, so it is not loaded again for every question. */
+    private suspend fun knownModels(key: String): List<BrainModel> =
+        known?.takeIf { it.first == key && System.currentTimeMillis() - it.second < 60 * 60_000 }?.third
+            ?: listModels(key).also { known = Triple(key, System.currentTimeMillis(), it) }
+
+    private suspend fun awake(key: String, busy: String) = otherModels(knownModels(key).filterNot { rests(key, it.id) }, busy)
+
     override val ready get() = keys.hasKey.value
 
     override suspend fun test(key: String) {
@@ -65,6 +80,7 @@ class GeminiBrain @Inject constructor(
     ): Flow<BrainEvent> = flow {
         val key = key()
         var model = settings.current().model ?: chooseModel(key, emptySet())
+        if (rests(key, model)) model = awake(key, model).firstOrNull() ?: throw BrainException(BrainError.LIMIT)
         val unusable = mutableSetOf<String>()
         val contents = JSONArray(request.turns.map { content(if (it.fromUser) "user" else "model", *listOfNotNull(textPart(Secrets.hide(it.text)), it.picture?.let(::picturePart)).toTypedArray()) })
 
@@ -121,7 +137,7 @@ class GeminiBrain @Inject constructor(
             }
         }
         if (!mayChange) throw problem
-        val others = try { otherModels(listModels(key), model) } catch (_: BrainException) { throw problem }
+        val others = try { awake(key, model) } catch (_: BrainException) { throw problem }
         for (other in others) {
             try {
                 return out.stream(key, other, body).also { changed(other) }
@@ -169,7 +185,7 @@ class GeminiBrain @Inject constructor(
             .url("$baseUrl/v1beta/models/$model:streamGenerateContent?alt=sse")
             .post(body.toString().toRequestBody("application/json".toMediaType()))
         counter.add()
-        return call(request, key) { response ->
+        return call(request, key, model) { response ->
             val parts = mutableListOf<JSONObject>()
             val calls = mutableListOf<JSONObject>()
             var hasText = false
@@ -180,7 +196,7 @@ class GeminiBrain @Inject constructor(
                 val line = source.readUtf8Line() ?: break
                 if (!line.startsWith("data:")) continue
                 val chunk = JSONObject(line.removePrefix("data:"))
-                chunk.optJSONObject("error")?.let { throw failure(it.optInt("code"), it, key) }
+                chunk.optJSONObject("error")?.let { throw failure(it.optInt("code"), it, key, model) }
                 if (chunk.optJSONObject("promptFeedback")?.has("blockReason") == true) blocked = true
                 val candidate = chunk.optJSONArray("candidates")?.optJSONObject(0) ?: continue
                 if (candidate.optString("finishReason") in BLOCKED) blocked = true
@@ -203,7 +219,7 @@ class GeminiBrain @Inject constructor(
     }
 
     /** Sends one request. Stopping the coroutine also stops the connection. */
-    private suspend fun <T> call(request: Request.Builder, key: String, read: suspend (Response) -> T): T = coroutineScope {
+    private suspend fun <T> call(request: Request.Builder, key: String, model: String? = null, read: suspend (Response) -> T): T = coroutineScope {
         // The key goes in a header, never in the address, so that it cannot end up in a log.
         val call = try {
             client.newCall(request.header("x-goog-api-key", key).build())
@@ -220,7 +236,7 @@ class GeminiBrain @Inject constructor(
         }
         try {
             call.execute().use { response ->
-                if (!response.isSuccessful) throw failure(response.code, errorBody(response), key)
+                if (!response.isSuccessful) throw failure(response.code, errorBody(response), key, model)
                 read(response)
             }
         } catch (e: IOException) {
@@ -239,9 +255,21 @@ class GeminiBrain @Inject constructor(
         null
     }
 
-    private fun failure(code: Int, error: JSONObject?, key: String): Exception {
+    /** Free limits are for each model. Those for a day start again at midnight in California. */
+    private fun rest(key: String, model: String, error: JSONObject?): String {
+        val details = error?.optJSONArray("details")?.let { all -> List(all.length()) { all.optJSONObject(it) } }.orEmpty().filterNotNull()
+        val limits = details.mapNotNull { it.optJSONArray("violations") }.flatMap { all -> List(all.length()) { all.optJSONObject(it) } }.filterNotNull()
+        val day = limits.firstOrNull { "PerDay" in it.optString("quotaId") }
+        val seconds = details.firstNotNullOfOrNull { it.optString("retryDelay").removeSuffix("s").toDoubleOrNull() } ?: 60.0
+        resting["${key.hashCode()} $model"] = if (day != null) LocalDate.now(CALIFORNIA).plusDays(1).atStartOfDay(CALIFORNIA).toInstant().toEpochMilli()
+        else System.currentTimeMillis() + (seconds.coerceIn(1.0, 3_600.0) * 1_000).toLong()
+        return (day ?: limits.firstOrNull())?.let { "${it.optString("quotaId").filter(Char::isLetter)} limit ${it.optString("quotaValue")}" }.orEmpty()
+    }
+
+    private fun failure(code: Int, error: JSONObject?, key: String, model: String?): Exception {
         val message = error?.optString("message").orEmpty()
-        ErrorLog.note("gemini $code ${error?.optString("status").orEmpty()} ${reason(message, key)}".trim())
+        val limit = if (code == 429 && model != null) rest(key, model, error) else ""
+        ErrorLog.note(if (limit.isNotEmpty()) "gemini 429 $model $limit" else "gemini $code ${error?.optString("status").orEmpty()} ${reason(message, key)}${if (code == 429) " $model" else ""}".trim())
         return when {
             "API_KEY_INVALID" in error.toString() || code == 401 -> BrainException(BrainError.WRONG_KEY)
             "location is not supported" in message -> BrainException(BrainError.REGION)
@@ -307,6 +335,7 @@ class GeminiBrain @Inject constructor(
     private companion object {
         /** Stops an AI that keeps asking for actions without answering. */
         const val MAX_ROUNDS = 5
+        val CALIFORNIA: ZoneId = ZoneId.of("America/Los_Angeles")
         val PASSING = setOf(BrainError.SERVER, BrainError.LIMIT)
         val BLOCKED = setOf("SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII")
     }

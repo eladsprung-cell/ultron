@@ -7,7 +7,7 @@ plugins {
 }
 
 // The one place to change the version. 0.<stage + 1>.<fix>; stage 12 becomes 1.0.0.
-val appVersion = "1.1.0"
+val appVersion = "1.1.1"
 val (major, minor, patch) = appVersion.split(".").map(String::toInt)
 
 // The permanent signing key is passed in by GitHub Actions. It is never stored in this repo.
@@ -138,4 +138,4 @@ dependencies {
 }
 
 // Lint reads files that Hilt is still writing for the tests, and then fails by chance.
-tasks.matching { it.name == "lintAnalyzeDebugUnitTest" }.configureEach { mustRunAfter("testDebugUnitTest") }
+tasks.matching { it.name == "lintAnalyzeDebugUnitTest" || it.name == "lintAnalyzeDebugAndroidTest" }.configureEach { mustRunAfter("testDebugUnitTest") }

@@ -1,11 +1,11 @@
 package app.ultron.assistant.core.messages
 
+import app.ultron.assistant.core.ErrorLog
 import android.accessibilityservice.GestureDescription
 import android.content.Context
 import android.graphics.Path
 import android.media.AudioManager
 import android.view.WindowManager
-import app.ultron.assistant.core.dictation.SendButton
 import app.ultron.assistant.core.dictation.Spot
 import app.ultron.assistant.core.dictation.spot
 import app.ultron.assistant.core.phone.ScreenControl
@@ -55,16 +55,27 @@ object RecorderButtons {
     private val MIC = Regex("""voice[ -]?(?:note|message)|record voice|hold to record|הודעה קולית|הקלטת? (?:קול|הודעה)|הקלט""", RegexOption.IGNORE_CASE)
     private val PAUSE = Regex("""\bpause\b|השהה|השהיה|השהיית""", RegexOption.IGNORE_CASE)
     private val PLAY = Regex("""\bplay\b|^ניגון|הפעל(?:ה|ת)?(?: |$)|השמע""", RegexOption.IGNORE_CASE)
-    private val DELETE = Regex("""\bdelete\b|\bdiscard\b|\btrash\b|\bcancel\b|מחק|מחיקה|ביטול|בטל""", RegexOption.IGNORE_CASE)
-    private val TIME = Regex("""^\d{1,2}:\d{2}(?:[.,:]\d+)?$""")
+    private val DELETE = Regex("""\bdelete\b|\bdiscard\b|\btrash\b|\bcancel\b|מחק|מחיק[הת]|ביטול|בטל""", RegexOption.IGNORE_CASE)
+    private val TIME = Regex("""^\d{1,2}:\d{2}(?:[.,:]\d+)?$|^\d{1,3} (?:seconds?|שניות|שנייה|שניה)$""")
+    /** While recording, the send button may say "send voice message", which is no send button anywhere else. */
+    private val SEND = Regex("""^(?:send|שליח[הת]|שלח|לשלוח)(?: |$)""", RegexOption.IGNORE_CASE)
+    private val SEND_ID = Regex("""(?:^|_)send(?:_|$)""", RegexOption.IGNORE_CASE)
+    private val NOT_SEND = Regex("""money|payment|gift|location|sticker|camera|attach|schedul|כסף|תשלום|מיקום|מתוזמן""", RegexOption.IGNORE_CASE)
 
     private fun low(all: List<Spot>) = all.maxOfOrNull { it.bottom }?.let { bottom -> all.filter { it.top > bottom * 6 / 10 } }.orEmpty()
-    fun mic(all: List<Spot>) = low(all).filter { it.clickable && it.says(MIC) && !PLAY.containsMatchIn(it.label) }.maxByOrNull { it.top }
+    /** Some versions do not call their microphone a button. Then only the lowest row counts, because a voice message in the chat has the same words. */
+    fun mic(all: List<Spot>) = low(all).filter { (it.clickable || it.bottom > all.maxOf(Spot::bottom) * 9 / 10) && it.says(MIC) && !PLAY.containsMatchIn(it.label) }.maxByOrNull { it.top }
     fun pause(all: List<Spot>) = low(all).filter { it.clickable && it.says(PAUSE) }.maxByOrNull { it.top }
     fun play(all: List<Spot>) = low(all).filter { it.clickable && it.says(PLAY) }.maxByOrNull { it.top }
     fun delete(all: List<Spot>) = low(all).filter { it.clickable && it.says(DELETE) }.maxByOrNull { it.top }
     fun timer(all: List<Spot>) = low(all).filter { TIME.matches(it.label.trim()) }.maxByOrNull { it.top }?.label
-    fun send(all: List<Spot>): Spot? = low(all).let { low -> SendButton.find(low.maxByOrNull { it.bottom } ?: return null, low) }
+    fun send(all: List<Spot>): Spot? = low(all).filter {
+        it.clickable && it.enabled && it.right > it.left && !NOT_SEND.containsMatchIn(it.id) && !NOT_SEND.containsMatchIn(it.label) &&
+            (SEND.containsMatchIn(it.label.trim()) || SEND_ID.containsMatchIn(it.id))
+    }.distinct().singleOrNull()
+
+    /** The names that the app's programmers gave to the buttons, for the error report. Never what is written on the screen. */
+    fun names(all: List<Spot>) = low(all).map { it.id }.filter { id -> id.isNotEmpty() && id.all { it in 'a'..'z' || it in 'A'..'Z' || it.isDigit() || it == '_' } }.distinct().takeLast(14).joinToString(",")
 
     /** Recording for sure: it can be sent and deleted, and the message field with its microphone is gone. */
     fun isRecording(all: List<Spot>) = send(all) != null && delete(all) != null && (timer(all) != null || pause(all) != null)
@@ -125,6 +136,7 @@ class VoiceNoteFlow(private val screen: RecorderScreen, private val say: suspend
         show(state)
         var recording = false
         var sent = false
+        var seen = emptyList<Spot>()
         try {
             if (screen.inCall()) throw Stop(NoteProblem.CALL)
             if (!screen.open(app, to)) throw Stop(NoteProblem.NOT_INSTALLED)
@@ -144,7 +156,7 @@ class VoiceNoteFlow(private val screen: RecorderScreen, private val say: suspend
                 // A draft would hide the microphone, and it belongs to the user.
                 if (!screen.fieldText().isNullOrBlank()) throw Stop(NoteProblem.NO_BUTTON)
                 recording = true
-                if (!screen.holdAndLock(mic) { RecorderButtons.isRecording(screen.spots()) }) throw Stop(NoteProblem.NOT_RECORDING)
+                if (!screen.holdAndLock(mic) { screen.spots().also { seen = it }.let(RecorderButtons::isRecording) }) throw Stop(NoteProblem.NOT_RECORDING)
                 wait(4_000, NoteProblem.NOT_RECORDING) { true.takeIf { RecorderButtons.isRecording(screen.spots()) } }
                 update { copy(step = NoteStep.RECORDING) }
 
@@ -187,6 +199,13 @@ class VoiceNoteFlow(private val screen: RecorderScreen, private val say: suspend
                 }
             }
         } catch (stop: Stop) {
+            if (stop.problem == NoteProblem.NO_BUTTON || stop.problem == NoteProblem.NOT_RECORDING) {
+                val now = seen.ifEmpty { screen.spots() }
+                ErrorLog.note(
+                    "voice message ${stop.problem} at ${state.step}: mic=${RecorderButtons.mic(now) != null} send=${RecorderButtons.send(now) != null} delete=${RecorderButtons.delete(now) != null} " +
+                        "pause=${RecorderButtons.pause(now) != null} time=${RecorderButtons.timer(now) != null} draft=${!screen.fieldText().isNullOrBlank()} names=${RecorderButtons.names(now)}",
+                )
+            }
             update { copy(problem = stop.problem) }
             return false
         } finally {
@@ -272,7 +291,7 @@ class AndroidRecorderScreen @Inject constructor(
     private fun nodes() = screen.root?.everything().orEmpty()
     override fun app() = screen.root?.packageName?.toString()
     override fun spots() = nodes().map { it.spot() }
-    override fun fieldText() = nodes().find { it.isEditable }?.let { if (it.isShowingHintText) "" else it.text?.toString() }
+    override fun fieldText() = nodes().find { it.isEditable }?.let { if (it.isShowingHintText || it.text?.toString() == it.hintText?.toString()) "" else it.text?.toString() }
     override fun press(spot: Spot) = nodes().find { it.spot() == spot }?.let(screen::press) == true
     override fun inCall() = context.getSystemService(AudioManager::class.java).mode.let { it == AudioManager.MODE_IN_CALL || it == AudioManager.MODE_RINGTONE || it == AudioManager.MODE_IN_COMMUNICATION }
 
@@ -296,7 +315,7 @@ class AndroidRecorderScreen @Inject constructor(
         val lift = hold.continueStroke(up, 0, 500, true)
         if (!move(lift)) return false
         val top = y - height * 0.22f
-        val sure = withTimeoutOrNull(1_500) { while (!locked()) delay(100); true } == true
+        val sure = withTimeoutOrNull(3_000) { while (!locked()) delay(100); true } == true
         // To the side is where both apps cancel a recording. The side is the one away from the microphone.
         val away = if (x > context.getSystemService(WindowManager::class.java).maximumWindowMetrics.bounds.width() / 2) 0.05f else 0.95f
         val end = Path().apply {

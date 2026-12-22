@@ -1,5 +1,9 @@
 package app.ultron.assistant.ui.wake
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -73,21 +77,25 @@ fun WakeCard(engine: ChatEngine, onClose: () -> Unit) {
             onClose()
         }
     }
-    WakeContent(state, speaking, engine::answerQuestion) {
+    WakeContent(state, speaking, engine::answerQuestion, { if (idle) engine.listen() else engine.stop() }) {
         engine.stop()
         onClose()
     }
 }
 
 @Composable
-internal fun WakeContent(state: ChatState, speaking: Boolean, answer: (Int?) -> Unit, close: () -> Unit) = Surface(
+internal fun WakeContent(state: ChatState, speaking: Boolean, answer: (Int?) -> Unit, tapCore: () -> Unit = {}, close: () -> Unit) = Surface(
     Modifier.padding(16.dp).widthIn(max = 420.dp).fillMaxWidth(),
     shape = RoundedCornerShape(32.dp),
     color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
     contentColor = MaterialTheme.colorScheme.onSurface,
 ) {
     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        UltronCore(state.core(speaking), size = 150.dp)
+        UltronCore(
+            state.core(speaking),
+            Modifier.clip(CircleShape).clickable(onClickLabel = stringResource(if (state.isIdle(speaking)) R.string.chat_speak else R.string.chat_stop), role = Role.Button, onClick = tapCore),
+            150.dp,
+        )
         val question = state.question
         val language = screenLanguage()
         val text = question?.text?.inLanguage(language) ?: state.answer ?: state.speechError?.let { stringResource(it.message()) }

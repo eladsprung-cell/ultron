@@ -180,7 +180,7 @@ class ControlActions @Inject constructor(
         action("numbers_hide", "הסתרת המספרים", "Removes the numbers from the screen") { numbers.hide(); done("הסתרתי.", "Hidden.") },
         action("task_stop", "עצירת המשימה", "Stops the task that Ultron is doing on the screen") { numbers.hide(); tasks.stop(); done("עצרתי.", "Stopped.") },
         action(
-            "app_task", "משימה בתוך אפליקציה", "Does a task of several steps inside another app, by looking at the screen and tapping. Only when no other action fits",
+            "app_task", "משימה בתוך אפליקציה", "Looks at the screen and taps, scrolls or types in the open app, such as: open the second video. Use it when the user wants something done on the screen and no other action fits",
             text("task", "המשימה", "The whole task, in the user's own words"), permissions = needed, internet = true, unlock = true,
             prepare = { arguments ->
                 askedForCloud(

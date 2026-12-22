@@ -26,6 +26,8 @@ private class PretendWhatsApp(val hebrew: Boolean = false, var title: String = "
     var draft = ""
     var locks = true
     var renamed = false
+    /** Other words for the same buttons, a microphone that only knows touches, and a time that is spoken. */
+    var otherWords = false
 
     private fun name(english: String, he: String) = if (renamed) "" else if (hebrew) he else english
     private fun button(label: String, left: Int) = Spot("", label, true, true, left, 2100, left + 120, 2200)
@@ -34,12 +36,12 @@ private class PretendWhatsApp(val hebrew: Boolean = false, var title: String = "
     override fun inCall() = call
     override fun open(app: ChatApp, to: Recipient): Boolean { mode = Mode.CHAT; return true }
 
-    private val mic get() = button(name("Voice message, double tap to record", "הודעה קולית, הקישו פעמיים להקלטה"), 940)
-    private val send get() = button(name("Send", "שליחה"), 940)
-    private val trash get() = button(name("Delete", "מחיקה"), 20)
-    private val pause get() = button(name("Pause", "השהיה"), 480)
+    private val mic get() = button(name("Voice message, double tap to record", "הודעה קולית, הקישו פעמיים להקלטה"), 940).copy(clickable = !otherWords)
+    private val send get() = button(if (otherWords) name("Send voice message", "שליחת הודעה קולית") else name("Send", "שליחה"), 940)
+    private val trash get() = button(if (otherWords) name("Delete recording", "מחיקת ההקלטה") else name("Delete", "מחיקה"), 20)
+    private val pause get() = button(if (otherWords) name("Pause recording", "השהיית ההקלטה") else name("Pause", "השהיה"), 480)
     private val play get() = button(name("Play voice message", "הפעלה של הודעה קולית"), 200)
-    private val timer = Spot("", "0:04", false, true, 200, 2120, 300, 2180)
+    private val timer get() = Spot("", if (otherWords) name("4 seconds", "4 שניות") else "0:04", false, true, 200, 2120, 300, 2180)
 
     override fun spots(): List<Spot> {
         val head = Spot("", title, true, true, 150, 80, 600, 160)
@@ -89,6 +91,21 @@ class VoiceNoteTest {
             advanceTimeBy(3_000)
             assertEquals(NoteStep.DECIDE, last.step)
             assertEquals(0, phone.sent)
+            answers.send(NoteAnswer.SEND)
+            assertTrue(done.await())
+            assertEquals(1, phone.sent)
+        }
+    }
+
+    @Test fun `it knows the buttons by other words too`() = runTest {
+        for (hebrew in listOf(false, true)) {
+            val phone = PretendWhatsApp(hebrew).apply { otherWords = true }
+            val answers = Channel<NoteAnswer>(4)
+            val done = start(phone, null, answers)
+            advanceTimeBy(3_000)
+            assertEquals("hebrew=$hebrew ${last.problem}", NoteStep.RECORDING, last.step)
+            answers.send(NoteAnswer.FINISH)
+            advanceTimeBy(3_000)
             answers.send(NoteAnswer.SEND)
             assertTrue(done.await())
             assertEquals(1, phone.sent)

@@ -103,6 +103,7 @@ class GeminiBrainTest {
         json(429, """{"error":{"code":429,"message":"Quota exceeded, limit: 20"}}""")
         models()
         assertEquals(BrainError.LIMIT, errorOf { brain.reply(request) { _, _ -> "" }.toList() })
+        runBlocking { keys.save("another-key") } // Another key has limits of its own.
         json(400, """{"error":{"code":400,"message":"User location is not supported for the API use."}}""")
         assertEquals(BrainError.REGION, errorOf { brain.reply(request) { _, _ -> "" }.toList() })
         json(200, "data: {\"promptFeedback\":{\"blockReason\":\"SAFETY\"}}\n\n")
@@ -140,6 +141,29 @@ class GeminiBrainTest {
         models("gemini-3.8-flash", "gemini-3.5-flash-lite")
         chunks("""{"text":"Hi"}""")
         assertEquals(listOf(BrainEvent.Text("Hi")), replies())
+    }
+
+    private fun dailyLimit() = json(429, """{"error":{"code":429,"status":"RESOURCE_EXHAUSTED","message":"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits.","details":[{"@type":"type.googleapis.com/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerDayPerProjectPerModel-FreeTier","quotaValue":"20"}]},{"@type":"type.googleapis.com/google.rpc.RetryInfo","retryDelay":"31s"}]}}""")
+
+    @Test fun `a model whose daily limit is used up is not asked again today`() {
+        dailyLimit()
+        models("gemini-3.8-flash", "gemini-3.5-flash-lite")
+        chunks("""{"text":"Hi"}""")
+        replies()
+        val before = server.requestCount
+        chunks("""{"text":"Hi"}""")
+        assertEquals(listOf(BrainEvent.Text("Hi")), replies())
+        repeat(before) { server.takeRequest() }
+        repeat(server.requestCount - before) { assertFalse("gemini-3.8-flash:" in server.takeRequest().url.toString()) }
+    }
+
+    @Test fun `the report says which limit was used up`() {
+        app.ultron.assistant.core.ErrorLog.start(java.io.File(testContext().filesDir, "log2").apply { mkdirs() })
+        dailyLimit()
+        models("gemini-3.8-flash")
+        assertEquals(BrainError.LIMIT, errorOf { brain.reply(request) { _, _ -> "" }.toList() })
+        val line = app.ultron.assistant.core.ErrorLog.read().last()
+        assertTrue(line, "gemini-3.8-flash" in line && "PerDay" in line && "20" in line)
     }
 
     @Test fun `a refused request is not repeated, and the reason is kept without private things`() {

@@ -131,4 +131,15 @@ class CommandEngineTest {
             "I will call you later", "אני אתקשר אליך אחר כך", "He said turn on the flashlight", "הוא אמר תדליק את הפנס",
         ).forEach { check(it) }
     }
+
+    @Test fun `opening what is on the screen is a task inside the app`() {
+        val engine = CommandEngine()
+        for (said in listOf("open the first video", "play the second video", "tap on the first result", "תפתח את הסרטון הראשון", "תלחץ על הסרטון השני", "תיכנס לתוצאה הראשונה")) {
+            val calls = engine.parse(said)
+            assertEquals(said, listOf("app_task"), calls.map { it.id })
+            assertEquals(said, calls.single().arguments["task"])
+        }
+        assertEquals("youtube_search", engine.parse("search youtube cats").single().id)
+        assertEquals("youtube_search", engine.parse("תחפש יוטיוב חתולים").single().id)
+    }
 }

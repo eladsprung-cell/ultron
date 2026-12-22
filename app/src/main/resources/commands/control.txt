@@ -43,6 +43,8 @@ he מה (יש|כתוב|רואים) (על המסך|במסך)
 [youtube_search]
 en search [for] {query:text} on youtube
 en search youtube for {query:text}
+en search [on|in] youtube {query:text}
+he <find> [לי] יוטיוב {query:text}
 en (find|look for) {query:text} on youtube
 en open youtube and (search for|find|look for) {query:text}
 he <find> [לי] [את] {query:text} ביוטיוב
@@ -118,5 +120,12 @@ he <find> [לי] (בוואטסאפ|בווטסאפ) [את] {query:text}
 -> task=*
 en (open|go to|enter) {_app:text} and then {_more:text}
 en (open|go to|enter) {_app:text} go to {_more:text}
+en (open|play|watch|tap|press|click|choose|select) [on] [the] (first|second|third|fourth|last|top) (video|result|link|post|picture|photo|item|button|one)
+he (תפתח|תפתחי|פתח|פתחי|תנגן|תנגני|נגן|נגני|תפעיל|תפעילי|תבחר|תבחרי) [את] (הסרטון|הפוסט|הקישור|הכפתור) (הראשון|השני|השלישי|הרביעי|האחרון)
+he (תפתח|תפתחי|פתח|פתחי|תבחר|תבחרי) [את] (התוצאה|התמונה) (הראשונה|השנייה|השלישית|הרביעית|האחרונה)
+he <touch> על (הסרטון|הפוסט|הקישור|הכפתור) (הראשון|השני|השלישי|הרביעי|האחרון)
+he <touch> על (התוצאה|התמונה) (הראשונה|השנייה|השלישית|הרביעית|האחרונה)
+he (תיכנס|תיכנסי|היכנס|היכנסי) (לסרטון|לפוסט|לקישור) (הראשון|השני|השלישי|הרביעי|האחרון)
+he (תיכנס|תיכנסי|היכנס|היכנסי) (לתוצאה|לתמונה) (הראשונה|השנייה|השלישית|הרביעית|האחרונה)
 he (תפתח|תפתחי|פתח|פתחי) {_app:text} ואז {_more:text}
 he (תפתח|תפתחי|פתח|פתחי) {_app:text} (תיכנס|תיכנסי|תעבור|תעברי) (ל|אל ){_more:text}

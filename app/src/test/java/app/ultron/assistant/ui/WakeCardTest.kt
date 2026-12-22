@@ -21,6 +21,7 @@ import app.ultron.assistant.core.messages.NoteStep
 import app.ultron.assistant.ui.messages.NotePanel
 import androidx.compose.runtime.Composable
 import app.ultron.assistant.ui.theme.UltronTheme
+import androidx.compose.ui.semantics.getOrNull
 import app.ultron.assistant.ui.wake.WakeContent
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -82,5 +83,12 @@ class WakeCardTest {
     @Test @Config(qualifiers = "en-w360dp-h640dp-xhdpi") fun `it shows what was heard`() {
         show(ChatState(listening = true, heard = "timer for one minute"), "en-wake-heard")
         compose.onNodeWithText("timer for one minute").assertIsDisplayed()
+    }
+
+    @Test @Config(qualifiers = "en-w360dp-h640dp-xhdpi") fun `a tap on the circle stops him while he talks`() {
+        var stopped = 0
+        show("en-wake-speaking") { WakeContent(ChatState(reply = "The sky is blue because"), true, {}, { stopped++ }) {} }
+        compose.onNode(androidx.compose.ui.test.SemanticsMatcher("stop") { it.config.getOrNull(androidx.compose.ui.semantics.SemanticsActions.OnClick)?.label == "Stop" }).performClick()
+        assertEquals(1, stopped)
     }
 }

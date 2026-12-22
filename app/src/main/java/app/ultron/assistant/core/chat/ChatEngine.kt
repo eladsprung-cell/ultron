@@ -332,6 +332,10 @@ class ChatEngine @Inject constructor(
                 // Keeps the first explanation when no other meaning fits either.
                 runWithQuestions(next.id, next.arguments, language, speak, byUser = true).let { if (it !is ActionResult.NotUnderstood) result = it }
             }
+            if (result is ActionResult.NotUnderstood && call.id == "screen_tap" && brain.cloudReady && !actions.kids && actions.find("app_task") != null) {
+                // "Tap the video in the middle" is no text on the screen. Whoever looks at the screen can find it.
+                result = runWithQuestions("app_task", mapOf("task" to text), language, speak, byUser = true)
+            }
             if (result is ActionResult.NotUnderstood && calls.size == 1 && brain.ready && !actions.kids) {
                 // "Open your heart" sounded like a command, but there is no such app.
                 chats.shareWithCloud(message)

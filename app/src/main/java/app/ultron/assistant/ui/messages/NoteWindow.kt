@@ -53,14 +53,15 @@ class NoteWindow @Inject constructor(private val notes: VoiceNotes, private val 
 
     fun attach(service: UltronAccessibilityService) {
         job = scope.launch {
-            notes.state.map { it.step != NoteStep.IDLE }.distinctUntilChanged().collect { wanted ->
-                if (wanted) {
+            // A second try starts while the panel of the first one is still open, and the answer window has to go then too.
+            notes.state.map { it.step }.distinctUntilChanged().collect { step ->
+                if (step == NoteStep.OPENING || step == NoteStep.DONE && panel == null) {
                     wakeWindow.close()
                     panel = panel ?: Overlay(service, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, Gravity.CENTER) {
                         val state by notes.state.collectAsStateWithLifecycle()
                         NotePanel(state, notes::answer, notes::close)
                     }
-                } else closePanel()
+                } else if (step == NoteStep.IDLE) closePanel()
             }
         }
     }

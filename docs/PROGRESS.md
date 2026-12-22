@@ -135,7 +135,7 @@ Statuses:
 | SMS history | working | |
 | WhatsApp history limited to notifications and sent messages, stated in the chat | limited | WhatsApp gives other apps no history. |
 | Reply through the WhatsApp notification action | working | |
-| Real WhatsApp voice message with approve / again / cancel | limited | Presses WhatsApp's own microphone button. Not yet tried on a phone. |
+| Real WhatsApp voice message with approve / again / cancel | limited | Presses WhatsApp's own microphone button. Failed on the S22 in 1.0.3, changed in 1.1.1, not tried again. |
 | Voice note "saying ..." in Ultron's voice, or the user's voice as fallback | limited | Plays through the loudspeaker into the microphone. Quality must be checked on the phone. |
 | Telegram voice message | limited | Same method as WhatsApp. Not yet tried on a phone. |
 | Hold to record in the Messages tab | working | |
@@ -281,6 +281,22 @@ Statuses:
 | 1.0.3: "Gemini has a problem right now" | working | Google was reached and answered with an error, but 1.0.2 did not keep which one, so the exact cause is not proven. Now: one retry, then up to two other free models, and the reason goes in the report without the key or the question. Not tried with a real key |
 | 1.0.3: the Gemini self-check asks a real question | working | Before, it only listed the models, and said "fine" while every question failed |
 | Checks inside real Android on GitHub (Android 14 emulator) | working | 2026-12-22: 536 command sentences answered, every screen opened in both languages, listening again by itself after being killed, and a timer that rang after a restart before the first unlock. An emulator is not a Samsung phone |
+
+### Phone test of 1.0.3 (S22, Android 16, 2026-12-23)
+
+Tests first done in 1.0.2 were not repeated. "Works" is what the user reported.
+
+| Test | Result | What was done in 1.1.1 |
+|---|---|---|
+| Call with a question, wake word in WhatsApp, with the screen off and locked, dictation, "Ultron send", WhatsApp message, What did I miss, YouTube search, lock screen buttons, widget, airplane mode, weather | tested on phone | |
+| Wake word with music | limited | 3 of 5, at the highest sensitivity. The phone's own music is now filtered with Android's echo canceller. Effect not measured |
+| Speaking Hebrew ("masha") | not tested | Failed in 1.0.2, changed in 1.0.3, not tried again since |
+| Real WhatsApp voice message | limited | Failed: a button was not recognized. The exact one is not known. More names are understood, and the report now lists the missing button |
+| Free control of an app | working | Failed: a request such as "open the first video" went to the chat, which could not see the screen. Now it starts a task. Not tried again on the phone |
+| Stop in the middle | working | Failed: the circle in the "Hey Ultron" window could not be tapped. Not tried again on the phone |
+| Gemini's free limit | working | Reported in the errors: 18 refusals in 9 minutes. The used-up model was asked first every time. Now it rests until its limit renews |
+
+Measured by the app: wake word to listening 109 ms, command 18 ms, first word from Gemini 2.9 s, start 2.6 s (middle values). Battery of the whole phone 91% to 75% in 1.1 hours, during active testing, so it says little about the wake word alone.
 
 ## Stage 14 - Personality and conversation (1.1.0)
 
