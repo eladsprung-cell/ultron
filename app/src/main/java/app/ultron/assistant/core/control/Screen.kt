@@ -15,7 +15,7 @@ data class ScreenItem(
 }
 
 /** What stands on the screen now. */
-data class ScreenView(val app: String, val appName: String, val items: List<ScreenItem>, val hasSecret: Boolean = false, val picture: ByteArray? = null) {
+data class ScreenView(val app: String, val appName: String, val items: List<ScreenItem>, val hasSecret: Boolean = false, val picture: ByteArray? = null, val rtl: Boolean = false) {
     /** Changes when something visible changes. */
     val signature get() = app + items.joinToString("\n") { "${it.label}|${it.checked}|${it.left},${it.top}" }
 
@@ -27,6 +27,8 @@ data class ScreenView(val app: String, val appName: String, val items: List<Scre
 interface Screen {
     val ready: Boolean
     fun read(): ScreenView?
+    /** The same, without changing what the numbers of a running task mean. */
+    fun glance(): ScreenView? = read()
     /** Only when nothing on the screen has changed place or name since [item] was read. */
     fun tap(item: ScreenItem): Boolean
     fun type(item: ScreenItem, text: String): Boolean

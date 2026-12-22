@@ -59,6 +59,12 @@ class FakeDevice(var granted: Boolean = true, var online: Boolean = true, var lo
     override fun isLocked() = locked
 }
 
+class FakeSurroundings(override var awake: Boolean = true, override var hot: Boolean = false, override var lowBattery: Boolean = false, var busyNow: Boolean = false) : app.ultron.assistant.core.helper.Surroundings {
+    val contacts = mutableListOf<String>()
+    override fun busy(app: String) = busyNow
+    override fun saveContact(number: String) { contacts += number }
+}
+
 class FakePreferences : DataStore<Preferences> {
     override val data = MutableStateFlow(emptyPreferences())
     override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences) =

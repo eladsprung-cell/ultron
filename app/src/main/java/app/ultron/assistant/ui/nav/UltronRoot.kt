@@ -121,6 +121,7 @@ object SettingsRoute {
     const val UPDATES = "settings/updates"
     const val CORE = "settings/core"
     const val EXTRAS = "settings/extras"
+    const val HELPER = "settings/helper"
 }
 
 /** Every screen, for the test that opens all of them inside Android. */
@@ -128,7 +129,7 @@ internal val ALL_SCREENS = listOf(
     CHAT_MAIN, CHAT_HISTORY, CHAT_CAPABILITIES, Tab.MESSAGES.route, HUB_MAIN, HUB_CONNECT, HUB_SCENES, Tab.LISTS.route, SettingsRoute.MAIN, SettingsRoute.BRAIN, SettingsRoute.OFFLINE,
     SettingsRoute.HEARING_TEST, SettingsRoute.VOICE, SettingsRoute.PERSONALITY, SettingsRoute.ROUTINES, SettingsRoute.PROACTIVE, SettingsRoute.PROFILES, SettingsRoute.BACKUP, SettingsRoute.FEEDBACK, SettingsRoute.PHONE_TEST, SettingsRoute.WAKE,
     SettingsRoute.DICTATION, SettingsRoute.LOCK, SettingsRoute.INFO, SettingsRoute.TRANSLATE, SettingsRoute.CONTROL, SettingsRoute.CONTROL_TESTS, SettingsRoute.ALERTS, SettingsRoute.MEMORY,
-    SettingsRoute.PRIVACY, SettingsRoute.PERMISSIONS, SettingsRoute.GUIDE, SettingsRoute.UPDATES, SettingsRoute.CORE, SettingsRoute.EXTRAS, SAVED, LOOK, CATCH_UP,
+    SettingsRoute.PRIVACY, SettingsRoute.PERMISSIONS, SettingsRoute.GUIDE, SettingsRoute.UPDATES, SettingsRoute.CORE, SettingsRoute.EXTRAS, SettingsRoute.HELPER, SAVED, LOOK, CATCH_UP,
 )
 
 @Composable
@@ -136,7 +137,7 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
     val nav = rememberNavController()
     val screen by wanted.collectAsStateWithLifecycle()
     LaunchedEffect(screen) {
-        screen?.let { name -> SCREENS[name] ?: name.takeIf { it.startsWith("device:") }?.let { hubDevice(it.removePrefix("device:")) } ?: name.takeIf { nav.graph.findNode(it) != null } }?.let { nav.navigate(it) { launchSingleTop = true } }
+        screen?.let { name -> SCREENS[name] ?: name.takeIf { it.startsWith("device:") }?.let { hubDevice(it.removePrefix("device:")) } ?: name.takeIf { it in ALL_SCREENS } }?.let { nav.navigate(it) { launchSingleTop = true } }
         onShown()
     }
     val entry by nav.currentBackStackEntryAsState()
@@ -218,6 +219,7 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
                 composable(SettingsRoute.PERMISSIONS) { PermissionsScreen(back) }
                 composable(SettingsRoute.GUIDE) { GuideScreen(back) }
                 composable(SettingsRoute.UPDATES) { UpdatesScreen(back) }
+                composable(SettingsRoute.HELPER) { app.ultron.assistant.ui.settings.HelperScreen(back, open = { nav.navigate(it) { launchSingleTop = true } }) }
                 composable(SettingsRoute.EXTRAS) { app.ultron.assistant.ui.settings.ExtrasScreen(back, open = { nav.navigate(it) { launchSingleTop = true } }) }
                 composable(SettingsRoute.CORE) { CorePreviewScreen(back) }
             }

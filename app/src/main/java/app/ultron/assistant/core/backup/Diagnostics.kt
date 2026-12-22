@@ -22,7 +22,7 @@ import javax.inject.Inject
  */
 class Diagnostics @Inject constructor(
     @param:ApplicationContext private val context: Context, private val permissions: PermissionManager, private val settings: SettingsStore,
-    private val models: ModelStore, private val key: ApiKeyStore,
+    private val models: ModelStore, private val key: ApiKeyStore, private val helper: app.ultron.assistant.core.helper.HelperMemory,
 ) {
     suspend fun text(): String {
         val now = settings.current()
@@ -34,6 +34,7 @@ class Diagnostics @Inject constructor(
             appendLine("Downloaded: ${models.state.value.filterValues { it == ModelState.Ready }.keys.joinToString().ifEmpty { "nothing" }}")
             appendLine("Wake word: ${if (now.wakeOn) "on, sensitivity ${now.wakeSensitivity}" else "off"}, default assistant: ${isDefaultAssistant(context)}")
             AppPermission.entries.groupBy { permissions.status(it) }.forEach { (status, all) -> appendLine("Permissions $status: ${all.joinToString()}") }
+            if (now.helperOn) helper.numbers.value.let { appendLine("Screen helper today: ${it.screens} screens, ${it.average} ms each, ${it.shown} offers, ${it.accepted} accepted, ${it.automatic} automatic requests") }
             Speed.report().forEach(::appendLine)
             appendLine("Recent errors:")
             append(ErrorLog.read().joinToString("\n").ifEmpty { "none" })

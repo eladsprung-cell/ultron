@@ -341,3 +341,26 @@ Nothing here was checked on a phone yet. Settings > Smart extras has a switch fo
 | Bills: lines, tip and split | working | All sums are made in code (`Bill.kt`). Warns when the lines do not add up to the printed total |
 | No names from faces, and a warning for medicine, allergies and danger | working | The first is an instruction to Gemini. The second is added by code, by known words, so it can miss some |
 | Saved things in profiles, backup and delete | working | Tested |
+
+## Stage 16 - The screen helper (1.3.0)
+
+Nothing here was checked on a phone yet. Settings > Screen helper. Off until the user turns it on. Off for guests and in Kids Mode.
+
+Measured with 40 pretend chats and pages in Hebrew and English (`OfferRulesTest`): 23 of 23 useful offers found, 0 wrong offers in 17 ordinary screens, 16 of 16 private screens skipped. The examples were written together with the rules, so real screens will give lower numbers.
+
+| Feature | Status | Notes |
+|---|---|---|
+| Reminders from "I'll call you tomorrow", events from "Friday at 8 at my place?" | limited | `core/helper/OfferRules.kt`. Rules on the phone. Who wrote a message is known only from its side of the screen or its "read" mark, and some apps show neither |
+| Navigation, calling or saving a number, tracking a parcel | working | The dialler opens with the number. Parcels: UPS and international postal numbers, with a Google search |
+| Up to 3 suggested replies | working | Gemini, only after a tap. The text goes into the box and is never sent |
+| Translate, summarize, explain | working | Translation is on the phone. The other two use Gemini after a tap |
+| Small model on the phone for unclear plans | limited | Only when it is installed, and not when the battery is low or the phone is hot. Its answer counts only as a full date and time. Not measured on a phone |
+| Automatic Gemini | working | Off for every chat app until the user allows it, 10 a day at first, with a counter. Phone numbers, emails, ID numbers and codes are removed |
+| Never the same screen twice | working | Remembers only a number made from the text, in memory |
+| Skips passwords, logins, codes, banks, payments, password managers, The Vault and chosen apps | working | Tested |
+| Skips private browser tabs | limited | Only when the screen itself says so. Android does not tell other apps |
+| Visible notification with pause for an hour or until tomorrow, also by voice | working | Needs the notification permission |
+| Not annoying: 6 an hour, stops after 4 ignored offers in an app, "don't offer this here again" | working | Tested |
+| No bubble in calls, games, navigation and full-screen video | limited | Video: while sound plays and the phone is sideways, or in a video app. Games: only those that say they are games |
+| Slows down by itself | working | Reads at most every 1.5 seconds, every 4 to 5 when screens are heavy or the battery is low, and stops when the phone is hot |
+| Battery use | not tested | The settings and the report show screens read and milliseconds for each. The effect on the battery needs a day on the phone |

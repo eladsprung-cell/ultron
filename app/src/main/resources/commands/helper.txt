@@ -1,0 +1,24 @@
+# The screen helper. The format is explained in Grammar.kt.
+let name = (עוזר המסך|העוזר של המסך|ההצעות על המסך)
+
+[helper_open]
+en (open|show|turn on|start|enable) the screen helper
+he (תפתח|תפתחי|פתח|תפעיל|תפעילי|הפעל|תדליק|תדליקי) את <name>
+
+[helper_off]
+en (turn off|disable|switch off) the screen helper
+he (תכבה|תכבי|כבה|תבטל|תבטלי) את <name>
+
+[helper_pause]
+en pause the screen helper for {minutes:number} minutes
+he (תפסיק|תפסיקי|תשהה|תשהי) את <name> (ל|למשך ){minutes:number} דקות
+-> minutes=60
+en pause the screen helper [for (an|one) hour]
+he (תפסיק|תפסיקי|תשהה|תשהי) את <name> [לשעה|למשך שעה]
+-> minutes=0
+en pause the screen helper until tomorrow
+he (תפסיק|תפסיקי|תשהה|תשהי) את <name> עד מחר
+
+[helper_resume]
+en (resume|continue) the screen helper
+he (תמשיך|תמשיכי|תחזיר|תחזירי) את <name>

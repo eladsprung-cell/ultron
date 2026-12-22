@@ -104,6 +104,12 @@ data class UltronSettings(
     val myName: String = "",
     /** Asking about a picture from the camera. */
     val askPictures: Boolean = true,
+    /** The screen helper. Only the user turns it on, after an explanation. */
+    val helperOn: Boolean = false,
+    val helperPerHour: Int = 6,
+    val helperBudget: Int = 10,
+    val helperCloudApps: Set<String> = emptySet(),
+    val helperSkipped: Set<String> = emptySet(),
 ) {
     fun voice(language: Language) = if (language == Language.HEBREW) hebrewVoice else englishVoice
 }
@@ -178,6 +184,11 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[GROUP_CATCH_UP] = new.groupCatchUp
             saved[ownText(MY_NAME)] = new.myName
             saved[ASK_PICTURES] = new.askPictures
+            saved[HELPER_ON] = new.helperOn
+            saved[HELPER_PER_HOUR] = new.helperPerHour
+            saved[HELPER_BUDGET] = new.helperBudget
+            saved[HELPER_CLOUD_APPS] = new.helperCloudApps
+            saved[HELPER_SKIPPED] = new.helperSkipped
             if (new.alertsToCloud == null) saved -= ALERTS_TO_CLOUD else saved[ALERTS_TO_CLOUD] = new.alertsToCloud
         }
     }
@@ -236,6 +247,11 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             groupCatchUp = saved[GROUP_CATCH_UP] ?: defaults.groupCatchUp,
             myName = saved[ownText(MY_NAME)] ?: defaults.myName,
             askPictures = saved[ASK_PICTURES] ?: defaults.askPictures,
+            helperOn = saved[HELPER_ON] ?: defaults.helperOn,
+            helperPerHour = saved[HELPER_PER_HOUR] ?: defaults.helperPerHour,
+            helperBudget = saved[HELPER_BUDGET] ?: defaults.helperBudget,
+            helperCloudApps = saved[HELPER_CLOUD_APPS] ?: defaults.helperCloudApps,
+            helperSkipped = saved[HELPER_SKIPPED] ?: defaults.helperSkipped,
         )
     }
 
@@ -249,6 +265,11 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val SAVE_SCREENS = booleanPreferencesKey("save_screens")
         val GROUP_CATCH_UP = booleanPreferencesKey("group_catch_up")
         val MY_NAME = stringPreferencesKey("my_name")
+        val HELPER_ON = booleanPreferencesKey("helper_on")
+        val HELPER_PER_HOUR = intPreferencesKey("helper_per_hour")
+        val HELPER_BUDGET = intPreferencesKey("helper_budget")
+        val HELPER_CLOUD_APPS = stringSetPreferencesKey("helper_cloud_apps")
+        val HELPER_SKIPPED = stringSetPreferencesKey("helper_skipped")
         val ASK_PICTURES = booleanPreferencesKey("ask_pictures")
         val HEAR_WITH = stringPreferencesKey("hear_with")
         val THINK_WITH = stringPreferencesKey("think_with")

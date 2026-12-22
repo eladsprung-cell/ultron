@@ -23,7 +23,10 @@ class AndroidScreen @Inject constructor(@param:ApplicationContext private val co
     override val ready get() = control.ready
     private var nodes = emptyMap<Int, AccessibilityNodeInfo>()
 
-    override fun read(): ScreenView? {
+    override fun read(): ScreenView? = scan()?.also { (_, found) -> nodes = found }?.first
+    override fun glance(): ScreenView? = scan()?.first
+
+    private fun scan(): Pair<ScreenView, Map<Int, AccessibilityNodeInfo>>? {
         val root = control.root ?: return null
         val app = root.packageName?.toString().orEmpty()
         val all = root.everything()
@@ -43,9 +46,9 @@ class AndroidScreen @Inject constructor(@param:ApplicationContext private val co
                 if (node.isCheckable) @Suppress("DEPRECATION") node.isChecked else null, box.left, box.top, box.right, box.bottom,
             ) to node
         }
-        nodes = found.associate { it.first.number to it.second }
         val name = runCatching { context.packageManager.run { getApplicationLabel(getApplicationInfo(app, 0)).toString() } }.getOrDefault(app)
-        return ScreenView(app, name, found.map { it.first }, all.any { it.isSecretField() })
+        val rtl = android.content.res.Resources.getSystem().configuration.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL
+        return ScreenView(app, name, found.map { it.first }, all.any { it.isSecretField() }, rtl = rtl) to found.associate { it.first.number to it.second }
     }
 
     /** The texts below a row, up to the next thing that can be tapped by itself. */

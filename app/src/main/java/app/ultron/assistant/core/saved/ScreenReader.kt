@@ -41,6 +41,9 @@ object ScreenReader {
     )
     private val NO_WORDS = Regex("""[\d\s:.,%/+KMkm-]+""")
 
+    fun address(text: String): String? = (ADDRESS_HE.find(text) ?: ADDRESS_EN.find(text))?.value?.trim()
+    fun phone(text: String): String? = PHONE.find(text)?.value?.trim()
+
     fun read(view: ScreenView, ownPackage: String, now: Long): ScreenFacts {
         Safety.screen(view, ownPackage)?.let { return ScreenFacts.Refused(it) }
         // A number alone may be a count of likes. An app with codes shows them as "123 456".

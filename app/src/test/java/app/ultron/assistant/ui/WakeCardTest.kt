@@ -68,6 +68,24 @@ class WakeCardTest {
         assertEquals(NoteAnswer.SEND, said)
     }
 
+    @Test @Config(qualifiers = "iw-w360dp-h640dp-xhdpi") fun `an offer waits for a tap`() {
+        var tapped = ""
+        val offer = app.ultron.assistant.core.helper.Offer(app.ultron.assistant.core.helper.OfferKind.CALL, "03-522 1234", "com.whatsapp")
+        show("he-offer") { app.ultron.assistant.ui.helper.Bubble(offer, { tapped += "yes" }, { tapped += "save" }, { tapped += "never" }, {}) }
+        assertEquals("", tapped)
+        compose.onNodeWithText("לשמור את המספר").performClick()
+        compose.onNodeWithText("לא להציע את זה כאן שוב").performClick()
+        assertEquals("savenever", tapped)
+    }
+
+    @Test @Config(qualifiers = "iw-w360dp-h640dp-xhdpi") fun `replies say that they are not sent`() {
+        var put = ""
+        show("he-replies") { app.ultron.assistant.ui.helper.ResultPanel(app.ultron.assistant.core.helper.HelperPanel(app.ultron.assistant.core.helper.OfferKind.REPLY, replies = listOf("כן, אני מגיע", "לא היום", "אולי מחר?")), { put = it }) {} }
+        compose.onNodeWithText("נגיעה מכניסה את הטקסט לתיבה. הוא לא נשלח.").assertIsDisplayed()
+        compose.onNodeWithText("לא היום").performClick()
+        assertEquals("לא היום", put)
+    }
+
     @Test @Config(qualifiers = "iw-w360dp-h640dp-xhdpi") fun `what was saved can be undone from the card`() {
         var undone = false
         show("he-saved-card") { app.ultron.assistant.ui.saved.SavedCard(app.ultron.assistant.core.saved.SavedItem(title = "קפה נועה", address = "רחוב דיזנגוף 99, תל אביב", phone = "03-522 1234", link = "https://instagram.com/cafenoa", savedAt = 1), {}, {}, { undone = true }) }

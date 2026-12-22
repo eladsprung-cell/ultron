@@ -46,6 +46,8 @@ class ScreenControl @Inject constructor() {
         get() = service?.let { service ->
             service.windows.find { it.type == AccessibilityWindowInfo.TYPE_APPLICATION && it.isFocused }?.root ?: service.rootInActiveWindow
         }
+    /** Something was written or scrolled in the app in front. Android reports it only while the screen helper is on. */
+    val content = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     /** Something moved: another window, the keyboard, or another text field. */
     val changes = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
@@ -143,6 +145,7 @@ class UltronAccessibilityService : AccessibilityService() {
     @Inject lateinit var notes: NoteWindow
     @Inject lateinit var tasks: TaskWindow
     @Inject lateinit var saved: app.ultron.assistant.ui.saved.SavedWindow
+    @Inject lateinit var helper: app.ultron.assistant.ui.helper.HelperWindow
     @Inject lateinit var settings: SettingsStore
     @Inject @MainScope lateinit var scope: CoroutineScope
 
@@ -152,6 +155,7 @@ class UltronAccessibilityService : AccessibilityService() {
         notes.attach(this)
         tasks.attach(this)
         saved.attach(this)
+        helper.attach(this)
         // After a restart, this connection is what lets the wake word come back without a tap.
         scope.launch { if (settings.current().wakeOn) wake.start() }
     }
@@ -160,9 +164,13 @@ class UltronAccessibilityService : AccessibilityService() {
         notes.detach()
         tasks.detach()
         saved.detach()
+        helper.detach()
         control.service = null
         return false
     }
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) { control.changes.tryEmit(Unit) }
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        control.content.tryEmit(Unit)
+        if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) control.changes.tryEmit(Unit)
+    }
     override fun onInterrupt() = Unit
 }

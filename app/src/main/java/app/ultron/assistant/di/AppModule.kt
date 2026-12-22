@@ -31,6 +31,7 @@ import app.ultron.assistant.actions.CallActions
 import app.ultron.assistant.actions.CalendarActions
 import app.ultron.assistant.actions.ControlActions
 import app.ultron.assistant.actions.ExtraActions
+import app.ultron.assistant.actions.HelperActions
 import app.ultron.assistant.core.look.PhonePictureReader
 import app.ultron.assistant.core.look.PictureReader
 import app.ultron.assistant.actions.HomeActions
@@ -168,6 +169,7 @@ interface ActionsModule {
     @Binds @IntoSet fun ultron(group: UltronActions): ActionGroup
     @Binds @IntoSet fun saved(group: SavedActions): ActionGroup
     @Binds @IntoSet fun extras(group: ExtraActions): ActionGroup
+    @Binds @IntoSet fun helper(group: HelperActions): ActionGroup
     @Binds @IntoSet fun people(group: PeopleActions): ActionGroup
 
     companion object {
@@ -222,6 +224,8 @@ interface ServicesModule {
     @Binds fun placeFinder(impl: AndroidPlaceFinder): PlaceFinder
     @Binds fun calendarBox(impl: AndroidCalendarBox): CalendarBox
     @Binds fun players(impl: AndroidPlayers): Players
+    @Binds fun surroundings(impl: app.ultron.assistant.core.helper.AndroidSurroundings): app.ultron.assistant.core.helper.Surroundings
+    @Binds fun smallModel(impl: app.ultron.assistant.core.helper.PhoneSmallModel): app.ultron.assistant.core.helper.SmallModel
     @Binds fun pictureReader(impl: PhonePictureReader): PictureReader
     @Binds fun translator(impl: PhoneTranslator): Translator
     @Binds fun smsBox(impl: AndroidSmsBox): SmsBox

@@ -130,6 +130,8 @@ class AppScreensTest {
     @BindValue val placeFinder: app.ultron.assistant.core.info.PlaceFinder = app.ultron.assistant.core.info.PlaceFinder { null }
     @BindValue val calendar: app.ultron.assistant.core.calendar.CalendarBox = app.ultron.assistant.FakeCalendar()
     @BindValue val players: app.ultron.assistant.core.music.Players = app.ultron.assistant.FakePlayers()
+    @BindValue val surroundings: app.ultron.assistant.core.helper.Surroundings = app.ultron.assistant.FakeSurroundings()
+    @BindValue val smallModel: app.ultron.assistant.core.helper.SmallModel = app.ultron.assistant.core.helper.SmallModel { null }
     @BindValue val pictureReader: app.ultron.assistant.core.look.PictureReader = app.ultron.assistant.FakePictureReader("Open daily 9-17\nPlease ring the bell")
     @BindValue val translator: app.ultron.assistant.core.translate.Translator = app.ultron.assistant.FakeTranslator()
     @BindValue val recorder: RecorderScreen = NoRecorder()
@@ -368,6 +370,7 @@ class AppScreensTest {
             Triple(R.string.phone_test, R.string.phone_test_how, "phone-test"),
             Triple(R.string.settings_brain, R.string.key_open_studio, "brain"),
             Triple(R.string.settings_offline, R.string.offline_works_title, "offline"),
+            Triple(R.string.helper_title, R.string.helper_what, "helper"),
             Triple(R.string.extras, R.string.extras_name_note, "extras"),
             Triple(R.string.routines, R.string.routines_none, "routines"),
             Triple(R.string.proactive, R.string.proactive_how, "proactive"),
@@ -433,6 +436,7 @@ class AppScreensTest {
     }
 
     @Inject lateinit var navigator: app.ultron.assistant.core.Navigator
+    @Inject lateinit var helperSettings: app.ultron.assistant.core.settings.SettingsStore
     @Inject lateinit var savedItems: app.ultron.assistant.core.saved.SavedItems
     @Inject lateinit var catchUp: app.ultron.assistant.core.messages.CatchUp
     @Inject lateinit var pictures: app.ultron.assistant.core.look.PictureTalk
@@ -452,6 +456,11 @@ class AppScreensTest {
             compose.runOnUiThread { navigator.open("catch_up") }
             waitFor(text(R.string.catch_up_remind))
             picture("$prefix-catch-up")
+            helperSettings.update { it.copy(helperOn = true) }
+            compose.runOnUiThread { navigator.open("settings/helper") }
+            waitFor(text(R.string.helper_today))
+            picture("$prefix-helper-on")
+            helperSettings.update { it.copy(helperOn = false) }
             pictures.start(jpeg)
             pictures.ask("What does it say?", app.ultron.assistant.core.speech.Language.ENGLISH)
             compose.runOnUiThread { navigator.open("look") }

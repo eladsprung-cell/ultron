@@ -196,6 +196,9 @@
             android:exported="false"
             android:foregroundServiceType="microphone|shortService" />
         <receiver
+            android:name=".ui.helper.HelperReceiver"
+            android:exported="false" />
+        <receiver
             android:name=".core.wake.WakeReceiver"
             android:exported="false">
             <intent-filter>
