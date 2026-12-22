@@ -21,11 +21,11 @@ Statuses:
 | Empty central action registry with unit tests | working | |
 | Permissions screen: explains each permission in both languages and shows if it is on | working | Permissions of later stages are listed but not requested yet |
 | Install guide for friends (Auto Blocker, restricted settings, battery, Advanced Protection) | working | In the app and in release/INSTALL.md; exact Samsung menu names need a phone check |
-| GitHub Actions: signed release APK with one permanent key | limited | Waits for the user to add the key as a GitHub secret |
-| Signing key created and backed up (user step) | not started | |
-| Public ultron-releases repo and limited access token (user step) | not started | |
-| Publishing APKs to ultron-releases | limited | Waits for the user to create the repo and token |
-| In-app check for new versions and update button | working | Tested with a fake source; needs a real release to check fully |
+| GitHub Actions: signed release APK with one permanent key | working | 0.1.0 was built and signed on 2026-12-22 |
+| Signing key created and backed up (user step) | working | Public certificate SHA-256: bdade1e42a61addb76c6b672d86e296bec624dd12163e53de3abd2887cb6a746. Every release must show the same one |
+| Public ultron-releases repo and limited access token (user step) | working | |
+| Publishing APKs to ultron-releases | working | 0.1.0 published |
+| In-app check for new versions and update button | working | Real update from 0.1.0 to 0.1.1 still needs a phone check |
 
 ## Stage 1 - Chat, cloud brain and voice
 
