@@ -221,16 +221,16 @@ Statuses:
 
 | Feature | Status | Notes |
 |---|---|---|
-| Offline speech recognition: Hebrew | not started | |
-| Offline speech recognition: English | not started | |
-| Model licences and credits | not started | |
-| 40-sentence comparison test | not started | |
-| On-device language model for simple chat | not started | |
-| Smaller model choice, loaded only when needed | not started | |
-| Model downloads: size, progress, resume, file check, delete | not started | |
-| Automatic cloud / local switching, shows which brain answered | not started | |
-| All listed features work in airplane mode | not started | |
-| Immediate message when something needs internet | not started | |
+| Offline speech recognition: Hebrew | limited | 20.8% wrong words on 120 recordings of long sentences by real people. English words inside Hebrew are written in Hebrew letters. Steps of 1.3 seconds. Not tested on a phone |
+| Offline speech recognition: English | working | 9.9% wrong words on 120 recordings by real people. Not tested on a phone |
+| Model licences and credits | working | Settings > Without internet. Numbers and choices: `docs/OFFLINE.md` |
+| 40-sentence comparison test | working | 20 in each language. Needs Android 13 for the phone's recognizer. The user has to read them |
+| On-device language model for simple chat | limited | Gemma 4 E2B or Qwen3 0.6B. Hebrew quality is not measured yet |
+| Smaller model choice, loaded only when needed | working | |
+| Model downloads: size, progress, resume, file check, delete | working | Tested against a fake server. The real addresses are not checked yet |
+| Automatic cloud / local switching, shows which brain answered | working | |
+| All listed features work in airplane mode | working | None of them asks for internet in the code. Not tested on a phone |
+| Immediate message when something needs internet | working | |
 
 ## Stage 11 - Routines, profiles and extras
 

@@ -1,0 +1,254 @@
+package app.ultron.assistant.core.offline
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.pm.PackageManager
+import android.media.AudioFormat
+import android.media.AudioRecord
+import android.media.MediaRecorder
+import app.ultron.assistant.core.action.DeviceState
+import app.ultron.assistant.core.settings.HearWith
+import app.ultron.assistant.core.settings.SettingsStore
+import app.ultron.assistant.core.settings.SpeechLanguage
+import app.ultron.assistant.core.speech.AndroidSpeechToText
+import app.ultron.assistant.core.speech.Language
+import app.ultron.assistant.core.speech.ListenOptions
+import app.ultron.assistant.core.speech.SpeechError
+import app.ultron.assistant.core.speech.SpeechEvent
+import app.ultron.assistant.core.speech.SpeechToText
+import app.ultron.assistant.core.speech.isStopWord
+import app.ultron.assistant.core.wake.SAMPLE_RATE
+import com.k2fsa.sherpa.onnx.OnlineModelConfig
+import com.k2fsa.sherpa.onnx.OnlineRecognizer
+import com.k2fsa.sherpa.onnx.OnlineRecognizerConfig
+import com.k2fsa.sherpa.onnx.OnlineStream
+import com.k2fsa.sherpa.onnx.OnlineTransducerModelConfig
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.File
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+/** Sound of 16 kHz in, text out. */
+interface Hearing {
+    fun add(sound: FloatArray)
+    val text: String
+    /** Hears out what is still inside and returns the whole text. Afterwards it starts from the beginning. */
+    fun finish(): String
+}
+
+interface HearingEngine {
+    /** Loads the model when needed, and lets go of it some time after the last use. Null when it is not downloaded. */
+    suspend fun <T> use(language: Language, block: suspend (Hearing) -> T): T?
+    fun has(language: Language): Boolean
+}
+
+/** The microphone as a stream of short pieces. */
+interface Microphone { fun sound(): Flow<ShortArray> }
+
+class AndroidMicrophone @Inject constructor(@param:ApplicationContext private val context: Context) : Microphone {
+    @SuppressLint("MissingPermission")
+    override fun sound(): Flow<ShortArray> = flow {
+        if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) throw SecurityException()
+        val smallest = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
+        val recorder = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(smallest, SAMPLE_RATE * 2))
+        try {
+            check(recorder.state == AudioRecord.STATE_INITIALIZED)
+            recorder.startRecording()
+            check(recorder.recordingState == AudioRecord.RECORDSTATE_RECORDING)
+            val piece = ShortArray(PIECE)
+            while (true) {
+                currentCoroutineContext().ensureActive()
+                val count = recorder.read(piece, 0, PIECE)
+                check(count > 0)
+                emit(piece.copyOf(count))
+            }
+        } finally {
+            recorder.release()
+        }
+    }.flowOn(Dispatchers.IO)
+
+    private companion object { const val PIECE = 1_600 }
+}
+
+@Singleton
+class SherpaHearing @Inject constructor(private val models: ModelStore) : HearingEngine {
+    private val lock = Mutex()
+    private val scope = CoroutineScope(Dispatchers.Default)
+    private var loaded: Pair<Language, OnlineRecognizer>? = null
+    private var release: Job? = null
+
+    private fun model(language: Language) = models.ready(if (language == Language.HEBREW) ModelUse.HEAR_HEBREW else ModelUse.HEAR_ENGLISH)
+    override fun has(language: Language) = model(language) != null
+
+    override suspend fun <T> use(language: Language, block: suspend (Hearing) -> T): T? = lock.withLock {
+        val model = model(language) ?: return null
+        release?.cancel()
+        if (loaded?.first != language) {
+            loaded?.second?.release()
+            loaded = null
+            loaded = language to OnlineRecognizer(config = config(models.folder(model), language))
+        }
+        val recognizer = loaded!!.second
+        val hearing = SherpaStream(recognizer)
+        try {
+            block(hearing)
+        } finally {
+            hearing.close()
+            release = scope.launch {
+                delay(KEEP_MILLIS)
+                lock.withLock { loaded?.second?.release(); loaded = null }
+            }
+        }
+    }
+
+    private class SherpaStream(private val recognizer: OnlineRecognizer) : Hearing {
+        private var stream: OnlineStream = recognizer.createStream()
+        override fun add(sound: FloatArray) { stream.acceptWaveform(sound, SAMPLE_RATE); decode() }
+        private fun decode() { while (recognizer.isReady(stream)) recognizer.decode(stream) }
+        override val text get() = recognizer.getResult(stream).text.trim()
+        override fun finish(): String {
+            // The model looks ahead, so the last word comes out only after some silence.
+            stream.acceptWaveform(FloatArray(SAMPLE_RATE * 5 / 2), SAMPLE_RATE)
+            stream.inputFinished()
+            decode()
+            val all = text
+            stream.release()
+            stream = recognizer.createStream()
+            return all
+        }
+        fun close() = stream.release()
+    }
+
+    companion object {
+        private const val KEEP_MILLIS = 60_000L
+        internal fun stream(recognizer: OnlineRecognizer): Hearing = SherpaStream(recognizer)
+
+        fun config(folder: File, language: Language) = OnlineRecognizerConfig(
+            modelConfig = OnlineModelConfig(
+                transducer = OnlineTransducerModelConfig("$folder/encoder.int8.onnx", "$folder/decoder.int8.onnx", "$folder/joiner.int8.onnx"),
+                tokens = "$folder/tokens.txt", numThreads = 2, modelType = if (language == Language.HEBREW) "zipformer2" else "",
+            ),
+            enableEndpoint = false,
+        )
+    }
+}
+
+/** Ultron's own recognizer. Everything stays on the phone, and it works in airplane mode. */
+@Singleton
+class LocalSpeech @Inject constructor(private val engine: HearingEngine, private val microphone: Microphone) : SpeechToText {
+    fun language(options: ListenOptions) = when (options.language) {
+        SpeechLanguage.HEBREW -> Language.HEBREW
+        SpeechLanguage.ENGLISH -> Language.ENGLISH
+        SpeechLanguage.AUTO -> options.fallback
+    }
+
+    fun has(options: ListenOptions) = engine.has(language(options))
+
+    override fun listen(options: ListenOptions): Flow<SpeechEvent> = flow {
+        val done = Any()
+        try {
+            val result = engine.use(language(options)) { hearing ->
+                emit(SpeechEvent.Ready)
+                val listening = Listening(hearing, options)
+                try {
+                    (options.feed?.sound() ?: microphone.sound()).collect { piece ->
+                        listening.add(piece).forEach { emit(it) }
+                        if (listening.over) throw Over()
+                    }
+                    listening.end().forEach { emit(it) }
+                } catch (_: Over) {
+                    // The user stopped talking.
+                }
+                done
+            }
+            if (result == null) emit(SpeechEvent.Failed(SpeechError.NOT_AVAILABLE))
+        } catch (_: SecurityException) {
+            emit(SpeechEvent.Failed(SpeechError.NO_PERMISSION))
+        } catch (stopped: kotlinx.coroutines.CancellationException) {
+            throw stopped
+        } catch (_: IllegalStateException) {
+            // Another app holds the microphone.
+            emit(SpeechEvent.Failed(SpeechError.BUSY))
+        } finally {
+            options.feed?.close()
+        }
+    }.flowOn(Dispatchers.Default)
+
+    private class Over : kotlinx.coroutines.CancellationException("The user stopped talking")
+}
+
+/** Decides when a sentence is over. It counts the sound itself and not the clock. */
+internal class Listening(private val hearing: Hearing, private val options: ListenOptions) {
+    private var heard = ""
+    private var quiet = 0L
+    var over = false
+        private set
+
+    fun add(piece: ShortArray): List<SpeechEvent> {
+        hearing.add(FloatArray(piece.size) { piece[it] / 32_768f })
+        quiet += piece.size
+        val text = hearing.text
+        if (text != heard) {
+            heard = text
+            quiet = 0
+            return if (text.isBlank()) emptyList() else listOf(SpeechEvent.Partial(text))
+        }
+        val seconds = quiet.toFloat() / SAMPLE_RATE
+        return when {
+            heard.isBlank() -> if (seconds > NOBODY + options.silenceSeconds) end() else emptyList()
+            options.continuous -> if (seconds > PAUSE + LATE) listOf(SpeechEvent.Final(hearing.finish().ifBlank { heard })).also { heard = ""; quiet = 0 } else emptyList()
+            seconds > maxOf(options.silenceSeconds.toFloat(), LATE) -> end()
+            else -> emptyList()
+        }
+    }
+
+    fun end(): List<SpeechEvent> {
+        over = true
+        val text = if (heard.isBlank() && quiet > SAMPLE_RATE * NOBODY) "" else hearing.finish().ifBlank { heard }
+        return listOf(
+            when {
+                text.isBlank() -> SpeechEvent.Failed(SpeechError.NOTHING_HEARD)
+                !options.continuous && isStopWord(text) -> SpeechEvent.Cancelled
+                else -> SpeechEvent.Final(text)
+            },
+        )
+    }
+
+    private companion object {
+        /** The models hear in steps of about 1.3 seconds, so new words can be this late. */
+        const val LATE = 1.5f
+        const val PAUSE = 0.9f
+        const val NOBODY = 6f
+    }
+}
+
+/** Chooses between the phone's recognizer and Ultron's own. */
+@Singleton
+class SwitchingSpeech @Inject constructor(private val android: AndroidSpeechToText, private val local: LocalSpeech, private val settings: SettingsStore, private val device: DeviceState) : SpeechToText {
+    override fun listen(options: ListenOptions): Flow<SpeechEvent> = flow {
+        val own = local.has(options)
+        val choice = settings.current().hearWith
+        if (own && (choice == HearWith.ULTRON || choice == HearWith.AUTO && !device.isOnline())) return@flow local.listen(options).collect { emit(it) }
+        var failed: SpeechEvent.Failed? = null
+        android.listen(options).collect { event ->
+            if (own && event is SpeechEvent.Failed && event.error in CANNOT) failed = event else emit(event)
+        }
+        // The user may have to say it again, but it works.
+        if (failed != null) local.listen(options.copy(feed = null)).collect { emit(it) }
+    }
+
+    private companion object { val CANNOT = setOf(SpeechError.OFFLINE, SpeechError.NOT_AVAILABLE, SpeechError.LANGUAGE_MISSING) }
+}

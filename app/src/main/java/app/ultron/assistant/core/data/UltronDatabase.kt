@@ -41,6 +41,8 @@ data class Message(
     val localOnly: Boolean = false,
     /** Name of a BrainError. The text is looked up when shown, in the current language. */
     val error: String? = null,
+    /** True when the small model on the phone wrote it, false for the cloud. Null for everything else. */
+    val onPhone: Boolean? = null,
 )
 
 @Entity
@@ -101,8 +103,8 @@ interface MemoryDao {
 
 @Database(
     entities = [Conversation::class, Message::class, Memory::class, UserList::class, ListItem::class, ChatMessage::class],
-    version = 3,
-    autoMigrations = [AutoMigration(1, 2), AutoMigration(2, 3)],
+    version = 4,
+    autoMigrations = [AutoMigration(1, 2), AutoMigration(2, 3), AutoMigration(3, 4)],
 )
 abstract class UltronDatabase : RoomDatabase() {
     abstract fun chats(): ChatDao

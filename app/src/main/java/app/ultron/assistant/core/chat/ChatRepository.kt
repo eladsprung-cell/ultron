@@ -27,9 +27,10 @@ class ChatRepository @Inject constructor(private val dao: ChatDao) {
         text: String,
         localOnly: Boolean = false,
         error: String? = null,
+        onPhone: Boolean? = null,
     ): Long {
         dao.touch(conversationId, now())
-        return dao.add(Message(0, conversationId, fromUser, text, now(), localOnly, error))
+        return dao.add(Message(0, conversationId, fromUser, text, now(), localOnly, error, onPhone))
     }
 
     suspend fun shareWithCloud(messageId: Long) = dao.shareWithCloud(messageId)

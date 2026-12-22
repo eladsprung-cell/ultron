@@ -118,6 +118,9 @@ class AppScreensTest {
     @BindValue val screen: Screen = NoScreen()
     @BindValue val links: LinkOpener = LinkOpener { _, _ -> false }
     @BindValue val web: app.ultron.assistant.core.info.Web = app.ultron.assistant.FakeWeb()
+    @BindValue @JvmField val hearing: app.ultron.assistant.core.offline.HearingEngine = app.ultron.assistant.FakeHearing()
+    @BindValue @JvmField val microphone: app.ultron.assistant.core.offline.Microphone = object : app.ultron.assistant.core.offline.Microphone { override fun sound() = kotlinx.coroutines.flow.emptyFlow<ShortArray>() }
+    @BindValue @JvmField val phoneModel: app.ultron.assistant.core.offline.PhoneModel = app.ultron.assistant.FakePhoneModel()
     @BindValue @JvmField val homeNet: app.ultron.assistant.core.hub.HomeNet = app.ultron.assistant.FakeHomeNet()
     @BindValue val placeFinder: app.ultron.assistant.core.info.PlaceFinder = app.ultron.assistant.core.info.PlaceFinder { null }
     @BindValue val calendar: app.ultron.assistant.core.calendar.CalendarBox = app.ultron.assistant.FakeCalendar()
@@ -331,6 +334,7 @@ class AppScreensTest {
 
         listOf(
             Triple(R.string.settings_brain, R.string.key_open_studio, "brain"),
+            Triple(R.string.settings_offline, R.string.offline_works_title, "offline"),
             Triple(R.string.settings_voice, R.string.voice_listen_title, "voice"),
             Triple(R.string.settings_wake, R.string.wake_phrases, "wake"),
             Triple(R.string.dictation, R.string.dictation_words_title, "dictation"),

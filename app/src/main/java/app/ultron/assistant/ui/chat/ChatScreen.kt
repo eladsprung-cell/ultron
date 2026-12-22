@@ -169,6 +169,7 @@ private fun ColumnScope.Conversation(messages: List<Message>, answer: String?, b
                 text = message.error?.let { stringResource(BrainError.valueOf(it).message()) } ?: message.text,
                 fromUser = message.fromUser,
                 isError = message.error != null,
+                onPhone = message.onPhone,
                 onRetry = retry.takeIf { isLast && !busy && !message.localOnly && !message.fromUser },
             )
         }
@@ -182,6 +183,7 @@ private fun Bubble(
     fromUser: Boolean,
     isError: Boolean = false,
     showButtons: Boolean = true,
+    onPhone: Boolean? = null,
     onRetry: (() -> Unit)? = null,
 ) = Column(Modifier.fillMaxWidth(), horizontalAlignment = if (fromUser) Alignment.End else Alignment.Start) {
     val context = LocalContext.current
@@ -201,7 +203,8 @@ private fun Bubble(
         }
     }
     if (!fromUser && showButtons) {
-        Row {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            onPhone?.let { Hint(stringResource(if (it) R.string.chat_by_phone else R.string.chat_by_cloud)) }
             IconButton({ copy(context, text) }) {
                 Icon(painterResource(R.drawable.ic_copy), stringResource(R.string.chat_copy), Modifier.size(20.dp))
             }

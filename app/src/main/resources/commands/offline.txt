@@ -1,0 +1,29 @@
+# Working without internet, and which brain answers.
+let switch = (תעבור|תעברי|עבור|עברי)
+
+[offline_status]
+en what (works|can you do) (offline|without internet)
+en can you work (offline|without internet)
+he מה (עובד|אתה יודע לעשות|את יודעת לעשות|אפשר לעשות) (בלי|ללא) אינטרנט
+he (אתה|את) (עובד|עובדת) (בלי|ללא) אינטרנט
+
+[offline_models]
+en [open|show] [me] [the] offline (models|downloads|settings)
+en download [the] offline (models|model|languages)
+he (תראה|תראי|הצג|הציגי|פתח|פתחי|תפתח|תפתחי) [לי] [את] (המודלים|ההורדות|ההגדרות) (לעבודה בלי אינטרנט|בלי אינטרנט)
+he (תוריד|תורידי|הורד|הורידי) [את] (המודלים|מודל) (לעבודה בלי אינטרנט|בלי אינטרנט)
+
+[brain_choose]
+-> who=cloud
+en (use|switch to) the cloud [brain]
+he <switch> למוח (שבענן|בענן)
+he (תשתמש|תשתמשי) [רק] במוח (שבענן|בענן)
+-> who=phone
+en (use|switch to) the (phone|local|offline) brain
+he <switch> למוח (שבטלפון|בטלפון|המקומי)
+he (תשתמש|תשתמשי) [רק] במוח (שבטלפון|בטלפון|המקומי)
+-> who=auto
+en (use|switch to) the automatic brain
+en choose the brain (automatically|by yourself)
+he <switch> למוח אוטומטי
+he (תבחר|תבחרי) [את] [ה]מוח (לבד|אוטומטית)

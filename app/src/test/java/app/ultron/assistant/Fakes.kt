@@ -322,3 +322,29 @@ class FakeHomeNet : app.ultron.assistant.core.hub.HomeNet {
         }
     }
 }
+
+class FakeHearing : app.ultron.assistant.core.offline.HearingEngine {
+    val languages = mutableSetOf<Language>()
+    /** What was "said" after so many samples. */
+    var script = listOf<Pair<Int, String>>()
+    override fun has(language: Language) = language in languages
+    override suspend fun <T> use(language: Language, block: suspend (app.ultron.assistant.core.offline.Hearing) -> T): T? =
+        if (!has(language)) null else block(object : app.ultron.assistant.core.offline.Hearing {
+            var samples = 0
+            var from = 0
+            override fun add(sound: FloatArray) { samples += sound.size }
+            override val text get() = script.filter { it.first in from + 1..samples }.joinToString(" ") { it.second }
+            override fun finish() = text.also { from = samples }
+        })
+}
+
+class FakePhoneModel : app.ultron.assistant.core.offline.PhoneModel {
+    var opened = 0
+    var closed = 0
+    var answer = listOf("Hel", "lo")
+    var fails = false
+    val asked = mutableListOf<List<app.ultron.assistant.core.brain.BrainTurn>>()
+    override fun open(file: java.io.File) { if (fails) error("no memory"); opened++ }
+    override fun close() { closed++ }
+    override fun answer(instructions: String, turns: List<app.ultron.assistant.core.brain.BrainTurn>) = kotlinx.coroutines.flow.flow { asked += turns; answer.forEach { emit(it) } }
+}

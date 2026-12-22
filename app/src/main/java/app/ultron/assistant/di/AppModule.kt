@@ -13,6 +13,7 @@ import app.ultron.assistant.actions.CallActions
 import app.ultron.assistant.actions.CalendarActions
 import app.ultron.assistant.actions.ControlActions
 import app.ultron.assistant.actions.HomeActions
+import app.ultron.assistant.actions.OfflineActions
 import app.ultron.assistant.actions.InfoActions
 import app.ultron.assistant.actions.MusicActions
 import app.ultron.assistant.actions.DeviceActions
@@ -38,6 +39,14 @@ import app.ultron.assistant.core.calendar.CalendarBox
 import app.ultron.assistant.core.hub.AndroidHomeNet
 import app.ultron.assistant.core.hub.HomeNet
 import app.ultron.assistant.core.info.AndroidPlaceFinder
+import app.ultron.assistant.core.offline.AndroidMicrophone
+import app.ultron.assistant.core.offline.HearingEngine
+import app.ultron.assistant.core.offline.LiteRtModel
+import app.ultron.assistant.core.offline.Microphone
+import app.ultron.assistant.core.offline.PhoneModel
+import app.ultron.assistant.core.offline.SherpaHearing
+import app.ultron.assistant.core.offline.SwitchingBrain
+import app.ultron.assistant.core.offline.SwitchingSpeech
 import app.ultron.assistant.core.info.HttpWeb
 import app.ultron.assistant.core.info.PlaceFinder
 import app.ultron.assistant.core.info.Web
@@ -129,6 +138,7 @@ interface ActionsModule {
     @Binds @IntoSet fun control(group: ControlActions): ActionGroup
     @Binds @IntoSet fun messages(group: SendActions): ActionGroup
     @Binds @IntoSet fun home(group: HomeActions): ActionGroup
+    @Binds @IntoSet fun offline(group: OfflineActions): ActionGroup
 
     companion object {
         @Provides @ElementsIntoSet
@@ -157,9 +167,9 @@ interface AppModule {
 @InstallIn(SingletonComponent::class)
 interface ServicesModule {
     @Binds fun releaseSource(impl: GitHubReleaseSource): ReleaseSource
-    @Binds fun brain(impl: GeminiBrain): Brain
+    @Binds fun brain(impl: SwitchingBrain): Brain
     @Binds fun secretBox(impl: KeystoreSecretBox): SecretBox
-    @Binds fun speechToText(impl: AndroidSpeechToText): SpeechToText
+    @Binds fun speechToText(impl: SwitchingSpeech): SpeechToText
     @Binds fun speaker(impl: AndroidSpeaker): Speaker
     @Binds fun contacts(impl: AndroidContacts): Contacts
     @Binds fun alarmClock(impl: AndroidAlarmClock): AlarmClock
@@ -169,6 +179,9 @@ interface ServicesModule {
     @Binds fun screen(impl: AndroidScreen): Screen
     @Binds fun links(impl: AndroidLinks): LinkOpener
     @Binds fun web(impl: HttpWeb): Web
+    @Binds fun hearing(impl: SherpaHearing): HearingEngine
+    @Binds fun microphone(impl: AndroidMicrophone): Microphone
+    @Binds fun phoneModel(impl: LiteRtModel): PhoneModel
     @Binds fun homeNet(impl: AndroidHomeNet): HomeNet
     @Binds fun placeFinder(impl: AndroidPlaceFinder): PlaceFinder
     @Binds fun calendarBox(impl: AndroidCalendarBox): CalendarBox

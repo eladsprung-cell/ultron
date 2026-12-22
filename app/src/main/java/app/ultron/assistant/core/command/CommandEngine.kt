@@ -66,7 +66,7 @@ class CommandEngine @Inject constructor() {
     }
 
     private companion object {
-        val FILES = listOf("phone", "sound", "time", "lists", "messages", "control", "info", "home")
+        val FILES = listOf("phone", "sound", "time", "lists", "messages", "control", "info", "home", "offline")
 
         /** Between two commands: "and", "then", a comma, or a Hebrew ו at the start of a word. */
         val JOINT = Regex("""\s*(?:,|;|\.)\s+(?:and |then |and then |ואז |אחר כך )?|\s+(?:and then|and|then|ואז|ואחר כך)\s+|\s+ו(?=[א-ת]{3})""", RegexOption.IGNORE_CASE)

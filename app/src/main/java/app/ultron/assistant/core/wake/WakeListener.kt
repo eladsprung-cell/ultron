@@ -13,6 +13,9 @@ import kotlin.concurrent.thread
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 
 /**
@@ -28,6 +31,11 @@ class AudioFeed(start: List<ShortArray>) {
 
     fun add(chunk: ShortArray) { if (open) queue.offer(chunk.copyOf()) }
     fun close() { open = false }
+
+    /** The same sound for a recognizer inside the app. */
+    fun sound(): Flow<ShortArray> = flow {
+        while (open || queue.isNotEmpty()) emit(queue.poll(100, java.util.concurrent.TimeUnit.MILLISECONDS) ?: continue)
+    }.flowOn(Dispatchers.IO)
 
     /** The end that the recognizer reads: 16 kHz, one channel, 16 bits. */
     fun read(): ParcelFileDescriptor {

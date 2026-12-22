@@ -20,6 +20,12 @@ enum class BriefingPart(val private: Boolean = false) { WEATHER, CALENDAR(true),
 /** How much Ultron reads aloud from notifications while the phone is locked. */
 enum class LockedReading { OFF, NAMES, FULL }
 
+/** Who turns speech into text. AUTO is the phone's recognizer, and Ultron's own without internet. */
+enum class HearWith { AUTO, ANDROID, ULTRON }
+
+/** Who answers in the chat. */
+enum class ThinkWith { AUTO, CLOUD, PHONE }
+
 enum class SpeechLanguage { AUTO, HEBREW, ENGLISH }
 
 data class UltronSettings(
@@ -68,6 +74,10 @@ data class UltronSettings(
     /** The actions of the buttons widget. */
     val quickActions: List<String> = listOf("flashlight_toggle", "weather", "briefing", "battery_status"),
     val widgetAnswer: Boolean = true,
+    val hearWith: HearWith = HearWith.AUTO,
+    val thinkWith: ThinkWith = ThinkWith.AUTO,
+    /** Whether large downloads may use mobile data. */
+    val modelsOnMobile: Boolean = false,
 ) {
     fun voice(language: Language) = if (language == Language.HEBREW) hebrewVoice else englishVoice
 }
@@ -117,6 +127,9 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[QUICK_TIMER] = new.quickTimerMinutes
             saved[QUICK_ACTIONS] = new.quickActions.joinToString(",")
             saved[WIDGET_ANSWER] = new.widgetAnswer
+            saved[HEAR_WITH] = new.hearWith.name
+            saved[THINK_WITH] = new.thinkWith.name
+            saved[MODELS_ON_MOBILE] = new.modelsOnMobile
             if (new.alertsToCloud == null) saved -= ALERTS_TO_CLOUD else saved[ALERTS_TO_CLOUD] = new.alertsToCloud
         }
     }
@@ -158,10 +171,16 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             quickTimerMinutes = saved[QUICK_TIMER] ?: defaults.quickTimerMinutes,
             quickActions = saved[QUICK_ACTIONS]?.split(',') ?: defaults.quickActions,
             widgetAnswer = saved[WIDGET_ANSWER] ?: defaults.widgetAnswer,
+            hearWith = HearWith.entries.find { it.name == saved[HEAR_WITH] } ?: defaults.hearWith,
+            thinkWith = ThinkWith.entries.find { it.name == saved[THINK_WITH] } ?: defaults.thinkWith,
+            modelsOnMobile = saved[MODELS_ON_MOBILE] ?: defaults.modelsOnMobile,
         )
     }
 
     private companion object {
+        val HEAR_WITH = stringPreferencesKey("hear_with")
+        val THINK_WITH = stringPreferencesKey("think_with")
+        val MODELS_ON_MOBILE = booleanPreferencesKey("models_on_mobile")
         val CITY = stringPreferencesKey("city")
         val NEWS_FEEDS = stringSetPreferencesKey("news_feeds")
         val OWN_FEEDS = stringSetPreferencesKey("own_feeds")

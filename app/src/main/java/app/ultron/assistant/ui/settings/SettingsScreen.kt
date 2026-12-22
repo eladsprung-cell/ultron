@@ -45,6 +45,7 @@ fun SettingsScreen(open: (String) -> Unit, viewModel: SettingsViewModel = hiltVi
             R.string.settings_brain,
             stringResource(if (hasKey) R.string.settings_brain_on else R.string.settings_brain_off),
         ) { open(SettingsRoute.BRAIN) }
+        LinkRow(R.string.settings_offline, stringResource(R.string.settings_offline_hint)) { open(SettingsRoute.OFFLINE) }
         LinkRow(R.string.settings_voice, stringResource(R.string.settings_voice_hint)) { open(SettingsRoute.VOICE) }
         LinkRow(R.string.settings_wake, stringResource(R.string.settings_wake_hint)) { open(SettingsRoute.WAKE) }
         LinkRow(R.string.dictation, stringResource(R.string.settings_dictation_hint)) { open(SettingsRoute.DICTATION) }

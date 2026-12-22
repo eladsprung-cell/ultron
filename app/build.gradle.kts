@@ -70,7 +70,11 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
-        unitTests.all { it.maxParallelForks = 2 }
+        unitTests.all {
+            it.maxParallelForks = 2
+            // For LocalSpeechRealTest: a folder with sherpa-onnx's desktop library.
+            System.getenv("ULTRON_NATIVE")?.let { folder -> it.jvmArgs("-Djava.library.path=$folder") }
+        }
     }
 }
 
@@ -98,9 +102,13 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.hilt.android)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.androidx.work)
+    implementation(libs.litertlm)
     implementation(libs.mlkit.translate)
     implementation(libs.okhttp)
     implementation(libs.onnxruntime.android)
+    // With its own ONNX runtime inside, so it cannot clash with the one of the wake word.
+    implementation(variantOf(libs.sherpa.onnx) { artifactType("aar") })
     ksp(libs.androidx.room.compiler)
     ksp(libs.hilt.compiler)
 

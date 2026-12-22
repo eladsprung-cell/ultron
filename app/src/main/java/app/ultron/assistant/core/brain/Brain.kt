@@ -3,7 +3,7 @@ package app.ultron.assistant.core.brain
 import app.ultron.assistant.core.action.ActionDefinition
 import kotlinx.coroutines.flow.Flow
 
-enum class BrainError { NO_KEY, WRONG_KEY, LIMIT, OFFLINE, REGION, BLOCKED, NO_MODEL, SERVER, EMPTY }
+enum class BrainError { NO_KEY, WRONG_KEY, LIMIT, OFFLINE, REGION, BLOCKED, NO_MODEL, SERVER, EMPTY, LIVE_INFO, PHONE_MODEL }
 
 class BrainException(val error: BrainError, cause: Throwable? = null) : Exception(error.name, cause)
 
@@ -18,18 +18,25 @@ data class BrainRequest(
     val instructions: String,
     val turns: List<BrainTurn>,
     val actions: List<ActionDefinition>,
+    /** For work that a small model on the phone cannot do well. */
+    val needsCloud: Boolean = false,
 )
 
 sealed interface BrainEvent {
     data class Text(val text: String) : BrainEvent
+    /** Which brain answers. Comes before the text. */
+    data class Answering(val onPhone: Boolean) : BrainEvent
     /** The chosen model stopped being available, so another one was picked. */
     data class ModelChanged(val from: String, val to: String) : BrainEvent
 }
 
-/** A cloud AI service. Gemini is the first one. */
+/** An AI: Gemini in the cloud, or a small model on the phone. */
 interface Brain {
     /** False when it cannot be used at all, such as with no key. */
     val ready: Boolean
+
+    /** False when only the small model on the phone can answer. */
+    val cloudReady: Boolean get() = ready
 
     /** Throws [BrainException] when [key] does not work. */
     suspend fun test(key: String)

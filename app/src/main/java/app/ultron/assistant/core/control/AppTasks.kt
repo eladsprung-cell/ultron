@@ -280,7 +280,7 @@ class AppTasks @Inject constructor(
         val actions = STEPS.mapNotNull { registry.get().find(it) } + OWN_STEPS
         try {
             val said = StringBuilder()
-            brain.reply(BrainRequest(INSTRUCTIONS, listOf(BrainTurn(true, message, picture)), actions)) { id, arguments -> throw Chosen(id, arguments) }
+            brain.reply(BrainRequest(INSTRUCTIONS, listOf(BrainTurn(true, message, picture)), actions, needsCloud = true)) { id, arguments -> throw Chosen(id, arguments) }
                 .collect { if (it is BrainEvent.Text) said.append(it.text) }
             return Chosen(DONE, mapOf("summary" to said.toString().ifBlank { "?" }))
         } catch (chosen: Chosen) {

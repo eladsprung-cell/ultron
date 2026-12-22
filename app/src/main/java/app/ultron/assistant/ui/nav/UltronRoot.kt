@@ -34,6 +34,8 @@ import app.ultron.assistant.ui.hub.HubScenesScreen
 import app.ultron.assistant.ui.hub.HubScreen
 import app.ultron.assistant.ui.lists.ListsScreen
 import app.ultron.assistant.ui.messages.MessagesScreen
+import app.ultron.assistant.ui.offline.HearingTestScreen
+import app.ultron.assistant.ui.offline.OfflineScreen
 import app.ultron.assistant.ui.settings.AlertsScreen
 import app.ultron.assistant.ui.settings.BrainScreen
 import app.ultron.assistant.ui.settings.ControlScreen
@@ -74,11 +76,13 @@ private const val CHAT_CAPABILITIES = "chat/capabilities"
 /** Screens that a command can open, by the names used in the phrase files. */
 private val SCREENS = mapOf(
     "lists" to Tab.LISTS.route, "ultron_settings" to Tab.SETTINGS.route, "messages" to Tab.MESSAGES.route, "chat" to CHAT_MAIN,
-    "history" to CHAT_HISTORY, "translate" to SettingsRoute.TRANSLATE, "capabilities" to CHAT_CAPABILITIES,
+    "history" to CHAT_HISTORY, "translate" to SettingsRoute.TRANSLATE, "offline" to SettingsRoute.OFFLINE, "capabilities" to CHAT_CAPABILITIES,
 )
 
 object SettingsRoute {
     const val BRAIN = "settings/brain"
+    const val OFFLINE = "settings/offline"
+    const val HEARING_TEST = "settings/hearing_test"
     const val VOICE = "settings/voice"
     const val WAKE = "settings/wake"
     const val DICTATION = "settings/dictation"
@@ -154,6 +158,8 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
                 val back: () -> Unit = { nav.popBackStack() }
                 composable(SettingsRoute.MAIN) { SettingsScreen(open = { nav.navigate(it) { launchSingleTop = true } }) }
                 composable(SettingsRoute.BRAIN) { BrainScreen(back) }
+                composable(SettingsRoute.OFFLINE) { OfflineScreen(back, { nav.navigate(SettingsRoute.HEARING_TEST) }) }
+                composable(SettingsRoute.HEARING_TEST) { HearingTestScreen(back) }
                 composable(SettingsRoute.VOICE) { VoiceScreen(back) }
                 composable(SettingsRoute.WAKE) { WakeScreen(back, openPermissions = { nav.navigate(SettingsRoute.PERMISSIONS) }) }
                 composable(SettingsRoute.DICTATION) { DictationScreen(back, openPermissions = { nav.navigate(SettingsRoute.PERMISSIONS) }) }

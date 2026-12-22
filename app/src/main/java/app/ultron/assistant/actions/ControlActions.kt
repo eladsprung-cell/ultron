@@ -101,7 +101,7 @@ class ControlActions @Inject constructor(
     }
 
     private suspend fun askedForCloud(ready: Map<String, Any>, hebrew: String, english: String): Preparation {
-        if (!brain.ready) return rejected("בשביל זה צריך מפתח Gemini חינמי: הגדרות > המוח.", "This needs a free Gemini key: Settings > Brain.")
+        if (!brain.cloudReady) return rejected("בשביל זה צריך מפתח Gemini חינמי: הגדרות > המוח.", "This needs a free Gemini key: Settings > Brain.")
         if (!device.isOnline()) return rejected("בשביל זה צריך אינטרנט.", "This needs internet.")
         return when (settings.current().screenToCloud) {
             true -> Preparation.Ready(ready)

@@ -49,4 +49,6 @@ fun BrainError.message() = when (this) {
     BrainError.NO_MODEL -> R.string.brain_err_no_model
     BrainError.SERVER -> R.string.brain_err_server
     BrainError.EMPTY -> R.string.brain_err_empty
+    BrainError.LIVE_INFO -> R.string.brain_err_live
+    BrainError.PHONE_MODEL -> R.string.brain_err_phone
 }

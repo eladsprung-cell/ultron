@@ -279,11 +279,13 @@ class ChatEngine @Inject constructor(
         val answer = StringBuilder()
         val sentences = SentenceSplitter()
         var error: BrainError? = null
+        var onPhone: Boolean? = null
         mutableState.update { it.copy(thinking = true, answer = null) }
         try {
             brain.reply(request(conversation)) { id, arguments -> act(conversation, id, arguments, language, spoken) }
                 .collect { event ->
                     when (event) {
+                        is BrainEvent.Answering -> onPhone = event.onPhone
                         is BrainEvent.ModelChanged -> mutableState.update { it.copy(modelChange = event) }
                         is BrainEvent.Text -> {
                             if (spoken) sentences.add(event.text).forEach(::say)
@@ -296,7 +298,7 @@ class ChatEngine @Inject constructor(
             error = e.error
         } finally {
             withContext(NonCancellable) {
-                if (answer.isNotBlank()) chats.add(conversation, fromUser = false, text = plainText(answer.toString()).trim())
+                if (answer.isNotBlank()) chats.add(conversation, fromUser = false, text = plainText(answer.toString()).trim(), onPhone = onPhone)
                 error?.let { chats.add(conversation, fromUser = false, text = "", error = it.name) }
                 val reply = error?.let { texts.error(it, language) } ?: plainText(answer.toString()).trim()
                 mutableState.update { it.copy(thinking = false, answer = null, reply = reply, replyIsPrivate = false, failed = error != null) }

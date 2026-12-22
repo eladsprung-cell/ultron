@@ -18,7 +18,7 @@ class Summarizer @Inject constructor(private val brain: Brain) {
         """.trimIndent()
         val answer = StringBuilder()
         return try {
-            brain.reply(BrainRequest(instructions, listOf(BrainTurn(true, "===DATA===\n${text.replace("===DATA===", "").take(MOST_LETTERS)}\n===DATA===")), emptyList())) { _, _ -> "Not possible here." }
+            brain.reply(BrainRequest(instructions, listOf(BrainTurn(true, "===DATA===\n${text.replace("===DATA===", "").take(MOST_LETTERS)}\n===DATA===")), emptyList(), needsCloud = true)) { _, _ -> "Not possible here." }
                 .collect { if (it is BrainEvent.Text) answer.append(it.text) }
             answer.toString().trim().ifEmpty { null }
         } catch (_: BrainException) {

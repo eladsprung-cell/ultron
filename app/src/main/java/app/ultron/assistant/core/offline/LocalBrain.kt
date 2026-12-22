@@ -1,0 +1,194 @@
+package app.ultron.assistant.core.offline
+
+import android.content.Context
+import app.ultron.assistant.core.action.DeviceState
+import app.ultron.assistant.core.brain.Brain
+import app.ultron.assistant.core.brain.BrainError
+import app.ultron.assistant.core.brain.BrainEvent
+import app.ultron.assistant.core.brain.BrainException
+import app.ultron.assistant.core.brain.BrainRequest
+import app.ultron.assistant.core.brain.BrainTurn
+import app.ultron.assistant.core.brain.GeminiBrain
+import app.ultron.assistant.core.settings.SettingsStore
+import app.ultron.assistant.core.settings.ThinkWith
+import app.ultron.assistant.core.speech.Language
+import com.google.ai.edge.litertlm.Backend
+import com.google.ai.edge.litertlm.Contents
+import com.google.ai.edge.litertlm.ConversationConfig
+import com.google.ai.edge.litertlm.Engine
+import com.google.ai.edge.litertlm.EngineConfig
+import com.google.ai.edge.litertlm.Message
+import com.google.ai.edge.litertlm.SamplerConfig
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.File
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+/** A language model in a file. */
+interface PhoneModel {
+    /** Slow, and takes a lot of memory. */
+    fun open(file: File)
+    fun close()
+    /** [turns] ends with what the user says now. */
+    fun answer(instructions: String, turns: List<BrainTurn>): Flow<String>
+}
+
+/** Google's LiteRT-LM. It runs on the processor, because the graphics chip fails on some phones. */
+class LiteRtModel @Inject constructor(@param:ApplicationContext private val context: Context) : PhoneModel {
+    private var engine: Engine? = null
+
+    override fun open(file: File) {
+        engine = Engine(EngineConfig(modelPath = file.path, backend = Backend.CPU(), maxNumTokens = MOST_TOKENS, cacheDir = context.cacheDir.path)).also { it.initialize() }
+    }
+
+    override fun close() { engine?.close(); engine = null }
+
+    override fun answer(instructions: String, turns: List<BrainTurn>): Flow<String> = flow {
+        val history = turns.dropLast(1).map { if (it.fromUser) Message.user(it.text) else Message.model(it.text) }
+        val setup = ConversationConfig(systemInstruction = Contents.of(instructions), initialMessages = history, samplerConfig = SamplerConfig(topK = 40, topP = 0.9, temperature = 0.6))
+        checkNotNull(engine).createConversation(setup).use { conversation ->
+            conversation.sendMessageAsync(turns.last().text, mapOf("enable_thinking" to false)).collect { emit(it.toString()) }
+        }
+    }
+
+    private companion object { const val MOST_TOKENS = 2_048 }
+}
+
+/** Simple chat with a small model on the phone. It gets no actions: commands never depend on it. */
+@Singleton
+class LocalBrain @Inject constructor(private val models: ModelStore, private val model: PhoneModel) : Brain {
+    private val lock = Mutex()
+    private val scope = CoroutineScope(Dispatchers.Default)
+    private var open: String? = null
+    private var release: Job? = null
+
+    override val ready get() = models.ready(ModelUse.CHAT) != null
+    override val cloudReady get() = false
+    override suspend fun test(key: String) = Unit
+    override suspend fun models() = emptyList<app.ultron.assistant.core.brain.BrainModel>()
+
+    override fun reply(request: BrainRequest, act: suspend (String, Map<String, Any>) -> String): Flow<BrainEvent> = flow {
+        val question = request.turns.last().text
+        if (needsLiveInfo(question)) throw BrainException(BrainError.LIVE_INFO)
+        lock.withLock {
+            val chosen = models.ready(ModelUse.CHAT) ?: throw BrainException(BrainError.NO_MODEL)
+            release?.cancel()
+            try {
+                if (open != chosen.id) {
+                    close()
+                    model.open(File(models.folder(chosen), chosen.files.single().name))
+                    open = chosen.id
+                }
+                emit(BrainEvent.Answering(onPhone = true))
+                val hebrew = Language.dominant(question) == Language.HEBREW
+                var said = false
+                val thoughts = WithoutThoughts()
+                model.answer(instructions(hebrew), request.turns.takeLast(MOST_TURNS)).collect { piece ->
+                    val text = thoughts.add(piece)
+                    if (text.isNotEmpty()) { said = true; emit(BrainEvent.Text(text)) }
+                }
+                if (!said) throw BrainException(BrainError.EMPTY)
+            } catch (problem: BrainException) {
+                throw problem
+            } catch (stopped: kotlinx.coroutines.CancellationException) {
+                throw stopped
+            } catch (problem: Exception) {
+                close()
+                throw BrainException(BrainError.PHONE_MODEL, problem)
+            } finally {
+                release = scope.launch { delay(KEEP_MILLIS); lock.withLock { close() } }
+            }
+        }
+    }.flowOn(Dispatchers.Default)
+
+    private fun close() { if (open != null) model.close(); open = null }
+
+    /** Gives the memory back at once, for example before the file is deleted. */
+    suspend fun letGo() = lock.withLock { close() }
+
+    companion object {
+        private const val KEEP_MILLIS = 90_000L
+        private const val MOST_TURNS = 7
+
+        internal fun instructions(hebrew: Boolean) = if (hebrew) {
+            "אתה אולטרון, עוזר ידידותי בטלפון. דבר על עצמך בלשון זכר. ענה בעברית פשוטה, במשפט אחד עד שלושה, בלי עיצוב. " +
+                "אין לך אינטרנט ואין לך מידע עדכני. אם אינך בטוח, אמור: אני לא בטוח. לעולם אל תמציא עובדות, ואל תגיד שביצעת פעולה בטלפון."
+        } else {
+            "You are Ultron, a friendly assistant on a phone. Answer in one to three short plain sentences. You have no internet and no current information. " +
+                "If you are not sure, say: I am not sure. Never make up facts, and never say that you did something on the phone."
+        }
+
+        private val LIVE = Regex(
+            """\b(weather|forecast|temperature outside|rain(?:ing)?|news|headlines|score|who won|stock|bitcoin|exchange rate|price of|how much (?:is|does|costs?)|traffic|flight|latest|current(?:ly)?|right now|this week|today'?s|open now|prime minister|president)\b|""" +
+                """מזג.?ה?אוויר|תחזית|גשם|חדשות|כותרות|תוצאה|תוצאות|מי ניצח|מניה|מניות|ביטקוין|שער ה|כמה עולה|מחיר|פקקים|טיסה|עדכני|כרגע|השבוע|פתוח עכשיו|ראש הממשלה|נשיא""",
+            RegexOption.IGNORE_CASE,
+        )
+
+        /** Questions whose answer changes. A model without internet can only guess, so it is not asked. */
+        fun needsLiveInfo(text: String) = LIVE.containsMatchIn(text)
+    }
+}
+
+/** Some models first write what they think between two marks. That is not part of the answer. */
+internal class WithoutThoughts {
+    private var waiting = ""
+    private var inside = false
+    fun add(piece: String): String {
+        waiting += piece
+        val out = StringBuilder()
+        while (true) {
+            val mark = if (inside) "</think>" else "<think>"
+            val at = waiting.indexOf(mark)
+            if (at >= 0) {
+                if (!inside) out.append(waiting, 0, at)
+                waiting = waiting.substring(at + mark.length)
+                inside = !inside
+                continue
+            }
+            // The end may be the start of a mark.
+            val keep = (minOf(mark.length - 1, waiting.length) downTo 1).firstOrNull { mark.startsWith(waiting.takeLast(it)) } ?: 0
+            if (!inside) out.append(waiting, 0, waiting.length - keep)
+            waiting = waiting.takeLast(keep)
+            return out.toString()
+        }
+    }
+}
+
+/** The cloud when there is internet and a key, otherwise the phone. */
+@Singleton
+class SwitchingBrain @Inject constructor(private val cloud: GeminiBrain, private val phone: LocalBrain, private val settings: SettingsStore, private val device: DeviceState) : Brain {
+    override val ready get() = cloud.ready || phone.ready
+    override val cloudReady get() = cloud.ready
+    override suspend fun test(key: String) = cloud.test(key)
+    override suspend fun models() = cloud.models()
+
+    override fun reply(request: BrainRequest, act: suspend (String, Map<String, Any>) -> String): Flow<BrainEvent> = flow {
+        val choice = settings.current().thinkWith
+        val online = device.isOnline()
+        val local = !request.needsCloud && phone.ready && choice != ThinkWith.CLOUD
+        if (local && (choice == ThinkWith.PHONE || !online || !cloud.ready)) return@flow phone.reply(request, act).collect { emit(it) }
+        if (!cloud.ready) throw BrainException(BrainError.NO_KEY)
+        if (!online) throw BrainException(BrainError.OFFLINE)
+        var started = false
+        emit(BrainEvent.Answering(onPhone = false))
+        try {
+            cloud.reply(request) { id, arguments -> started = true; act(id, arguments) }.collect { if (it is BrainEvent.Text) started = true; emit(it) }
+        } catch (problem: BrainException) {
+            // The internet stopped before the answer began.
+            if (!local || started || problem.error !in TEMPORARY) throw problem
+            phone.reply(request, act).collect { emit(it) }
+        }
+    }
+
+    private companion object { val TEMPORARY = setOf(BrainError.OFFLINE, BrainError.SERVER, BrainError.LIMIT) }
+}
