@@ -1,7 +1,8 @@
 # Release setup (once, about 20 minutes)
 
-Do this on your laptop. The key, its password and the token go only into GitHub's secrets page.
-**Never paste them into Claude Code, a chat or a file in a repository.**
+Do this on your laptop. The key, its password and the token go into GitHub's secrets page.
+**Never paste them into Claude Code or a chat, or put them in `ultron` or `ultron-releases`.**
+The only exception is the key file itself, which part 2 backs up in a separate private repo.
 
 ## 1. Create the signing key
 
@@ -25,13 +26,18 @@ You now have `ultron-release.p12` in your home folder.
 
 ## 2. Back it up
 
-1. Save the password in a password manager.
-2. Copy `ultron-release.p12` to two places, for example a USB stick and your private Google Drive.
-3. Check that a copy opens: run this in the folder of the copy, type the password, and look for `ultron`.
+1. Save the password in a password manager. Use a long one (20 characters or more): it is all that protects the key if someone gets the file.
+2. **Copy 1, GitHub:** open https://github.com/eladsprung-cell/ultron-key-backup/upload/main, drop in `ultron-release.p12` and choose **Commit changes**. Upload only that file, never the password. Keep this repo private.
+3. **Copy 2, outside GitHub:** put the same file on a USB stick or in your private Google Drive, in case you lose the GitHub account.
+4. **Check the backup:** download the file from GitHub into a different folder, open a terminal there, and run this. Type the password and look for `ultron`.
 
    ```bash
    keytool -list -keystore ultron-release.p12
    ```
+
+The secrets in part 5 are not a backup: GitHub never shows a secret again after you save it.
+
+A Claude Code session that has `ultron-key-backup` attached can read the files in it. To keep the key fully separate, upload it after that session ends, and do not attach the repo to new sessions.
 
 ## 3. Create the public repo
 
