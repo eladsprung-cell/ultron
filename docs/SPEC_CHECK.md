@@ -25,7 +25,7 @@ Checked on 2026-12-22 against `docs/SPEC.md` and `docs/PROMPTS.md`. Code paths s
 |---|---|---|
 | Chat with word-by-word answers, both voices | working | `ui/chat/`, `core/chat/ChatEngine.kt` |
 | Own API key pasted in the app, and commands without a key | working | `core/brain/GeminiBrain.kt`, `core/security/ApiKeyStore.kt`. Not tried with a real key |
-| Small model on the phone | limited | `core/offline/LocalBrain.kt`. Chat only, no actions. Its Hebrew was not measured |
+| Small model on the phone | limited | `core/offline/LocalBrain.kt`. Chat only, no actions. Good in English. Hebrew is translated both ways, and that was not measured. `docs/OFFLINE.md` |
 | Remembers facts, "What do you remember?" | working | `core/memory/` |
 | "What can you do?" reads the full list | working | Opens the list of all actions with a search, and says a summary. Reading 270 aloud would take many minutes |
 
@@ -69,7 +69,8 @@ Checked on 2026-12-22 against `docs/SPEC.md` and `docs/PROMPTS.md`. Code paths s
 
 | Spec line | Status | Where, and why |
 |---|---|---|
-| Weather, news, exchange rates | limited | `core/info/`. Built from the documentation. The live answers were not checked from the build machine |
+| News, exchange rates | working | `core/info/`. The app's code read the real answers of all of them on 2026-12-22 |
+| Weather | limited | `core/info/Weather.kt`. The real city search was checked, the real forecast was not |
 | Sports, travel time | limited | Opens a search or the route. No free official service was found |
 | Translation | working | `core/translate/`, on the phone |
 | Google, YouTube and Maps search, navigation | working | `actions/InfoActions.kt`, `actions/ControlActions.kt` |

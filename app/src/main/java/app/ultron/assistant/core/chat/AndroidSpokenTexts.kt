@@ -51,4 +51,5 @@ fun BrainError.message() = when (this) {
     BrainError.EMPTY -> R.string.brain_err_empty
     BrainError.LIVE_INFO -> R.string.brain_err_live
     BrainError.PHONE_MODEL -> R.string.brain_err_phone
+    BrainError.NO_TRANSLATION -> R.string.brain_err_translation
 }

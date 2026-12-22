@@ -12,6 +12,8 @@ import app.ultron.assistant.core.brain.GeminiBrain
 import app.ultron.assistant.core.settings.SettingsStore
 import app.ultron.assistant.core.settings.ThinkWith
 import app.ultron.assistant.core.speech.Language
+import app.ultron.assistant.core.translate.Translated
+import app.ultron.assistant.core.translate.Translator
 import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.Contents
 import com.google.ai.edge.litertlm.ConversationConfig
@@ -33,6 +35,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** A language model in a file. */
 interface PhoneModel {
@@ -64,9 +67,14 @@ class LiteRtModel @Inject constructor(@param:ApplicationContext private val cont
     private companion object { const val MOST_TOKENS = 2_048 }
 }
 
-/** Simple chat with a small model on the phone. It gets no actions: commands never depend on it. */
+/**
+ * Simple chat with a small model on the phone. These models invent facts when they write Hebrew, so a Hebrew question is translated
+ * to English on the phone, and the answer is translated back.
+ *
+ * It gets no actions: commands never depend on it.
+ */
 @Singleton
-class LocalBrain @Inject constructor(private val models: ModelStore, private val model: PhoneModel) : Brain {
+class LocalBrain @Inject constructor(private val models: ModelStore, private val model: PhoneModel, private val translator: Translator) : Brain {
     private val lock = Mutex()
     private val scope = CoroutineScope(Dispatchers.Default)
     private var open: String? = null
@@ -91,12 +99,17 @@ class LocalBrain @Inject constructor(private val models: ModelStore, private val
                 }
                 emit(BrainEvent.Answering(onPhone = true))
                 val hebrew = Language.dominant(question) == Language.HEBREW
+                val turns = request.turns.takeLast(MOST_TURNS).map { turn ->
+                    if (Language.dominant(turn.text) == Language.HEBREW) BrainTurn(turn.fromUser, translate(turn.text, Language.HEBREW, Language.ENGLISH)) else turn
+                }
                 var said = false
                 val thoughts = WithoutThoughts()
-                model.answer(instructions(hebrew), request.turns.takeLast(MOST_TURNS)).collect { piece ->
+                val english = StringBuilder()
+                model.answer(INSTRUCTIONS, turns).collect { piece ->
                     val text = thoughts.add(piece)
-                    if (text.isNotEmpty()) { said = true; emit(BrainEvent.Text(text)) }
+                    if (hebrew) english.append(text) else if (text.isNotEmpty()) { said = true; emit(BrainEvent.Text(text)) }
                 }
+                if (english.isNotBlank()) { said = true; emit(BrainEvent.Text(translate(english.toString().trim(), Language.ENGLISH, Language.HEBREW))) }
                 if (!said) throw BrainException(BrainError.EMPTY)
             } catch (problem: BrainException) {
                 throw problem
@@ -111,6 +124,9 @@ class LocalBrain @Inject constructor(private val models: ModelStore, private val
         }
     }.flowOn(Dispatchers.Default)
 
+    private suspend fun translate(text: String, from: Language, to: Language): String =
+        (withTimeoutOrNull(TRANSLATION_MILLIS) { translator.translate(text, from, to) } as? Translated.Text)?.text ?: throw BrainException(BrainError.NO_TRANSLATION)
+
     private fun close() { if (open != null) model.close(); open = null }
 
     /** Gives the memory back at once, for example before the file is deleted. */
@@ -120,13 +136,10 @@ class LocalBrain @Inject constructor(private val models: ModelStore, private val
         private const val KEEP_MILLIS = 90_000L
         private const val MOST_TURNS = 7
 
-        internal fun instructions(hebrew: Boolean) = if (hebrew) {
-            "אתה אולטרון, עוזר ידידותי בטלפון. דבר על עצמך בלשון זכר. ענה בעברית פשוטה, במשפט אחד עד שלושה, בלי עיצוב. " +
-                "אין לך אינטרנט ואין לך מידע עדכני. אם אינך בטוח, אמור: אני לא בטוח. לעולם אל תמציא עובדות, ואל תגיד שביצעת פעולה בטלפון."
-        } else {
-            "You are Ultron, a friendly assistant on a phone. Answer in one to three short plain sentences. You have no internet and no current information. " +
-                "If you are not sure, say: I am not sure. Never make up facts, and never say that you did something on the phone."
-        }
+        /** Short on purpose. "Say so if you are not sure" made both models refuse even the capital of France. docs/OFFLINE.md */
+        internal const val INSTRUCTIONS = "You are Ultron, a smart and friendly assistant on a phone. Answer in one to three short plain sentences. " +
+            "Use your general knowledge. You cannot control the phone."
+        private const val TRANSLATION_MILLIS = 40_000L
 
         private val LIVE = Regex(
             """\b(weather|forecast|temperature outside|rain(?:ing)?|news|headlines|score|who won|stock|bitcoin|exchange rate|price of|how much (?:is|does|costs?)|traffic|flight|latest|current(?:ly)?|right now|this week|today'?s|open now|prime minister|president)\b|""" +

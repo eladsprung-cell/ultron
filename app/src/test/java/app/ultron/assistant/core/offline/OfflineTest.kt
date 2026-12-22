@@ -125,6 +125,10 @@ class OfflineTest {
     // ---- chat
 
     private val phone = FakePhoneModel()
+    private var translated: (String) -> app.ultron.assistant.core.translate.Translated = { app.ultron.assistant.core.translate.Translated.Text(it) }
+    private val translator = object : app.ultron.assistant.core.translate.Translator {
+        override suspend fun translate(text: String, from: Language, to: Language) = translated("$to: $text")
+    }
     private fun ask(text: String) = BrainRequest("", listOf(BrainTurn(true, text)), emptyList())
     private fun brain(): LocalBrain {
         val model = model()
@@ -132,7 +136,7 @@ class OfflineTest {
         val again = ModelStore(testContext()).also { it.models = listOf(model) }
         server.enqueue(MockResponse.Builder().code(416).build())
         runBlocking { again.fetch("m") }
-        return LocalBrain(again, phone)
+        return LocalBrain(again, phone, translator)
     }
     private suspend fun LocalBrain.text(question: String) = reply(ask(question)) { _, _ -> error("The phone model must not run actions") }.toList()
 
@@ -141,6 +145,20 @@ class OfflineTest {
         val events = brain().text("How are you?")
         assertEquals(BrainEvent.Answering(true), events.first())
         assertEquals("Hello", events.filterIsInstance<BrainEvent.Text>().joinToString("") { it.text })
+    }
+
+    @Test fun `a Hebrew question is answered through English`() = runBlocking {
+        val events = brain().text("כמה רגליים יש לעכביש?")
+        assertEquals("ENGLISH: כמה רגליים יש לעכביש?", phone.asked.single().single().text)
+        assertEquals("HEBREW: Hello", events.filterIsInstance<BrainEvent.Text>().single().text)
+    }
+
+    @Test fun `without the language files it says so, and does not invent an answer`() = runBlocking {
+        translated = { app.ultron.assistant.core.translate.Translated.NoModel }
+        val brain = brain()
+        try { brain.text("כמה רגליים יש לעכביש?"); fail() } catch (e: BrainException) { assertEquals(BrainError.NO_TRANSLATION, e.error) }
+        assertTrue(phone.asked.isEmpty())
+        assertEquals("Hello", brain.text("How are you?").filterIsInstance<BrainEvent.Text>().joinToString("") { it.text })
     }
 
     @Test fun `it never guesses live information`() = runBlocking {

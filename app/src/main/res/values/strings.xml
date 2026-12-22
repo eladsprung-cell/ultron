@@ -559,11 +559,12 @@
     <string name="offline_think_auto">Automatic: the cloud, and the phone without internet or a key</string>
     <string name="offline_think_cloud">Always the cloud</string>
     <string name="offline_think_phone">Always the phone. Your words never leave it</string>
-    <string name="offline_think_note">The model on the phone is small. It is for simple chat, it is often wrong, and it does not run commands. Commands always work without it.</string>
+    <string name="offline_think_note">The model on the phone is small. It is for simple chat, it is often wrong, and it does not run commands. It thinks in English, so Hebrew is translated on the phone both ways. Commands always work without it.</string>
     <string name="offline_credits">Credits and licences</string>
     <string name="chat_by_phone">On the phone, may be wrong</string>
     <string name="chat_by_cloud">Gemini</string>
     <string name="brain_err_live">For that I need the internet, because the answer changes all the time.</string>
+    <string name="brain_err_translation">To chat in Hebrew without internet, I need the translation files. Connect to the internet once and ask again.</string>
     <string name="brain_err_phone">The model on the phone did not start. The phone may be out of memory. Try the smaller one, in Settings &gt; Without internet.</string>
     <string name="perm_place_title">Location all the time</string>
     <string name="perm_place_reason">For routines that start when you arrive at or leave a place, and to remember where earbuds were last connected. Android calls it \"Allow all the time\". Open Permissions &gt; Location, and also turn on the precise location.</string>

@@ -164,10 +164,10 @@ Statuses:
 
 | Feature | Status | Notes |
 |---|---|---|
-| Weather | limited | Open-Meteo. Built from its documentation; the live answer format was not checked yet |
-| News from chosen RSS feeds | limited | ynet, Jerusalem Post, BBC and own feeds. Live feeds not checked yet |
+| Weather | limited | Open-Meteo. The city search was checked with the real service. The forecast was not: the build machine had no requests left that day |
+| News from chosen RSS feeds | working | ynet, Jerusalem Post, BBC and own feeds. Checked with the real feeds on 2026-12-22 |
 | Sports scores | limited | Opens a search. No free official live score service was found |
-| USD / EUR / ILS rates and conversion | limited | Bank of Israel, then Frankfurter. Live answer formats not checked yet |
+| USD / EUR / ILS rates and conversion | working | Bank of Israel, then Frankfurter. Checked with the real services on 2026-12-22 |
 | Google / YouTube / Maps search | working | |
 | Navigation with Waze or Google Maps | working | |
 | Travel time | limited | Opens the route in Waze or Google Maps, which shows the time. The official time services need a payment card |
@@ -225,9 +225,9 @@ Statuses:
 | Offline speech recognition: English | working | 9.9% wrong words on 120 recordings by real people. Not tested on a phone |
 | Model licences and credits | working | Settings > Without internet. Numbers and choices: `docs/OFFLINE.md` |
 | 40-sentence comparison test | working | 20 in each language. Needs Android 13 for the phone's recognizer. The user has to read them |
-| On-device language model for simple chat | limited | Gemma 4 E2B or Qwen3 0.6B. Hebrew quality is not measured yet |
+| On-device language model for simple chat | limited | Gemma 4 E2B or Qwen3 0.6B. Good in English with Gemma. Hebrew is translated on the phone both ways, and that was not measured. See docs/OFFLINE.md |
 | Smaller model choice, loaded only when needed | working | |
-| Model downloads: size, progress, resume, file check, delete | working | Tested against a fake server. The real addresses are not checked yet |
+| Model downloads: size, progress, resume, file check, delete | working | The real addresses, sizes and hashes were checked on 2026-12-22. Not tried on a phone |
 | Automatic cloud / local switching, shows which brain answered | working | |
 | All listed features work in airplane mode | working | None of them asks for internet in the code. Not tested on a phone |
 | Immediate message when something needs internet | working | |

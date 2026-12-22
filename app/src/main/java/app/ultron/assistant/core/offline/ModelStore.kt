@@ -49,7 +49,7 @@ data class OfflineModel(val id: String, val use: ModelUse, val name: String, val
 
 private const val HUB = "https://huggingface.co"
 private const val HE = "$HUB/ivrit-ai/zipformer2-66m-streaming-he/resolve/ee769a2a13b887f91572eec349458bfb0fe79e7a/sherpa-onnx"
-private const val EN = "$HUB/csukuangfj/sherpa-onnx-nemo-streaming-fast-conformer-transducer-en-1040ms-int8/resolve/main"
+private const val EN = "$HUB/csukuangfj/sherpa-onnx-nemo-streaming-fast-conformer-transducer-en-1040ms-int8/resolve/8fa6b38d75fcaff6ecbf94f52f2e0e0b7395da22"
 
 val OFFLINE_MODELS = listOf(
     OfflineModel(
@@ -78,14 +78,14 @@ val OFFLINE_MODELS = listOf(
         listOf(ModelFile("speaker.onnx", listOf("https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_eres2net_base_200k_sv_zh-cn_16k-common.onnx"), 39_593_766, "78d4730ad5a6dc1ed86914e2d76c796c6bfc6852f558dd1cbb9b16abd3c3f672")),
     ),
     OfflineModel(
-        "chat_small", ModelUse.CHAT, "Qwen3 0.6B", LocalizedText("שיחה פשוטה בלי אינטרנט. קטן ומהיר, וטועה הרבה, במיוחד בעברית", "Simple chat without internet. Small and quick, and often wrong, mostly in Hebrew"),
+        "chat_small", ModelUse.CHAT, "Qwen3 0.6B", LocalizedText("שיחה פשוטה בלי אינטרנט. קטן ומהיר, וטועה בערך בתשובה אחת מכל שלוש", "Simple chat without internet. Small and quick, and wrong in about one answer of three"),
         "Qwen3-0.6B, Alibaba Cloud. Apache 2.0. Converted by the LiteRT community", "$HUB/litert-community/Qwen3-0.6B",
-        listOf(ModelFile("model.litertlm", listOf("$HUB/litert-community/Qwen3-0.6B/resolve/main/Qwen3-0.6B.litertlm"), 614_000_000, null)), memory = 6,
+        listOf(ModelFile("model.litertlm", listOf("$HUB/litert-community/Qwen3-0.6B/resolve/8d42ab5f1db14cad987fac57aeb17d070f9e180d/Qwen3-0.6B.litertlm"), 613_722_264, "c5f39b4191926786c3e6668b62af4d6eb15248dfc7a5348252a9b406f33f2108")), memory = 6,
     ),
     OfflineModel(
         "chat_large", ModelUse.CHAT, "Gemma 4 E2B", LocalizedText("שיחה פשוטה בלי אינטרנט. טוב יותר, אבל גדול ואיטי. בטלפון עם 8 גיגה זיכרון הוא עלול לסגור אפליקציות אחרות", "Simple chat without internet. Better, but large and slower. On a phone with 8 GB of memory it can close other apps"),
         "Gemma 4 E2B, Google. Apache 2.0", "$HUB/litert-community/gemma-4-E2B-it-litert-lm",
-        listOf(ModelFile("model.litertlm", listOf("$HUB/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it.litertlm"), 2_583_000_000, null)), memory = 8,
+        listOf(ModelFile("model.litertlm", listOf("$HUB/litert-community/gemma-4-E2B-it-litert-lm/resolve/c6a1202a829ddd234650c1adaebfa7215c935c8b/gemma-4-E2B-it.litertlm"), 2_481_831_936, "3bbd6af6e175fec302cf1a0ebbbf13a0dd15a446215e20abec980042d9f27415")), memory = 8,
     ),
 )
 
@@ -231,7 +231,7 @@ class ModelStore @Inject constructor(@param:ApplicationContext private val conte
 }
 
 class DownloadWorker(context: Context, parameters: WorkerParameters) : CoroutineWorker(context, parameters) {
-    @EntryPoint @InstallIn(SingletonComponent::class) interface Parts { fun models(): ModelStore }
+    @EntryPoint @InstallIn(SingletonComponent::class) interface Parts { fun models(): ModelStore; fun translator(): app.ultron.assistant.core.translate.Translator }
 
     override suspend fun getForegroundInfo(): ForegroundInfo {
         val words = applicationContext.inAppLanguage()
@@ -246,7 +246,13 @@ class DownloadWorker(context: Context, parameters: WorkerParameters) : Coroutine
         // Without this the system stops a long download after ten minutes. It then goes on by itself later.
         runCatching { setForeground(getForegroundInfo()) }
         return try {
-            models.fetch(inputData.getString("id") ?: return Result.failure())
+            val id = inputData.getString("id") ?: return Result.failure()
+            models.fetch(id)
+            // In Hebrew the chat model needs the translation files too. If they do not arrive now, the first Hebrew question tries again.
+            if (OFFLINE_MODELS.any { it.id == id && it.use == ModelUse.CHAT }) runCatching {
+                val translator = EntryPointAccessors.fromApplication(applicationContext, Parts::class.java).translator()
+                translator.translate("שלום", app.ultron.assistant.core.speech.Language.HEBREW, app.ultron.assistant.core.speech.Language.ENGLISH)
+            }
             Result.success()
         } catch (_: IOException) {
             Result.retry()
