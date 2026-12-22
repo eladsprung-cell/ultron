@@ -5,7 +5,7 @@ import androidx.annotation.StringRes
 import app.ultron.assistant.R
 
 /** The stage this build contains. Permissions of later stages are listed, but never requested. */
-const val CURRENT_STAGE = 9
+const val CURRENT_STAGE = 10
 
 /** Every permission Ultron will ever ask for, and the stage whose features first need it. */
 enum class AppPermission(

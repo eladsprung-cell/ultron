@@ -7,7 +7,7 @@ plugins {
 }
 
 // The one place to change the version. 0.<stage + 1>.<fix>; stage 12 becomes 1.0.0.
-val appVersion = "0.10.0"
+val appVersion = "0.11.0"
 val (major, minor, patch) = appVersion.split(".").map(String::toInt)
 
 // The permanent signing key is passed in by GitHub Actions. It is never stored in this repo.
@@ -67,6 +67,9 @@ android {
     lint {
         error += listOf("MissingTranslation", "ExtraTranslation", "HardcodedText")
     }
+
+    // Only arm64 is shipped. The other builds of sherpa-onnx and ONNX Runtime contain a file with the same name.
+    packaging.jniLibs.excludes += listOf("lib/x86/**", "lib/x86_64/**", "lib/armeabi-v7a/**")
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
