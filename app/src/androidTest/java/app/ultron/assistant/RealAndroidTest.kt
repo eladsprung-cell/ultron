@@ -2,6 +2,7 @@ package app.ultron.assistant
 
 import android.content.Intent
 import android.graphics.Bitmap
+import android.os.Looper
 import android.util.Log
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
@@ -26,7 +27,7 @@ import kotlinx.coroutines.withTimeout
 class RealAndroidTest {
     private val android = InstrumentationRegistry.getInstrumentation()
     private val app = android.targetContext.applicationContext as UltronApplication
-    private fun <T> main(block: () -> T): T { var value: Result<T>? = null; android.runOnMainSync { value = runCatching(block) }; return value!!.getOrThrow() }
+    private fun <T> main(block: () -> T): T { if (Looper.getMainLooper().isCurrentThread) return block(); var value: Result<T>? = null; android.runOnMainSync { value = runCatching(block) }; return value!!.getOrThrow() }
     private val engine = main { app.engine.get() }
 
     /** Says it the way the wake word window does, and returns the answer. */
