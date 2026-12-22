@@ -7,12 +7,18 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import app.ultron.assistant.core.speech.Language
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+
+enum class BriefingPart(val private: Boolean = false) { WEATHER, CALENDAR(true), REMINDERS(true), NEWS }
+
+/** How much Ultron reads aloud from notifications while the phone is locked. */
+enum class LockedReading { OFF, NAMES, FULL }
 
 enum class SpeechLanguage { AUTO, HEBREW, ENGLISH }
 
@@ -27,6 +33,41 @@ data class UltronSettings(
     val robotic: Boolean = false,
     val hebrewVoice: String? = null,
     val englishVoice: String? = null,
+    val wakeOn: Boolean = false,
+    val wakePhrases: Set<String> = setOf("hey_ultron", "hey_ultron_he"),
+    /** 0 to 1. */
+    val wakeSensitivity: Float = 0.5f,
+    val wakeSound: Boolean = true,
+    val wakeVibration: Boolean = true,
+    val wakeOnlyCharging: Boolean = false,
+    /** Hours from 0 to 23. The same hour twice means no quiet hours. */
+    val quietFrom: Int = 0,
+    val quietTo: Int = 0,
+    /** Stops listening below this battery level. 0 means never. */
+    val wakeMinBattery: Int = 15,
+    /** The small microphone button above the keyboard. */
+    val dictationButton: Boolean = false,
+    /** Apps whose notifications Ultron ignores. */
+    val mutedApps: Set<String> = emptySet(),
+    /** Null until the user answered the question. */
+    val alertsToCloud: Boolean? = null,
+    /** Whether the text of a screen may go to the AI. Null until the user answered. */
+    val screenToCloud: Boolean? = null,
+    val screenshotsAllowed: Boolean = false,
+    /** Used for the weather when the location is off. */
+    val city: String? = null,
+    val newsFeeds: Set<String> = setOf("ynet", "bbc"),
+    val ownFeeds: Set<String> = emptySet(),
+    /** The parts of the morning briefing that are on, in the order they are said. */
+    val briefing: List<String> = BriefingPart.entries.map { it.name },
+    val navigateWithWaze: Boolean = true,
+    val lockedReading: LockedReading = LockedReading.OFF,
+    /** The notification with buttons for the lock screen. */
+    val lockButtons: Boolean = false,
+    val quickTimerMinutes: Int = 5,
+    /** The actions of the buttons widget. */
+    val quickActions: List<String> = listOf("flashlight_toggle", "weather", "briefing", "battery_status"),
+    val widgetAnswer: Boolean = true,
 ) {
     fun voice(language: Language) = if (language == Language.HEBREW) hebrewVoice else englishVoice
 }
@@ -53,6 +94,30 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[INTERRUPT] = new.interruptByVoice
             saved[RATE] = new.speechRate
             saved[ROBOTIC] = new.robotic
+            saved[WAKE_ON] = new.wakeOn
+            saved[WAKE_PHRASES] = new.wakePhrases
+            saved[WAKE_SENSITIVITY] = new.wakeSensitivity
+            saved[WAKE_SOUND] = new.wakeSound
+            saved[WAKE_VIBRATION] = new.wakeVibration
+            saved[WAKE_CHARGING] = new.wakeOnlyCharging
+            saved[QUIET_FROM] = new.quietFrom
+            saved[QUIET_TO] = new.quietTo
+            saved[WAKE_BATTERY] = new.wakeMinBattery
+            saved[DICTATION_BUTTON] = new.dictationButton
+            saved[MUTED_APPS] = new.mutedApps
+            if (new.screenToCloud == null) saved -= SCREEN_TO_CLOUD else saved[SCREEN_TO_CLOUD] = new.screenToCloud
+            saved[SCREENSHOTS_ALLOWED] = new.screenshotsAllowed
+            put(CITY, new.city)
+            saved[NEWS_FEEDS] = new.newsFeeds
+            saved[OWN_FEEDS] = new.ownFeeds
+            saved[BRIEFING] = new.briefing.joinToString(",")
+            saved[WAZE] = new.navigateWithWaze
+            saved[LOCKED_READING] = new.lockedReading.name
+            saved[LOCK_BUTTONS] = new.lockButtons
+            saved[QUICK_TIMER] = new.quickTimerMinutes
+            saved[QUICK_ACTIONS] = new.quickActions.joinToString(",")
+            saved[WIDGET_ANSWER] = new.widgetAnswer
+            if (new.alertsToCloud == null) saved -= ALERTS_TO_CLOUD else saved[ALERTS_TO_CLOUD] = new.alertsToCloud
         }
     }
 
@@ -69,10 +134,44 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             robotic = saved[ROBOTIC] ?: defaults.robotic,
             hebrewVoice = saved[HEBREW_VOICE],
             englishVoice = saved[ENGLISH_VOICE],
+            wakeOn = saved[WAKE_ON] ?: defaults.wakeOn,
+            wakePhrases = saved[WAKE_PHRASES] ?: defaults.wakePhrases,
+            wakeSensitivity = saved[WAKE_SENSITIVITY] ?: defaults.wakeSensitivity,
+            wakeSound = saved[WAKE_SOUND] ?: defaults.wakeSound,
+            wakeVibration = saved[WAKE_VIBRATION] ?: defaults.wakeVibration,
+            wakeOnlyCharging = saved[WAKE_CHARGING] ?: defaults.wakeOnlyCharging,
+            quietFrom = saved[QUIET_FROM] ?: defaults.quietFrom,
+            quietTo = saved[QUIET_TO] ?: defaults.quietTo,
+            wakeMinBattery = saved[WAKE_BATTERY] ?: defaults.wakeMinBattery,
+            dictationButton = saved[DICTATION_BUTTON] ?: defaults.dictationButton,
+            mutedApps = saved[MUTED_APPS] ?: defaults.mutedApps,
+            alertsToCloud = saved[ALERTS_TO_CLOUD],
+            screenToCloud = saved[SCREEN_TO_CLOUD],
+            screenshotsAllowed = saved[SCREENSHOTS_ALLOWED] ?: defaults.screenshotsAllowed,
+            city = saved[CITY],
+            newsFeeds = saved[NEWS_FEEDS] ?: defaults.newsFeeds,
+            ownFeeds = saved[OWN_FEEDS] ?: defaults.ownFeeds,
+            briefing = saved[BRIEFING]?.split(',')?.filter { name -> BriefingPart.entries.any { it.name == name } } ?: defaults.briefing,
+            navigateWithWaze = saved[WAZE] ?: defaults.navigateWithWaze,
+            lockedReading = LockedReading.entries.find { it.name == saved[LOCKED_READING] } ?: defaults.lockedReading,
+            lockButtons = saved[LOCK_BUTTONS] ?: defaults.lockButtons,
+            quickTimerMinutes = saved[QUICK_TIMER] ?: defaults.quickTimerMinutes,
+            quickActions = saved[QUICK_ACTIONS]?.split(',') ?: defaults.quickActions,
+            widgetAnswer = saved[WIDGET_ANSWER] ?: defaults.widgetAnswer,
         )
     }
 
     private companion object {
+        val CITY = stringPreferencesKey("city")
+        val NEWS_FEEDS = stringSetPreferencesKey("news_feeds")
+        val OWN_FEEDS = stringSetPreferencesKey("own_feeds")
+        val BRIEFING = stringPreferencesKey("briefing")
+        val LOCKED_READING = stringPreferencesKey("locked_reading")
+        val LOCK_BUTTONS = booleanPreferencesKey("lock_buttons")
+        val QUICK_TIMER = intPreferencesKey("quick_timer")
+        val QUICK_ACTIONS = stringPreferencesKey("quick_actions")
+        val WIDGET_ANSWER = booleanPreferencesKey("widget_answer")
+        val WAZE = booleanPreferencesKey("navigate_with_waze")
         val MODEL = stringPreferencesKey("model")
         val SHARE_MEMORIES = booleanPreferencesKey("share_memories")
         val SPEECH_LANGUAGE = stringPreferencesKey("speech_language")
@@ -83,5 +182,19 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val ROBOTIC = booleanPreferencesKey("robotic")
         val HEBREW_VOICE = stringPreferencesKey("voice_he")
         val ENGLISH_VOICE = stringPreferencesKey("voice_en")
+        val WAKE_ON = booleanPreferencesKey("wake_on")
+        val WAKE_PHRASES = stringSetPreferencesKey("wake_phrases")
+        val WAKE_SENSITIVITY = floatPreferencesKey("wake_sensitivity")
+        val WAKE_SOUND = booleanPreferencesKey("wake_sound")
+        val WAKE_VIBRATION = booleanPreferencesKey("wake_vibration")
+        val WAKE_CHARGING = booleanPreferencesKey("wake_only_charging")
+        val QUIET_FROM = intPreferencesKey("quiet_from")
+        val QUIET_TO = intPreferencesKey("quiet_to")
+        val MUTED_APPS = stringSetPreferencesKey("muted_apps")
+        val SCREEN_TO_CLOUD = booleanPreferencesKey("screen_to_cloud")
+        val SCREENSHOTS_ALLOWED = booleanPreferencesKey("screenshots_allowed")
+        val ALERTS_TO_CLOUD = booleanPreferencesKey("alerts_to_cloud")
+        val DICTATION_BUTTON = booleanPreferencesKey("dictation_button")
+        val WAKE_BATTERY = intPreferencesKey("wake_min_battery")
     }
 }

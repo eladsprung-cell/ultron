@@ -1,0 +1,86 @@
+package app.ultron.assistant.ui
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import app.ultron.assistant.core.action.LocalizedText
+import app.ultron.assistant.core.chat.ChatState
+import app.ultron.assistant.core.chat.Question
+import app.ultron.assistant.core.control.ScreenItem
+import app.ultron.assistant.core.control.ScreenView
+import app.ultron.assistant.core.control.TaskState
+import app.ultron.assistant.ui.control.NumberLabels
+import app.ultron.assistant.ui.control.TaskBar
+import app.ultron.assistant.core.messages.NoteAnswer
+import app.ultron.assistant.core.messages.NoteState
+import app.ultron.assistant.core.messages.NoteStep
+import app.ultron.assistant.ui.messages.NotePanel
+import androidx.compose.runtime.Composable
+import app.ultron.assistant.ui.theme.UltronTheme
+import app.ultron.assistant.ui.wake.WakeContent
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** The small window that opens after the wake word. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [32], application = android.app.Application::class)
+class WakeCardTest {
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    private var answered: Int? = -1
+
+    private fun show(state: ChatState, name: String) = show(name) { WakeContent(state, false, { answered = it }) {} }
+
+    private fun show(name: String, content: @Composable () -> Unit) {
+        compose.mainClock.autoAdvance = false
+        compose.setContent { UltronTheme(content = content) }
+        compose.mainClock.advanceTimeBy(1_000)
+        val view = compose.activity.window.decorView
+        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        compose.runOnUiThread { view.draw(Canvas(bitmap)) }
+        File("build/screens/$name.png").apply { parentFile?.mkdirs() }.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test @Config(qualifiers = "iw-w360dp-h640dp-xhdpi") fun `a question can be answered by touch`() {
+        show(ChatState(question = Question(LocalizedText("להתקשר לאמא?", "Call Mom?"))), "he-wake-question")
+        compose.onNodeWithText("להתקשר לאמא?").assertIsDisplayed()
+        compose.onNodeWithText("כן").performClick()
+        assertEquals(0, answered)
+    }
+
+    @Test @Config(qualifiers = "iw-w360dp-h640dp-xhdpi") fun `a voice message waits for an answer`() {
+        var said: NoteAnswer? = null
+        show("he-note") { NotePanel(NoteState(NoteStep.DECIDE, person = "אמא", words = "אני בדרך"), { said = it }) {} }
+        compose.onNodeWithText("ביטול").performClick()
+        assertEquals(NoteAnswer.CANCEL, said)
+        compose.onNodeWithText("שליחה").performClick()
+        assertEquals(NoteAnswer.SEND, said)
+    }
+
+    @Test @Config(qualifiers = "iw-w360dp-h640dp-xhdpi") fun `a task asks before it sends`() {
+        var yes: Boolean? = null
+        show("he-task") {
+            androidx.compose.foundation.layout.Box {
+                NumberLabels(ScreenView("a", "A", List(6) { ScreenItem(it + 1, "x", clickable = true, left = 100 * it, top = 500 + 100 * it) }))
+                TaskBar(TaskState(running = true, steps = 3, question = LocalizedText("לגעת ב\"שליחה\" ב-WhatsApp?", "?")), 12, {}, {}, { yes = it }) {}
+            }
+        }
+        compose.onNodeWithText("לא").performClick()
+        assertEquals(false, yes)
+    }
+
+    @Test @Config(qualifiers = "en-w360dp-h640dp-xhdpi") fun `it shows what was heard`() {
+        show(ChatState(listening = true, heard = "timer for one minute"), "en-wake-heard")
+        compose.onNodeWithText("timer for one minute").assertIsDisplayed()
+    }
+}

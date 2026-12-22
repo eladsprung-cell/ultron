@@ -2,6 +2,7 @@ package app.ultron.assistant.core.brain
 
 import app.ultron.assistant.core.action.ActionDefinition
 import app.ultron.assistant.core.action.ParameterType
+import app.ultron.assistant.core.control.RequestCounter
 import app.ultron.assistant.core.security.ApiKeyStore
 import app.ultron.assistant.core.settings.SettingsStore
 import java.io.IOException
@@ -39,6 +40,7 @@ class GeminiBrain @Inject constructor(
     private val keys: ApiKeyStore,
     private val settings: SettingsStore,
     @param:Named("gemini") private val baseUrl: String,
+    private val counter: RequestCounter,
 ) : Brain {
     private val client = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
@@ -60,7 +62,7 @@ class GeminiBrain @Inject constructor(
         val key = key()
         var model = settings.current().model ?: chooseModel(key, emptySet())
         val unusable = mutableSetOf<String>()
-        val contents = JSONArray(request.turns.map { content(if (it.fromUser) "user" else "model", textPart(it.text)) })
+        val contents = JSONArray(request.turns.map { content(if (it.fromUser) "user" else "model", *listOfNotNull(textPart(it.text), it.picture?.let(::picturePart)).toTypedArray()) })
 
         var rounds = 0
         while (rounds < MAX_ROUNDS) {
@@ -126,6 +128,7 @@ class GeminiBrain @Inject constructor(
         val request = Request.Builder()
             .url("$baseUrl/v1beta/models/$model:streamGenerateContent?alt=sse")
             .post(body.toString().toRequestBody("application/json".toMediaType()))
+        counter.add()
         return call(request, key) { response ->
             val parts = mutableListOf<JSONObject>()
             val calls = mutableListOf<JSONObject>()
@@ -248,6 +251,10 @@ class GeminiBrain @Inject constructor(
 
     private fun arguments(json: JSONObject?): Map<String, Any> =
         json?.keys()?.asSequence()?.filterNot(json::isNull)?.associateWith(json::get).orEmpty()
+
+    private fun picturePart(jpeg: ByteArray) = JSONObject().put(
+        "inlineData", JSONObject().put("mimeType", "image/jpeg").put("data", java.util.Base64.getEncoder().encodeToString(jpeg)),
+    )
 
     private fun textPart(text: String) = JSONObject().put("text", text)
 

@@ -4,6 +4,11 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
+import app.ultron.assistant.core.dictation.FieldResult
+import app.ultron.assistant.core.dictation.FieldState
+import app.ultron.assistant.core.dictation.SendCheck
+import app.ultron.assistant.core.dictation.Sender
+import app.ultron.assistant.core.dictation.TextFields
 import app.ultron.assistant.core.action.DeviceState
 import app.ultron.assistant.core.brain.Brain
 import app.ultron.assistant.core.brain.BrainEvent
@@ -17,6 +22,15 @@ import app.ultron.assistant.core.data.Message
 import app.ultron.assistant.core.lists.ListDao
 import app.ultron.assistant.core.lists.ListItem
 import app.ultron.assistant.core.lists.UserList
+import app.ultron.assistant.core.messages.ChatApp
+import app.ultron.assistant.core.messages.ChatMessage
+import app.ultron.assistant.core.messages.ChatMessageDao
+import app.ultron.assistant.core.messages.ChatSummary
+import app.ultron.assistant.core.messages.MessageSender
+import app.ultron.assistant.core.messages.Recipient
+import app.ultron.assistant.core.messages.RecorderScreen
+import app.ultron.assistant.core.messages.SendResult
+import app.ultron.assistant.core.messages.SmsBox
 import app.ultron.assistant.core.permission.AppPermission
 import app.ultron.assistant.core.phone.ContactNumber
 import app.ultron.assistant.core.phone.Contacts
@@ -173,3 +187,108 @@ class FakeContacts(vararg val people: ContactNumber) : Contacts {
 }
 
 fun testContext(): Context = androidx.test.core.app.ApplicationProvider.getApplicationContext()
+
+/** A text field in another app. */
+class FakeField(var before: String = "", var after: String = "", override var live: Boolean = true) : TextFields {
+    var app = "com.whatsapp"
+    var secret = false
+    var open = true
+    var refuses = false
+    val seen = mutableListOf<String>()
+    override suspend fun read() = if (!open) FieldResult.None else if (secret) FieldResult.Secret else FieldResult.Open(FieldState(app, before, after))
+    override suspend fun change(delete: Int, insert: String): Boolean {
+        if (refuses) return false
+        before = before.dropLast(delete) + insert
+        seen += before + after
+        return true
+    }
+    override fun restart() = Unit
+}
+
+class FakeSender(var result: SendCheck = SendCheck.NoField) : Sender {
+    var pressed = 0
+    override fun check() = result
+    override fun press() = true.also { pressed++ }
+}
+
+class FakeAlerts(all: List<app.ultron.assistant.core.messages.Alert> = emptyList()) : app.ultron.assistant.core.messages.Alerts {
+    override val now = MutableStateFlow(all)
+    val replies = mutableListOf<Pair<String, String>>()
+    override fun reply(key: String, text: String) = replies.add(key to text)
+    override fun dismiss(key: String) { now.value = now.value.filterNot { it.key == key } }
+}
+
+class FakeChatMessageDao : ChatMessageDao {
+    val saved = MutableStateFlow(emptyList<ChatMessage>())
+    override suspend fun add(message: ChatMessage): Long {
+        if (saved.value.any { it.app == message.app && it.person == message.person && it.time == message.time && it.text == message.text }) return -1
+        val id = saved.value.size + 1L
+        saved.value += message.copy(id = id)
+        return id
+    }
+    override fun chat(app: ChatApp, person: String) = saved.map { all -> all.filter { it.app == app && it.person == person } }
+    override fun chats() = saved.map { all -> all.groupBy { it.app to it.person }.map { (key, of) -> ChatSummary(key.first, key.second, of.last().text, of.last().time, of.count { it.incoming && !it.read }) } }
+    override suspend fun markRead(app: ChatApp, person: String) { saved.value = saved.value.map { if (it.app == app && it.person == person) it.copy(read = true) else it } }
+    override suspend fun delete(app: ChatApp, person: String) { saved.value = saved.value.filterNot { it.app == app && it.person == person } }
+}
+
+class FakeSmsBox(val all: Map<String, List<ChatMessage>> = emptyMap()) : SmsBox {
+    override suspend fun chats() = all.map { (person, of) -> ChatSummary(ChatApp.SMS, person, of.last().text, of.last().time, of.count { !it.read }) }
+    override suspend fun chat(person: String) = all[person].orEmpty()
+}
+
+class FakeMessageSender : MessageSender {
+    val sent = mutableListOf<Triple<ChatApp, Recipient, String>>()
+    var result = SendResult.SENT
+    override suspend fun send(app: ChatApp, to: Recipient, text: String) = result.also { sent += Triple(app, to, text) }
+    override fun installed(app: ChatApp) = true
+}
+
+class NoRecorder : RecorderScreen {
+    override fun app(): String? = null
+    override fun spots() = emptyList<app.ultron.assistant.core.dictation.Spot>()
+    override fun fieldText(): String? = null
+    override fun press(spot: app.ultron.assistant.core.dictation.Spot) = false
+    override suspend fun holdAndLock(spot: app.ultron.assistant.core.dictation.Spot, locked: () -> Boolean) = false
+    override fun open(app: ChatApp, to: Recipient) = false
+    override fun inCall() = false
+}
+
+class NoScreen : app.ultron.assistant.core.control.Screen {
+    override val ready = false
+    override fun read(): app.ultron.assistant.core.control.ScreenView? = null
+    override fun tap(item: app.ultron.assistant.core.control.ScreenItem) = false
+    override fun type(item: app.ultron.assistant.core.control.ScreenItem, text: String) = false
+    override fun enter(item: app.ultron.assistant.core.control.ScreenItem) = false
+    override suspend fun picture(): ByteArray? = null
+}
+
+class FakeWeb(val pages: MutableMap<String, String> = mutableMapOf()) : app.ultron.assistant.core.info.Web {
+    val asked = mutableListOf<String>()
+    override suspend fun get(address: String): ByteArray {
+        asked += address
+        return pages.entries.find { address.startsWith(it.key) }?.value?.toByteArray() ?: throw java.io.IOException("No page")
+    }
+}
+
+class FakeCalendar(vararg events: app.ultron.assistant.core.calendar.CalendarEvent) : app.ultron.assistant.core.calendar.CalendarBox {
+    val all = events.toMutableList()
+    override suspend fun between(from: java.time.LocalDateTime, to: java.time.LocalDateTime) = all.filter { it.start < to && it.end > from }.sortedBy { it.start }
+    override suspend fun add(title: String, start: java.time.LocalDateTime, minutes: Int, allDay: Boolean) =
+        all.add(app.ultron.assistant.core.calendar.CalendarEvent(all.size + 100L, title, start, start.plusMinutes(minutes.toLong()), allDay))
+    override suspend fun move(event: app.ultron.assistant.core.calendar.CalendarEvent, start: java.time.LocalDateTime) =
+        all.remove(event) && all.add(event.copy(start = start, end = start.plus(java.time.Duration.between(event.start, event.end))))
+    override suspend fun rename(event: app.ultron.assistant.core.calendar.CalendarEvent, title: String) = all.remove(event) && all.add(event.copy(title = title))
+    override suspend fun delete(event: app.ultron.assistant.core.calendar.CalendarEvent) = all.remove(event)
+}
+
+class FakePlayers(var playing: app.ultron.assistant.core.music.Playing? = null) : app.ultron.assistant.core.music.Players {
+    val pressed = mutableListOf<app.ultron.assistant.core.music.MusicKey>()
+    override fun now() = playing
+    override fun press(key: app.ultron.assistant.core.music.MusicKey) = playing != null && pressed.add(key)
+    override fun search(query: String, app: String?) = false
+}
+
+class FakeTranslator(var result: app.ultron.assistant.core.translate.Translated = app.ultron.assistant.core.translate.Translated.Text("Good morning")) : app.ultron.assistant.core.translate.Translator {
+    override suspend fun translate(text: String, from: Language, to: Language) = result
+}

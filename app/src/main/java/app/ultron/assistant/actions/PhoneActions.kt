@@ -96,7 +96,7 @@ class AppActions @Inject constructor(
         action(
             "open_connection", "פתיחת לוח של Wi-Fi, נתונים, מצב טיסה, Bluetooth, נקודה חמה או NFC",
             "Opens the panel where the user switches a connection. Apps cannot switch these by themselves",
-            text("kind", "סוג החיבור", "One of: wifi, mobile_data, airplane, bluetooth, hotspot, nfc"),
+            text("kind", "סוג החיבור", "One of: wifi, mobile_data, airplane, bluetooth, hotspot, nfc"), unlock = true,
         ) { arguments ->
             val opened = when (arguments.text("kind")) {
                 "wifi" -> page(Settings.Panel.ACTION_WIFI)
@@ -114,7 +114,7 @@ class AppActions @Inject constructor(
                 )
             } else NotOpened
         },
-        action("open_dialer", "פתיחת החייגן", "Opens the phone's dialer") {
+        action("open_dialer", "פתיחת החייגן", "Opens the phone's dialer", unlock = true) {
             if (context.launch(Intent(Intent.ACTION_DIAL))) done("החייגן פתוח.", "The dialer is open.") else NotOpened
         },
         action(

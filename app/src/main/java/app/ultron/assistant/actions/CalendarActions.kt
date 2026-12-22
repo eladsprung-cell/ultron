@@ -1,0 +1,102 @@
+package app.ultron.assistant.actions
+
+import app.ultron.assistant.core.action.ActionGroup
+import app.ultron.assistant.core.action.ActionResult
+import app.ultron.assistant.core.action.Arguments
+import app.ultron.assistant.core.action.Choice
+import app.ultron.assistant.core.action.LocalizedText
+import app.ultron.assistant.core.action.Preparation
+import app.ultron.assistant.core.action.action
+import app.ultron.assistant.core.action.done
+import app.ultron.assistant.core.action.failed
+import app.ultron.assistant.core.action.number
+import app.ultron.assistant.core.action.rejected
+import app.ultron.assistant.core.action.text
+import app.ultron.assistant.core.calendar.CalendarBox
+import app.ultron.assistant.core.calendar.CalendarEvent
+import app.ultron.assistant.core.calendar.wholeDay
+import app.ultron.assistant.core.command.saidTime
+import app.ultron.assistant.core.info.InfoTexts
+import app.ultron.assistant.core.permission.AppPermission
+import app.ultron.assistant.core.schedule.Scheduler
+import app.ultron.assistant.core.speech.Say
+import java.time.LocalDateTime
+import javax.inject.Inject
+
+/** The phone's calendar. Changing and deleting always ask first, and name the exact event. */
+class CalendarActions @Inject constructor(private val box: CalendarBox, private val scheduler: Scheduler, private val texts: InfoTexts) : ActionGroup {
+    private val needed = setOf(AppPermission.CALENDAR)
+    private val id = number("id", "מזהה", "Filled in by Ultron", required = false)
+    private val refused = failed("היומן לא קיבל את השינוי.", "The calendar did not accept the change.")
+    private fun time(words: String): LocalDateTime? = saidTime(words, scheduler.localNow())?.time
+    private fun moment(time: LocalDateTime) = Say.moment(time, scheduler.localNow().toLocalDate())
+
+    /** Finds one coming event by a word of its name. */
+    private suspend fun find(arguments: Arguments, question: (CalendarEvent) -> LocalizedText): Preparation {
+        val now = scheduler.localNow()
+        val wanted = arguments.numberOrNull("id")?.toLong()
+        val name = arguments.text("event")
+        val found = box.between(now, now.plusDays(90)).filter { if (wanted != null) it.id == wanted else it.title.contains(name, ignoreCase = true) }.distinctBy { it.id }
+        val event = found.singleOrNull() ?: return if (found.isEmpty()) rejected("לא מצאתי ביומן אירוע כזה ב-90 הימים הקרובים.", "I found no such event in the next 90 days.")
+        else Preparation.Choose(LocalizedText("איזה אירוע?", "Which event?"), found.take(5).map { one ->
+            val at = moment(one.start)
+            Choice(LocalizedText("${one.title}, ${at.hebrew}", "${one.title}, ${at.english}"), arguments.values + ("id" to one.id.toDouble()))
+        })
+        if (event.repeats) return rejected("זה אירוע שחוזר על עצמו. משנים אותו באפליקציית היומן, כדי לא לשנות את כולם בטעות.", "This event repeats. Change it in the calendar app, so that not all of them change by mistake.")
+        if (!event.canChange) return rejected("היומן הזה לקריאה בלבד.", "This calendar is read-only.")
+        return Preparation.Ready(arguments.values + ("id" to event.id.toDouble()), question(event))
+    }
+
+    private suspend fun chosen(arguments: Arguments): CalendarEvent? {
+        val now = scheduler.localNow()
+        return box.between(now, now.plusDays(90)).find { it.id == arguments.number("id").toLong() }
+    }
+
+    private val gone = failed("האירוע כבר לא ביומן.", "The event is no longer in the calendar.")
+    private val event = text("event", "שם האירוע", "A word from the name of the event")
+
+    override val actions = listOf(
+        action("calendar_read", "מה ביומן", "Reads the events of a day", text("day", "יום", "For example today, tomorrow, Sunday", required = false), permissions = needed, unlock = true) { arguments ->
+            val now = scheduler.localNow()
+            val day = arguments.textOrNull("day")?.let { time(it) ?: return@action failed("לא הבנתי את היום.", "I did not understand the day.") }?.toLocalDate() ?: now.toLocalDate()
+            val (from, to) = day.wholeDay()
+            val events = box.between(if (day == now.toLocalDate()) now else from, to)
+            val name = moment(from.withHour(12)).let { LocalizedText(it.hebrew.substringBefore(" ב-"), it.english.substringBefore(" at ")) }
+            if (events.isEmpty()) return@action ActionResult.Done(LocalizedText("${name.hebrew}: אין אירועים.", "${name.english}: no events."), isPrivate = true)
+            ActionResult.Done(LocalizedText("${name.hebrew}:\n" + events.joinToString("\n") { "• ${texts.event(it).hebrew}" }, "${name.english}:\n" + events.joinToString("\n") { "• ${texts.event(it).english}" }), isPrivate = true)
+        },
+        action(
+            "calendar_add", "הוספה ליומן", "Adds an event to the calendar", text("title", "שם", "The name of the event"), text("time", "מתי", "For example tomorrow at 17:00. Without an hour it lasts the whole day"),
+            number("minutes", "משך בדקות", "How long. 60 when left out", required = false), permissions = needed, unlock = true, confirm = true,
+            prepare = { arguments ->
+                val found = saidTime(arguments.text("time"), scheduler.localNow())
+                if (found == null) rejected("לא הבנתי מתי.", "I did not understand when.") else {
+                    val at = found.time
+                    val said = if (found.onlyDay) moment(at).let { LocalizedText(it.hebrew.substringBefore(" ב-") + ", כל היום", it.english.substringBefore(" at ") + ", all day") } else moment(at)
+                    // The exact time is kept, so a yes a moment later means the same minute.
+                    Preparation.Ready(arguments.values + ("time" to (if (found.onlyDay) at.toLocalDate() else at.withNano(0)).toString()), LocalizedText("להוסיף ליומן \"${arguments.text("title")}\", ${said.hebrew}?", "Add \"${arguments.text("title")}\" to the calendar, ${said.english}?"), clear = true)
+                }
+            },
+        ) { arguments ->
+            val (at, whole) = saidTime(arguments.text("time"), scheduler.localNow()) ?: return@action failed("לא הבנתי מתי.", "I did not understand when.")
+            val said = moment(at)
+            if (box.add(arguments.text("title"), at, arguments.numberOrNull("minutes")?.toInt() ?: if (whole) 1440 else 60, whole)) done("הוספתי ליומן: ${arguments.text("title")}, ${said.hebrew}.", "Added to the calendar: ${arguments.text("title")}, ${said.english}.")
+            else failed("לא מצאתי יומן שאפשר לכתוב בו. צריך חשבון עם יומן בטלפון.", "I found no calendar I can write to. The phone needs an account with a calendar.")
+        },
+        action(
+            "calendar_move", "הזזת אירוע", "Moves an event to another time", event, text("time", "לאיזו שעה", "The new day and time"), id, permissions = needed, unlock = true, confirm = true,
+            prepare = { arguments ->
+                val at = time(arguments.text("time"))
+                if (at == null) rejected("לא הבנתי לאיזו שעה.", "I did not understand the new time.") else find(arguments) { LocalizedText("להזיז את \"${it.title}\" מ${moment(it.start).hebrew} ל${moment(at).hebrew}?", "Move \"${it.title}\" from ${moment(it.start).english} to ${moment(at).english}?") }
+            },
+        ) { arguments -> val it = chosen(arguments) ?: return@action gone; if (box.move(it, time(arguments.text("time"))!!)) done("הזזתי.", "Moved.") else refused },
+        action(
+            "calendar_rename", "שינוי שם של אירוע", "Changes the name of an event", event, text("title", "שם חדש", "The new name"), id, permissions = needed, unlock = true, confirm = true,
+            prepare = { arguments -> find(arguments) { LocalizedText("לשנות את השם של \"${it.title}\" ל\"${arguments.text("title")}\"?", "Rename \"${it.title}\" to \"${arguments.text("title")}\"?") } },
+        ) { arguments -> val it = chosen(arguments) ?: return@action gone; if (box.rename(it, arguments.text("title"))) done("שיניתי.", "Renamed.") else refused },
+        action(
+            "calendar_delete", "מחיקת אירוע", "Deletes an event from the calendar", event, id, permissions = needed, unlock = true, confirm = true,
+            prepare = { arguments -> find(arguments) { LocalizedText("למחוק את \"${it.title}\", ${moment(it.start).hebrew}?", "Delete \"${it.title}\", ${moment(it.start).english}?") } },
+        ) { arguments -> val it = chosen(arguments) ?: return@action gone; if (box.delete(it)) done("מחקתי.", "Deleted.") else refused },
+    )
+}

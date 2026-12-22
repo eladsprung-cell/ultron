@@ -4,12 +4,16 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioFormat
 import android.os.Build
 import android.os.Bundle
+import android.os.ParcelFileDescriptor
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import app.ultron.assistant.core.settings.SpeechLanguage
+import app.ultron.assistant.core.wake.AudioFeed
+import app.ultron.assistant.core.wake.SAMPLE_RATE
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -33,7 +37,10 @@ sealed interface SpeechEvent {
     data class Failed(val error: SpeechError) : SpeechEvent
 }
 
-data class ListenOptions(val language: SpeechLanguage, val fallback: Language, val silenceSeconds: Int)
+data class ListenOptions(val language: SpeechLanguage, val fallback: Language, val silenceSeconds: Int, val feed: AudioFeed? = null,
+    /** For dictation: gives one result after each pause, for as long as the recognizer agrees to go on. */
+    val continuous: Boolean = false,
+)
 
 /** Turns speech into text. Stage 10 adds an offline engine beside the Android one. */
 interface SpeechToText {
@@ -81,6 +88,10 @@ class AndroidSpeechToText @Inject constructor(@param:ApplicationContext private 
         var recognizer: SpeechRecognizer? = null
         var heard = ""
         var silence: Job? = null
+        var audio: ParcelFileDescriptor? = null
+        // Older phones cannot take our sound, so the recognizer opens the microphone itself.
+        var feed = options.feed?.takeIf { Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU }
+        if (feed == null) options.feed?.close()
 
         fun finish(event: SpeechEvent) {
             trySend(event)
@@ -92,7 +103,8 @@ class AndroidSpeechToText @Inject constructor(@param:ApplicationContext private 
         fun restartSilenceTimer() {
             silence?.cancel()
             silence = launch {
-                delay(options.silenceSeconds * 1_000L)
+                delay(if (options.continuous) CONTINUOUS_WAIT_MILLIS else options.silenceSeconds * 1_000L)
+                feed?.close()
                 recognizer?.stopListening()
                 delay(RESULT_WAIT_MILLIS)
                 finish(if (heard.isBlank()) SpeechEvent.Failed(SpeechError.NOTHING_HEARD) else SpeechEvent.Final(heard))
@@ -100,8 +112,10 @@ class AndroidSpeechToText @Inject constructor(@param:ApplicationContext private 
         }
 
         fun start() {
-            val attempt = waiting.removeAt(0)
+            val attempt = waiting.first()
             recognizer?.destroy()
+            audio?.close()
+            audio = feed?.read()
             recognizer = SpeechRecognizer.createSpeechRecognizer(context).apply {
                 setRecognitionListener(object : RecognitionListener {
                     override fun onReadyForSpeech(params: Bundle?) { trySend(SpeechEvent.Ready) }
@@ -119,12 +133,21 @@ class AndroidSpeechToText @Inject constructor(@param:ApplicationContext private 
                         restartSilenceTimer()
                     }
 
+                    override fun onSegmentResults(results: Bundle) {
+                        val text = results.bestText().ifBlank { heard }
+                        heard = ""
+                        silence?.cancel()
+                        if (text.isNotBlank()) trySend(SpeechEvent.Final(text))
+                    }
+
+                    override fun onEndOfSegmentedSession() { close() }
+
                     override fun onResults(results: Bundle?) {
                         val text = results.bestText().ifBlank { heard }
                         finish(
                             when {
                                 text.isBlank() -> SpeechEvent.Failed(SpeechError.NOTHING_HEARD)
-                                isStopWord(text) -> SpeechEvent.Cancelled
+                                !options.continuous && isStopWord(text) -> SpeechEvent.Cancelled
                                 else -> SpeechEvent.Final(text)
                             },
                         )
@@ -135,28 +158,55 @@ class AndroidSpeechToText @Inject constructor(@param:ApplicationContext private 
                             error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE
                         when {
                             heard.isNotBlank() -> finish(SpeechEvent.Final(heard))
-                            languageProblem && waiting.isNotEmpty() -> start()
+                            // Not every recognizer accepts sound from an app. The user can still talk to it directly.
+                            feed != null && error != SpeechRecognizer.ERROR_NO_MATCH && error != SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> {
+                                feed?.close()
+                                feed = null
+                                start()
+                            }
+                            languageProblem && waiting.size > 1 -> {
+                                waiting.removeAt(0)
+                                start()
+                            }
                             else -> finish(SpeechEvent.Failed(error.toSpeechError()))
                         }
                     }
                 })
-                startListening(intent(attempt, options))
+                startListening(intent(attempt, options, audio))
             }
         }
 
         start()
+        // A recognizer that reads from an app may never notice that nobody speaks.
+        val nobody = launch {
+            if (options.continuous) return@launch
+            delay(NOBODY_MILLIS + options.silenceSeconds * 1_000L)
+            if (heard.isBlank()) finish(SpeechEvent.Failed(SpeechError.NOTHING_HEARD))
+        }
         awaitClose {
+            nobody.cancel()
             silence?.cancel()
+            feed?.close()
+            audio?.close()
             recognizer?.destroy()
         }
     }.flowOn(Dispatchers.Main)
 
-    private fun intent(attempt: Attempt, options: ListenOptions) =
+    private fun intent(attempt: Attempt, options: ListenOptions, audio: ParcelFileDescriptor?) =
         Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, attempt.tag)
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, options.silenceSeconds * 1_000)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, if (options.continuous) PAUSE_MILLIS else options.silenceSeconds * 1_000)
+            if (options.continuous && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS)
+            }
+            if (audio != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, audio)
+                putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1)
+                putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_PCM_16BIT)
+                putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, SAMPLE_RATE)
+            }
             if (attempt.switchLanguages && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 val both = arrayListOf(Language.HEBREW.tag, Language.ENGLISH.tag)
                 putExtra(RecognizerIntent.EXTRA_ENABLE_LANGUAGE_SWITCH, RecognizerIntent.LANGUAGE_SWITCH_BALANCED)
@@ -179,5 +229,8 @@ class AndroidSpeechToText @Inject constructor(@param:ApplicationContext private 
 
     private companion object {
         const val RESULT_WAIT_MILLIS = 2_500L
+        const val NOBODY_MILLIS = 6_000L
+        const val PAUSE_MILLIS = 900
+        const val CONTINUOUS_WAIT_MILLIS = 4_000L
     }
 }

@@ -14,6 +14,8 @@ import androidx.room3.RoomDatabase
 import app.ultron.assistant.core.lists.ListDao
 import app.ultron.assistant.core.lists.ListItem
 import app.ultron.assistant.core.lists.UserList
+import app.ultron.assistant.core.messages.ChatMessage
+import app.ultron.assistant.core.messages.ChatMessageDao
 import kotlinx.coroutines.flow.Flow
 
 @Entity
@@ -98,12 +100,13 @@ interface MemoryDao {
 }
 
 @Database(
-    entities = [Conversation::class, Message::class, Memory::class, UserList::class, ListItem::class],
-    version = 2,
-    autoMigrations = [AutoMigration(1, 2)],
+    entities = [Conversation::class, Message::class, Memory::class, UserList::class, ListItem::class, ChatMessage::class],
+    version = 3,
+    autoMigrations = [AutoMigration(1, 2), AutoMigration(2, 3)],
 )
 abstract class UltronDatabase : RoomDatabase() {
     abstract fun chats(): ChatDao
     abstract fun memories(): MemoryDao
     abstract fun lists(): ListDao
+    abstract fun chatMessages(): ChatMessageDao
 }

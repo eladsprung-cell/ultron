@@ -128,7 +128,7 @@ en (turn on|turn off|switch on|switch off|enable|disable|open) [the] nfc
 he (תדליק|תדליקי|תפעיל|תפעילי|תכבה|תכבי|תפתח|תפתחי) [את] [ה]nfc
 
 [go_home]
-en (go|go to|go to the|return|take me|return to the) home [screen]
+en (go|go to|go to the|return|return to the) home [screen]
 en home screen
 he (תחזור|תחזרי|חזור|חזרי|לחזור|תעבור|תעברי|לך|לכי) (למסך הבית|הביתה למסך|לדף הבית|למסך הראשי)
 he מסך [ה]בית
@@ -337,3 +337,37 @@ he (תפתח|תפתחי) [את] הצאט
 -> screen=history
 en (open|show|show me) (chat history|my chats|my old chats|old chats)
 he (תפתח|תפתחי|תראה לי|תראי לי) [את] (היסטוריית השיחות|השיחות הקודמות|השיחות הישנות)
+
+[wake_on]
+en (turn on|start|enable) (the wake word|wake word|listening for the wake word)
+en (start listening|listen) for (hey ultron|the wake word|your name)
+he (תפעיל|תפעילי|הפעל|הפעילי|תדליק|תדליקי) [את] מילת (ההפעלה|הפעלה|ההשכמה)
+he (תתחיל|תתחילי) להקשיב (למילת ההפעלה|להיי אולטרון|לשם שלך)
+
+[wake_off]
+en (turn off|stop|disable) (the wake word|wake word|listening for the wake word)
+en (stop listening|dont listen) (for (hey ultron|the wake word|your name)|in the background)
+he (תכבה|תכבי|כבה|כבי|תפסיק|תפסיקי) [את] מילת (ההפעלה|הפעלה|ההשכמה)
+he (תפסיק|תפסיקי|אל תקשיב|אל תקשיבי) (להקשיב ברקע|להקשיב למילת ההפעלה|ברקע|למילת ההפעלה)
+
+[dictation_start]
+en [start|begin|open] (dictation|dictating)
+en (write|type) (what i say|for me|down what i say)
+en take dictation
+he [תתחיל|תתחילי|התחל|התחילי|תפעיל|תפעילי|תפתח|תפתחי] (הכתבה|להכתיב|את ההכתבה)
+he (תכתוב|תכתבי|תקליד|תקלידי) (מה שאני אומר|מה שאני אומרת|מה שאגיד|בשבילי)
+
+[dictation_stop]
+en (stop|end|finish) (dictation|dictating)
+he (תפסיק|תפסיקי|עצור|עצרי|סיים|סיימי|תסיים|תסיימי) [את] (הכתבה|ההכתבה|להכתיב)
+
+[send_text]
+en [ultron] send [it|the message|this message|this|the text|now]
+en [ultron] press send
+he [אולטרון] (תשלח|תשלחי|שלח|שלחי) [את זה|את ההודעה|הודעה זו|את הטקסט|עכשיו]
+he [אולטרון] (תלחץ|תלחצי) על (שלח|שליחה)
+
+[flashlight_toggle]
+en toggle the flashlight
+en switch the flashlight
+he (תחליף|תחליפי|החלף) [את] מצב הפנס

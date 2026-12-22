@@ -10,13 +10,21 @@ import androidx.sqlite.driver.AndroidSQLiteDriver
 import app.ultron.assistant.actions.AlarmActions
 import app.ultron.assistant.actions.AppActions
 import app.ultron.assistant.actions.CallActions
+import app.ultron.assistant.actions.CalendarActions
+import app.ultron.assistant.actions.ControlActions
+import app.ultron.assistant.actions.InfoActions
+import app.ultron.assistant.actions.MusicActions
 import app.ultron.assistant.actions.DeviceActions
+import app.ultron.assistant.actions.DictationActions
 import app.ultron.assistant.actions.ListActions
+import app.ultron.assistant.actions.NotificationActions
 import app.ultron.assistant.actions.ReminderActions
 import app.ultron.assistant.actions.ScreenActions
+import app.ultron.assistant.actions.SendActions
 import app.ultron.assistant.actions.StatusActions
 import app.ultron.assistant.actions.StopwatchActions
 import app.ultron.assistant.actions.TimerActions
+import app.ultron.assistant.actions.WakeActions
 import app.ultron.assistant.core.action.ActionGroup
 import app.ultron.assistant.core.action.DeviceState
 import app.ultron.assistant.core.action.UltronAction
@@ -24,10 +32,36 @@ import app.ultron.assistant.core.brain.Brain
 import app.ultron.assistant.core.brain.GeminiBrain
 import app.ultron.assistant.core.chat.AndroidSpokenTexts
 import app.ultron.assistant.core.chat.SpokenTexts
+import app.ultron.assistant.core.calendar.AndroidCalendarBox
+import app.ultron.assistant.core.calendar.CalendarBox
+import app.ultron.assistant.core.info.AndroidPlaceFinder
+import app.ultron.assistant.core.info.HttpWeb
+import app.ultron.assistant.core.info.PlaceFinder
+import app.ultron.assistant.core.info.Web
+import app.ultron.assistant.core.music.AndroidPlayers
+import app.ultron.assistant.core.music.Players
+import app.ultron.assistant.core.translate.PhoneTranslator
+import app.ultron.assistant.core.translate.Translator
+import app.ultron.assistant.core.control.AndroidLinks
+import app.ultron.assistant.core.control.AndroidScreen
+import app.ultron.assistant.core.control.LinkOpener
+import app.ultron.assistant.core.control.Screen
 import app.ultron.assistant.core.data.UltronDatabase
 import app.ultron.assistant.core.memory.ForgetAction
 import app.ultron.assistant.core.memory.RecallAction
 import app.ultron.assistant.core.memory.RememberAction
+import app.ultron.assistant.core.dictation.AndroidSender
+import app.ultron.assistant.core.dictation.AndroidTextFields
+import app.ultron.assistant.core.dictation.Sender
+import app.ultron.assistant.core.dictation.TextFields
+import app.ultron.assistant.core.messages.Alerts
+import app.ultron.assistant.core.messages.AndroidAlerts
+import app.ultron.assistant.core.messages.AndroidMessageSender
+import app.ultron.assistant.core.messages.AndroidRecorderScreen
+import app.ultron.assistant.core.messages.AndroidSmsBox
+import app.ultron.assistant.core.messages.MessageSender
+import app.ultron.assistant.core.messages.RecorderScreen
+import app.ultron.assistant.core.messages.SmsBox
 import app.ultron.assistant.core.permission.AndroidDeviceState
 import app.ultron.assistant.core.phone.AndroidContacts
 import app.ultron.assistant.core.phone.Contacts
@@ -83,6 +117,14 @@ interface ActionsModule {
     @Binds @IntoSet fun reminders(group: ReminderActions): ActionGroup
     @Binds @IntoSet fun stopwatch(group: StopwatchActions): ActionGroup
     @Binds @IntoSet fun lists(group: ListActions): ActionGroup
+    @Binds @IntoSet fun wake(group: WakeActions): ActionGroup
+    @Binds @IntoSet fun dictation(group: DictationActions): ActionGroup
+    @Binds @IntoSet fun notifications(group: NotificationActions): ActionGroup
+    @Binds @IntoSet fun info(group: InfoActions): ActionGroup
+    @Binds @IntoSet fun calendar(group: CalendarActions): ActionGroup
+    @Binds @IntoSet fun music(group: MusicActions): ActionGroup
+    @Binds @IntoSet fun control(group: ControlActions): ActionGroup
+    @Binds @IntoSet fun messages(group: SendActions): ActionGroup
 
     companion object {
         @Provides @ElementsIntoSet
@@ -117,6 +159,19 @@ interface ServicesModule {
     @Binds fun speaker(impl: AndroidSpeaker): Speaker
     @Binds fun contacts(impl: AndroidContacts): Contacts
     @Binds fun alarmClock(impl: AndroidAlarmClock): AlarmClock
+    @Binds @Singleton fun textFields(impl: AndroidTextFields): TextFields
+    @Binds fun sender(impl: AndroidSender): Sender
+    @Binds fun alerts(impl: AndroidAlerts): Alerts
+    @Binds fun screen(impl: AndroidScreen): Screen
+    @Binds fun links(impl: AndroidLinks): LinkOpener
+    @Binds fun web(impl: HttpWeb): Web
+    @Binds fun placeFinder(impl: AndroidPlaceFinder): PlaceFinder
+    @Binds fun calendarBox(impl: AndroidCalendarBox): CalendarBox
+    @Binds fun players(impl: AndroidPlayers): Players
+    @Binds fun translator(impl: PhoneTranslator): Translator
+    @Binds fun smsBox(impl: AndroidSmsBox): SmsBox
+    @Binds fun messageSender(impl: AndroidMessageSender): MessageSender
+    @Binds fun recorderScreen(impl: AndroidRecorderScreen): RecorderScreen
     @Binds fun voiceInterrupt(impl: MicrophoneInterrupt): VoiceInterrupt
 }
 
@@ -130,6 +185,7 @@ object StorageModule {
     @Provides fun chats(database: UltronDatabase) = database.chats()
     @Provides fun memories(database: UltronDatabase) = database.memories()
     @Provides fun lists(database: UltronDatabase) = database.lists()
+    @Provides fun chatMessages(database: UltronDatabase) = database.chatMessages()
 
     @Provides @Singleton
     fun schedule(@ApplicationContext context: Context): ScheduleDatabase =

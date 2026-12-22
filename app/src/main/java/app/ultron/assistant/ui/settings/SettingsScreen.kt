@@ -46,6 +46,13 @@ fun SettingsScreen(open: (String) -> Unit, viewModel: SettingsViewModel = hiltVi
             stringResource(if (hasKey) R.string.settings_brain_on else R.string.settings_brain_off),
         ) { open(SettingsRoute.BRAIN) }
         LinkRow(R.string.settings_voice, stringResource(R.string.settings_voice_hint)) { open(SettingsRoute.VOICE) }
+        LinkRow(R.string.settings_wake, stringResource(R.string.settings_wake_hint)) { open(SettingsRoute.WAKE) }
+        LinkRow(R.string.dictation, stringResource(R.string.settings_dictation_hint)) { open(SettingsRoute.DICTATION) }
+        LinkRow(R.string.settings_lock, stringResource(R.string.settings_lock_hint)) { open(SettingsRoute.LOCK) }
+        LinkRow(R.string.settings_info, stringResource(R.string.settings_info_hint)) { open(SettingsRoute.INFO) }
+        LinkRow(R.string.translate_title, stringResource(R.string.translate_hint)) { open(SettingsRoute.TRANSLATE) }
+        LinkRow(R.string.settings_control, stringResource(R.string.settings_control_hint)) { open(SettingsRoute.CONTROL) }
+        LinkRow(R.string.settings_alerts, stringResource(R.string.settings_alerts_hint)) { open(SettingsRoute.ALERTS) }
         LinkRow(R.string.settings_memory, stringResource(R.string.settings_memory_hint)) { open(SettingsRoute.MEMORY) }
         LinkRow(R.string.settings_privacy, stringResource(R.string.settings_privacy_hint)) { open(SettingsRoute.PRIVACY) }
         LinkRow(R.string.permissions, stringResource(R.string.settings_permissions_hint)) { open(SettingsRoute.PERMISSIONS) }

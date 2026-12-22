@@ -24,6 +24,8 @@ data class ActionDefinition(
     val needsInternet: Boolean = false,
     val needsUnlock: Boolean = false,
     val needsConfirmation: Boolean = false,
+    /** While the phone is locked, the user's choice in Settings decides how much is told. */
+    val lockChoice: Boolean = false,
 )
 
 /** One thing Ultron can do. Only [ActionRegistry] may call [execute], after its safety checks. */
@@ -41,7 +43,11 @@ data class Choice(val label: LocalizedText, val arguments: Map<String, Any>) {
 }
 
 sealed interface Preparation {
-    data class Ready(val arguments: Map<String, Any>, val question: LocalizedText? = null) : Preparation
+    /** [clear] means that the user's own words leave no doubt. It counts only for their voice or typing, never for the AI. */
+    /** [harmless] means that this case never needs a yes, whoever asked. Only the code of the action decides that. */
+    data class Ready(
+        val arguments: Map<String, Any>, val question: LocalizedText? = null, val clear: Boolean = false, val harmless: Boolean = false,
+    ) : Preparation
     data class Rejected(val reason: LocalizedText) : Preparation
     /** Several things fit, such as two contacts called Dani. The user picks one. */
     data class Choose(val question: LocalizedText, val options: List<Choice>) : Preparation

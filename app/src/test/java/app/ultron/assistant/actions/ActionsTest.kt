@@ -4,6 +4,26 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import app.ultron.assistant.FakeAlarmClock
+import app.ultron.assistant.FakeAlerts
+import app.ultron.assistant.FakeBrain
+import app.ultron.assistant.FakeChatMessageDao
+import app.ultron.assistant.FakeEars
+import app.ultron.assistant.FakeMessageSender
+import app.ultron.assistant.FakePreferences
+import app.ultron.assistant.FakeSecretBox
+import app.ultron.assistant.FakeSpeaker
+import app.ultron.assistant.NoRecorder
+import app.ultron.assistant.core.brain.Summarizer
+import app.ultron.assistant.core.chat.AndroidSpokenTexts
+import app.ultron.assistant.core.messages.Alert
+import app.ultron.assistant.core.messages.AlertLine
+import app.ultron.assistant.core.messages.ChatApp
+import app.ultron.assistant.core.messages.VoiceNotes
+import app.ultron.assistant.core.security.ApiKeyStore
+import app.ultron.assistant.core.settings.SettingsStore
+import app.ultron.assistant.core.wake.Wake
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import app.ultron.assistant.FakeContacts
 import app.ultron.assistant.FakeDevice
 import app.ultron.assistant.FakeListDao
@@ -70,6 +90,55 @@ class ActionsTest {
     @Test fun `numbers work without the contacts permission`() = runTest {
         val asked = calls.run("call_contact", mapOf("contact" to "050 123 4567"))
         assertTrue(asked is ActionResult.ConfirmationRequired)
+    }
+
+    private val outbox = FakeMessageSender()
+    private val alerts = FakeAlerts(listOf(Alert("k", "com.whatsapp", "WhatsApp", "Noa", listOf(AlertLine("Noa", "Coming?", 5)), canReply = true, isMessage = true)))
+    private val notes = VoiceNotes(NoRecorder(), FakeSpeaker(), Wake(testContext()), ScreenControl(), FakeEars(), SettingsStore(FakePreferences()), AndroidSpokenTexts(testContext()), CoroutineScope(Dispatchers.Unconfined))
+    private val sending get() = registry(SendActions(people, alerts, outbox, FakeChatMessageDao(), notes, device))
+
+    @Test fun `a message is sent only after a yes, with the right words`() = runTest {
+        val asked = sending.run("message_send", mapOf("contact" to "אמא", "message" to "אני בדרך", "app" to "sms"), byUser = true)
+        val choice = (asked as ActionResult.ConfirmationRequired).pending
+        assertEquals("לשלוח ל-אמא ב-SMS: \"אני בדרך\"?", choice.question.hebrew)
+        assertTrue(outbox.sent.isEmpty())
+        sending.confirm(choice)
+        assertEquals(ChatApp.SMS to "אני בדרך", outbox.sent.single().let { it.first to it.third })
+    }
+
+    @Test fun `the send button of the open chat needs no question, but the AI always does`() = runTest {
+        val values = mapOf("contact" to "אמא", "number" to "050-3333333", "message" to "Hi", "app" to "whatsapp", "in_chat" to true)
+        assertTrue(sending.run("message_send", values) is ActionResult.ConfirmationRequired)
+        assertTrue(outbox.sent.isEmpty())
+        assertEquals("Sent to אמא with WhatsApp.", sending.run("message_send", values, byUser = true).english())
+        assertEquals("050-3333333", outbox.sent.single().second.number)
+    }
+
+    @Test fun `sms carries no recording`() = runTest {
+        assertTrue(sending.run("voice_note_send", mapOf("contact" to "אמא", "app" to "sms")).toString().contains("SMS cannot carry"))
+    }
+
+    @Test fun `answers a notification after a yes, and asks once before the cloud`() = runTest {
+        val settings = SettingsStore(FakePreferences())
+        val keys = ApiKeyStore(testContext(), FakeSecretBox())
+        val brain = FakeBrain()
+        val group = registry(NotificationActions(alerts, settings, keys, Summarizer(brain), device))
+        val asked = group.run("message_reply", mapOf("message" to "Yes")) as ActionResult.ConfirmationRequired
+        assertTrue(alerts.replies.isEmpty())
+        group.confirm(asked.pending)
+        assertEquals("k" to "Yes", alerts.replies.single())
+
+        // Few messages, or no key: read on the phone, with no question.
+        assertEquals("WhatsApp:\nNoa wrote: Coming?", group.run("messages_missed").english())
+        keys.save("key")
+        alerts.now.value = listOf(alerts.now.value[0].copy(lines = List(5) { AlertLine("Noa", "Line $it", it.toLong()) } + AlertLine("Noa", "Your code is 123456", 9)))
+        val question = (group.run("messages_missed") as ActionResult.ChoiceRequired).pending
+        assertTrue(brain.requests.isEmpty())
+        val told = group.choose(question, question.options[0]) as ActionResult.Done
+        assertTrue(told.isPrivate)
+        assertTrue("Line 4" in brain.requests.single().toString())
+        assertTrue("123456" !in brain.requests.single().toString())
+        assertEquals(true, settings.current().alertsToCloud)
     }
 
     @Test fun `codes and passwords in the clipboard are never read`() = runTest {

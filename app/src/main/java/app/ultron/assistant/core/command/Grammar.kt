@@ -10,13 +10,16 @@ enum class SlotType {
     TEXT,
     /** The name of an app, a contact or a list. */
     NAME,
-    NUMBER, DURATION, TIME, DAYS;
+    NUMBER, DURATION, TIME, DAYS,
+    /** A day with or without an hour. */
+    WHEN;
 
     fun read(words: List<String>, original: String, now: LocalDateTime): Any? = when (this) {
         TEXT, NAME -> original.trim().ifEmpty { null }
         NUMBER -> parseNumber(words)
         DURATION -> parseDuration(words)?.toDouble()
         TIME -> parseTime(words, now)?.withNano(0)?.toString()
+        WHEN -> readTime(words, now)?.let { if (it.onlyDay) it.time.toLocalDate().toString() else it.time.withNano(0).toString() }
         DAYS -> parseDays(words)?.joinToString(",") { it.name }
     }
 }
@@ -32,7 +35,8 @@ class Phrase(val action: String, val language: Language, val pattern: String, va
  * [flashlight_on]                the action that the next lines start
  * en <on> [the] flashlight       a phrase. (a|b) is a choice and [a] may be left out
  * en set volume to {percent:number}
- * -> page=wifi                   values given to the action by the phrases below
+ * -> page=wifi                   values given to the action by the phrases below. * is the whole sentence
+ * en open {_app:text} and ...    a part that starts with _ is not given to the action
  * ```
  */
 class PhraseParser {
@@ -143,7 +147,7 @@ class Grammar(phrases: List<Phrase>) {
                 val phrase = node.phrase ?: return
                 val found = best
                 if (found == null || exact > found.exactWords || exact == found.exactWords && textWords < found.textWords) {
-                    best = Match(ActionCall(phrase.action, phrase.constants + values), exact, hasName || textWords > 0 && fixedEnd, textWords)
+                    best = Match(ActionCall(phrase.action, phrase.constants.mapValues { if (it.value == "*") text.trim() else it.value } + values.filterKeys { !it.startsWith('_') }), exact, hasName || textWords > 0 && fixedEnd, textWords)
                 }
                 return
             }

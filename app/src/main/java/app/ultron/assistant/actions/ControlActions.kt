@@ -1,0 +1,222 @@
+package app.ultron.assistant.actions
+
+import android.content.Context
+import app.ultron.assistant.core.action.ActionGroup
+import app.ultron.assistant.core.action.ActionParameter
+import app.ultron.assistant.core.action.ActionResult
+import app.ultron.assistant.core.action.Arguments
+import app.ultron.assistant.core.action.Choice
+import app.ultron.assistant.core.action.DeviceState
+import app.ultron.assistant.core.action.LocalizedText
+import app.ultron.assistant.core.action.ParameterType
+import app.ultron.assistant.core.action.Preparation
+import app.ultron.assistant.core.action.UltronAction
+import app.ultron.assistant.core.action.action
+import app.ultron.assistant.core.action.done
+import app.ultron.assistant.core.action.failed
+import app.ultron.assistant.core.action.rejected
+import app.ultron.assistant.core.action.text
+import app.ultron.assistant.core.brain.Brain
+import app.ultron.assistant.core.brain.Summarizer
+import app.ultron.assistant.core.chat.SpokenTexts
+import app.ultron.assistant.core.control.AppTasks
+import app.ultron.assistant.core.control.Block
+import app.ultron.assistant.core.control.RecipeStep
+import app.ultron.assistant.core.control.Recipes
+import app.ultron.assistant.core.control.Safety
+import app.ultron.assistant.core.control.Screen
+import app.ultron.assistant.core.control.ScreenItem
+import app.ultron.assistant.core.control.ScreenNumbers
+import app.ultron.assistant.core.control.ScreenView
+import app.ultron.assistant.core.control.Verdict
+import app.ultron.assistant.core.names.NameMatcher
+import app.ultron.assistant.core.permission.AppPermission
+import app.ultron.assistant.core.settings.SettingsStore
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+
+/** Touching and reading other apps. Each touch passes [Safety], whoever asked for it. */
+class ControlActions @Inject constructor(
+    @param:ApplicationContext private val context: Context,
+    private val screen: Screen,
+    private val numbers: ScreenNumbers,
+    private val tasks: AppTasks,
+    private val settings: SettingsStore,
+    private val brain: Brain,
+    private val summarizer: Summarizer,
+    private val device: DeviceState,
+    private val texts: SpokenTexts,
+) : ActionGroup {
+    private val needed = setOf(AppPermission.ACCESSIBILITY)
+    private val number = ActionParameter("number", ParameterType.NUMBER, LocalizedText("המספר על המסך", "The number of the item on the screen"), required = false)
+    private fun blocked(block: Block) = Preparation.Rejected(LocalizedText(block.hebrew, block.english))
+    private val moved = failed("המסך השתנה בינתיים, אז לא נגעתי בכלום.", "The screen changed meanwhile, so I touched nothing.")
+    private val noScreen = rejected("אני לא רואה את המסך הזה.", "I cannot see this screen.")
+    private val gone = rejected("אני לא רואה את זה על המסך.", "I do not see that on the screen.")
+
+    private fun view(): ScreenView? = screen.read()
+
+    private fun prepareTap(arguments: Arguments): Preparation {
+        val view = view() ?: return noScreen
+        Safety.screen(view, context.packageName)?.let { return blocked(it) }
+        val wanted = arguments.numberOrNull("number")?.toInt()
+        val name = arguments.textOrNull("name")
+        val item = when {
+            wanted != null -> {
+                // The number belongs to the picture that was seen. When the screen moved on, it may mean something else.
+                val seen = numbers.shown.value?.items?.find { it.number == wanted }
+                val now = view.items.find { it.number == wanted } ?: return gone
+                val expected = name ?: seen?.label
+                if (expected != null && now.label != expected || seen != null && now.id != seen.id) return rejected("המסך השתנה בינתיים, אז לא נגעתי בכלום.", "The screen changed meanwhile, so I touched nothing.")
+                now
+            }
+            name != null -> {
+                val buttons = view.items.filter { it.clickable && it.name.isNotBlank() }
+                val exact = buttons.filter { it.label.equals(name, true) }
+                val found = exact.ifEmpty { NameMatcher.find(name, buttons) { listOf(it.name) } }.distinctBy { it.left to it.top }
+                if (found.size > 1) {
+                    return Preparation.Choose(LocalizedText("במה לגעת?", "Which one?"), found.take(6).map { Choice(it.name, key(view, it)) })
+                }
+                found.singleOrNull() ?: return Preparation.NotUnderstood(LocalizedText("אני לא רואה כאן \"$name\".", "I do not see \"$name\" here."))
+            }
+            else -> return gone
+        }
+        // A recipe names the exact button by its id. A video called "Send me an angel" is not a send button.
+        val recipe = arguments.textOrNull("recipe")?.let { Recipes.builtIn.all[it] }
+        val byRecipe = recipe != null && recipe.steps.any { step -> step is RecipeStep.Tap && "#${item.id}" in step.names } && !Safety.isRisky(item.copy(label = ""))
+        return when (val verdict = if (byRecipe) Verdict.Fine else Safety.tap(view, item, context.packageName)) {
+            Verdict.Fine -> Preparation.Ready(key(view, item), harmless = true)
+            is Verdict.Ask -> Preparation.Ready(key(view, item), LocalizedText("לגעת ב\"${verdict.what}\" ב-${view.appName}?", "Tap \"${verdict.what}\" in ${view.appName}?"))
+            is Verdict.Blocked -> blocked(verdict.why)
+        }
+    }
+
+    private fun key(view: ScreenView, item: ScreenItem) = mapOf("number" to item.number, "name" to item.label, "app" to view.app, "id" to item.id)
+
+    /** The same thing in the same app as when the user agreed. */
+    private fun again(chosen: Arguments): ScreenItem? {
+        val view = view()?.takeIf { it.app == chosen.text("app") && Safety.screen(it, context.packageName) == null } ?: return null
+        val same = view.items.filter { it.label == chosen.text("name") && it.id == chosen.text("id") }
+        return same.find { it.number == chosen.number("number").toInt() } ?: same.singleOrNull()
+    }
+
+    private suspend fun askedForCloud(ready: Map<String, Any>, hebrew: String, english: String): Preparation {
+        if (!brain.ready) return rejected("בשביל זה צריך מפתח Gemini חינמי: הגדרות > המוח.", "This needs a free Gemini key: Settings > Brain.")
+        if (!device.isOnline()) return rejected("בשביל זה צריך אינטרנט.", "This needs internet.")
+        return when (settings.current().screenToCloud) {
+            true -> Preparation.Ready(ready)
+            else -> Preparation.Choose(
+                LocalizedText(hebrew, english),
+                listOf(Choice(LocalizedText("כן, מותר", "Yes, allow"), ready + ("allowed" to true)), Choice(LocalizedText("לא", "No"), ready + ("allowed" to false))),
+            )
+        }
+    }
+
+    private suspend fun allowed(chosen: Arguments): Boolean {
+        val answer = chosen.values["allowed"] as Boolean? ?: return true
+        if (answer) settings.update { it.copy(screenToCloud = true) }
+        return answer
+    }
+
+    private fun recipe(id: String, hebrew: String, english: String, said: LocalizedText, vararg parameters: ActionParameter): UltronAction {
+        val recipe = Recipes.builtIn.all.getValue(id)
+        val touches = recipe.steps.any { it !is RecipeStep.Link }
+        return action(id, hebrew, english, *parameters, permissions = if (touches) needed else emptySet(), unlock = true) { chosen ->
+            tasks.runRecipe(recipe, parameters.associate { it.name to chosen.text(it.name) }, said)
+            ActionResult.Done(LocalizedText("על זה.", "On it."))
+        }
+    }
+
+    private val query = text("query", "מה לחפש", "What to look for")
+    private val place = text("place", "לאן", "An address or the name of a place")
+
+    override val actions: List<UltronAction> = listOf(
+        action(
+            "screen_tap", "נגיעה בכפתור על המסך", "Taps something on the screen, by its text or by its number", number,
+            text("name", "מה כתוב עליו", "The text on it. Leave out when there is a number", required = false), text("recipe", "מתכון", "Used only inside ready tasks", required = false),
+            permissions = needed, unlock = true, confirm = true, prepare = { prepareTap(it) },
+        ) { chosen ->
+            numbers.hide()
+            val item = again(chosen)
+            if (item != null && screen.tap(item)) done("נגעתי.", "Tapped.") else moved
+        },
+        action(
+            "screen_type", "כתיבה בשדה טקסט", "Writes into a text field on the screen, or presses the search key of the keyboard", number,
+            text("text", "מה לכתוב", "What to write. It replaces what is in the field", required = false),
+            ActionParameter("enter", ParameterType.BOOLEAN, LocalizedText("ללחוץ על חיפוש", "true to press the search key after writing"), required = false),
+            permissions = needed, unlock = true, confirm = true,
+            prepare = prepare@{ arguments ->
+                val view = view() ?: return@prepare noScreen
+                Safety.screen(view, context.packageName)?.let { return@prepare blocked(it) }
+                val wanted = arguments.numberOrNull("number")?.toInt()
+                val field = (if (wanted != null) view.items.find { it.number == wanted && it.field } else view.items.singleOrNull { it.field })
+                    ?: return@prepare rejected("אין כאן שדה טקסט ברור.", "There is no clear text field here.")
+                val written = arguments.textOrNull("text")
+                val enter = arguments.values["enter"] == true
+                val values = key(view, field) + ("enter" to enter) + (written?.let { mapOf("text" to it) } ?: emptyMap())
+                when (val verdict = if (enter) Safety.enter(view, field, written ?: field.label, context.packageName) else Verdict.Fine) {
+                    is Verdict.Ask -> Preparation.Ready(values, LocalizedText("לשלוח ${verdict.what} ב-${view.appName}?", "Send ${verdict.what} in ${view.appName}?"))
+                    is Verdict.Blocked -> blocked(verdict.why)
+                    Verdict.Fine -> Preparation.Ready(values, harmless = true)
+                }
+            },
+        ) { chosen ->
+            val field = again(chosen) ?: return@action moved
+            val written = chosen.textOrNull("text")
+            if (written != null && !screen.type(field, written)) return@action failed("השדה הזה לא נותן לי לכתוב.", "This field does not let me write.")
+            if (chosen.values["enter"] == true && !screen.enter(field)) failed("כתבתי, אבל אין כאן מקש חיפוש.", "I wrote it, but there is no search key here.")
+            else done("כתבתי.", "Written.")
+        },
+        action("numbers_show", "הצגת מספרים על המסך", "Puts a number on everything that can be tapped, so the user can say \"tap 7\"", permissions = needed, unlock = true) {
+            val view = view()
+            val block = view?.let { Safety.screen(it, context.packageName) }
+            when {
+                view == null -> failed("אני לא רואה את המסך הזה.", "I cannot see this screen.")
+                block != null -> failed(block.hebrew, block.english)
+                view.items.none { it.clickable } -> failed("אין כאן במה לגעת.", "There is nothing to tap here.")
+                else -> { numbers.show(view); done("אפשר להגיד למשל \"תלחץ על 7\".", "Say for example \"tap 7\".") }
+            }
+        },
+        action("numbers_hide", "הסתרת המספרים", "Removes the numbers from the screen") { numbers.hide(); done("הסתרתי.", "Hidden.") },
+        action("task_stop", "עצירת המשימה", "Stops the task that Ultron is doing on the screen") { numbers.hide(); tasks.stop(); done("עצרתי.", "Stopped.") },
+        action(
+            "app_task", "משימה בתוך אפליקציה", "Does a task of several steps inside another app, by looking at the screen and tapping. Only when no other action fits",
+            text("task", "המשימה", "The whole task, in the user's own words"), permissions = needed, internet = true, unlock = true,
+            prepare = { arguments ->
+                askedForCloud(
+                    arguments.values, "כדי לבצע משימה בתוך אפליקציה, הטקסט שעל המסך נשלח ל-Gemini בכל צעד. קודים מוסתרים. מותר?",
+                    "To do a task inside an app, the text on the screen is sent to Gemini at every step. Codes are hidden. Allow this?",
+                )
+            },
+        ) { chosen ->
+            if (!allowed(chosen)) return@action done("בסדר, לא עשיתי כלום.", "All right, I did nothing.")
+            tasks.runGoal(chosen.text("task"))
+            done("על זה. אפשר לעצור בכל רגע.", "On it. You can stop me at any time.")
+        },
+        action(
+            "screen_summary", "סיכום המסך", "Sums up what is on the screen now. The result is shown only on the phone", permissions = needed, internet = true, unlock = true,
+            prepare = { askedForCloud(it.values, "כדי לסכם, הטקסט שעל המסך נשלח ל-Gemini. קודים מוסתרים. מותר?", "To sum it up, the text on the screen is sent to Gemini. Codes are hidden. Allow this?") },
+        ) { chosen ->
+            if (!allowed(chosen)) return@action done("בסדר, לא שלחתי כלום.", "All right, I sent nothing.")
+            val view = view() ?: return@action failed("אני לא רואה את המסך הזה.", "I cannot see this screen.")
+            Safety.screen(view, context.packageName)?.let { return@action failed(it.hebrew, it.english) }
+            if (view.items.sumOf { it.label.length } < 20) return@action failed("אין על המסך הזה מספיק טקסט.", "There is not enough text on this screen.")
+            val said = summarizer.summarize("the text of a phone screen", AppTasks.describeScreen(view), texts.screenLanguage)
+                ?: return@action failed("לא הצלחתי להגיע ל-Gemini.", "I could not reach Gemini.")
+            ActionResult.Done(LocalizedText(said, said), isPrivate = true)
+        },
+        recipe("youtube_search", "חיפוש ביוטיוב", "Searches YouTube", LocalizedText("אלה התוצאות.", "Here are the results."), query),
+        recipe("youtube_play", "ניגון סרטון ביוטיוב", "Finds a video on YouTube and plays the first one", LocalizedText("מנגן.", "Playing."), query),
+        recipe("spotify_search", "חיפוש בספוטיפיי", "Searches Spotify", LocalizedText("אלה התוצאות.", "Here are the results."), query),
+        recipe("waze_navigate", "ניווט ב-Waze", "Navigates to a place with Waze", LocalizedText("Waze פתוח.", "Waze is open."), place),
+        recipe("waze_home", "ניווט הביתה", "Navigates to the home that is saved in Waze", LocalizedText("הביתה, עם Waze.", "Home, with Waze.")),
+        recipe("waze_work", "ניווט לעבודה", "Navigates to the work place that is saved in Waze", LocalizedText("לעבודה, עם Waze.", "To work, with Waze.")),
+        recipe("maps_navigate", "ניווט ב-Google Maps", "Navigates to a place with Google Maps", LocalizedText("Google Maps פתוח.", "Google Maps is open."), place),
+        recipe("maps_search", "חיפוש במפה", "Finds places on Google Maps, such as restaurants nearby", LocalizedText("אלה התוצאות.", "Here are the results."), place),
+        recipe("instagram_reels", "Reels באינסטגרם", "Opens Reels on Instagram", LocalizedText("אלה הרילס.", "Here are the Reels.")),
+        recipe("instagram_like", "לייק באינסטגרם", "Likes the post or video that is open on Instagram", LocalizedText("עשיתי לייק.", "Liked.")),
+        recipe("instagram_messages", "הודעות באינסטגרם", "Opens the messages on Instagram", LocalizedText("אלה ההודעות.", "Here are the messages.")),
+        recipe("instagram_profile", "פרופיל באינסטגרם", "Opens someone's profile on Instagram", LocalizedText("זה הפרופיל.", "Here is the profile."), text("name", "שם המשתמש", "The user name, without @")),
+        recipe("whatsapp_search", "חיפוש בוואטסאפ", "Searches the chats of WhatsApp", LocalizedText("אלה התוצאות.", "Here are the results."), query),
+    )
+}

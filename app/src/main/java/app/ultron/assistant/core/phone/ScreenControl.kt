@@ -1,11 +1,35 @@
 package app.ultron.assistant.core.phone
 
 import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.GestureDescription
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.graphics.PixelFormat
+import android.view.View
+import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
+import app.ultron.assistant.core.settings.SettingsStore
+import app.ultron.assistant.core.wake.Wake
+import app.ultron.assistant.di.MainScope
+import app.ultron.assistant.ui.control.TaskWindow
+import app.ultron.assistant.ui.dictation.DictationWindow
+import app.ultron.assistant.ui.messages.NoteWindow
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.launch
+import kotlin.coroutines.resume
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 enum class Edit { COPY, CUT, PASTE, SELECT_ALL }
 enum class EditResult { DONE, NO_FIELD, PASSWORD, REFUSED }
@@ -17,10 +41,51 @@ class ScreenControl @Inject constructor() {
 
     val ready get() = service != null
 
+    /** The app in front. Ultron's own small windows do not count, even right after they are touched. */
+    val root: AccessibilityNodeInfo?
+        get() = service?.let { service ->
+            service.windows.find { it.type == AccessibilityWindowInfo.TYPE_APPLICATION && it.isFocused }?.root ?: service.rootInActiveWindow
+        }
+    /** Something moved: another window, the keyboard, or another text field. */
+    val changes = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /**
+     * Android lets only the app in front read the clipboard. A window of one pixel becomes the front
+     * for a moment. The text field stays selected and gets the front back.
+     */
+    suspend fun clipboard(): ClipData? = withContext(Dispatchers.Main) {
+        val service = service ?: return@withContext null
+        val windows = service.getSystemService(WindowManager::class.java)
+        val view = View(service)
+        val layout = WindowManager.LayoutParams(1, 1, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM, PixelFormat.TRANSLUCENT)
+        try {
+            windows.addView(view, layout)
+            withTimeoutOrNull(600) { while (!view.hasWindowFocus()) delay(20) }
+            service.getSystemService(ClipboardManager::class.java).primaryClip
+        } catch (_: RuntimeException) { // Android may refuse the window or the clipboard.
+            null
+        } finally {
+            runCatching { windows.removeViewImmediate(view) }
+            withContext(NonCancellable) { delay(100) }
+        }
+    }
+
+    /** Waits until the finger movement is over. Returns false when the user touched the screen or Android refused. */
+    suspend fun gesture(service: UltronAccessibilityService, gesture: GestureDescription): Boolean = suspendCancellableCoroutine { waiting ->
+        val callback = object : AccessibilityService.GestureResultCallback() {
+            override fun onCompleted(done: GestureDescription?) { if (waiting.isActive) waiting.resume(true) }
+            override fun onCancelled(done: GestureDescription?) { if (waiting.isActive) waiting.resume(false) }
+        }
+        if (!service.dispatchGesture(gesture, callback, null) && waiting.isActive) waiting.resume(false)
+    }
+
+    /** Presses the middle of a button that was found on the screen. */
+    fun press(node: AccessibilityNodeInfo): Boolean = node.isEnabled && node.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+
     fun global(action: Int): Boolean = service?.performGlobalAction(action) == true
 
     fun scroll(direction: String): Boolean {
-        val root = service?.rootInActiveWindow ?: return false
+        val root = this.root ?: return false
         val list = root.scrollable() ?: return false
         fun once(forward: Boolean) = list.performAction(
             if (forward) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD,
@@ -39,7 +104,7 @@ class ScreenControl @Inject constructor() {
     }
 
     fun edit(edit: Edit): EditResult {
-        val field = service?.rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return EditResult.NO_FIELD
+        val field = root?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return EditResult.NO_FIELD
         if (field.isPassword) return EditResult.PASSWORD
         val done = when (edit) {
             Edit.COPY -> field.performAction(AccessibilityNodeInfo.ACTION_COPY)
@@ -73,11 +138,28 @@ class ScreenControl @Inject constructor() {
 class UltronAccessibilityService : AccessibilityService() {
     @Inject lateinit var control: ScreenControl
 
-    override fun onServiceConnected() { control.service = this }
+    @Inject lateinit var wake: Wake
+    @Inject lateinit var dictation: DictationWindow
+    @Inject lateinit var notes: NoteWindow
+    @Inject lateinit var tasks: TaskWindow
+    @Inject lateinit var settings: SettingsStore
+    @Inject @MainScope lateinit var scope: CoroutineScope
+
+    override fun onServiceConnected() {
+        control.service = this
+        dictation.attach(this)
+        notes.attach(this)
+        tasks.attach(this)
+        // After a restart, this connection is what lets the wake word come back without a tap.
+        scope.launch { if (settings.current().wakeOn) wake.start() }
+    }
     override fun onUnbind(intent: android.content.Intent?): Boolean {
+        dictation.detach()
+        notes.detach()
+        tasks.detach()
         control.service = null
         return false
     }
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) { control.changes.tryEmit(Unit) }
     override fun onInterrupt() = Unit
 }

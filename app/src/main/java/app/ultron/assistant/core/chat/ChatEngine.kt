@@ -27,6 +27,8 @@ import app.ultron.assistant.core.speech.VoiceInterrupt
 import app.ultron.assistant.core.speech.awaitQuiet
 import app.ultron.assistant.core.speech.isStopWord
 import app.ultron.assistant.core.speech.plainText
+import app.ultron.assistant.core.wake.AudioFeed
+import app.ultron.assistant.core.wake.withoutWakeWord
 import app.ultron.assistant.di.MainScope
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -51,9 +53,13 @@ data class ChatState(
     /** The answer so far, while it is still arriving. */
     val answer: String? = null,
     val question: Question? = null,
+    /** The last thing Ultron said, for the small window that opens after the wake word. */
+    val reply: String? = null,
     /** Permissions that the last command needed and did not have. */
     val missing: Set<AppPermission> = emptySet(),
     val speechError: SpeechError? = null,
+    /** The answer has something that must not stay on a widget. */
+    val replyIsPrivate: Boolean = false,
     val failed: Boolean = false,
     val modelChange: BrainEvent.ModelChanged? = null,
 )
@@ -123,15 +129,16 @@ class ChatEngine @Inject constructor(
         confirmation?.complete(option)
     }
 
-    fun listen() {
+    /** [feed] is sound that starts before this call, from right after the wake word. */
+    fun listen(feed: AudioFeed? = null) {
         listenJob?.cancel()
         // A spoken yes or no belongs to the open question, so its job must keep waiting.
         if (confirmation == null) answerJob?.cancel()
         speaker.stop()
         listenJob = scope.launch {
-            mutableState.update { it.copy(listening = true, heard = "", speechError = null, failed = false) }
+            mutableState.update { it.copy(listening = true, heard = "", reply = null, speechError = null, failed = false) }
             val current = settings.current()
-            val options = ListenOptions(current.speechLanguage, texts.screenLanguage, current.silenceSeconds)
+            val options = ListenOptions(current.speechLanguage, texts.screenLanguage, current.silenceSeconds, feed)
             try {
                 ears.listen(options).collect { event ->
                     when (event) {
@@ -139,10 +146,11 @@ class ChatEngine @Inject constructor(
                         SpeechEvent.Cancelled -> stopRinging()
                         is SpeechEvent.Partial -> mutableState.update { it.copy(heard = event.text) }
                         is SpeechEvent.Failed -> mutableState.update { it.copy(speechError = event.error) }
-                        is SpeechEvent.Final -> send(event.text, spoken = true)
+                        is SpeechEvent.Final -> send(if (feed == null) event.text else withoutWakeWord(event.text), spoken = true)
                     }
                 }
             } finally {
+                feed?.close()
                 mutableState.update { it.copy(listening = false, heard = "") }
             }
         }
@@ -157,6 +165,8 @@ class ChatEngine @Inject constructor(
 
     private fun stopRinging() {
         if (ringing.state.value.active) scope.launch { actions.run("ring_stop") }
+        // Also ends a task that Ultron is doing in another app.
+        scope.launch { actions.run("task_stop") }
     }
 
     fun retry() {
@@ -207,7 +217,7 @@ class ChatEngine @Inject constructor(
         if (calls.isEmpty()) return askBrain(conversation, text, speak)
         val language = languageOf(text)
         for (call in calls) {
-            val result = runWithQuestions(call.id, call.arguments, language, speak)
+            val result = runWithQuestions(call.id, call.arguments, language, speak, byUser = true)
             if (result is ActionResult.NotUnderstood && calls.size == 1 && brain.ready) {
                 // "Open your heart" sounded like a command, but there is no such app.
                 chats.shareWithCloud(message)
@@ -215,6 +225,7 @@ class ChatEngine @Inject constructor(
             }
             val reply = result?.let { texts.result(it, language) } ?: Cancelled.inLanguage(language)
             chats.add(conversation, fromUser = false, text = reply, localOnly = true)
+            mutableState.update { it.copy(reply = reply, replyIsPrivate = result !is ActionResult.Done || result.isPrivate) }
             if (speak) say(reply)
             if (result is ActionResult.PermissionsMissing) mutableState.update { it.copy(missing = it.missing + result.permissions) }
         }
@@ -226,7 +237,8 @@ class ChatEngine @Inject constructor(
         arguments: Map<String, Any>,
         language: Language,
         speak: Boolean,
-    ): ActionResult? = when (val result = actions.run(id, arguments)) {
+        byUser: Boolean = false,
+    ): ActionResult? = when (val result = actions.run(id, arguments, byUser)) {
         is ActionResult.ConfirmationRequired ->
             ask(Question(result.pending.question), language, speak)?.let { actions.confirm(result.pending) }
         is ActionResult.ChoiceRequired -> {
@@ -279,7 +291,8 @@ class ChatEngine @Inject constructor(
             withContext(NonCancellable) {
                 if (answer.isNotBlank()) chats.add(conversation, fromUser = false, text = plainText(answer.toString()).trim())
                 error?.let { chats.add(conversation, fromUser = false, text = "", error = it.name) }
-                mutableState.update { it.copy(thinking = false, answer = null, failed = error != null) }
+                val reply = error?.let { texts.error(it, language) } ?: plainText(answer.toString()).trim()
+                mutableState.update { it.copy(thinking = false, answer = null, reply = reply, replyIsPrivate = false, failed = error != null) }
             }
         }
         if (spoken) error?.let { say(texts.error(it, language)) }
@@ -318,14 +331,16 @@ class ChatEngine @Inject constructor(
     }
 
     private suspend fun request(conversation: Long): BrainRequest {
+        // Someone else could be asking. They get an answer to this question only, not the earlier chat or the memories.
+        val locked = actions.isLocked()
         var room = MAX_CONTEXT_LETTERS
         val turns = chats.messagesNow(conversation)
             .filter { !it.localOnly && it.error == null }
-            .takeLast(MAX_CONTEXT_MESSAGES)
+            .takeLast(if (locked) 1 else MAX_CONTEXT_MESSAGES)
             .takeLastWhile { message -> (room > 0).also { room -= message.text.length } }
             .dropWhile { !it.fromUser }
             .map { BrainTurn(it.fromUser, it.text) }
-        val facts = if (settings.current().shareMemories) memories.allNow().map { it.text } else emptyList()
+        val facts = if (settings.current().shareMemories && !locked) memories.allNow().map { it.text } else emptyList()
         return BrainRequest(instructions(facts), turns, picker.pick(turns.filter { it.fromUser }.takeLast(2).map { it.text }))
     }
 

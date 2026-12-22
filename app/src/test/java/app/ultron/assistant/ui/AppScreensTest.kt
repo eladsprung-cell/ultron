@@ -25,14 +25,31 @@ import app.ultron.assistant.FakeAlarmClock
 import app.ultron.assistant.FakeBrain
 import app.ultron.assistant.FakeContacts
 import app.ultron.assistant.FakeEars
+import app.ultron.assistant.FakeField
+import app.ultron.assistant.FakeAlerts
+import app.ultron.assistant.FakeMessageSender
 import app.ultron.assistant.FakeSecretBox
+import app.ultron.assistant.FakeSmsBox
+import app.ultron.assistant.NoRecorder
+import app.ultron.assistant.NoScreen
+import app.ultron.assistant.core.control.LinkOpener
+import app.ultron.assistant.core.control.Screen
+import app.ultron.assistant.FakeSender
 import app.ultron.assistant.FakeSpeaker
 import app.ultron.assistant.core.brain.Brain
 import app.ultron.assistant.core.brain.BrainEvent
 import app.ultron.assistant.core.action.ActionRegistry
 import app.ultron.assistant.core.command.CommandEngine
+import app.ultron.assistant.core.dictation.Sender
+import app.ultron.assistant.core.dictation.TextFields
 import app.ultron.assistant.core.language.AppLanguage
 import app.ultron.assistant.core.lists.Lists
+import app.ultron.assistant.core.messages.Alerts
+import app.ultron.assistant.core.messages.ChatApp
+import app.ultron.assistant.core.messages.ChatMessage
+import app.ultron.assistant.core.messages.MessageSender
+import app.ultron.assistant.core.messages.RecorderScreen
+import app.ultron.assistant.core.messages.SmsBox
 import app.ultron.assistant.core.phone.Contacts
 import app.ultron.assistant.core.schedule.AlarmClock
 import app.ultron.assistant.core.schedule.Kind
@@ -81,6 +98,9 @@ class AppScreensTest {
         override suspend fun download(release: Release, target: File, onProgress: (Float) -> Unit) = Unit
     }
 
+    private fun message(text: String, minute: Int, incoming: Boolean) =
+        ChatMessage(minute.toLong(), ChatApp.SMS, "אמא", if (incoming) "אמא" else "", text, 1_800_000_000_000 + minute * 60_000, incoming, true)
+
     private val fakeBrain = FakeBrain()
     @BindValue val brain: Brain = fakeBrain
     @BindValue val secrets: SecretBox = FakeSecretBox()
@@ -88,6 +108,22 @@ class AppScreensTest {
     @BindValue val speaker: Speaker = FakeSpeaker()
     @BindValue val contacts: Contacts = FakeContacts()
     @BindValue val clock: AlarmClock = FakeAlarmClock()
+    @BindValue val fields: TextFields = FakeField()
+    @BindValue val sender: Sender = FakeSender()
+    @BindValue val alerts: Alerts = FakeAlerts()
+    @BindValue val smsBox: SmsBox = FakeSmsBox(
+        mapOf("אמא" to listOf(message("מתי מגיעים?", 1, true), message("עוד עשר דקות", 2, false), message("Great, see you soon", 3, true))),
+    )
+    @BindValue val messageSender: MessageSender = FakeMessageSender()
+    @BindValue val screen: Screen = NoScreen()
+    @BindValue val links: LinkOpener = LinkOpener { _, _ -> false }
+    @BindValue val web: app.ultron.assistant.core.info.Web = app.ultron.assistant.FakeWeb()
+    @BindValue val placeFinder: app.ultron.assistant.core.info.PlaceFinder = app.ultron.assistant.core.info.PlaceFinder { null }
+    @BindValue val calendar: app.ultron.assistant.core.calendar.CalendarBox = app.ultron.assistant.FakeCalendar()
+    @BindValue val players: app.ultron.assistant.core.music.Players = app.ultron.assistant.FakePlayers()
+    @BindValue val translator: app.ultron.assistant.core.translate.Translator = app.ultron.assistant.FakeTranslator()
+    @BindValue val recorder: RecorderScreen = NoRecorder()
+    @Inject lateinit var quick: app.ultron.assistant.ui.quick.QuickSurfaces
     @Inject lateinit var scheduler: Scheduler
     @Inject lateinit var lists: Lists
     @Inject lateinit var registry: ActionRegistry
@@ -219,7 +255,6 @@ class AppScreensTest {
 
     private fun visitEverything(prefix: String) {
         listOf(
-            R.string.tab_messages to R.string.soon_messages,
             R.string.tab_smart_hub to R.string.soon_smart_hub,
             R.string.tab_chat to R.string.chat_hello,
         ).forEach { (tab, body) ->
@@ -229,6 +264,14 @@ class AppScreensTest {
         picture("$prefix-chat")
         chat(prefix)
         listsTab(prefix)
+        tap(R.string.tab_messages)
+        compose.waitUntil(5_000) { compose.mainClock.advanceTimeByFrame(); compose.onAllNodesWithText("אמא").fetchSemanticsNodes().isNotEmpty() }
+        picture("$prefix-messages")
+        compose.onNodeWithText("אמא").performScrollTo().performClick()
+        compose.waitUntil(5_000) { compose.mainClock.advanceTimeByFrame(); compose.onAllNodesWithText("עוד עשר דקות").fetchSemanticsNodes().isNotEmpty() }
+        compose.mainClock.advanceTimeBy(500)
+        picture("$prefix-messages-chat")
+        tap(R.string.tab_chat)
 
         tap(R.string.tab_settings)
         compose.onNodeWithText(text(R.string.language)).assertIsDisplayed()
@@ -237,6 +280,13 @@ class AppScreensTest {
         listOf(
             Triple(R.string.settings_brain, R.string.key_open_studio, "brain"),
             Triple(R.string.settings_voice, R.string.voice_listen_title, "voice"),
+            Triple(R.string.settings_wake, R.string.wake_phrases, "wake"),
+            Triple(R.string.dictation, R.string.dictation_words_title, "dictation"),
+            Triple(R.string.settings_lock, R.string.lock_how, "lock"),
+            Triple(R.string.settings_info, R.string.info_city_note, "info"),
+            Triple(R.string.translate_title, R.string.translate_english, "translate"),
+            Triple(R.string.settings_control, R.string.control_how, "control"),
+            Triple(R.string.settings_alerts, R.string.alerts_apps, "alerts"),
             Triple(R.string.settings_memory, R.string.memory_intro, "memory"),
             Triple(R.string.settings_privacy, R.string.privacy_phone_title, "privacy"),
             Triple(R.string.permissions, R.string.permissions_intro, "permissions"),
@@ -278,7 +328,7 @@ class AppScreensTest {
         val actions = registry.definitions.associateBy { it.id }
         val wrong = commands.phrases.flatMap { phrase ->
             val names = actions.getValue(phrase.action).parameters.map { it.name }.toSet()
-            (phrase.constants.keys + Regex("""\{(\w+):""").findAll(phrase.sentences.first()).map { it.groupValues[1] }).filter { it !in names }.map { "${phrase.action}: $it" }
+            (phrase.constants.keys + Regex("""\{(\w+):""").findAll(phrase.sentences.first()).map { it.groupValues[1] }.filterNot { it.startsWith("_") }).filter { it !in names }.map { "${phrase.action}: $it" }
         }
         assertEquals(emptyList<String>(), wrong.distinct())
     }
@@ -294,5 +344,28 @@ class AppScreensTest {
         compose.mainClock.advanceTimeBy(1_000)
         compose.onNodeWithText("שפה").assertIsDisplayed()
         assertEquals(AppLanguage.HEBREW, AppLanguage.current())
+    }
+
+    /** Draws the widgets the way the home screen does, and saves pictures of them. */
+    @Test @Config(qualifiers = "iw-w360dp-h780dp-xhdpi") fun `widgets show their buttons and keep private answers away`() {
+        val now = app.ultron.assistant.core.settings.UltronSettings()
+        fun draw(name: String, views: android.widget.RemoteViews, height: Int): android.view.View {
+            val view = views.apply(compose.activity, android.widget.FrameLayout(compose.activity))
+            view.measure(android.view.View.MeasureSpec.makeMeasureSpec(640, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(height, android.view.View.MeasureSpec.EXACTLY))
+            view.layout(0, 0, 640, height)
+            val picture = android.graphics.Bitmap.createBitmap(640, height, android.graphics.Bitmap.Config.ARGB_8888)
+            view.draw(android.graphics.Canvas(picture))
+            File("build/screens/$name.png").apply { parentFile!!.mkdirs() }.outputStream().use { picture.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            return view
+        }
+        val buttons = draw("he-widget-buttons", quick.buttons(now), 140)
+        assertEquals(android.view.View.VISIBLE, buttons.findViewById<android.view.View>(R.id.action4).visibility)
+        assertEquals(android.view.View.GONE, draw("he-widget-one", quick.buttons(now.copy(quickActions = listOf("weather", "no_such_action"))), 140).findViewById<android.view.View>(R.id.action2).visibility)
+        draw("he-widget-chat", quick.chat("עכשיו בחיפה 14 מעלות, מרגיש כמו 11. היום גשם."), 300)
+        assertEquals(3, quick.notification(now).actions.size)
+        assertEquals(android.app.Notification.VISIBILITY_PUBLIC, quick.notification(now).visibility)
+        runBlocking { assertEquals(null, quick.pressed("something_else")) }
+        // A button never holds something that needs a question first.
+        assertEquals(emptyList<String>(), app.ultron.assistant.ui.quick.QuickSurfaces.fitting(registry).filter { it.needsConfirmation }.map { it.id })
     }
 }

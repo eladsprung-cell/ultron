@@ -1,0 +1,68 @@
+# Messages and notifications. The format is explained in Grammar.kt.
+let tell = (תשלח|תשלחי|שלח|שלחי|לשלוח|תכתוב|תכתבי|כתוב|כתבי|לכתוב)
+let read = (תקריא|תקריאי|הקרא|הקריאי|תקרא|תקראי|קרא|קראי|להקריא)
+
+[messages_missed]
+en what did i miss
+en (what|any) (new|) (notifications|messages) (do i have|are there|)
+en do i have [any] [new] (notifications|messages)
+en (read|tell me|summarize|check) my [new] notifications
+he מה (פספסתי|הפסדתי|פיספסתי)
+he (יש|אילו|איזה|מה) [לי] (התראות|הודעות) [חדשות]
+he יש [לי] משהו חדש
+he <read> [לי] [את] (ההתראות|התראות) [החדשות|שלי]
+he (תסכם|תסכמי|סכם|סכמי) [לי] [את] ההתראות
+
+[messages_read]
+en read [me] my [new] messages
+en read [me] [the|my] [new|last|latest] (message|messages) from {from:name}
+en what did {from:name} (write|say|send|text) [me]
+en (did|has) {from:name} (write|written|text|texted|message|messaged) [me]
+he <read> [לי] [את] (ההודעות|הודעות) [החדשות|שלי]
+he <read> [לי] [את] (ההודעות|ההודעה|הודעות|הודעה) [החדשות|האחרונה] (מ|של ){from:name}
+he מה {from:name} (כתב|כתבה|כתבו|שלח|שלחה|אמר|אמרה) [לי]
+he מה (כתב|כתבה|כתבו|שלח|שלחה) [לי] {from:name}
+
+[message_reply]
+en (reply|answer|respond) [with] {message:text}
+en (reply|answer|respond) to {contact:name} (that|saying|with) {message:text}
+en (reply|answer|respond) to {contact:name} {message:text}
+he (תענה|תעני|ענה|עני|תשיב|תשיבי|להשיב|לענות) [לו|לה|להם] {message:text}
+he (תענה|תעני|ענה|עני|תשיב|תשיבי|להשיב|לענות) ל{contact:name} ש{message:text}
+
+[notifications_dismiss]
+en clear [all] [my|the] notifications
+en (dismiss|remove) all [my|the] notifications
+en (clear|dismiss|remove) [the|my] notifications from {from:name}
+he (תנקה|תנקי|נקה|נקי|תמחק|תמחקי|מחק|תסיר|תסירי|לנקות) [את] [כל] ההתראות
+he (תנקה|תנקי|נקה|נקי|תמחק|תמחקי|מחק|תסיר|תסירי|לנקות) [את] ההתראות (מ|של ){from:name}
+
+[message_send]
+en (send|write) [a] [text] message to {contact:name} (saying|that says|that) {message:text}
+en (text|message) {contact:name} (saying|that) {message:text}
+en tell {contact:name} that {message:text}
+he <tell> [הודעה] ל{contact:name} ש{message:text}
+he (תגיד|תגידי|תאמר|תאמרי|להגיד) ל{contact:name} ש{message:text}
+-> app=whatsapp
+en (send|write) [a] (whatsapp|whatsapp message|whats app|whats app message) to {contact:name} (saying|that says|that) {message:text}
+en whatsapp {contact:name} (saying|that) {message:text}
+he <tell> [הודעת|הודעה ב] (וואטסאפ|ווטסאפ|וואצאפ) ל{contact:name} ש{message:text}
+he <tell> ל{contact:name} (בוואטסאפ|בווטסאפ|בוואצאפ) ש{message:text}
+-> app=sms
+en (send|write) [an] (sms|sms message) to {contact:name} (saying|that says|that) {message:text}
+he <tell> (סמס|sms|הודעת טקסט|מסרון) ל{contact:name} ש{message:text}
+he <tell> ל{contact:name} (בסמס|בsms) ש{message:text}
+-> app=telegram
+en (send|write) [a] (telegram|telegram message) to {contact:name} (saying|that says|that) {message:text}
+he <tell> [הודעת] טלגרם ל{contact:name} ש{message:text}
+he <tell> ל{contact:name} בטלגרם ש{message:text}
+
+[voice_note_send]
+en (send|record) [a] (voice message|voice note) to {contact:name}
+en (send|record) [a] (voice message|voice note) to {contact:name} (saying|that says|that) {words:text}
+en (send|record) {contact:name} a (voice message|voice note)
+he (תשלח|תשלחי|שלח|שלחי|לשלוח|תקליט|תקליטי|הקלט|הקליטי|להקליט) (הודעה קולית|הודעה מוקלטת|הקלטה) ל{contact:name}
+he (תשלח|תשלחי|שלח|שלחי|לשלוח|תקליט|תקליטי|הקלט|הקליטי|להקליט) (הודעה קולית|הודעה מוקלטת|הקלטה) ל{contact:name} ש(אומרת |){words:text}
+-> app=telegram
+en (send|record) [a] telegram (voice message|voice note) to {contact:name}
+he (תשלח|תשלחי|שלח|שלחי|תקליט|תקליטי) (הודעה קולית|הקלטה) בטלגרם ל{contact:name}

@@ -1,0 +1,189 @@
+package app.ultron.assistant.ui.quick
+
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.BroadcastReceiver
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.service.quicksettings.TileService
+import android.view.View
+import android.widget.RemoteViews
+import android.widget.Toast
+import androidx.core.app.NotificationCompat
+import app.ultron.assistant.R
+import app.ultron.assistant.core.action.ActionRegistry
+import app.ultron.assistant.core.action.ActionResult
+import app.ultron.assistant.core.chat.ChatEngine
+import app.ultron.assistant.core.chat.SpokenTexts
+import app.ultron.assistant.core.schedule.inAppLanguage
+import app.ultron.assistant.core.settings.SettingsStore
+import app.ultron.assistant.core.settings.UltronSettings
+import app.ultron.assistant.core.speech.Speaker
+import app.ultron.assistant.di.MainScope
+import app.ultron.assistant.ui.wake.WakeActivity
+import dagger.hilt.android.AndroidEntryPoint
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+
+/** Everything outside the app that has Ultron's buttons: the widgets and the notification for the lock screen. */
+@Singleton
+class QuickSurfaces @Inject constructor(
+    @param:ApplicationContext private val context: Context,
+    private val settings: SettingsStore,
+    private val registry: ActionRegistry,
+    private val engine: ChatEngine,
+    private val texts: SpokenTexts,
+    @param:MainScope private val scope: CoroutineScope,
+) {
+    private val widgets = AppWidgetManager.getInstance(context)
+    private val manager = context.getSystemService(NotificationManager::class.java)
+    private var answer = ""
+
+    fun keepFresh() {
+        scope.launch {
+            combine(settings.settings, engine.state.map { it.reply to it.replyIsPrivate }.distinctUntilChanged()) { now, (reply, private) -> now to if (private) null else reply }
+                .distinctUntilChanged().collect { (now, reply) ->
+                    if (reply != null) answer = reply
+                    draw(now)
+                }
+        }
+    }
+
+    suspend fun draw() = draw(settings.current())
+
+    private fun draw(now: UltronSettings) {
+        // Some phones, such as those with a work policy, have no widgets at all.
+        if (widgets != null) {
+            show(MicWidget::class.java) { mic(R.layout.widget_mic) }
+            show(ButtonsWidget::class.java) { buttons(now) }
+            show(ChatWidget::class.java) { chat(if (now.widgetAnswer) answer else "") }
+        }
+        if (now.lockButtons) manager.notify(NOTIFICATION, notification(now)) else manager.cancel(NOTIFICATION)
+    }
+
+    private fun show(kind: Class<out AppWidgetProvider>, build: () -> RemoteViews) {
+        val name = ComponentName(context, kind)
+        if (widgets.getAppWidgetIds(name).isNotEmpty()) widgets.updateAppWidget(name, build())
+    }
+
+    private fun start(how: String) = PendingIntent.getActivity(context, how.hashCode(), WakeActivity.intent(context, how), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+
+    /** The button says only its place. What it does is read from the settings, so nobody can put another action into it. */
+    private fun press(button: String) = PendingIntent.getBroadcast(context, button.hashCode(), Intent(context, QuickReceiver::class.java).setAction(button), PendingIntent.FLAG_IMMUTABLE)
+
+    private fun mic(layout: Int) = RemoteViews(context.packageName, layout).apply {
+        setOnClickPendingIntent(R.id.mic, start(WakeActivity.LISTEN))
+        setContentDescription(R.id.mic, context.inAppLanguage().getString(R.string.tile_talk))
+    }
+
+    internal fun buttons(now: UltronSettings) = mic(R.layout.widget_buttons).apply {
+        listOf(R.id.action1, R.id.action2, R.id.action3, R.id.action4).forEachIndexed { i, view ->
+            val action = now.quickActions.getOrNull(i)?.let(registry::find)
+            setViewVisibility(view, if (action == null) View.GONE else View.VISIBLE)
+            if (action != null) {
+                setTextViewText(view, action.description.inLanguage(texts.screenLanguage).let { if (it.length > 32) action.id.replace('_', ' ') else it })
+                setOnClickPendingIntent(view, press("$BUTTON$i"))
+            }
+        }
+    }
+
+    internal fun chat(answer: String) = mic(R.layout.widget_chat).apply {
+        val words = context.inAppLanguage()
+        setTextViewText(R.id.answer, answer.ifBlank { words.getString(R.string.widget_empty) })
+        setTextViewText(R.id.type, words.getString(R.string.widget_type))
+        setOnClickPendingIntent(R.id.type, start(WakeActivity.TYPE))
+        setOnClickPendingIntent(R.id.answer, start(WakeActivity.TYPE))
+    }
+
+    internal fun notification(now: UltronSettings) = context.inAppLanguage().let { words ->
+        manager.createNotificationChannel(NotificationChannel("quick", words.getString(R.string.channel_quick), NotificationManager.IMPORTANCE_LOW))
+        NotificationCompat.Builder(words, "quick").setSmallIcon(R.drawable.ic_mic).setContentTitle(words.getString(R.string.quick_title))
+            .setOngoing(true).setSilent(true).setShowWhen(false).setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setContentIntent(start(WakeActivity.LISTEN))
+            .addAction(R.drawable.ic_mic, words.getString(R.string.tile_talk), start(WakeActivity.LISTEN))
+            .addAction(R.drawable.ic_check, words.getString(R.string.lock_flashlight), press(LIGHT))
+            .addAction(R.drawable.ic_timer, words.getString(R.string.lock_timer, now.quickTimerMinutes), press(TIMER))
+            .build()
+    }
+
+    /** Runs what the user chose for this button. Goes through the registry like everything else. */
+    suspend fun pressed(button: String): ActionResult? {
+        val now = settings.current()
+        return when {
+            button == LIGHT -> registry.run("flashlight_toggle", byUser = true)
+            button == TIMER -> registry.run("timer_start", mapOf("seconds" to now.quickTimerMinutes * 60), byUser = true)
+            button.startsWith(BUTTON) -> now.quickActions.getOrNull(button.removePrefix(BUTTON).toIntOrNull() ?: -1)?.let { registry.run(it, byUser = true) }
+            else -> null
+        }
+    }
+
+    companion object {
+        private const val NOTIFICATION = 21
+        const val LIGHT = "quick_light"
+        const val TIMER = "quick_timer"
+        const val BUTTON = "quick_button_"
+
+        /** Actions that fit a button: they need no words and ask no question. */
+        fun fitting(registry: ActionRegistry) = registry.definitions.filter { action -> !action.needsConfirmation && action.parameters.none { it.required } && action.id !in setOf("ring_stop", "send_text") }
+    }
+}
+
+@AndroidEntryPoint
+class QuickReceiver : BroadcastReceiver() {
+    @Inject lateinit var quick: QuickSurfaces
+    @Inject lateinit var texts: SpokenTexts
+    @Inject lateinit var speaker: Speaker
+    @Inject @MainScope lateinit var scope: CoroutineScope
+
+    override fun onReceive(context: Context, intent: Intent) {
+        val result = goAsync()
+        scope.launch {
+            try {
+                val button = intent.action.orEmpty()
+                val done = quick.pressed(button) ?: return@launch quick.draw()
+                val text = texts.result(done, texts.screenLanguage)
+                // The light and the timer show by themselves that they worked.
+                val quiet = done is ActionResult.Done && (button == QuickSurfaces.LIGHT || button == QuickSurfaces.TIMER)
+                if (!quiet) speaker.say(text)
+                Toast.makeText(context, text.take(200), Toast.LENGTH_LONG).show()
+            } finally {
+                result.finish()
+            }
+        }
+    }
+}
+
+/** Android calls this when a widget is added or the phone restarts. */
+@AndroidEntryPoint
+abstract class UltronWidget : AppWidgetProvider() {
+    @Inject lateinit var quick: QuickSurfaces
+    @Inject @MainScope lateinit var scope: CoroutineScope
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) { scope.launch { quick.draw() } }
+}
+
+@AndroidEntryPoint class MicWidget : UltronWidget()
+@AndroidEntryPoint class ButtonsWidget : UltronWidget()
+@AndroidEntryPoint class ChatWidget : UltronWidget()
+
+/** Starts listening from the quick settings panel, which also opens on the lock screen. */
+class TalkTile : TileService() {
+    override fun onClick() {
+        val open = WakeActivity.intent(this, WakeActivity.LISTEN)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            startActivityAndCollapse(PendingIntent.getActivity(this, 5, open, PendingIntent.FLAG_IMMUTABLE))
+        } else {
+            @Suppress("DEPRECATION", "StartActivityAndCollapseDeprecated")
+            startActivityAndCollapse(open)
+        }
+    }
+}

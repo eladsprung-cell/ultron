@@ -1,0 +1,129 @@
+package app.ultron.assistant.ui.wake
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.ultron.assistant.R
+import app.ultron.assistant.core.chat.ChatEngine
+import app.ultron.assistant.core.chat.ChatState
+import app.ultron.assistant.ui.chat.message
+import app.ultron.assistant.ui.components.BigButton
+import app.ultron.assistant.ui.core.CoreState
+import app.ultron.assistant.ui.core.UltronCore
+import app.ultron.assistant.ui.lists.screenLanguage
+import kotlinx.coroutines.delay
+
+private const val READING_MILLIS = 2_500L
+
+internal fun ChatState.isIdle(speaking: Boolean) = !listening && !thinking && !speaking && answer == null && question == null
+
+internal fun ChatState.core(speaking: Boolean) = when {
+    listening -> CoreState.LISTENING
+    thinking -> CoreState.THINKING
+    speaking -> CoreState.SPEAKING
+    failed || speechError != null -> CoreState.ERROR
+    else -> CoreState.IDLE
+}
+
+/** The glowing core with what was heard and answered. Closes itself shortly after everything is done. */
+@Composable
+fun WakeCard(engine: ChatEngine, onClose: () -> Unit) {
+    val state by engine.state.collectAsStateWithLifecycle()
+    val speaking by engine.speaking.collectAsStateWithLifecycle()
+    val idle = state.isIdle(speaking)
+    LaunchedEffect(idle) {
+        if (idle) {
+            delay(READING_MILLIS)
+            onClose()
+        }
+    }
+    WakeContent(state, speaking, engine::answerQuestion) {
+        engine.stop()
+        onClose()
+    }
+}
+
+@Composable
+internal fun WakeContent(state: ChatState, speaking: Boolean, answer: (Int?) -> Unit, close: () -> Unit) = Surface(
+    Modifier.padding(16.dp).widthIn(max = 420.dp).fillMaxWidth(),
+    shape = RoundedCornerShape(32.dp),
+    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+    contentColor = MaterialTheme.colorScheme.onSurface,
+) {
+    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        UltronCore(state.core(speaking), size = 150.dp)
+        val question = state.question
+        val language = screenLanguage()
+        val text = question?.text?.inLanguage(language) ?: state.answer ?: state.speechError?.let { stringResource(it.message()) }
+            ?: state.reply ?: state.heard.ifBlank { stringResource(R.string.core_listening) }
+        Text(
+            text,
+            Modifier.heightIn(max = 240.dp).verticalScroll(rememberScrollState()).semantics { liveRegion = LiveRegionMode.Polite },
+            style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
+        )
+        if (question != null && question.options.isEmpty()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.weight(1f)) { BigButton(R.string.yes) { answer(0) } }
+                Box(Modifier.weight(1f)) { BigButton(R.string.no) { answer(null) } }
+            }
+        }
+        question?.options?.forEachIndexed { i, option ->
+            OutlinedButton({ answer(i) }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("${i + 1}. ${option.inLanguage(language)}") }
+        }
+        TextButton(close, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.close)) }
+    }
+}
+
+/** The small window that a tap on the chat widget opens, because a widget cannot have a text field. */
+@Composable
+internal fun TypeCard(send: (String) -> Unit, close: () -> Unit) = Surface(
+    Modifier.padding(16.dp).widthIn(max = 420.dp).fillMaxWidth(), shape = RoundedCornerShape(32.dp), color = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface,
+) {
+    var text by rememberSaveable { mutableStateOf("") }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    fun go() { if (text.isNotBlank()) send(text) }
+    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        OutlinedTextField(
+            text, { text = it }, Modifier.fillMaxWidth().focusRequester(focus), label = { Text(stringResource(R.string.widget_type)) },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send), keyboardActions = KeyboardActions(onSend = { go() }), maxLines = 4,
+        )
+        BigButton(R.string.chat_send, enabled = text.isNotBlank(), onClick = ::go)
+        TextButton(close, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.close)) }
+    }
+}

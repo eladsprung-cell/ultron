@@ -33,6 +33,7 @@ import app.ultron.assistant.core.settings.SettingsStore
 import app.ultron.assistant.core.speech.Language
 import app.ultron.assistant.core.speech.SpeechEvent
 import app.ultron.assistant.core.speech.VoiceInterrupt
+import app.ultron.assistant.core.wake.AudioFeed
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestScope
@@ -307,5 +308,25 @@ class ChatEngineTest {
         engine.send("stop")
         advanceUntilIdle()
         assertTrue(dao.saved.value.isEmpty())
+    }
+
+    @Test fun `on a locked phone the AI does not get the earlier chat`() = scope.runTest {
+        brain.script = { emit(BrainEvent.Text("Fine.")) }
+        engine.send("My plan for the summer is a secret trip", spoken = false)
+        advanceUntilIdle()
+        device.locked = true
+        engine.send("What did we talk about?", spoken = false)
+        advanceUntilIdle()
+        assertEquals(listOf("What did we talk about?"), brain.requests.last().turns.map { it.text })
+    }
+
+    @Test fun `the wake word is not part of the command, and the sound is closed`() = scope.runTest {
+        val feed = AudioFeed(emptyList())
+        ears.next = flowOf(SpeechEvent.Final("Hey Ultron, add milk to the shopping list"))
+        engine.listen(feed)
+        advanceUntilIdle()
+        assertEquals("milk", lists.itemsOf(Lists.SHOPPING).single().text)
+        assertFalse(feed.open)
+        assertNotNull(engine.state.value.reply)
     }
 }

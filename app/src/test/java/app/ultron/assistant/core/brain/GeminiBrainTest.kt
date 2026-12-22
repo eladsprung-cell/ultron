@@ -37,7 +37,7 @@ class GeminiBrainTest {
         keys = ApiKeyStore(testContext(), FakeSecretBox())
         keys.save("secret-key")
         settings.update { it.copy(model = "gemini-3.8-flash") }
-        brain = GeminiBrain(keys, settings, server.url("/").toString().trimEnd('/'))
+        brain = GeminiBrain(keys, settings, server.url("/").toString().trimEnd('/'), app.ultron.assistant.core.control.RequestCounter(app.ultron.assistant.testContext()))
     }
 
     @After fun stop() = server.close()

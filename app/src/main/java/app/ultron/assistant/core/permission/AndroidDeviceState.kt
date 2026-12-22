@@ -15,6 +15,7 @@ import javax.inject.Singleton
 class AndroidDeviceState @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val permissions: PermissionManager,
+    private val unlocker: Unlocker,
 ) : DeviceState {
 
     override fun isGranted(permission: AppPermission) = permissions.isGranted(permission)
@@ -26,6 +27,8 @@ class AndroidDeviceState @Inject constructor(
     }
 
     override fun isLocked() = context.getSystemService(KeyguardManager::class.java).isDeviceLocked
+
+    override suspend fun unlock() = unlocker.unlock()
 
     /** Android's Advanced Protection mode blocks parts of Ultron. It exists since Android 16. */
     fun isAdvancedProtectionOn(): Boolean =

@@ -98,7 +98,9 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.hilt.android)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.mlkit.translate)
     implementation(libs.okhttp)
+    implementation(libs.onnxruntime.android)
     ksp(libs.androidx.room.compiler)
     ksp(libs.hilt.compiler)
 
@@ -110,6 +112,7 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(libs.onnxruntime.desktop)
     testImplementation(libs.robolectric)
     kspTest(libs.hilt.compiler)
 }

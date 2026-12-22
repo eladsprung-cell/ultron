@@ -1,0 +1,122 @@
+# Working inside other apps. The format is explained in Grammar.kt.
+let find = (תחפש|תחפשי|חפש|חפשי|לחפש|תמצא|תמצאי|מצא|מצאי)
+let touch = (תלחץ|תלחצי|לחץ|לחצי|ללחוץ|תיגע|תיגעי|גע|געי|תקיש|תקישי|הקש|הקישי)
+let go = (נווט|נווטי|תנווט|תנווטי|לנווט|קח אותי|קחי אותי|תיקח אותי|תיקחי אותי)
+let open = (תפתח|תפתחי|פתח|פתחי|לפתוח|תראה|תראי)
+let waze = (וויז|ווייז|waze)
+let insta = (באינסטגרם|באינסטה|בinstagram)
+
+[screen_tap]
+en (tap|press|click) [on|the|on the] {name:text}
+en (tap|press|click) [on] [number] {number:number}
+he <touch> [על|ב] {name:text}
+he <touch> על (הכפתור |){name:text}
+he <touch> [על|ב] [מספר] {number:number}
+
+[screen_type]
+en type {text:text}
+he (תקליד|תקלידי|הקלד|הקלידי|להקליד) {text:text}
+-> enter=true
+en type {text:text} and search
+he (תקליד|תקלידי|הקלד|הקלידי) {text:text} ו(תחפש|תחפשי|חפש|חפשי)
+
+[numbers_show]
+en (show|display|put) [me] [the] numbers [on the screen]
+en number (everything|the buttons)
+he (תראה|תראי|הצג|הציגי|תציג|תציגי|הראה|הראי) [לי] [את] (מספרים|המספרים) [על המסך]
+
+[numbers_hide]
+en (hide|remove) [the] numbers
+he (תסתיר|תסתירי|הסתר|הסתירי|תוריד|תורידי|הורד|הורידי) [את] (מספרים|המספרים)
+
+[task_stop]
+en (stop|cancel|end) [the|this] task
+he (תעצור|תעצרי|עצור|עצרי|תפסיק|תפסיקי|הפסק|תבטל|תבטלי|בטל) [את] המשימה
+
+[screen_summary]
+en (summarize|sum up) (this|the|my) screen
+en (summarize|sum up) (whats|what is) on (my|the) screen
+en (whats|what is) on (my|the) screen
+he (תסכם|תסכמי|סכם|סכמי|לסכם) [לי] [את] (מה יש על המסך|מה שעל המסך|מה שיש על המסך|המסך|מה שכתוב על המסך)
+he מה (יש|כתוב|רואים) (על המסך|במסך)
+
+[youtube_search]
+en search [for] {query:text} on youtube
+en search youtube for {query:text}
+en (find|look for) {query:text} on youtube
+en open youtube and (search for|find|look for) {query:text}
+he <find> [לי] [את] {query:text} ביוטיוב
+he <find> [לי] ביוטיוב [את] {query:text}
+he (תפתח|תפתחי|פתח|פתחי) [את] יוטיוב ו(תחפש|תחפשי|חפש|חפשי) {query:text}
+
+[youtube_play]
+en (play|watch|put on) {query:text} on youtube
+he (תנגן|תנגני|נגן|נגני|תפעיל|תפעילי|תשמיע|תשמיעי|שים|שימי|תשים|תשימי) [לי] [את] {query:text} ביוטיוב
+he (תנגן|תנגני|נגן|נגני|תפעיל|תפעילי|תשמיע|תשמיעי|שים|שימי|תשים|תשימי) [לי] ביוטיוב [את] {query:text}
+
+[spotify_search]
+en search [for] {query:text} on spotify
+en search spotify for {query:text}
+en (find|look for) {query:text} on spotify
+he <find> [לי] [את] {query:text} (בספוטיפיי|בספוטיפי)
+he <find> [לי] (בספוטיפיי|בספוטיפי) [את] {query:text}
+
+[waze_navigate]
+en (navigate|drive|take me|directions|get directions) to {place:text} (with|on|in|using) waze
+en open waze and (navigate|drive|go) to {place:text}
+he <go> ל{place:text} (ב|עם |דרך )<waze>
+he (תפתח|תפתחי|פתח|פתחי) <waze> ו(תנווט|תנווטי|נווט|נווטי|סע|סעי) ל{place:text}
+
+[waze_home]
+en (navigate|drive|take me|directions) home [with waze|on waze]
+en open waze and (navigate|drive|go|take me) home
+he <go> הביתה [בוויז|בwaze|עם וויז]
+he (תפתח|תפתחי|פתח|פתחי) <waze> ו(תנווט|תנווטי|נווט|נווטי|סע|סעי) הביתה
+
+[waze_work]
+en (navigate|drive|take me|directions) to (work|the office) [with waze|on waze]
+he <go> (לעבודה|למשרד) [בוויז|בwaze|עם וויז]
+
+[maps_navigate]
+en (navigate|drive|take me|directions|get directions) to {place:text} (with|on|in|using) (google maps|maps)
+he <go> ל{place:text} (בגוגל מפות|במפות|במפות גוגל|עם גוגל מפות)
+
+[maps_search]
+en (find|search for|look for|search|show me) {place:text} (on|in) (google maps|maps|the map)
+en (find|show me|where are the nearest|where is the nearest) {place:text} (nearby|near me|around me|around here)
+he <find> [לי] [את] {place:text} (במפה|במפות|בגוגל מפות|במפות גוגל)
+he <find> [לי] {place:text} (בסביבה|קרוב|קרובה|קרובים|באזור)
+he איפה יש {place:text} (בסביבה|קרוב|קרובה|קרובים|באזור)
+
+[instagram_reels]
+en (open|show|watch|go to) reels [on instagram|in instagram]
+en open instagram reels
+he <open> [לי] [את] (רילס|הרילס|reels) [באינסטגרם|באינסטה]
+
+[instagram_like]
+en like (this|the) (post|video|reel|photo|picture)
+en like (this|it) on instagram
+he (תעשה|תעשי|עשה|עשי|לעשות|תן|תני) לייק [לפוסט|לסרטון|לתמונה|לריל] [הזה|הזאת] [באינסטגרם]
+
+[instagram_messages]
+en (open|show) [me] [my] instagram (messages|dms|direct)
+en (open|show) [me] [my] (messages|dms) on instagram
+he <open> [לי] [את] (ההודעות|הודעות|הדיירקט) [שלי] <insta>
+
+[instagram_profile]
+en (open|show) [me] the instagram (profile|page) of {name:text}
+en (open|show) [me] {name:text} on instagram
+he <open> [לי] את (הפרופיל|העמוד|הדף) של {name:text} <insta>
+
+[whatsapp_search]
+en search [for] {query:text} (on|in) whatsapp
+en search whatsapp for {query:text}
+he <find> [לי] [את] {query:text} (בוואטסאפ|בווטסאפ)
+he <find> [לי] (בוואטסאפ|בווטסאפ) [את] {query:text}
+
+[app_task]
+-> task=*
+en (open|go to|enter) {_app:text} and then {_more:text}
+en (open|go to|enter) {_app:text} go to {_more:text}
+he (תפתח|תפתחי|פתח|פתחי) {_app:text} ואז {_more:text}
+he (תפתח|תפתחי|פתח|פתחי) {_app:text} (תיכנס|תיכנסי|תעבור|תעברי) (ל|אל ){_more:text}

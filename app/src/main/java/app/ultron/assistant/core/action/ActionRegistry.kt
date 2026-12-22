@@ -9,6 +9,8 @@ interface DeviceState {
     fun isGranted(permission: AppPermission): Boolean
     fun isOnline(): Boolean
     fun isLocked(): Boolean
+    /** Shows Android's own unlock screen and waits. Ultron never sees the PIN. True only when the phone was really unlocked. */
+    suspend fun unlock(): Boolean = false
 }
 
 /**
@@ -33,7 +35,8 @@ class ActionRegistry @Inject constructor(
 
     fun find(id: String): ActionDefinition? = byId[id]?.definition
 
-    suspend fun run(id: String, arguments: Map<String, Any> = emptyMap()): ActionResult {
+    /** [byUser] is true only when the user's own words or finger chose this action. */
+    suspend fun run(id: String, arguments: Map<String, Any> = emptyMap(), byUser: Boolean = false): ActionResult {
         val action = byId[id] ?: return ActionResult.UnknownAction(id)
         val invalid = invalidArguments(action.definition, arguments)
         if (invalid.isNotEmpty()) return ActionResult.InvalidArguments(invalid)
@@ -43,7 +46,7 @@ class ActionRegistry @Inject constructor(
             is Preparation.Rejected -> ActionResult.Failed(prepared.reason)
             is Preparation.NotUnderstood -> ActionResult.NotUnderstood(prepared.reason)
             is Preparation.Choose -> ActionResult.ChoiceRequired(PendingChoice(action, prepared.question, prepared.options))
-            is Preparation.Ready -> if (action.definition.needsConfirmation) {
+            is Preparation.Ready -> if (action.definition.needsConfirmation && !prepared.harmless && !(byUser && prepared.clear)) {
                 val question = prepared.question ?: action.definition.description
                 ActionResult.ConfirmationRequired(PendingAction(action, prepared.arguments, question))
             } else {
@@ -65,12 +68,16 @@ class ActionRegistry @Inject constructor(
         return blockedBy(pending.action.definition) ?: pending.action.execute(choice.arguments)
     }
 
-    private fun blockedBy(definition: ActionDefinition): ActionResult? {
+    /** While it is locked, someone else may be holding the phone. */
+    fun isLocked() = device.isLocked()
+
+    /** An action that needs an unlocked phone asks for it here, and then the same action continues. */
+    private suspend fun blockedBy(definition: ActionDefinition): ActionResult? {
         val missing = definition.requiredPermissions.filterNot(device::isGranted).toSet()
         return when {
             missing.isNotEmpty() -> ActionResult.PermissionsMissing(missing)
             definition.needsInternet && !device.isOnline() -> ActionResult.NoInternet
-            definition.needsUnlock && device.isLocked() -> ActionResult.UnlockRequired
+            definition.needsUnlock && device.isLocked() && !device.unlock() -> ActionResult.UnlockRequired
             else -> null
         }
     }

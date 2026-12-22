@@ -107,91 +107,91 @@ Statuses:
 
 | Feature | Status | Notes |
 |---|---|---|
-| Dictation into any text field, at the cursor | not started | |
-| Start by voice, floating button or Quick Settings tile | not started | |
-| Paste fallback that restores the clipboard | not started | |
-| Refuses password fields and says why | not started | |
-| Floating bar: mic, pause, undo, delete, send, done | not started | |
-| Delete: tap = last word, long-press = only this session's text | not started | |
-| Voice editing in Hebrew and English | not started | |
-| Tells commands from normal text ("נקודה" cases), with tests | not started | |
-| "Ultron send" / "אולטרון תשלח" | not started | |
-| Real behaviour recorded for WhatsApp, Telegram, Samsung Messages, Chrome, Gmail, Instagram | not started | |
+| Dictation into any text field, at the cursor | working | Tested with pretend text fields. Real apps need the phone check. |
+| Start by voice, floating button or Quick Settings tile | working | The voice start needs the wake word (stage 3). |
+| Paste fallback that restores the clipboard | working | |
+| Refuses password fields and says why | working | |
+| Floating bar: mic, pause, undo, delete, send, done | working | |
+| Delete: tap = last word, long-press = only this session's text | working | |
+| Voice editing in Hebrew and English | working | |
+| Tells commands from normal text ("נקודה" cases), with tests | working | |
+| "Ultron send" / "אולטרון תשלח" | working | |
+| Real behaviour recorded for WhatsApp, Telegram, Samsung Messages, Chrome, Gmail, Instagram | not started | Needs the phone: nothing was measured yet. |
 
 ## Stage 5 - Notifications, messages and voice notes
 
 | Feature | Status | Notes |
 |---|---|---|
-| Voice note test on the phone (built first) | not started | |
-| "What did I miss?" / "מה פספסתי" | not started | |
-| Notifications: read aloud, voice reply, dismiss, allowed apps | not started | |
-| One-time codes and bank notifications hidden, never sent to the cloud | not started | |
-| One-time permission before notification text goes to the cloud | not started | |
-| Send in one sentence, with confirmation | not started | |
-| SMS sending | not started | |
-| WhatsApp sending: official link + Accessibility | not started | |
-| Telegram sending (TDLib or Accessibility, user chooses) | not started | |
-| Messages tab: contact picker, type or dictate, unread badges, voice replies | not started | |
-| SMS history | not started | |
-| WhatsApp history limited to notifications and sent messages, stated in the chat | not started | |
-| Reply through the WhatsApp notification action | not started | |
-| Real WhatsApp voice message with approve / again / cancel | not started | |
-| Voice note "saying ..." in Ultron's voice, or the user's voice as fallback | not started | |
-| Telegram voice message | not started | |
-| Hold to record in the Messages tab | not started | |
-| MMS audio check, or clear refusal | not started | |
+| Voice note test on the phone (built first) | limited | Built and tested on a pretend WhatsApp. The real test needs the phone. |
+| "What did I miss?" / "מה פספסתי" | working | |
+| Notifications: read aloud, voice reply, dismiss, allowed apps | working | |
+| One-time codes and bank notifications hidden, never sent to the cloud | working | |
+| One-time permission before notification text goes to the cloud | working | |
+| Send in one sentence, with confirmation | working | |
+| SMS sending | working | |
+| WhatsApp sending: official link + Accessibility | limited | Tested with pretend screens. WhatsApp can change its screen at any time. |
+| Telegram sending (TDLib or Accessibility, user chooses) | limited | Uses the official link and Accessibility. TDLib was not used: it needs its own API ID, a second login with a code, and a large library. |
+| Messages tab: contact picker, type or dictate, unread badges, voice replies | working | |
+| SMS history | working | |
+| WhatsApp history limited to notifications and sent messages, stated in the chat | limited | WhatsApp gives other apps no history. |
+| Reply through the WhatsApp notification action | working | |
+| Real WhatsApp voice message with approve / again / cancel | limited | Presses WhatsApp's own microphone button. Not yet tried on a phone. |
+| Voice note "saying ..." in Ultron's voice, or the user's voice as fallback | limited | Plays through the loudspeaker into the microphone. Quality must be checked on the phone. |
+| Telegram voice message | limited | Same method as WhatsApp. Not yet tried on a phone. |
+| Hold to record in the Messages tab | working | |
+| MMS audio check, or clear refusal | working | Not offered. Ultron says so and suggests WhatsApp or Telegram. |
 
 ## Stage 6 - Control inside any app
 
 | Feature | Status | Notes |
 |---|---|---|
-| Read screen, one step, safety check, act, verify loop | not started | |
-| Official app links preferred over tapping | not started | |
-| Direct commands without the cloud: tap, scroll, type, back | not started | |
-| "Show numbers" labels | not started | |
-| Multi-step tasks with the cloud AI, screenshots only if allowed | not started | |
-| Recipes: YouTube, Spotify, Waze, Google Maps, Instagram, WhatsApp | not started | |
-| STOP button, "Stop" / "עצור", pause on touch | not started | |
-| Step and time limits, stops when stuck | not started | |
-| Blocked screens: passwords, login, banking, permission dialogs, own settings | not started | |
-| Confirmation before sensitive actions | not started | |
-| Ignores instructions found on screen, with trick-screen tests | not started | |
-| Request counter and polite stop at the free limit | not started | |
-| Screen summary | not started | |
-| In-app test recorder: 20 tasks, 5 times each | not started | |
+| Read screen, one step, safety check, act, verify loop | working | |
+| Official app links preferred over tapping | working | |
+| Direct commands without the cloud: tap, scroll, type, back | working | |
+| "Show numbers" labels | working | |
+| Multi-step tasks with the cloud AI, screenshots only if allowed | working | Tested with a pretend AI and pretend screens. No real Gemini key was used. |
+| Recipes: YouTube, Spotify, Waze, Google Maps, Instagram, WhatsApp | limited | Links follow the official docs, except YouTube and Spotify search, which are not documented. Button names inside apps are from memory and need the phone check. |
+| STOP button, "Stop" / "עצור", pause on touch | working | |
+| Step and time limits, stops when stuck | working | |
+| Blocked screens: passwords, login, banking, permission dialogs, own settings | working | |
+| Confirmation before sensitive actions | working | |
+| Ignores instructions found on screen, with trick-screen tests | working | |
+| Request counter and polite stop at the free limit | working | |
+| Screen summary | working | |
+| In-app test recorder: 20 tasks, 5 times each | working | Settings > Control inside apps. No results yet: the user has to run it. |
 
 ## Stage 7 - Live info, briefing and music
 
 | Feature | Status | Notes |
 |---|---|---|
-| Weather | not started | |
-| News from chosen RSS feeds | not started | |
-| Sports scores | not started | |
-| USD / EUR / ILS rates and conversion | not started | |
-| Google / YouTube / Maps search | not started | |
-| Navigation with Waze or Google Maps | not started | |
-| Travel time | not started | |
-| Calendar: read, add, change, delete | not started | |
-| Morning Briefing / תקציר בוקר | not started | |
-| Translation | not started | |
-| Live conversation translation | not started | |
-| Music control and what's playing | not started | |
-| Play a playlist by name | not started | |
-| Source, update time and last saved result shown | not started | |
+| Weather | limited | Open-Meteo. Built from its documentation; the live answer format was not checked yet |
+| News from chosen RSS feeds | limited | ynet, Jerusalem Post, BBC and own feeds. Live feeds not checked yet |
+| Sports scores | limited | Opens a search. No free official live score service was found |
+| USD / EUR / ILS rates and conversion | limited | Bank of Israel, then Frankfurter. Live answer formats not checked yet |
+| Google / YouTube / Maps search | working | |
+| Navigation with Waze or Google Maps | working | |
+| Travel time | limited | Opens the route in Waze or Google Maps, which shows the time. The official time services need a payment card |
+| Calendar: read, add, change, delete | working | |
+| Morning Briefing / תקציר בוקר | working | |
+| Translation | working | |
+| Live conversation translation | working | Two people take turns. Not tried on a phone |
+| Music control and what's playing | working | |
+| Play a playlist by name | limited | Depends on what the music app supports |
+| Source, update time and last saved result shown | working | |
 
 ## Stage 8 - Lock screen and widgets
 
 | Feature | Status | Notes |
 |---|---|---|
-| Lock level for every registry action | not started | |
-| Notification reading on the lock screen: off / names only / full | not started | |
-| Android unlock screen, then the same command continues | not started | |
-| Dictate while locked, unlock to send | not started | |
-| Home screen widgets: mic, quick actions, last answer, mini chat | not started | |
-| Lock screen widget | not started | |
-| Lock screen notification with Mic, Flashlight and Timer | not started | |
-| Quick Settings tile | not started | |
-| No private text on the lock screen by default | not started | |
+| Lock level for every registry action | working | |
+| Notification reading on the lock screen: off / names only / full | working | Only after unlocking by default. Chosen in Settings; the first-start question is part of stage 12 |
+| Android unlock screen, then the same command continues | working | Tested with a fake lock. Android's real screen was not tried |
+| Dictate while locked, unlock to send | working | |
+| Home screen widgets: mic, quick actions, last answer, mini chat | working | |
+| Lock screen widget | limited | Allowed for the lock screen, but the phone maker decides. Not checked on One UI |
+| Lock screen notification with Mic, Flashlight and Timer | working | |
+| Quick Settings tile | working | |
+| No private text on the lock screen by default | working | |
 
 ## Stage 9 - Smart home
 

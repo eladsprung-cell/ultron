@@ -20,6 +20,7 @@ class PhraseTest {
             "number" -> "40"
             "duration" -> if (hebrew) "5 דקות" else "5 minutes"
             "time" -> "7:30"
+            "when" -> if (hebrew) "מחר" else "tomorrow"
             "days" -> if (hebrew) "כל יום" else "every day"
             else -> error(it.value)
         }

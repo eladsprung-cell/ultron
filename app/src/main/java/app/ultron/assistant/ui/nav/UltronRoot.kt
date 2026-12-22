@@ -38,15 +38,24 @@ import app.ultron.assistant.ui.chat.CapabilitiesScreen
 import app.ultron.assistant.ui.chat.ChatScreen
 import app.ultron.assistant.ui.chat.HistoryScreen
 import app.ultron.assistant.ui.lists.ListsScreen
+import app.ultron.assistant.ui.messages.MessagesScreen
+import app.ultron.assistant.ui.settings.AlertsScreen
 import app.ultron.assistant.ui.settings.BrainScreen
+import app.ultron.assistant.ui.settings.ControlScreen
+import app.ultron.assistant.ui.settings.ControlTestScreen
 import app.ultron.assistant.ui.settings.CorePreviewScreen
+import app.ultron.assistant.ui.settings.DictationScreen
 import app.ultron.assistant.ui.settings.GuideScreen
+import app.ultron.assistant.ui.settings.InfoScreen
+import app.ultron.assistant.ui.settings.LockScreen
 import app.ultron.assistant.ui.settings.MemoryScreen
+import app.ultron.assistant.ui.translate.TranslateScreen
 import app.ultron.assistant.ui.settings.PermissionsScreen
 import app.ultron.assistant.ui.settings.PrivacyScreen
 import app.ultron.assistant.ui.settings.SettingsScreen
 import app.ultron.assistant.ui.settings.UpdatesScreen
 import app.ultron.assistant.ui.settings.VoiceScreen
+import app.ultron.assistant.ui.settings.WakeScreen
 import kotlinx.coroutines.flow.StateFlow
 
 private enum class Tab(val route: String, @param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
@@ -63,13 +72,21 @@ private const val CHAT_CAPABILITIES = "chat/capabilities"
 
 /** Screens that a command can open, by the names used in the phrase files. */
 private val SCREENS = mapOf(
-    "lists" to Tab.LISTS.route, "ultron_settings" to Tab.SETTINGS.route, "chat" to CHAT_MAIN,
-    "history" to CHAT_HISTORY, "capabilities" to CHAT_CAPABILITIES,
+    "lists" to Tab.LISTS.route, "ultron_settings" to Tab.SETTINGS.route, "messages" to Tab.MESSAGES.route, "chat" to CHAT_MAIN,
+    "history" to CHAT_HISTORY, "translate" to SettingsRoute.TRANSLATE, "capabilities" to CHAT_CAPABILITIES,
 )
 
 object SettingsRoute {
     const val BRAIN = "settings/brain"
     const val VOICE = "settings/voice"
+    const val WAKE = "settings/wake"
+    const val DICTATION = "settings/dictation"
+    const val LOCK = "settings/lock"
+    const val INFO = "settings/info"
+    const val TRANSLATE = "settings/translate"
+    const val CONTROL = "settings/control"
+    const val CONTROL_TESTS = "settings/control_tests"
+    const val ALERTS = "settings/alerts"
     const val MEMORY = "settings/memory"
     const val PRIVACY = "settings/privacy"
     const val MAIN = "settings/main"
@@ -121,7 +138,7 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
                 composable(CHAT_CAPABILITIES) { CapabilitiesScreen(onBack = { nav.popBackStack() }) }
                 composable(CHAT_HISTORY) { HistoryScreen(onBack = { nav.popBackStack() }) }
             }
-            composable(Tab.MESSAGES.route) { ComingSoon(R.string.tab_messages, R.string.soon_messages, stage = 5) }
+            composable(Tab.MESSAGES.route) { MessagesScreen(openPermissions = { nav.navigate(SettingsRoute.PERMISSIONS) { launchSingleTop = true } }) }
             composable(Tab.SMART_HUB.route) { ComingSoon(R.string.tab_smart_hub, R.string.soon_smart_hub, stage = 9) }
             composable(Tab.LISTS.route) {
                 ListsScreen(openPermissions = { nav.navigate(SettingsRoute.PERMISSIONS) { launchSingleTop = true } })
@@ -131,6 +148,14 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
                 composable(SettingsRoute.MAIN) { SettingsScreen(open = { nav.navigate(it) { launchSingleTop = true } }) }
                 composable(SettingsRoute.BRAIN) { BrainScreen(back) }
                 composable(SettingsRoute.VOICE) { VoiceScreen(back) }
+                composable(SettingsRoute.WAKE) { WakeScreen(back, openPermissions = { nav.navigate(SettingsRoute.PERMISSIONS) }) }
+                composable(SettingsRoute.DICTATION) { DictationScreen(back, openPermissions = { nav.navigate(SettingsRoute.PERMISSIONS) }) }
+                composable(SettingsRoute.LOCK) { LockScreen(back) }
+                composable(SettingsRoute.INFO) { InfoScreen(back) }
+                composable(SettingsRoute.TRANSLATE) { TranslateScreen(back) }
+                composable(SettingsRoute.CONTROL) { ControlScreen(back, openTests = { nav.navigate(SettingsRoute.CONTROL_TESTS) { launchSingleTop = true } }) }
+                composable(SettingsRoute.CONTROL_TESTS) { ControlTestScreen(back) }
+                composable(SettingsRoute.ALERTS) { AlertsScreen(back) }
                 composable(SettingsRoute.MEMORY) { MemoryScreen(back) }
                 composable(SettingsRoute.PRIVACY) { PrivacyScreen(back) }
                 composable(SettingsRoute.PERMISSIONS) { PermissionsScreen(back) }

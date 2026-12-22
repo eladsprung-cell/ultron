@@ -1,0 +1,158 @@
+# Live information, the calendar, translation and music. The format is explained in Grammar.kt.
+let find = (תחפש|תחפשי|חפש|חפשי|לחפש)
+let put = (תוסיף|תוסיפי|הוסף|הוסיפי|להוסיף|תקבע|תקבעי|קבע|קבעי|תכניס|תכניסי)
+let play = (תנגן|תנגני|נגן|נגני|תשמיע|תשמיעי|תפעיל|תפעילי|שים|שימי|תשים|תשימי)
+let go = (נווט|נווטי|תנווט|תנווטי|לנווט|קח אותי|קחי אותי|תיקח אותי|תיקחי אותי)
+
+[weather]
+en (whats|what is|how is|hows) the weather [like] [today|now|outside]
+en (whats|what is|how is|hows) the weather [like] in {city:text}
+en (whats|what is|how is|hows) the weather [like] (on|for|) {day:when}
+en weather [forecast|today|now]
+en weather in {city:text}
+en weather [for|on] {day:when}
+en (will it rain|is it going to rain|do i need an umbrella) [today]
+en (will it rain|is it going to rain|do i need an umbrella) {day:when}
+he [מה|איך|מהו] (מזג האוויר|מזג אוויר) [היום|עכשיו|בחוץ]
+he [מה|איך] (מזג האוויר|מזג אוויר) ב{city:text}
+he [מה|איך] [יהיה] (מזג האוויר|מזג אוויר) {day:when}
+he מה (הטמפרטורה|התחזית) [היום|עכשיו|בחוץ]
+he (יירד|ירד|יהיה) (היום גשם|גשם היום|גשם)
+he (צריך|צריכה) מטרייה [היום]
+
+[news]
+en (whats|what is) (new|in the news|happening) [today]
+en (read|tell|give|show) [me] [the] (news|headlines|latest news)
+en [the] (news|headlines|latest news)
+en news about {topic:text}
+he מה (חדש|קורה) (בחדשות|בעולם|בארץ)
+he [תקרא|תקראי|תגיד|תגידי|תראה|תראי] [לי] [את] (החדשות|חדשות|הכותרות|כותרות)
+he חדשות על {topic:text}
+
+[currency]
+en convert {amount:number} {from:text} to {to:text}
+en (whats|what is|how much is) {amount:number} {from:text} in {to:text}
+en {amount:number} {from:text} (in|to) {to:text}
+he (כמה זה|כמה הם|המר|תמיר|תמירי|להמיר) {amount:number} {from:text} (ב|ל){to:text}
+-> from=USD
+en (whats|what is|show|) [the] (dollar rate|dollar exchange rate|exchange rate|exchange rate of the dollar)
+he [מה|כמה] (שער הדולר|הדולר עולה|הדולר היום|הדולר שווה|שער החליפין)
+-> from=EUR
+en (whats|what is|show|) [the] (euro rate|euro exchange rate|exchange rate of the euro)
+he [מה|כמה] (שער היורו|שער האירו|היורו עולה|היורו היום|היורו שווה)
+
+[sports]
+en (whats|what is|what was) the score of {query:text}
+en (score|scores|results) (of|for) {query:text}
+en (did|how did) {query:text} (win|play|do) [today|yesterday|last night]
+he (מה התוצאה|מה התוצאות|תוצאות|תוצאה) [של|ב] {query:text}
+he איך {query:text} (שיחקה|שיחקו|סיימה|סיימו)
+
+[web_search]
+en (search|look up) [the web|online|the internet|google] for {query:text}
+en google {query:text}
+en search {query:text} (on|in|with) google
+he <find> [לי] [את] {query:text} (בגוגל|באינטרנט|ברשת)
+he <find> [לי] (בגוגל|באינטרנט|ברשת) [את] {query:text}
+
+[navigate]
+en (navigate|drive|take me|directions|get directions) to {place:text}
+he <go> ל{place:text}
+he <go> אל {place:text}
+
+[travel_time]
+en how long (does it take|will it take|is the drive|to drive) to [get to] {place:text}
+en (travel time|driving time) to {place:text}
+en (hows|how is) the traffic to {place:text}
+he כמה זמן [לוקח|ייקח|יקח] (להגיע|לנסוע|הנסיעה|נסיעה) ל{place:text}
+he (זמן נסיעה|זמן הנסיעה) ל{place:text}
+he (מה הפקקים|יש פקקים|איך הפקקים) ל{place:text}
+
+[briefing]
+en [give me|start|play|] [my|the|a] (morning briefing|daily briefing|briefing)
+en how does my day look
+he [תן|תני|תגיד|תגידי|תקרא|תקראי] [לי] [את] (תקציר בוקר|תקציר הבוקר|התקציר|תקציר היום|תקציר יומי)
+he איך (נראה היום שלי|היום שלי נראה)
+
+[translate]
+en translate {text:text}
+en how do you say {text:text} in {to:text}
+en translate {text:text} (to|into) {to:text}
+he (תרגם|תרגמי|תתרגם|תתרגמי|לתרגם) [לי] [את] {text:text}
+he (תרגם|תרגמי|תתרגם|תתרגמי|לתרגם) [לי] [את] {text:text} ל{to:text}
+he איך אומרים {text:text} ב{to:text}
+
+[translate_conversation]
+en (start|open) [a|the] (translation|translated conversation|conversation mode|interpreter|live translation)
+en (interpret for me|be my interpreter)
+he (תתחיל|תתחילי|התחל|התחילי|תפתח|תפתחי|פתח|פתחי) [את] (שיחה מתורגמת|מצב שיחה|תרגום שיחה|מתורגמן|תרגום חי)
+he (שיחה מתורגמת|מצב תרגום)
+
+[calendar_read]
+en (whats|what is) (on|in) my (calendar|schedule|agenda) [today]
+en (whats|what is) (on|in) my (calendar|schedule|agenda) [for|on] {day:when}
+en (do i have|what are my) (meetings|events|appointments) [today]
+en (do i have|what are my) (meetings|events|appointments) [on|for] {day:when}
+he מה (יש לי|יש) (ביומן|בלוז|בלו״ז) [היום]
+he מה (יש לי|יש) (ביומן|בלוז|בלו״ז) {day:when}
+he (אילו|איזה|יש לי) (פגישות|אירועים) [יש לי] [היום]
+he (אילו|איזה|יש לי) (פגישות|אירועים) [יש לי] {day:when}
+
+[calendar_add]
+en (add|put|schedule) {title:text} (to|in|on) my calendar [on|for|at] {time:when}
+en (add|put) (to|in) my calendar {title:text} (on|for|at) {time:when}
+en schedule (a meeting|an event) (called|named) {title:text} [on|for|at] {time:when}
+he <put> (ביומן|ליומן) [את] {title:text} {time:when}
+he <put> [את] {title:text} (ביומן|ליומן) {time:when}
+
+[calendar_move]
+en (move|reschedule) [the|my] (meeting|event|appointment) {event:text} to {time:time}
+he (תזיז|תזיזי|הזז|הזיזי|תעביר|תעבירי) את (הפגישה|האירוע) {event:text} {time:time}
+
+[calendar_rename]
+en rename [the|my] (meeting|event|appointment) {event:text} to {title:text}
+he (שנה|שני|תשנה|תשני) את השם של (הפגישה|האירוע) {event:text} ל{title:text}
+
+[calendar_delete]
+en (delete|cancel|remove) [the|my] (meeting|event|appointment) {event:text}
+en (delete|remove) {event:text} from my calendar
+he (מחק|מחקי|תמחק|תמחקי|בטל|בטלי|תבטל|תבטלי) את (הפגישה|האירוע) {event:text}
+he (מחק|מחקי|תמחק|תמחקי|תוריד|תורידי) [את] {event:text} מהיומן
+
+[music_play]
+en (play|resume|continue|start) [the|my|some] music
+en (resume|continue) [the] song
+he <play> [קצת|את] (מוזיקה|המוזיקה)
+he (המשך|המשיכי|תמשיך|תמשיכי) [את] (המוזיקה|השיר|לנגן)
+
+[music_pause]
+en (pause|stop) [the] (music|song|playback)
+he (עצור|עצרי|תעצור|תעצרי|תפסיק|תפסיקי|הפסק|הפסיקי|תשהה) [את] (המוזיקה|השיר|הנגינה|המנגינה)
+
+[music_next]
+en (next|skip) (song|track)
+en (skip|skip this) [song|track]
+en play the next (song|track)
+he (השיר הבא|שיר הבא|תעביר שיר|תעבירי שיר|העבר שיר|דלג על השיר|דלגי על השיר)
+
+[music_previous]
+en (previous|last) (song|track)
+en (play|go back to) the previous (song|track)
+he (השיר הקודם|שיר קודם|תחזור לשיר הקודם|תחזרי לשיר הקודם|חזור לשיר הקודם)
+
+[music_status]
+en (whats|what is) (playing|this song|the song)
+en (what|which) song is (this|playing)
+he מה (מתנגן|השיר הזה|מנגן|מתנגן עכשיו)
+he איזה שיר (זה|מתנגן|מנגן)
+
+[music_search]
+en play (the song|the artist|the album|the playlist|my playlist|songs by|music by) {query:text}
+en play my {query:text} playlist
+he <play> [לי] [את] (השיר|האלבום|הפלייליסט|פלייליסט|שירים של|מוזיקה של) {query:text}
+-> app=spotify
+en (play|put on) {query:text} on spotify
+he <play> [לי] [את] {query:text} (בספוטיפיי|בספוטיפי)
+-> app=youtube music
+en (play|put on) {query:text} on youtube music
+he <play> [לי] [את] {query:text} (ביוטיוב מיוזיק|ביוטיוב music)

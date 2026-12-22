@@ -11,3 +11,4 @@ keystore.properties
 *.aab
 *.p12
 .kotlin/
+__pycache__/

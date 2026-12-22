@@ -4,4 +4,9 @@
     <style name="Theme.Ultron" parent="Theme.AppCompat.NoActionBar">
         <item name="android:windowBackground">@color/near_black</item>
     </style>
+    <color name="near_black_shade">#CC0B0709</color>
+    <style name="Theme.Ultron.Window">
+        <item name="android:windowBackground">@color/near_black_shade</item>
+        <item name="android:windowIsTranslucent">true</item>
+    </style>
 </resources>

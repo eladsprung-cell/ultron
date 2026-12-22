@@ -1,0 +1,46 @@
+// Steps for common tasks in other apps. The format is explained in Recipes.kt.
+// When an app changes, only the names here need fixing. Texts are given in English and in Hebrew.
+
+[youtube_search] com.google.android.youtube
+link https://www.youtube.com/results?search_query={query}
+
+[youtube_play] com.google.android.youtube
+link https://www.youtube.com/results?search_query={query}
+tap #video_title | #title | #thumbnail
+
+[spotify_search] com.spotify.music
+link spotify:search:{query}
+
+[waze_navigate] com.waze
+link https://waze.com/ul?q={place}&navigate=yes
+
+[waze_home] com.waze
+link https://waze.com/ul?favorite=home&navigate=yes
+
+[waze_work] com.waze
+link https://waze.com/ul?favorite=work&navigate=yes
+
+[maps_navigate] com.google.android.apps.maps
+link google.navigation:q={place}
+
+[maps_search] com.google.android.apps.maps
+link geo:0,0?q={place}
+
+[instagram_reels] com.instagram.android
+open
+tap #clips_tab | Reels | רילס | סרטוני Reels
+
+[instagram_like] com.instagram.android
+tap #like_button | #row_feed_button_like | Like | לייק | אהבתי | סימון 'אהבתי'
+
+[instagram_messages] com.instagram.android
+open
+tap #action_bar_inbox_button | #direct_tab | Messages | Direct | הודעות
+
+[instagram_profile] com.instagram.android
+link https://www.instagram.com/{name}/
+
+[whatsapp_search] com.whatsapp, com.whatsapp.w4b
+open
+tap #menuitem_search | #my_search_bar | Search | Ask Meta AI or Search | חיפוש
+type {query} in #search_input | #search_src_text | Search… | Search | חיפוש

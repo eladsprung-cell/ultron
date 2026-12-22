@@ -37,6 +37,7 @@ private val MONTHS = table(
     "june|יוני" to 6, "july|יולי" to 7, "august|אוגוסט" to 8, "september|ספטמבר" to 9, "october|אוקטובר" to 10,
     "november|נובמבר" to 11, "december|דצמבר" to 12,
 )
+private val DAY_STARTS = (DAYS_AHEAD.keys + WEEKDAYS.keys).map { it.first() }.toSet()
 private val WORK_WEEK = listOf(DayOfWeek.SUNDAY, DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY)
 private val WORK_WEEK_EN = listOf(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY)
 
@@ -47,13 +48,24 @@ private fun <T> Map<List<String>, T>.at(words: List<String>, position: Int): Pai
 /** An hour as it was said. [certain] is false when 7 could still mean 7 in the evening. */
 private data class Said(val hour: Int, val minute: Int, val certain: Boolean)
 
+/** [onlyDay] is true for "tomorrow" and false for "tomorrow at 5" or "tomorrow morning". */
+data class SaidTime(val time: LocalDateTime, val onlyDay: Boolean)
+
 /** Reads a day and a time in any order. Returns null when any word does not fit. */
-fun parseTime(input: List<String>, now: LocalDateTime): LocalDateTime? {
+fun parseTime(input: List<String>, now: LocalDateTime): LocalDateTime? = readTime(input, now)?.time
+
+/** Reads what the phrases or the AI gave: "2026-12-23T17:00", "2026-12-23" for a whole day, or words. */
+fun saidTime(text: String, now: LocalDateTime): SaidTime? =
+    runCatching { SaidTime(LocalDateTime.parse(text), false) }.recoverCatching { SaidTime(LocalDate.parse(text).atTime(9, 0), true) }.getOrNull() ?: readTime(words(text), now)
+
+fun readTime(input: List<String>, now: LocalDateTime): SaidTime? {
     if (input.isEmpty()) return null
-    relative(input)?.let { return now.plusSeconds(it).truncatedTo(ChronoUnit.MINUTES).let { t -> if (it % 60 == 0L && it >= 60) t else now.plusSeconds(it) } }
+    relative(input)?.let { return SaidTime(now.plusSeconds(it).truncatedTo(ChronoUnit.MINUTES).let { t -> if (it % 60 == 0L && it >= 60) t else now.plusSeconds(it) }, false) }
 
     val words = input.filterNot { it in setOf("at", "on", "in", "the", "of", "oclock", "בשעה", "השעה", "שעה", "by") }
         .map { word -> if (word.length > 1 && word[0] == 'ב' && !known(word)) word.drop(1) else word }
+        // "למחר" and "ליום שלישי". Before an hour the same letter means "to": "רבע לשמונה".
+        .let { all -> if (all.firstOrNull()?.startsWith("ל") == true && all[0].drop(1) in DAY_STARTS) listOf(all[0].drop(1)) + all.drop(1) else all }
     if (words.isEmpty()) return null
     var date: LocalDate? = null
     var part: Part? = null
@@ -83,17 +95,17 @@ fun parseTime(input: List<String>, now: LocalDateTime): LocalDateTime? {
         }
     }
     val time = said ?: return LocalDateTime.of(date ?: now.toLocalDate(), LocalTime.of(part?.hour ?: 9, 0))
-        .let { if (date == null && it <= now) it.plusDays(1) else it }
+        .let { if (date == null && it <= now) it.plusDays(1) else it }.let { SaidTime(it, part == null) }
     val hour = resolveHour(time, part, named && date != now.toLocalDate())
     if (hour != null) {
         // "tonight at 1" is after midnight, so it belongs to the next day.
         val late = part == Part.NIGHT && hour < 5 && date == now.toLocalDate()
         val result = LocalDateTime.of(date ?: now.toLocalDate(), LocalTime.of(hour, time.minute)).plusDays(if (late) 1 else 0)
-        return if (date == null && result <= now) result.plusDays(1) else result
+        return SaidTime(if (date == null && result <= now) result.plusDays(1) else result, false)
     }
     // Only "7": take the next time a clock shows it.
     val first = LocalDateTime.of(now.toLocalDate(), LocalTime.of(time.hour % 12, time.minute))
-    return generateSequence(first) { it.plusHours(12) }.first { it > now }
+    return SaidTime(generateSequence(first) { it.plusHours(12) }.first { it > now }, false)
 }
 
 private fun known(word: String) = PARTS.keys.any { it.first() == word } || word == "בבוקר"

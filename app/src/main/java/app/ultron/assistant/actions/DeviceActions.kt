@@ -58,6 +58,10 @@ class DeviceActions @Inject constructor(
     override val actions: List<UltronAction> = listOf(
         action("flashlight_on", "הדלקת הפנס", "Turns the flashlight on") { if (torch.set(true)) done("הפנס דולק.", "The flashlight is on.") else TorchBusy },
         action("flashlight_off", "כיבוי הפנס", "Turns the flashlight off") { if (torch.set(false)) done("הפנס כבוי.", "The flashlight is off.") else TorchBusy },
+        action("flashlight_toggle", "מצב הפנס", "Turns the flashlight on when it is off, and off when it is on") {
+            val on = !torch.isOn
+            if (torch.set(on)) (if (on) done("הפנס דולק.", "The flashlight is on.") else done("הפנס כבוי.", "The flashlight is off.")) else TorchBusy
+        },
         action("flashlight_level", "עוצמת הפנס", "Sets how strong the flashlight is", percent) { arguments ->
             val wanted = arguments.number("percent").toInt()
             when (if (wanted <= 0) torch.set(false) else torch.setLevel(wanted)) {
@@ -72,25 +76,25 @@ class DeviceActions @Inject constructor(
         action("volume_mute", "השתקת המדיה", "Mutes music and videos") { sound.mute(true); done("השתקתי.", "Muted.") },
         action("volume_unmute", "ביטול ההשתקה", "Unmutes music and videos") { sound.mute(false); done("הקול חזר.", "The sound is back.") },
         action("volume_status", "מה עוצמת הקול", "Tells the media volume") { volume(sound.percent()) },
-        action("brightness_set", "בהירות באחוזים", "Sets the screen brightness", percent, permissions = settingsNeeded) { setBrightness(it.number("percent").toInt()) },
-        action("brightness_up", "הגברת הבהירות", "Makes the screen brighter", permissions = settingsNeeded) { setBrightness(brightness() + 20) },
-        action("brightness_down", "הפחתת הבהירות", "Makes the screen darker", permissions = settingsNeeded) { setBrightness(brightness() - 20) },
-        action("auto_brightness", "בהירות אוטומטית", "Switches automatic brightness", flag("on", "להפעיל", "true for on"), permissions = settingsNeeded) {
+        action("brightness_set", "בהירות באחוזים", "Sets the screen brightness", percent, permissions = settingsNeeded, unlock = true) { setBrightness(it.number("percent").toInt()) },
+        action("brightness_up", "הגברת הבהירות", "Makes the screen brighter", permissions = settingsNeeded, unlock = true) { setBrightness(brightness() + 20) },
+        action("brightness_down", "הפחתת הבהירות", "Makes the screen darker", permissions = settingsNeeded, unlock = true) { setBrightness(brightness() - 20) },
+        action("auto_brightness", "בהירות אוטומטית", "Switches automatic brightness", flag("on", "להפעיל", "true for on"), permissions = settingsNeeded, unlock = true) {
             val on = it.flag("on")
             system(Settings.System.SCREEN_BRIGHTNESS_MODE, if (on) Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC else Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL)
             if (on) done("הבהירות אוטומטית.", "Brightness is automatic.") else done("הבהירות כבר לא אוטומטית.", "Brightness is no longer automatic.")
         },
-        action("auto_rotate", "סיבוב המסך", "Switches automatic screen rotation", flag("on", "להפעיל", "true for on"), permissions = settingsNeeded) {
+        action("auto_rotate", "סיבוב המסך", "Switches automatic screen rotation", flag("on", "להפעיל", "true for on"), permissions = settingsNeeded, unlock = true) {
             val on = it.flag("on")
             system(Settings.System.ACCELEROMETER_ROTATION, if (on) 1 else 0)
             if (on) done("המסך יסתובב עם הטלפון.", "The screen will turn with the phone.") else done("המסך לא יסתובב.", "The screen will not turn.")
         },
-        action("screen_timeout", "זמן עד כיבוי המסך", "Sets how long the screen stays on", number("seconds", "שניות", "Seconds"), permissions = settingsNeeded) {
+        action("screen_timeout", "זמן עד כיבוי המסך", "Sets how long the screen stays on", number("seconds", "שניות", "Seconds"), permissions = settingsNeeded, unlock = true) {
             val seconds = it.number("seconds").toLong().coerceIn(15, 3_600)
             system(Settings.System.SCREEN_OFF_TIMEOUT, (seconds * 1_000).toInt())
             Say.duration(seconds).let { said -> done("המסך יכבה אחרי ${said.hebrew}.", "The screen will turn off after ${said.english}.") }
         },
-        action("ringer_mode", "שקט, רטט או צלצול", "Sets the ringer", text("mode", "מצב", "One of: silent, vibrate, normal"), permissions = ringerNeeded) {
+        action("ringer_mode", "שקט, רטט או צלצול", "Sets the ringer", text("mode", "מצב", "One of: silent, vibrate, normal"), permissions = ringerNeeded, unlock = true) {
             val mode = it.text("mode")
             sound.setRinger(mode)
             when (mode) {
@@ -99,7 +103,7 @@ class DeviceActions @Inject constructor(
                 else -> done("הטלפון יצלצל כרגיל.", "The phone will ring.")
             }
         },
-        action("do_not_disturb", "נא לא להפריע", "Switches Do Not Disturb", flag("on", "להפעיל", "true for on"), permissions = ringerNeeded) {
+        action("do_not_disturb", "נא לא להפריע", "Switches Do Not Disturb", flag("on", "להפעיל", "true for on"), permissions = ringerNeeded, unlock = true) {
             val on = it.flag("on")
             sound.doNotDisturb(on)
             if (on) done("נא לא להפריע פועל.", "Do Not Disturb is on.") else done("נא לא להפריע כבוי.", "Do Not Disturb is off.")

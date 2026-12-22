@@ -9,7 +9,10 @@ class BrainException(val error: BrainError, cause: Throwable? = null) : Exceptio
 
 data class BrainModel(val id: String, val name: String)
 
-data class BrainTurn(val fromUser: Boolean, val text: String)
+/** [picture] is a JPEG that goes along with the text. */
+class BrainTurn(val fromUser: Boolean, val text: String, val picture: ByteArray? = null) {
+    override fun toString() = "BrainTurn(fromUser=$fromUser, text=$text)"
+}
 
 data class BrainRequest(
     val instructions: String,

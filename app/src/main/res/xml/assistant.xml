@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and later ignore recognitionService, but refuse the assistant when it is missing. -->
+<voice-interaction-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:recognitionService="app.ultron.assistant.core.wake.UltronAssistantService"
+    android:sessionService="app.ultron.assistant.core.wake.UltronSessionService"
+    android:settingsActivity="app.ultron.assistant.MainActivity"
+    android:supportsAssist="true"
+    android:supportsLaunchVoiceAssistFromKeyguard="true" />

@@ -14,6 +14,16 @@ import kotlin.math.roundToInt
 class Torch @Inject constructor(@ApplicationContext context: Context) {
     private val cameras = context.getSystemService(CameraManager::class.java)
 
+    /** Android tells about every change, also from the quick settings panel. */
+    @Volatile var isOn = false
+        private set
+
+    init {
+        cameras.registerTorchCallback(context.mainExecutor, object : CameraManager.TorchCallback() {
+            override fun onTorchModeChanged(cameraId: String, enabled: Boolean) { if (cameraId == camera()) isOn = enabled }
+        })
+    }
+
     private fun camera(): String? = try {
         cameras.cameraIdList.firstOrNull {
             val about = cameras.getCameraCharacteristics(it)

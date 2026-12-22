@@ -34,11 +34,12 @@ fun action(
     internet: Boolean = false,
     unlock: Boolean = false,
     confirm: Boolean = false,
+    lockChoice: Boolean = false,
     prepare: (suspend (Arguments) -> Preparation)? = null,
     run: suspend (Arguments) -> ActionResult,
 ): UltronAction = object : UltronAction {
     override val definition =
-        ActionDefinition(id, LocalizedText(hebrew, english), parameters.toList(), permissions, internet, unlock, confirm)
+        ActionDefinition(id, LocalizedText(hebrew, english), parameters.toList(), permissions, internet, unlock, confirm, lockChoice)
 
     override suspend fun prepare(arguments: Map<String, Any>) =
         prepare?.invoke(Arguments(arguments)) ?: Preparation.Ready(arguments)
