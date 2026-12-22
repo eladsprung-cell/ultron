@@ -303,7 +303,7 @@ class RoutineTest {
     }
 
     @Test fun `everything comes back, by merging or replacing, and without secrets`() = runBlocking {
-        val backup = Backup(people, database.lists(), database.routines(), routines, places, profiles, preferences, database.saved())
+        val backup = Backup(people, database.lists(), database.routines(), routines, places, profiles, preferences, database.saved(), database.taught())
         val dana = profiles.add("Dana")
         profiles.keepVoice(dana.id, floatArrayOf(0.123f, 0.456f))
         people.add(Memory(text = "mine", updatedAt = 1)); people.add(Memory(text = "Dana's", updatedAt = 2, profile = dana.id))

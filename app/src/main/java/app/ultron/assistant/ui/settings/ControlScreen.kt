@@ -2,7 +2,8 @@ package app.ultron.assistant.ui.settings
 
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Button
@@ -37,10 +38,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 @HiltViewModel
 class ControlTestViewModel @Inject constructor(@ApplicationContext context: Context, private val engine: ChatEngine, counter: RequestCounter) : ViewModel() {
     private val file = context.getSharedPreferences("app_tests", Context.MODE_PRIVATE)
-    val tasks: List<LocalizedText> = checkNotNull(javaClass.classLoader?.getResource("app_tests.txt")).readText().lines()
+    val tasks = read("app_tests.txt")
+    /** Tasks to teach. Their results stand after those of the others. */
+    val taught = read("taught_tests.txt")
+    private fun read(name: String): List<LocalizedText> = checkNotNull(javaClass.classLoader?.getResource(name)).readText().lines()
         .filter { '|' in it }.map { LocalizedText(it.substringAfter('|').trim(), it.substringBefore('|').trim()) }
     /** For each task one letter for every try: + worked, - failed. */
-    val results = MutableStateFlow(tasks.indices.associateWith { file.getString("$it", "").orEmpty() })
+    val results = MutableStateFlow((tasks.indices + taught.indices.map { it + TAUGHT }).associateWith { file.getString("$it", "").orEmpty() })
     val requests = counter.today
 
     fun start(sentence: String) = engine.send(sentence, spoken = true)
@@ -52,7 +56,7 @@ class ControlTestViewModel @Inject constructor(@ApplicationContext context: Cont
         results.value += task to text
     }
 
-    companion object { const val TRIES = 5 }
+    companion object { const val TRIES = 5; const val TAUGHT = 100 }
 }
 
 @Composable
@@ -79,7 +83,8 @@ fun ControlScreen(onBack: () -> Unit, openTests: () -> Unit, viewModel: Assistan
 
 @Composable
 fun ControlTestScreen(onBack: () -> Unit, viewModel: ControlTestViewModel = hiltViewModel()) {
-    val results by viewModel.results.collectAsStateWithLifecycle()
+    val all by viewModel.results.collectAsStateWithLifecycle()
+    val results = all.filterKeys { it < ControlTestViewModel.TAUGHT }
     val language = screenLanguage()
     val tries = results.values.sumOf { it.length }
     val worked = results.values.sumOf { all -> all.count { it == '+' } }
@@ -92,19 +97,23 @@ fun ControlTestScreen(onBack: () -> Unit, viewModel: ControlTestViewModel = hilt
             )
         }
         viewModel.tasks.forEachIndexed { i, task ->
-            val done = results.getValue(i)
-            Panel {
-                Text("${i + 1}. ${task.inLanguage(language)}", style = MaterialTheme.typography.titleMedium)
-                Hint(stringResource(R.string.tests_tries, done.count { it == '+' }, done.length))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button({ viewModel.start(task.inLanguage(language)) }) { Text(stringResource(R.string.tests_start)) }
-                    if (done.length < ControlTestViewModel.TRIES) {
-                        OutlinedButton({ viewModel.record(i, true) }) { Text(stringResource(R.string.tests_worked)) }
-                        OutlinedButton({ viewModel.record(i, false) }) { Text(stringResource(R.string.tests_failed)) }
-                    }
-                }
-                if (done.isNotEmpty()) OutlinedButton({ viewModel.undo(i) }) { Text(stringResource(R.string.tests_undo)) }
-            }
+            TestResultRow(i, i, task, results.getValue(i), viewModel) { Button({ viewModel.start(task.inLanguage(language)) }) { Text(stringResource(R.string.tests_start)) } }
         }
     }
+}
+
+/** One task, and what happened each time. Nothing is written down before the user taps. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun TestResultRow(number: Int, key: Int, task: LocalizedText, done: String, viewModel: ControlTestViewModel, start: @Composable () -> Unit = {}) = Panel {
+    Text("${number + 1}. ${task.inLanguage(screenLanguage())}", style = MaterialTheme.typography.titleMedium)
+    Hint(stringResource(R.string.tests_tries, done.count { it == '+' }, done.length))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        start()
+        if (done.length < ControlTestViewModel.TRIES) {
+            OutlinedButton({ viewModel.record(key, true) }) { Text(stringResource(R.string.tests_worked)) }
+            OutlinedButton({ viewModel.record(key, false) }) { Text(stringResource(R.string.tests_failed)) }
+        }
+    }
+    if (done.isNotEmpty()) OutlinedButton({ viewModel.undo(key) }) { Text(stringResource(R.string.tests_undo)) }
 }

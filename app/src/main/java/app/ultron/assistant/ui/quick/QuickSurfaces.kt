@@ -24,6 +24,7 @@ import app.ultron.assistant.core.schedule.inAppLanguage
 import app.ultron.assistant.core.settings.SettingsStore
 import app.ultron.assistant.core.settings.UltronSettings
 import app.ultron.assistant.core.speech.Speaker
+import app.ultron.assistant.core.teach.TaughtTasks
 import app.ultron.assistant.di.MainScope
 import app.ultron.assistant.ui.wake.WakeActivity
 import dagger.hilt.android.AndroidEntryPoint
@@ -45,12 +46,15 @@ class QuickSurfaces @Inject constructor(
     private val engine: ChatEngine,
     private val texts: SpokenTexts,
     @param:MainScope private val scope: CoroutineScope,
+    private val taught: TaughtTasks,
 ) {
     private val widgets = AppWidgetManager.getInstance(context)
     private val manager = context.getSystemService(NotificationManager::class.java)
     private var answer = ""
 
     fun keepFresh() {
+        taught.begin()
+        scope.launch { taught.all.collect { if (it != null) draw() } }
         scope.launch {
             combine(settings.settings, engine.state.map { it.reply to it.replyIsPrivate }.distinctUntilChanged()) { now, (reply, private) -> now to if (private) null else reply }
                 .distinctUntilChanged().collect { (now, reply) ->
@@ -89,8 +93,11 @@ class QuickSurfaces @Inject constructor(
 
     internal fun buttons(now: UltronSettings) = mic(R.layout.widget_buttons).apply {
         listOf(R.id.action1, R.id.action2, R.id.action3, R.id.action4).forEachIndexed { i, view ->
-            val action = now.quickActions.getOrNull(i)?.let(registry::find)
-            setViewVisibility(view, if (action == null) View.GONE else View.VISIBLE)
+            val chosen = now.quickActions.getOrNull(i)
+            val action = chosen?.let(registry::find)
+            val task = chosen?.takeIf { it.startsWith(TAUGHT) }?.removePrefix(TAUGHT)?.takeIf { name -> taught.all.value.orEmpty().any { it.name == name && it.approved } }
+            setViewVisibility(view, if (action == null && task == null) View.GONE else View.VISIBLE)
+            if (task != null) { setTextViewText(view, task); setOnClickPendingIntent(view, press("$BUTTON$i")) }
             if (action != null) {
                 setTextViewText(view, action.description.inLanguage(texts.screenLanguage).let { if (it.length > 32) action.id.replace('_', ' ') else it })
                 // Android lets a widget open a screen only directly.
@@ -127,7 +134,7 @@ class QuickSurfaces @Inject constructor(
         return when {
             button == LIGHT -> registry.run("flashlight_toggle", byUser = true)
             button == TIMER -> registry.run("timer_start", mapOf("seconds" to now.quickTimerMinutes * 60), byUser = true)
-            button.startsWith(BUTTON) -> now.quickActions.getOrNull(button.removePrefix(BUTTON).toIntOrNull() ?: -1)?.let { registry.run(it, byUser = true) }
+            button.startsWith(BUTTON) -> now.quickActions.getOrNull(button.removePrefix(BUTTON).toIntOrNull() ?: -1)?.let { if (it.startsWith(TAUGHT)) registry.run("taught_run", mapOf("name" to it.removePrefix(TAUGHT)), byUser = true) else registry.run(it, byUser = true) }
             else -> null
         }
     }
@@ -137,6 +144,8 @@ class QuickSurfaces @Inject constructor(
         const val LIGHT = "quick_light"
         const val TIMER = "quick_timer"
         const val BUTTON = "quick_button_"
+        /** Before the name of a task that the user taught. */
+        const val TAUGHT = "taught:"
 
         /** Actions that fit a button: they need no words and ask no question. */
         fun fitting(registry: ActionRegistry) = registry.definitions.filter { action -> !action.needsConfirmation && action.parameters.none { it.required } && action.id !in setOf("ring_stop", "send_text") }

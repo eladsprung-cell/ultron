@@ -24,6 +24,8 @@ class CommandEngine @Inject constructor() {
             parser.parse(file.readText())
         }
     }
+    /** Names of tasks that the user taught. They win, because the user chose them. */
+    @Volatile internal var taught: (String) -> ActionCall? = { null }
     private val grammar by lazy { Grammar(phrases) }
 
     /** Reading all the phrases takes long on a phone, so it never happens on the thread that draws the screen. */
@@ -52,6 +54,7 @@ class CommandEngine @Inject constructor() {
     private class Found(val call: ActionCall, val splittable: Boolean)
 
     private fun one(text: String, now: LocalDateTime): Found? {
+        taught(text)?.let { return Found(it, splittable = false) }
         // "Remember where I parked" saves the place itself. Any other "remember" is a memory.
         if (PARKED.containsMatchIn(text)) match(text, now, emptySet())?.takeIf { it.call.id == "parking_save" }?.let { return Found(it.call.also { call -> call.said = text }, splittable = false) }
         MemoryCommandParser.parse(text)?.let { return Found(it, splittable = false) }
@@ -97,7 +100,7 @@ class CommandEngine @Inject constructor() {
 
     private companion object {
         val WORD_FOR_WORD = setOf("message_send", "message_reply", "voice_note_send", "email_write", "screen_type", "say_text", "translate", "share_text", "send_text", "spell_word", "web_search", "youtube_search", "music_search", "calendar_add")
-        val FILES = listOf("phone", "sound", "time", "lists", "messages", "control", "saved", "helper", "info", "home", "offline", "routines", "handy")
+        val FILES = listOf("phone", "sound", "time", "lists", "messages", "control", "saved", "helper", "teach", "info", "home", "offline", "routines", "handy")
 
         /** Between two commands: "and", "then", a comma, or a Hebrew ו at the start of a word. */
         val JOINT = Regex("""\s*(?:,|;|\.)\s+(?:and |then |and then |ואז |אחר כך )?|\s+(?:and then|and|then|ואז|ואחר כך)\s+|\s+ו(?=[א-ת]{3})""", RegexOption.IGNORE_CASE)

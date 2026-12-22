@@ -364,3 +364,22 @@ Measured with 40 pretend chats and pages in Hebrew and English (`OfferRulesTest`
 | No bubble in calls, games, navigation and full-screen video | limited | Video: while sound plays and the phone is sideways, or in a video app. Games: only those that say they are games |
 | Slows down by itself | working | Reads at most every 1.5 seconds, every 4 to 5 when screens are heavy or the battery is low, and stops when the phone is hot |
 | Battery use | not tested | The settings and the report show screens read and milliseconds for each. The effect on the battery needs a day on the phone |
+
+## Stage 17 - Learning tasks from you (1.4.0)
+
+Nothing here was checked on a phone yet. Settings > Taught tasks. Switch: Settings > Smart extras. Tested with a pretend phone (`TeachTest`), not with real apps.
+
+| Feature | Status | Notes |
+|---|---|---|
+| "Learn this": watch once, save steps by text, description, ID and place | limited | `core/teach/`. Apps that do not report touches to Android leave steps out. The list of steps shows it |
+| Visible recording sign with Done and Cancel | working | |
+| Steps in plain words: delete, reorder, rename, wait, test run | working | A test run is the Run button |
+| Parts that change ("send my location to Yossi") | working | One part by voice. With several parts, the task starts from its screen |
+| Suggests an existing command instead | limited | Opening an app, WhatsApp messages, YouTube and navigation. Only a suggestion, the user decides |
+| Never records passwords, stops on login, bank and payment screens | working | Tested |
+| Repeats with no Gemini, and checks every step | working | The app that should be in front is checked, and the next button has to be there |
+| Renamed or moved button | working | Asks before touching something similar. Otherwise stops, and "Show again" replaces only that step. Gemini helps only if it was allowed to see screens |
+| Sending, deleting and calling are asked every time, buying is never pressed | limited | By the words on the button and its ID. A button with neither, such as a bare picture, cannot be recognized |
+| Voice, widget and routines | working | A routine waits with the question. A locked phone gets a notification instead |
+| Share as a file, and open one from a friend | working | Typed text and rows of lists are removed, and everything is shown first. A foreign task needs approval of its steps |
+| 10 tasks to try | working | Results are saved by the recorder of app control |

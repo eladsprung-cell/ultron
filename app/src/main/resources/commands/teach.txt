@@ -1,0 +1,28 @@
+# Teaching a task by doing it once. The format is explained in Grammar.kt.
+[teach_start]
+en (learn|watch) this
+en (learn|watch) (what i do|how i do this|a new task)
+en (let me|i will|i want to) teach you [something|this|a task]
+he (תלמד|תלמדי|למד|למדי) (את זה|את זאת|משהו חדש|משימה חדשה|מה אני עושה|איך אני עושה את זה)
+he (אני אלמד|אני רוצה ללמד) אותך [משהו|משימה|את זה]
+
+[teach_stop]
+en (stop|finish) (learning|watching|teaching)
+en (i am done|im done) teaching
+he (תפסיק|תפסיקי|סיים|תסיים|תסיימי) (ללמוד|את הלימוד)
+he סיימתי ללמד [אותך]
+
+[taught_open]
+en (open|show|show me) [the|my] taught tasks
+en what did i teach you
+he (תפתח|תפתחי|פתח|תראה לי|תראי לי|הצג) את המשימות שלימדתי [אותך]
+he מה לימדתי אותך
+
+[taught_run]
+en (do|run|start) the task {name:name}
+he (תעשה|תעשי|תריץ|תריצי|הרץ) את המשימה {name:name}
+
+[taught_delete]
+en (delete|remove) [the] taught task {name:name}
+en (delete|remove) the task i taught you {name:name}
+he (תמחק|תמחקי|מחק|מחקי) את המשימה שלימדתי [אותך] {name:name}

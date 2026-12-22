@@ -39,5 +39,9 @@ fun ExtrasScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: Assistan
             SwitchRow(R.string.extras_look, R.string.extras_look_note, settings.askPictures) { on -> viewModel.change { it.copy(askPictures = on) } }
             BigButton(R.string.look_title, enabled = settings.askPictures) { open("look") }
         }
+        Panel {
+            SwitchRow(R.string.extras_teach, R.string.extras_teach_note, settings.teachTasks) { on -> viewModel.change { it.copy(teachTasks = on) } }
+            BigButton(R.string.taught_title, enabled = settings.teachTasks) { open("taught") }
+        }
     }
 }

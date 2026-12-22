@@ -21,6 +21,12 @@ import app.ultron.assistant.core.phone.launch
 import app.ultron.assistant.core.settings.SettingsStore
 import app.ultron.assistant.core.speech.Language
 import app.ultron.assistant.core.speech.Speaker
+import app.ultron.assistant.core.teach.Match
+import app.ultron.assistant.core.teach.StepKind
+import app.ultron.assistant.core.teach.Taught
+import app.ultron.assistant.core.teach.TaughtDao
+import app.ultron.assistant.core.teach.TaughtStep
+import app.ultron.assistant.core.teach.TaughtTask
 import app.ultron.assistant.di.MainScope
 import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -80,6 +86,7 @@ class AppTasks @Inject constructor(
     private val speaker: Speaker,
     private val texts: SpokenTexts,
     @param:MainScope private val scope: CoroutineScope,
+    private val taughtTasks: TaughtDao,
 ) {
     private val mutable = MutableStateFlow(TaskState())
     val state: StateFlow<TaskState> = mutable
@@ -91,6 +98,7 @@ class AppTasks @Inject constructor(
     private class Chosen(val id: String, val arguments: Map<String, Any>) : Exception() { override fun fillInStackTrace() = this }
 
     fun runRecipe(recipe: Recipe, values: Map<String, String>, done: LocalizedText) = start { recipe(recipe, values); done }
+    fun runTaught(task: TaughtTask, parts: Map<String, String>) = start { taught(task, parts) }
     fun runGoal(goal: String) = start { goal(goal) }
 
     fun stop() {
@@ -220,6 +228,81 @@ class AppTasks @Inject constructor(
                 is RecipeStep.Scroll -> perform("scroll", mapOf("direction" to step.direction))
             }
         }
+    }
+
+    /** Asks the user something in the middle of a task. */
+    private suspend fun ask(question: LocalizedText): Boolean {
+        val waiting = CompletableDeferred<Boolean>().also { answer = it }
+        mutable.update { it.copy(question = question) }
+        speaker.say(question.inLanguage(texts.screenLanguage))
+        return try { waiting.await() } finally { answer = null; mutable.update { it.copy(question = null) } }
+    }
+
+    /** Repeats what the user taught. Everything passes the same checks and questions as any other touch. */
+    private suspend fun taught(task: TaughtTask, parts: Map<String, String>): LocalizedText {
+        taughtTasks.update(task.copy(runs = task.runs + 1))
+        val steps = task.list
+        steps.forEachIndexed { index, step ->
+            checkpoint()
+            val number = index + 1
+            fun lost(what: String): Nothing = throw Stop(LocalizedText(
+                "בצעד $number לא מצאתי את \"$what\", אז עצרתי. אפשר ללמד רק את הצעד הזה מחדש: הגדרות > משימות שלימדת > צעדים.",
+                "At step $number I did not find \"$what\", so I stopped. You can teach only this step again: Settings > Taught tasks > Steps.",
+            ))
+            val wanted = if (step.part.isEmpty()) step.label else parts[step.part].orEmpty().ifBlank { throw Stop(LocalizedText("חסר: ${step.part}.", "Missing: ${step.part}.")) }
+            when (step.kind) {
+                StepKind.OPEN -> { show("פותח את האפליקציה.", "Opening the app."); if (!links.open("", listOf(step.app))) throw Stop(LocalizedText("האפליקציה לא מותקנת, או שלא הצלחתי לפתוח אותה.", "The app is not installed, or it did not open.")) }
+                StepKind.WAIT -> delay(step.seconds * 1_000L)
+                StepKind.BACK -> perform("go_back", emptyMap())
+                StepKind.SCROLL -> { perform("scroll", mapOf("direction" to if (step.down) "down" else "up")); settle(screen.read(), 1_000) }
+                StepKind.ENTER, StepKind.TAP, StepKind.TYPE -> {
+                    val item = find(step, wanted) ?: lost(wanted.ifBlank { step.name })
+                    val before = screen.read()
+                    if (step.kind == StepKind.TAP && Safety.isPurchase(item)) throw Stop(LocalizedText("הכפתור הבא עולה כסף: \"${item.name}\". עליו לוחצים רק בעצמך, אז עצרתי כאן.", "The next button costs money: \"${item.name}\". Only you press that, so I stopped here."))
+                    val problem = when (step.kind) {
+                        StepKind.TAP -> { show("נוגע ב\"${item.name.take(40)}\".", "Tapping \"${item.name.take(40)}\"."); perform("screen_tap", mapOf("number" to item.number, "name" to item.label)) }
+                        StepKind.TYPE -> { show("כותב.", "Typing."); perform("screen_type", mapOf("number" to item.number, "text" to if (step.part.isEmpty()) step.text else wanted)) }
+                        else -> perform("screen_type", mapOf("number" to item.number, "enter" to true))
+                    }
+                    if (problem != null) lost(item.name)
+                    settle(before, 2_000)
+                }
+            }
+            // The next step belongs to the app that was in front when it was taught.
+            if (step.then.isNotEmpty() && withTimeoutOrNull(8_000) { while (screen.read()?.app != step.then) delay(250); true } == null)
+                throw Stop(LocalizedText("אחרי צעד $number נפתח מסך אחר ממה שלימדת, אז עצרתי.", "After step $number another screen opened than the one you taught, so I stopped."))
+        }
+        taughtTasks.find(task.id)?.let { taughtTasks.update(it.copy(worked = it.worked + 1)) }
+        return LocalizedText("סיימתי: ${task.name}.", "Done: ${task.name}.")
+    }
+
+    /** The thing that a taught step means today. Something only similar is touched after a yes. */
+    private suspend fun find(step: TaughtStep, wanted: String): ScreenItem? {
+        var similar: ScreenItem? = null
+        val sure = withTimeoutOrNull(6_000) {
+            var found: ScreenItem? = null
+            while (found == null) {
+                val view = screen.read()?.takeIf { step.app.isEmpty() || it.app == step.app }
+                if (view != null) {
+                    Safety.screen(view, "")?.let { throw Stop(LocalizedText(it.hebrew, it.english)) }
+                    val match = if (step.kind == StepKind.ENTER) view.items.singleOrNull { it.field }?.let { Match.Sure(it) } ?: Match.None else Taught.match(view, step, wanted)
+                    when (match) { is Match.Sure -> found = match.item; is Match.Maybe -> similar = match.item; Match.None -> similar = null }
+                }
+                if (found == null) delay(300)
+            }
+            found
+        }
+        if (sure != null) return sure
+        val view = screen.read()?.takeIf { it.app == step.app } ?: return null
+        // Gemini may look for a renamed button only where the user already allowed it to see screens.
+        val guess = similar ?: if (step.kind == StepKind.TAP && step.part.isEmpty() && settings.current().screenToCloud == true && brain.cloudReady) {
+            val chosen = choose("Find the button that used to be called \"$wanted\" (id \"${step.id}\") and tap it. If it is not here, give up.", emptyList(), view, null)
+            view.items.find { chosen.id == "screen_tap" && it.number == (chosen.arguments["number"] as? Number)?.toInt() }
+        } else null
+        if (guess == null) return null
+        if (!ask(LocalizedText("לא מצאתי את \"$wanted\". לגעת במקומו ב\"${guess.name}\"?", "I did not find \"$wanted\". Tap \"${guess.name}\" instead?"))) return null
+        // The question took time, and the screen may have moved.
+        return screen.read()?.items?.singleOrNull { it.label == guess.label && it.id == guess.id && it.top == guess.top }
     }
 
     private suspend fun goal(goal: String): LocalizedText {

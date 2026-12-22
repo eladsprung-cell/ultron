@@ -104,6 +104,8 @@ data class UltronSettings(
     val myName: String = "",
     /** Asking about a picture from the camera. */
     val askPictures: Boolean = true,
+    /** Learning tasks by watching, and repeating them. */
+    val teachTasks: Boolean = true,
     /** The screen helper. Only the user turns it on, after an explanation. */
     val helperOn: Boolean = false,
     val helperPerHour: Int = 6,
@@ -184,6 +186,7 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[GROUP_CATCH_UP] = new.groupCatchUp
             saved[ownText(MY_NAME)] = new.myName
             saved[ASK_PICTURES] = new.askPictures
+            saved[TEACH_TASKS] = new.teachTasks
             saved[HELPER_ON] = new.helperOn
             saved[HELPER_PER_HOUR] = new.helperPerHour
             saved[HELPER_BUDGET] = new.helperBudget
@@ -247,6 +250,7 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             groupCatchUp = saved[GROUP_CATCH_UP] ?: defaults.groupCatchUp,
             myName = saved[ownText(MY_NAME)] ?: defaults.myName,
             askPictures = saved[ASK_PICTURES] ?: defaults.askPictures,
+            teachTasks = saved[TEACH_TASKS] ?: defaults.teachTasks,
             helperOn = saved[HELPER_ON] ?: defaults.helperOn,
             helperPerHour = saved[HELPER_PER_HOUR] ?: defaults.helperPerHour,
             helperBudget = saved[HELPER_BUDGET] ?: defaults.helperBudget,
@@ -271,6 +275,7 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val HELPER_CLOUD_APPS = stringSetPreferencesKey("helper_cloud_apps")
         val HELPER_SKIPPED = stringSetPreferencesKey("helper_skipped")
         val ASK_PICTURES = booleanPreferencesKey("ask_pictures")
+        val TEACH_TASKS = booleanPreferencesKey("teach_tasks")
         val HEAR_WITH = stringPreferencesKey("hear_with")
         val THINK_WITH = stringPreferencesKey("think_with")
         val MODELS_ON_MOBILE = booleanPreferencesKey("models_on_mobile")

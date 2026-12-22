@@ -34,6 +34,7 @@ fun PrivacyScreen(onBack: () -> Unit, viewModel: AssistantViewModel = hiltViewMo
             ) { Text(stringResource(R.string.privacy_terms)) }
         }
         Section(R.string.privacy_speech_title, R.string.privacy_speech)
+        Section(R.string.taught_title, R.string.privacy_taught)
         Section(R.string.privacy_helper_title, R.string.privacy_helper)
         Section(R.string.privacy_extras_title, R.string.privacy_extras)
         Section(R.string.privacy_talk_title, R.string.privacy_talk)

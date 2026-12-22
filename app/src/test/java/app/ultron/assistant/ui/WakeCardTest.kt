@@ -68,6 +68,18 @@ class WakeCardTest {
         assertEquals(NoteAnswer.SEND, said)
     }
 
+    @Test @Config(qualifiers = "iw-w360dp-h1400dp-xhdpi") fun `the steps of a task are in plain words`() {
+        var saved: app.ultron.assistant.core.teach.TaughtTask? = null
+        val steps = listOf(
+            app.ultron.assistant.core.teach.TaughtStep(app.ultron.assistant.core.teach.StepKind.OPEN, "com.whatsapp"),
+            app.ultron.assistant.core.teach.TaughtStep(app.ultron.assistant.core.teach.StepKind.TAP, "com.whatsapp", "דני", "row"),
+        )
+        show("he-taught-steps") { androidx.compose.foundation.layout.Column { app.ultron.assistant.ui.teach.StepEditor(app.ultron.assistant.core.teach.TaughtTask(3, "שלח מיקום", app.ultron.assistant.core.teach.Taught.write(steps), approved = false), { "WhatsApp" }, { saved = it }, {}, {}) } }
+        compose.onNodeWithText("2. לגעת ב\"דני\"").assertIsDisplayed()
+        compose.onNodeWithText("קראתי את הצעדים ואישרתי").performClick()
+        assertEquals(true, saved?.approved)
+    }
+
     @Test @Config(qualifiers = "iw-w360dp-h640dp-xhdpi") fun `an offer waits for a tap`() {
         var tapped = ""
         val offer = app.ultron.assistant.core.helper.Offer(app.ultron.assistant.core.helper.OfferKind.CALL, "03-522 1234", "com.whatsapp")

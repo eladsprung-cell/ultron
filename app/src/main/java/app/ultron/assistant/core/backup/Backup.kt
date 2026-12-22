@@ -75,7 +75,7 @@ data class BackupContents(val date: String, val memories: Int, val lists: Int, v
 /** Memory, saved things without their pictures, lists, routines, places, people and settings. Never keys, smart home tokens, voices, messages or chats. */
 class Backup @Inject constructor(
     private val memories: MemoryDao, private val lists: ListDao, private val routineDao: RoutineDao, private val routines: Routines,
-    private val places: PlaceBook, private val profiles: Profiles, private val settings: DataStore<Preferences>, private val saved: SavedDao,
+    private val places: PlaceBook, private val profiles: Profiles, private val settings: DataStore<Preferences>, private val saved: SavedDao, private val taught: app.ultron.assistant.core.teach.TaughtDao,
 ) {
     suspend fun create(password: String): ByteArray = withContext(Dispatchers.Default) { BackupFile.seal(json().toString(), password) }
 
@@ -87,6 +87,7 @@ class Backup @Inject constructor(
                 JSONObject().put("title", it.title).put("text", it.text).put("link", it.link).put("address", it.address).put("phone", it.phone).put("date", it.date).put("price", it.price)
                     .put("app", it.app).put("appName", it.appName).put("at", it.savedAt).put("profile", it.profile).put("translated", it.translated)
             })
+            .put("taught", array(taught.allNow()) { JSONObject().put("name", it.name).put("steps", it.steps).put("approved", it.approved) })
             .put("lists", JSONArray(lists.listsNow().map { it.name }))
             .put("items", array(lists.items().first()) { JSONObject().put("list", it.list).put("text", it.text).put("done", it.done) })
             .put("routines", array(routineDao.allNow()) { JSONObject().put("name", it.name).put("trigger", it.trigger).put("steps", it.steps).put("on", it.enabled) })
@@ -120,6 +121,7 @@ class Backup @Inject constructor(
             profiles.state.value.people.filter { it.id > OWNER }.forEach { profiles.delete(it.id) }
             memories.everyone().forEach { memories.delete(it.id) }
             saved.everyone().forEach { saved.delete(it.id) }
+            taught.allNow().forEach { taught.delete(it.id) }
             lists.items().first().forEach { lists.delete(it.id) }
             lists.listsNow().forEach { lists.deleteList(it.name) }
             routineDao.allNow().forEach { routines.delete(it.id) }
@@ -145,6 +147,11 @@ class Backup @Inject constructor(
                 app = one.getString("app"), appName = one.getString("appName"), savedAt = one.getLong("at"), profile = people[one.getInt("profile")] ?: return@forEach, translated = text("translated"),
             )
             if (known12.add(Triple(item.profile, item.title, item.savedAt))) saved.add(item)
+        }
+        val learned = taught.allNow().map { it.name to it.steps }.toMutableSet()
+        if (json.has("taught")) all("taught").forEach { one ->
+            val task = app.ultron.assistant.core.teach.TaughtTask(name = one.getString("name"), steps = one.getString("steps"), approved = one.getBoolean("approved"))
+            if (learned.add(task.name to task.steps)) taught.add(task)
         }
         json.getJSONArray("lists").let { names -> repeat(names.length()) { lists.add(UserList(names.getString(it))) } }
         val items = lists.items().first().map { it.list to it.text }.toMutableSet()

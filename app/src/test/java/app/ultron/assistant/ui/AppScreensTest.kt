@@ -370,6 +370,7 @@ class AppScreensTest {
             Triple(R.string.phone_test, R.string.phone_test_how, "phone-test"),
             Triple(R.string.settings_brain, R.string.key_open_studio, "brain"),
             Triple(R.string.settings_offline, R.string.offline_works_title, "offline"),
+            Triple(R.string.taught_title, R.string.taught_what, "taught"),
             Triple(R.string.helper_title, R.string.helper_what, "helper"),
             Triple(R.string.extras, R.string.extras_name_note, "extras"),
             Triple(R.string.routines, R.string.routines_none, "routines"),

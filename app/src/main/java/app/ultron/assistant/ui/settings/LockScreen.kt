@@ -17,6 +17,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material3.Checkbox
 import app.ultron.assistant.R
 import app.ultron.assistant.core.action.ActionRegistry
+import app.ultron.assistant.core.teach.TaughtTasks
 import app.ultron.assistant.core.settings.LockedReading
 import app.ultron.assistant.ui.components.ChoiceRow
 import app.ultron.assistant.ui.components.Hint
@@ -31,7 +32,10 @@ import javax.inject.Inject
 import kotlin.math.roundToInt
 
 @HiltViewModel
-class LockViewModel @Inject constructor(registry: ActionRegistry) : ViewModel() { val choices = QuickSurfaces.fitting(registry) }
+class LockViewModel @Inject constructor(registry: ActionRegistry, tasks: TaughtTasks) : ViewModel() {
+    val choices = QuickSurfaces.fitting(registry)
+    val taught = tasks.also { it.begin() }.all
+}
 
 @Composable
 internal fun ReadingChoice(now: LockedReading, choose: (LockedReading) -> Unit) = Panel {
@@ -65,12 +69,14 @@ fun LockScreen(onBack: () -> Unit, viewModel: AssistantViewModel = hiltViewModel
         }
         Panel {
             SectionTitle(R.string.lock_quick)
-            lock.choices.forEach { action ->
-                val name = action.description.inLanguage(language)
-                val on = action.id in settings.quickActions
+            val tasks by lock.taught.collectAsStateWithLifecycle()
+            // The names of taught tasks, only those that need no more words.
+            val mine = tasks.orEmpty().filter { it.approved && it.parts.isEmpty() }.map { QuickSurfaces.TAUGHT + it.name to it.name }
+            (mine + lock.choices.map { it.id to it.description.inLanguage(language) }).forEach { (id, name) ->
+                val on = id in settings.quickActions
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(
-                        on, { add -> viewModel.change { it.copy(quickActions = if (add) it.quickActions + action.id else it.quickActions - action.id) } },
+                        on, { add -> viewModel.change { it.copy(quickActions = if (add) it.quickActions + id else it.quickActions - id) } },
                         Modifier.semantics { contentDescription = name }, enabled = on || settings.quickActions.size < 4,
                     )
                     Text(name)

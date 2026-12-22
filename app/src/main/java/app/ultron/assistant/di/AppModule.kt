@@ -31,6 +31,7 @@ import app.ultron.assistant.actions.CallActions
 import app.ultron.assistant.actions.CalendarActions
 import app.ultron.assistant.actions.ControlActions
 import app.ultron.assistant.actions.ExtraActions
+import app.ultron.assistant.actions.TeachActions
 import app.ultron.assistant.actions.HelperActions
 import app.ultron.assistant.core.look.PhonePictureReader
 import app.ultron.assistant.core.look.PictureReader
@@ -169,6 +170,7 @@ interface ActionsModule {
     @Binds @IntoSet fun ultron(group: UltronActions): ActionGroup
     @Binds @IntoSet fun saved(group: SavedActions): ActionGroup
     @Binds @IntoSet fun extras(group: ExtraActions): ActionGroup
+    @Binds @IntoSet fun teach(group: TeachActions): ActionGroup
     @Binds @IntoSet fun helper(group: HelperActions): ActionGroup
     @Binds @IntoSet fun people(group: PeopleActions): ActionGroup
 
@@ -246,6 +248,7 @@ object StorageModule {
     @Provides fun lists(database: UltronDatabase) = database.lists()
     @Provides fun routines(database: UltronDatabase) = database.routines()
     @Provides fun saved(database: UltronDatabase) = database.saved()
+    @Provides fun taught(database: UltronDatabase): app.ultron.assistant.core.teach.TaughtDao = database.taught()
     @Provides fun chatMessages(database: UltronDatabase) = database.chatMessages()
 
     @Provides @Singleton

@@ -83,6 +83,11 @@ object Safety {
     /** Buttons that say nothing by themselves. What stands around them decides. */
     private val PLAIN = setOf("ok", "okay", "yes", "continue", "next", "done", "proceed", "אוקיי", "כן", "המשך", "הבא", "סיום", "בסדר", "אישור")
 
+    private val BUY = Regex("""\b(?:buy|purchase|checkout|check out|place order|order now|pay|subscribe|donate|book now|request (?:ride|taxi)|start (?:free )?trial|get premium)\b|(?:^| )(?:קנה|קנייה|לקנות|רכישה|לרכוש|תשלום|לתשלום|לשלם|שלם|הזמן|להזמין|לקופה)(?: |$)""", RegexOption.IGNORE_CASE)
+    private val BUY_IDS = Regex("""(?:^|_)(?:buy|purchase|checkout|pay|order)(?:_|$)""", RegexOption.IGNORE_CASE)
+    /** Spends money. Only the user's own finger presses this. */
+    fun isPurchase(item: ScreenItem): Boolean = item.label.length < 60 && BUY.containsMatchIn(item.label) || item.label.length < 40 && BUY_IDS.containsMatchIn(item.id)
+
     fun isRisky(item: ScreenItem): Boolean = RISKY.any { it.containsMatchIn(item.label) } || item.label.length < 40 && RISKY_IDS.containsMatchIn(item.id)
 
     /** Whether Ultron may read or touch this screen at all. */

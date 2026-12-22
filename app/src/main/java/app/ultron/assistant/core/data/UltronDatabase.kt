@@ -120,9 +120,9 @@ interface MemoryDao {
 }
 
 @Database(
-    entities = [Conversation::class, Message::class, Memory::class, UserList::class, ListItem::class, ChatMessage::class, Routine::class, RoutineRun::class, SavedItem::class],
-    version = 6,
-    autoMigrations = [AutoMigration(1, 2), AutoMigration(2, 3), AutoMigration(3, 4), AutoMigration(4, 5), AutoMigration(5, 6)],
+    entities = [Conversation::class, Message::class, Memory::class, UserList::class, ListItem::class, ChatMessage::class, Routine::class, RoutineRun::class, SavedItem::class, app.ultron.assistant.core.teach.TaughtTask::class],
+    version = 7,
+    autoMigrations = [AutoMigration(1, 2), AutoMigration(2, 3), AutoMigration(3, 4), AutoMigration(4, 5), AutoMigration(5, 6), AutoMigration(6, 7)],
 )
 abstract class UltronDatabase : RoomDatabase() {
     abstract fun chats(): ChatDao
@@ -131,4 +131,5 @@ abstract class UltronDatabase : RoomDatabase() {
     abstract fun chatMessages(): ChatMessageDao
     abstract fun routines(): RoutineDao
     abstract fun saved(): SavedDao
+    abstract fun taught(): app.ultron.assistant.core.teach.TaughtDao
 }
