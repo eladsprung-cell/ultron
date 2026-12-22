@@ -64,6 +64,7 @@ interface ChatMessageDao {
            FROM ChatMessage m WHERE id = (SELECT id FROM ChatMessage l WHERE l.app = m.app AND l.person = m.person ORDER BY time DESC, id DESC LIMIT 1) ORDER BY time DESC""",
     )
     fun chats(): Flow<List<ChatSummary>>
+    @Query("SELECT * FROM ChatMessage WHERE incoming AND sender <> person AND sender <> '' AND time > :since ORDER BY time, id") suspend fun inGroups(since: Long): List<ChatMessage>
     @Query("UPDATE ChatMessage SET read = 1 WHERE app = :app AND person = :person") suspend fun markRead(app: ChatApp, person: String)
     @Query("DELETE FROM ChatMessage WHERE app = :app AND person = :person") suspend fun delete(app: ChatApp, person: String)
 }

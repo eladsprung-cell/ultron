@@ -21,6 +21,8 @@ import app.ultron.assistant.core.routine.PlaceBook
 import app.ultron.assistant.core.routine.Routine
 import app.ultron.assistant.core.routine.RoutineDao
 import app.ultron.assistant.core.routine.Routines
+import app.ultron.assistant.core.saved.SavedDao
+import app.ultron.assistant.core.saved.SavedItem
 import java.security.GeneralSecurityException
 import java.security.SecureRandom
 import java.time.LocalDate
@@ -70,10 +72,10 @@ object BackupFile {
 
 data class BackupContents(val date: String, val memories: Int, val lists: Int, val items: Int, val routines: Int, val places: Int, val people: Int, val settings: Int, internal val json: JSONObject)
 
-/** Memory, lists, routines, places, people and settings. Never keys, smart home tokens, voices, messages or chats. */
+/** Memory, saved things without their pictures, lists, routines, places, people and settings. Never keys, smart home tokens, voices, messages or chats. */
 class Backup @Inject constructor(
     private val memories: MemoryDao, private val lists: ListDao, private val routineDao: RoutineDao, private val routines: Routines,
-    private val places: PlaceBook, private val profiles: Profiles, private val settings: DataStore<Preferences>,
+    private val places: PlaceBook, private val profiles: Profiles, private val settings: DataStore<Preferences>, private val saved: SavedDao,
 ) {
     suspend fun create(password: String): ByteArray = withContext(Dispatchers.Default) { BackupFile.seal(json().toString(), password) }
 
@@ -81,6 +83,10 @@ class Backup @Inject constructor(
         fun <T> array(all: List<T>, one: (T) -> JSONObject) = JSONArray(all.map(one))
         return JSONObject().put("version", 1).put("date", LocalDate.now().toString())
             .put("memories", array(memories.everyone().filter { it.profile != GUEST }) { JSONObject().put("text", it.text).put("at", it.updatedAt).put("profile", it.profile) })
+            .put("saved", array(saved.everyone().filter { it.profile != GUEST }) {
+                JSONObject().put("title", it.title).put("text", it.text).put("link", it.link).put("address", it.address).put("phone", it.phone).put("date", it.date).put("price", it.price)
+                    .put("app", it.app).put("appName", it.appName).put("at", it.savedAt).put("profile", it.profile).put("translated", it.translated)
+            })
             .put("lists", JSONArray(lists.listsNow().map { it.name }))
             .put("items", array(lists.items().first()) { JSONObject().put("list", it.list).put("text", it.text).put("done", it.done) })
             .put("routines", array(routineDao.allNow()) { JSONObject().put("name", it.name).put("trigger", it.trigger).put("steps", it.steps).put("on", it.enabled) })
@@ -113,6 +119,7 @@ class Backup @Inject constructor(
         if (replace) {
             profiles.state.value.people.filter { it.id > OWNER }.forEach { profiles.delete(it.id) }
             memories.everyone().forEach { memories.delete(it.id) }
+            saved.everyone().forEach { saved.delete(it.id) }
             lists.items().first().forEach { lists.delete(it.id) }
             lists.listsNow().forEach { lists.deleteList(it.name) }
             routineDao.allNow().forEach { routines.delete(it.id) }
@@ -128,6 +135,16 @@ class Backup @Inject constructor(
         all("memories").forEach { one ->
             val memory = Memory(text = one.getString("text"), updatedAt = one.getLong("at"), profile = people[one.getInt("profile")] ?: return@forEach)
             if (known.add(memory.profile to memory.text)) memories.add(memory)
+        }
+        // Backups made before version 1.2 have no saved things.
+        val known12 = saved.everyone().map { Triple(it.profile, it.title, it.savedAt) }.toMutableSet()
+        if (json.has("saved")) all("saved").forEach { one ->
+            fun text(name: String) = if (one.isNull(name)) null else one.getString(name)
+            val item = SavedItem(
+                title = one.getString("title"), text = one.getString("text"), link = text("link"), address = text("address"), phone = text("phone"), date = text("date"), price = text("price"),
+                app = one.getString("app"), appName = one.getString("appName"), savedAt = one.getLong("at"), profile = people[one.getInt("profile")] ?: return@forEach, translated = text("translated"),
+            )
+            if (known12.add(Triple(item.profile, item.title, item.savedAt))) saved.add(item)
         }
         json.getJSONArray("lists").let { names -> repeat(names.length()) { lists.add(UserList(names.getString(it))) } }
         val items = lists.items().first().map { it.list to it.text }.toMutableSet()

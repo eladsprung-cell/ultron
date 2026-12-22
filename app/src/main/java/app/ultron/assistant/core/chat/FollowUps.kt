@@ -76,6 +76,7 @@ object FollowUps {
         "list_add" -> ActionCall("list_remove", last.arguments)
         "flashlight_on" -> ActionCall("flashlight_off", emptyMap())
         "music_play" -> ActionCall("music_pause", emptyMap())
+        "screen_save" -> ActionCall("saved_undo", emptyMap())
         "wake_pause" -> ActionCall("wake_on", emptyMap())
         else -> null
     }.let(::listOfNotNull)

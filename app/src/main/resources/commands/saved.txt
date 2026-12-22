@@ -1,0 +1,77 @@
+# Saving from the screen, and finding it later. The format is explained in Grammar.kt.
+let remember = (תזכור|תזכרי|תזכרו|זכור|זכרי|תשמור|תשמרי|תשמרו|שמור|שמרי|לשמור)
+let this = (זה|זאת|את זה|את זאת|את מה שעל המסך|את מה שיש על המסך|את המסך [הזה]|את הדף הזה|את הפוסט הזה|את המקום הזה|את הקישור הזה|את המוצר הזה)
+let find = (תמצא|תמצאי|מצא|מצאי|תחפש|תחפשי|חפש|חפשי|תראה לי|תראי לי|לחפש|למצוא)
+let that = (ההוא|ההיא|ההם|הזה|הזאת)
+
+[screen_save]
+en (remember|save|keep) (this|the screen|this screen|this page|this post|this place|this link|this product|this restaurant) [for me|for later]
+en (remember|save|keep) (whats|what is) on (my|the) screen
+he <remember> <this> [בשבילי|לאחר כך|לי]
+-> picture=true
+en (remember|save|keep) (this|this screen|this page|this post) with [a] (picture|photo|screenshot)
+he <remember> <this> עם (תמונה|צילום מסך)
+
+[saved_find]
+en what was that {query:text}
+en (what was|whats|what is) the name of that {query:text}
+en where was that {query:text}
+en the link {query:text} sent [me]
+en (show me|find|open) the link {query:text} sent [me]
+en (show me|find) that {query:text} [again]
+he מה (היה|הייתה|היתה|היו) {query:text} <that>
+he איך (קראו|קוראים) ל{query:text} <that>
+he איפה (היה|הייתה|היתה) {query:text} <that>
+he (הלינק|הקישור) ש{query:text} (שלח|שלחה) [לי]
+he <find> את {query:text} <that>
+-> sure=true
+en (what did i save|find what i saved|show me what i saved) (about|from|on|in) {query:text}
+en (search|look in|find in) [my] saved [things|items] for {query:text}
+en find {query:text} in [my] saved [things|items]
+he מה שמרתי (על|לגבי) {query:text}
+he מה שמרתי מ{query:text}
+he מה שמרתי ב{query:text}
+he <find> (בשמורים|במה ששמרתי|בדברים ששמרתי) [את] {query:text}
+he <find> [את] {query:text} (בשמורים|במה ששמרתי)
+
+[saved_open]
+en (open|show|show me) [my|the] saved (things|items|screen|list)
+en (show me|show|open) (everything|what|all) i saved
+en what did i save [today|lately]
+he (תפתח|תפתחי|פתח|פתחי|תראה|תראי|הצג|הציגי) [לי] [את] (השמורים|הדברים ששמרתי|מה ששמרתי|כל מה ששמרתי)
+he מה שמרתי [היום|לאחרונה]
+
+[saved_undo]
+en (undo|cancel|delete) (the|that|my) [last] save
+en (delete|remove) what you [just] saved
+he (תבטל|תבטלי|בטל|בטלי) את השמירה [האחרונה]
+he (תמחק|תמחקי|מחק|מחקי) את מה ש(שמרת|נשמר) [עכשיו|הרגע]
+
+[group_catch_up]
+en what did i miss in (the|my) (group|groups|group chats|chat groups)
+en what did i miss in the {group:name} group
+en what did i miss in {group:name}
+en what (happened|is happening|is going on) in the {group:name} group
+en (catch me up|fill me in) [on|with] [the|my] (group|groups)
+en (catch me up|fill me in) on the {group:name} group
+en (summarize|sum up) [the|my] (group|groups) [chat|messages]
+en (summarize|sum up) the {group:name} group
+he מה (פספסתי|הפסדתי|פיספסתי) (בקבוצה|בקבוצות)
+he מה (פספסתי|הפסדתי|פיספסתי) בקבוצה של {group:name}
+he מה (פספסתי|הפסדתי|פיספסתי) בקבוצת {group:name}
+he מה (פספסתי|הפסדתי|פיספסתי) בקבוצה {group:name}
+he מה (קרה|היה|קורה|הולך) (בקבוצה|בקבוצות)
+he מה (קרה|היה|קורה|הולך) בקבוצת {group:name}
+he (תסכם|תסכמי|סכם|סכמי) [לי] את (הקבוצה|הקבוצות)
+he (תסכם|תסכמי|סכם|סכמי) [לי] את קבוצת {group:name}
+
+[look_open]
+en look at this
+en (take|have) a look at this
+en (what is|whats) this in front of me
+en (open the camera|take a picture|take a photo) and (ask|tell me)
+en [i want to] ask about a (picture|photo)
+he (תסתכל|תסתכלי|הסתכל|הסתכלי|תביט|תביטי) על (זה|זאת)
+he (תראה|תראי) מה יש (פה|כאן) [מולי]
+he [אני רוצה] לשאול על תמונה
+he מה זה [הדבר הזה] שמולי

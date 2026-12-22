@@ -93,7 +93,8 @@ class QuickSurfaces @Inject constructor(
             setViewVisibility(view, if (action == null) View.GONE else View.VISIBLE)
             if (action != null) {
                 setTextViewText(view, action.description.inLanguage(texts.screenLanguage).let { if (it.length > 32) action.id.replace('_', ' ') else it })
-                setOnClickPendingIntent(view, press("$BUTTON$i"))
+                // Android lets a widget open a screen only directly.
+                setOnClickPendingIntent(view, if (action.id == "look_open" && now.askPictures && !registry.kids) look() else press("$BUTTON$i"))
             }
         }
     }
@@ -105,6 +106,10 @@ class QuickSurfaces @Inject constructor(
         setOnClickPendingIntent(R.id.type, start(WakeActivity.TYPE))
         setOnClickPendingIntent(R.id.answer, start(WakeActivity.TYPE))
     }
+
+    private fun look() = PendingIntent.getActivity(
+        context, 31, Intent(context, app.ultron.assistant.MainActivity::class.java).putExtra(app.ultron.assistant.MainActivity.EXTRA_OPEN, "look").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
 
     internal fun notification(now: UltronSettings) = context.inAppLanguage().let { words ->
         manager.createNotificationChannel(NotificationChannel("quick", words.getString(R.string.channel_quick), NotificationManager.IMPORTANCE_LOW))

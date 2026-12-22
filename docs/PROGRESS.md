@@ -318,3 +318,26 @@ Measured by the app: wake word to listening 109 ms, command 18 ms, first word fr
 | Core changes with battery, charging, night and music | limited | Music: play, pause and a new song only. Android gives no beats without the microphone permission and recording the output |
 | No animation when hidden or when animations are removed | working | |
 | Battery cost of the core | not tested | "Measure" in the core preview compares a still and a moving core on the phone, and puts the result in the report |
+
+## Stage 15 - Remember this, groups and pictures (1.2.0)
+
+Nothing here was checked on a phone yet. Settings > Smart extras has a switch for each part. All of it is off in Kids Mode.
+
+| Feature | Status | Notes |
+|---|---|---|
+| "Remember this" / "תזכור את זה" on any screen | limited | `core/saved/`. Rules on the phone pick the title, link, address, phone, date and price. The title is a guess: the first real text on the screen. Edit fixes it. Some apps show nothing to Android, and then Ultron says so |
+| Card with OK, edit and undo | working | Above the app, for 20 seconds. Also "undo" / "תבטל את זה" |
+| A picture of the screen only when asked | working | "Remember this with a picture". Deleted together with the item. Pictures are not in the backup |
+| Finding it in normal words, offline, in and between both languages | working | Names by sound, common words by a small list, and a translation that is made once while there is internet |
+| Saved screen: search, filters, open, navigate, call, share, edit, delete | working | Call opens the dialler with the number |
+| Logins, password fields, banks and one-time codes are refused | working | The same rules as for controlling apps, plus codes in the text |
+| "What did I miss in the group?" | limited | `core/messages/CatchUp.kt`. Only messages that arrived as notifications, from the last 24 hours or since the last time it was asked. Says so every time |
+| Order: to me, plans, decisions, topics | working | Without permission for the cloud: by words and times, or the newest messages. Main topics need Gemini. The small model on the phone is not used, because it invents facts |
+| Nothing invented about who said what | working | Each point must name real message numbers, and code adds the writers. Other lines are dropped |
+| Reminder, calendar event and reply from a point | working | A reply always asks first |
+| Camera button in the chat, "look at this", and in the buttons widget | working | Uses the phone's camera app, so Ultron needs no camera permission. In the widget, choose "Questions about a picture" |
+| Follow-up questions about the same picture | working | By voice or typing. Needs a Gemini key and internet |
+| Reading text without internet | limited | ML Kit reads Latin letters only. It has no Hebrew, so Hebrew goes to Gemini. Translating on the phone: English to Hebrew |
+| Bills: lines, tip and split | working | All sums are made in code (`Bill.kt`). Warns when the lines do not add up to the printed total |
+| No names from faces, and a warning for medicine, allergies and danger | working | The first is an instruction to Gemini. The second is added by code, by known words, so it can miss some |
+| Saved things in profiles, backup and delete | working | Tested |

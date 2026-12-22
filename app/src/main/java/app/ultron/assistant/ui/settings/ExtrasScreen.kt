@@ -1,0 +1,43 @@
+package app.ultron.assistant.ui.settings
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.ultron.assistant.R
+import app.ultron.assistant.ui.components.BigButton
+import app.ultron.assistant.ui.components.Hint
+import app.ultron.assistant.ui.components.Page
+import app.ultron.assistant.ui.components.Panel
+import app.ultron.assistant.ui.components.SwitchRow
+
+/** The switches of the version 2 features. */
+@Composable
+fun ExtrasScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: AssistantViewModel = hiltViewModel()) {
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    Page(R.string.extras, onBack) {
+        Panel {
+            SwitchRow(R.string.extras_save, R.string.extras_save_note, settings.saveScreens) { on -> viewModel.change { it.copy(saveScreens = on) } }
+            BigButton(R.string.saved_title) { open("saved") }
+        }
+        Panel {
+            SwitchRow(R.string.extras_groups, R.string.extras_groups_note, settings.groupCatchUp) { on -> viewModel.change { it.copy(groupCatchUp = on) } }
+            var name by rememberSaveable(settings.myName) { mutableStateOf(settings.myName) }
+            OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.extras_name)) }, singleLine = true)
+            Hint(stringResource(R.string.extras_name_note))
+            if (name != settings.myName) BigButton(R.string.save) { viewModel.change { it.copy(myName = name.trim()) } }
+        }
+        Panel {
+            SwitchRow(R.string.extras_look, R.string.extras_look_note, settings.askPictures) { on -> viewModel.change { it.copy(askPictures = on) } }
+            BigButton(R.string.look_title, enabled = settings.askPictures) { open("look") }
+        }
+    }
+}

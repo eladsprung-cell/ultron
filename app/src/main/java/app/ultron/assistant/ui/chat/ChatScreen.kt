@@ -73,10 +73,11 @@ import app.ultron.assistant.ui.core.UltronCore
 import app.ultron.assistant.ui.lists.screenLanguage
 
 @Composable
-fun ChatScreen(openHistory: () -> Unit, openPermissions: () -> Unit, viewModel: ChatViewModel = hiltViewModel()) {
+fun ChatScreen(openHistory: () -> Unit, openPermissions: () -> Unit, openCamera: () -> Unit, viewModel: ChatViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val speaking by viewModel.speaking.collectAsStateWithLifecycle()
     val messages by viewModel.messages.collectAsStateWithLifecycle()
+    val looks by viewModel.looks.collectAsStateWithLifecycle()
     val context = LocalContext.current
     // Listening without the permission shows the explanation, so typing always stays possible.
     val askForMicrophone = rememberLauncherForActivityResult(RequestPermission()) { viewModel.listen() }
@@ -101,7 +102,7 @@ fun ChatScreen(openHistory: () -> Unit, openPermissions: () -> Unit, viewModel: 
         Notices(state, viewModel::clearNotices)
         state.question?.let { QuestionCard(it, viewModel::answerQuestion) }
         if (state.missing.isNotEmpty()) Box(Modifier.padding(horizontal = 16.dp)) { BigButton(R.string.open_permissions, onClick = openPermissions) }
-        InputRow(busy, viewModel::send, viewModel::stop, listen)
+        InputRow(busy, viewModel::send, viewModel::stop, listen, openCamera.takeIf { looks })
     }
 }
 
@@ -265,13 +266,14 @@ internal fun QuestionCard(question: Question, answer: (Int?) -> Unit) = Surface(
 }
 
 @Composable
-private fun InputRow(busy: Boolean, send: (String) -> Unit, stop: () -> Unit, listen: () -> Unit) {
+private fun InputRow(busy: Boolean, send: (String) -> Unit, stop: () -> Unit, listen: () -> Unit, camera: (() -> Unit)?) {
     var text by rememberSaveable { mutableStateOf("") }
     Row(
         Modifier.fillMaxWidth().padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.Bottom,
     ) {
+        if (camera != null) IconButton(camera, Modifier.size(56.dp)) { Icon(painterResource(R.drawable.ic_camera), stringResource(R.string.look_title)) }
         OutlinedTextField(
             text,
             { text = it },

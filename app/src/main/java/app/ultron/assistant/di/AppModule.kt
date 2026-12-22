@@ -30,6 +30,9 @@ import app.ultron.assistant.actions.AppActions
 import app.ultron.assistant.actions.CallActions
 import app.ultron.assistant.actions.CalendarActions
 import app.ultron.assistant.actions.ControlActions
+import app.ultron.assistant.actions.ExtraActions
+import app.ultron.assistant.core.look.PhonePictureReader
+import app.ultron.assistant.core.look.PictureReader
 import app.ultron.assistant.actions.HomeActions
 import app.ultron.assistant.actions.OfflineActions
 import app.ultron.assistant.actions.InfoActions
@@ -39,6 +42,7 @@ import app.ultron.assistant.actions.DictationActions
 import app.ultron.assistant.actions.ListActions
 import app.ultron.assistant.actions.NotificationActions
 import app.ultron.assistant.actions.ReminderActions
+import app.ultron.assistant.actions.SavedActions
 import app.ultron.assistant.actions.ScreenActions
 import app.ultron.assistant.actions.SendActions
 import app.ultron.assistant.actions.StatusActions
@@ -162,6 +166,8 @@ interface ActionsModule {
     @Binds @IntoSet fun dates(group: DateActions): ActionGroup
     @Binds @IntoSet fun phoneTools(group: PhoneToolActions): ActionGroup
     @Binds @IntoSet fun ultron(group: UltronActions): ActionGroup
+    @Binds @IntoSet fun saved(group: SavedActions): ActionGroup
+    @Binds @IntoSet fun extras(group: ExtraActions): ActionGroup
     @Binds @IntoSet fun people(group: PeopleActions): ActionGroup
 
     companion object {
@@ -216,6 +222,7 @@ interface ServicesModule {
     @Binds fun placeFinder(impl: AndroidPlaceFinder): PlaceFinder
     @Binds fun calendarBox(impl: AndroidCalendarBox): CalendarBox
     @Binds fun players(impl: AndroidPlayers): Players
+    @Binds fun pictureReader(impl: PhonePictureReader): PictureReader
     @Binds fun translator(impl: PhoneTranslator): Translator
     @Binds fun smsBox(impl: AndroidSmsBox): SmsBox
     @Binds fun messageSender(impl: AndroidMessageSender): MessageSender
@@ -234,6 +241,7 @@ object StorageModule {
     @Provides fun memories(database: UltronDatabase) = database.memories()
     @Provides fun lists(database: UltronDatabase) = database.lists()
     @Provides fun routines(database: UltronDatabase) = database.routines()
+    @Provides fun saved(database: UltronDatabase) = database.saved()
     @Provides fun chatMessages(database: UltronDatabase) = database.chatMessages()
 
     @Provides @Singleton

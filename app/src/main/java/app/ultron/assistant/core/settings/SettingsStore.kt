@@ -96,6 +96,14 @@ data class UltronSettings(
     val batteryLevel: Int = 20,
     val alertFlights: Boolean = true,
     val alertsAloud: Boolean = false,
+    /** "Remember this" on any screen. */
+    val saveScreens: Boolean = true,
+    /** "What did I miss in the group?" */
+    val groupCatchUp: Boolean = true,
+    /** What people call the user in groups, with commas between names. */
+    val myName: String = "",
+    /** Asking about a picture from the camera. */
+    val askPictures: Boolean = true,
 ) {
     fun voice(language: Language) = if (language == Language.HEBREW) hebrewVoice else englishVoice
 }
@@ -166,6 +174,10 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[BATTERY_LEVEL] = new.batteryLevel
             saved[ALERT_FLIGHTS] = new.alertFlights
             saved[ALERTS_ALOUD] = new.alertsAloud
+            saved[SAVE_SCREENS] = new.saveScreens
+            saved[GROUP_CATCH_UP] = new.groupCatchUp
+            saved[ownText(MY_NAME)] = new.myName
+            saved[ASK_PICTURES] = new.askPictures
             if (new.alertsToCloud == null) saved -= ALERTS_TO_CLOUD else saved[ALERTS_TO_CLOUD] = new.alertsToCloud
         }
     }
@@ -220,6 +232,10 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             batteryLevel = saved[BATTERY_LEVEL] ?: defaults.batteryLevel,
             alertFlights = saved[ALERT_FLIGHTS] ?: defaults.alertFlights,
             alertsAloud = saved[ALERTS_ALOUD] ?: defaults.alertsAloud,
+            saveScreens = saved[SAVE_SCREENS] ?: defaults.saveScreens,
+            groupCatchUp = saved[GROUP_CATCH_UP] ?: defaults.groupCatchUp,
+            myName = saved[ownText(MY_NAME)] ?: defaults.myName,
+            askPictures = saved[ASK_PICTURES] ?: defaults.askPictures,
         )
     }
 
@@ -230,6 +246,10 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val BATTERY_LEVEL = intPreferencesKey("battery_level")
         val ALERT_FLIGHTS = booleanPreferencesKey("alert_flights")
         val ALERTS_ALOUD = booleanPreferencesKey("alerts_aloud")
+        val SAVE_SCREENS = booleanPreferencesKey("save_screens")
+        val GROUP_CATCH_UP = booleanPreferencesKey("group_catch_up")
+        val MY_NAME = stringPreferencesKey("my_name")
+        val ASK_PICTURES = booleanPreferencesKey("ask_pictures")
         val HEAR_WITH = stringPreferencesKey("hear_with")
         val THINK_WITH = stringPreferencesKey("think_with")
         val MODELS_ON_MOBILE = booleanPreferencesKey("models_on_mobile")

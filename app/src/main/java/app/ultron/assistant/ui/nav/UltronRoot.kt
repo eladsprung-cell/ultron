@@ -88,6 +88,11 @@ private val SCREENS = mapOf(
     "backup" to SettingsRoute.BACKUP, "feedback" to SettingsRoute.FEEDBACK, "capabilities" to CHAT_CAPABILITIES,
 )
 
+/** Their own routes, below the tabs, so that Back returns to where the user came from. */
+private const val SAVED = "saved"
+private const val LOOK = "look"
+private const val CATCH_UP = "catch_up"
+
 object SettingsRoute {
     const val BRAIN = "settings/brain"
     const val OFFLINE = "settings/offline"
@@ -115,6 +120,7 @@ object SettingsRoute {
     const val GUIDE = "settings/guide"
     const val UPDATES = "settings/updates"
     const val CORE = "settings/core"
+    const val EXTRAS = "settings/extras"
 }
 
 /** Every screen, for the test that opens all of them inside Android. */
@@ -122,7 +128,7 @@ internal val ALL_SCREENS = listOf(
     CHAT_MAIN, CHAT_HISTORY, CHAT_CAPABILITIES, Tab.MESSAGES.route, HUB_MAIN, HUB_CONNECT, HUB_SCENES, Tab.LISTS.route, SettingsRoute.MAIN, SettingsRoute.BRAIN, SettingsRoute.OFFLINE,
     SettingsRoute.HEARING_TEST, SettingsRoute.VOICE, SettingsRoute.PERSONALITY, SettingsRoute.ROUTINES, SettingsRoute.PROACTIVE, SettingsRoute.PROFILES, SettingsRoute.BACKUP, SettingsRoute.FEEDBACK, SettingsRoute.PHONE_TEST, SettingsRoute.WAKE,
     SettingsRoute.DICTATION, SettingsRoute.LOCK, SettingsRoute.INFO, SettingsRoute.TRANSLATE, SettingsRoute.CONTROL, SettingsRoute.CONTROL_TESTS, SettingsRoute.ALERTS, SettingsRoute.MEMORY,
-    SettingsRoute.PRIVACY, SettingsRoute.PERMISSIONS, SettingsRoute.GUIDE, SettingsRoute.UPDATES, SettingsRoute.CORE,
+    SettingsRoute.PRIVACY, SettingsRoute.PERMISSIONS, SettingsRoute.GUIDE, SettingsRoute.UPDATES, SettingsRoute.CORE, SettingsRoute.EXTRAS, SAVED, LOOK, CATCH_UP,
 )
 
 @Composable
@@ -165,11 +171,15 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
                     ChatScreen(
                         openHistory = { nav.navigate(CHAT_HISTORY) { launchSingleTop = true } },
                         openPermissions = { nav.navigate(SettingsRoute.PERMISSIONS) { launchSingleTop = true } },
+                        openCamera = { nav.navigate(LOOK) { launchSingleTop = true } },
                     )
                 }
                 composable(CHAT_CAPABILITIES) { CapabilitiesScreen(onBack = { nav.popBackStack() }) }
                 composable(CHAT_HISTORY) { HistoryScreen(onBack = { nav.popBackStack() }) }
             }
+            composable(SAVED) { app.ultron.assistant.ui.saved.SavedScreen({ nav.popBackStack() }) }
+            composable(LOOK) { app.ultron.assistant.ui.look.LookScreen({ nav.popBackStack() }) }
+            composable(CATCH_UP) { app.ultron.assistant.ui.messages.CatchUpScreen({ nav.popBackStack() }) }
             composable(Tab.MESSAGES.route) { MessagesScreen(openPermissions = { nav.navigate(SettingsRoute.PERMISSIONS) { launchSingleTop = true } }) }
             navigation(startDestination = HUB_MAIN, route = Tab.SMART_HUB.route) {
                 val back: () -> Unit = { nav.popBackStack() }
@@ -208,6 +218,7 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
                 composable(SettingsRoute.PERMISSIONS) { PermissionsScreen(back) }
                 composable(SettingsRoute.GUIDE) { GuideScreen(back) }
                 composable(SettingsRoute.UPDATES) { UpdatesScreen(back) }
+                composable(SettingsRoute.EXTRAS) { app.ultron.assistant.ui.settings.ExtrasScreen(back, open = { nav.navigate(it) { launchSingleTop = true } }) }
                 composable(SettingsRoute.CORE) { CorePreviewScreen(back) }
             }
         }

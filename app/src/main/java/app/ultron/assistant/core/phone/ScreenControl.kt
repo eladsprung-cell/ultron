@@ -142,6 +142,7 @@ class UltronAccessibilityService : AccessibilityService() {
     @Inject lateinit var dictation: DictationWindow
     @Inject lateinit var notes: NoteWindow
     @Inject lateinit var tasks: TaskWindow
+    @Inject lateinit var saved: app.ultron.assistant.ui.saved.SavedWindow
     @Inject lateinit var settings: SettingsStore
     @Inject @MainScope lateinit var scope: CoroutineScope
 
@@ -150,6 +151,7 @@ class UltronAccessibilityService : AccessibilityService() {
         dictation.attach(this)
         notes.attach(this)
         tasks.attach(this)
+        saved.attach(this)
         // After a restart, this connection is what lets the wake word come back without a tap.
         scope.launch { if (settings.current().wakeOn) wake.start() }
     }
@@ -157,6 +159,7 @@ class UltronAccessibilityService : AccessibilityService() {
         dictation.detach()
         notes.detach()
         tasks.detach()
+        saved.detach()
         control.service = null
         return false
     }

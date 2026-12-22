@@ -77,7 +77,8 @@ class RoutineTest {
     private val settings = SettingsStore(preferences, current)
     private val chats = FakeChatDao()
     private val people = FakeMemoryDao()
-    private val profiles = Profiles(testContext(), current, FakeSecretBox(), chats, people) { settings }
+    private val savedItems by lazy { app.ultron.assistant.core.saved.SavedItems(testContext(), database.saved(), current, app.ultron.assistant.FakeTranslator(), app.ultron.assistant.FakeDevice(online = false), kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined)) }
+    private val profiles = Profiles(testContext(), current, FakeSecretBox(), chats, people, { settings }, { savedItems })
     private val check = FakeOwnerCheck()
     private val earbuds = FakeEarbuds()
     private val links = mutableListOf<String>()
@@ -284,7 +285,7 @@ class RoutineTest {
         assertTrue(profiles.blocksApp("com.whatsapp"))
         assertTrue(registry.run("kids_off") is ActionResult.Failed)
         assertTrue(profiles.kids)
-        assertTrue("A restart does not help", Profiles(testContext(), CurrentProfile(), FakeSecretBox(), chats, people) { settings }.kids)
+        assertTrue("A restart does not help", Profiles(testContext(), CurrentProfile(), FakeSecretBox(), chats, people, { settings }, { savedItems }).kids)
         check.yes = true
         assertTrue(registry.run("kids_off") is ActionResult.Done)
         assertFalse(profiles.kids)
@@ -302,7 +303,7 @@ class RoutineTest {
     }
 
     @Test fun `everything comes back, by merging or replacing, and without secrets`() = runBlocking {
-        val backup = Backup(people, database.lists(), database.routines(), routines, places, profiles, preferences)
+        val backup = Backup(people, database.lists(), database.routines(), routines, places, profiles, preferences, database.saved())
         val dana = profiles.add("Dana")
         profiles.keepVoice(dana.id, floatArrayOf(0.123f, 0.456f))
         people.add(Memory(text = "mine", updatedAt = 1)); people.add(Memory(text = "Dana's", updatedAt = 2, profile = dana.id))

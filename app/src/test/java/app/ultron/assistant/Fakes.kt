@@ -231,6 +231,7 @@ class FakeChatMessageDao : ChatMessageDao {
     }
     override fun chat(app: ChatApp, person: String) = saved.map { all -> all.filter { it.app == app && it.person == person } }
     override fun chats() = saved.map { all -> all.groupBy { it.app to it.person }.map { (key, of) -> ChatSummary(key.first, key.second, of.last().text, of.last().time, of.count { it.incoming && !it.read }) } }
+    override suspend fun inGroups(since: Long) = saved.value.filter { it.incoming && it.sender != it.person && it.sender.isNotEmpty() && it.time > since }.sortedBy { it.time }
     override suspend fun markRead(app: ChatApp, person: String) { saved.value = saved.value.map { if (it.app == app && it.person == person) it.copy(read = true) else it } }
     override suspend fun delete(app: ChatApp, person: String) { saved.value = saved.value.filterNot { it.app == app && it.person == person } }
 }
@@ -290,6 +291,11 @@ class FakePlayers(var playing: app.ultron.assistant.core.music.Playing? = null) 
     override fun now() = playing
     override fun press(key: app.ultron.assistant.core.music.MusicKey) = playing != null && pressed.add(key)
     override fun search(query: String, app: String?) = false
+}
+
+class FakePictureReader(var words: String = "") : app.ultron.assistant.core.look.PictureReader {
+    override suspend fun load(uri: android.net.Uri): ByteArray? = byteArrayOf(1)
+    override suspend fun text(picture: ByteArray) = words
 }
 
 class FakeTranslator(var result: app.ultron.assistant.core.translate.Translated = app.ultron.assistant.core.translate.Translated.Text("Good morning")) : app.ultron.assistant.core.translate.Translator {

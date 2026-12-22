@@ -8,8 +8,8 @@ object MemoryCommandParser {
     private const val START_HE = """^(?:היי |הי )?(?:אולטרון[,!]? )?(?:בבקשה )?"""
 
     private val remember = listOf(
-        Regex(START_EN + """remember(?: that|:|,)? (?!when\b|the time\b|how\b|what\b|who\b|where\b|why\b)(.+)$""", RegexOption.IGNORE_CASE),
-        Regex(START_HE + """(?:תזכור|תזכרי|תזכרו|זכור|זכרי|זכרו)(?: בבקשה)?[:,]? (?!מתי |איך |מי |מה |איפה |למה )(.+)$"""),
+        Regex(START_EN + """remember(?: that|:|,)? (?!(?:this(?: (?:screen|page|post|place|link|product|restaurant))?|the screen|what(?:'?s| is) on (?:the|my) screen)(?: (?:for me|for later|please|with (?:a )?(?:picture|screenshot|photo)))?$|when\b|the time\b|how\b|what\b|who\b|where\b|why\b)(.+)$""", RegexOption.IGNORE_CASE),
+        Regex(START_HE + """(?:תזכור|תזכרי|תזכרו|זכור|זכרי|זכרו)(?: בבקשה)?[:,]? (?!(?:את )?(?:זה|זאת|מה ש(?:יש )?על המסך|(?:המסך|הדף|הפוסט|המקום|הקישור|המוצר)(?: הזה)?)(?: בשבילי| לאחר כך| לי| בבקשה| עם (?:תמונה|צילום מסך))?$|מתי |איך |מי |מה |איפה |למה )(.+)$"""),
     )
     private val recall = listOf(
         Regex(START_EN + """what (?:do|can) you remember(?: (?:about|of) (.+))?$""", RegexOption.IGNORE_CASE),

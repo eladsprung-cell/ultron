@@ -68,6 +68,13 @@ class WakeCardTest {
         assertEquals(NoteAnswer.SEND, said)
     }
 
+    @Test @Config(qualifiers = "iw-w360dp-h640dp-xhdpi") fun `what was saved can be undone from the card`() {
+        var undone = false
+        show("he-saved-card") { app.ultron.assistant.ui.saved.SavedCard(app.ultron.assistant.core.saved.SavedItem(title = "קפה נועה", address = "רחוב דיזנגוף 99, תל אביב", phone = "03-522 1234", link = "https://instagram.com/cafenoa", savedAt = 1), {}, {}, { undone = true }) }
+        compose.onNodeWithText("ביטול").performClick()
+        assertEquals(true, undone)
+    }
+
     @Test @Config(qualifiers = "iw-w360dp-h640dp-xhdpi") fun `a task asks before it sends`() {
         var yes: Boolean? = null
         show("he-task") {

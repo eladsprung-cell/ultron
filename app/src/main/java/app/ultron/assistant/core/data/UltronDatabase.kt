@@ -4,6 +4,8 @@ import app.ultron.assistant.core.routine.RoutineRun
 import app.ultron.assistant.core.routine.RoutineDao
 import app.ultron.assistant.core.routine.Routine
 import app.ultron.assistant.core.profile.OWNER
+import app.ultron.assistant.core.saved.SavedDao
+import app.ultron.assistant.core.saved.SavedItem
 import androidx.room3.AutoMigration
 import androidx.room3.ColumnInfo
 import androidx.room3.Dao
@@ -118,9 +120,9 @@ interface MemoryDao {
 }
 
 @Database(
-    entities = [Conversation::class, Message::class, Memory::class, UserList::class, ListItem::class, ChatMessage::class, Routine::class, RoutineRun::class],
-    version = 5,
-    autoMigrations = [AutoMigration(1, 2), AutoMigration(2, 3), AutoMigration(3, 4), AutoMigration(4, 5)],
+    entities = [Conversation::class, Message::class, Memory::class, UserList::class, ListItem::class, ChatMessage::class, Routine::class, RoutineRun::class, SavedItem::class],
+    version = 6,
+    autoMigrations = [AutoMigration(1, 2), AutoMigration(2, 3), AutoMigration(3, 4), AutoMigration(4, 5), AutoMigration(5, 6)],
 )
 abstract class UltronDatabase : RoomDatabase() {
     abstract fun chats(): ChatDao
@@ -128,4 +130,5 @@ abstract class UltronDatabase : RoomDatabase() {
     abstract fun lists(): ListDao
     abstract fun chatMessages(): ChatMessageDao
     abstract fun routines(): RoutineDao
+    abstract fun saved(): SavedDao
 }

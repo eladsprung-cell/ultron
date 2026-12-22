@@ -66,6 +66,7 @@ Answers the user gave after Prompt 0:
 - Automatic speech language: `BothLanguages.kt` hears the same sound in both languages. Do not rely on Android's language switching.
 - Stage 13: the user reports with Settings > Phone test (`core/phonetest/`). Test IDs stay the same between versions. Only that report can mark something "tested on phone".
 - Stage 14: the default personality is serious, strong language is off, follow-up talk is 8 seconds. A ready-made sentence is never rewritten: the personality only adds words around it. Slang rules only fill gaps in commands.
+- Stage 15: pictures come from the phone's camera app, so CAMERA is not declared. ML Kit cannot read Hebrew, so Hebrew in pictures goes to Gemini. Sums are made in code, never by the AI. Switches of version 2 features: Settings > Smart extras.
 - A permanent notification is used only while a charging or battery routine is on.
 - Reading notifications on a locked phone is off until the user chooses otherwise.
 - Only `ActionRegistry` creates confirmations, and only the user's own yes completes them. The AI cannot.

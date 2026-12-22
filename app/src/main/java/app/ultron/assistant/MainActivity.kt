@@ -74,6 +74,8 @@ class MainActivity : AppCompatActivity() {
     companion object {
         /** Opens the part of the settings that keeps the wake word on. */
         const val EXTRA_ALWAYS_ON = "ultron_always_on"
+        /** One of Ultron's own screens, from a widget. */
+        const val EXTRA_OPEN = "ultron_open"
         private var measured = false
     }
 
@@ -85,6 +87,7 @@ class MainActivity : AppCompatActivity() {
     /** The user tapped the notification of a routine that waits for a yes. */
     private fun propose(intent: Intent) {
         if (intent.getBooleanExtra(EXTRA_ALWAYS_ON, false)) navigator.open(SettingsRoute.WAKE)
+        intent.getStringExtra(EXTRA_OPEN)?.let { intent.removeExtra(EXTRA_OPEN); navigator.open(it) }
         val command = intent.getStringExtra(AndroidRoutineHardware.EXTRA_ASK) ?: return
         intent.removeExtra(AndroidRoutineHardware.EXTRA_ASK)
         engine.open(null)

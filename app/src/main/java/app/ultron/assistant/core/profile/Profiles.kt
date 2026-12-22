@@ -8,6 +8,7 @@ import app.ultron.assistant.core.data.MemoryDao
 import app.ultron.assistant.core.language.AppLanguage
 import app.ultron.assistant.core.names.NameMatcher
 import app.ultron.assistant.core.security.SecretBox
+import app.ultron.assistant.core.saved.SavedItems
 import app.ultron.assistant.core.settings.SettingsStore
 import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -59,6 +60,7 @@ class Profiles @Inject constructor(
     private val chats: ChatDao,
     private val memories: MemoryDao,
     private val settings: Lazy<SettingsStore>,
+    private val saved: Lazy<SavedItems>,
 ) : Gate {
     private val file = context.getSharedPreferences("profiles", Context.MODE_PRIVATE)
     /** Voice profiles are kept encrypted. */
@@ -116,7 +118,7 @@ class Profiles @Inject constructor(
     }
 
     /** A guest leaves nothing behind. */
-    private suspend fun forgetGuest() { chats.deleteProfile(GUEST); memories.deleteProfile(GUEST) }
+    private suspend fun forgetGuest() { chats.deleteProfile(GUEST); memories.deleteProfile(GUEST); saved.get().deleteProfile(GUEST) }
 
     suspend fun delete(id: Int) {
         if (id == OWNER || id == GUEST) return
@@ -125,6 +127,7 @@ class Profiles @Inject constructor(
         keepVoice(id, null)
         chats.deleteProfile(id)
         memories.deleteProfile(id)
+        saved.get().deleteProfile(id)
         settings.get().forget(id)
     }
 

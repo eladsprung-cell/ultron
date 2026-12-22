@@ -130,6 +130,7 @@ class AppScreensTest {
     @BindValue val placeFinder: app.ultron.assistant.core.info.PlaceFinder = app.ultron.assistant.core.info.PlaceFinder { null }
     @BindValue val calendar: app.ultron.assistant.core.calendar.CalendarBox = app.ultron.assistant.FakeCalendar()
     @BindValue val players: app.ultron.assistant.core.music.Players = app.ultron.assistant.FakePlayers()
+    @BindValue val pictureReader: app.ultron.assistant.core.look.PictureReader = app.ultron.assistant.FakePictureReader("Open daily 9-17\nPlease ring the bell")
     @BindValue val translator: app.ultron.assistant.core.translate.Translator = app.ultron.assistant.FakeTranslator()
     @BindValue val recorder: RecorderScreen = NoRecorder()
     @Inject lateinit var quick: app.ultron.assistant.ui.quick.QuickSurfaces
@@ -367,6 +368,7 @@ class AppScreensTest {
             Triple(R.string.phone_test, R.string.phone_test_how, "phone-test"),
             Triple(R.string.settings_brain, R.string.key_open_studio, "brain"),
             Triple(R.string.settings_offline, R.string.offline_works_title, "offline"),
+            Triple(R.string.extras, R.string.extras_name_note, "extras"),
             Triple(R.string.routines, R.string.routines_none, "routines"),
             Triple(R.string.proactive, R.string.proactive_how, "proactive"),
             Triple(R.string.profiles, R.string.profiles_how, "profiles"),
@@ -428,6 +430,37 @@ class AppScreensTest {
         assertEquals("הגדרות", text(R.string.tab_settings))
         visitEverything("he")
         assertEquals("", cut.joinToString("\n"))
+    }
+
+    @Inject lateinit var navigator: app.ultron.assistant.core.Navigator
+    @Inject lateinit var savedItems: app.ultron.assistant.core.saved.SavedItems
+    @Inject lateinit var catchUp: app.ultron.assistant.core.messages.CatchUp
+    @Inject lateinit var pictures: app.ultron.assistant.core.look.PictureTalk
+
+    @Test fun `saved things, groups and pictures in both languages`() = kotlinx.coroutines.runBlocking {
+        val now = System.currentTimeMillis()
+        savedItems.add(app.ultron.assistant.core.saved.SavedItem(title = "Cafe Noa", text = "Best brunch in town", link = "https://instagram.com/cafenoa", address = "רחוב דיזנגוף 99, תל אביב", phone = "03-522 1234", price = "₪89", appName = "Instagram", savedAt = now), card = false)
+        fun message(sender: String, text: String) = app.ultron.assistant.core.messages.ChatMessage(app = app.ultron.assistant.core.messages.ChatApp.WHATSAPP, person = "המשפחה", sender = sender, text = text, time = now, incoming = true, read = false)
+        val messages = listOf(message("דנה", "אלעד, אתה מביא כיסאות?"), message("אבי", "נפגשים מחר ב-19:30"))
+        catchUp.reports.value = listOf(app.ultron.assistant.core.messages.GroupReport(app.ultron.assistant.core.messages.ChatApp.WHATSAPP, "המשפחה", messages, now, app.ultron.assistant.core.messages.CatchUpRules.points(messages, listOf("אלעד"), java.time.LocalDateTime.now()), false))
+        val jpeg = java.io.ByteArrayOutputStream().also { Bitmap.createBitmap(300, 400, Bitmap.Config.ARGB_8888).apply { eraseColor(android.graphics.Color.GRAY) }.compress(Bitmap.CompressFormat.JPEG, 80, it) }.toByteArray()
+        listOf(AppLanguage.ENGLISH to "en", AppLanguage.HEBREW to "he").forEach { (language, prefix) ->
+            switchTo(language)
+            compose.runOnUiThread { navigator.open("saved") }
+            waitFor("Cafe Noa")
+            picture("$prefix-saved")
+            compose.runOnUiThread { navigator.open("catch_up") }
+            waitFor(text(R.string.catch_up_remind))
+            picture("$prefix-catch-up")
+            pictures.start(jpeg)
+            pictures.ask("What does it say?", app.ultron.assistant.core.speech.Language.ENGLISH)
+            compose.runOnUiThread { navigator.open("look") }
+            waitFor(text(R.string.look_by_phone))
+            picture("$prefix-look")
+            compose.runOnUiThread { navigator.open("chat") }
+            compose.mainClock.advanceTimeBy(1_000)
+        }
+        assertEquals("", cut.filterNot { "instagram.com" in it }.joinToString("\n"))
     }
 
     @Test fun `large text fits in English`() = largeText(AppLanguage.ENGLISH, "en-large")
