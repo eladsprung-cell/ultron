@@ -364,6 +364,7 @@ class AppScreensTest {
         picture("$prefix-settings")
 
         listOf(
+            Triple(R.string.phone_test, R.string.phone_test_how, "phone-test"),
             Triple(R.string.settings_brain, R.string.key_open_studio, "brain"),
             Triple(R.string.settings_offline, R.string.offline_works_title, "offline"),
             Triple(R.string.routines, R.string.routines_none, "routines"),
@@ -491,6 +492,29 @@ class AppScreensTest {
         assertEquals(text, true, "Gemini: 400 ms (middle of 3, 100 to 900)" in text && "8.0 hours, 90% to 84%" in text)
         assertEquals(text, true, "Gemini key: saved" in text && "IllegalStateException" in text && "Ultron " in text)
         listOf("AIza", "Secret", "Dana").forEach { assertEquals(it, false, it in text) }
+    }
+
+    @Inject lateinit var testBook: app.ultron.assistant.core.phonetest.PhoneTestBook
+
+    @Test fun `the phone test goes on where it stopped, and gives a report`() {
+        val first = app.ultron.assistant.core.phonetest.PHONE_TESTS[0].title
+        val second = app.ultron.assistant.core.phonetest.PHONE_TESTS[1].title
+        testBook.startOver()
+        switchTo(AppLanguage.ENGLISH)
+        tap(R.string.tab_settings)
+        tap(R.string.phone_test)
+        see(first.english)
+        tap(R.string.phone_test_broken)
+        see(second.english)
+        tap(R.string.phone_test_works)
+        assertEquals(setOf("update", "language"), testBook.results.value.keys)
+        waitFor("Screen control is connected")
+        picture("en-phone-test-second")
+        tap(R.string.phone_test_copy)
+        waitFor("DOESN'T WORK\n- update: Update", part = true)
+        waitFor("Recent errors:", part = true)
+        picture("en-phone-test-report")
+        testBook.startOver()
     }
 
     @Test fun `Kids Mode replaces the whole app, in both languages`() {

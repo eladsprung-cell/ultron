@@ -262,14 +262,18 @@ Statuses:
 | Version 1.0.0 release and install guide | working | `release/INSTALL.md` |
 | Android developer verification options explained | working | `docs/DEVELOPER_VERIFICATION.md` |
 
-## After stage 12
+## Stage 13 - Phone test, and fixes to version 1
 
 | Feature | Status | Notes |
 |---|---|---|
-| 1.1.0: Ultron closed after every command | working | Three patterns were valid in desktop Java and not in Android, so no test saw it. The tests now also run inside Android (job `android`) |
-| 1.1.0: "Always on" | working | The user has to choose Ultron as the phone's assistant once. Android gives no other way to reopen the microphone from the background |
-| 1.1.0: follow-up questions without the wake word | working | Off until turned on. Someone talking nearby may be heard as a question |
-| 1.1.0: secrets are hidden before anything goes to Gemini | limited | Finds known patterns only |
-| 1.1.0: "stop listening for 30 minutes" | working | |
-| 1.1.0: retry when the speech service disconnects | working | Not tried with a real disconnection |
+| 1.0.2: Ultron closed after every command | working | Three patterns were valid in desktop Java and not in Android, so no test saw it. The tests now also run inside Android (job `android`) |
+| 1.0.2: "Always on" | working | The user has to choose Ultron as the phone's assistant once. Android gives no other way to reopen the microphone from the background |
+| 1.0.2: follow-up questions without the wake word | working | Off until turned on. Someone talking nearby may be heard as a question |
+| 1.0.2: secrets are hidden before anything goes to Gemini | limited | Finds known patterns only |
+| 1.0.2: "stop listening for 30 minutes" | working | |
+| 1.0.2: retry when the speech service disconnects | working | Not tried with a real disconnection |
 | Comparison with similar projects | working | `docs/SIMILAR_PROJECTS.md` |
+| Settings > Phone test: 30 short tests and 4 long ones, with notes, and it goes on where it stopped | working | `core/phonetest/`. Every sentence to say is checked against the commands |
+| Phone test: what the app checks by itself | working | Commands, crashes, storage, updates, speech, voices, permissions, screen control, wake word, assistant, Gemini key |
+| Phone test: "Copy results" | working | Fixed facts and the user's own notes. Shown before copying |
+| The user's report | not started | Waiting for the user. Nothing is "tested on phone" yet |

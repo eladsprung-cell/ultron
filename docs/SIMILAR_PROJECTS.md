@@ -11,7 +11,7 @@ Read on 2026-12-22: READMEs, release notes, issue lists and privacy texts. Their
 | [OpenUltron](https://github.com/codeWithNitish01/OpenUltron) | Windows, with a test version for Android | Apache-2.0 |
 | [isair/jarvis](https://github.com/isair/jarvis) | Computer | Non-commercial |
 
-## Added to Ultron in 1.1.0
+## Added to Ultron in 1.0.2
 
 | Seen in | Added |
 |---|---|

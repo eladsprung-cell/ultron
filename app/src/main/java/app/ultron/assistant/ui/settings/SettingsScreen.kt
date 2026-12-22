@@ -41,6 +41,7 @@ fun SettingsScreen(open: (String) -> Unit, viewModel: SettingsViewModel = hiltVi
 
     Page(R.string.tab_settings) {
         LanguagePanel()
+        LinkRow(R.string.phone_test, stringResource(R.string.phone_test_hint)) { open(SettingsRoute.PHONE_TEST) }
         LinkRow(
             R.string.settings_brain,
             stringResource(if (hasKey) R.string.settings_brain_on else R.string.settings_brain_off),
