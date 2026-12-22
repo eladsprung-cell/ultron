@@ -253,7 +253,7 @@ Statuses:
 | Feature | Status | Notes |
 |---|---|---|
 | Spec check, line by line | working | `docs/SPEC_CHECK.md` |
-| 250+ actions and 1500+ phrasings, counted honestly | working | 270 actions, 1,506 written phrases, 45,769 different sentences. Counted by `PhraseTest` |
+| 250+ actions and 1500+ phrasings, counted honestly | working | 272 actions, 1,521 written phrases, 45,925 different sentences. Counted by `PhraseTest` |
 | Safety tests | working | Automated. Not tried on a phone |
 | Reliability tests, including 24 hours of wake word | limited | No permissions, no internet, wrong key and restart are tested without a phone. Calls, Bluetooth, battery saver and 24 hours of wake word need the phone |
 | Language check on every screen | working | Every screen in both languages, at normal and 160% text, searched for cut-off text |
@@ -261,3 +261,15 @@ Statuses:
 | First-start setup for friends | working | 14 short steps, each can be skipped. Also in Settings > First steps |
 | Version 1.0.0 release and install guide | working | `release/INSTALL.md` |
 | Android developer verification options explained | working | `docs/DEVELOPER_VERIFICATION.md` |
+
+## After stage 12
+
+| Feature | Status | Notes |
+|---|---|---|
+| 1.0.2: Ultron closed after every command | working | Three patterns were valid in desktop Java and not in Android, so no test saw it. The tests now also run inside Android (job `android`) |
+| 1.0.2: "Always on" | working | The user has to choose Ultron as the phone's assistant once. Android gives no other way to reopen the microphone from the background |
+| 1.1.0: follow-up questions without the wake word | working | Off until turned on. Someone talking nearby may be heard as a question |
+| 1.1.0: secrets are hidden before anything goes to Gemini | limited | Finds known patterns only |
+| 1.1.0: "stop listening for 30 minutes" | working | |
+| 1.1.0: retry when the speech service disconnects | working | Not tried with a real disconnection |
+| Comparison with similar projects | working | `docs/SIMILAR_PROJECTS.md` |

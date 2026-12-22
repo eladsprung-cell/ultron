@@ -494,6 +494,18 @@ en only answer typed messages in (writing|text)
 he (אל תקריא|אל תקריאי) תשובות להודעות כתובות
 he (תענה|תעני) בכתב [בלבד] להודעות כתובות
 
+[follow_up]
+-> on=true
+en (turn on|enable) (follow up questions|conversation mode|continuous conversation)
+en keep listening after (you answer|every answer|your answers)
+he <on> [את] (מצב שיחה|המשך שיחה)
+he (תמשיך|תמשיכי) להקשיב אחרי (שאתה עונה|שאת עונה|כל תשובה)
+-> on=false
+en (turn off|stop|disable) (follow up questions|conversation mode|continuous conversation)
+en (stop listening|do not listen|dont listen) after (you answer|every answer|your answers)
+he <off> [את] (מצב שיחה|המשך שיחה)
+he (אל תמשיך|אל תמשיכי|תפסיק|תפסיקי) להקשיב אחרי (שאתה עונה|שאת עונה|כל תשובה)
+
 [app_language]
 -> language=hebrew
 en (change|switch|set) (the app|the language|the app language|your language|the screens) to hebrew

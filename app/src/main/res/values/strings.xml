@@ -176,6 +176,8 @@
     <string name="voice_speak_typed">Read answers aloud when I type</string>
     <string name="voice_interrupt">Interrupt by talking (experimental)</string>
     <string name="voice_interrupt_note">You can always tap the circle to interrupt. This option also listens for your voice while Ultron speaks. It may stop by mistake in a noisy place.</string>
+    <string name="voice_follow_up">Follow-up questions</string>
+    <string name="voice_follow_up_note">After a spoken answer, Ultron listens again for a few seconds without the wake word. It ends when nobody speaks, or with \"Thanks\". Someone talking nearby may be heard as a question.</string>
     <string name="voice_rate">Speed: %1$s</string>
     <string name="voice_robotic">Robotic voice</string>
     <string name="voice_robotic_note">A sound effect on top of the chosen voice.</string>
@@ -201,7 +203,7 @@
     <string name="privacy_phone_title">Stays on the phone</string>
     <string name="privacy_phone">Chat history, memories, settings and your API key. The key is encrypted by the phone. Ultron has no server and collects nothing.</string>
     <string name="privacy_cloud_title">Sent to Google Gemini when you chat</string>
-    <string name="privacy_cloud">• Your message and up to 20 earlier messages from the same chat\n• The phone\'s date and time\n• The list of things Ultron can do\n• Your API key, so that Google knows it is you\n\n\"Remember\", \"What do you remember\" and \"Forget\" are handled on the phone and are not sent. If you ask for them in other words, that message is sent, but the memories themselves are not.</string>
+    <string name="privacy_cloud">• Your message and up to 20 earlier messages from the same chat\n• The phone\'s date and time\n• The list of things Ultron can do\n• Your API key, so that Google knows it is you\n\n\"Remember\", \"What do you remember\" and \"Forget\" are handled on the phone and are not sent. If you ask for them in other words, that message is sent, but the memories themselves are not.\n\nPasswords, codes, card numbers and keys that Ultron recognizes are replaced with ••• before sending. It cannot recognize every secret.</string>
     <string name="privacy_free_title">About the free tier</string>
     <string name="privacy_free">Google says that it may use content from the free tier to improve its products, and that people may read it after it is separated from your account. Do not write anything private or sensitive in the chat. Different rules apply in the EU, the UK and Switzerland.</string>
     <string name="privacy_terms">Read Google\'s terms</string>

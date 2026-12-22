@@ -50,6 +50,11 @@ interface SpeechToText {
 
 private val STOP_WORDS = setOf("stop", "עצור", "עצרי", "תעצור", "תעצרי", "עצרו")
 
+/** Politely ends a conversation that goes on by itself. */
+private val GOODBYES = setOf("thanks", "thank you", "no thanks", "no thank you", "thats all", "that is all", "bye", "goodbye", "never mind", "nevermind", "תודה", "תודה רבה", "לא תודה", "זהו", "זה הכל", "זה הכול", "ביי", "להתראות", "לא משנה")
+
+internal fun isGoodbye(text: String) = text.lowercase().filter { it.isLetter() || it == ' ' }.trim() in GOODBYES
+
 internal fun isStopWord(text: String) = text.lowercase().filter { it.isLetter() || it == ' ' }.trim() in STOP_WORDS
 
 /** One way to ask the recognizer. Later entries are tried when the phone rejects earlier ones. */
@@ -87,6 +92,7 @@ class AndroidSpeechToText @Inject constructor(@param:ApplicationContext private 
         val waiting = attempts(options).toMutableList()
         var recognizer: SpeechRecognizer? = null
         var heard = ""
+        var retried = false
         var silence: Job? = null
         var audio: ParcelFileDescriptor? = null
         // Older phones cannot take our sound, so the recognizer opens the microphone itself.
@@ -164,6 +170,14 @@ class AndroidSpeechToText @Inject constructor(@param:ApplicationContext private 
                                 feed = null
                                 start()
                             }
+                            // The phone's speech service sometimes drops the connection, often after an update. Asking again helps.
+                            !retried && error in PASSING -> {
+                                retried = true
+                                launch {
+                                    delay(RETRY_MILLIS)
+                                    start()
+                                }
+                            }
                             languageProblem && waiting.size > 1 -> {
                                 waiting.removeAt(0)
                                 start()
@@ -229,6 +243,8 @@ class AndroidSpeechToText @Inject constructor(@param:ApplicationContext private 
 
     private companion object {
         const val RESULT_WAIT_MILLIS = 2_500L
+        const val RETRY_MILLIS = 400L
+        val PASSING = setOf(SpeechRecognizer.ERROR_SERVER_DISCONNECTED, SpeechRecognizer.ERROR_RECOGNIZER_BUSY, SpeechRecognizer.ERROR_CLIENT)
         const val NOBODY_MILLIS = 6_000L
         const val PAUSE_MILLIS = 900
         const val CONTINUOUS_WAIT_MILLIS = 4_000L

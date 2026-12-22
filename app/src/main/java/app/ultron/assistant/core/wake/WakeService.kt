@@ -55,6 +55,23 @@ class Wake @Inject constructor(@param:ApplicationContext private val context: Co
     val scores = MutableStateFlow<Map<WakePhrase, Float>>(emptyMap())
     /** Paused with the button in the notification, until it is pressed again. */
     val pausedByUser = MutableStateFlow(false)
+    /** Paused by voice for some time. Kept on the disk, so that it also holds when Android restarts Ultron. */
+    var pausedUntil: Long = file.getLong("paused_until", 0)
+        private set
+
+    fun pauseUntil(time: Long) {
+        pausedUntil = time
+        file.edit { putLong("paused_until", time) }
+    }
+
+    val userPaused get() = pausedByUser.value || System.currentTimeMillis() < pausedUntil
+
+    fun togglePause() {
+        val paused = userPaused
+        pauseUntil(0)
+        pausedByUser.value = !paused
+    }
+
     /** True while a screen of the app uses the microphone for its own test. */
     val testing = MutableStateFlow(false)
 
@@ -141,7 +158,7 @@ class WakeService : Service() {
                 stopSelf()
                 return START_NOT_STICKY
             }
-            PAUSE -> wake.pausedByUser.value = !wake.pausedByUser.value
+            PAUSE -> wake.togglePause()
         }
         if (work == null && !start()) {
             stopSelf()
@@ -211,7 +228,7 @@ class WakeService : Service() {
             Speed.battery(battery, charging)
         }
         return when {
-            wake.pausedByUser.value -> PauseReason.USER
+            wake.userPaused -> PauseReason.USER
             mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION || mode == AudioManager.MODE_RINGTONE -> PauseReason.CALL
             now == null -> PauseReason.BUSY
             now.wakeOnlyCharging && !charging -> PauseReason.CHARGING

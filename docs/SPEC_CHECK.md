@@ -10,7 +10,7 @@ Checked on 2026-12-22 against `docs/SPEC.md` and `docs/PROMPTS.md`. Code paths s
 
 | Spec line | Status | Where, and why |
 |---|---|---|
-| "Hey Ultron" / "היי אולטרון" on the phone, app closed, screen off | limited | `core/wake/`. Missed 9 to 18% of computer voices. Not tried with real people. Android does not allow it to start by itself after a restart: it asks with a notification |
+| "Hey Ultron" / "היי אולטרון" on the phone, app closed, screen off | limited | `core/wake/`. Missed 9 to 18% of computer voices. Not tried with real people. Android lets it start again by itself only when Ultron is chosen as the phone's assistant (Settings > Wake word > Always on) |
 | Glowing circle, beep and vibration | working | `ui/wake/` |
 | One-shot commands | working | `core/wake/WakeListener.kt`, `core/chat/ChatEngine.kt` |
 | Change the wake phrase, such as "Hey Claude" | limited | Choosing Hebrew, English or both, and adding a model file. A typed phrase missed 93 to 100% in noise, so it was left out. `docs/WAKE_WORD.md` |
@@ -27,7 +27,7 @@ Checked on 2026-12-22 against `docs/SPEC.md` and `docs/PROMPTS.md`. Code paths s
 | Own API key pasted in the app, and commands without a key | working | `core/brain/GeminiBrain.kt`, `core/security/ApiKeyStore.kt`. Not tried with a real key |
 | Small model on the phone | limited | `core/offline/LocalBrain.kt`. Chat only, no actions. Good in English. Hebrew is translated both ways, and that was not measured. `docs/OFFLINE.md` |
 | Remembers facts, "What do you remember?" | working | `core/memory/` |
-| "What can you do?" reads the full list | working | Opens the list of all actions with a search, and says a summary. Reading 270 aloud would take many minutes |
+| "What can you do?" reads the full list | working | Opens the list of all actions with a search, and says a summary. Reading 272 aloud would take many minutes |
 
 ## 3. Dictation, voice notes, messages
 
@@ -47,7 +47,7 @@ Checked on 2026-12-22 against `docs/SPEC.md` and `docs/PROMPTS.md`. Code paths s
 
 | Spec line | Status | Where, and why |
 |---|---|---|
-| 250+ actions, 1,500+ phrasings | working | **270 actions. 1,506 written phrases, which cover 45,769 different sentences.** Counted by `PhraseTest` |
+| 250+ actions, 1,500+ phrasings | working | **272 actions. 1,521 written phrases, which cover 45,925 different sentences.** Counted by `PhraseTest` |
 | Home, back, switch app, notifications, scroll, lock | working | `actions/PhoneActions.kt`. Needs Accessibility |
 | Opening apps | working | `core/phone/AppFinder.kt` |
 | Calls, WhatsApp and SMS in one sentence | working | `actions/PhoneActions.kt`, `actions/MessageActions.kt`. Always asks first |

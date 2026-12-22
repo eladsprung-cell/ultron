@@ -109,6 +109,43 @@ class ChatEngineTest {
         assertFalse(engine.state.value.thinking)
     }
 
+    @Test fun `a follow-up needs no wake word, and ends quietly`() = test {
+        settings.update { it.copy(followUp = true) }
+        val said = ArrayDeque(listOf(SpeechEvent.Final("Who was Newton"), SpeechEvent.Final("And Einstein"), SpeechEvent.Failed(app.ultron.assistant.core.speech.SpeechError.NOTHING_HEARD)))
+        ears.next = kotlinx.coroutines.flow.flow { emit(said.removeFirst()) }
+        engine.listen()
+        advanceUntilIdle()
+        assertEquals(3, ears.asked)
+        assertEquals(listOf("Who was Newton", "And Einstein"), dao.saved.value.filter { it.fromUser }.map { it.text })
+        assertNull(engine.state.value.speechError)
+        assertFalse(engine.state.value.working || engine.state.value.listening)
+    }
+
+    @Test fun `thanks ends the conversation`() = test {
+        settings.update { it.copy(followUp = true) }
+        val said = ArrayDeque(listOf("Who was Newton", "תודה"))
+        ears.next = kotlinx.coroutines.flow.flow { emit(SpeechEvent.Final(said.removeFirst())) }
+        engine.listen()
+        advanceUntilIdle()
+        assertEquals(1, brain.requests.size)
+        assertEquals(2, ears.asked)
+    }
+
+    @Test fun `no follow-up after a typed message, a command, or when it is off`() = test {
+        ears.next = flowOf(SpeechEvent.Final("Who was Newton"))
+        engine.listen()
+        advanceUntilIdle()
+        assertEquals(1, ears.asked)
+        settings.update { it.copy(followUp = true, speakTypedReplies = true) }
+        engine.send("Hi")
+        advanceUntilIdle()
+        assertEquals(1, ears.asked)
+        ears.next = flowOf(SpeechEvent.Final("Remember that my locker is blue"))
+        engine.listen()
+        advanceUntilIdle()
+        assertEquals(2, ears.asked)
+    }
+
     @Test fun `memory works without the cloud, and its content never reaches it`() = test {
         engine.send("Remember that my locker is blue")
         advanceUntilIdle()

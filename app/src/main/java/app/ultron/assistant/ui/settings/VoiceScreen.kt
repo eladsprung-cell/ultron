@@ -86,6 +86,9 @@ fun VoiceScreen(onBack: () -> Unit, viewModel: AssistantViewModel = hiltViewMode
             SwitchRow(R.string.voice_interrupt, R.string.voice_interrupt_note, settings.interruptByVoice) { on ->
                 viewModel.change { it.copy(interruptByVoice = on) }
             }
+            SwitchRow(R.string.voice_follow_up, R.string.voice_follow_up_note, settings.followUp) { on ->
+                viewModel.change { it.copy(followUp = on) }
+            }
             val rate = stringResource(R.string.voice_rate, String.format(Locale.ROOT, "%.1f", settings.speechRate))
             Text(rate)
             Slider(

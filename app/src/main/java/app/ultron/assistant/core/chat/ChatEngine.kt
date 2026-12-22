@@ -29,6 +29,7 @@ import app.ultron.assistant.core.speech.SpeechToText
 import app.ultron.assistant.core.speech.Speaker
 import app.ultron.assistant.core.speech.VoiceInterrupt
 import app.ultron.assistant.core.speech.awaitQuiet
+import app.ultron.assistant.core.speech.isGoodbye
 import app.ultron.assistant.core.speech.isStopWord
 import app.ultron.assistant.core.speech.plainText
 import app.ultron.assistant.core.wake.AudioFeed
@@ -159,13 +160,16 @@ class ChatEngine @Inject constructor(
     }
 
     /** [feed] is sound that starts before this call, from right after the wake word. */
-    fun listen(feed: AudioFeed? = null) {
+    fun listen(feed: AudioFeed? = null) = listen(feed, followUp = false)
+
+    /** A [followUp] nobody asked for ends quietly when nobody speaks. */
+    private fun listen(feed: AudioFeed?, followUp: Boolean) {
         listenJob?.cancel()
         // A spoken yes or no belongs to the open question, so its job must keep waiting.
         if (confirmation == null) answerJob?.cancel()
         speaker.stop()
         listenJob = scope.launch {
-            mutableState.update { it.copy(listening = true, heard = "", reply = null, speechError = null, failed = false) }
+            mutableState.update { it.copy(listening = true, heard = "", reply = if (followUp) it.reply else null, speechError = null, failed = false) }
             val current = settings.current()
             val options = ListenOptions(current.speechLanguage, texts.screenLanguage, current.silenceSeconds, feed)
             try {
@@ -174,8 +178,8 @@ class ChatEngine @Inject constructor(
                         SpeechEvent.Ready -> if (feed != null) Speed.listeningStarted()
                         SpeechEvent.Cancelled -> stopRinging()
                         is SpeechEvent.Partial -> mutableState.update { it.copy(heard = event.text) }
-                        is SpeechEvent.Failed -> mutableState.update { it.copy(speechError = event.error) }
-                        is SpeechEvent.Final -> {
+                        is SpeechEvent.Failed -> if (!followUp) mutableState.update { it.copy(speechError = event.error) }
+                        is SpeechEvent.Final -> if (!followUp || !isGoodbye(event.text)) {
                             if (feed != null) who?.listenTo(feed.heard())
                             send(if (feed == null) event.text else withoutWakeWord(event.text), spoken = true)
                         }
@@ -267,7 +271,7 @@ class ChatEngine @Inject constructor(
             if (speak) say(reply)
             return
         }
-        if (calls.isEmpty()) return askBrain(conversation, text, speak)
+        if (calls.isEmpty()) return askBrain(conversation, text, speak, spoken)
         val language = languageOf(text)
         for (call in calls) {
             val began = System.nanoTime() / 1_000_000
@@ -282,7 +286,7 @@ class ChatEngine @Inject constructor(
             if (result is ActionResult.NotUnderstood && calls.size == 1 && brain.ready && !actions.kids) {
                 // "Open your heart" sounded like a command, but there is no such app.
                 chats.shareWithCloud(message)
-                return askBrain(conversation, text, speak)
+                return askBrain(conversation, text, speak, spoken)
             }
             // Only actions that ran at once. A question waits for a person, which says nothing about speed.
             if (result is ActionResult.Done && confirmation == null && actions.find(call.id)?.needsConfirmation == false) Speed.note(Speed.Kind.COMMAND, System.nanoTime() / 1_000_000 - began)
@@ -330,13 +334,13 @@ class ChatEngine @Inject constructor(
         }
     }
 
-    private suspend fun askBrain(conversation: Long, text: String, spoken: Boolean) {
+    private suspend fun askBrain(conversation: Long, text: String, spoken: Boolean, asked: Boolean = false) {
         val language = languageOf(text)
         val answer = StringBuilder()
         val sentences = SentenceSplitter()
         var error: BrainError? = null
         var onPhone: Boolean? = null
-        val asked = System.nanoTime() / 1_000_000
+        val began = System.nanoTime() / 1_000_000
         mutableState.update { it.copy(thinking = true, answer = null) }
         try {
             brain.reply(request(conversation)) { id, arguments -> act(conversation, id, arguments, language, spoken) }
@@ -345,7 +349,7 @@ class ChatEngine @Inject constructor(
                         is BrainEvent.Answering -> onPhone = event.onPhone
                         is BrainEvent.ModelChanged -> mutableState.update { it.copy(modelChange = event) }
                         is BrainEvent.Text -> {
-                            if (answer.isEmpty()) Speed.note(if (onPhone == true) Speed.Kind.PHONE else Speed.Kind.CLOUD, System.nanoTime() / 1_000_000 - asked)
+                            if (answer.isEmpty()) Speed.note(if (onPhone == true) Speed.Kind.PHONE else Speed.Kind.CLOUD, System.nanoTime() / 1_000_000 - began)
                             if (spoken) sentences.add(event.text).forEach(::say)
                             reveal(answer, event.text)
                         }
@@ -364,6 +368,12 @@ class ChatEngine @Inject constructor(
         }
         if (spoken) error?.let { say(texts.error(it, language)) }
         if (spoken) listenForInterruption()
+        // Only after conversation. After a command, the microphone could disturb a call or music that just began.
+        if (asked && error == null && settings.current().followUp) {
+            speaker.awaitQuiet()
+            // In a job of its own, because listening ends the job of the answer.
+            scope.launch { listen(feed = null, followUp = true) }
+        }
     }
 
     /** Shows the answer word by word. Speech gets the text at once, so this never delays it. */

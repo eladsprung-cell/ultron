@@ -350,6 +350,16 @@ en (stop listening|dont listen) (for (hey ultron|the wake word|your name)|in the
 he (תכבה|תכבי|כבה|כבי|תפסיק|תפסיקי) [את] מילת (ההפעלה|הפעלה|ההשכמה)
 he (תפסיק|תפסיקי|אל תקשיב|אל תקשיבי) (להקשיב ברקע|להקשיב למילת ההפעלה|ברקע|למילת ההפעלה)
 
+[wake_pause]
+en (stop|pause) listening for {minutes:number} minutes
+en dont listen for {minutes:number} minutes
+en (stop|pause) listening for {minutes:number} minutes i am in a meeting
+he (תפסיק|תפסיקי|הפסק|הפסיקי) להקשיב (ל|למשך ){minutes:number} דקות
+he (אל תקשיב|אל תקשיבי) (ל|למשך |במשך ){minutes:number} דקות
+-> minutes=60
+en (stop|pause) listening for (an|one) hour
+he (תפסיק|תפסיקי|הפסק|הפסיקי|אל תקשיב|אל תקשיבי) [להקשיב] (לשעה|למשך שעה)
+
 [dictation_start]
 en [start|begin|open] (dictation|dictating)
 en (write|type) (what i say|for me|down what i say)

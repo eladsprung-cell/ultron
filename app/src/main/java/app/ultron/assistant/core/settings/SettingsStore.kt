@@ -38,6 +38,8 @@ data class UltronSettings(
     val silenceSeconds: Int = 3,
     val speakTypedReplies: Boolean = false,
     val interruptByVoice: Boolean = false,
+    /** Listens again after a spoken answer, without the wake word. */
+    val followUp: Boolean = false,
     val speechRate: Float = 1f,
     val robotic: Boolean = false,
     val hebrewVoice: String? = null,
@@ -120,6 +122,7 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[SILENCE] = new.silenceSeconds
             saved[ownFlag(SPEAK_TYPED)] = new.speakTypedReplies
             saved[ownFlag(INTERRUPT)] = new.interruptByVoice
+            saved[ownFlag(FOLLOW_UP)] = new.followUp
             saved[ownNumber(RATE)] = new.speechRate
             saved[ownFlag(ROBOTIC)] = new.robotic
             saved[WAKE_ON] = new.wakeOn
@@ -167,6 +170,7 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             silenceSeconds = saved[SILENCE] ?: defaults.silenceSeconds,
             speakTypedReplies = saved[ownFlag(SPEAK_TYPED)] ?: defaults.speakTypedReplies,
             interruptByVoice = saved[ownFlag(INTERRUPT)] ?: defaults.interruptByVoice,
+            followUp = saved[ownFlag(FOLLOW_UP)] ?: defaults.followUp,
             speechRate = saved[ownNumber(RATE)] ?: defaults.speechRate,
             robotic = saved[ownFlag(ROBOTIC)] ?: defaults.robotic,
             hebrewVoice = saved[ownText(HEBREW_VOICE)],
@@ -233,6 +237,7 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val SILENCE = intPreferencesKey("silence_seconds")
         val SPEAK_TYPED = booleanPreferencesKey("speak_typed")
         val INTERRUPT = booleanPreferencesKey("interrupt_by_voice")
+        val FOLLOW_UP = booleanPreferencesKey("follow_up")
         val RATE = floatPreferencesKey("speech_rate")
         val ROBOTIC = booleanPreferencesKey("robotic")
         val HEBREW_VOICE = stringPreferencesKey("voice_he")

@@ -62,7 +62,7 @@ class GeminiBrain @Inject constructor(
         val key = key()
         var model = settings.current().model ?: chooseModel(key, emptySet())
         val unusable = mutableSetOf<String>()
-        val contents = JSONArray(request.turns.map { content(if (it.fromUser) "user" else "model", *listOfNotNull(textPart(it.text), it.picture?.let(::picturePart)).toTypedArray()) })
+        val contents = JSONArray(request.turns.map { content(if (it.fromUser) "user" else "model", *listOfNotNull(textPart(Secrets.hide(it.text)), it.picture?.let(::picturePart)).toTypedArray()) })
 
         var rounds = 0
         while (rounds < MAX_ROUNDS) {
@@ -86,7 +86,7 @@ class GeminiBrain @Inject constructor(
                     "functionResponse",
                     JSONObject()
                         .put("name", call.getString("name"))
-                        .put("response", JSONObject().put("result", report))
+                        .put("response", JSONObject().put("result", Secrets.hide(report)))
                         .apply { if (call.has("id")) put("id", call.getString("id")) },
                 )
             }
@@ -216,7 +216,7 @@ class GeminiBrain @Inject constructor(
     private class ModelUnusableException : Exception()
 
     private fun body(request: BrainRequest, contents: JSONArray) = JSONObject()
-        .put("systemInstruction", JSONObject().put("parts", JSONArray().put(textPart(request.instructions))))
+        .put("systemInstruction", JSONObject().put("parts", JSONArray().put(textPart(Secrets.hide(request.instructions)))))
         .put("contents", contents)
         .apply {
             if (request.actions.isNotEmpty()) {
