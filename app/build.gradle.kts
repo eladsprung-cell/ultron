@@ -1,0 +1,104 @@
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.hilt)
+}
+
+// The one place to change the version. 0.<stage + 1>.<fix>; stage 12 becomes 1.0.0.
+val appVersion = "0.1.0"
+val (major, minor, patch) = appVersion.split(".").map(String::toInt)
+
+// The permanent signing key is passed in by GitHub Actions. It is never stored in this repo.
+val signingKeyFile = providers.environmentVariable("ULTRON_KEYSTORE_FILE").orNull
+val signingKeyPassword = providers.environmentVariable("ULTRON_KEYSTORE_PASSWORD").orNull
+
+android {
+    namespace = "app.ultron.assistant"
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
+
+    defaultConfig {
+        applicationId = "app.ultron.assistant"
+        minSdk = 31
+        targetSdk = 37
+        versionCode = major * 10_000 + minor * 100 + patch
+        versionName = appVersion
+        ndk { abiFilters += "arm64-v8a" }
+        buildConfigField("String", "RELEASES_REPO", "\"eladsprung-cell/ultron-releases\"")
+    }
+
+    signingConfigs {
+        if (signingKeyFile != null) {
+            create("release") {
+                storeFile = file(signingKeyFile)
+                storeType = "PKCS12"
+                storePassword = signingKeyPassword
+                keyAlias = "ultron"
+                keyPassword = signingKeyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            // Shrinking stays off until a build can be checked on a real phone.
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    androidResources {
+        localeFilters += listOf("en", "iw")
+    }
+
+    lint {
+        error += listOf("MissingTranslation", "ExtraTranslation", "HardcodedText")
+    }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        unitTests.all { it.maxParallelForks = 2 }
+    }
+}
+
+tasks.register("printVersion") {
+    val version = appVersion
+    doLast { println(version) }
+}
+
+dependencies {
+    implementation(platform(libs.compose.bom))
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.hilt.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.compose.material3)
+    implementation(libs.compose.ui)
+    implementation(libs.hilt.android)
+    implementation(libs.kotlinx.coroutines.android)
+    ksp(libs.hilt.compiler)
+
+    debugImplementation(libs.compose.ui.test.manifest)
+
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.test.junit4)
+    testImplementation(libs.hilt.android.testing)
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.robolectric)
+    kspTest(libs.hilt.compiler)
+}

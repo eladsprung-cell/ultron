@@ -12,20 +12,20 @@ Statuses:
 
 | Feature | Status | Notes |
 |---|---|---|
-| Project structure (Kotlin, Compose, MVVM, Hilt, Room) | not started | |
-| Dark red + silver theme | not started | |
-| Original glowing core symbol with idle / listening / thinking / speaking / error states | not started | |
-| Bottom navigation: Chat, Messages, Smart Hub, Lists, Settings | not started | |
-| "Coming in stage X" text on tabs that are not built yet | not started | |
-| Instant Hebrew / English switch, with RTL and LTR | not started | |
-| Empty central action registry with unit tests | not started | |
-| Permissions screen: explains each permission in both languages and shows if it is on | not started | |
-| Install guide for friends (Auto Blocker, restricted settings, battery, Advanced Protection) | not started | |
-| GitHub Actions: signed release APK with one permanent key | not started | |
+| Project structure (Kotlin, Compose, MVVM, Hilt, Room) | working | Room is added in stage 1 with the first saved data; an empty database would do nothing |
+| Dark red + silver theme | working | |
+| Original glowing core symbol with idle / listening / thinking / speaking / error states | working | Preview in Settings |
+| Bottom navigation: Chat, Messages, Smart Hub, Lists, Settings | working | |
+| "Coming in stage X" text on tabs that are not built yet | working | |
+| Instant Hebrew / English switch, with RTL and LTR | working | On Android 13+ the system does the switch; needs a phone check |
+| Empty central action registry with unit tests | working | |
+| Permissions screen: explains each permission in both languages and shows if it is on | working | Permissions of later stages are listed but not requested yet |
+| Install guide for friends (Auto Blocker, restricted settings, battery, Advanced Protection) | working | In the app and in release/INSTALL.md; exact Samsung menu names need a phone check |
+| GitHub Actions: signed release APK with one permanent key | limited | Waits for the user to add the key as a GitHub secret |
 | Signing key created and backed up (user step) | not started | |
 | Public ultron-releases repo and limited access token (user step) | not started | |
-| Publishing APKs to ultron-releases | not started | |
-| In-app check for new versions and update button | not started | |
+| Publishing APKs to ultron-releases | limited | Waits for the user to create the repo and token |
+| In-app check for new versions and update button | working | Tested with a fake source; needs a real release to check fully |
 
 ## Stage 1 - Chat, cloud brain and voice
 

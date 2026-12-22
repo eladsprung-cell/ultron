@@ -39,3 +39,21 @@ Bilingual Hebrew + English voice assistant for Android, built in stages 0-12.
 
 Dark red + silver on near-black. A glowing circular core is the app's symbol. It must be an original design: do not copy Marvel's artwork, face, logo or voice. States: idle, listening, thinking, speaking, error. Large touch targets, readable text, TalkBack labels.
 
+## DECISIONS
+
+Answers the user gave after Prompt 0:
+
+- The permanent application ID is `app.ultron.assistant`. Never change it.
+- In Hebrew, Ultron speaks about himself as male ("אני מקשיב"). He must understand and answer when spoken to as male or female ("תזכור" / "תזכרי"). Address the user in neutral wording.
+- After a stage's tests pass, Claude may merge it into `main`. Releases are built only from `main`.
+- Stop after each stage so the user can do the phone checks.
+- Versions: stage N is `0.(N+1).0`, fixes raise the last number, stage 12 is `1.0.0`.
+
+## BUILD
+
+- Everything: `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` (needs `ANDROID_HOME`, platform 37.2, build tools 37).
+- Screen tests save pictures of every screen in both languages to `app/build/screens`. Look at them after UI changes.
+- To release: raise `appVersion` in `app/build.gradle.kts`, add `release/notes/<version>.md` (Hebrew and English), merge to `main`.
+- The signing key and token exist only as GitHub secrets. Setup: `docs/RELEASE_SETUP.md`. Never ask the user to paste them in chat.
+- Kotlin stays on 2.4 until Hilt can read Kotlin 2.5 metadata.
+- Raise `CURRENT_STAGE` in `AppPermission.kt` when a stage starts using its permissions, and add their checks to `PermissionManager`.

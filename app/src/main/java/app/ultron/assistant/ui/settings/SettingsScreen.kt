@@ -1,0 +1,96 @@
+package app.ultron.assistant.ui.settings
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.ultron.assistant.BuildConfig
+import app.ultron.assistant.R
+import app.ultron.assistant.core.language.AppLanguage
+import app.ultron.assistant.core.update.UpdateState
+import app.ultron.assistant.ui.components.Hint
+import app.ultron.assistant.ui.components.Page
+import app.ultron.assistant.ui.components.Panel
+import app.ultron.assistant.ui.components.SectionTitle
+import app.ultron.assistant.ui.nav.SettingsRoute
+
+@Composable
+fun SettingsScreen(open: (String) -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
+    val update by viewModel.update.collectAsStateWithLifecycle()
+    val available = update as? UpdateState.Available
+
+    Page(R.string.tab_settings) {
+        LanguagePanel()
+        LinkRow(R.string.permissions, stringResource(R.string.settings_permissions_hint)) { open(SettingsRoute.PERMISSIONS) }
+        LinkRow(R.string.settings_guide, stringResource(R.string.settings_guide_hint)) { open(SettingsRoute.GUIDE) }
+        LinkRow(
+            R.string.settings_updates,
+            if (available != null) {
+                stringResource(R.string.settings_updates_new, available.release.version.toString())
+            } else {
+                stringResource(R.string.settings_updates_hint, BuildConfig.VERSION_NAME)
+            },
+            highlight = available != null,
+        ) { open(SettingsRoute.UPDATES) }
+        LinkRow(R.string.settings_core, stringResource(R.string.settings_core_hint)) { open(SettingsRoute.CORE) }
+    }
+}
+
+@Composable
+private fun LanguagePanel() = Panel {
+    SectionTitle(R.string.language)
+    // Choosing a language recreates the screen, so reading the value once is enough.
+    val current = AppLanguage.current()
+    Column(Modifier.selectableGroup()) {
+        LanguageOption(R.string.language_system, current == AppLanguage.SYSTEM) { AppLanguage.SYSTEM.apply() }
+        LanguageOption(R.string.language_hebrew, current == AppLanguage.HEBREW) { AppLanguage.HEBREW.apply() }
+        LanguageOption(R.string.language_english, current == AppLanguage.ENGLISH) { AppLanguage.ENGLISH.apply() }
+    }
+}
+
+@Composable
+private fun LanguageOption(@StringRes label: Int, selected: Boolean, onClick: () -> Unit) = Row(
+    Modifier.fillMaxWidth().heightIn(min = 52.dp).selectable(selected, role = Role.RadioButton, onClick = onClick),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    RadioButton(selected, onClick = null)
+    Text(stringResource(label), Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.bodyLarge)
+}
+
+@Composable
+private fun LinkRow(@StringRes title: Int, hint: String, highlight: Boolean = false, onClick: () -> Unit) = Card(
+    onClick,
+    Modifier.fillMaxWidth(),
+    colors = CardDefaults.cardColors(
+        containerColor = MaterialTheme.colorScheme.run { if (highlight) primaryContainer else surfaceContainer },
+    ),
+) {
+    Row(Modifier.padding(16.dp).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
+            if (highlight) Text(hint, style = MaterialTheme.typography.bodyMedium) else Hint(hint)
+        }
+        Icon(painterResource(R.drawable.ic_forward), contentDescription = null)
+    }
+}

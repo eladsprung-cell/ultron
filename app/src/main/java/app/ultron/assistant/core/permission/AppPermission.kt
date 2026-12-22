@@ -1,0 +1,35 @@
+package app.ultron.assistant.core.permission
+
+import androidx.annotation.StringRes
+import app.ultron.assistant.R
+
+/** The stage this build contains. Permissions of later stages are listed, but never requested. */
+const val CURRENT_STAGE = 0
+
+/** Every permission Ultron will ever ask for, and the stage whose features first need it. */
+enum class AppPermission(
+    val stage: Int,
+    @param:StringRes val title: Int,
+    @param:StringRes val reason: Int,
+) {
+    INSTALL_UPDATES(0, R.string.perm_install_title, R.string.perm_install_reason),
+    MICROPHONE(1, R.string.perm_microphone_title, R.string.perm_microphone_reason),
+    NOTIFICATIONS(2, R.string.perm_notifications_title, R.string.perm_notifications_reason),
+    EXACT_ALARMS(2, R.string.perm_alarms_title, R.string.perm_alarms_reason),
+    BATTERY(2, R.string.perm_battery_title, R.string.perm_battery_reason),
+    ACCESSIBILITY(2, R.string.perm_accessibility_title, R.string.perm_accessibility_reason),
+    CONTACTS(2, R.string.perm_contacts_title, R.string.perm_contacts_reason),
+    PHONE(2, R.string.perm_phone_title, R.string.perm_phone_reason),
+    DO_NOT_DISTURB(2, R.string.perm_dnd_title, R.string.perm_dnd_reason),
+    SYSTEM_SETTINGS(2, R.string.perm_system_title, R.string.perm_system_reason),
+    OVERLAY(3, R.string.perm_overlay_title, R.string.perm_overlay_reason),
+    FULL_SCREEN(3, R.string.perm_fullscreen_title, R.string.perm_fullscreen_reason),
+    BLUETOOTH(3, R.string.perm_bluetooth_title, R.string.perm_bluetooth_reason),
+    NOTIFICATION_ACCESS(5, R.string.perm_notif_access_title, R.string.perm_notif_access_reason),
+    SMS(5, R.string.perm_sms_title, R.string.perm_sms_reason),
+    LOCATION(7, R.string.perm_location_title, R.string.perm_location_reason),
+    CALENDAR(7, R.string.perm_calendar_title, R.string.perm_calendar_reason),
+    LOCAL_NETWORK(9, R.string.perm_network_title, R.string.perm_network_reason),
+}
+
+enum class PermissionStatus { ON, OFF, NOT_NEEDED_YET }
