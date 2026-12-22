@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 
-data class WakePhrase(val id: String, val name: String, val builtIn: Boolean)
+data class WakePhrase(val id: String, val name: String, val builtIn: Boolean, /** Added to the threshold, for a model that wakes too easily. */ val stricter: Float = 0f)
 
 /** The wake word models that came with the app, and those the user added. */
 @Singleton
@@ -65,6 +65,6 @@ class WakePhrases @Inject constructor(@param:ApplicationContext private val cont
 
     companion object {
         private const val LARGEST = 10_000_000
-        val BUILT_IN = listOf(WakePhrase("hey_ultron", "Hey Ultron", true), WakePhrase("hey_ultron_he", "היי אולטרון", true))
+        val BUILT_IN = listOf(WakePhrase("hey_ultron", "Hey Ultron", true), WakePhrase("hey_ultron_he", "היי אולטרון", true, stricter = 0.25f))
     }
 }

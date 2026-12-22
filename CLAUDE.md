@@ -50,6 +50,11 @@ Answers the user gave after Prompt 0:
 - Versions: stage N is `0.(N+1).0`, fixes raise the last number, stage 12 is `1.0.0`.
 - Memories are not sent to the cloud unless the user turns that on in Privacy. Results marked `isPrivate` never go to the cloud.
 - Gemini is called with stateless `generateContent` behind the `Brain` interface. Google calls it the older API, but it stores no conversation on the server.
+- Wake word: Google speech_embedding features and our own models. Results and limits: `docs/WAKE_WORD.md`. Typed phrases were not added (too many misses).
+- Telegram is controlled with its official links and the Accessibility Service, not TDLib.
+- Sports and travel time open an app or a search, because no free official service was found.
+- Exchange rates: Bank of Israel, then Frankfurter. Weather: Open-Meteo. Translation: ML Kit, on the phone.
+- Reading notifications on a locked phone is off until the user chooses otherwise.
 - Only `ActionRegistry` creates confirmations, and only the user's own yes completes them. The AI cannot.
 
 ## BUILD

@@ -12,7 +12,7 @@ voice = next(iter(w.TEST_VOICES))
 
 def save(name, text):
     rng = np.random.default_rng(5)
-    clip = np.asarray(w.speak(root, voice, text, 3, rng), "f4")
+    clip = np.asarray(w.speak(root, voice, w.for_voice(voice, text), 3, rng), "f4")
     clip = clip / np.abs(clip).max() * 9000
     audio = np.concatenate([np.zeros(w.RATE * 5 // 2), clip, np.zeros(w.RATE)]) + rng.normal(0, 25, w.RATE * 7 // 2 + len(clip))
     audio = audio[: len(audio) // w.CHUNK * w.CHUNK].astype("i2")

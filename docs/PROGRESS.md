@@ -86,22 +86,22 @@ Statuses:
 
 | Feature | Status | Notes |
 |---|---|---|
-| Wake word engine comparison and choice | not started | |
-| "Hey Ultron" / "היי אולטרון" detection, fully on the device | not started | |
-| Free Colab training notebook with beginner instructions | not started | |
-| Measured missed wakes and false wakes per hour | not started | |
-| Installed phrases list and wake word model import | not started | |
-| Free typed phrase (experimental, only if good enough) | not started | |
-| Sensitivity slider and live test screen | not started | |
-| Microphone foreground service with Pause / Stop notification | not started | |
-| "Tap to wake Ultron" after a restart | not started | |
-| Default assistant option (VoiceInteractionService) | not started | |
-| Recovery from calls, other apps using the mic, Bluetooth, media, Samsung limits | not started | |
-| Only while charging, quiet hours, battery limit | not started | |
-| Tells the user if the system killed the service | not started | |
-| Glowing core over any app, with optional beep and vibration | not started | |
-| One-shot commands with an in-memory audio buffer | not started | |
-| Full-screen activity when the screen is off or locked, safe commands only | not started | |
+| Wake word engine comparison and choice | working | docs/WAKE_WORD.md |
+| "Hey Ultron" / "היי אולטרון" detection, fully on the device | limited | Missed 9-18% of computer voices and woke by mistake 0.5-0.9 times an hour of speech. Not tried with real people. See docs/WAKE_WORD.md |
+| Free Colab training notebook with beginner instructions | working | |
+| Measured missed wakes and false wakes per hour | limited | Measured with computer voices and recorded speech. Music, TV, battery and 24 hours not measured |
+| Installed phrases list and wake word model import | working | |
+| Free typed phrase (experimental, only if good enough) | limited | Not added. It missed 93-100% in noise |
+| Sensitivity slider and live test screen | working | |
+| Microphone foreground service with Pause / Stop notification | working | |
+| "Tap to wake Ultron" after a restart | working | |
+| Default assistant option (VoiceInteractionService) | working | Not tried on a phone |
+| Recovery from calls, other apps using the mic, Bluetooth, media, Samsung limits | limited | Built, but calls, Bluetooth and Samsung limits need a real phone |
+| Only while charging, quiet hours, battery limit | working | |
+| Tells the user if the system killed the service | working | |
+| Glowing core over any app, with optional beep and vibration | working | |
+| One-shot commands with an in-memory audio buffer | working | |
+| Full-screen activity when the screen is off or locked, safe commands only | working | |
 
 ## Stage 4 - Dictation
 

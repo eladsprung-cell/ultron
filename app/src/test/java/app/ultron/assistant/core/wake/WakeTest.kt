@@ -28,7 +28,7 @@ class WakeTest {
         }
 
     private fun wakes(phrase: String, chunks: List<ShortArray>): Int {
-        val decision = WakeDecision(WakeDecision.threshold(0.5f))
+        val decision = WakeDecision(WakeDecision.threshold(0.5f, WakePhrases.BUILT_IN.first { it.id == phrase }.stricter))
         return scores(phrase, chunks).count { it != null && decision.add(it) }
     }
 

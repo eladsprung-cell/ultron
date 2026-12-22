@@ -147,6 +147,6 @@ class WakeDecision(private val threshold: Float) {
         /** Two seconds. */
         const val REST = 25
         /** [sensitivity] is 0 to 1. Higher wakes more easily, and also more often by mistake. */
-        fun threshold(sensitivity: Float) = 0.95f - 0.6f * sensitivity.coerceIn(0f, 1f)
+        fun threshold(sensitivity: Float, stricter: Float = 0f) = (0.95f - 0.6f * sensitivity.coerceIn(0f, 1f) + stricter).coerceAtMost(0.97f)
     }
 }

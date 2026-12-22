@@ -83,7 +83,7 @@ class WakeListener @Inject constructor(private val phrases: WakePhrases) {
             microphone.startRecording()
             if (microphone.recordingState != AudioRecord.RECORDSTATE_RECORDING) return@withContext false
 
-            val decisions = models.associateWith { WakeDecision(WakeDecision.threshold(sensitivity)) }
+            val decisions = models.associateWith { WakeDecision(WakeDecision.threshold(sensitivity, it.info.stricter)) }
             val recent = ArrayDeque<ShortArray>()
             var silenced = false
             var checkedAt = 0L
