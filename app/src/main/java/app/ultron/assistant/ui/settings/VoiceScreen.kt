@@ -38,8 +38,8 @@ import app.ultron.assistant.ui.components.SwitchRow
 import java.util.Locale
 import kotlin.math.roundToInt
 
-private const val HEBREW_SAMPLE = "שלום, אני אולטרון."
-private const val ENGLISH_SAMPLE = "Hello, I am Ultron."
+internal const val HEBREW_SAMPLE = "שלום, אני אולטרון."
+internal const val ENGLISH_SAMPLE = "Hello, I am Ultron."
 
 @Composable
 fun VoiceScreen(onBack: () -> Unit, viewModel: AssistantViewModel = hiltViewModel()) {
@@ -111,7 +111,7 @@ fun VoiceScreen(onBack: () -> Unit, viewModel: AssistantViewModel = hiltViewMode
 }
 
 @Composable
-private fun Voices(@StringRes title: Int, voices: VoicesUi?, chosen: String?, choose: (String?) -> Unit) = Panel {
+internal fun Voices(@StringRes title: Int, voices: VoicesUi?, chosen: String?, choose: (String?) -> Unit) = Panel {
     val context = LocalContext.current
     SectionTitle(title)
     if (voices == null) return@Panel

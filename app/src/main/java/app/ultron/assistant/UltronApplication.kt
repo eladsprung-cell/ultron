@@ -6,6 +6,7 @@ import app.ultron.assistant.di.MainScope
 import app.ultron.assistant.core.routine.Routines
 import app.ultron.assistant.core.routine.Proactive
 import app.ultron.assistant.core.ErrorLog
+import app.ultron.assistant.core.Speed
 import app.ultron.assistant.core.chat.ChatEngine
 import app.ultron.assistant.core.profile.CurrentProfile
 import android.app.Application
@@ -25,6 +26,7 @@ class UltronApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         ErrorLog.start(noBackupFilesDir)
+        Speed.start(this)
         quick.keepFresh()
         scope.launch { routines.arm(); proactive.look() }
         scope.launch { profile.id.collect { engine.startOverForNewPerson() } }

@@ -57,6 +57,7 @@ Answers the user gave after Prompt 0:
 - Smart home: Home Assistant, Switcher, Shelly and WLED are built in. Every other brand goes through Home Assistant or its own app. Table and rules: `docs/SMART_HOME.md`.
 - Offline speech: ivrit.ai Zipformer2 (Hebrew) and NVIDIA FastConformer (English) with sherpa-onnx. Offline chat: LiteRT-LM with Gemma 4 E2B or Qwen3 0.6B, without actions. Measured numbers and limits: `docs/OFFLINE.md`.
 - Profiles: memories, chats, language and voice are per person. Lists, routines, places and the smart home are shared. Kids Mode never uses the cloud AI (Google's age rule). Measurements: `docs/PROFILES.md`.
+- Stage 12: spec check in `docs/SPEC_CHECK.md`, developer verification in `docs/DEVELOPER_VERIFICATION.md` (limited distribution is recommended). Speed and battery are measured by the app itself (`Speed.kt`), shown in Send Feedback.
 - A permanent notification is used only while a charging or battery routine is on.
 - Reading notifications on a locked phone is off until the user chooses otherwise.
 - Only `ActionRegistry` creates confirmations, and only the user's own yes completes them. The AI cannot.

@@ -37,44 +37,9 @@ fun BrainScreen(onBack: () -> Unit, viewModel: AssistantViewModel = hiltViewMode
     val hasKey by viewModel.hasKey.collectAsStateWithLifecycle()
     val key by viewModel.key.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-    // Not saveable on purpose: Android would write the key to disk without encryption.
-    var typed by remember { mutableStateOf("") }
-    var confirmDelete by remember { mutableStateOf(false) }
 
     Page(R.string.settings_brain, onBack) {
-        Panel {
-            SectionTitle(R.string.key_field)
-            if (hasKey) {
-                Text(stringResource(R.string.key_saved))
-                BigButton(R.string.key_test, enabled = !key.testing, onClick = viewModel::testKey)
-                OutlinedButton({ confirmDelete = true }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.key_delete)) }
-            } else {
-                Text(stringResource(R.string.key_how))
-                OutlinedButton(
-                    { context.startActivity(Intent(Intent.ACTION_VIEW, "https://aistudio.google.com/apikey".toUri())) },
-                    Modifier.fillMaxWidth(),
-                ) { Text(stringResource(R.string.key_open_studio)) }
-                OutlinedTextField(
-                    typed,
-                    { typed = it },
-                    Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.key_field)) },
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                )
-                BigButton(R.string.key_save, enabled = typed.isNotBlank() && !key.testing) {
-                    viewModel.saveKey(typed)
-                    typed = ""
-                }
-            }
-            when {
-                key.testing -> Text(stringResource(R.string.key_testing))
-                key.works -> Text(stringResource(R.string.key_works), color = MaterialTheme.colorScheme.primary)
-                key.error != null -> Text(stringResource(key.error!!.message()), color = MaterialTheme.colorScheme.error)
-            }
-        }
+        KeyPanel(viewModel)
         if (hasKey) {
             Panel {
                 SectionTitle(R.string.model_title)
@@ -93,6 +58,49 @@ fun BrainScreen(onBack: () -> Unit, viewModel: AssistantViewModel = hiltViewMode
                     }
                 }
             }
+        }
+    }
+}
+
+/** Where the user pastes the optional key. */
+@Composable
+internal fun KeyPanel(viewModel: AssistantViewModel) {
+    val hasKey by viewModel.hasKey.collectAsStateWithLifecycle()
+    val key by viewModel.key.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    // Not saveable on purpose: Android would write the key to disk without encryption.
+    var typed by remember { mutableStateOf("") }
+    var confirmDelete by remember { mutableStateOf(false) }
+    Panel {
+        SectionTitle(R.string.key_field)
+        if (hasKey) {
+            Text(stringResource(R.string.key_saved))
+            BigButton(R.string.key_test, enabled = !key.testing, onClick = viewModel::testKey)
+            OutlinedButton({ confirmDelete = true }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.key_delete)) }
+        } else {
+            Text(stringResource(R.string.key_how))
+            OutlinedButton(
+                { context.startActivity(Intent(Intent.ACTION_VIEW, "https://aistudio.google.com/apikey".toUri())) },
+                Modifier.fillMaxWidth(),
+            ) { Text(stringResource(R.string.key_open_studio)) }
+            OutlinedTextField(
+                typed,
+                { typed = it },
+                Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.key_field)) },
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            )
+            BigButton(R.string.key_save, enabled = typed.isNotBlank() && !key.testing) {
+                viewModel.saveKey(typed)
+                typed = ""
+            }
+        }
+        when {
+            key.testing -> Text(stringResource(R.string.key_testing))
+            key.works -> Text(stringResource(R.string.key_works), color = MaterialTheme.colorScheme.primary)
+            key.error != null -> Text(stringResource(key.error!!.message()), color = MaterialTheme.colorScheme.error)
         }
     }
     if (confirmDelete) {

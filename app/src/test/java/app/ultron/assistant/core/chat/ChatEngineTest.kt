@@ -47,6 +47,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+@org.junit.runner.RunWith(org.robolectric.RobolectricTestRunner::class)
+@org.robolectric.annotation.Config(sdk = [32], application = android.app.Application::class)
 class ChatEngineTest {
     private val dao = FakeChatDao()
     private val brain = FakeBrain()
@@ -83,7 +85,7 @@ class ChatEngineTest {
     ) { called += it.text("contact"); done("מתקשר.", "Calling ${it.text("contact")}.") }
 
     private val registry = ActionRegistry(
-        setOf(RememberAction(memories), RecallAction(memories), ForgetAction(memories), call) + ListActions(lists).actions, device,
+        setOf(RememberAction(memories), RecallAction(memories), ForgetAction(memories), call) + ListActions(lists, androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()).actions, device,
     )
     private val commands = CommandEngine()
     private val ringing = Ringing()

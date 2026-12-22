@@ -679,4 +679,26 @@
     <string name="feedback_how">זה בדיוק מה שיועתק. אין כאן מפתח, הודעות, שמות או משהו שנאמר. אפשר להדביק את זה בכל מקום שבו מדווחים על הבעיה.</string>
     <string name="feedback_copy">העתקה</string>
     <string name="feedback_copied">הועתק.</string>
+    <string name="setup_step">שלב %1$d מתוך %2$d</string>
+    <string name="setup_hello">שלום, אני אולטרון</string>
+    <string name="setup_hello_text">אני עוזר קולי לטלפון הזה. עוד כמה צעדים קצרים ומתחילים. אפשר לדלג על כל אחד מהם ולחזור אליו אחר כך.</string>
+    <string name="setup_voice">הקול שלי</string>
+    <string name="setup_voice_text">ככה אני נשמע. עוד קולות ומהירות הדיבור נמצאים בהגדרות &gt; קול.</string>
+    <string name="setup_hear">אפשר לשמוע?</string>
+    <string name="setup_permission">הרשאה אחת</string>
+    <string name="setup_permission_text">ההחלטה שלך. בלי ההרשאה, רק החלק הזה לא יעבוד.</string>
+    <string name="setup_key">מוח חכם יותר (לא חובה)</string>
+    <string name="setup_key_text">פקודות הטלפון עובדות גם בלי זה. כדי לקבל תשובות על כל שאלה צריך מפתח Gemini חינמי של Google. זה לוקח כשתי דקות, מגיל 18.</string>
+    <string name="setup_wake">לקרוא לי בשם</string>
+    <string name="setup_wake_text">אומרים \"היי אולטרון\" או \"Hey Ultron\", גם כשהאפליקציה סגורה. כאן אפשר לבדוק שאני שומע.</string>
+    <string name="setup_lock">כשהטלפון נעול</string>
+    <string name="setup_end">הכול מוכן</string>
+    <string name="setup_end_text">אפשר להתחיל. כדאי לנסות לומר או לכתוב:</string>
+    <string name="setup_try">• תדליק את הפנס\n• טיימר לחמש דקות\n• כמה זה 15 אחוז מ-240?\n• תזכור שהמפתחות במגירה\n• מה אתה יודע לעשות?</string>
+    <string name="setup_end_note">אפשר לחזור לכאן דרך הגדרות &gt; צעדים ראשונים. על הרשאות שלא הוזכרו כאן אסביר כשיהיה בהן צורך.</string>
+    <string name="setup_later">להמשיך אחר כך</string>
+    <string name="setup_skip">דילוג</string>
+    <string name="setup_start">מתחילים</string>
+    <string name="setup_again">צעדים ראשונים</string>
+    <string name="setup_again_hint">ההגדרה הקצרה מההתחלה</string>
 </resources>

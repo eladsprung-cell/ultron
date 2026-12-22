@@ -63,6 +63,12 @@ class Lists @Inject constructor(private val dao: ListDao) {
     suspend fun findItem(list: String, text: String): ListItem? = NameMatcher.find(text, dao.itemsNow(list)) { listOf(it.text) }.firstOrNull()
     suspend fun setDone(id: Long, done: Boolean) = dao.setDone(id, done)
     suspend fun delete(id: Long) = dao.delete(id)
+    suspend fun move(item: ListItem, to: String) { dao.add(item.copy(id = 0, list = to)); dao.delete(item.id) }
+    suspend fun rename(list: String, name: String) {
+        create(name)
+        dao.itemsNow(list).forEach { move(it, name.trim()) }
+        dao.deleteList(list)
+    }
     suspend fun clear(list: String) = dao.clear(list)
     suspend fun deleteList(name: String) {
         dao.clear(name)

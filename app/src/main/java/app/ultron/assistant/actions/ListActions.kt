@@ -1,5 +1,10 @@
 package app.ultron.assistant.actions
 
+import app.ultron.assistant.core.action.failed
+import dagger.hilt.android.qualifiers.ApplicationContext
+import app.ultron.assistant.core.phone.launch
+import android.content.Intent
+import android.content.Context
 import app.ultron.assistant.core.action.ActionGroup
 import app.ultron.assistant.core.action.ActionResult
 import app.ultron.assistant.core.action.Arguments
@@ -21,7 +26,7 @@ fun listTitle(list: String) = when (list) {
     else -> LocalizedText(list, list)
 }
 
-class ListActions @Inject constructor(private val lists: Lists) : ActionGroup {
+class ListActions @Inject constructor(private val lists: Lists, @param:ApplicationContext private val context: Context) : ActionGroup {
     private val list = text("list", "שם הרשימה", "tasks, shopping, or the name of a list the user made")
     private val item = text("item", "הפריט", "The item, in the user's words")
 
@@ -98,6 +103,38 @@ class ListActions @Inject constructor(private val lists: Lists) : ActionGroup {
         ) {
             lists.deleteList(it.text("list"))
             done("מחקתי את הרשימה.", "The list is deleted.")
+        },
+        action("list_count", "כמה פריטים ברשימה", "Counts what is still open on a list", list, prepare = ::ready) {
+            val title = listTitle(it.text("list")); val open = lists.itemsOf(it.text("list")).count { item -> !item.done }
+            done("ברשימת ${title.hebrew} יש $open פריטים פתוחים.", "The ${title.english} list has $open open items.")
+        },
+        action("list_uncheck", "ביטול סימון", "Marks an item as not done yet", list, item, prepare = ::existingItem) { lists.setDone(it.id(), false); done("החזרתי: ${it.text("item")}.", "Open again: ${it.text("item")}.") },
+        action("list_clear_done", "מחיקת מה שסומן", "Deletes the items that are already done", list, unlock = true, confirm = true, prepare = { arguments ->
+            existing(arguments) { found, title ->
+                val count = lists.itemsOf(found).count { it.done }
+                if (count == 0) rejected("אין פריטים מסומנים.", "Nothing is marked as done.") else Preparation.Ready(mapOf("list" to found), LocalizedText("למחוק $count פריטים מסומנים מרשימת ${title.hebrew}?", "Delete $count done items from the ${title.english} list?"))
+            }
+        }) { lists.itemsOf(it.text("list")).filter { item -> item.done }.forEach { item -> lists.delete(item.id) }; done("מחקתי את מה שסומן.", "The done items are deleted.") },
+        action("list_find", "האם זה ברשימה", "Tells whether something is on a list", list, item, unlock = true, prepare = { arguments -> existing(arguments) { found, _ -> Preparation.Ready(mapOf("list" to found, "item" to arguments.text("item"))) } }) {
+            val title = listTitle(it.text("list")); val found = lists.findItem(it.text("list"), it.text("item"))
+            when { found == null -> done("לא, ${it.text("item")} לא ברשימת ${title.hebrew}.", "No, ${it.text("item")} is not on the ${title.english} list."); found.done -> done("כן, וזה כבר מסומן.", "Yes, and it is already done."); else -> done("כן, ${found.text} ברשימת ${title.hebrew}.", "Yes, ${found.text} is on the ${title.english} list.") }
+        },
+        action("list_move", "העברה לרשימה אחרת", "Moves an item to another list", item, text("list", "מאיזו רשימה", "The list it is on now"), text("to", "לאיזו רשימה", "The other list"), prepare = { arguments ->
+            existing(arguments) { from, title ->
+                val to = lists.find(arguments.text("to")); val found = lists.findItem(from, arguments.text("item"))
+                when { to == null -> rejected("אין רשימה בשם ${arguments.text("to")}.", "There is no list called ${arguments.text("to")}."); found == null -> rejected("${arguments.text("item")} לא נמצא ברשימת ${title.hebrew}.", "${arguments.text("item")} is not on the ${title.english} list."); else -> Preparation.Ready(mapOf("item" to found.text, "list" to from, "to" to to)) }
+            }
+        }) {
+            val found = lists.findItem(it.text("list"), it.text("item")) ?: return@action failed("הפריט כבר לא שם.", "The item is no longer there.")
+            lists.move(found, it.text("to")); listTitle(it.text("to")).let { title -> done("העברתי את ${found.text} לרשימת ${title.hebrew}.", "Moved ${found.text} to the ${title.english} list.") }
+        },
+        action("list_rename", "שינוי שם של רשימה", "Gives a list another name", list, text("name", "שם חדש", "The new name"), unlock = true, prepare = { arguments ->
+            existing(arguments) { found, _ -> if (found == Lists.TASKS || found == Lists.SHOPPING) rejected("לרשימה הזו יש שם קבוע.", "This list has a fixed name.") else if (arguments.text("name").trim() == found || lists.names().any { it == arguments.text("name").trim() }) rejected("כבר יש רשימה בשם הזה.", "There already is a list with that name.") else Preparation.Ready(mapOf("list" to found, "name" to arguments.text("name").trim())) }
+        }) { lists.rename(it.text("list"), it.text("name")); done("עכשיו קוראים לה ${it.text("name")}.", "It is called ${it.text("name")} now.") },
+        action("list_share", "שיתוף רשימה", "Opens Android's share window with a list. The user chooses who gets it", list, unlock = true, prepare = ::ready) {
+            val open = lists.itemsOf(it.text("list")).filter { item -> !item.done }
+            if (open.isEmpty()) return@action failed("הרשימה ריקה.", "The list is empty.")
+            if (context.launch(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, open.joinToString("\n") { item -> "• ${item.text}" }), null))) done("הרשימה מוכנה. למי לשלוח?", "The list is ready. Who gets it?") else failed("אין לאן לשתף.", "There is no app to share with.")
         },
         action("list_names", "אילו רשימות יש", "Tells which lists the user has") {
             val names = lists.names()

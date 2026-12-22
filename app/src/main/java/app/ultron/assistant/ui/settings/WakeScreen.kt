@@ -151,7 +151,7 @@ private fun Phrases(viewModel: WakeViewModel) = Panel {
 }
 
 @Composable
-private fun TestPanel(viewModel: WakeViewModel, microphone: Boolean) = Panel {
+internal fun TestPanel(viewModel: WakeViewModel, microphone: Boolean) = Panel {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val phrases by viewModel.all.collectAsStateWithLifecycle()
     val test by viewModel.test.collectAsStateWithLifecycle()

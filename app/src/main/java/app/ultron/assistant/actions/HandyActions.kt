@@ -1,0 +1,129 @@
+package app.ultron.assistant.actions
+
+import app.ultron.assistant.core.action.ActionGroup
+import app.ultron.assistant.core.action.ActionResult
+import app.ultron.assistant.core.action.LocalizedText
+import app.ultron.assistant.core.action.UltronAction
+import app.ultron.assistant.core.action.action
+import app.ultron.assistant.core.action.done
+import app.ultron.assistant.core.action.failed
+import app.ultron.assistant.core.action.number
+import app.ultron.assistant.core.action.text
+import app.ultron.assistant.core.command.saidTime
+import app.ultron.assistant.core.handy.Dates
+import app.ultron.assistant.core.handy.Sums
+import app.ultron.assistant.core.handy.Units
+import app.ultron.assistant.core.info.InfoTexts
+import app.ultron.assistant.core.permission.AppPermission
+import app.ultron.assistant.core.schedule.Now
+import app.ultron.assistant.core.speech.Language
+import app.ultron.assistant.core.speech.Say
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
+import java.time.temporal.IsoFields
+import java.util.Locale
+import javax.inject.Inject
+import kotlin.random.Random
+
+private fun both(text: String) = ActionResult.Done(LocalizedText(text, text))
+
+/** Sums, units and small decisions. All of it works without internet. */
+class MathActions @Inject constructor() : ActionGroup {
+    private fun money(value: Double) = String.format(Locale.US, "%.2f", value).removeSuffix(".00")
+
+    override val actions: List<UltronAction> = listOf(
+        action("calculate", "מחשבון", "Works out a sum, such as 15 times 7 or (3+4)*2", text("expression", "התרגיל", "The sum")) {
+            val value = Sums.value(it.text("expression")) ?: return@action failed("לא הבנתי את התרגיל.", "I did not understand the sum.")
+            if (value.isNaN() || value.isInfinite()) failed("אי אפשר לחלק באפס.", "That cannot be divided by zero.") else both(Sums.show(value))
+        },
+        action("unit_convert", "המרת יחידות", "Converts length, weight, volume, speed, area, temperature or data size. Not money", number("amount", "כמה", "How much"), text("from", "מ", "From, such as miles"), text("to", "ל", "To, such as km")) {
+            val from = Units.find(it.text("from")); val to = Units.find(it.text("to"))
+            val value = if (from == null || to == null) null else Units.convert(it.number("amount"), from, to)
+            if (value == null) return@action ActionResult.NotUnderstood(LocalizedText("אני לא מכיר את ההמרה הזאת.", "I do not know that conversion."))
+            val amount = Sums.show(it.number("amount"))
+            val shown = String.format(Locale.US, if (kotlin.math.abs(value) < 1) "%.4f" else "%.2f", value).trimEnd('0').trimEnd('.')
+            done("$amount ${from!!.name.hebrew} הם $shown ${to!!.name.hebrew}.", "$amount ${from.name.english} is $shown ${to.name.english}.")
+        },
+        action("percent_of", "אחוז ממספר", "Works out a percentage of a number", number("percent", "אחוז", "Percent"), number("amount", "מתוך", "Of what")) { both(Sums.show(it.number("percent") * it.number("amount") / 100)) },
+        action("discount_price", "מחיר אחרי הנחה", "The price after a discount", number("percent", "אחוז הנחה", "Percent off"), number("price", "מחיר", "The price before")) {
+            val price = it.number("price"); val off = price * it.number("percent") / 100
+            done("${money(price - off)} אחרי ההנחה. חוסכים ${money(off)}.", "${money(price - off)} after the discount. You save ${money(off)}.")
+        },
+        action("bill_split", "חלוקת חשבון", "Splits a bill between people, with a tip if wanted", number("amount", "סכום", "The bill"), number("people", "כמה אנשים", "How many people"), number("tip", "אחוז טיפ", "Tip in percent", required = false)) {
+            val people = it.number("people"); if (people < 1) return@action failed("בין כמה אנשים?", "Between how many people?")
+            val tip = it.numberOrNull("tip") ?: 0.0; val all = it.number("amount") * (1 + tip / 100)
+            if (tip == 0.0) done("${money(all / people)} לכל אחד.", "${money(all / people)} each.") else done("${money(all / people)} לכל אחד. ביחד ${money(all)} עם הטיפ.", "${money(all / people)} each. ${money(all)} in all with the tip.")
+        },
+        action("tip_amount", "כמה טיפ להשאיר", "Works out the tip on a bill", number("amount", "סכום", "The bill"), number("percent", "אחוז", "Percent. 12 when left out", required = false)) {
+            val percent = it.numberOrNull("percent") ?: 12.0; val tip = it.number("amount") * percent / 100
+            done("טיפ של ${Sums.show(percent)} אחוז הוא ${money(tip)}, וביחד ${money(tip + it.number("amount"))}.", "A ${Sums.show(percent)} percent tip is ${money(tip)}, and ${money(tip + it.number("amount"))} in all.")
+        },
+        action("coin_flip", "הטלת מטבע", "Flips a coin") { if (Random.nextBoolean()) done("עץ.", "Heads.") else done("פלי.", "Tails.") },
+        action("dice_roll", "הטלת קוביות", "Rolls one or more dice", number("dice", "כמה קוביות", "How many. 1 when left out", required = false)) {
+            val rolled = List((it.numberOrNull("dice") ?: 1.0).toInt().coerceIn(1, 10)) { Random.nextInt(1, 7) }
+            if (rolled.size == 1) both("${rolled[0]}") else done("${rolled.joinToString(", ")}. ביחד ${rolled.sum()}.", "${rolled.joinToString(", ")}. Together ${rolled.sum()}.")
+        },
+        action("random_number", "מספר אקראי", "Picks a random whole number between two numbers", number("from", "מ", "The lowest"), number("to", "עד", "The highest")) {
+            val a = it.number("from").toLong(); val b = it.number("to").toLong(); both("${Random.nextLong(minOf(a, b), maxOf(a, b) + 1)}")
+        },
+        action("pick_one", "בחירה בין אפשרויות", "Picks one of several options by chance", text("options", "האפשרויות", "The options, separated by commas or 'or'")) {
+            val all = it.text("options").split(Regex("""\s*,\s*(?:or |או )?|\s+(?:or|and|או|לבין)\s+|\s+(?=ל?בין )|\s+ו(?=[א-ת]{2})""")).map { one -> one.trim().removePrefix("לבין ") }.filter(String::isNotBlank)
+            if (all.size < 2) failed("בין מה למה?", "Between what and what?") else both(all.random())
+        },
+        action("spell_word", "איות מילה", "Spells a word letter by letter", text("word", "המילה", "The word")) { both(it.text("word").trim().split(' ').joinToString(" · ") { word -> word.uppercase().toList().joinToString(", ") }) },
+        action("say_text", "לומר משהו בקול", "Says the user's own words back", text("text", "מה לומר", "The words")) { both(it.text("text")) },
+    )
+}
+
+/** Dates and times that can be worked out on the phone. */
+class DateActions @Inject constructor(private val now: Now, private val info: InfoTexts) : ActionGroup {
+    private fun moment(): LocalDateTime = LocalDateTime.ofInstant(Instant.ofEpochMilli(now.millis()), ZoneId.systemDefault())
+    private fun today() = moment().toLocalDate()
+    private val date = text("date", "תאריך", "A date in the user's words or as 2026-12-31")
+    private fun read(words: String): LocalDate? = saidTime(words, moment())?.time?.toLocalDate()
+    private fun full(day: LocalDate) = LocalizedText("${Say.day(day.dayOfWeek).hebrew}, ${Say.date(day).hebrew} ${day.year}", "${Say.day(day.dayOfWeek).english}, ${Say.date(day).english}, ${day.year}")
+    private fun inDays(days: Long) = when (days) { 0L -> LocalizedText("היום", "today"); 1L -> LocalizedText("מחר", "tomorrow"); 2L -> LocalizedText("עוד יומיים", "in 2 days"); else -> LocalizedText("עוד $days ימים", "in $days days") }
+    private val unclear = failed("לא הבנתי את התאריך.", "I did not understand the date.")
+
+    override val actions: List<UltronAction> = listOf(
+        action("world_time", "מה השעה בעיר אחרת", "The time in another city or country", text("city", "עיר", "City or country")) {
+            val zone = Dates.zone(it.text("city")) ?: return@action failed("אני לא מכיר את השעה ב${it.text("city")}.", "I do not know the time in ${it.text("city")}.")
+            val there = Instant.ofEpochMilli(now.millis()).atZone(zone).toLocalDateTime()
+            val day = ChronoUnit.DAYS.between(today(), there.toLocalDate())
+            done("ב${it.text("city")} השעה ${Say.time(there)}" + when (day) { 1L -> ", כבר מחר."; -1L -> ", עדיין אתמול."; else -> "." }, "It is ${Say.time(there)} in ${it.text("city")}" + when (day) { 1L -> ", already tomorrow."; -1L -> ", still yesterday."; else -> "." })
+        },
+        action("days_until", "כמה ימים עד תאריך", "Counts the days until a date", date) {
+            val day = read(it.text("date")) ?: return@action unclear
+            val count = ChronoUnit.DAYS.between(today(), day)
+            done("${full(day).hebrew}: ${inDays(count).hebrew}.", "${full(day).english}: ${inDays(count).english}.")
+        },
+        action("date_after", "איזה תאריך יהיה בעוד כמה ימים", "The date a number of days from now", number("days", "ימים", "How many days")) {
+            val days = it.number("days"); if (kotlin.math.abs(days) > 40_000) return@action failed("זה רחוק מדי.", "That is too far.")
+            val day = full(today().plusDays(days.toLong())); done("${day.hebrew}.", "${day.english}.")
+        },
+        action("weekday_of", "איזה יום בשבוע", "The day of the week of a date", date) { val day = read(it.text("date")) ?: return@action unclear; full(day).let { said -> done("${said.hebrew}.", "${said.english}.") } },
+        action("week_number", "מספר השבוע", "The number of this week, by the international count") {
+            val week = today().get(IsoFields.WEEK_OF_WEEK_BASED_YEAR); done("שבוע $week, לפי הספירה הבינלאומית שמתחילה ביום שני.", "Week $week, by the international count that starts on Monday.")
+        },
+        action("hebrew_date", "התאריך העברי", "Today's date in the Hebrew calendar") { Dates.hebrew(today()).let { done("${it.hebrew}. התאריך העברי מתחלף בשקיעה.", "${it.english}. The Hebrew date changes at sunset.") } },
+        action("jewish_holiday", "מתי החג", "When a Jewish holiday is, or which one is next", text("name", "שם החג", "The holiday. Leave out for the next one", required = false)) {
+            val wanted = it.textOrNull("name")
+            val (name, day) = (if (wanted == null) Dates.nextHoliday(today()) else Dates.holiday(wanted, today())) ?: return@action failed("אני לא מכיר את החג הזה.", "I do not know that holiday.")
+            val when_ = inDays(ChronoUnit.DAYS.between(today(), day))
+            done("${name.hebrew}: ${full(day).hebrew}, ${when_.hebrew}. מתחיל בערב שלפני.", "${name.english}: ${full(day).english}, ${when_.english}. It starts the evening before.")
+        },
+        action("sun_times", "זריחה ושקיעה", "When the sun rises and sets today, where the phone is", permissions = setOf(AppPermission.LOCATION)) {
+            val place = info.place(null, Language.HEBREW) ?: return@action failed("לא הצלחתי למצוא את המיקום.", "I could not find the location.")
+            val sun = Dates.sun(today(), place.latitude, place.longitude, ZoneId.systemDefault()) ?: return@action failed("היום השמש לא זורחת או לא שוקעת כאן.", "Today the sun does not rise or set here.")
+            done("זריחה ב-${sun.first}, שקיעה ב-${sun.second}.", "Sunrise at ${sun.first}, sunset at ${sun.second}.")
+        },
+        action("moon_phase", "מצב הירח", "What the moon looks like tonight") {
+            val phase = Dates.moon(Instant.ofEpochMilli(now.millis())); val full = Dates.daysToFullMoon(phase)
+            val name = Dates.moonName(phase)
+            done("${name.hebrew}. " + if (full in 1..28) "ירח מלא בעוד $full ימים בערך." else "הירח מלא עכשיו.", "${name.english.replaceFirstChar(Char::uppercase)}. " + if (full in 1..28) "A full moon in about $full days." else "The moon is full now.")
+        },
+    )
+}

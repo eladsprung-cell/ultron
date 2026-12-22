@@ -1,5 +1,6 @@
 package app.ultron.assistant.core.command
 
+import app.ultron.assistant.core.handy.Sums
 import app.ultron.assistant.core.routine.RoutineParser
 import app.ultron.assistant.core.action.ActionCall
 import app.ultron.assistant.core.memory.MemoryCommandParser
@@ -22,6 +23,7 @@ class CommandEngine @Inject constructor() {
 
     /** The commands in [text], in order. Empty when the sentence is not clearly a command. */
     fun parse(text: String, now: LocalDateTime = LocalDateTime.now()): List<ActionCall> {
+        Sums.parse(text)?.let { return listOf(it) }
         RoutineParser.parse(text) { commands(it, now) }?.let { return listOf(it) }
         return commands(text, now)
     }
@@ -38,6 +40,8 @@ class CommandEngine @Inject constructor() {
     private class Found(val call: ActionCall, val splittable: Boolean)
 
     private fun one(text: String, now: LocalDateTime): Found? {
+        // "Remember where I parked" saves the place itself. Any other "remember" is a memory.
+        if (PARKED.containsMatchIn(text)) match(text, now, emptySet())?.takeIf { it.call.id == "parking_save" }?.let { return Found(it.call.also { call -> call.said = text }, splittable = false) }
         MemoryCommandParser.parse(text)?.let { return Found(it, splittable = false) }
         val match = match(text, now, emptySet()) ?: return null
         return Found(match.call.also { it.said = text }, match.splittable)
@@ -72,10 +76,12 @@ class CommandEngine @Inject constructor() {
     }
 
     private companion object {
-        val FILES = listOf("phone", "sound", "time", "lists", "messages", "control", "info", "home", "offline", "routines")
+        val FILES = listOf("phone", "sound", "time", "lists", "messages", "control", "info", "home", "offline", "routines", "handy")
 
         /** Between two commands: "and", "then", a comma, or a Hebrew ו at the start of a word. */
         val JOINT = Regex("""\s*(?:,|;|\.)\s+(?:and |then |and then |ואז |אחר כך )?|\s+(?:and then|and|then|ואז|ואחר כך)\s+|\s+ו(?=[א-ת]{3})""", RegexOption.IGNORE_CASE)
+
+        val PARKED = Regex("park|חני|חונה", RegexOption.IGNORE_CASE)
 
         val POLITE_START = Regex(
             """^(?:(?:hey|hi|ok|okay|ultron|please|(?:can|could|would|will) you(?: please)?|i want you to|i need you to|go ahead and|just|""" +

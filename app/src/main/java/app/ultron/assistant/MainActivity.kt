@@ -6,6 +6,8 @@ import app.ultron.assistant.core.profile.Profiles
 import app.ultron.assistant.core.chat.ChatEngine
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
+import app.ultron.assistant.core.settings.Setup
+import app.ultron.assistant.ui.setup.SetupScreen
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
@@ -15,6 +17,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import app.ultron.assistant.core.Navigator
+import app.ultron.assistant.core.Speed
 import app.ultron.assistant.core.settings.SettingsStore
 import app.ultron.assistant.core.wake.Wake
 import app.ultron.assistant.ui.nav.UltronRoot
@@ -32,6 +35,7 @@ class MainActivity : AppCompatActivity() {
     @Inject lateinit var settings: SettingsStore
     @Inject lateinit var profiles: Profiles
     @Inject lateinit var engine: ChatEngine
+    @Inject lateinit var setup: Setup
 
     /** The app is on the screen, so this is a moment when Android allows the microphone to start. */
     override fun onResume() {
@@ -47,11 +51,25 @@ class MainActivity : AppCompatActivity() {
         setContent {
             UltronTheme {
                 val people by profiles.state.collectAsStateWithLifecycle()
-                if (people.kids) KidsScreen() else UltronRoot(navigator.wanted, onShown = { navigator.wanted.value = null })
+                val setupOpen by setup.open.collectAsStateWithLifecycle()
+                if (people.kids) KidsScreen() else if (setupOpen) SetupScreen(setup::finish) else UltronRoot(navigator.wanted, onShown = { navigator.wanted.value = null })
             }
         }
-        if (savedInstanceState == null) propose(intent)
+        if (savedInstanceState == null) {
+            measureStart()
+            propose(intent)
+        }
     }
+
+    /** From the moment Android started the app until its first picture. Only when the app was not already running. */
+    private fun measureStart() {
+        val began = android.os.Process.getStartUptimeMillis()
+        if (measured || android.os.SystemClock.uptimeMillis() - began > 10_000) return
+        measured = true
+        window.decorView.post { Speed.note(Speed.Kind.START, android.os.SystemClock.uptimeMillis() - began) }
+    }
+
+    private companion object { var measured = false }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

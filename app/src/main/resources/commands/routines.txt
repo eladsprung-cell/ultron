@@ -101,30 +101,30 @@ he (תשלח|תשלחי|שלח|שלחי|לשלוח) משוב
 he (תדווח|תדווחי|דווח|דווחי|לדווח) על (בעיה|תקלה|באג)
 
 [proactive_set]
--> which=meetings on=true
+-> which=meetings, on=true
 en (remind|tell|alert|warn) me before [my|every|all] (meetings|meeting|events)
 he (תזכיר|תזכירי) לי לפני [כל] (פגישות|פגישה|אירועים)
--> which=meetings on=false
+-> which=meetings, on=false
 en (dont|do not|stop) (remind|reminding|alert|alerting) me before [my] (meetings|events)
 en turn off [the] meeting (alerts|reminders)
 he (אל תזכיר|אל תזכירי|תפסיק להזכיר|תפסיקי להזכיר) לי לפני [כל] (פגישות|פגישה|אירועים)
--> which=battery on=true
+-> which=battery, on=true
 en (tell|alert|warn) me when the battery is low
 he (תגיד|תגידי|תודיע|תודיעי) לי כשהסוללה (חלשה|נמוכה|נגמרת)
--> which=battery on=false
+-> which=battery, on=false
 en turn off [the] [low] battery (alerts|alert|warnings|warning)
 he (אל תגיד|אל תגידי|אל תודיע|אל תודיעי) לי כשהסוללה (חלשה|נמוכה|נגמרת)
--> which=flights on=true
+-> which=flights, on=true
 en (tell|remind|alert) me about [my] flights
 he (תזכיר|תזכירי) לי על טיסות
--> which=flights on=false
+-> which=flights, on=false
 en turn off [the] flight (alerts|reminders)
 he (אל תזכיר|אל תזכירי) לי על טיסות
--> which=all on=false
+-> which=all, on=false
 en (dont|do not) alert me by yourself
 en turn off [all] [the] proactive (alerts|reminders)
 he (אל תזכיר|אל תזכירי) לי דברים (מעצמך|מיוזמתך)
--> which=all on=true
+-> which=all, on=true
 en turn on [all] [the] proactive (alerts|reminders)
 he (תזכיר|תזכירי) לי דברים (מעצמך|מיוזמתך)
 

@@ -9,6 +9,8 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -81,7 +83,7 @@ private const val CHAT_CAPABILITIES = "chat/capabilities"
 /** Screens that a command can open, by the names used in the phrase files. */
 private val SCREENS = mapOf(
     "lists" to Tab.LISTS.route, "ultron_settings" to Tab.SETTINGS.route, "messages" to Tab.MESSAGES.route, "chat" to CHAT_MAIN,
-    "history" to CHAT_HISTORY, "translate" to SettingsRoute.TRANSLATE, "offline" to SettingsRoute.OFFLINE, "routines" to SettingsRoute.ROUTINES, "profiles" to SettingsRoute.PROFILES,
+    "history" to CHAT_HISTORY, "translate" to SettingsRoute.TRANSLATE, "offline" to SettingsRoute.OFFLINE, "updates" to SettingsRoute.UPDATES, "routines" to SettingsRoute.ROUTINES, "profiles" to SettingsRoute.PROFILES,
     "backup" to SettingsRoute.BACKUP, "feedback" to SettingsRoute.FEEDBACK, "capabilities" to CHAT_CAPABILITIES,
 )
 
@@ -137,7 +139,10 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
                             }
                         },
                         icon = { Icon(painterResource(tab.icon), contentDescription = null) },
-                        label = { Text(stringResource(tab.label), textAlign = TextAlign.Center, maxLines = 1) },
+                        label = {
+                            // Five labels share one line, so large text shrinks here instead of being cut off.
+                            Text(stringResource(tab.label), textAlign = TextAlign.Center, maxLines = 1, softWrap = false, autoSize = TextAutoSize.StepBased(6.sp, MaterialTheme.typography.labelMedium.fontSize, 0.5.sp))
+                        },
                     )
                 }
             }

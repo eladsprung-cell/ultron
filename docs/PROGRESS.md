@@ -252,12 +252,12 @@ Statuses:
 
 | Feature | Status | Notes |
 |---|---|---|
-| Spec check, line by line | not started | |
-| 250+ actions and 1500+ phrasings, counted honestly | not started | |
-| Safety tests | not started | |
-| Reliability tests, including 24 hours of wake word | not started | |
-| Language check on every screen | not started | |
-| Speed and battery measured | not started | |
-| First-start setup for friends | not started | |
-| Version 1.0.0 release and install guide | not started | |
-| Android developer verification options explained | not started | |
+| Spec check, line by line | working | `docs/SPEC_CHECK.md` |
+| 250+ actions and 1500+ phrasings, counted honestly | working | 270 actions, 1,506 written phrases, 45,769 different sentences. Counted by `PhraseTest` |
+| Safety tests | working | Automated. Not tried on a phone |
+| Reliability tests, including 24 hours of wake word | limited | No permissions, no internet, wrong key and restart are tested without a phone. Calls, Bluetooth, battery saver and 24 hours of wake word need the phone |
+| Language check on every screen | working | Every screen in both languages, at normal and 160% text, searched for cut-off text |
+| Speed and battery measured | limited | No numbers yet: they need the phone. The app measures them and shows them in Settings > Send feedback |
+| First-start setup for friends | working | 14 short steps, each can be skipped. Also in Settings > First steps |
+| Version 1.0.0 release and install guide | working | `release/INSTALL.md` |
+| Android developer verification options explained | working | `docs/DEVELOPER_VERIFICATION.md` |

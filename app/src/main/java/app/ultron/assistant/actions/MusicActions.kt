@@ -1,5 +1,8 @@
 package app.ultron.assistant.actions
 
+import app.ultron.assistant.core.action.flag
+import app.ultron.assistant.core.speech.Say
+import app.ultron.assistant.core.action.number
 import app.ultron.assistant.core.action.ActionGroup
 import app.ultron.assistant.core.action.ActionResult
 import app.ultron.assistant.core.action.LocalizedText
@@ -19,11 +22,25 @@ class MusicActions @Inject constructor(private val players: Players) : ActionGro
         if (players.press(key)) ActionResult.Done(said) else failed("אין כרגע נגן פתוח. קודם פותחים אפליקציית מוזיקה.", "No player is open now. Open a music app first.")
     }
 
+    private val cannot = failed("האפליקציה שמנגנת לא מאפשרת את זה, או שלא מתנגן כלום.", "The app that is playing does not allow this, or nothing is playing.")
+
     override val actions = listOf(
         key("music_play", "המשך נגינה", "Continues the music", MusicKey.PLAY, LocalizedText("מנגן.", "Playing.")),
         key("music_pause", "עצירת המוזיקה", "Pauses the music", MusicKey.PAUSE, LocalizedText("עצרתי את המוזיקה.", "Paused.")),
         key("music_next", "השיר הבא", "Skips to the next song", MusicKey.NEXT, LocalizedText("השיר הבא.", "Next song.")),
         key("music_previous", "השיר הקודם", "Goes back to the previous song", MusicKey.PREVIOUS, LocalizedText("השיר הקודם.", "Previous song.")),
+        action("music_restart", "השיר מההתחלה", "Plays the song again from its beginning", permissions = needed) { if (players.seek(0)) done("מההתחלה.", "From the beginning.") else cannot },
+        action("music_seek", "קפיצה קדימה או אחורה", "Jumps forward or back in a song, a video or a podcast", number("seconds", "שניות", "Seconds. Below zero goes back"), flag("back", "אחורה", "True to go back", required = false), permissions = needed) {
+            val seconds = it.number("seconds") * if (it.values["back"] == true) -1 else 1; val (at, length) = players.position() ?: return@action cannot
+            if (!players.seek((at + (seconds * 1000).toLong()).coerceIn(0, length))) cannot else Say.duration(kotlin.math.abs(seconds).toLong()).let { said -> if (seconds < 0) done("${said.hebrew} אחורה.", "Back ${said.english}.") else done("${said.hebrew} קדימה.", "Forward ${said.english}.") }
+        },
+        action("music_speed", "מהירות הנגינה", "Changes how fast a podcast or video plays, if the app allows it", number("times", "פי כמה", "1 is normal, 1.5 is faster"), permissions = needed) {
+            val times = it.number("times").toFloat(); if (times !in 0.25f..3f) return@action failed("המהירות היא בין רבע לפי 3.", "The speed is between a quarter and 3 times.")
+            if (players.speed(times)) done("המהירות: $times.", "Speed: $times.") else cannot
+        },
+        action("music_left", "כמה נשאר בשיר", "How much of the song, video or podcast is left", permissions = needed) {
+            val (at, length) = players.position() ?: return@action failed("האפליקציה לא מגלה את זה.", "The app does not tell that."); Say.duration((length - at) / 1000).let { said -> done("נשארו ${said.hebrew}.", "${said.english} left.") }
+        },
         action("music_status", "מה מתנגן", "Tells which song is playing", permissions = needed) {
             val now = players.now()
             when {

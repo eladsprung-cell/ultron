@@ -20,6 +20,7 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import app.ultron.assistant.R
+import app.ultron.assistant.core.Speed
 import app.ultron.assistant.core.chat.ChatEngine
 import app.ultron.assistant.core.schedule.inAppLanguage
 import app.ultron.assistant.core.schedule.openApp
@@ -202,6 +203,7 @@ class WakeService : Service() {
             val manager = getSystemService(BatteryManager::class.java)
             charging = manager.isCharging
             battery = manager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+            Speed.battery(battery, charging)
         }
         return when {
             wake.pausedByUser.value -> PauseReason.USER
@@ -221,6 +223,7 @@ class WakeService : Service() {
         override fun onWake(phrase: WakePhrase, feed: AudioFeed) {
             this@WakeService.feed = feed
             wake.countWake()
+            Speed.wakeHeard()
             scope.launch { window.wake(feed) }
         }
 

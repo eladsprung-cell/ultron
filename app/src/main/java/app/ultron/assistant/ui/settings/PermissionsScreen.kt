@@ -27,7 +27,6 @@ import app.ultron.assistant.ui.components.SectionTitle
 @Composable
 fun PermissionsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val ui by viewModel.permissions.collectAsStateWithLifecycle()
-    val context = LocalContext.current
     LifecycleResumeEffect(viewModel) {
         viewModel.refreshPermissions()
         onPauseOrDispose { }
@@ -39,19 +38,7 @@ fun PermissionsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltVie
         if (ui.advancedProtection) AdvancedProtectionWarning()
         SectionTitle(R.string.permissions_now)
         now.forEach { (permission, status) ->
-            PermissionPanel(permission, status) {
-                val openSettings = { context.startActivity(viewModel.settingsIntent(permission)) }
-                val ask = rememberLauncherForActivityResult(RequestMultiplePermissions()) { results ->
-                    viewModel.refreshPermissions()
-                    // Android stops showing its dialog after two refusals. Then only settings help.
-                    if (results.values.any { !it }) openSettings()
-                }
-                if (status == PermissionStatus.OFF && permission.runtime.isNotEmpty()) {
-                    BigButton(R.string.allow) { ask.launch(permission.runtime.toTypedArray()) }
-                } else {
-                    BigButton(R.string.open_settings, onClick = openSettings)
-                }
-            }
+            AskPermission(permission, status, viewModel)
         }
         SectionTitle(R.string.permissions_later)
         Hint(stringResource(R.string.permissions_later_note))
@@ -62,6 +49,23 @@ fun PermissionsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltVie
 @Composable
 fun AdvancedProtectionWarning() = Panel {
     Text(stringResource(R.string.aap_warning), color = MaterialTheme.colorScheme.error)
+}
+
+/** A permission with its reason, and the button that asks for it. */
+@Composable
+internal fun AskPermission(permission: AppPermission, status: PermissionStatus, viewModel: SettingsViewModel) = PermissionPanel(permission, status) {
+    val context = LocalContext.current
+    val openSettings = { context.startActivity(viewModel.settingsIntent(permission)) }
+    val ask = rememberLauncherForActivityResult(RequestMultiplePermissions()) { results ->
+        viewModel.refreshPermissions()
+        // Android stops showing its dialog after two refusals. Then only settings help.
+        if (results.values.any { !it }) openSettings()
+    }
+    if (status == PermissionStatus.OFF && permission.runtime.isNotEmpty()) {
+        BigButton(R.string.allow) { ask.launch(permission.runtime.toTypedArray()) }
+    } else {
+        BigButton(R.string.open_settings, onClick = openSettings)
+    }
 }
 
 @Composable

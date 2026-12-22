@@ -16,8 +16,8 @@ fun text(name: String, hebrew: String, english: String, required: Boolean = true
     ActionParameter(name, ParameterType.TEXT, LocalizedText(hebrew, english), required)
 fun number(name: String, hebrew: String, english: String, required: Boolean = true) =
     ActionParameter(name, ParameterType.NUMBER, LocalizedText(hebrew, english), required)
-fun flag(name: String, hebrew: String, english: String) =
-    ActionParameter(name, ParameterType.BOOLEAN, LocalizedText(hebrew, english))
+fun flag(name: String, hebrew: String, english: String, required: Boolean = true) =
+    ActionParameter(name, ParameterType.BOOLEAN, LocalizedText(hebrew, english), required)
 
 fun done(hebrew: String, english: String): ActionResult = ActionResult.Done(LocalizedText(hebrew, english))
 fun failed(hebrew: String, english: String): ActionResult = ActionResult.Failed(LocalizedText(hebrew, english))

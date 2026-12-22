@@ -97,6 +97,12 @@ class TimerActions @Inject constructor(private val scheduler: Scheduler, private
             scheduler.addTime(it.timer() ?: return@action ActionResult.Failed(None), more)
             Say.duration(more).let { said -> done("הוספתי ${said.hebrew}.", "Added ${said.english}.") }
         },
+        action("timer_restart", "טיימר מחדש", "Starts a running timer again from its full length", name, prepare = ::choose) {
+            val timer = it.timer() ?: return@action ActionResult.Failed(None)
+            scheduler.delete(timer.id)
+            val said = scheduler.startTimer(timer.seconds, timer.label).said()
+            done("התחלתי מחדש: ${said.hebrew}.", "Started again: ${said.english}.")
+        },
         action("timer_status", "כמה זמן נשאר", "Tells how much time is left on the timers") {
             val timers = scheduler.timers()
             if (timers.isEmpty()) return@action ActionResult.Done(None)
@@ -151,6 +157,25 @@ class AlarmActions @Inject constructor(
             scheduler.find((it.values.getValue("id") as Number).toLong())?.let { alarm -> scheduler.enable(alarm, false) }
             done("כיביתי את השעון המעורר.", "The alarm is off.")
         },
+        action(
+            "alarm_change", "שינוי שעת השעון המעורר", "Moves an alarm to another time", text("to", "לאיזו שעה", "The new time, such as 2026-12-31T07:00"),
+            text("time", "השעה הנוכחית", "The alarm's time now, if the user said one", required = false),
+            prepare = { arguments ->
+                val wanted = arguments.time()
+                val all = alarms()
+                val found = if (wanted == null) all else all.filter { it.time.minute == wanted.minute && it.time.hour % 12 == wanted.hour % 12 }
+                fun values(alarm: Scheduled) = mapOf("id" to alarm.id, "to" to arguments.text("to"))
+                when (found.size) {
+                    0 -> rejected("אין שעון מעורר כזה.", "There is no such alarm.")
+                    1 -> Preparation.Ready(values(found[0]))
+                    else -> Preparation.Choose(LocalizedText("איזה שעון מעורר?", "Which alarm?"), found.map { Choice(Say.time(it.time) + if (it.label.isBlank()) "" else " · ${it.label}", values(it)) })
+                }
+            },
+        ) {
+            val to = runCatching { LocalDateTime.parse(it.text("to")) }.getOrNull() ?: return@action failed("לא הבנתי את השעה.", "I did not understand the time.")
+            val moved = scheduler.find((it.values.getValue("id") as Number).toLong())?.let { alarm -> scheduler.move(alarm, to) } ?: return@action failed("השעה הזו כבר עברה.", "That time has already passed.")
+            moved.said().let { said -> done("השעון המעורר יצלצל ${said.hebrew}.", "The alarm will ring ${said.english}.") }
+        },
         action("alarm_cancel_all", "כיבוי כל השעונים המעוררים", "Switches all alarms off. They stay in the list") {
             alarms().forEach { alarm -> scheduler.enable(alarm, false) }
             done("כל השעונים המעוררים כבויים.", "All alarms are off.")
@@ -203,6 +228,17 @@ class ReminderActions @Inject constructor(private val scheduler: Scheduler) : Ac
                 LocalizedText(all.joinToString("\n") { (text, at) -> "$text, ${at.hebrew}." }, all.joinToString("\n") { (text, at) -> "$text, ${at.english}." }),
                 isPrivate = true,
             )
+        },
+        action(
+            "reminder_change", "הזזת תזכורת", "Moves a reminder to another time", text("name", "איזו תזכורת", "Words from the reminder"), text("to", "מתי", "The new time, such as 2026-12-31T07:00"), unlock = true,
+            prepare = { arguments ->
+                val found = NameMatcher.find(arguments.text("name"), reminders()) { listOf(it.label) }.firstOrNull()
+                if (found == null) rejected("לא מצאתי תזכורת כזו.", "I could not find such a reminder.") else Preparation.Ready(mapOf("id" to found.id, "to" to arguments.text("to")))
+            },
+        ) {
+            val to = runCatching { LocalDateTime.parse(it.text("to")) }.getOrNull() ?: return@action failed("לא הבנתי את השעה.", "I did not understand the time.")
+            val moved = scheduler.find((it.values.getValue("id") as Number).toLong())?.let { reminder -> scheduler.move(reminder, to) } ?: return@action failed("השעה הזו כבר עברה.", "That time has already passed.")
+            Say.moment(moved.time, scheduler.localNow().toLocalDate()).let { said -> done("אזכיר ${said.hebrew}: ${moved.label}", "I will remind you ${said.english}: ${moved.label}") }
         },
         action(
             "reminder_cancel", "מחיקת תזכורת", "Deletes a reminder", text("name", "איזו תזכורת", "Words from the reminder. Leave out for the newest one", required = false),

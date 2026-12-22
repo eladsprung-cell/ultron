@@ -1,5 +1,9 @@
 package app.ultron.assistant.di
 
+import app.ultron.assistant.actions.UltronActions
+import app.ultron.assistant.actions.PhoneToolActions
+import app.ultron.assistant.actions.DateActions
+import app.ultron.assistant.actions.MathActions
 import app.ultron.assistant.core.phone.Earbuds
 import app.ultron.assistant.core.phone.AndroidEarbuds
 import app.ultron.assistant.core.routine.AndroidAlertBox
@@ -154,6 +158,10 @@ interface ActionsModule {
     @Binds @IntoSet fun home(group: HomeActions): ActionGroup
     @Binds @IntoSet fun offline(group: OfflineActions): ActionGroup
     @Binds @IntoSet fun routines(group: RoutineActions): ActionGroup
+    @Binds @IntoSet fun math(group: MathActions): ActionGroup
+    @Binds @IntoSet fun dates(group: DateActions): ActionGroup
+    @Binds @IntoSet fun phoneTools(group: PhoneToolActions): ActionGroup
+    @Binds @IntoSet fun ultron(group: UltronActions): ActionGroup
     @Binds @IntoSet fun people(group: PeopleActions): ActionGroup
 
     companion object {

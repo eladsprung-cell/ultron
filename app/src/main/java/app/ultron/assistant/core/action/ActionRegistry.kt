@@ -1,6 +1,8 @@
 package app.ultron.assistant.core.action
 
+import app.ultron.assistant.core.ErrorLog
 import app.ultron.assistant.core.permission.AppPermission
+import kotlin.coroutines.cancellation.CancellationException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -50,7 +52,8 @@ class ActionRegistry @Inject constructor(
         if (invalid.isNotEmpty()) return ActionResult.InvalidArguments(invalid)
         blockedBy(action.definition, unattended)?.let { return it }
 
-        return when (val prepared = action.prepare(arguments)) {
+        val prepared = safely(id, { return it }) { action.prepare(arguments) }
+        return when (prepared) {
             is Preparation.Rejected -> ActionResult.Failed(prepared.reason)
             is Preparation.NotUnderstood -> ActionResult.NotUnderstood(prepared.reason)
             is Preparation.Choose -> ActionResult.ChoiceRequired(PendingChoice(action, prepared.question, prepared.options))
@@ -58,14 +61,26 @@ class ActionRegistry @Inject constructor(
                 val question = prepared.question ?: action.definition.description
                 ActionResult.ConfirmationRequired(PendingAction(action, prepared.arguments, question))
             } else {
-                action.execute(prepared.arguments)
+                action.runSafely(prepared.arguments)
             }
         }
     }
 
+    private suspend fun UltronAction.runSafely(arguments: Map<String, Any>): ActionResult = safely(definition.id, { it }) { execute(arguments) }
+
+    /** One action that breaks, for example because a phone does something unusual, must not close the whole app. */
+    private inline fun <T> safely(id: String, broken: (ActionResult) -> T, block: () -> T): T = try {
+        block()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        ErrorLog.note("action $id", e)
+        broken(ActionResult.Failed(Broken))
+    }
+
     /** Call this only after the user said or tapped yes to [PendingAction.question]. */
     suspend fun confirm(pending: PendingAction): ActionResult =
-        blockedBy(pending.action.definition) ?: pending.action.execute(pending.arguments)
+        blockedBy(pending.action.definition) ?: pending.action.runSafely(pending.arguments)
 
     /**
      * Call this only with an option the user picked from [PendingChoice.options]. Picking who to call
@@ -73,7 +88,7 @@ class ActionRegistry @Inject constructor(
      */
     suspend fun choose(pending: PendingChoice, choice: Choice): ActionResult {
         require(choice in pending.options)
-        return blockedBy(pending.action.definition) ?: pending.action.execute(choice.arguments)
+        return blockedBy(pending.action.definition) ?: pending.action.runSafely(choice.arguments)
     }
 
     /** While it is locked, someone else may be holding the phone. */
@@ -125,6 +140,8 @@ class ActionRegistry @Inject constructor(
 
     private companion object {
         val NotForKids = LocalizedText("זה לא זמין במצב ילדים.", "This is not available in Kids Mode.")
+
+        val Broken = LocalizedText("משהו השתבש, ולא הצלחתי לעשות את זה.", "Something went wrong and I could not do it.")
 
         /** Letters, digits and underscores only, which is also safe as a cloud function name. */
         val ID_FORMAT = Regex("[a-z][a-z0-9_]{1,63}")

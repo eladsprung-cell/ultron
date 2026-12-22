@@ -1,5 +1,6 @@
 package app.ultron.assistant.core.chat
 
+import app.ultron.assistant.core.Speed
 import app.ultron.assistant.core.profile.WhoSpeaks
 import app.ultron.assistant.core.profile.CurrentProfile
 import app.ultron.assistant.core.action.ActionRegistry
@@ -166,7 +167,7 @@ class ChatEngine @Inject constructor(
             try {
                 ears.listen(options).collect { event ->
                     when (event) {
-                        SpeechEvent.Ready -> Unit
+                        SpeechEvent.Ready -> if (feed != null) Speed.listeningStarted()
                         SpeechEvent.Cancelled -> stopRinging()
                         is SpeechEvent.Partial -> mutableState.update { it.copy(heard = event.text) }
                         is SpeechEvent.Failed -> mutableState.update { it.copy(speechError = event.error) }
@@ -205,6 +206,9 @@ class ChatEngine @Inject constructor(
             askBrain(conversation, question.text, spoken = false)
         }
     }
+
+    /** From the next message on. The answer that is being given now still belongs to the old chat. */
+    fun startNew() = mutableState.update { it.copy(conversationId = null) }
 
     fun open(conversationId: Long?) {
         stop()
@@ -252,6 +256,7 @@ class ChatEngine @Inject constructor(
         if (calls.isEmpty()) return askBrain(conversation, text, speak)
         val language = languageOf(text)
         for (call in calls) {
+            val began = System.nanoTime() / 1_000_000
             var result = runWithQuestions(call.id, call.arguments, language, speak, byUser = true)
             val tried = mutableSetOf(call.id)
             while (result is ActionResult.NotUnderstood) {
@@ -265,6 +270,8 @@ class ChatEngine @Inject constructor(
                 chats.shareWithCloud(message)
                 return askBrain(conversation, text, speak)
             }
+            // Only actions that ran at once. A question waits for a person, which says nothing about speed.
+            if (result is ActionResult.Done && confirmation == null && actions.find(call.id)?.needsConfirmation == false) Speed.note(Speed.Kind.COMMAND, System.nanoTime() / 1_000_000 - began)
             val reply = result?.let { texts.result(it, language) } ?: Cancelled.inLanguage(language)
             chats.add(conversation, fromUser = false, text = reply, localOnly = true)
             mutableState.update { it.copy(reply = reply, replyIsPrivate = result !is ActionResult.Done || result.isPrivate) }
@@ -315,6 +322,7 @@ class ChatEngine @Inject constructor(
         val sentences = SentenceSplitter()
         var error: BrainError? = null
         var onPhone: Boolean? = null
+        val asked = System.nanoTime() / 1_000_000
         mutableState.update { it.copy(thinking = true, answer = null) }
         try {
             brain.reply(request(conversation)) { id, arguments -> act(conversation, id, arguments, language, spoken) }
@@ -323,6 +331,7 @@ class ChatEngine @Inject constructor(
                         is BrainEvent.Answering -> onPhone = event.onPhone
                         is BrainEvent.ModelChanged -> mutableState.update { it.copy(modelChange = event) }
                         is BrainEvent.Text -> {
+                            if (answer.isEmpty()) Speed.note(if (onPhone == true) Speed.Kind.PHONE else Speed.Kind.CLOUD, System.nanoTime() / 1_000_000 - asked)
                             if (spoken) sentences.add(event.text).forEach(::say)
                             reveal(answer, event.text)
                         }

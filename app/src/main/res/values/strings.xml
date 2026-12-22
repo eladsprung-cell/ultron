@@ -682,4 +682,26 @@
     <string name="feedback_how">This is exactly what will be copied. There is no key, message, name or anything you said. Paste it wherever you want to report the problem.</string>
     <string name="feedback_copy">Copy</string>
     <string name="feedback_copied">Copied.</string>
+    <string name="setup_step">Step %1$d of %2$d</string>
+    <string name="setup_hello">Hello, I am Ultron</string>
+    <string name="setup_hello_text">I am a voice assistant for this phone. A few short steps and we can start. You can skip any of them and come back later.</string>
+    <string name="setup_voice">My voice</string>
+    <string name="setup_voice_text">This is how I sound. More voices and the speed are in Settings &gt; Voice.</string>
+    <string name="setup_hear">Let me hear you</string>
+    <string name="setup_permission">One permission</string>
+    <string name="setup_permission_text">You decide. Without it, only this part will not work.</string>
+    <string name="setup_key">A smarter brain (optional)</string>
+    <string name="setup_key_text">Phone commands work without this. For answers to any question you need a free Gemini key from Google. It takes about two minutes, for ages 18 and over.</string>
+    <string name="setup_wake">Call me by name</string>
+    <string name="setup_wake_text">Say \"Hey Ultron\" or \"היי אולטרון\", even when the app is closed. Here you can check that I hear you.</string>
+    <string name="setup_lock">On a locked phone</string>
+    <string name="setup_end">All set</string>
+    <string name="setup_end_text">You can start. Try saying or typing:</string>
+    <string name="setup_try">• Turn on the flashlight\n• Set a timer for 5 minutes\n• What is 15 percent of 240?\n• Remember that the keys are in the drawer\n• What can you do?</string>
+    <string name="setup_end_note">This setup is always in Settings &gt; First steps. Permissions I did not mention are asked for when a feature needs them.</string>
+    <string name="setup_later">Finish later</string>
+    <string name="setup_skip">Skip</string>
+    <string name="setup_start">Let\'s start</string>
+    <string name="setup_again">First steps</string>
+    <string name="setup_again_hint">The short setup from the beginning</string>
 </resources>

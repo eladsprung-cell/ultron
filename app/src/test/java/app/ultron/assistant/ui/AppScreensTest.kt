@@ -139,7 +139,22 @@ class AppScreensTest {
     @Inject lateinit var commands: CommandEngine
     @BindValue val interrupt: VoiceInterrupt = object : VoiceInterrupt { override suspend fun awaitVoice() = false }
 
-    @Before fun inject() = hilt.inject()
+    @Inject lateinit var setup: app.ultron.assistant.core.settings.Setup
+    @Inject lateinit var deviceState: app.ultron.assistant.core.action.DeviceState
+    private val cut = mutableListOf<String>()
+
+    @Before fun start() { hilt.inject(); setup.finish() }
+
+    /** Text that does not fit its place, on the screen that is shown now. */
+    private fun lookForCutText(name: String) {
+        compose.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult), useUnmergedTree = true).fetchSemanticsNodes().forEach { node ->
+            val found = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+            compose.runOnUiThread { node.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action?.invoke(found) }
+            found.filter { text ->
+                text.multiParagraph.didExceedMaxLines || (0 until text.lineCount).any { text.isLineEllipsized(it) || text.getLineRight(it) - text.getLineLeft(it) > text.size.width + 2 } || text.multiParagraph.height > text.size.height + 2
+            }.forEach { cut += "$name: ${it.layoutInput.text.text.take(60)}" }
+        }
+    }
 
     @After fun resetLanguage() = AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList())
 
@@ -154,6 +169,7 @@ class AppScreensTest {
     }
 
     private fun picture(name: String) {
+        lookForCutText(name)
         val view: View = compose.activity.window.decorView
         val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
         compose.runOnUiThread { view.draw(Canvas(bitmap)) }
@@ -187,7 +203,7 @@ class AppScreensTest {
             compose.mainClock.advanceTimeByFrame()
             compose.onAllNodesWithContentDescription(text(R.string.chat_retry)).fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithText(answer).assertIsDisplayed()
+        see(answer)
         picture("$prefix-chat-answer")
         compose.onNodeWithContentDescription(text(R.string.chat_history)).performClick()
         compose.mainClock.advanceTimeBy(1_000) // The chat, with the same text, is gone after this.
@@ -271,6 +287,16 @@ class AppScreensTest {
         compose.mainClock.advanceTimeBy(500)
     }
 
+    /** Large text pushes things down the page, so this may have to scroll. */
+    private fun see(words: String) {
+        val node = compose.onNodeWithText(words)
+        if (runCatching { node.assertIsDisplayed() }.isFailure) {
+            compose.mainClock.autoAdvance = true
+            try { node.performScrollTo() } finally { compose.mainClock.autoAdvance = false }
+            node.assertIsDisplayed()
+        }
+    }
+
     private fun press(words: String) {
         val node = compose.onNodeWithText(words)
         compose.mainClock.autoAdvance = true
@@ -320,7 +346,7 @@ class AppScreensTest {
     private fun visitEverything(prefix: String) {
         hubTab(prefix)
         tap(R.string.tab_chat)
-        compose.onNodeWithText(text(R.string.chat_hello)).assertIsDisplayed()
+        see(text(R.string.chat_hello))
         picture("$prefix-chat")
         chat(prefix)
         listsTab(prefix)
@@ -334,7 +360,7 @@ class AppScreensTest {
         tap(R.string.tab_chat)
 
         tap(R.string.tab_settings)
-        compose.onNodeWithText(text(R.string.language)).assertIsDisplayed()
+        see(text(R.string.language))
         picture("$prefix-settings")
 
         listOf(
@@ -361,7 +387,7 @@ class AppScreensTest {
             Triple(R.string.settings_core, R.string.core_preview_note, "core"),
         ).forEach { (link, expected, name) ->
             tap(link)
-            compose.onNodeWithText(text(expected)).assertIsDisplayed()
+            see(text(expected))
             if (link == R.string.feedback) waitFor("Recent errors:", part = true)
             picture("$prefix-$name")
             if (link == R.string.settings_core) {
@@ -377,6 +403,7 @@ class AppScreensTest {
         assertEquals(View.LAYOUT_DIRECTION_LTR, compose.activity.resources.configuration.layoutDirection)
         assertEquals("Settings", text(R.string.tab_settings))
         visitEverything("en")
+        assertEquals("", cut.joinToString("\n"))
     }
 
     @Test fun `every screen works in Hebrew, right to left`() {
@@ -384,6 +411,67 @@ class AppScreensTest {
         assertEquals(View.LAYOUT_DIRECTION_RTL, compose.activity.resources.configuration.layoutDirection)
         assertEquals("הגדרות", text(R.string.tab_settings))
         visitEverything("he")
+        assertEquals("", cut.joinToString("\n"))
+    }
+
+    @Test fun `large text fits in English`() = largeText(AppLanguage.ENGLISH, "en-large")
+    @Test fun `large text fits in Hebrew`() = largeText(AppLanguage.HEBREW, "he-large")
+
+    /** Text at 160%, more than most people choose. Every screen must still work, with nothing cut off. */
+    private fun largeText(language: AppLanguage, prefix: String) {
+        org.robolectric.RuntimeEnvironment.setFontScale(1.6f)
+        try {
+            switchTo(language)
+            assertEquals(1.6f, compose.activity.resources.configuration.fontScale)
+            visitEverything(prefix)
+            setupSteps(prefix)
+            assertEquals("", cut.joinToString("\n"))
+        } finally { org.robolectric.RuntimeEnvironment.setFontScale(1f) }
+    }
+
+    @Test fun `the first start can be walked through and skipped in both languages`() {
+        listOf(AppLanguage.ENGLISH to "en", AppLanguage.HEBREW to "he").forEach { (language, prefix) -> switchTo(language); setupSteps(prefix) }
+        assertEquals("", cut.joinToString("\n"))
+        compose.runOnUiThread { setup.show() }
+        waitFor(text(R.string.setup_hello))
+        compose.onNodeWithText(text(R.string.setup_later)).performClick()
+        waitFor(text(R.string.tab_chat))
+        assertEquals(false, setup.open.value)
+    }
+
+    private fun setupSteps(prefix: String) {
+        compose.runOnUiThread { setup.show() }
+        waitFor(text(R.string.setup_hello))
+        val steps = app.ultron.assistant.ui.setup.SETUP_PERMISSIONS.size + 6
+        repeat(steps) { step ->
+            waitFor(text(R.string.setup_step, step + 1, steps))
+            compose.mainClock.advanceTimeBy(500)
+            picture("$prefix-setup-${step + 1}")
+            val next = listOf(R.string.setup_start, R.string.setup_skip, R.string.next).first { compose.onAllNodes(hasText(text(it)) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
+            compose.onNode(hasText(text(next)) and hasClickAction()).performClick()
+        }
+        waitFor(text(R.string.tab_chat))
+    }
+
+    @Test fun `no permissions, no internet, locked - every command answers and none breaks`() = runBlocking {
+        val now = scheduler.localNow()
+        val bad = mutableListOf<String>()
+        var asked = 0
+        fun samples(phrase: app.ultron.assistant.core.command.Phrase) = Regex("""\{\w+:(\w+)}""").replace(phrase.sentences.first()) { mapOf("number" to "40", "duration" to "5 minutes", "time" to "7:30", "when" to "tomorrow", "days" to "every day")[it.groupValues[1]] ?: "zorba" }
+        // Kids Mode blocks everything after it, and has its own test.
+        commands.phrases.filter { it.action != "kids_on" && it.language == app.ultron.assistant.core.speech.Language.ENGLISH }.distinctBy { it.action }.forEach { phrase ->
+            commands.parse(samples(phrase), now).forEach { call ->
+                // The same as from the AI: nobody confirmed anything.
+                val result = registry.run(call.id, call.arguments)
+                val definition = registry.find(call.id)!!
+                asked++
+                if (result is app.ultron.assistant.core.action.ActionResult.InvalidArguments || result is app.ultron.assistant.core.action.ActionResult.UnknownAction) bad += "${call.id}: $result"
+                if (result is app.ultron.assistant.core.action.ActionResult.Failed && result.reason.english.startsWith("Something went wrong")) bad += "${call.id}: broke"
+                if (definition.requiredPermissions.any { !deviceState.isGranted(it) } && result !is app.ultron.assistant.core.action.ActionResult.PermissionsMissing) bad += "${call.id} ran without its permission: $result"
+            }
+        }
+        assertEquals("", bad.joinToString("\n"))
+        println("Commands tried with nothing allowed: $asked")
     }
 
     @Inject lateinit var diagnostics: app.ultron.assistant.core.backup.Diagnostics
@@ -394,7 +482,13 @@ class AppScreensTest {
         keys.save("AIzaVerySecretKey123")
         app.ultron.assistant.core.ErrorLog.start(compose.activity.cacheDir)
         app.ultron.assistant.core.ErrorLog.note("chat", IllegalStateException("Dana wrote AIzaVerySecretKey123"))
+        app.ultron.assistant.core.Speed.run {
+            start(compose.activity)
+            listOf(900L, 100L, 400L).forEach { note(app.ultron.assistant.core.Speed.Kind.CLOUD, it) }
+            battery(90, false, 1_000); battery(84, false, 1_000 + 8 * 3_600_000)
+        }
         val text = diagnostics.text()
+        assertEquals(text, true, "Gemini: 400 ms (middle of 3, 100 to 900)" in text && "8.0 hours, 90% to 84%" in text)
         assertEquals(text, true, "Gemini key: saved" in text && "IllegalStateException" in text && "Ultron " in text)
         listOf("AIza", "Secret", "Dana").forEach { assertEquals(it, false, it in text) }
     }

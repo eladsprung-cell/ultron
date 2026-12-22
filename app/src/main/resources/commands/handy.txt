@@ -1,0 +1,736 @@
+# Sums, dates, people, places and Ultron's own settings. Plain sums and "5 miles in km" are read by Sums.kt first.
+let open = (תפתח|תפתחי|פתח|פתחי)
+let show = (תראה לי|תראי לי|הצג|הציגי|תציג|תציגי)
+let say = (תגיד|תגידי|תאמר|תאמרי)
+let save = (תשמור|תשמרי|שמור|שמרי|תזכור|תזכרי|זכור|זכרי)
+let share = (שתף|שתפי|תשתף|תשתפי)
+let change = (תשנה|תשני|שנה|שני|תעביר|תעבירי|העבר|העבירי|תזיז|תזיזי|הזז|הזיזי)
+let on = (תפעיל|תפעילי|הפעל|הפעילי|תדליק|תדליקי|הדלק|הדליקי)
+let off = (תכבה|תכבי|כבה|כבי|תבטל|תבטלי|בטל|בטלי)
+let mark = (תסמן|תסמני|סמן|סמני)
+let delete = (תמחק|תמחקי|מחק|מחקי|תנקה|תנקי|נקה|נקי)
+let search = (תחפש|תחפשי|חפש|חפשי)
+
+[calculate]
+en (calculate|compute|work out|solve) {expression:text}
+en how much is the sum {expression:text}
+he (תחשב|תחשבי|חשב|חשבי) [לי] {expression:text}
+he (תפתור|תפתרי|פתור|פתרי) [לי] [את] התרגיל {expression:text}
+
+[unit_convert]
+en how many {to:text} (are|are there) in {amount:number} {from:text}
+en convert the units {amount:number} {from:text} to {to:text}
+he כמה {to:text} (יש|נכנסים) ב{amount:number} {from:text}
+he (תמיר|תמירי|המר|המירי) יחידות {amount:number} {from:text} ל{to:text}
+
+[percent_of]
+en (whats|what is|how much is|calculate) {percent:number} (percent|%) of {amount:number}
+en {percent:number} (percent|%) of {amount:number}
+he כמה (זה|הם) {percent:number} (אחוז|אחוזים|%) (מתוך |מ|של ){amount:number}
+he {percent:number} (אחוז|אחוזים|%) (מתוך |מ|של ){amount:number}
+
+[discount_price]
+en (whats|what is|how much is) {price:number} (with|after) [a] {percent:number} (percent|%) (off|discount)
+en {percent:number} (percent|%) off {price:number}
+en how much is {percent:number} (percent|%) off {price:number}
+he כמה (זה|יוצא|עולה) {price:number} (אחרי|עם) {percent:number} (אחוז|אחוזים|%) הנחה
+he {percent:number} (אחוז|אחוזים|%) הנחה על {price:number}
+he כמה (זה|יוצא) {percent:number} (אחוז|אחוזים|%) הנחה על {price:number}
+
+[bill_split]
+en split [a bill of] {amount:number} [shekels|dollars|euros] (between|among|by) {people:number} [people|of us|ways]
+en split {amount:number} [shekels|dollars|euros] (between|among|by) {people:number} [people] with [a] {tip:number} (percent|%) tip
+en how much does each [person] pay for {amount:number} (between|among) {people:number} [people]
+he (תחלק|תחלקי|חלק|חלקי) [חשבון של] {amount:number} [שקל|שקלים] (בין |ל){people:number} [אנשים|חברים|סועדים]
+he (תחלק|תחלקי|חלק|חלקי) [חשבון של] {amount:number} [שקל|שקלים] בין {people:number} [אנשים] עם {tip:number} (אחוז|אחוזים|%) טיפ
+he כמה כל אחד משלם על {amount:number} [שקל|שקלים] בין {people:number} [אנשים]
+
+[tip_amount]
+en how much [should i] tip [on|for] {amount:number}
+en (whats|what is) the tip (on|for) {amount:number}
+en (calculate|work out) [a|the] {percent:number} (percent|%) tip (on|for) {amount:number}
+he כמה טיפ (להשאיר|לתת|לשים) על [חשבון של] {amount:number}
+he (תחשב|תחשבי|חשב|חשבי) [לי] טיפ (על |ל){amount:number}
+he (תחשב|תחשבי|חשב|חשבי) [לי] טיפ של {percent:number} (אחוז|אחוזים|%) על {amount:number}
+
+[coin_flip]
+en (flip|toss) a coin
+en heads or tails
+en coin (flip|toss)
+he (תטיל|תטילי|הטל|הטילי|תזרוק|תזרקי|זרוק|זרקי) [לי] מטבע
+he עץ או פלי
+
+[dice_roll]
+en (roll|throw) (a die|a dice|the dice|dice)
+en (roll|throw) {dice:number} dice
+en give me a dice roll
+he (תטיל|תטילי|הטל|הטילי|תזרוק|תזרקי|זרוק|זרקי) [לי] (קובייה|קוביה|קוביות)
+he (תטיל|תטילי|הטל|הטילי|תזרוק|תזרקי|זרוק|זרקי) [לי] {dice:number} קוביות
+
+[random_number]
+en (pick|choose|give me|say) a [random] number (between|from) {from:number} (and|to) {to:number}
+en random number (between|from) {from:number} (and|to) {to:number}
+he (תבחר|תבחרי|בחר|בחרי|תן לי|תני לי|תגריל|תגרילי) מספר [אקראי] (בין |מ){from:number} (ל|עד |ועד ){to:number}
+he מספר אקראי (בין |מ){from:number} (ל|עד ){to:number}
+
+[pick_one]
+en (choose|pick|decide) between {options:text}
+en (choose|pick) one of {options:text}
+en help me (choose|decide) between {options:text}
+he (תבחר|תבחרי|בחר|בחרי|תחליט|תחליטי|החלט|החליטי) [לי] בין {options:text}
+he (תבחר|תבחרי|בחר|בחרי) [לי] אחד מ{options:text}
+he (תעזור|תעזרי) לי (לבחור|להחליט) בין {options:text}
+
+[spell_word]
+en (spell|spell out) [the word] {word:text}
+en how (do you|do i|to) spell {word:text}
+he (תאיית|תאייתי|אייתי) [לי] [את] [המילה] {word:text}
+he איך (מאייתים|כותבים) [את] [המילה] {word:text}
+
+[say_text]
+en (repeat after me|say out loud|say aloud) {text:text}
+en say the words {text:text}
+he <say> בקול [רם] {text:text}
+he (תחזור|תחזרי) אחרי {text:text}
+he <say> את המילים {text:text}
+
+[world_time]
+en (what time is it|whats the time|what is the time) in {city:text}
+en [the] time in {city:text}
+en (whats|what is) the hour in {city:text}
+he מה השעה [עכשיו] (ב|אצל ){city:text}
+he איזו שעה [עכשיו] ב{city:text}
+he <say> [לי] מה השעה ב{city:text}
+
+[days_until]
+he בעוד כמה ימים {date:when}
+en how many days (until|till|to|before|left until) {date:when}
+en (count|count the) days (until|till|to) {date:when}
+en how (long|far) (is it|is it until|until) {date:when}
+he כמה ימים (נשארו|נשאר|יש|נותרו) [עד] {date:when}
+he כמה ימים (עד|ל){date:when}
+he [תספור|תספרי] עוד כמה (ימים|זמן) [זה] {date:when}
+
+[date_after]
+en what (date|day) (is|will it be) in {days:number} days
+en what (date|day) is {days:number} days from (now|today)
+en {days:number} days from (now|today)
+he איזה (תאריך|יום) (יהיה|זה|יוצא) [בעוד|עוד] {days:number} ימים
+he מה (התאריך|יהיה התאריך) (בעוד|עוד) {days:number} ימים
+
+[weekday_of]
+en (what|which) day of the week is {date:when}
+en (what|which) weekday is {date:when}
+en on (what|which) day (is|does) {date:when} [fall]
+he (איזה|באיזה) יום בשבוע (זה|יוצא|יהיה|נופל) {date:when}
+he (באיזה|איזה) יום (יוצא|נופל) {date:when}
+
+[week_number]
+en (what|which) week [number] (is it|are we in|is this)
+en (whats|what is) the week number
+en week number
+he (איזה|באיזה) שבוע [בשנה] (אנחנו|זה|עכשיו)
+he מה מספר השבוע
+he מספר השבוע [בשנה]
+
+[hebrew_date]
+en (whats|what is|tell me) the (hebrew|jewish) date [today]
+en (hebrew|jewish) date [today]
+en what date is it in the (hebrew|jewish) calendar
+he מה התאריך העברי [היום]
+he [מה] תאריך עברי [היום]
+he <say> [לי] [את] התאריך העברי
+he מה התאריך (בלוח העברי|לפי הלוח העברי)
+
+[jewish_holiday]
+en when is [the] [next] (jewish holiday|holiday)
+en (whats|what is) the next [jewish] holiday
+en when (is|does) the (holiday|holiday of) {name:text} [start|begin]
+-> name=Passover
+en when (is|does) (passover|pesach) [start|begin]
+-> name=Hanukkah
+en when (is|does) (hanukkah|chanukah) [start|begin]
+-> name=Purim
+en when is purim
+-> name=Rosh Hashanah
+en when is (rosh hashanah|rosh hashana|the jewish new year)
+-> name=Yom Kippur
+en when is yom kippur
+-> name=Sukkot
+en when is sukkot
+-> name=Shavuot
+en when is shavuot
+->
+he מתי [יהיה] החג (הבא|הקרוב)
+he (מה|איזה) (החג הבא|החג הקרוב|חג הבא|חג קרוב)
+he מתי (חל|יוצא|מתחיל) [החג|חג] {name:text}
+he מתי החג {name:text}
+-> name=פסח
+he מתי (פסח|ליל הסדר|חג הפסח)
+-> name=חנוכה
+he מתי (חנוכה|חג החנוכה)
+-> name=פורים
+he מתי (פורים|חג הפורים)
+-> name=ראש השנה
+he מתי ראש השנה
+-> name=יום כיפור
+he מתי (יום כיפור|יום הכיפורים|כיפור)
+-> name=סוכות
+he מתי (סוכות|חג הסוכות)
+-> name=שבועות
+he מתי (שבועות|חג השבועות)
+
+[sun_times]
+en how long until (sunset|sunrise)
+he כמה זמן (נשאר|נותר) (לשקיעה|לזריחה|עד השקיעה|עד הזריחה)
+en (when is|what time is|when does the) (sunrise|sunset|sun rise|sun set) [today]
+en what time does the sun (rise|set|go down|come up) [today]
+en (sunrise|sunset) [time|today]
+he (מתי|באיזו שעה|באיזה שעה) (הזריחה|השקיעה|זריחה|שקיעה) [היום]
+he (מתי|באיזו שעה|באיזה שעה) (השמש שוקעת|השמש זורחת|שוקעת השמש|זורחת השמש) [היום]
+he זמני (הזריחה|השקיעה|זריחה ושקיעה) [היום]
+
+[moon_phase]
+en (whats|what is) the (moon phase|phase of the moon) [today|tonight]
+en (when is the [next] full moon|is it a full moon [today|tonight])
+en (how does|what does) the moon look [like] [today|tonight]
+he מה (מצב הירח|מופע הירח) [היום|הלילה]
+he מתי [יהיה] ירח מלא
+he (האם|) הירח מלא [היום|הלילה]
+he איך הירח נראה [היום|הלילה]
+
+[contact_number]
+en (whats|what is|tell me|show me|find) {contact:name} [phone] number
+en (whats|what is|tell me|show me|find) the [phone] number (of|for) {contact:name}
+en do i have the [phone] number (of|for) {contact:name}
+he מה (המספר|מספר הטלפון|הטלפון|הנייד) של {contact:name}
+he (<show>|<search>) [לי] [את] (המספר|מספר הטלפון|הטלפון) של {contact:name}
+he יש לי [את] (המספר|הטלפון|מספר הטלפון) של {contact:name}
+
+[contact_add]
+en (add|create|save|new) [a] [new] contact [called|named] {name:name}
+en save {name:name} (as a contact|to my contacts|in my contacts)
+en (add|create|save) [a] [new] contact {name:name} [with] number {number:number}
+he (תוסיף|תוסיפי|הוסף|הוסיפי|תיצור|תיצרי|צור|צרי|תשמור|תשמרי) איש קשר [חדש] [בשם] {name:name}
+he (תוסיף|תוסיפי|הוסף|הוסיפי|תשמור|תשמרי) את {name:name} לאנשי הקשר
+he איש קשר חדש [בשם] {name:name}
+he (תוסיף|תוסיפי|תשמור|תשמרי) איש קשר [חדש] {name:name} (מספר|עם המספר) {number:number}
+
+[email_write]
+en (send|write) a mail (saying|that says) {text:text}
+en (write|compose|start|new) [an|a] [new] (email|mail)
+en (write|compose) an email (saying|that says) {text:text}
+en (write|compose) an email about {subject:text}
+he (תכתוב|תכתבי|כתוב|כתבי|תפתח|תפתחי|תתחיל|תתחילי) [לי] (מייל|אימייל|מייל חדש)
+he (תכתוב|תכתבי|כתוב|כתבי) [לי] (מייל|אימייל) (שאומר|עם הטקסט) {text:text}
+he (תכתוב|תכתבי|כתוב|כתבי) [לי] (מייל|אימייל) בנושא {subject:text}
+he (מייל|אימייל) חדש
+
+[share_text]
+en share the (text|words|sentence) {text:text}
+en share this text {text:text}
+he <share> [את] (הטקסט|המילים|המשפט) {text:text}
+he <share> טקסט {text:text}
+
+[where_am_i]
+en (which|what) address am i at
+he תן לי את הכתובת של המקום הזה
+en where am i [now|right now]
+en (whats|what is) (my [current] address|my [current] location|this address)
+en what (street|city) (am i in|am i on|is this)
+he איפה אני [נמצא|נמצאת] [עכשיו]
+he (מה|מהי) (הכתובת שלי|המיקום שלי|הכתובת כאן|הכתובת פה)
+he באיזה (רחוב|מקום) אני [נמצא|נמצאת]
+
+[share_location]
+en share (my location|where i am)
+en send (my location|where i am)
+en (share|send) a link to (my location|where i am)
+he <share> [את] המיקום שלי
+he (תשלח|תשלחי|שלח|שלחי) [את] המיקום שלי
+he <share> איפה אני [נמצא|נמצאת]
+
+[directions_mode]
+-> mode=walking
+en walk [me] to {place:text}
+en (walking directions|the walking way|how do i walk) to {place:text}
+en how long is the walk to {place:text}
+he (איך|כמה זמן) (הולכים|ללכת) [ברגל] ל{place:text}
+he (נווט|נווטי|תנווט|תנווטי) ברגל ל{place:text}
+he דרך ברגל ל{place:text}
+-> mode=bicycling
+en (cycling directions|bike directions|bicycle directions|how do i cycle) to {place:text}
+en (bike|cycle) to {place:text}
+he (נווט|נווטי|תנווט|תנווטי) באופניים ל{place:text}
+he (איך רוכבים|דרך באופניים) ל{place:text}
+-> mode=transit
+en how do i get to {place:text} by (bus|train|public transport|public transit)
+en (bus|train|public transport|transit) (directions|route) to {place:text}
+en (which|what) bus goes to {place:text}
+he איך מגיעים ל{place:text} (באוטובוס|ברכבת|בתחבורה ציבורית)
+he (איזה אוטובוס|איזה קו|איזו רכבת) (מגיע|מגיעה|נוסע|נוסעת) ל{place:text}
+he (נווט|נווטי|תנווט|תנווטי) בתחבורה ציבורית ל{place:text}
+
+[parking_save]
+he (הרכב|האוטו) (חונה|עומד) (כאן|פה)
+en (save|remember) [my|the] (parking spot|parking place|parking|parking location)
+en (save|remember|mark) where i (parked|am parked) [the car|my car]
+en i (parked|parked the car|parked my car) here
+he <save> [את] (מקום החניה|החניה|החנייה|מקום החנייה) [שלי]
+he <save> איפה (חניתי|הרכב חונה|האוטו חונה|החניתי את הרכב|החניתי את האוטו|השארתי את הרכב)
+he חניתי (כאן|פה)
+
+[parking_find]
+en (where is|wheres|find) (my car|the car|my parking spot)
+en where did i park [the car|my car]
+en take me [back] to (my car|the car)
+he איפה (חניתי|הרכב [שלי]|האוטו [שלי]|החניתי את הרכב|החניתי את האוטו|החניה שלי)
+he (קח אותי|קחי אותי|תיקח אותי|תיקחי אותי|תחזיר אותי|תחזירי אותי) (לרכב|לאוטו)
+he (תמצא|תמצאי|מצא|מצאי) [לי] את (הרכב|האוטו) [שלי]
+
+[open_website]
+en (open|go to|visit|show me) the (website|site|web page) {site:text}
+en (browse|surf) to {site:text}
+he <open> [לי] [את] האתר {site:text}
+he <open> אתר {site:text}
+he (תיכנס|תיכנסי|היכנס|היכנסי|תגלוש|תגלשי) ל(אתר |){site:text}
+
+[wikipedia_search]
+en (search|look up|find) {query:text} (on|in) wikipedia
+en (search wikipedia|look in wikipedia|wikipedia) [for] {query:text}
+en what does wikipedia say about {query:text}
+he <search> [לי] [את] {query:text} (בוויקיפדיה|בויקיפדיה)
+he <search> (בוויקיפדיה|בויקיפדיה) [את] {query:text}
+he מה (כתוב|אומרים) (בוויקיפדיה|בויקיפדיה) על {query:text}
+
+[images_search]
+en (search for|find|find me|show me|look for) (pictures|images|photos) of {query:text}
+en (image|picture) search [for] {query:text}
+en what does [a|an|the] {query:text} look like
+he (<search>|<show>|תמצא|תמצאי) [לי] תמונות של {query:text}
+he חיפוש תמונות [של] {query:text}
+he איך (נראה|נראית|נראים|נראות) {query:text}
+
+[store_search]
+en (find|search for|look for) [the|an] app (called|for) {query:text}
+en (search|look in|check) (the play store|google play|the app store) for {query:text}
+en (find|search for|look for) {query:text} (in the play store|on google play|in the app store)
+he <search> [לי] [את] {query:text} (בחנות|בחנות האפליקציות|בגוגל פליי)
+he <search> (בחנות|בחנות האפליקציות|בגוגל פליי) [את] {query:text}
+he <search> [לי] אפליקציה (של |ל|בשם ){query:text}
+
+[emergency_dial]
+-> service=police
+en (call|dial|i need) the police
+en [call] police emergency
+he (תתקשר|תתקשרי|התקשר|התקשרי|תחייג|תחייגי|חייג|חייגי) למשטרה
+he (אני צריך|אני צריכה|תזמין|תזמיני) משטרה
+-> service=ambulance
+en (call|dial|i need|get) an ambulance
+en (call|dial) (emergency|the emergency services|emergency services)
+he (תתקשר|תתקשרי|התקשר|התקשרי|תחייג|תחייגי|חייג|חייגי) (למדא|למגן דוד אדום|לאמבולנס)
+he (אני צריך|אני צריכה|תזמין|תזמיני) אמבולנס
+-> service=fire
+en (call|dial|i need) the (fire department|fire brigade|firefighters)
+en call the fire service
+he (תתקשר|תתקשרי|התקשר|התקשרי|תחייג|תחייגי|חייג|חייגי) (לכבאות|למכבי אש|לכבאים)
+he (אני צריך|אני צריכה|תזמין|תזמיני) (מכבי אש|כבאים)
+
+[volume_panel]
+en (show|open) [the|all] (volume panel|volume controls|volumes|volume sliders)
+en show me [all] the volumes
+he (<open>|<show>) [לי] [את] (לוח העוצמות|כל העוצמות|עוצמות הקול|לוח הווליום)
+he איפה משנים [את] (העוצמות|כל העוצמות)
+
+[battery_charge_time]
+en (is the phone|is my phone) (almost|nearly) charged
+en (when|how long until) (will the battery|will the phone|the battery|the phone) (be full|is full|be charged|is charged)
+en how long (left|) (to charge|until its charged|until charged)
+en how much longer (to charge|does it need to charge)
+he (מתי|עוד כמה זמן) (הסוללה|הטלפון) (תהיה מלאה|יהיה טעון|תהיה טעונה|ייטען|תיטען)
+he כמה זמן (נשאר|נותר) (לטעינה|לטעון|עד שהסוללה מלאה|עד שהטלפון טעון)
+
+[battery_health]
+en (hows|how is|whats|what is|check) [the|my] battery (health|temperature|condition)
+en how (hot|warm) is (the|my) (battery|phone)
+en battery (health|temperature)
+en is the (battery|phone) (too hot|overheating)
+he (מה|מהי|תבדוק את|תבדקי את) (בריאות הסוללה|טמפרטורת הסוללה|מצב הבריאות של הסוללה|החום של הסוללה)
+he (כמה|האם|) (הסוללה|הטלפון) (חם|חמה|חם מדי|חמה מדי|מתחמם|מתחממת)
+
+[memory_status]
+en how much (ram|working memory) (is free|is left|do i have|is used)
+en (check|show) [the|my] ram
+en ram (status|usage)
+he כמה (ראם|זיכרון עבודה|זיכרון RAM) (פנוי|נשאר|יש|תפוס)
+he (מה מצב|תבדוק את|תבדקי את) (הראם|זיכרון העבודה|זיכרון ה-RAM)
+
+[uptime]
+en how long has (the|my|this) phone been (on|running)
+en when (was the phone|did the phone) (last restarted|restarted|restart|last restart)
+en phone uptime
+en (when|how long ago) did i [last] restart (the|my) phone
+he כמה זמן הטלפון (דלוק|פועל|עובד)
+he מתי הטלפון (הופעל מחדש|הותחל מחדש|נדלק)
+
+[ip_address]
+en (whats|what is|show me|tell me) (my|the) ip [address]
+en ip address
+he מה (ה-IP שלי|כתובת ה-IP [שלי]|כתובת האיי פי [שלי]|האיי פי שלי)
+he (<show>|<say>) [לי] [את] כתובת (ה-IP|האיי פי)
+
+[next_alarm]
+en when (does|will) the next alarm (ring|go off)
+en (whats|what is) the next alarm on the phone
+en when will i be woken [up]
+he מתי (מצלצל|יצלצל) (השעון המעורר הבא|השעון הבא|המעורר הבא)
+he מה השעון המעורר הבא
+he מתי (יעירו אותי|אני קם|אני קמה|אני אמור לקום|אני אמורה לקום)
+
+[call_answer]
+en (answer|pick up|take|accept) [the|this] (call|phone)
+en answer it
+he (תענה|תעני|ענה|עני) (לשיחה|לטלפון|לשיחה הזאת)
+he (תקבל|תקבלי|קבל|קבלי|תרים|תרימי|הרם|הרימי) [את] (השיחה|הטלפון)
+
+[call_end]
+en (end|hang up|finish|drop) [the|this|my] call
+en hang up [the phone]
+he (תנתק|תנתקי|נתק|נתקי|תסיים|תסיימי|סיים|סיימי) [את] השיחה
+he (תנתק|תנתקי|נתק|נתקי)
+
+[all_apps]
+en (show|open|show me) (all apps|all my apps|all the apps|the app drawer|the apps screen)
+en app drawer
+he (<open>|<show>) [לי] [את] (כל האפליקציות|מגירת האפליקציות|מסך האפליקציות)
+he איפה כל האפליקציות
+
+[screen_read]
+en read this (page|article|text) [aloud|out loud|to me]
+he (תקריא|תקריאי|הקרא|הקריאי) [לי] את (הכתבה|העמוד|הטקסט) [הזה|הזאת]
+en read (the screen|this screen|whats on the screen|what is on the screen) [aloud|out loud|to me]
+en read me (the screen|this page|this screen)
+en what does the screen say
+he (תקריא|תקריאי|הקרא|הקריאי) [לי] [את] (המסך|מה שעל המסך|מה שכתוב על המסך|הדף הזה|מה שכתוב כאן)
+he מה כתוב (כאן|פה)
+
+[chat_new]
+en change the subject
+he (תחליף|תחליפי|החלף|החליפי) נושא
+en (start|open|begin) a (new|fresh) (chat|conversation)
+en new (chat|conversation)
+en (lets start over|start over)
+he (תתחיל|תתחילי|התחל|התחילי|תפתח|תפתחי|פתח|פתחי) (שיחה חדשה|צ׳אט חדש)
+he (שיחה חדשה|צ׳אט חדש)
+he (בוא|בואי) נתחיל מחדש
+
+[chat_find]
+en (find|search|search for) (the|our|a|an old) (chat|conversation) about {query:text}
+en search [my|our] (chats|conversations) for {query:text}
+en when did we talk about {query:text}
+he <search> [את] (שיחה|השיחה|השיחה שלנו|שיחות) על {query:text}
+he <search> (בשיחות|בשיחות הקודמות|בהיסטוריה) [את] {query:text}
+he מתי דיברנו על {query:text}
+
+[chat_delete_all]
+en (delete|clear|erase) (all|all the|all my) (chats|conversations)
+en (delete|clear|erase) [the|my|our] chat history
+he <delete> את כל השיחות [שלנו|הקודמות]
+he <delete> [את] (היסטוריית השיחות|היסטוריית הצ׳אט)
+
+[say_again]
+en (say that again|say it again|repeat that|repeat|repeat it|come again)
+en what did you (say|just say)
+en repeat (your|the) [last] answer
+he (תחזור|תחזרי|חזור|חזרי) על (זה|מה שאמרת|התשובה)
+he מה אמרת
+he (תגיד|תגידי) [את זה] (שוב|עוד פעם)
+
+[reply_copy]
+en copy (your|the|that) [last] (answer|reply|response)
+en copy what you [just] said
+he (תעתיק|תעתיקי|העתק|העתיקי) [את] (התשובה|מה שאמרת|התשובה האחרונה|התשובה שלך)
+
+[reply_share]
+en share (your|the|that) [last] (answer|reply|response)
+en share what you said
+he <share> [את] (התשובה|מה שאמרת|התשובה האחרונה|התשובה שלך)
+
+[speech_rate]
+-> how=faster
+en (speak|talk) (faster|quicker|more quickly)
+en (youre|you are) (speaking|talking) too (slow|slowly)
+he (תדבר|תדברי|דבר|דברי) (מהר יותר|יותר מהר|מהר)
+he (אתה מדבר|את מדברת) לאט מדי
+-> how=slower
+en (speak|talk) (slower|more slowly|slowly)
+en (youre|you are) (speaking|talking) too fast
+he (תדבר|תדברי|דבר|דברי) (לאט יותר|יותר לאט|לאט)
+he (אתה מדבר|את מדברת) מהר מדי
+-> how=normal
+en (speak|talk) (normally|at normal speed|at the normal speed)
+en reset (your|the) (speech|speaking) (speed|rate)
+he (תדבר|תדברי|דבר|דברי) (במהירות רגילה|במהירות הרגילה|בקצב רגיל)
+
+[robotic_voice]
+-> on=true
+en (turn on|enable|use) [the|a|your] (robotic|robot) voice
+en (speak|talk|sound) like a robot
+he <on> [את] (הקול הרובוטי|קול רובוטי)
+he (תדבר|תדברי|דבר|דברי) (כמו רובוט|בקול רובוטי)
+-> on=false
+en (turn off|disable|stop) [the|your] (robotic|robot) voice
+en (use|speak in) (a|your|the) normal voice
+he <off> [את] הקול הרובוטי
+he (תדבר|תדברי|דבר|דברי) (בקול רגיל|רגיל)
+
+[speak_typed]
+-> on=true
+en (read|speak|say) (typed answers|answers to typed messages|all answers|every answer) [aloud|out loud]
+he (תקריא|תקריאי) (תמיד|גם) (תשובות|תשובות להודעות כתובות|את התשובות)
+-> on=false
+en (dont|do not|stop) (read|speak|reading) (typed answers|answers to typed messages) [aloud|out loud]
+en only answer typed messages in (writing|text)
+he (אל תקריא|אל תקריאי) תשובות להודעות כתובות
+he (תענה|תעני) בכתב [בלבד] להודעות כתובות
+
+[app_language]
+-> language=hebrew
+en (change|switch|set) (the app|the language|the app language|your language|the screens) to hebrew
+he (תעביר|תעבירי|העבר|העבירי|תחליף|תחליפי|החלף|החליפי|תשנה|תשני) את (השפה|האפליקציה|שפת האפליקציה|המסכים) לעברית
+he (אפליקציה|מסכים) בעברית
+-> language=english
+en (change|switch|set) (the app|the language|the app language|your language|the screens) to english
+he (תעביר|תעבירי|העבר|העבירי|תחליף|תחליפי|החלף|החליפי|תשנה|תשני) את (השפה|האפליקציה|שפת האפליקציה|המסכים) לאנגלית
+he (אפליקציה|מסכים) באנגלית
+
+[listen_longer]
+-> longer=true
+en (wait|listen) longer (when i pause|before you answer|for me)
+en (dont|do not) cut me off
+he (תחכה|תחכי|חכה|חכי|תקשיב|תקשיבי) (יותר זמן|עוד קצת) [כשאני שותק|כשאני שותקת|לפני שאתה עונה|לפני שאת עונה]
+he (אל תקטע|אל תקטעי) אותי
+-> longer=false
+en (wait|listen) (less|for less time) (when i pause|before you answer)
+en answer (sooner|me sooner)
+he (תחכה|תחכי|חכה|חכי|תקשיב|תקשיבי) פחות [זמן]
+he (תענה|תעני) (מהר יותר|יותר מהר)
+
+[wake_sensitivity]
+-> more=true
+en (make the wake word|be) more sensitive
+en (you dont|you do not) hear me [calling you]
+he (תהיה|תהיי) (יותר רגיש|רגיש יותר|יותר רגישה|רגישה יותר) [לשם שלך|למילת ההפעלה]
+he (אתה|את) לא (שומע|שומעת) (אותי|כשאני קורא לך|כשאני קוראת לך)
+-> more=false
+en (make the wake word|be) less sensitive
+en you wake up (by mistake|for no reason|too often)
+he (תהיה|תהיי) (פחות רגיש|פחות רגישה) [לשם שלך|למילת ההפעלה]
+he (אתה|את) (מתעורר|מתעוררת) (בטעות|סתם|יותר מדי)
+
+[wake_beep]
+-> on=true
+en (turn on|enable|play) [the|a] (beep|listening sound|sound when you listen)
+he <on> [את] (הצפצוף|צליל ההקשבה|הצליל כשאתה מקשיב|הצליל כשאת מקשיבה)
+-> on=false
+en (turn off|disable|stop) [the] (beep|beeping|listening sound|sound when you listen)
+he <off> [את] (הצפצוף|צליל ההקשבה|הצליל כשאתה מקשיב|הצליל כשאת מקשיבה)
+he בלי צפצוף
+
+[quiet_hours]
+en (set|set the|make) quiet hours (from|between) {from:number} (to|and|until) {to:number}
+en (be quiet|stay quiet) (from|between) {from:number} (to|and|until) {to:number}
+he (תקבע|תקבעי|קבע|קבעי|תגדיר|תגדירי) שעות שקטות (מ|בין ){from:number} (עד |ל){to:number}
+he (תהיה בשקט|תהיי בשקט|שקט) (מ|בין ){from:number} (עד |ל){to:number}
+-> from=0, to=0
+en (turn off|cancel|disable|remove) [the] quiet hours
+he <off> [את] השעות השקטות
+
+[city_set]
+en (my city is|i live in) {city:text}
+en set my city to {city:text}
+he (העיר שלי היא|אני גר ב|אני גרה ב|אני גר ב-){city:text}
+he (תקבע|תקבעי|קבע|קבעי|תגדיר|תגדירי) את העיר שלי ל{city:text}
+
+[navigation_app]
+-> app=waze
+en (always|) (navigate|use) [with] waze (from now on|by default)
+en (set|make) waze [as|] [my|the] [default] navigation app
+he (מעכשיו|תמיד) (תנווט|תנווטי|נווט|נווטי) עם (וויז|ווייז|waze)
+he (תשתמש|תשתמשי) ב(וויז|ווייז|waze) לניווט
+-> app=maps
+en (always|) (navigate|use) [with] google maps (from now on|by default)
+en (set|make) google maps [as|] [my|the] [default] navigation app
+he (מעכשיו|תמיד) (תנווט|תנווטי|נווט|נווטי) עם (גוגל מפות|גוגל מפס|google maps)
+he (תשתמש|תשתמשי) ב(גוגל מפות|גוגל מפס|google maps) לניווט
+
+[update_check]
+en (check for|is there|are there) (an update|updates|a new version|any updates) [of ultron|for ultron|to ultron]
+en update yourself
+he (יש|האם יש) (גרסה חדשה|עדכון|עדכון חדש) [של אולטרון|לאולטרון]
+he (תבדוק|תבדקי|בדוק|בדקי) אם יש (גרסה חדשה|עדכון|עדכונים)
+he (תתעדכן|תתעדכני)
+
+[app_version]
+en (what|which) version (are you|is this|do you have|of ultron is this)
+en (whats|what is) your version
+he (איזו|איזה|מה) (גרסה אתה|גרסה את|הגרסה שלך|גרסה זאת|גרסה זו)
+he מה מספר הגרסה [שלך]
+
+[who_are_you]
+en who are you
+en (whats|what is) your name
+en (introduce yourself|tell me about yourself)
+en are you (a robot|human|a person|real)
+he (מי|מה) (אתה|את)
+he (איך קוראים לך|מה השם שלך)
+he (תציג|תציגי|תספר לי על|תספרי לי על) את עצמך
+he (אתה|את) (רובוט|אדם|בן אדם|אמיתי|אמיתית)
+
+[timer_restart]
+en (reset|restart from the beginning|start again) [the|my] timer
+en (start|run) [the|my] timer again
+en (reset|start over) [the|my] {name:name} timer
+he (תאפס|תאפסי|אפס|אפסי) [את] הטיימר
+he (תתחיל|תתחילי|התחל|התחילי|תפעיל|תפעילי) [את] הטיימר (מחדש|מההתחלה|שוב)
+he (תאפס|תאפסי) [את] (הטיימר|טיימר) (של |ל){name:name}
+
+[alarm_change]
+en (change|move|set) (my|the) alarm to {to:time}
+en (change|move) (my|the) {time:time} alarm to {to:time}
+en (change|move) (my|the) alarm from {time:time} to {to:time}
+he <change> [את] (השעון המעורר|השעון|ההשכמה) ל{to:time}
+he <change> [את] (השעון המעורר|השעון|ההשכמה) מ{time:time} ל{to:time}
+
+[reminder_change]
+en (change|move|postpone|reschedule) (my|the) reminder (to|about|for) {name:name} to {to:time}
+en (change|move|postpone|reschedule) (my|the) {name:name} reminder to {to:time}
+en remind me (about|of) {name:name} at {to:time} instead
+he (<change>|תדחה|תדחי|דחה|דחי) [את] (התזכורת|תזכורת) (על |של ){name:name} ל{to:time}
+
+[calendar_next]
+en (whats|what is|when is) my next (event|meeting|appointment)
+en next (event|meeting|appointment)
+en what (do i have|comes) next [in my calendar]
+he (מה|מתי) (האירוע הבא|הפגישה הבאה|הדבר הבא ביומן) [שלי]
+he (אירוע הבא|פגישה הבאה)
+he מה הבא ביומן
+
+[calendar_find]
+en when is (the|my) (meeting|event|appointment) {event:text}
+en when do i have {event:text}
+en find {event:text} in my calendar
+he מתי (הפגישה|האירוע|התור) {event:text}
+he מתי יש לי {event:text}
+he <search> [את] {event:text} ביומן
+
+[calendar_free]
+en am i (free|available|busy) [on|at] {time:when}
+en do i have (time|anything on|anything) {time:when}
+en is my calendar (free|empty) [on|at] {time:when}
+he (האם|) אני (פנוי|פנויה|עסוק|עסוקה) {time:when}
+he יש לי (זמן|משהו) {time:when}
+he היומן [שלי] (פנוי|ריק) {time:when}
+
+[list_count]
+-> list=shopping
+en how many (items|things) (are|are there) (on|in) (my|the) shopping list
+he כמה (דברים|פריטים|מוצרים) (יש|נשארו) ברשימת הקניות
+-> list=tasks
+en how many (tasks|to dos) (do i have|are left|are there)
+he כמה (משימות|מטלות) (יש לי|נשארו|נשארו לי)
+->
+en how many (items|things) (are|are there) (on|in) (my|the) {list:name} list
+he כמה (דברים|פריטים) (יש|נשארו) ברשימת {list:name}
+
+[list_uncheck]
+-> list=shopping
+en (uncheck|unmark) {item:name} (on|in) [the|my] shopping list
+en we (still|) (still need|need more) {item:name}
+he (תבטל|תבטלי|בטל|בטלי) [את] הסימון של {item:name} ברשימת הקניות
+he (עוד לא|לא) קניתי [את] [ה]{item:name}
+-> list=tasks
+en (uncheck|unmark) [the] task {item:name}
+en i (did not finish|didnt finish|have not finished) the task {item:name}
+he (תבטל|תבטלי|בטל|בטלי) [את] הסימון של [המשימה] {item:name}
+he לא (סיימתי|השלמתי|ביצעתי) את המשימה {item:name}
+
+[list_clear_done]
+-> list=shopping
+en (clear|delete|remove) [the|all] (bought|checked|done) items [from|on] [the|my] [shopping list]
+he <delete> [את] (מה שקניתי|מה שכבר קניתי|המוצרים שקניתי) [מהרשימה|מרשימת הקניות]
+-> list=tasks
+en (clear|delete|remove) [the|all] (completed|finished|done) tasks
+he <delete> [את] המשימות (שבוצעו|שסיימתי|שהושלמו|שסומנו)
+
+[list_find]
+-> list=shopping
+en is {item:name} on (my|the) shopping list
+en do i have {item:name} on (my|the) shopping list
+he (האם|) {item:name} (נמצא|נמצאת|כבר|מופיע|מופיעה) ברשימת הקניות
+he יש {item:name} ברשימת הקניות
+-> list=tasks
+en is {item:name} (on|in) my (task list|tasks|to do list)
+he (האם|) {item:name} (נמצא|נמצאת|כבר|מופיע|מופיעה) ברשימת המשימות
+
+[list_move]
+-> list=shopping
+en move {item:name} from [the|my] shopping list to [the|my] {to:name} list
+he (תעביר|תעבירי|העבר|העבירי) [את] {item:name} מרשימת הקניות לרשימת {to:name}
+-> list=tasks
+en move [the] task {item:name} to [the|my] {to:name} list
+he (תעביר|תעבירי|העבר|העבירי) את המשימה {item:name} לרשימת {to:name}
+
+[list_rename]
+en rename [the|my] {list:name} list to {name:text}
+en call [the|my] {list:name} list {name:text}
+he (תשנה|תשני|שנה|שני) את השם של רשימת {list:name} ל{name:text}
+he (תקרא|תקראי) לרשימת {list:name} בשם {name:text}
+
+[list_share]
+-> list=shopping
+en (share|send) [the|my] shopping list
+he (<share>|תשלח|תשלחי|שלח|שלחי) [את] רשימת הקניות
+-> list=tasks
+en (share|send) [the|my] (task list|to do list|tasks)
+he (<share>|תשלח|תשלחי|שלח|שלחי) [את] (רשימת המשימות|המשימות שלי)
+->
+en (share|send) [the|my] {list:name} list
+he <share> [את] רשימת {list:name}
+
+[music_restart]
+en (restart|start over|replay) [the|this] (song|track|video|episode)
+en play [the|this] song (again|from the beginning|from the start)
+he (תנגן|תנגני|נגן|נגני|תשמיע|תשמיעי) [את] השיר (שוב|מההתחלה|עוד פעם)
+he (תחזור|תחזרי|חזור|חזרי) לתחילת (השיר|הסרטון|הפרק)
+
+[music_seek]
+-> seconds=30
+en (skip|jump|go|fast) (forward|ahead)
+he (תקפוץ|תקפצי|קפוץ|קפצי|תריץ|תריצי|הרץ|הריצי) קדימה
+-> seconds=-15
+en (rewind|skip back|jump back|go back a bit)
+he (תריץ|תריצי|הרץ|הריצי|תקפוץ|תקפצי|קפוץ|קפצי) אחורה
+->
+en (skip|jump|go) (forward|ahead) {seconds:duration}
+en fast forward {seconds:duration}
+he (תקפוץ|תקפצי|קפוץ|קפצי|תריץ|תריצי|הרץ|הריצי) {seconds:duration} קדימה
+-> back=true
+en (rewind|skip back|jump back|go back) {seconds:duration}
+he (תקפוץ|תקפצי|קפוץ|קפצי|תריץ|תריצי|הרץ|הריצי|תחזור|תחזרי|חזור|חזרי) {seconds:duration} אחורה
+
+[music_speed]
+en (play|set playback|set the playback speed) (at|to) {times:number} (speed|times speed)
+en playback speed {times:number}
+he (תנגן|תנגני|נגן|נגני) במהירות {times:number}
+he מהירות (ניגון|נגינה|הניגון|הנגינה) {times:number}
+-> times=1
+en (play|playback) at normal speed
+en normal playback speed
+he (תנגן|תנגני|נגן|נגני) במהירות (רגילה|הרגילה)
+
+[music_left]
+en how (much|long) is left (in|of|on) (the|this) (song|video|episode|podcast|track)
+en when does (the|this) (song|video|episode|podcast) end
+he כמה (זמן|) (נשאר|נותר) (לשיר|בשיר|לסרטון|בסרטון|לפרק|בפרק|לפודקאסט|בפודקאסט)
+he מתי (נגמר|מסתיים) (השיר|הסרטון|הפרק|הפודקאסט)

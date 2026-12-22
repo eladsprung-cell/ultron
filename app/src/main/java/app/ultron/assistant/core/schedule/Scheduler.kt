@@ -68,6 +68,12 @@ class Scheduler @Inject constructor(
         change(item.copy(enabled = true, snoozed = false, local = next.toString(), at = next.toMillis()))
     }
 
+    /** Moves an alarm or a reminder. Null when the time has already passed. */
+    suspend fun move(item: Scheduled, time: LocalDateTime): Scheduled? {
+        val next = nextTime(time, item.repeatDays, localNow()) ?: return null
+        return item.copy(local = next.toString(), at = next.toMillis(), enabled = true, snoozed = false).also { change(it) }
+    }
+
     suspend fun snooze(item: Scheduled, minutes: Long) =
         change(item.copy(at = now.millis() + minutes * 60_000, enabled = true, snoozed = true))
 

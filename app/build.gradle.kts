@@ -7,7 +7,7 @@ plugins {
 }
 
 // The one place to change the version. 0.<stage + 1>.<fix>; stage 12 becomes 1.0.0.
-val appVersion = "0.12.0"
+val appVersion = "1.0.0"
 val (major, minor, patch) = appVersion.split(".").map(String::toInt)
 
 // The permanent signing key is passed in by GitHub Actions. It is never stored in this repo.
@@ -128,3 +128,6 @@ dependencies {
     testImplementation(libs.robolectric)
     kspTest(libs.hilt.compiler)
 }
+
+// Lint reads files that Hilt is still writing for the tests, and then fails by chance.
+tasks.matching { it.name == "lintAnalyzeDebugUnitTest" }.configureEach { mustRunAfter("testDebugUnitTest") }

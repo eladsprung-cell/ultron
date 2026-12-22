@@ -61,6 +61,7 @@ fun SettingsScreen(open: (String) -> Unit, viewModel: SettingsViewModel = hiltVi
         LinkRow(R.string.settings_privacy, stringResource(R.string.settings_privacy_hint)) { open(SettingsRoute.PRIVACY) }
         LinkRow(R.string.backup, stringResource(R.string.backup_hint)) { open(SettingsRoute.BACKUP) }
         LinkRow(R.string.permissions, stringResource(R.string.settings_permissions_hint)) { open(SettingsRoute.PERMISSIONS) }
+        LinkRow(R.string.setup_again, stringResource(R.string.setup_again_hint), onClick = viewModel::openSetup)
         LinkRow(R.string.settings_guide, stringResource(R.string.settings_guide_hint)) { open(SettingsRoute.GUIDE) }
         LinkRow(
             R.string.settings_updates,
@@ -77,7 +78,7 @@ fun SettingsScreen(open: (String) -> Unit, viewModel: SettingsViewModel = hiltVi
 }
 
 @Composable
-private fun LanguagePanel() = Panel {
+internal fun LanguagePanel() = Panel {
     SectionTitle(R.string.language)
     // Choosing a language recreates the screen, so reading the value once is enough.
     val current = AppLanguage.current()

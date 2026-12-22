@@ -65,6 +65,24 @@ class CalendarActions @Inject constructor(private val box: CalendarBox, private 
             if (events.isEmpty()) return@action ActionResult.Done(LocalizedText("${name.hebrew}: אין אירועים.", "${name.english}: no events."), isPrivate = true)
             ActionResult.Done(LocalizedText("${name.hebrew}:\n" + events.joinToString("\n") { "• ${texts.event(it).hebrew}" }, "${name.english}:\n" + events.joinToString("\n") { "• ${texts.event(it).english}" }), isPrivate = true)
         },
+        action("calendar_next", "האירוע הבא", "The next event in the calendar", permissions = needed, unlock = true) {
+            val now = scheduler.localNow()
+            val next = box.between(now, now.plusDays(60)).filter { !it.allDay && it.start > now }.minByOrNull { it.start } ?: return@action done("אין אירועים ב-60 הימים הקרובים.", "There are no events in the next 60 days.")
+            moment(next.start).let { ActionResult.Done(LocalizedText("${next.title}, ${it.hebrew}.", "${next.title}, ${it.english}."), isPrivate = true) }
+        },
+        action("calendar_find", "מתי האירוע", "Finds when an event is", event, permissions = needed, unlock = true) { arguments ->
+            val now = scheduler.localNow()
+            val found = box.between(now, now.plusDays(365)).filter { it.title.contains(arguments.text("event"), ignoreCase = true) }.sortedBy { it.start }.take(3)
+            if (found.isEmpty()) return@action ActionResult.NotUnderstood(LocalizedText("לא מצאתי ביומן אירוע כזה בשנה הקרובה.", "I found no such event in the coming year."))
+            ActionResult.Done(LocalizedText(found.joinToString("\n") { "${it.title}: ${moment(it.start).hebrew}." }, found.joinToString("\n") { "${it.title}: ${moment(it.start).english}." }), isPrivate = true)
+        },
+        action("calendar_free", "האם אני פנוי", "Whether the user is free at a time, or what is on a whole day", text("time", "מתי", "For example tomorrow at 17:00"), permissions = needed, unlock = true) { arguments ->
+            val said = saidTime(arguments.text("time"), scheduler.localNow()) ?: return@action failed("לא הבנתי מתי.", "I did not understand when.")
+            val (from, to) = if (said.onlyDay) said.time.toLocalDate().wholeDay() else said.time to said.time.plusHours(1)
+            val busy = box.between(from, to).filter { !it.allDay && it.start < to && it.end > from }.sortedBy { it.start }
+            if (busy.isEmpty()) return@action done("כן, אין שום דבר ביומן.", "Yes, the calendar is empty then.")
+            ActionResult.Done(LocalizedText("יש ביומן:\n" + busy.joinToString("\n") { "• ${texts.event(it).hebrew}" }, "In the calendar:\n" + busy.joinToString("\n") { "• ${texts.event(it).english}" }), isPrivate = true)
+        },
         action(
             "calendar_add", "הוספה ליומן", "Adds an event to the calendar", text("title", "שם", "The name of the event"), text("time", "מתי", "For example tomorrow at 17:00. Without an hour it lasts the whole day"),
             number("minutes", "משך בדקות", "How long. 60 when left out", required = false), permissions = needed, unlock = true, confirm = true,

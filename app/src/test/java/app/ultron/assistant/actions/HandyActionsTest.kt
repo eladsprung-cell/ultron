@@ -1,0 +1,144 @@
+package app.ultron.assistant.actions
+
+import android.content.Intent
+import app.ultron.assistant.FakeAlarmClock
+import app.ultron.assistant.FakeContacts
+import app.ultron.assistant.FakeDevice
+import app.ultron.assistant.FakeListDao
+import app.ultron.assistant.FakeNotifier
+import app.ultron.assistant.FakePlayers
+import app.ultron.assistant.FakeScheduleDao
+import app.ultron.assistant.NoScreen
+import app.ultron.assistant.core.action.ActionGroup
+import app.ultron.assistant.core.action.ActionRegistry
+import app.ultron.assistant.core.action.ActionResult
+import app.ultron.assistant.core.control.LinkOpener
+import app.ultron.assistant.core.info.Place
+import app.ultron.assistant.core.info.PlaceFinder
+import app.ultron.assistant.core.lists.Lists
+import app.ultron.assistant.core.phone.ContactNumber
+import app.ultron.assistant.core.phone.ScreenControl
+import app.ultron.assistant.core.routine.PlaceBook
+import app.ultron.assistant.core.schedule.Kind
+import app.ultron.assistant.core.schedule.Scheduler
+import app.ultron.assistant.testContext
+import java.time.LocalDateTime
+import java.time.ZoneId
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [32], application = android.app.Application::class)
+class HandyActionsTest {
+    private val device = FakeDevice()
+    private fun registry(group: ActionGroup) = ActionRegistry(group.actions.toSet(), device)
+    private fun ActionResult.english() = when (this) { is ActionResult.Done -> message!!.english; is ActionResult.Failed -> reason.english; else -> toString() }
+    private fun lastIntent(): Intent? = shadowOf(testContext() as android.app.Application).nextStartedActivity
+
+    @Test fun `money and numbers`() = runTest {
+        val math = registry(MathActions())
+        suspend fun say(id: String, vararg values: Pair<String, Any>) = math.run(id, mapOf(*values)).english()
+        assertEquals("36", say("percent_of", "percent" to 15.0, "amount" to 240.0))
+        assertEquals("80 after the discount. You save 20.", say("discount_price", "percent" to 20.0, "price" to 100.0))
+        assertEquals("66 each. 264 in all with the tip.", say("bill_split", "amount" to 240.0, "people" to 4.0, "tip" to 10.0))
+        assertEquals("33.33 each.", say("bill_split", "amount" to 100.0, "people" to 3.0))
+        assertEquals("Between how many people?", say("bill_split", "amount" to 100.0, "people" to 0.0))
+        assertEquals("That cannot be divided by zero.", say("calculate", "expression" to "5 / 0"))
+        assertEquals("5 miles is 8.05 kilometres.", say("unit_convert", "amount" to 5.0, "from" to "miles", "to" to "km"))
+        repeat(200) { assertTrue(say("random_number", "from" to 3.0, "to" to 5.0).toInt() in 3..5) }
+        repeat(30) { assertTrue(say("pick_one", "options" to "פיצה או סושי") in listOf("פיצה", "סושי")) }
+        repeat(30) { assertTrue(say("pick_one", "options" to "tea, coffee or water") in listOf("tea", "coffee", "water")) }
+        assertEquals("C, A, T", say("spell_word", "word" to "cat"))
+    }
+
+    @Test fun `parking is saved and found, and nothing is sent by itself`() = runTest {
+        val opened = mutableListOf<String>()
+        val people = FakeContacts(ContactNumber("Dani", "050-1111111", "Mobile", false))
+        val tools = registry(PhoneToolActions(testContext(), people, PlaceFinder { Place("", 32.1, 34.8) }, PlaceBook(testContext()), LinkOpener { address, _ -> opened += address; true }, NoScreen(), ScreenControl()))
+        assertTrue(tools.run("parking_find").english().startsWith("I have no parking place saved"))
+        tools.run("parking_save")
+        tools.run("parking_find")
+        assertEquals("https://www.google.com/maps/dir/?api=1&destination=32.1,34.8&travelmode=walking", opened.last())
+        assertEquals("Dani: 050-1111111", tools.run("contact_number", mapOf("contact" to "danis")).english())
+        assertTrue((tools.run("contact_number", mapOf("contact" to "dani")) as ActionResult.Done).isPrivate)
+
+        tools.run("emergency_dial", mapOf("service" to "ambulance"))
+        lastIntent()!!.let { assertEquals(Intent.ACTION_DIAL, it.action); assertEquals("tel:101", it.dataString) }
+        tools.run("email_write", mapOf("text" to "Hi & bye"))
+        lastIntent()!!.let { assertEquals(Intent.ACTION_SENDTO, it.action); assertEquals("mailto:?subject=&body=Hi%20%26%20bye", it.dataString) }
+        tools.run("share_location")
+        assertEquals(Intent.ACTION_CHOOSER, lastIntent()!!.action)
+
+        // Only a real address is opened, and only over https.
+        assertTrue(tools.run("open_website", mapOf("site" to "javascript:alert(1)")) is ActionResult.NotUnderstood)
+        tools.run("open_website", mapOf("site" to "ynet נקודה co נקודה il"))
+        assertEquals("https://ynet.co.il", opened.last())
+        // The AI has to ask before it picks up or hangs up. The user does not.
+        assertTrue(tools.run("call_end") is ActionResult.ConfirmationRequired)
+        assertEquals("There is no phone call now.", tools.run("call_end", byUser = true).english())
+        assertEquals("No call is coming in.", tools.run("call_answer", byUser = true).english())
+    }
+
+    @Test fun `lists move, count and are renamed`() = runTest {
+        val lists = Lists(FakeListDao()); val actions = registry(ListActions(lists, testContext()))
+        lists.create("trip")
+        lists.add(Lists.SHOPPING, "milk, eggs and bread")
+        assertEquals("The shopping list has 3 open items.", actions.run("list_count", mapOf("list" to "shopping")).english())
+        actions.run("list_move", mapOf("item" to "eggs", "list" to "shopping", "to" to "trip"))
+        assertEquals(listOf("eggs"), lists.itemsOf("trip").map { it.text })
+        actions.run("list_rename", mapOf("list" to "trip", "name" to "camping"))
+        assertEquals(listOf("eggs"), lists.itemsOf("camping").map { it.text })
+        assertTrue("trip" !in lists.names())
+        assertTrue(actions.run("list_rename", mapOf("list" to "shopping", "name" to "x")).english().contains("fixed name"))
+        actions.run("list_check", mapOf("list" to "shopping", "item" to "milk"))
+        val ask = actions.run("list_clear_done", mapOf("list" to "shopping"), byUser = true) as ActionResult.ConfirmationRequired
+        assertEquals("Delete 1 done items from the shopping list?", ask.pending.question.english)
+        assertEquals(2, lists.itemsOf("shopping").size)
+        actions.confirm(ask.pending)
+        assertEquals(listOf("bread"), lists.itemsOf("shopping").map { it.text })
+        assertTrue(actions.run("list_find", mapOf("list" to "shopping", "item" to "bread")).english().startsWith("Yes"))
+        assertTrue(actions.run("list_find", mapOf("list" to "shopping", "item" to "milk")).english().startsWith("No"))
+    }
+
+    @Test fun `alarms and reminders move, and a timer starts again`() = runTest {
+        var now = LocalDateTime.of(2026, 12, 22, 10, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val clock = FakeAlarmClock()
+        val scheduler = Scheduler(FakeScheduleDao(), clock, FakeNotifier()) { now }
+        val alarms = registry(AlarmActions(testContext(), scheduler, app.ultron.assistant.core.schedule.Ringing())); val timers = registry(TimerActions(scheduler) { now })
+        scheduler.plan(Kind.ALARM, LocalDateTime.of(2026, 12, 23, 7, 0))
+        scheduler.plan(Kind.ALARM, LocalDateTime.of(2026, 12, 23, 9, 0))
+        assertTrue(alarms.run("alarm_change", mapOf("to" to "2026-12-23T08:00")) is ActionResult.ChoiceRequired)
+        assertEquals("The alarm will ring tomorrow at 8:00.", alarms.run("alarm_change", mapOf("time" to "2026-12-23T07:00", "to" to "2026-12-23T08:00")).english())
+        assertEquals(listOf(8, 9), scheduler.allNow().filter { it.kind == Kind.ALARM }.map { it.time.hour }.sorted())
+        assertTrue(alarms.run("alarm_change", mapOf("time" to "2026-12-23T09:00", "to" to "2026-12-22T08:00")).english().contains("already passed"))
+        timers.run("timer_start", mapOf("seconds" to 600.0, "name" to "pasta"))
+        now += 300_000
+        timers.run("timer_restart", mapOf("name" to "pasta"))
+        assertEquals("pasta: 10 minutes left.", timers.run("timer_status").english())
+    }
+
+    @Test fun `jumping in a song stays inside it`() = runTest {
+        val jumps = mutableListOf<Long>()
+        val players = object : app.ultron.assistant.core.music.Players by FakePlayers() {
+            override fun position() = 20_000L to 60_000L
+            override fun seek(to: Long) = jumps.add(to)
+        }
+        val music = registry(MusicActions(players))
+        assertEquals("Back 30 seconds.", music.run("music_seek", mapOf("seconds" to 30.0, "back" to true)).english())
+        music.run("music_seek", mapOf("seconds" to 90.0)); music.run("music_seek", mapOf("seconds" to 10.0))
+        assertEquals(listOf(0L, 60_000L, 30_000L), jumps)
+        assertEquals("40 seconds left.", music.run("music_left").english())
+        assertTrue(registry(MusicActions(FakePlayers())).run("music_seek", mapOf("seconds" to 30.0)).english().contains("does not allow"))
+    }
+
+    @Test fun `an action that breaks does not close the app`() = runTest {
+        val broken = app.ultron.assistant.core.action.action("broken", "שבור", "Broken") { error("private words") }
+        assertEquals("Something went wrong and I could not do it.", ActionRegistry(setOf(broken), device).run("broken").english())
+    }
+}

@@ -5,6 +5,7 @@ import android.content.Context
 import android.os.Build
 import app.ultron.assistant.BuildConfig
 import app.ultron.assistant.core.ErrorLog
+import app.ultron.assistant.core.Speed
 import app.ultron.assistant.core.offline.ModelState
 import app.ultron.assistant.core.offline.ModelStore
 import app.ultron.assistant.core.permission.AppPermission
@@ -33,6 +34,7 @@ class Diagnostics @Inject constructor(
             appendLine("Downloaded: ${models.state.value.filterValues { it == ModelState.Ready }.keys.joinToString().ifEmpty { "nothing" }}")
             appendLine("Wake word: ${if (now.wakeOn) "on, sensitivity ${now.wakeSensitivity}" else "off"}, default assistant: ${isDefaultAssistant(context)}")
             AppPermission.entries.groupBy { permissions.status(it) }.forEach { (status, all) -> appendLine("Permissions $status: ${all.joinToString()}") }
+            Speed.report().forEach(::appendLine)
             appendLine("Recent errors:")
             append(ErrorLog.read().joinToString("\n").ifEmpty { "none" })
         }

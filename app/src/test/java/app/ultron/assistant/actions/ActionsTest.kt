@@ -160,7 +160,7 @@ class ActionsTest {
 
     @Test fun `lists add several items, tick them and ask before deleting`() = runTest {
         val lists = Lists(FakeListDao())
-        val actions = registry(ListActions(lists))
+        val actions = registry(ListActions(lists, androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()))
         actions.run("list_add", mapOf("list" to "shopping", "item" to "חלב, ביצים ולחם"))
         assertEquals(listOf("חלב", "ביצים", "לחם"), lists.itemsOf("shopping").map { it.text })
         actions.run("list_check", mapOf("list" to "shopping", "item" to "ביצים"))

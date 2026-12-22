@@ -1,0 +1,108 @@
+package app.ultron.assistant.actions
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import app.ultron.assistant.BuildConfig
+import app.ultron.assistant.core.Navigator
+import app.ultron.assistant.core.action.ActionGroup
+import app.ultron.assistant.core.action.ActionResult
+import app.ultron.assistant.core.action.LocalizedText
+import app.ultron.assistant.core.action.Preparation
+import app.ultron.assistant.core.action.UltronAction
+import app.ultron.assistant.core.action.action
+import app.ultron.assistant.core.action.done
+import app.ultron.assistant.core.action.failed
+import app.ultron.assistant.core.action.flag
+import app.ultron.assistant.core.action.number
+import app.ultron.assistant.core.action.rejected
+import app.ultron.assistant.core.action.text
+import app.ultron.assistant.core.chat.ChatEngine
+import app.ultron.assistant.core.chat.ChatRepository
+import app.ultron.assistant.core.language.AppLanguage
+import app.ultron.assistant.core.phone.launch
+import app.ultron.assistant.core.settings.SettingsStore
+import app.ultron.assistant.core.settings.UltronSettings
+import app.ultron.assistant.core.update.UpdateRepository
+import app.ultron.assistant.core.update.UpdateState
+import dagger.Lazy
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import kotlinx.coroutines.flow.first
+
+/** Ultron's own chat and settings, by voice. */
+class UltronActions @Inject constructor(
+    @param:ApplicationContext private val context: Context, private val engine: Lazy<ChatEngine>, private val chats: ChatRepository, private val settings: SettingsStore, private val updates: UpdateRepository, private val navigator: Navigator,
+) : ActionGroup {
+    private val none = failed("עוד לא אמרתי כאן כלום.", "I have not said anything here yet.")
+    private suspend fun last(): String? = engine.get().state.value.conversationId?.let { chats.messagesNow(it) }?.lastOrNull { !it.fromUser && it.text.isNotBlank() }?.text
+    private suspend fun set(hebrew: String, english: String, change: (UltronSettings) -> UltronSettings): ActionResult { settings.update(change); return done(hebrew, english) }
+    private val on = flag("on", "דלוק", "On or off")
+    private fun hour(value: Double) = "${value.toInt()}:00"
+
+    override val actions: List<UltronAction> = listOf(
+        action("chat_new", "שיחה חדשה", "Starts a new chat", unlock = true) { engine.get().startNew(); navigator.open("chat"); done("מתחילים שיחה חדשה.", "A new chat starts now.") },
+        action("chat_find", "חיפוש בשיחות קודמות", "Finds earlier chats with a word", text("query", "מה לחפש", "A word"), unlock = true) {
+            val found = chats.search(it.text("query")).first().filter { chat -> chat.id != engine.get().state.value.conversationId }.take(5)
+            if (found.isEmpty()) return@action done("לא מצאתי שיחות כאלה.", "I found no such chats.")
+            navigator.open("history")
+            val names = found.joinToString("\n") { chat -> "• ${chat.title}" }; ActionResult.Done(LocalizedText("השיחות שמצאתי:\n$names", "The chats I found:\n$names"), isPrivate = true)
+        },
+        action("chat_delete_all", "מחיקת כל השיחות הקודמות", "Deletes all the earlier chats. The open one stays", unlock = true, confirm = true, prepare = {
+            val count = chats.search("").first().count { chat -> chat.id != engine.get().state.value.conversationId }
+            if (count == 0) rejected("אין שיחות קודמות.", "There are no earlier chats.") else Preparation.Ready(emptyMap(), LocalizedText("למחוק את כל $count השיחות הקודמות? אי אפשר לשחזר.", "Delete all $count earlier chats? They cannot be brought back."))
+        }) {
+            chats.search("").first().filter { chat -> chat.id != engine.get().state.value.conversationId }.forEach { chat -> chats.delete(chat.id) }
+            done("השיחות הקודמות נמחקו.", "The earlier chats are deleted.")
+        },
+        action("say_again", "לחזור על התשובה", "Repeats Ultron's last answer", unlock = true) { last()?.let { ActionResult.Done(LocalizedText(it, it), isPrivate = true) } ?: none },
+        action("reply_copy", "העתקת התשובה", "Copies Ultron's last answer", unlock = true) {
+            val text = last() ?: return@action none
+            context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Ultron", text)); done("העתקתי את התשובה.", "The answer is copied.")
+        },
+        action("reply_share", "שיתוף התשובה", "Opens Android's share window with Ultron's last answer", unlock = true) {
+            val text = last() ?: return@action none
+            if (context.launch(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))) done("לאן לשתף?", "Where to share it?") else failed("אין לאן לשתף.", "There is no app to share with.")
+        },
+        action("speech_rate", "מהירות הדיבור", "Makes Ultron speak faster, slower or at the normal speed", text("how", "איך", "faster, slower or normal")) {
+            val how = it.text("how")
+            settings.update { now -> now.copy(speechRate = when (how) { "faster" -> now.speechRate + 0.2f; "slower" -> now.speechRate - 0.2f; else -> 1f }.coerceIn(0.5f, 2f)) }
+            when (how) { "faster" -> done("מעכשיו אני מדבר מהר יותר.", "I speak faster from now on."); "slower" -> done("מעכשיו אני מדבר לאט יותר.", "I speak slower from now on."); else -> done("חזרתי למהירות הרגילה.", "Back to the normal speed.") }
+        },
+        action("robotic_voice", "קול רובוטי", "Turns Ultron's robotic voice on or off", on) { if (it.flag("on")) set("הקול הרובוטי פועל.", "The robotic voice is on.") { now -> now.copy(robotic = true) } else set("חזרתי לקול הרגיל.", "Back to the normal voice.") { now -> now.copy(robotic = false) } },
+        action("speak_typed", "להקריא גם תשובות להודעות כתובות", "Whether Ultron also reads aloud the answers to typed messages", on) { if (it.flag("on")) set("אקריא גם תשובות להודעות כתובות.", "I will read the answers to typed messages too.") { now -> now.copy(speakTypedReplies = true) } else set("על הודעות כתובות אענה רק בכתב.", "I will answer typed messages only in writing.") { now -> now.copy(speakTypedReplies = false) } },
+        action("app_language", "שפת האפליקציה", "Changes the language of Ultron's screens", text("language", "שפה", "hebrew or english"), unlock = true) {
+            val language = if (it.text("language") == "hebrew") AppLanguage.HEBREW else AppLanguage.ENGLISH
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) { language.apply() }
+            if (language == AppLanguage.HEBREW) done("המסכים בעברית.", "The screens are in Hebrew.") else done("המסכים באנגלית.", "The screens are in English.")
+        },
+        action("listen_longer", "כמה זמן לחכות בשתיקה", "How long Ultron waits when the user pauses", flag("longer", "יותר", "True for longer, false for shorter")) {
+            val longer = it.flag("longer"); settings.update { now -> now.copy(silenceSeconds = (now.silenceSeconds + if (longer) 1 else -1).coerceIn(1, 10)) }
+            val seconds = settings.current().silenceSeconds; done("אחכה $seconds שניות של שקט.", "I will wait for $seconds seconds of silence.")
+        },
+        action("wake_sensitivity", "רגישות מילת ההפעלה", "Makes the wake word easier or harder to trigger", flag("more", "יותר רגיש", "True for more sensitive")) {
+            val more = it.flag("more"); settings.update { now -> now.copy(wakeSensitivity = (now.wakeSensitivity + if (more) 0.15f else -0.15f).coerceIn(0f, 1f)) }
+            if (more) done("אתעורר ביתר קלות. אולי גם בטעות.", "I will wake up more easily, and maybe by mistake too.") else done("אתעורר פחות בטעות. אולי צריך לדבר ברור יותר.", "I will wake up less by mistake. You may have to speak more clearly.")
+        },
+        action("wake_beep", "צליל בתחילת ההקשבה", "Turns the beep at the start of listening on or off", on) { if (it.flag("on")) set("יהיה צליל כשאני מתחיל להקשיב.", "There will be a beep when I start to listen.") { now -> now.copy(wakeSound = true) } else set("אקשיב בלי צליל.", "I will listen without a beep.") { now -> now.copy(wakeSound = false) } },
+        action("quiet_hours", "שעות שקטות", "Sets the hours in which the wake word is off and alerts make no sound. The same hour twice turns them off", number("from", "משעה", "Start, 0 to 23"), number("to", "עד שעה", "End, 0 to 23")) {
+            val from = it.number("from"); val to = it.number("to")
+            if (from !in 0.0..23.0 || to !in 0.0..23.0) return@action failed("השעות הן מ-0 עד 23.", "The hours are from 0 to 23.")
+            settings.update { now -> now.copy(quietFrom = from.toInt(), quietTo = to.toInt()) }
+            if (from.toInt() == to.toInt()) done("אין יותר שעות שקטות.", "There are no quiet hours now.") else done("שעות שקטות: מ-${hour(from)} עד ${hour(to)}.", "Quiet hours: ${hour(from)} to ${hour(to)}.")
+        },
+        action("city_set", "העיר שלי", "Sets the city for the weather when location is off", text("city", "עיר", "The city")) { val city = it.text("city").trim(); set("העיר למזג האוויר: $city.", "The city for the weather: $city.") { now -> now.copy(city = city) } },
+        action("navigation_app", "אפליקציית הניווט", "Chooses whether Ultron navigates with Waze or Google Maps", text("app", "אפליקציה", "waze or maps")) { if (it.text("app") == "waze") set("אנווט עם Waze.", "I will navigate with Waze.") { now -> now.copy(navigateWithWaze = true) } else set("אנווט עם Google Maps.", "I will navigate with Google Maps.") { now -> now.copy(navigateWithWaze = false) } },
+        action("update_check", "בדיקת גרסה חדשה של אולטרון", "Checks whether there is a newer version of Ultron", internet = true, unlock = true) {
+            updates.check()
+            when (val state = updates.state.value) {
+                is UpdateState.Available -> { navigator.open("updates"); done("יש גרסה חדשה: ${state.release.version}. אפשר להוריד במסך הזה.", "There is a new version: ${state.release.version}. You can download it on this screen.") }
+                UpdateState.UpToDate -> done("זאת הגרסה האחרונה.", "This is the latest version.")
+                else -> failed("לא הצלחתי לבדוק עכשיו.", "I could not check now.")
+            }
+        },
+        action("app_version", "איזו גרסה של אולטרון", "Tells Ultron's version") { done("גרסה ${BuildConfig.VERSION_NAME}.", "Version ${BuildConfig.VERSION_NAME}.") },
+        action("who_are_you", "מי זה אולטרון", "Says who Ultron is") { done("אני אולטרון, עוזר קולי בטלפון הזה. אני תוכנה ולא אדם. אפשר לשאול אותי מה אני יודע לעשות.", "I am Ultron, a voice assistant on this phone. I am a program, not a person. Ask me what I can do.") },
+    )
+}

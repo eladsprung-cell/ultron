@@ -22,6 +22,10 @@ interface Players {
     fun press(key: MusicKey): Boolean
     /** Asks a music app to search and play. Returns false when no app accepts it. */
     fun search(query: String, app: String?): Boolean
+    /** Where the song is and how long it is, in milliseconds. Null when the player does not tell. */
+    fun position(): Pair<Long, Long>? = null
+    fun seek(to: Long): Boolean = false
+    fun speed(times: Float): Boolean = false
 }
 
 class AndroidPlayers @Inject constructor(@param:ApplicationContext private val context: Context) : Players {
@@ -38,6 +42,17 @@ class AndroidPlayers @Inject constructor(@param:ApplicationContext private val c
         val name = runCatching { context.packageManager.run { getApplicationLabel(getApplicationInfo(it.packageName, 0)).toString() } }.getOrDefault(it.packageName)
         Playing(name, about?.getString(MediaMetadata.METADATA_KEY_TITLE).orEmpty(), about?.getString(MediaMetadata.METADATA_KEY_ARTIST).orEmpty(), it.isPlaying())
     }
+
+    override fun position(): Pair<Long, Long>? = controller()?.let { player ->
+        val state = player.playbackState ?: return null
+        val length = player.metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION)?.takeIf { it > 0 } ?: return null
+        val since = if (player.isPlaying()) ((android.os.SystemClock.elapsedRealtime() - state.lastPositionUpdateTime) * state.playbackSpeed).toLong() else 0
+        (state.position + since).coerceIn(0, length) to length
+    }
+
+    private fun can(action: Long) = controller()?.takeIf { (it.playbackState?.actions ?: 0) and action != 0L }?.transportControls
+    override fun seek(to: Long) = can(PlaybackState.ACTION_SEEK_TO)?.seekTo(to) != null
+    override fun speed(times: Float) = can(PlaybackState.ACTION_SET_PLAYBACK_SPEED)?.setPlaybackSpeed(times) != null
 
     override fun press(key: MusicKey): Boolean {
         val controls = controller()?.transportControls ?: return false

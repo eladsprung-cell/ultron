@@ -1,0 +1,133 @@
+package app.ultron.assistant.core.handy
+
+import app.ultron.assistant.core.action.ActionCall
+import app.ultron.assistant.core.action.LocalizedText
+import app.ultron.assistant.core.command.parseNumber
+import java.math.BigDecimal
+import java.math.MathContext
+import kotlin.math.pow
+
+/** Sums and units that are said in ordinary words. No internet and no AI, so the answer is exact. */
+object Sums {
+    private val WORDS = listOf(
+        """divided by|חלקי|מחולק ב|÷""" to "/", """multiplied by|times|כפול|×""" to "*", """to the power of|בחזקת""" to "^",
+        """plus|ועוד|פלוס""" to "+", """minus|less|פחות|מינוס""" to "-",
+    ).map { (words, sign) -> Regex("(?<![\\p{L}])(?:$words)(?![\\p{L}])" + if (sign == "*") "|(?<=\\d ?)x(?= ?\\d)" else "", RegexOption.IGNORE_CASE) to sign }
+    private val ASK = Regex("""^\s*(?:what'?s|what is|how much is|calculate|work out|כמה זה|כמה הם|כמה עושה|כמה יוצא|תחשב לי|תחשבי לי|תחשב|תחשבי|חשב|חשבי|מה זה)\s+""", RegexOption.IGNORE_CASE)
+    private val PART = Regex("""\s*([-+*/^()]|[^-+*/^()]+)""")
+
+    /** The value of "15 times 7" or "(3 + 4) * 2". Null when it is not a sum. */
+    fun value(text: String): Double? {
+        var plain = text.trim().trimEnd('?', '=', '.', '!')
+        WORDS.forEach { (words, sign) -> plain = plain.replace(words, " $sign ") }
+        // "ב-" and "10-" keep their hyphen only between numbers or brackets.
+        val parts = PART.findAll(plain).map { it.groupValues[1].trim() }.filter { it.isNotEmpty() }.toList()
+        if (parts.none { it in setOf("+", "-", "*", "/", "^") }) return null
+        var at = 0
+        fun number(word: String): Double? = parseNumber(word.lowercase().split(Regex("\\s+")))
+        fun sum(): Double? {
+            fun factor(): Double? {
+                val part = parts.getOrNull(at++) ?: return null
+                val value = when (part) {
+                    "-" -> factor()?.let { -it }
+                    "(" -> sum().also { if (parts.getOrNull(at++) != ")") return null }
+                    else -> number(part)
+                } ?: return null
+                if (parts.getOrNull(at) == "^") { at++; return value.pow(factor() ?: return null) }
+                return value
+            }
+            fun product(): Double? {
+                var value = factor() ?: return null
+                while (parts.getOrNull(at) == "*" || parts.getOrNull(at) == "/") {
+                    val sign = parts[at++]
+                    val next = factor() ?: return null
+                    value = if (sign == "*") value * next else value / next
+                }
+                return value
+            }
+            var value = product() ?: return null
+            while (parts.getOrNull(at) == "+" || parts.getOrNull(at) == "-") {
+                val sign = parts[at++]
+                val next = product() ?: return null
+                value = if (sign == "+") value + next else value - next
+            }
+            return value
+        }
+        return sum().takeIf { at == parts.size }
+    }
+
+    /** At most 10 digits, without the noise of computer fractions. */
+    fun show(value: Double): String = when {
+        value.isNaN() || value.isInfinite() -> "?"
+        else -> BigDecimal(value).round(MathContext(10)).stripTrailingZeros().toPlainString()
+    }
+
+    /** Finds sums and unit questions in what was said, before the ordinary phrases. */
+    fun parse(text: String): ActionCall? {
+        val asked = ASK.find(text)
+        val rest = if (asked != null) text.substring(asked.range.last + 1) else text
+        val inWords = WORDS.any { it.first.containsMatchIn(rest) }
+        if ((asked != null || inWords) && value(rest) != null) return ActionCall("calculate", mapOf("expression" to rest.trim())).also { it.said = text }
+        val unit = CONVERT.matchEntire(rest.trim().trimEnd('?', '.')) ?: return null
+        val amount = unit.groupValues[1].let { parseNumber(it.lowercase().split(' ')) } ?: return null
+        val from = Units.find(unit.groupValues[2]); val to = Units.find(unit.groupValues[3])
+        if (from == null || to == null || from.kind != to.kind) return null
+        return ActionCall("unit_convert", mapOf("amount" to amount, "from" to unit.groupValues[2], "to" to unit.groupValues[3])).also { it.said = text }
+    }
+
+    private val CONVERT = Regex("""(?:convert |תמיר |תמירי |המר |המירי )?(\d[\d.,]*|[\p{L}]+) ([\p{L}/ ]+?) (?:in |into |to |ב-?|ל-?)([\p{L}/ ]+)""", RegexOption.IGNORE_CASE)
+}
+
+enum class UnitKind { LENGTH, WEIGHT, VOLUME, SPEED, AREA, TEMPERATURE, DATA }
+
+/** [factor] is how many basic units are in one: metres, kilograms, litres, km/h, square metres or megabytes. */
+class MeasureUnit(val kind: UnitKind, val factor: Double, val name: LocalizedText, val words: Set<String>)
+
+object Units {
+    private fun unit(kind: UnitKind, factor: Double, hebrew: String, english: String, vararg words: String) = MeasureUnit(kind, factor, LocalizedText(hebrew, english), (words.toList() + hebrew + english).toSet())
+    private val all = listOf(
+        unit(UnitKind.LENGTH, 0.001, "מילימטר", "millimetres", "mm", "millimeter", "millimeters", "millimetre", "מילימטרים", "ממ"),
+        unit(UnitKind.LENGTH, 0.01, "סנטימטר", "centimetres", "cm", "centimeter", "centimeters", "centimetre", "סנטימטרים", "סמ", "סנטים"),
+        unit(UnitKind.LENGTH, 1.0, "מטר", "metres", "m", "meter", "meters", "metre", "מטרים"),
+        unit(UnitKind.LENGTH, 1000.0, "קילומטר", "kilometres", "km", "kilometer", "kilometers", "kilometre", "קילומטרים", "קמ"),
+        unit(UnitKind.LENGTH, 0.0254, "אינץ'", "inches", "inch", "אינץ", "אינצים"),
+        unit(UnitKind.LENGTH, 0.3048, "רגל", "feet", "foot", "ft", "רגליים"),
+        unit(UnitKind.LENGTH, 0.9144, "יארד", "yards", "yard", "יארדים"),
+        unit(UnitKind.LENGTH, 1609.344, "מייל", "miles", "mile", "מיילים"),
+        unit(UnitKind.WEIGHT, 0.001, "גרם", "grams", "g", "gram", "גרמים"),
+        unit(UnitKind.WEIGHT, 1.0, "קילוגרם", "kilograms", "kg", "kilo", "kilos", "kilogram", "קילו", "קג"),
+        unit(UnitKind.WEIGHT, 1000.0, "טון", "tonnes", "ton", "tons", "tonne", "טונות"),
+        unit(UnitKind.WEIGHT, 0.45359237, "פאונד", "pounds", "pound", "lb", "lbs", "ליברות", "ליברה", "פאונדים"),
+        unit(UnitKind.WEIGHT, 0.028349523125, "אונקיה", "ounces", "ounce", "oz", "אונקיות", "אונקייה"),
+        unit(UnitKind.VOLUME, 0.001, "מיליליטר", "millilitres", "ml", "milliliter", "milliliters", "millilitre", "מל", "מיליליטרים"),
+        unit(UnitKind.VOLUME, 1.0, "ליטר", "litres", "l", "liter", "liters", "litre", "ליטרים"),
+        unit(UnitKind.VOLUME, 0.2365882365, "כוס אמריקאית", "US cups", "cup", "cups", "כוס", "כוסות"),
+        unit(UnitKind.VOLUME, 0.01478676478, "כף", "tablespoons", "tablespoon", "tbsp", "כפות"),
+        unit(UnitKind.VOLUME, 0.00492892159, "כפית", "teaspoons", "teaspoon", "tsp", "כפיות"),
+        unit(UnitKind.VOLUME, 3.785411784, "גלון אמריקאי", "US gallons", "gallon", "gallons", "גלון", "גלונים"),
+        unit(UnitKind.SPEED, 1.0, "קמ\"ש", "km/h", "kmh", "kilometers per hour", "kilometres per hour", "kph", "קמש", "קילומטר לשעה"),
+        unit(UnitKind.SPEED, 1.609344, "מייל לשעה", "mph", "miles per hour", "מיילים לשעה"),
+        unit(UnitKind.SPEED, 3.6, "מטר לשנייה", "m/s", "meters per second", "metres per second", "מטרים לשנייה"),
+        unit(UnitKind.AREA, 1.0, "מטר רבוע", "square metres", "square meters", "square meter", "sqm", "מטרים רבועים", "מר"),
+        unit(UnitKind.AREA, 1000.0, "דונם", "dunams", "dunam", "דונמים"),
+        unit(UnitKind.AREA, 4046.8564224, "אקר", "acres", "acre", "אקרים"),
+        unit(UnitKind.AREA, 10000.0, "הקטר", "hectares", "hectare", "הקטרים"),
+        unit(UnitKind.AREA, 0.09290304, "רגל רבועה", "square feet", "square foot", "sqft", "רגליים רבועות"),
+        unit(UnitKind.TEMPERATURE, 1.0, "מעלות צלזיוס", "degrees Celsius", "celsius", "c", "degrees celsius", "צלזיוס"),
+        unit(UnitKind.TEMPERATURE, 0.0, "מעלות פרנהייט", "degrees Fahrenheit", "fahrenheit", "f", "degrees fahrenheit", "פרנהייט"),
+        unit(UnitKind.DATA, 1.0, "מגה-בייט", "megabytes", "mb", "megabyte", "מגה", "מגהבייט"),
+        unit(UnitKind.DATA, 1000.0, "גיגה-בייט", "gigabytes", "gb", "gigabyte", "גיגה", "גיגהבייט"),
+        unit(UnitKind.DATA, 1_000_000.0, "טרה-בייט", "terabytes", "tb", "terabyte", "טרה", "טרהבייט"),
+    )
+    private fun plain(word: String) = word.lowercase().replace(Regex("['’\"״׳-]"), "").trim()
+    private val byWord = all.flatMap { unit -> unit.words.map { plain(it) to unit } }.toMap()
+    fun find(word: String): MeasureUnit? = plain(word).let { byWord[it] ?: byWord[it.removePrefix("ה")] }
+
+    fun convert(amount: Double, from: MeasureUnit, to: MeasureUnit): Double? = when {
+        from.kind != to.kind -> null
+        from.kind != UnitKind.TEMPERATURE -> amount * from.factor / to.factor
+        from === to -> amount
+        from.factor == 1.0 -> amount * 9 / 5 + 32
+        else -> (amount - 32) * 5 / 9
+    }
+}
