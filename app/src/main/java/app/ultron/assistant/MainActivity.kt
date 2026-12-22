@@ -20,6 +20,7 @@ import app.ultron.assistant.core.Navigator
 import app.ultron.assistant.core.Speed
 import app.ultron.assistant.core.settings.SettingsStore
 import app.ultron.assistant.core.wake.Wake
+import app.ultron.assistant.ui.nav.SettingsRoute
 import app.ultron.assistant.ui.nav.UltronRoot
 import app.ultron.assistant.ui.theme.UltronTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -69,7 +70,11 @@ class MainActivity : AppCompatActivity() {
         window.decorView.post { Speed.note(Speed.Kind.START, android.os.SystemClock.uptimeMillis() - began) }
     }
 
-    private companion object { var measured = false }
+    companion object {
+        /** Opens the part of the settings that keeps the wake word on. */
+        const val EXTRA_ALWAYS_ON = "ultron_always_on"
+        private var measured = false
+    }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -78,6 +83,7 @@ class MainActivity : AppCompatActivity() {
 
     /** The user tapped the notification of a routine that waits for a yes. */
     private fun propose(intent: Intent) {
+        if (intent.getBooleanExtra(EXTRA_ALWAYS_ON, false)) navigator.open(SettingsRoute.WAKE)
         val command = intent.getStringExtra(AndroidRoutineHardware.EXTRA_ASK) ?: return
         intent.removeExtra(AndroidRoutineHardware.EXTRA_ASK)
         engine.open(null)

@@ -22,6 +22,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -49,6 +51,7 @@ import app.ultron.assistant.ui.settings.KeyPanel
 import app.ultron.assistant.ui.settings.LanguagePanel
 import app.ultron.assistant.ui.settings.ReadingChoice
 import app.ultron.assistant.ui.settings.SettingsViewModel
+import app.ultron.assistant.ui.settings.AlwaysOn
 import app.ultron.assistant.ui.settings.TestPanel
 import app.ultron.assistant.ui.settings.Voices
 import app.ultron.assistant.ui.settings.WakeViewModel
@@ -75,7 +78,9 @@ fun SetupScreen(
     val asked by permissions.permissions.collectAsStateWithLifecycle()
     val hasKey by assistant.hasKey.collectAsStateWithLifecycle()
     val settings by assistant.settings.collectAsStateWithLifecycle()
+    var isAssistant by remember { mutableStateOf(wake.isAssistant()) }
     LifecycleResumeEffect(permissions) {
+        isAssistant = wake.isAssistant()
         permissions.refreshPermissions()
         assistant.loadVoices()
         onPauseOrDispose { }
@@ -119,6 +124,7 @@ fun SetupScreen(
                             val microphone = on(AppPermission.MICROPHONE)
                             if (!microphone) AskPermission(AppPermission.MICROPHONE, PermissionStatus.OFF, permissions)
                             Panel { SwitchRow(R.string.wake_switch, R.string.wake_switch_note, settings.wakeOn && microphone) { if (microphone || !it) wake.switch(it) } }
+                            if (settings.wakeOn) AlwaysOn(isAssistant)
                             if (microphone) TestPanel(wake, true)
                         }
                         LOCK -> ReadingChoice(settings.lockedReading) { choice -> assistant.change { it.copy(lockedReading = choice) } }

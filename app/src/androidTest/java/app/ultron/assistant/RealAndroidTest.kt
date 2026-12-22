@@ -15,6 +15,7 @@ import app.ultron.assistant.ui.wake.WakeActivity
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import kotlinx.coroutines.runBlocking
@@ -65,6 +66,21 @@ class RealAndroidTest {
         val broken = actions.flatMap { id -> Language.entries.mapNotNull { language -> commands.examples(id, language).firstOrNull()?.let { id to it } } }
             .filter { (_, sentence) -> say(sentence).let { it.startsWith("Something went wrong") || it.startsWith("משהו השתבש") } }
         assertEquals(emptyList<Any>(), broken)
+    }
+
+    /** Only the first half. The workflow then restarts the phone and waits for the ringing. */
+    @Test fun a_timer_waits_for_the_restart() {
+        assumeTrue(InstrumentationRegistry.getArguments().getString("restart") == "yes")
+        assertTrue(say("Set a timer for 4 minutes").contains("4 minutes"))
+    }
+
+    /** Only the first half. The workflow then kills Ultron and waits until it listens again by itself. */
+    @Test fun the_wake_word_is_switched_on() {
+        assumeTrue(InstrumentationRegistry.getArguments().getString("restart") == "yes")
+        app.startActivity(Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        while (activity() == null) Thread.sleep(200)
+        val settings = main { activity()!!.settings }
+        runBlocking { settings.update { it.copy(wakeOn = true) } }
     }
 
     private fun activity(): MainActivity? = main { ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).firstOrNull() as? MainActivity }

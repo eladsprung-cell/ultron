@@ -264,6 +264,7 @@
     <string name="channel_wake">Listening for the wake word</string>
     <string name="channel_wake_now">Ultron woke up</string>
     <string name="wake_tap">Tap to wake Ultron</string>
+    <string name="wake_always">Keep Ultron always on</string>
     <string name="wake_after_restart">After a restart, Android needs one tap before Ultron can listen again.</string>
     <string name="wake_stopped_by_android">The phone stopped Ultron in the background, so it is not listening.</string>
     <string name="wake_listening">Listening for \"Hey Ultron\"</string>
@@ -300,11 +301,11 @@
     <string name="wake_quiet">Quiet hours</string>
     <string name="wake_quiet_from">From %1$d:00</string>
     <string name="wake_quiet_to">To %1$d:00</string>
-    <string name="wake_assistant_title">The phone\'s digital assistant</string>
-    <string name="wake_assistant_on">Ultron is the phone\'s assistant.</string>
-    <string name="wake_assistant_off">Another app is the phone\'s assistant.</string>
-    <string name="wake_assistant_note">Optional. With Ultron as the assistant, or with screen control on, Android should let it listen again by itself after a restart. The assistant button or gesture also opens it. It replaces the current assistant until you change it back.</string>
-    <string name="wake_assistant_open">Open assistant settings</string>
+    <string name="wake_assistant_title">Always on</string>
+    <string name="wake_assistant_on">Ultron is the phone\'s assistant, so Android lets it listen again by itself after a restart or after closing it.</string>
+    <string name="wake_assistant_off">Not set up yet. Android lets only the phone\'s digital assistant turn the microphone on again by itself. Until Ultron is chosen, you may have to tap a notification after a restart, or when the phone closes Ultron.</string>
+    <string name="wake_assistant_note">The button opens Android\'s settings. Choose the digital assistant app, and then Ultron. It replaces the current assistant, such as Gemini or Bixby, also on its button or gesture. You can change it back at any time.</string>
+    <string name="wake_assistant_open">Choose Ultron as the assistant</string>
     <string name="dictation">Dictation</string>
     <string name="settings_dictation_hint">Write by voice in any app</string>
     <string name="dictation_intro">Tap a text field in any app and say \"Hey Ultron, dictation\", tap the button above the keyboard, or use the Dictation tile in the quick settings.</string>

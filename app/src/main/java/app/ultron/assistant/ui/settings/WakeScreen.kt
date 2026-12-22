@@ -79,6 +79,7 @@ fun WakeScreen(onBack: () -> Unit, openPermissions: () -> Unit, viewModel: WakeV
                 BigButton(R.string.open_permissions, onClick = openPermissions)
             }
         }
+        AlwaysOn(assistant)
         Phrases(viewModel)
         TestPanel(viewModel, microphone)
         Panel {
@@ -104,13 +105,18 @@ fun WakeScreen(onBack: () -> Unit, openPermissions: () -> Unit, viewModel: WakeV
                 }
             }
         }
-        Panel {
-            SectionTitle(R.string.wake_assistant_title)
-            Text(stringResource(if (assistant) R.string.wake_assistant_on else R.string.wake_assistant_off))
-            Hint(stringResource(R.string.wake_assistant_note))
-            val context = LocalContext.current
-            OutlinedButton({ if (!context.launch(assistantSettings())) context.openSettings(android.content.Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) }, Modifier.heightIn(min = 52.dp)) { Text(stringResource(R.string.wake_assistant_open)) }
-        }
+    }
+}
+
+/** Only the phone's assistant may turn the microphone on again without a tap. Android has no other way for ordinary apps. */
+@Composable
+internal fun AlwaysOn(assistant: Boolean) = Panel {
+    val context = LocalContext.current
+    SectionTitle(R.string.wake_assistant_title)
+    Text(stringResource(if (assistant) R.string.wake_assistant_on else R.string.wake_assistant_off))
+    if (!assistant) {
+        Hint(stringResource(R.string.wake_assistant_note))
+        BigButton(R.string.wake_assistant_open) { if (!context.launch(assistantSettings())) context.openSettings(android.content.Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) }
     }
 }
 

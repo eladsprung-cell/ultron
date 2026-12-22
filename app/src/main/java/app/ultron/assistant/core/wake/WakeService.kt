@@ -19,6 +19,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
+import app.ultron.assistant.MainActivity
 import app.ultron.assistant.R
 import app.ultron.assistant.core.Speed
 import app.ultron.assistant.core.chat.ChatEngine
@@ -97,8 +98,12 @@ class Wake @Inject constructor(@param:ApplicationContext private val context: Co
             .setContentText(words.getString(reason))
             .setContentIntent(start)
             .setAutoCancel(true)
-            .build()
-        context.getSystemService(NotificationManager::class.java).notify(ASK_ID, notification)
+        // As the phone's assistant, Ultron comes back without this tap. That is worth saying here.
+        if (!isDefaultAssistant(context)) {
+            val always = Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_ALWAYS_ON, true)
+            notification.addAction(0, words.getString(R.string.wake_always), PendingIntent.getActivity(context, 12, always, PendingIntent.FLAG_IMMUTABLE))
+        }
+        context.getSystemService(NotificationManager::class.java).notify(ASK_ID, notification.build())
     }
 
     companion object {

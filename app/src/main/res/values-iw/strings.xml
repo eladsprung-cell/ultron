@@ -261,6 +261,7 @@
     <string name="channel_wake">האזנה למילת ההפעלה</string>
     <string name="channel_wake_now">אולטרון התעורר</string>
     <string name="wake_tap">צריך לגעת כדי להעיר את אולטרון</string>
+    <string name="wake_always">שאולטרון יהיה תמיד פעיל</string>
     <string name="wake_after_restart">אחרי הפעלה מחדש אנדרואיד דורש נגיעה אחת לפני שאולטרון יכול להאזין שוב.</string>
     <string name="wake_stopped_by_android">הטלפון עצר את אולטרון ברקע, ולכן הוא לא מאזין.</string>
     <string name="wake_listening">מאזין ל\"היי אולטרון\"</string>
@@ -297,11 +298,11 @@
     <string name="wake_quiet">שעות שקט</string>
     <string name="wake_quiet_from">משעה %1$d:00</string>
     <string name="wake_quiet_to">עד שעה %1$d:00</string>
-    <string name="wake_assistant_title">העוזר הדיגיטלי של הטלפון</string>
-    <string name="wake_assistant_on">אולטרון הוא העוזר של הטלפון.</string>
-    <string name="wake_assistant_off">אפליקציה אחרת היא העוזר של הטלפון.</string>
-    <string name="wake_assistant_note">רשות. כשאולטרון הוא העוזר, או כשהשליטה במסך פעילה, אנדרואיד אמור לאפשר לו לחזור להאזין לבד אחרי הפעלה מחדש. כפתור או מחוות העוזר גם פותחים אותו. הוא מחליף את העוזר הנוכחי עד שמחזירים.</string>
-    <string name="wake_assistant_open">פתיחת הגדרות העוזר</string>
+    <string name="wake_assistant_title">תמיד פעיל</string>
+    <string name="wake_assistant_on">אולטרון הוא העוזר של הטלפון, ולכן אנדרואיד מאפשר לו לחזור להאזין לבד אחרי הפעלה מחדש או אחרי שסגר אותו.</string>
+    <string name="wake_assistant_off">עוד לא הוגדר. אנדרואיד מאפשר רק לעוזר הדיגיטלי של הטלפון להפעיל שוב את המיקרופון לבד. עד שבוחרים באולטרון, ייתכן שיהיה צורך לגעת בהתראה אחרי הפעלה מחדש, או כשהטלפון סוגר את אולטרון.</string>
+    <string name="wake_assistant_note">הכפתור פותח את ההגדרות של אנדרואיד. שם בוחרים את אפליקציית העוזר הדיגיטלי, ואז את אולטרון. הוא מחליף את העוזר הנוכחי, כמו Gemini או Bixby, גם בכפתור או במחווה שלו. אפשר להחזיר בכל רגע.</string>
+    <string name="wake_assistant_open">בחירת אולטרון כעוזר</string>
     <string name="dictation">הכתבה</string>
     <string name="settings_dictation_hint">כתיבה בקול בכל אפליקציה</string>
     <string name="dictation_intro">נוגעים בשדה טקסט בכל אפליקציה ואומרים \"היי אולטרון, הכתבה\", לוחצים על הכפתור שמעל המקלדת, או על האריח \"הכתבה\" בהגדרות המהירות.</string>

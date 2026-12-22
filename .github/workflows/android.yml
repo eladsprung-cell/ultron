@@ -47,7 +47,7 @@ jobs:
       - name: Start Android
         run: |
           sudo chmod 666 /dev/kvm
-          image="system-images;android-34;aosp_atd;x86_64"
+          image="system-images;android-34;default;x86_64"
           tools=$(dirname "$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager | sort -V | tail -n 1)")
           yes | "$tools/sdkmanager" --install emulator platform-tools "$image" > /dev/null
           echo no | "$tools/avdmanager" create avd -n phone -k "$image" -d pixel_5
@@ -65,13 +65,49 @@ jobs:
           grep -E 'UltronTest' logcat.txt || true
           # "am instrument" succeeds also when tests fail, or when the app closes.
           grep -qE '^OK \([1-9]' result.txt
+      - name: As the phone's assistant, Ultron listens again by itself after it was killed
+        run: |
+          PATH="$PATH:$ANDROID_HOME/platform-tools"
+          listens() { for i in $(seq 60); do if adb shell dumpsys activity services app.ultron.assistant/.core.wake.WakeService | grep -q 'isForeground=true'; then return 0; fi; sleep 2; done; return 1; }
+          adb root && sleep 5
+          adb shell am instrument -w -e restart yes -e class app.ultron.assistant.RealAndroidTest#the_wake_word_is_switched_on app.ultron.assistant.test/androidx.test.runner.AndroidJUnitRunner | tee wake.txt
+          grep -qE '^OK \([1-9]' wake.txt
+          adb shell cmd role add-role-holder android.app.role.ASSISTANT app.ultron.assistant
+          adb shell am start -W -n app.ultron.assistant/.MainActivity
+          listens
+          adb shell input keyevent HOME && sleep 3
+          before=$(adb shell pidof app.ultron.assistant)
+          adb shell kill -9 $before && sleep 3
+          listens
+          after=$(adb shell pidof app.ultron.assistant)
+          echo "killed $before, listening again as $after"
+          adb shell dumpsys activity services app.ultron.assistant/.core.wake.WakeService | tee wake-again.txt | grep -E 'isForeground|oreground.*types|WhileInUse' || true
+          [ "$before" != "$after" ]
+      - name: A timer rings after a restart, before the first unlock
+        run: |
+          PATH="$PATH:$ANDROID_HOME/platform-tools"
+          adb shell am instrument -w -e restart yes -e class app.ultron.assistant.RealAndroidTest#a_timer_waits_for_the_restart app.ultron.assistant.test/androidx.test.runner.AndroidJUnitRunner | tee timer.txt
+          grep -qE '^OK \([1-9]' timer.txt
+          adb shell locksettings set-pin 1111
+          adb reboot
+          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done'
+          adb shell dumpsys user | grep -E 'State: ' | tee state.txt
+          grep -q RUNNING_LOCKED state.txt
+          for i in $(seq 100); do
+            if adb shell dumpsys activity services app.ultron.assistant/.core.schedule.RingService | grep -q 'isForeground=true'; then rings=yes; break; fi
+            sleep 3
+          done
+          adb exec-out screencap -p > ringing.png
+          adb logcat -d > restart.txt
+          ! grep -A3 'FATAL EXCEPTION' restart.txt | grep 'app.ultron'
+          [ "$rings" = yes ]
       - if: always()
         uses: actions/upload-artifact@v7
         with:
           name: android
           path: |
-            result.txt
-            logcat.txt
+            *.txt
+            ringing.png
             screens
 
   release:
