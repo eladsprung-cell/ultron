@@ -3,7 +3,7 @@ package app.ultron.assistant.core.brain
 import app.ultron.assistant.core.action.ActionDefinition
 import kotlinx.coroutines.flow.Flow
 
-enum class BrainError { NO_KEY, WRONG_KEY, LIMIT, OFFLINE, REGION, BLOCKED, NO_MODEL, SERVER, EMPTY, LIVE_INFO, PHONE_MODEL, NO_TRANSLATION }
+enum class BrainError { NO_KEY, WRONG_KEY, LIMIT, OFFLINE, REGION, BLOCKED, NO_MODEL, SERVER, REJECTED, EMPTY, LIVE_INFO, PHONE_MODEL, NO_TRANSLATION }
 
 class BrainException(val error: BrainError, cause: Throwable? = null) : Exception(error.name, cause)
 

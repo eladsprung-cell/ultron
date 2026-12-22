@@ -117,7 +117,8 @@
     <string name="brain_err_region">Google לא מציעה את השירות החינמי של Gemini במיקום הזה.</string>
     <string name="brain_err_blocked">Gemini בחר לא לענות על זה.</string>
     <string name="brain_err_no_model">אין למפתח הזה מודל שאפשר להשתמש בו בחינם.</string>
-    <string name="brain_err_server">יש כרגע תקלה ב-Gemini. אפשר לנסות שוב בקרוב.</string>
+    <string name="brain_err_server">השרתים של Google עמוסים כרגע. כבר ניסיתי שוב. האינטרנט שלך תקין. אפשר לנסות שוב בעוד כמה דקות.</string>
+    <string name="brain_err_rejected">Google דחתה את מה ששלחתי. זו תקלה אצלי, לא באינטרנט שלך. הסיבה מופיעה בהגדרות &gt; שליחת משוב.</string>
     <string name="brain_err_empty">לא התקבלה תשובה. אפשר לנסות שוב.</string>
     <string name="speech_err_permission">כדי לשמוע אותך אני צריך הרשאה למיקרופון. אפשר גם להקליד.</string>
     <string name="speech_err_unavailable">בטלפון הזה אין שירות זיהוי דיבור. אפשר להתקין או להפעיל את \"זיהוי דיבור וסינתזה מבית Google\".</string>
@@ -166,7 +167,7 @@
     <string name="voice_listen_title">הקשבה</string>
     <string name="voice_language">השפה שבה מדברים</string>
     <string name="voice_auto">זיהוי אוטומטי</string>
-    <string name="voice_auto_note">הזיהוי האוטומטי דורש אנדרואיד 14 ותלוי בשירות הדיבור של הטלפון, שעלול להתעלם ממנו. אם המילים יוצאות לא נכון, כדאי לבחור שפה אחת. מילה באנגלית בתוך משפט בעברית עלולה להיכתב באותיות עבריות.</string>
+    <string name="voice_auto_note">אני מתחיל בשפה האחרונה שדיברת בה. אם המילים אינן פקודה, אני בודק את אותו הקול גם בשפה השנייה, ולכן התשובה עלולה להתעכב מעט. זה דורש אנדרואיד 13 ושירות דיבור שמקבל קול מאפליקציות. אם המילים עדיין יוצאות לא נכון, כדאי לבחור שפה אחת.</string>
     <string name="voice_silence">עצירה אחרי %1$d שניות של שקט</string>
     <string name="voice_silence_note">שירות הדיבור של הטלפון עלול לעצור מוקדם יותר.</string>
     <string name="voice_speak_title">דיבור</string>

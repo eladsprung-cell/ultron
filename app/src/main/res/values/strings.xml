@@ -120,7 +120,8 @@
     <string name="brain_err_region">Google does not offer the free Gemini service in this location.</string>
     <string name="brain_err_blocked">Gemini chose not to answer this.</string>
     <string name="brain_err_no_model">This key has no model that can be used for free.</string>
-    <string name="brain_err_server">Gemini has a problem right now. Try again soon.</string>
+    <string name="brain_err_server">Google\'s servers are overloaded right now. I already tried again. Your internet is fine. Try again in a few minutes.</string>
+    <string name="brain_err_rejected">Google refused what I sent. This is a fault in me, not in your internet. Settings &gt; Send Feedback shows the reason.</string>
     <string name="brain_err_empty">No answer arrived. Try again.</string>
     <string name="speech_err_permission">I need the microphone permission to hear you. You can also type.</string>
     <string name="speech_err_unavailable">This phone has no speech recognition service. Installing or enabling \"Speech Recognition and Synthesis from Google\" adds one.</string>
@@ -169,7 +170,7 @@
     <string name="voice_listen_title">Listening</string>
     <string name="voice_language">Language you speak</string>
     <string name="voice_auto">Detect automatically</string>
-    <string name="voice_auto_note">Automatic detection needs Android 14 and depends on the phone\'s speech service, which may ignore it. If words come out wrong, choose one language. An English word inside a Hebrew sentence may be written in Hebrew letters.</string>
+    <string name="voice_auto_note">I start with the language you used last. If the words are not a command, I check the same sound in the other language too, so an answer can take a moment longer. This needs Android 13 and a speech service that accepts sound from apps. If words still come out wrong, choose one language.</string>
     <string name="voice_silence">Stop after %1$d seconds of silence</string>
     <string name="voice_silence_note">The phone\'s speech service may stop earlier than this.</string>
     <string name="voice_speak_title">Speaking</string>

@@ -166,6 +166,7 @@ class AndroidSpeechToText @Inject constructor(@param:ApplicationContext private 
                             heard.isNotBlank() -> finish(SpeechEvent.Final(heard))
                             // Not every recognizer accepts sound from an app. The user can still talk to it directly.
                             feed != null && error != SpeechRecognizer.ERROR_NO_MATCH && error != SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> {
+                                feed?.refused = true
                                 feed?.close()
                                 feed = null
                                 start()

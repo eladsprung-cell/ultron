@@ -17,7 +17,7 @@ Statuses:
 | Original glowing core symbol with idle / listening / thinking / speaking / error states | working | Preview in Settings |
 | Bottom navigation: Chat, Messages, Smart Hub, Lists, Settings | working | |
 | "Coming in stage X" text on tabs that are not built yet | working | |
-| Instant Hebrew / English switch, with RTL and LTR | working | On Android 13+ the system does the switch; needs a phone check |
+| Instant Hebrew / English switch, with RTL and LTR | tested on phone | S22, Android 16, 1.0.2, 2026-12-22. On Android 13+ the system does the switch; needs a phone check |
 | Empty central action registry with unit tests | working | |
 | Permissions screen: explains each permission in both languages and shows if it is on | working | Permissions of later stages are listed but not requested yet |
 | Install guide for friends (Auto Blocker, restricted settings, battery, Advanced Protection) | working | In the app and in release/INSTALL.md; exact Samsung menu names need a phone check |
@@ -25,7 +25,7 @@ Statuses:
 | Signing key created and backed up (user step) | working | Public certificate SHA-256: bdade1e42a61addb76c6b672d86e296bec624dd12163e53de3abd2887cb6a746. Every release must show the same one |
 | Public ultron-releases repo and limited access token (user step) | working | |
 | Publishing APKs to ultron-releases | working | 0.1.0 published |
-| In-app check for new versions and update button | working | Real update from 0.1.0 to 0.1.1 still needs a phone check |
+| In-app check for new versions and update button | tested on phone | S22, Android 16, 1.0.2, 2026-12-22. Real update from 0.1.0 to 0.1.1 still needs a phone check |
 
 ## Stage 1 - Chat, cloud brain and voice
 
@@ -65,7 +65,7 @@ Statuses:
 | Open any installed app and system settings pages | working | |
 | Navigation: home, back, switch app, notifications, quick settings, scroll | working | Needs the accessibility service. Not tried on a phone yet. |
 | Lock phone and screenshot | working | Needs the accessibility service. Not tried on a phone yet. |
-| Flashlight | working | |
+| Flashlight | tested on phone | S22, Android 16, 1.0.2, 2026-12-22. |
 | Volume and brightness in % | limited | Volume has only as many steps as the phone. Brightness may differ a little from Samsung's own slider. |
 | Silent / vibrate / normal, Do Not Disturb | working | |
 | Voice recording | working | Saved in the phone's Recordings folder. Not tried on a phone yet. |
@@ -77,7 +77,7 @@ Statuses:
 | Several named timers | working | |
 | Alarms with snooze | working | |
 | Stopwatch | working | |
-| Reminders | working | |
+| Reminders | tested on phone | S22, Android 16, 1.0.2, 2026-12-22. |
 | Tasks, shopping list, custom lists | working | |
 | Timers and alarms survive app close, screen off, battery saving and restart | working | Restart logic is tested with a fake clock. The real restart and battery saving need the phone check. |
 | Exact alarm permission handling | working | |
@@ -266,15 +266,18 @@ Statuses:
 
 | Feature | Status | Notes |
 |---|---|---|
-| 1.0.2: Ultron closed after every command | working | Three patterns were valid in desktop Java and not in Android, so no test saw it. The tests now also run inside Android (job `android`) |
-| 1.0.2: "Always on" | working | The user has to choose Ultron as the phone's assistant once. Android gives no other way to reopen the microphone from the background |
+| 1.0.2: Ultron closed after every command | tested on phone | S22, Android 16, 1.0.2, 2026-12-22. Three patterns were valid in desktop Java and not in Android, so no test saw it. The tests now also run inside Android (job `android`) |
+| 1.0.2: "Always on" | tested on phone | S22, Android 16, 1.0.2, 2026-12-22. The user has to choose Ultron as the phone's assistant once. Android gives no other way to reopen the microphone from the background |
 | 1.0.2: follow-up questions without the wake word | working | Off until turned on. Someone talking nearby may be heard as a question |
 | 1.0.2: secrets are hidden before anything goes to Gemini | limited | Finds known patterns only |
 | 1.0.2: "stop listening for 30 minutes" | working | |
 | 1.0.2: retry when the speech service disconnects | working | Not tried with a real disconnection |
 | Comparison with similar projects | working | `docs/SIMILAR_PROJECTS.md` |
-| Settings > Phone test: 30 short tests and 4 long ones, with notes, and it goes on where it stopped | working | `core/phonetest/`. Every sentence to say is checked against the commands |
+| Settings > Phone test: 30 short tests and 4 long ones, with notes, and it goes on where it stopped | tested on phone | S22, Android 16, 1.0.2, 2026-12-22. `core/phonetest/`. Every sentence to say is checked against the commands |
 | Phone test: what the app checks by itself | working | Commands, crashes, storage, updates, speech, voices, permissions, screen control, wake word, assistant, Gemini key |
-| Phone test: "Copy results" | working | Fixed facts and the user's own notes. Shown before copying |
-| The user's report | not started | Waiting for the user. Nothing is "tested on phone" yet |
+| Phone test: "Copy results" | tested on phone | S22, Android 16, 1.0.2, 2026-12-22. Fixed facts and the user's own notes. Shown before copying |
+| The user's report, 2026-12-22 (S22, Android 16, 1.0.2) | limited | 12 work, 1 failed, 21 of 34 not tested yet. Works: update, change language, permissions, speaking English, flashlight, "Hey Ultron" with the screen on, always on, timer on a locked phone, alarm after a restart, reminder, shopping list. "A question for Gemini" was marked as working, but the user then reported that every answer failed |
+| 1.0.3: Hebrew with English screens was written as English words | working | Cause: "automatic" began with the screen's language, and the phone's speech service did not switch. Now the same sound is heard again in the other language (`BothLanguages.kt`). Needs a speech service that takes sound from apps; whether this phone's does is not known yet. Dictation cannot do this and only starts with the last language |
+| 1.0.3: "Gemini has a problem right now" | working | Google was reached and answered with an error, but 1.0.2 did not keep which one, so the exact cause is not proven. Now: one retry, then up to two other free models, and the reason goes in the report without the key or the question. Not tried with a real key |
+| 1.0.3: the Gemini self-check asks a real question | working | Before, it only listed the models, and said "fine" while every question failed |
 | Checks inside real Android on GitHub (Android 14 emulator) | working | 2026-12-22: 536 command sentences answered, every screen opened in both languages, listening again by itself after being killed, and a timer that rang after a restart before the first unlock. An emulator is not a Samsung phone |

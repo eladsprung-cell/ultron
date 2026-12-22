@@ -62,6 +62,8 @@ Answers the user gave after Prompt 0:
 - "Always on" needs the user to choose Ultron as the phone's assistant. Android lets no other ordinary app reopen the microphone from the background.
 - Ideas from similar projects, and their bugs checked here: `docs/SIMILAR_PROJECTS.md`. Follow-up talk already exists in a simple form (`followUp` in the settings); stage 14 extends it.
 - Everything that goes to Gemini passes `Secrets.hide`.
+- When Gemini is overloaded or a free limit is used up: one retry, then other free models, never paid ones. Google's docs are at `aistudio.google.com/docs` (moved from `ai.google.dev`).
+- Automatic speech language: `BothLanguages.kt` hears the same sound in both languages. Do not rely on Android's language switching.
 - Stage 13: the user reports with Settings > Phone test (`core/phonetest/`). Test IDs stay the same between versions. Only that report can mark something "tested on phone".
 - A permanent notification is used only while a charging or battery routine is on.
 - Reading notifications on a locked phone is off until the user chooses otherwise.

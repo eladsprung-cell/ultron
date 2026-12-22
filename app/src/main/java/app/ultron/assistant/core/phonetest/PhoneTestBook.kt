@@ -5,10 +5,15 @@ import android.speech.SpeechRecognizer
 import androidx.core.content.edit
 import app.ultron.assistant.BuildConfig
 import app.ultron.assistant.core.ErrorLog
+import app.ultron.assistant.core.action.ActionRegistry
 import app.ultron.assistant.core.action.LocalizedText
 import app.ultron.assistant.core.backup.Diagnostics
 import app.ultron.assistant.core.brain.Brain
+import app.ultron.assistant.core.brain.BrainEvent
 import app.ultron.assistant.core.brain.BrainException
+import app.ultron.assistant.core.brain.BrainRequest
+import app.ultron.assistant.core.brain.BrainTurn
+import app.ultron.assistant.core.command.ActionPicker
 import app.ultron.assistant.core.command.CommandEngine
 import app.ultron.assistant.core.control.Screen
 import app.ultron.assistant.core.permission.AppPermission
@@ -29,6 +34,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Remembers the answers, so the test goes on from the same place on another day. They stay on the phone until copied. */
 @Singleton
@@ -58,7 +65,8 @@ data class SelfCheck(val id: String, val title: LocalizedText, val good: Boolean
 /** Everything about this phone that does not need a person. */
 class SelfChecks @Inject constructor(
     @param:ApplicationContext private val context: Context, private val permissions: PermissionManager, private val settings: SettingsStore, private val commands: CommandEngine,
-    private val key: ApiKeyStore, private val brain: Brain, private val speaker: Speaker, private val updates: UpdateRepository, private val wake: Wake, private val screen: Screen,
+    private val key: ApiKeyStore, private val brain: Brain, private val speaker: Speaker, private val updates: UpdateRepository, private val wake: Wake, private val screen: Screen, private val picker: ActionPicker,
+    private val actions: ActionRegistry,
 ) {
     suspend fun run(): List<SelfCheck> = listOf(
         check("commands", "הפקודות נטענו", "Commands loaded") {
@@ -114,10 +122,16 @@ class SelfChecks @Inject constructor(
         check("assistant", "תמיד פעיל: אולטרון הוא העוזר", "Always on: Ultron is the assistant") {
             if (isDefaultAssistant(context)) null else say("עוד לא. בלי זה צריך לפעמים לגעת בהתראה.", "Not yet. Without it you sometimes have to tap a notification.")
         }.copy(route = SettingsRoute.WAKE, optional = true),
-        check("gemini", "מפתח Gemini", "Gemini key") {
+        check("gemini", "תשובה מ-Gemini", "An answer from Gemini") {
+            if (actions.kids) return@check say("לא נבדק במצב ילדים.", "Not checked in Kids Mode.")
             if (!key.hasKey.value) return@check say("אין מפתח.", "There is no key.")
             try {
-                if (brain.models().isEmpty()) say("המפתח לא נותן אף מודל.", "The key gives no model.") else null
+                if (brain.models().isEmpty()) return@check say("המפתח לא נותן אף מודל.", "The key gives no model.")
+                // The list of models came even when every question failed, so this asks a real one, the way the chat does. Nothing it asks for is done.
+                val question = "Why is the sky blue? Answer in five words."
+                val request = BrainRequest("You are Ultron, a voice assistant.", listOf(BrainTurn(true, question)), commands.think { picker.pick(listOf(question)) }, needsCloud = true)
+                val answered = withTimeoutOrNull(40_000) { brain.reply(request) { _, _ -> "" }.firstOrNull { it is BrainEvent.Text } }
+                if (answered == null) say("לא הגיעה תשובה.", "No answer arrived.") else null
             } catch (e: BrainException) { say("לא עבד: ${e.error}", "Did not work: ${e.error}") }
         }.copy(route = SettingsRoute.BRAIN, optional = !key.hasKey.value),
     )

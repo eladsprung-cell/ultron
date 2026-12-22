@@ -37,9 +37,15 @@ class AudioFeed(start: List<ShortArray>) {
     private fun keep(chunk: ShortArray) { queue.offer(chunk); kept += chunk; if (kept.size > 200) kept.pollFirst() }
     fun close() { open = false }
 
+    /** The recognizer did not take this sound, and opened the microphone itself. */
+    @Volatile var refused = false
+
     /** The same sound for a recognizer inside the app. */
     fun sound(): Flow<ShortArray> = flow {
-        while (open || queue.isNotEmpty()) emit(queue.poll(100, java.util.concurrent.TimeUnit.MILLISECONDS) ?: continue)
+        while (open || queue.isNotEmpty()) {
+            kotlinx.coroutines.currentCoroutineContext().ensureActive() // Without new sound, nothing else notices that the listener stopped.
+            emit(queue.poll(100, java.util.concurrent.TimeUnit.MILLISECONDS) ?: continue)
+        }
     }.flowOn(Dispatchers.IO)
 
     /** The end that the recognizer reads: 16 kHz, one channel, 16 bits. */

@@ -37,7 +37,7 @@ class GeminiBrainTest {
         keys = ApiKeyStore(testContext(), FakeSecretBox())
         keys.save("secret-key")
         settings.update { it.copy(model = "gemini-3.8-flash") }
-        brain = GeminiBrain(keys, settings, server.url("/").toString().trimEnd('/'), app.ultron.assistant.core.control.RequestCounter(app.ultron.assistant.testContext()))
+        brain = GeminiBrain(keys, settings, server.url("/").toString().trimEnd('/'), app.ultron.assistant.core.control.RequestCounter(app.ultron.assistant.testContext())).also { it.retryMillis = 1 }
     }
 
     @After fun stop() = server.close()
@@ -101,17 +101,56 @@ class GeminiBrainTest {
         json(400, """{"error":{"code":400,"message":"API key not valid.","details":[{"reason":"API_KEY_INVALID"}]}}""")
         assertEquals(BrainError.WRONG_KEY, errorOf { brain.test("bad") })
         json(429, """{"error":{"code":429,"message":"Quota exceeded, limit: 20"}}""")
+        models()
         assertEquals(BrainError.LIMIT, errorOf { brain.reply(request) { _, _ -> "" }.toList() })
         json(400, """{"error":{"code":400,"message":"User location is not supported for the API use."}}""")
         assertEquals(BrainError.REGION, errorOf { brain.reply(request) { _, _ -> "" }.toList() })
         json(200, "data: {\"promptFeedback\":{\"blockReason\":\"SAFETY\"}}\n\n")
         assertEquals(BrainError.BLOCKED, errorOf { brain.reply(request) { _, _ -> "" }.toList() })
-        json(503, "busy")
+        repeat(2) { json(503, "busy") }
+        models()
         assertEquals(BrainError.SERVER, errorOf { brain.reply(request) { _, _ -> "" }.toList() })
         server.close()
         assertEquals(BrainError.OFFLINE, errorOf { brain.reply(request) { _, _ -> "" }.toList() })
         runBlocking { keys.delete() }
         assertEquals(BrainError.NO_KEY, errorOf { brain.reply(request) { _, _ -> "" }.toList() })
+    }
+
+    @Test fun `an overloaded model is asked again`() {
+        json(503, """{"error":{"code":503,"message":"The model is overloaded.","status":"UNAVAILABLE"}}""")
+        chunks("""{"text":"Hi"}""")
+        assertEquals(listOf(BrainEvent.Text("Hi")), replies())
+        repeat(2) { assertTrue("gemini-3.8-flash:" in server.takeRequest().url.toString()) }
+    }
+
+    @Test fun `a model that stays overloaded is replaced for one answer only, and never by a paid one`() {
+        repeat(2) { json(503, "busy") }
+        models("gemini-3.8-flash", "gemini-4-carbon", "gemini-3.1-pro-preview", "gemini-3.5-flash-lite", "gemini-4-hydrogen")
+        json(503, "busy")
+        chunks("""{"text":"Hi"}""")
+        assertEquals(listOf(BrainEvent.Text("Hi")), replies())
+        repeat(3) { server.takeRequest() }
+        assertTrue("gemini-3.5-flash-lite:" in server.takeRequest().url.toString())
+        assertTrue("gemini-4-hydrogen:" in server.takeRequest().url.toString())
+        assertEquals("gemini-3.8-flash", runBlocking { settings.current().model })
+    }
+
+    @Test fun `when one free limit is used up, another free model answers`() {
+        json(429, """{"error":{"code":429,"message":"Quota exceeded, limit: 20"}}""")
+        models("gemini-3.8-flash", "gemini-3.5-flash-lite")
+        chunks("""{"text":"Hi"}""")
+        assertEquals(listOf(BrainEvent.Text("Hi")), replies())
+    }
+
+    @Test fun `a refused request is not repeated, and the reason is kept without private things`() {
+        val folder = java.io.File(testContext().filesDir, "log").apply { mkdirs() }
+        app.ultron.assistant.core.ErrorLog.start(folder)
+        json(400, """{"error":{"code":400,"status":"INVALID_ARGUMENT","message":"Invalid value at 'tools[0]' for secret-key in projects/123456789: \"my private words\""}}""")
+        assertEquals(BrainError.REJECTED, errorOf { brain.reply(request) { _, _ -> "" }.toList() })
+        assertEquals(1, server.requestCount)
+        val line = app.ultron.assistant.core.ErrorLog.read().last()
+        assertTrue(line, "gemini 400 INVALID_ARGUMENT Invalid value at 'tools[0]'" in line)
+        listOf("secret-key", "123456789", "private words").forEach { assertFalse(line, it in line) }
     }
 
     @Test fun `stopping closes a slow answer at once`() {
@@ -123,9 +162,9 @@ class GeminiBrainTest {
     }
 
     @Test fun `prefers the newest stable Flash`() {
-        val ids = listOf("gemini-4-pro", "gemini-4-flash-preview", "gemini-3.8-flash-lite", "gemini-3-flash", "gemini-3.8-flash", "gemini-3.8-flash-tts", "gemma-4")
+        val ids = listOf("gemini-4-pro", "gemini-4-flash-preview", "gemini-3.8-flash-lite", "gemini-3-flash", "gemini-3.8-flash", "gemini-3.8-flash-tts", "gemma-4", "gemini-4-hydrogen", "gemini-helium", "gemini-4-carbon", "gemini-4-live")
         assertEquals(
-            listOf("gemini-3.8-flash", "gemini-3-flash", "gemini-3.8-flash-lite", "gemini-4-flash-preview", "gemini-4-pro"),
+            listOf("gemini-3.8-flash", "gemini-3-flash", "gemini-3.8-flash-lite", "gemini-4-hydrogen", "gemini-helium", "gemini-4-flash-preview", "gemini-4-pro", "gemini-4-carbon"),
             rankModels(ids.map { BrainModel(it, it) }).map { it.id },
         )
     }

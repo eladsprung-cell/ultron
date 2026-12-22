@@ -12,6 +12,7 @@ import app.ultron.assistant.core.settings.HearWith
 import app.ultron.assistant.core.settings.SettingsStore
 import app.ultron.assistant.core.settings.SpeechLanguage
 import app.ultron.assistant.core.speech.AndroidSpeechToText
+import app.ultron.assistant.core.speech.BothLanguages
 import app.ultron.assistant.core.speech.Language
 import app.ultron.assistant.core.speech.ListenOptions
 import app.ultron.assistant.core.speech.SpeechError
@@ -237,8 +238,10 @@ internal class Listening(private val hearing: Hearing, private val options: List
 
 /** Chooses between the phone's recognizer and Ultron's own. */
 @Singleton
-class SwitchingSpeech @Inject constructor(private val android: AndroidSpeechToText, private val local: LocalSpeech, private val settings: SettingsStore, private val device: DeviceState) : SpeechToText {
-    override fun listen(options: ListenOptions): Flow<SpeechEvent> = flow {
+class SwitchingSpeech @Inject constructor(private val android: AndroidSpeechToText, private val local: LocalSpeech, private val settings: SettingsStore, private val device: DeviceState, private val both: BothLanguages) : SpeechToText {
+    override fun listen(options: ListenOptions): Flow<SpeechEvent> = if (options.language == SpeechLanguage.AUTO) both.listen(options, ::one) else one(options)
+
+    private fun one(options: ListenOptions): Flow<SpeechEvent> = flow {
         val own = local.has(options)
         val choice = settings.current().hearWith
         if (own && (choice == HearWith.ULTRON || choice == HearWith.AUTO && !device.isOnline())) return@flow local.listen(options).collect { emit(it) }

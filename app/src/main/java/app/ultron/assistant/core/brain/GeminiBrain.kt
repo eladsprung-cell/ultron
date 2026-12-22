@@ -27,6 +27,9 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
+import kotlin.random.Random
+import kotlinx.coroutines.delay
+import app.ultron.assistant.core.ErrorLog
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -42,6 +45,7 @@ class GeminiBrain @Inject constructor(
     @param:Named("gemini") private val baseUrl: String,
     private val counter: RequestCounter,
 ) : Brain {
+    internal var retryMillis = 1_000L
     private val client = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
@@ -67,7 +71,8 @@ class GeminiBrain @Inject constructor(
         var rounds = 0
         while (rounds < MAX_ROUNDS) {
             val answer = try {
-                stream(key, model, body(request, contents))
+                // A signature belongs to the model that wrote it, so in the middle of an answer the model stays.
+                streamPatiently(key, model, body(request, contents), mayChange = rounds == 0) { model = it }
             } catch (e: ModelUnusableException) {
                 unusable += model
                 val replacement = chooseModel(key, unusable)
@@ -93,6 +98,41 @@ class GeminiBrain @Inject constructor(
             contents.put(content("user", *results.toTypedArray()))
         }
     }.flowOn(Dispatchers.IO)
+
+    /**
+     * Google asks to try again when a model is overloaded, and then to use another one. Each model also has its
+     * own free limit. The change is for this answer only, and paid models are never tried.
+     */
+    private suspend fun FlowCollector<BrainEvent>.streamPatiently(key: String, model: String, body: JSONObject, mayChange: Boolean, changed: (String) -> Unit): Answer {
+        var spoke = false
+        val out = FlowCollector<BrainEvent> { spoke = true; emit(it) }
+        val problem = try {
+            return out.stream(key, model, body)
+        } catch (e: BrainException) {
+            if (spoke || e.error !in PASSING) throw e
+            e
+        }
+        if (problem.error == BrainError.SERVER) {
+            delay(retryMillis + Random.nextLong(retryMillis / 4 + 1))
+            try {
+                return out.stream(key, model, body)
+            } catch (e: BrainException) {
+                if (spoke || e.error !in PASSING) throw e
+            }
+        }
+        if (!mayChange) throw problem
+        val others = try { otherModels(listModels(key), model) } catch (_: BrainException) { throw problem }
+        for (other in others) {
+            try {
+                return out.stream(key, other, body).also { changed(other) }
+            } catch (e: BrainException) {
+                if (spoke) throw e
+            } catch (_: ModelUnusableException) {
+                // Not for this key. The next one may be.
+            }
+        }
+        throw problem
+    }
 
     private suspend fun key() = keys.read() ?: throw BrainException(BrainError.NO_KEY)
 
@@ -140,7 +180,7 @@ class GeminiBrain @Inject constructor(
                 val line = source.readUtf8Line() ?: break
                 if (!line.startsWith("data:")) continue
                 val chunk = JSONObject(line.removePrefix("data:"))
-                chunk.optJSONObject("error")?.let { throw failure(it.optInt("code"), it) }
+                chunk.optJSONObject("error")?.let { throw failure(it.optInt("code"), it, key) }
                 if (chunk.optJSONObject("promptFeedback")?.has("blockReason") == true) blocked = true
                 val candidate = chunk.optJSONArray("candidates")?.optJSONObject(0) ?: continue
                 if (candidate.optString("finishReason") in BLOCKED) blocked = true
@@ -180,7 +220,7 @@ class GeminiBrain @Inject constructor(
         }
         try {
             call.execute().use { response ->
-                if (!response.isSuccessful) throw failure(response.code, errorBody(response))
+                if (!response.isSuccessful) throw failure(response.code, errorBody(response), key)
                 read(response)
             }
         } catch (e: IOException) {
@@ -199,8 +239,9 @@ class GeminiBrain @Inject constructor(
         null
     }
 
-    private fun failure(code: Int, error: JSONObject?): Exception {
+    private fun failure(code: Int, error: JSONObject?, key: String): Exception {
         val message = error?.optString("message").orEmpty()
+        ErrorLog.note("gemini $code ${error?.optString("status").orEmpty()} ${reason(message, key)}".trim())
         return when {
             "API_KEY_INVALID" in error.toString() || code == 401 -> BrainException(BrainError.WRONG_KEY)
             "location is not supported" in message -> BrainException(BrainError.REGION)
@@ -209,6 +250,8 @@ class GeminiBrain @Inject constructor(
             // A limit of zero means that this model is not in the free tier at all.
             code == 429 && Regex("""limit: 0\b""").containsMatchIn(message) -> ModelUnusableException()
             code == 429 -> BrainException(BrainError.LIMIT)
+            // The same request would be refused again, so this is a fault in Ultron and not a passing problem.
+            code in 400..499 && code != 408 -> BrainException(BrainError.REJECTED)
             else -> BrainException(BrainError.SERVER)
         }
     }
@@ -264,27 +307,39 @@ class GeminiBrain @Inject constructor(
     private companion object {
         /** Stops an AI that keeps asking for actions without answering. */
         const val MAX_ROUNDS = 5
+        val PASSING = setOf(BrainError.SERVER, BrainError.LIMIT)
         val BLOCKED = setOf("SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII")
     }
 }
 
-/**
- * Chat models only, best default first: the newest stable Flash, then Flash-Lite, then previews.
- * Flash comes first because Google offers it in the free tier.
- */
-internal fun rankModels(models: List<BrainModel>): List<BrainModel> {
-    val format = Regex("""gemini-(\d+)(?:\.(\d+))?-(flash|flash-lite|pro)(-preview)?(?:-[\d-]+)?""")
-    val families = listOf("flash", "flash-lite", "pro")
-    return models.mapNotNull { model -> format.matchEntire(model.id)?.let { model to it.destructured } }
+/** What Google wrote, for "Send Feedback". It can quote the key, the project or the text that was sent, so those are cut out. */
+internal fun reason(message: String, key: String) = message.replace(key, "•").replace(Regex("""api_key:\S+"""), "•").replace(Regex(""""[^"]*"?"""), "•").replace(Regex("""\d{5,}"""), "•")
+    .replace(Regex("""\s+"""), " ").take(140)
+
+private val MODEL_NAME = Regex("""gemini-(?:(\d+)(?:\.(\d+))?-)?(flash|flash-lite|hydrogen|helium|pro|neon|carbon)(-preview)?(?:-[\d-]+)?""")
+
+/** Free of charge first. The last three are only for paying users. https://aistudio.google.com/docs/pricing */
+private val FAMILIES = listOf("flash", "flash-lite", "hydrogen", "helium", "pro", "neon", "carbon")
+private val PAID = setOf("pro", "neon", "carbon")
+private fun family(id: String) = MODEL_NAME.matchEntire(id)?.groupValues?.get(3)
+
+/** Up to two free models of other kinds, because models of one kind are often busy together. */
+internal fun otherModels(ranked: List<BrainModel>, busy: String): List<String> {
+    val free = ranked.map { it.id }.filter { it != busy && family(it) !in PAID }
+    return (free.filter { family(it) != family(busy) }.distinctBy(::family) + free).distinct().take(2)
+}
+
+/** Chat models only, best default first: the newest stable Flash, then the other free ones, then previews, then paid ones. */
+internal fun rankModels(models: List<BrainModel>): List<BrainModel> =
+    models.mapNotNull { model -> MODEL_NAME.matchEntire(model.id)?.let { model to it.destructured } }
         .sortedWith(
             compareBy(
-                { (_, id) -> id.component3() == "pro" },
+                { (_, id) -> id.component3() in PAID },
                 { (_, id) -> id.component4().isNotEmpty() },
-                { (_, id) -> families.indexOf(id.component3()) },
-                { (_, id) -> -id.component1().toInt() },
+                { (_, id) -> FAMILIES.indexOf(id.component3()) },
+                { (_, id) -> -(id.component1().toIntOrNull() ?: 0) },
                 { (_, id) -> -(id.component2().toIntOrNull() ?: 0) },
                 { (model, _) -> model.id.length },
             ),
         )
         .map { it.first }
-}
