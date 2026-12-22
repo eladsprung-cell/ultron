@@ -72,10 +72,15 @@ jobs:
       - name: Start Android
         run: |
           sudo chmod 666 /dev/kvm
+          # The two tools look in different folders unless they are told where.
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd" && mkdir -p "$ANDROID_AVD_HOME"
+          # This machine is thrown away after the job. Android needs more room than it leaves free.
+          sudo rm -rf "$ANDROID_HOME/ndk" /usr/share/dotnet /opt/ghc
           image="system-images;android-34;${{ matrix.image }};x86_64"
           tools=$(dirname "$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager | sort -V | tail -n 1)")
           yes | "$tools/sdkmanager" --install emulator platform-tools "$image" > /dev/null
           echo no | "$tools/avdmanager" create avd -n phone -k "$image" -d pixel_5
+          echo "disk.dataPartition.size=4G" >> "$ANDROID_AVD_HOME/phone.avd/config.ini"
           nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > emulator.txt 2>&1 &
           # Asks again and again, because one long question can hang when the connection starts too early.
           for i in $(seq 150); do
