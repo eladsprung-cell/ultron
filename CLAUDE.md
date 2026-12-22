@@ -59,6 +59,10 @@ Answers the user gave after Prompt 0:
 - Offline speech: ivrit.ai Zipformer2 (Hebrew) and NVIDIA FastConformer (English) with sherpa-onnx. Offline chat: LiteRT-LM with Gemma 4 E2B or Qwen3 0.6B, without actions. The models think in English, and Hebrew is translated on the phone, because they invent facts in Hebrew. Measured numbers and limits: `docs/OFFLINE.md`.
 - Profiles: memories, chats, language and voice are per person. Lists, routines, places and the smart home are shared. Kids Mode never uses the cloud AI (Google's age rule). Measurements: `docs/PROFILES.md`.
 - Stage 12: spec check in `docs/SPEC_CHECK.md`, developer verification in `docs/DEVELOPER_VERIFICATION.md` (limited distribution is recommended). Speed and battery are measured by the app itself (`Speed.kt`), shown in Send Feedback.
+- "Always on" needs the user to choose Ultron as the phone's assistant. Android lets no other ordinary app reopen the microphone from the background.
+- Ideas from similar projects, and their bugs checked here: `docs/SIMILAR_PROJECTS.md`. Follow-up talk already exists in a simple form (`followUp` in the settings); stage 14 extends it.
+- Everything that goes to Gemini passes `Secrets.hide`.
+- Stage 13: the user reports with Settings > Phone test (`core/phonetest/`). Test IDs stay the same between versions. Only that report can mark something "tested on phone".
 - A permanent notification is used only while a charging or battery routine is on.
 - Reading notifications on a locked phone is off until the user chooses otherwise.
 - Only `ActionRegistry` creates confirmations, and only the user's own yes completes them. The AI cannot.

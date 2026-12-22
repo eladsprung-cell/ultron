@@ -277,3 +277,4 @@ Statuses:
 | Phone test: what the app checks by itself | working | Commands, crashes, storage, updates, speech, voices, permissions, screen control, wake word, assistant, Gemini key |
 | Phone test: "Copy results" | working | Fixed facts and the user's own notes. Shown before copying |
 | The user's report | not started | Waiting for the user. Nothing is "tested on phone" yet |
+| Checks inside real Android on GitHub (Android 14 emulator) | working | 2026-12-22: 536 command sentences answered, every screen opened in both languages, listening again by itself after being killed, and a timer that rang after a restart before the first unlock. An emulator is not a Samsung phone |
