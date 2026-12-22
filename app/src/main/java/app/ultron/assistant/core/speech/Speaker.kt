@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.speech.tts.Voice
+import app.ultron.assistant.core.ErrorLog
 import app.ultron.assistant.core.settings.SettingsStore
 import app.ultron.assistant.core.settings.UltronSettings
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -65,7 +66,7 @@ class AndroidSpeaker @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val settings: SettingsStore,
 ) : Speaker {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + ErrorLog.keepRunning("speech"))
     private val mutableSpeaking = MutableStateFlow(false)
     override val speaking: StateFlow<Boolean> = mutableSpeaking
 

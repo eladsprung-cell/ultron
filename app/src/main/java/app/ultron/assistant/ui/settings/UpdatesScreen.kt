@@ -16,6 +16,8 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ultron.assistant.BuildConfig
 import app.ultron.assistant.R
+import app.ultron.assistant.core.phone.launch
+import app.ultron.assistant.core.phone.openSettings
 import app.ultron.assistant.core.permission.AppPermission
 import app.ultron.assistant.core.permission.PermissionStatus
 import app.ultron.assistant.core.update.UpdateError
@@ -57,11 +59,11 @@ fun UpdatesScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMod
             is UpdateState.ReadyToInstall -> {
                 Message(stringResource(R.string.update_ready, current.release.version.toString()))
                 if (permissions.statuses[AppPermission.INSTALL_UPDATES] == PermissionStatus.ON) {
-                    BigButton(R.string.update_install) { context.startActivity(viewModel.installIntent(current.apk)) }
+                    BigButton(R.string.update_install) { context.launch(viewModel.installIntent(current.apk)) }
                 } else {
                     Hint(stringResource(R.string.update_allow_first))
                     BigButton(R.string.open_settings) {
-                        context.startActivity(viewModel.settingsIntent(AppPermission.INSTALL_UPDATES))
+                        context.openSettings(viewModel.settingsIntent(AppPermission.INSTALL_UPDATES))
                     }
                 }
             }

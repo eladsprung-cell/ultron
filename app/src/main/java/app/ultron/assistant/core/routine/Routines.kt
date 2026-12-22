@@ -129,7 +129,7 @@ class Routines @Inject constructor(
         val actions = registry.get()
         for (line in routine.commands) {
             val language = Language.dominant(line) ?: texts.screenLanguage
-            val calls = commands.parse(line)
+            val calls = commands.think { parse(line) }
             if (calls.isEmpty()) { ok = false; lines += "$line: ${NotClear.inLanguage(language)}" }
             for (call in calls) {
                 val result = if (ASK_FIRST.containsMatchIn(call.id)) null else if (NOT_IN_ROUTINES.containsMatchIn(call.id)) ActionResult.Failed(NotHere) else attempt(actions, call)
@@ -159,7 +159,8 @@ class Routines @Inject constructor(
             val result = actions.run(call.id, call.arguments, unattended = true)
             tried += call.id
             if (result !is ActionResult.NotUnderstood) return result
-            call = commands.other(call, tried) ?: return result
+            val last = call
+            call = commands.think { other(last, tried) } ?: return result
         }
     }
 

@@ -138,12 +138,12 @@ class ActionRegistry @Inject constructor(
         }
     }
 
-    private companion object {
-        val NotForKids = LocalizedText("זה לא זמין במצב ילדים.", "This is not available in Kids Mode.")
+    companion object {
+        private val NotForKids = LocalizedText("זה לא זמין במצב ילדים.", "This is not available in Kids Mode.")
 
         val Broken = LocalizedText("משהו השתבש, ולא הצלחתי לעשות את זה.", "Something went wrong and I could not do it.")
 
         /** Letters, digits and underscores only, which is also safe as a cloud function name. */
-        val ID_FORMAT = Regex("[a-z][a-z0-9_]{1,63}")
+        private val ID_FORMAT = Regex("[a-z][a-z0-9_]{1,63}")
     }
 }

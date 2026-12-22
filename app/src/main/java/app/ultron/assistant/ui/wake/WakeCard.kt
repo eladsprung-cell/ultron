@@ -50,12 +50,13 @@ import kotlinx.coroutines.delay
 
 private const val READING_MILLIS = 2_500L
 
-internal fun ChatState.isIdle(speaking: Boolean) = !listening && !thinking && !speaking && answer == null && question == null
+internal fun ChatState.isIdle(speaking: Boolean) = !listening && !thinking && !working && !speaking && answer == null && question == null
 
 internal fun ChatState.core(speaking: Boolean) = when {
     listening -> CoreState.LISTENING
     thinking -> CoreState.THINKING
     speaking -> CoreState.SPEAKING
+    working && question == null -> CoreState.THINKING
     failed || speechError != null -> CoreState.ERROR
     else -> CoreState.IDLE
 }

@@ -114,12 +114,20 @@ object SettingsRoute {
     const val CORE = "settings/core"
 }
 
+/** Every screen, for the test that opens all of them inside Android. */
+internal val ALL_SCREENS = listOf(
+    CHAT_MAIN, CHAT_HISTORY, CHAT_CAPABILITIES, Tab.MESSAGES.route, HUB_MAIN, HUB_CONNECT, HUB_SCENES, Tab.LISTS.route, SettingsRoute.MAIN, SettingsRoute.BRAIN, SettingsRoute.OFFLINE,
+    SettingsRoute.HEARING_TEST, SettingsRoute.VOICE, SettingsRoute.ROUTINES, SettingsRoute.PROACTIVE, SettingsRoute.PROFILES, SettingsRoute.BACKUP, SettingsRoute.FEEDBACK, SettingsRoute.WAKE,
+    SettingsRoute.DICTATION, SettingsRoute.LOCK, SettingsRoute.INFO, SettingsRoute.TRANSLATE, SettingsRoute.CONTROL, SettingsRoute.CONTROL_TESTS, SettingsRoute.ALERTS, SettingsRoute.MEMORY,
+    SettingsRoute.PRIVACY, SettingsRoute.PERMISSIONS, SettingsRoute.GUIDE, SettingsRoute.UPDATES, SettingsRoute.CORE,
+)
+
 @Composable
 fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
     val nav = rememberNavController()
     val screen by wanted.collectAsStateWithLifecycle()
     LaunchedEffect(screen) {
-        screen?.let { name -> SCREENS[name] ?: name.takeIf { it.startsWith("device:") }?.let { hubDevice(it.removePrefix("device:")) } }?.let { nav.navigate(it) { launchSingleTop = true } }
+        screen?.let { name -> SCREENS[name] ?: name.takeIf { it.startsWith("device:") }?.let { hubDevice(it.removePrefix("device:")) } ?: name.takeIf { nav.graph.findNode(it) != null } }?.let { nav.navigate(it) { launchSingleTop = true } }
         onShown()
     }
     val entry by nav.currentBackStackEntryAsState()

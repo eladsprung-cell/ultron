@@ -1,6 +1,5 @@
 package app.ultron.assistant.ui.settings
 
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
@@ -23,6 +22,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ultron.assistant.R
+import app.ultron.assistant.core.phone.launch
 import app.ultron.assistant.core.settings.SpeechLanguage
 import app.ultron.assistant.core.speech.Language
 import app.ultron.assistant.core.speech.VoiceGender
@@ -144,8 +144,4 @@ private fun VoiceOption.note(): String? = listOfNotNull(
 ).takeIf { it.isNotEmpty() }?.joinToString(" · ")
 
 /** The speech screens are not on every phone. The general settings always are. */
-private fun Context.open(action: String) = try {
-    startActivity(Intent(action))
-} catch (_: ActivityNotFoundException) {
-    startActivity(Intent(Settings.ACTION_SETTINGS))
-}
+private fun Context.open(action: String) { if (!launch(Intent(action))) launch(Intent(Settings.ACTION_SETTINGS)) }

@@ -1,6 +1,5 @@
 package app.ultron.assistant.ui.settings
 
-import android.content.ActivityNotFoundException
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -36,6 +35,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ultron.assistant.R
+import app.ultron.assistant.core.phone.launch
+import app.ultron.assistant.core.phone.openSettings
 import app.ultron.assistant.core.permission.AppPermission
 import app.ultron.assistant.core.wake.assistantSettings
 import app.ultron.assistant.core.wake.label
@@ -108,13 +109,7 @@ fun WakeScreen(onBack: () -> Unit, openPermissions: () -> Unit, viewModel: WakeV
             Text(stringResource(if (assistant) R.string.wake_assistant_on else R.string.wake_assistant_off))
             Hint(stringResource(R.string.wake_assistant_note))
             val context = LocalContext.current
-            OutlinedButton({
-                try {
-                    context.startActivity(assistantSettings())
-                } catch (_: ActivityNotFoundException) {
-                    context.startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
-                }
-            }, Modifier.heightIn(min = 52.dp)) { Text(stringResource(R.string.wake_assistant_open)) }
+            OutlinedButton({ if (!context.launch(assistantSettings())) context.openSettings(android.content.Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) }, Modifier.heightIn(min = 52.dp)) { Text(stringResource(R.string.wake_assistant_open)) }
         }
     }
 }

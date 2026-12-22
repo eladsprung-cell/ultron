@@ -76,7 +76,7 @@ class LiteRtModel @Inject constructor(@param:ApplicationContext private val cont
 @Singleton
 class LocalBrain @Inject constructor(private val models: ModelStore, private val model: PhoneModel, private val translator: Translator) : Brain {
     private val lock = Mutex()
-    private val scope = CoroutineScope(Dispatchers.Default)
+    private val scope = CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.Default + app.ultron.assistant.core.ErrorLog.keepRunning("offline"))
     private var open: String? = null
     private var release: Job? = null
 

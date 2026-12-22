@@ -67,7 +67,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [32], application = android.app.Application::class)
 class RoutineTest {
     private val database = Room.inMemoryDatabaseBuilder<UltronDatabase>(testContext()).setDriver(AndroidSQLiteDriver()).build()
-    private val engine = CommandEngine()
+    private val engine = CommandEngine().apply { thinking = kotlinx.coroutines.Dispatchers.Unconfined }
     private val hardware = FakeRoutineHardware()
     private val speaker = FakeSpeaker()
     private val phone = FakeDevice()

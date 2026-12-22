@@ -23,6 +23,7 @@ import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ultron.assistant.R
+import app.ultron.assistant.core.phone.launch
 import app.ultron.assistant.core.chat.message
 import app.ultron.assistant.ui.components.BigButton
 import app.ultron.assistant.ui.components.ChoiceRow
@@ -80,7 +81,7 @@ internal fun KeyPanel(viewModel: AssistantViewModel) {
         } else {
             Text(stringResource(R.string.key_how))
             OutlinedButton(
-                { context.startActivity(Intent(Intent.ACTION_VIEW, "https://aistudio.google.com/apikey".toUri())) },
+                { context.launch(Intent(Intent.ACTION_VIEW, "https://aistudio.google.com/apikey".toUri())) },
                 Modifier.fillMaxWidth(),
             ) { Text(stringResource(R.string.key_open_studio)) }
             OutlinedTextField(

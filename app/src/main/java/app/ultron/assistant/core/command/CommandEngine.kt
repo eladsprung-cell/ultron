@@ -7,6 +7,9 @@ import app.ultron.assistant.core.memory.MemoryCommandParser
 import app.ultron.assistant.core.speech.Language
 import java.time.LocalDateTime
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import javax.inject.Singleton
 
 /** Understands commands on the phone, with no internet. Returns nothing when it is not sure. */
@@ -20,6 +23,13 @@ class CommandEngine @Inject constructor() {
         }
     }
     private val grammar by lazy { Grammar(phrases) }
+
+    /** Reading all the phrases takes long on a phone, so it never happens on the thread that draws the screen. */
+    internal var thinking: CoroutineDispatcher = Dispatchers.Default
+    suspend fun <T> think(block: CommandEngine.() -> T): T = withContext(thinking) { block() }
+
+    /** Gets ready before the first command, so that it is answered at once. */
+    suspend fun warm() = think { grammar; Unit }
 
     /** The commands in [text], in order. Empty when the sentence is not clearly a command. */
     fun parse(text: String, now: LocalDateTime = LocalDateTime.now()): List<ActionCall> {
@@ -110,7 +120,7 @@ fun CommandEngine.examples(action: String, language: Language): List<String> = p
     .filter { it.action == action && it.language == language }
     .let { found -> listOfNotNull(found.firstOrNull(), found.getOrNull(found.size / 2)) }.distinct()
     .map { phrase ->
-        Regex("""\{(\w+):(\w+)}""").replace(phrase.sentences.first()) { slot ->
+        Regex("""\{(\w+):(\w+)\}""").replace(phrase.sentences.first()) { slot ->
             val (name, type) = slot.destructured
             val sample = NAMED[name] ?: SAMPLES[SlotType.valueOf(type.uppercase())] ?: (name to name)
             if (language == Language.HEBREW) sample.first else sample.second

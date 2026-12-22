@@ -259,5 +259,5 @@ class DownloadWorker(context: Context, parameters: WorkerParameters) : Coroutine
         }
     }
 
-    private companion object { const val NOTE = 71 }
+    private companion object { const val NOTE = 72 }
 }

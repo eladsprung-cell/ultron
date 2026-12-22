@@ -14,6 +14,7 @@ import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ultron.assistant.R
+import app.ultron.assistant.core.phone.launch
 import app.ultron.assistant.ui.components.Page
 import app.ultron.assistant.ui.components.Panel
 import app.ultron.assistant.ui.components.SectionTitle
@@ -28,7 +29,7 @@ fun PrivacyScreen(onBack: () -> Unit, viewModel: AssistantViewModel = hiltViewMo
         Section(R.string.privacy_cloud_title, R.string.privacy_cloud)
         Section(R.string.privacy_free_title, R.string.privacy_free) {
             OutlinedButton(
-                { context.startActivity(Intent(Intent.ACTION_VIEW, "https://ai.google.dev/gemini-api/terms".toUri())) },
+                { context.launch(Intent(Intent.ACTION_VIEW, "https://ai.google.dev/gemini-api/terms".toUri())) },
                 Modifier.fillMaxWidth(),
             ) { Text(stringResource(R.string.privacy_terms)) }
         }

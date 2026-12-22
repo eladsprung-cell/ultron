@@ -7,12 +7,15 @@ plugins {
 }
 
 // The one place to change the version. 0.<stage + 1>.<fix>; stage 12 becomes 1.0.0.
-val appVersion = "1.0.1"
+val appVersion = "1.0.2"
 val (major, minor, patch) = appVersion.split(".").map(String::toInt)
 
 // The permanent signing key is passed in by GitHub Actions. It is never stored in this repo.
 val signingKeyFile = providers.environmentVariable("ULTRON_KEYSTORE_FILE").orNull
 val signingKeyPassword = providers.environmentVariable("ULTRON_KEYSTORE_PASSWORD").orNull
+
+// Only for an emulator on a computer: -PtestAbi=x86_64. Such a build is never released.
+val testAbi = providers.gradleProperty("testAbi").orNull
 
 android {
     namespace = "app.ultron.assistant"
@@ -23,10 +26,11 @@ android {
     defaultConfig {
         applicationId = "app.ultron.assistant"
         minSdk = 31
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         targetSdk = 37
         versionCode = major * 10_000 + minor * 100 + patch
         versionName = appVersion
-        ndk { abiFilters += "arm64-v8a" }
+        ndk { abiFilters += testAbi ?: "arm64-v8a" }
         buildConfigField("String", "RELEASES_REPO", "\"eladsprung-cell/ultron-releases\"")
     }
 
@@ -69,7 +73,8 @@ android {
     }
 
     // Only arm64 is shipped. The other builds of sherpa-onnx and ONNX Runtime contain a file with the same name.
-    packaging.jniLibs.excludes += listOf("lib/x86/**", "lib/x86_64/**", "lib/armeabi-v7a/**")
+    packaging.jniLibs.excludes += listOf("lib/x86/**", "lib/x86_64/**", "lib/armeabi-v7a/**").filter { testAbi == null || testAbi !in it }
+    if (testAbi != null) packaging.jniLibs.pickFirsts += "**/libonnxruntime.so"
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
@@ -127,6 +132,9 @@ dependencies {
     testImplementation(libs.onnxruntime.desktop)
     testImplementation(libs.robolectric)
     kspTest(libs.hilt.compiler)
+
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.junit)
 }
 
 // Lint reads files that Hilt is still writing for the tests, and then fails by chance.

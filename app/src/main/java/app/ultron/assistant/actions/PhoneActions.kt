@@ -218,7 +218,7 @@ class ScreenActions @Inject constructor(
                 "לוח ההעתקה ריק, או שאנדרואיד מסתיר אותו. אפשר לקרוא אותו רק כשאולטרון פתוח על המסך.",
                 "The clipboard is empty, or Android is hiding it. It can only be read while Ultron is open on the screen.",
             )
-            marked || Regex("""[\d\s-]{4,10}""").matches(text) || Regex("""\S*(?=\S*\d)(?=\S*[A-Za-z])(?=\S*[^\w\s])\S{8,}""").matches(text) && "://" !in text && '@' !in text -> failed(
+            marked || Regex("""[\d\s-]{4,10}""").matches(text) || Regex("""\S*(?=\S*\d)(?=\S*[A-Za-z])(?=\S*[^A-Za-z0-9_\s])\S{8,}""").matches(text) && "://" !in text && '@' !in text -> failed(
                 "נראה שיש שם סיסמה או קוד, ואת זה אני לא מקריא.",
                 "It looks like a password or a code, and I do not read those aloud.",
             )

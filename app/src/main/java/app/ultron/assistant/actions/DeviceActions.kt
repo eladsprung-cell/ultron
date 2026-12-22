@@ -27,6 +27,9 @@ import app.ultron.assistant.core.phone.Torch
 import app.ultron.assistant.core.speech.Say
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.LocalDateTime
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import kotlin.math.roundToInt
 
@@ -110,7 +113,9 @@ class DeviceActions @Inject constructor(
         },
         action("recording_start", "התחלת הקלטה", "Starts recording sound to the Recordings folder", permissions = setOf(AppPermission.MICROPHONE), unlock = true) {
             if (recording.running.value) return@action failed("כבר יש הקלטה פעילה.", "A recording is already running.")
+            recording.started.value = null
             RecorderService.start(context)
+            if (withTimeoutOrNull(5_000) { recording.started.filterNotNull().first() } != true) return@action failed("לא הצלחתי להתחיל להקליט. אולי המיקרופון תפוס.", "I could not start recording. The microphone may be busy.")
             done("מקליט. לסיום אומרים \"תעצור את ההקלטה\".", "Recording. Say \"stop recording\" to finish.")
         },
         action("recording_stop", "סיום הקלטה", "Stops the recording and saves it") {

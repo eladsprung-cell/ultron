@@ -6,6 +6,7 @@ import app.ultron.assistant.di.MainScope
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.abs
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -59,7 +60,11 @@ class SmartHub @Inject constructor(
         try {
             val found = route.devices()
             mutable.update { it.copy(devices = it.devices + (route.source to found), problems = it.problems - route.source) }
-        } catch (problem: HubException) {
+        } catch (stopped: CancellationException) {
+            throw stopped
+        } catch (error: Exception) {
+            // One device with a strange answer must not stop the others from being read.
+            val problem = error as? HubException ?: HubException(HubProblem.REFUSED)
             // The old state may be wrong now. Every device says so, instead of showing an old "on" or "off".
             mutable.update { state ->
                 val stale = state.devices[route.source].orEmpty().map { it.copy(on = null, status = LocalizedText("לא זמין", "Unavailable"), features = emptySet(), reachable = false) }

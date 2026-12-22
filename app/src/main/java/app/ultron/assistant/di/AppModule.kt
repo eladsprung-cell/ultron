@@ -181,7 +181,7 @@ interface AppModule {
     companion object {
         @Provides @MainScope
         @Singleton
-        fun mainScope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        fun mainScope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + app.ultron.assistant.core.ErrorLog.keepRunning("main"))
 
         @Provides fun now() = Now(System::currentTimeMillis)
     }

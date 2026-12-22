@@ -10,25 +10,46 @@ import app.ultron.assistant.core.Speed
 import app.ultron.assistant.core.chat.ChatEngine
 import app.ultron.assistant.core.profile.CurrentProfile
 import android.app.Application
+import dagger.Lazy
+import app.ultron.assistant.core.command.CommandEngine
+import android.os.UserManager
+import android.content.IntentFilter
+import android.content.Intent
+import android.content.Context
+import android.content.BroadcastReceiver
 import app.ultron.assistant.ui.quick.QuickSurfaces
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
 @HiltAndroidApp
 class UltronApplication : Application() {
-    @Inject lateinit var quick: QuickSurfaces
-    @Inject lateinit var routines: Routines
-    @Inject lateinit var proactive: Proactive
-    @Inject lateinit var profile: CurrentProfile
-    @Inject lateinit var engine: ChatEngine
+    // Lazy, because most of these read storage that is still locked before the first unlock after a restart.
+    @Inject lateinit var quick: Lazy<QuickSurfaces>
+    @Inject lateinit var routines: Lazy<Routines>
+    @Inject lateinit var proactive: Lazy<Proactive>
+    @Inject lateinit var profile: Lazy<CurrentProfile>
+    @Inject lateinit var engine: Lazy<ChatEngine>
+    @Inject lateinit var commands: CommandEngine
     @Inject @MainScope lateinit var scope: CoroutineScope
 
     override fun onCreate() {
         super.onCreate()
+        if (getSystemService(UserManager::class.java).isUserUnlocked) return begin()
+        // Only alarms and timers work until then. Android tells when the phone is unlocked for the first time.
+        registerReceiver(object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                unregisterReceiver(this)
+                begin()
+            }
+        }, IntentFilter(Intent.ACTION_USER_UNLOCKED))
+    }
+
+    private fun begin() {
         ErrorLog.start(noBackupFilesDir)
         Speed.start(this)
-        quick.keepFresh()
-        scope.launch { routines.arm(); proactive.look() }
-        scope.launch { profile.id.collect { engine.startOverForNewPerson() } }
+        quick.get().keepFresh()
+        scope.launch { commands.warm() }
+        scope.launch { routines.get().arm(); proactive.get().look() }
+        scope.launch { profile.get().id.collect { engine.get().startOverForNewPerson() } }
     }
 }

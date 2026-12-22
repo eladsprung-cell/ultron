@@ -86,7 +86,7 @@ class AndroidMicrophone @Inject constructor(@param:ApplicationContext private va
 @Singleton
 class SherpaHearing @Inject constructor(private val models: ModelStore) : HearingEngine {
     private val lock = Mutex()
-    private val scope = CoroutineScope(Dispatchers.Default)
+    private val scope = CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.Default + app.ultron.assistant.core.ErrorLog.keepRunning("offline"))
     private var loaded: Pair<Language, OnlineRecognizer>? = null
     private var release: Job? = null
 

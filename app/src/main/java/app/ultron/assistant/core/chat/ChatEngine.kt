@@ -1,5 +1,6 @@
 package app.ultron.assistant.core.chat
 
+import app.ultron.assistant.core.ErrorLog
 import app.ultron.assistant.core.Speed
 import app.ultron.assistant.core.profile.WhoSpeaks
 import app.ultron.assistant.core.profile.CurrentProfile
@@ -35,6 +36,7 @@ import app.ultron.assistant.core.wake.withoutWakeWord
 import app.ultron.assistant.di.MainScope
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -64,6 +66,8 @@ data class ChatState(
     /** The answer has something that must not stay on a widget. */
     val replyIsPrivate: Boolean = false,
     val failed: Boolean = false,
+    /** From a message until everything it asked for is done, also between the visible steps. */
+    val working: Boolean = false,
     val modelChange: BrainEvent.ModelChanged? = null,
 )
 
@@ -133,7 +137,7 @@ class ChatEngine @Inject constructor(
     /** A command that a routine prepared. It is only a suggestion, so the user is always asked. */
     fun propose(text: String) = startAnswer {
         val language = languageOf(text)
-        commands.parse(text).forEach { call ->
+        commands.think { parse(text) }.forEach { call ->
             val asks = actions.find(call.id)?.needsConfirmation == true
             if (!asks && ask(Question(LocalizedText("לבצע? \"${call.said}\"", "Do this? \"${call.said}\"")), language, speak = false) == null) return@forEach
             val reply = runWithQuestions(call.id, call.arguments, language, speak = false)?.let { texts.result(it, language) } ?: Cancelled.inLanguage(language)
@@ -231,15 +235,25 @@ class ChatEngine @Inject constructor(
         answerJob = scope.launch {
             previous?.cancelAndJoin()
             speaker.stop()
-            mutableState.update { it.copy(speechError = null, failed = false, missing = emptySet()) }
-            block()
+            mutableState.update { it.copy(speechError = null, failed = false, missing = emptySet(), working = true) }
+            try {
+                block()
+            } catch (stopped: CancellationException) {
+                throw stopped
+            } catch (problem: Exception) {
+                // A mistake in one answer must not close the whole app.
+                ErrorLog.note("answer", problem)
+                mutableState.update { it.copy(thinking = false, answer = null, reply = ActionRegistry.Broken.inLanguage(texts.screenLanguage), failed = true) }
+            } finally {
+                mutableState.update { it.copy(working = false) }
+            }
         }
     }
 
     private suspend fun handle(text: String, spoken: Boolean) {
         startOverForNewPerson()
         val speak = spoken || settings.current().speakTypedReplies
-        val calls = commands.parse(text)
+        val calls = commands.think { parse(text) }
         // Something the user asked to remember may be a password. Do not keep it in the history.
         val saved = if (calls.any { it.id == "memory_remember" } && MemoryRepository.looksSecret(text)) HIDDEN else text
         val conversation = state.value.conversationId ?: chats.start(saved).also { id ->
@@ -260,7 +274,7 @@ class ChatEngine @Inject constructor(
             var result = runWithQuestions(call.id, call.arguments, language, speak, byUser = true)
             val tried = mutableSetOf(call.id)
             while (result is ActionResult.NotUnderstood) {
-                val next = commands.other(call, tried) ?: break
+                val next = commands.think { other(call, tried) } ?: break
                 tried += next.id
                 // Keeps the first explanation when no other meaning fits either.
                 runWithQuestions(next.id, next.arguments, language, speak, byUser = true).let { if (it !is ActionResult.NotUnderstood) result = it }
@@ -395,7 +409,7 @@ class ChatEngine @Inject constructor(
             .map { BrainTurn(it.fromUser, it.text) }
         val facts = if (settings.current().shareMemories && !locked) memories.allNow().map { it.text } else emptyList()
         if (actions.kids) return BrainRequest(kidsInstructions(), turns, emptyList(), onlyPhone = true)
-        return BrainRequest(instructions(facts), turns, picker.pick(turns.filter { it.fromUser }.takeLast(2).map { it.text }))
+        return BrainRequest(instructions(facts), turns, commands.think { picker.pick(turns.filter { it.fromUser }.takeLast(2).map { it.text }) })
     }
 
     private fun say(text: String) = speaker.say(text)

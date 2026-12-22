@@ -53,7 +53,8 @@ class AndroidAlerts @Inject constructor(@param:ApplicationContext private val co
     internal fun refresh(all: Array<StatusBarNotification>) {
         val useful = all.filter { !it.isOngoing && it.notification.flags and Notification.FLAG_GROUP_SUMMARY == 0 && it.packageName != context.packageName }
         replies = useful.mapNotNull { item -> item.notification.replyAction()?.let { item.key to it } }.toMap()
-        mutable.value = useful.mapNotNull(::read).sortedByDescending { it.time }
+        mutable.value = useful.mapNotNull { item -> runCatching { read(item) }.getOrNull() } // Some apps put things into a notification that cannot be opened here.
+            .sortedByDescending { it.time }
     }
 
     private fun Notification.replyAction() = actions?.firstOrNull { action -> action.remoteInputs?.any { it.allowFreeFormInput } == true }

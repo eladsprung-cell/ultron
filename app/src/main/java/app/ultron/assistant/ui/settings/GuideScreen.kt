@@ -13,6 +13,7 @@ import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ultron.assistant.R
+import app.ultron.assistant.core.phone.openSettings
 import app.ultron.assistant.core.permission.CURRENT_STAGE
 import app.ultron.assistant.ui.components.BigButton
 import app.ultron.assistant.ui.components.Hint
@@ -24,9 +25,9 @@ import app.ultron.assistant.ui.components.SectionTitle
 fun GuideScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val ui by viewModel.permissions.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val openSecurity = { context.startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS)) }
+    val openSecurity = { context.openSettings(Intent(Settings.ACTION_SECURITY_SETTINGS)) }
     val openAppInfo = {
-        context.startActivity(
+        context.openSettings(
             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri()),
         )
     }

@@ -3,6 +3,8 @@ package app.ultron.assistant.core.phone
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.provider.Settings
+import android.net.Uri
 import app.ultron.assistant.core.names.NameMatcher
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -11,6 +13,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 data class AppEntry(val name: String, val packageName: String, val names: List<String>, val intent: Intent)
+
+/** Opens a page of Android's settings. The phone's maker may have left it out, and then the closest one opens. */
+fun Context.openSettings(intent: Intent) {
+    if (!launch(intent) && !launch(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))) launch(Intent(Settings.ACTION_SETTINGS))
+}
 
 /** Starts screens of other apps, and says whether it worked. */
 fun Context.launch(intent: Intent): Boolean = try {

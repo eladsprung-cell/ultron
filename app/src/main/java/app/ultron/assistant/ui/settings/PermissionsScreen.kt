@@ -16,6 +16,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ultron.assistant.R
+import app.ultron.assistant.core.phone.openSettings
 import app.ultron.assistant.core.permission.AppPermission
 import app.ultron.assistant.core.permission.PermissionStatus
 import app.ultron.assistant.ui.components.BigButton
@@ -55,7 +56,7 @@ fun AdvancedProtectionWarning() = Panel {
 @Composable
 internal fun AskPermission(permission: AppPermission, status: PermissionStatus, viewModel: SettingsViewModel) = PermissionPanel(permission, status) {
     val context = LocalContext.current
-    val openSettings = { context.startActivity(viewModel.settingsIntent(permission)) }
+    val openSettings = { context.openSettings(viewModel.settingsIntent(permission)) }
     val ask = rememberLauncherForActivityResult(RequestMultiplePermissions()) { results ->
         viewModel.refreshPermissions()
         // Android stops showing its dialog after two refusals. Then only settings help.

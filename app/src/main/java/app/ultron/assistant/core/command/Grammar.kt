@@ -25,7 +25,21 @@ enum class SlotType {
 }
 
 /** A phrase as written in the data files, with all of its variations. */
-class Phrase(val action: String, val language: Language, val pattern: String, val constants: Map<String, Any>, val sentences: List<String>)
+class Phrase(val action: String, val language: Language, val pattern: String, val constants: Map<String, Any>, private val expand: () -> List<String>) {
+    /** Made again each time. All of them together would fill megabytes of memory for nothing. */
+    val sentences: List<String> get() = expand()
+}
+
+/** Splitting thousands of sentences into words takes long on a phone, and they use the same few words. */
+internal class WordCache {
+    private val known = HashMap<String, List<String>>()
+    fun of(text: String): List<String> {
+        val found = ArrayList<String>()
+        for (piece in text.split(' ')) if (piece.isNotEmpty()) found += known.getOrPut(piece) { words(piece) }
+        // A Hebrew letter that stands alone is joined to the next word.
+        return if (found.any { it.length == 1 && it[0] in 'א'..'ת' }) words(text) else found
+    }
+}
 
 /**
  * Reads the phrase files. Format:
@@ -61,7 +75,8 @@ class PhraseParser {
                 else -> {
                     val language = Language.of(line.take(2)) ?: error("Bad line: $line")
                     val pattern = line.drop(3)
-                    phrases += Phrase(action, language, pattern, constants, expand(replaceShortcuts(pattern)))
+                    val whole = replaceShortcuts(pattern)
+                    phrases += Phrase(action, language, pattern, constants) { expand(whole) }
                 }
             }
         }
@@ -80,59 +95,66 @@ class PhraseParser {
         fun choices(end: Char?): List<String> {
             val options = mutableListOf<String>()
             var current = listOf("")
+            // Letters are added together, and not one by one to every variation.
+            var from = position
+            fun letters(until: Int) { if (until > from) { val run = pattern.substring(from, until); current = current.map { it + run } } }
             while (position < pattern.length) {
                 val letter = pattern[position++]
                 val pieces = when (letter) {
-                    end -> { options += current; return options }
-                    '(' -> choices(')')
-                    '[' -> choices(']') + ""
-                    '|' -> { options += current; current = listOf(""); continue }
-                    '{' -> { val close = pattern.indexOf('}', position); listOf("{" + pattern.substring(position, close + 1)).also { position = close + 1 } }
-                    else -> listOf(letter.toString())
+                    end, '|', '(', '[' -> { letters(position - 1); if (letter == end) { options += current; return options } else if (letter == '|') null else if (letter == '(') choices(')') else choices(']') + "" }
+                    '{' -> { position = pattern.indexOf('}', position) + 1; continue }
+                    else -> continue
                 }
-                current = current.flatMap { start -> pieces.map { start + it } }
+                from = position
+                if (pieces == null) { options += current; current = listOf("") } else current = current.flatMap { start -> pieces.map { start + it } }
                 require(current.size <= 20_000) { "Too many variations: $pattern" }
             }
             require(end == null) { "Missing $end in $pattern" }
+            letters(position)
             return options + current
         }
-        return choices(null).map { it.trim().replace(Regex("\\s+"), " ") }.distinct()
+        return choices(null).map(::tidy).distinct()
     }
+
+    private fun tidy(text: String) = if ("  " in text) text.split(' ').filter(String::isNotEmpty).joinToString(" ") else text.trim()
 }
 
 /** All phrases in one tree, so a sentence is compared with every phrase at once. */
 class Grammar(phrases: List<Phrase>) {
     private class Slot(val prefix: String, val name: String, val type: SlotType, val next: Node = Node())
     private class Node {
-        val words = HashMap<String, Node>()
-        val slots = mutableListOf<Slot>()
+        val words = HashMap<String, Node>(4)
+        var slots = emptyList<Slot>()
         var phrase: Phrase? = null
     }
 
     data class Match(val call: ActionCall, val exactWords: Int, val splittable: Boolean, val textWords: Int)
 
     private val root = Node()
+    private var cache: WordCache? = WordCache()
 
     init {
         phrases.forEach { phrase -> phrase.sentences.forEach { add(it, phrase) } }
+        cache = null
     }
 
     private fun add(sentence: String, phrase: Phrase) {
         var node = root
-        SLOT.split(sentence).let { texts ->
-            val slots = SLOT.findAll(sentence).toList()
-            texts.forEachIndexed { i, text ->
-                val slot = slots.getOrNull(i)
-                // "ל{time:time}": the letter belongs to the first word of the slot.
-                val prefix = if (slot != null) text.takeLastWhile { it != ' ' } else ""
-                words(text.removeSuffix(prefix)).forEach { word -> node = node.words.getOrPut(word) { Node() } }
-                if (slot != null) {
-                    val (name, type) = slot.destructured
-                    val found = node.slots.find { it.prefix == prefix && it.name == name && it.type.name.equals(type, true) }
-                        ?: Slot(prefix, name, SlotType.valueOf(type.uppercase())).also { node.slots += it }
-                    node = found.next
-                }
-            }
+        var from = 0
+        while (true) {
+            val open = sentence.indexOf('{', from)
+            val text = sentence.substring(from, if (open < 0) sentence.length else open)
+            // "ל{time:time}": the letter belongs to the first word of the slot.
+            val prefix = if (open >= 0) text.takeLastWhile { it != ' ' } else ""
+            cache!!.of(text.removeSuffix(prefix)).forEach { word -> node = node.words.getOrPut(word) { Node() } }
+            if (open < 0) break
+            val close = sentence.indexOf('}', open)
+            val name = sentence.substring(open + 1, sentence.indexOf(':', open))
+            val type = sentence.substring(open + name.length + 2, close)
+            val found = node.slots.find { it.prefix == prefix && it.name == name && it.type.name.equals(type, true) }
+                ?: Slot(prefix, name, SlotType.valueOf(type.uppercase(java.util.Locale.ROOT))).also { node.slots += it }
+            node = found.next
+            from = close + 1
         }
         if (node.phrase == null) node.phrase = phrase
     }
@@ -173,7 +195,6 @@ class Grammar(phrases: List<Phrase>) {
     }
 
     private companion object {
-        val SLOT = Regex("""\{(\w+):(\w+)}""")
         const val MAX_WORDS = 40
     }
 }

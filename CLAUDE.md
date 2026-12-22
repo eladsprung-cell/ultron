@@ -66,6 +66,9 @@ Answers the user gave after Prompt 0:
 
 - Everything: `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` (needs `ANDROID_HOME`, platform 37.2, build tools 37).
 - Screen tests save pictures of every screen in both languages to `app/build/screens`. Look at them after UI changes.
+- Android is not desktop Java. In a `Regex`, always escape `}` and `]` (`AndroidPatternsTest` checks it), and never do slow work on the main thread.
+- `RealAndroidTest` runs commands and opens every screen inside Android. GitHub runs it before every release (job `android`). Locally: build with `-PtestAbi=x86_64`, then `adb shell am instrument`. That APK is only for the emulator and is never released.
+- Before the first unlock after a restart, only alarms may run. Nothing in `UltronApplication` may touch settings or the main database before `begin()`.
 - To release: raise `appVersion` in `app/build.gradle.kts`, add `release/notes/<version>.md` (Hebrew and English), merge to `main`.
 - The signing key and token exist only as GitHub secrets. Setup: `docs/RELEASE_SETUP.md`. Never ask the user to paste them in chat.
 - Kotlin stays on 2.4 until Hilt can read Kotlin 2.5 metadata.

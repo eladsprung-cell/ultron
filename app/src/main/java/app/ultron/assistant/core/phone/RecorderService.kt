@@ -17,6 +17,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import app.ultron.assistant.R
+import app.ultron.assistant.core.ErrorLog
 import app.ultron.assistant.core.schedule.inAppLanguage
 import app.ultron.assistant.core.schedule.openApp
 import dagger.hilt.android.AndroidEntryPoint
@@ -30,6 +31,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 @Singleton
 class Recording @Inject constructor() {
     val running = MutableStateFlow(false)
+    /** How the last start ended, or null while nobody knows yet. */
+    val started = MutableStateFlow<Boolean?>(null)
 }
 
 /** Records the microphone into the phone's Recordings folder. A notification shows it the whole time. */
@@ -43,11 +46,17 @@ class RecorderService : Service() {
     override fun onBind(intent: Intent?) = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == STOP) stopSelf() else if (recorder == null) start()
+        if (intent?.action == STOP) stopSelf() else if (recorder == null) {
+            // The microphone may be busy, or the phone full. That must not close the app.
+            val works = try { start() } catch (problem: Exception) { ErrorLog.note("recording", problem); false }
+            recording.running.value = works
+            recording.started.value = works
+            if (!works) stopSelf()
+        }
         return START_NOT_STICKY
     }
 
-    private fun start() {
+    private fun start(): Boolean {
         val context = inAppLanguage()
         getSystemService(NotificationManager::class.java).createNotificationChannel(
             NotificationChannel("recording", context.getString(R.string.channel_recording), NotificationManager.IMPORTANCE_LOW),
@@ -72,10 +81,10 @@ class RecorderService : Service() {
                 put(MediaStore.Audio.Media.RELATIVE_PATH, Environment.DIRECTORY_RECORDINGS)
                 put(MediaStore.Audio.Media.IS_PENDING, 1)
             },
-        ) ?: return stopSelf()
+        ) ?: return false
         file = uri
         output = contentResolver.openFileDescriptor(uri, "w")
-        recorder = MediaRecorder(this).apply {
+        MediaRecorder(this).also { recorder = it }.apply {
             setAudioSource(MediaRecorder.AudioSource.MIC)
             setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
             setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
@@ -85,7 +94,7 @@ class RecorderService : Service() {
             prepare()
             start()
         }
-        recording.running.value = true
+        return true
     }
 
     override fun onDestroy() {

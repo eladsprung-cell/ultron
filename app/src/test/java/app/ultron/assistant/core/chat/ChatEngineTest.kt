@@ -87,7 +87,7 @@ class ChatEngineTest {
     private val registry = ActionRegistry(
         setOf(RememberAction(memories), RecallAction(memories), ForgetAction(memories), call) + ListActions(lists, androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()).actions, device,
     )
-    private val commands = CommandEngine()
+    private val commands = CommandEngine().apply { thinking = kotlinx.coroutines.Dispatchers.Unconfined }
     private val ringing = Ringing()
 
     private val engine = ChatEngine(
