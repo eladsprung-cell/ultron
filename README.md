@@ -4,6 +4,7 @@ Bilingual Hebrew + English voice assistant for Android. Private code repository.
 
 - [docs/SPEC.md](docs/SPEC.md): the original full spec
 - [docs/PROMPTS.md](docs/PROMPTS.md): the build, in 13 stages (0 to 12)
+- [docs/PROMPTS_V2.md](docs/PROMPTS_V2.md): version 2, in 8 more stages (13 to 20)
 - [docs/PROGRESS.md](docs/PROGRESS.md): what works, what is limited and what is not built yet
 - [docs/RELEASE_SETUP.md](docs/RELEASE_SETUP.md): one-time setup of the signing key and releases
 
@@ -11,6 +12,8 @@ Bilingual Hebrew + English voice assistant for Android. Private code repository.
 
 Open this repository in Claude Code and send:
 
-    Read docs/PROMPTS.md and do Prompt 0 only.
+    Read docs/PROMPTS_V2.md and do Prompt 13 only.
+
+Stages 0 to 12 are already built.
 
 When its phone checks pass, send the same line with the next number.
