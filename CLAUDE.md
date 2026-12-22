@@ -1,10 +1,11 @@
 # U.L.T.R.O.N 1
 
-Bilingual Hebrew + English voice assistant for Android, built in stages 0-12.
+Bilingual Hebrew + English voice assistant for Android, built in stages 0-12 (version 1) and 13-20 (version 2).
 
 - `docs/SPEC.md`: the full original spec.
 - `docs/PROMPTS.md`: one prompt per stage. Where it differs from the spec, **PROMPTS.md wins**.
-- Do not change either file unless the user asks.
+- `docs/PROMPTS_V2.md`: the prompts for stages 13-20. It is newer, so for version 2 features it wins over both.
+- Do not change these files unless the user asks.
 - `docs/PROGRESS.md`: status of every feature. Update it at the end of every stage.
 - Work on one stage at a time. Do not build features from later stages early.
 - The rules below are copied word for word from Prompt 0. "Me" and "I" mean the user.
@@ -47,7 +48,7 @@ Answers the user gave after Prompt 0:
 - In Hebrew, Ultron speaks about himself as male ("אני מקשיב"). He must understand and answer when spoken to as male or female ("תזכור" / "תזכרי"). Address the user in neutral wording.
 - After a stage's tests pass, Claude may merge it into `main`. Releases are built only from `main`.
 - Do not stop for approval between stages (the user changed this on 2026-12-22). Where a prompt asks the user to choose, use the recommended option, write it down here, and list it for the user. Phone checks stay open in docs/PROGRESS.md until the user reports them.
-- Versions: stage N is `0.(N+1).0`, fixes raise the last number, stage 12 is `1.0.0`.
+- Versions: stage N is `0.(N+1).0`, fixes raise the last number, stage 12 is `1.0.0`. Version 2: stage 13 is `1.0.x`, stages 14-19 are `1.1.0` to `1.6.0`, stage 20 is `2.0.0`.
 - Memories are not sent to the cloud unless the user turns that on in Privacy. Results marked `isPrivate` never go to the cloud.
 - Gemini is called with stateless `generateContent` behind the `Brain` interface. Google calls it the older API, but it stores no conversation on the server.
 - Wake word: Google speech_embedding features and our own models. Results and limits: `docs/WAKE_WORD.md`. Typed phrases were not added (too many misses).
