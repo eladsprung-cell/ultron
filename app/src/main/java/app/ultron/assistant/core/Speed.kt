@@ -45,8 +45,14 @@ object Speed {
         if (hours >= 0.5) file?.edit()?.putString("BATTERY", String.format(Locale.ROOT, "%.1f hours, %d%% to %d%%", hours, fromLevel, level))?.apply()
     }
 
+    /** The current of the whole phone with a still core and with a moving one. Phones use different units, so only the difference is kept. */
+    fun core(still: Double, moving: Double) {
+        if (still > 0) file?.edit()?.putString("CORE", String.format(Locale.ROOT, "%+.0f%%", (moving / still - 1) * 100))?.apply()
+    }
+    fun core(): String? = file?.getString("CORE", null)
+
     fun report(): List<String> = Kind.entries.map { kind ->
         val all = times(kind).sorted()
         "${kind.label}: " + if (all.isEmpty()) "not measured yet" else "${all[all.size / 2]} ms (middle of ${all.size}, ${all.first()} to ${all.last()})"
-    } + "Whole phone's battery with the wake word on, not charging: ${file?.getString("BATTERY", null) ?: "not measured yet"}"
+    } + "Whole phone's battery with the wake word on, not charging: ${file?.getString("BATTERY", null) ?: "not measured yet"}" + "Moving core, use of the whole phone against a still one: ${core() ?: "not measured yet"}"
 }

@@ -22,6 +22,8 @@ data class BrainRequest(
     val needsCloud: Boolean = false,
     /** For children. Google does not allow its cloud AI for people under 18. */
     val onlyPhone: Boolean = false,
+    /** How to talk, for the model on the phone. The cloud gets it inside the instructions. */
+    val manner: String = "",
 )
 
 sealed interface BrainEvent {

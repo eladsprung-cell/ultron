@@ -22,6 +22,7 @@ import app.ultron.assistant.core.settings.SettingsStore
 import app.ultron.assistant.core.wake.Wake
 import app.ultron.assistant.ui.nav.SettingsRoute
 import app.ultron.assistant.ui.nav.UltronRoot
+import app.ultron.assistant.ui.theme.Look
 import app.ultron.assistant.ui.theme.UltronTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -53,7 +54,7 @@ class MainActivity : AppCompatActivity() {
             UltronTheme {
                 val people by profiles.state.collectAsStateWithLifecycle()
                 val setupOpen by setup.open.collectAsStateWithLifecycle()
-                if (people.kids) KidsScreen() else if (setupOpen) SetupScreen(setup::finish) else UltronRoot(navigator.wanted, onShown = { navigator.wanted.value = null })
+                if (people.kids) UltronTheme(Look(living = false)) { KidsScreen() } else if (setupOpen) SetupScreen(setup::finish) else UltronRoot(navigator.wanted, onShown = { navigator.wanted.value = null })
             }
         }
         if (savedInstanceState == null) {

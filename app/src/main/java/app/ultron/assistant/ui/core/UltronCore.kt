@@ -1,15 +1,17 @@
 package app.ultron.assistant.ui.core
 
 import androidx.annotation.StringRes
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import app.ultron.assistant.ui.theme.palette
+import app.ultron.assistant.ui.theme.LocalLook
+import app.ultron.assistant.core.speech.VoiceLevel
+import app.ultron.assistant.core.persona.Personality
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -40,25 +42,36 @@ enum class CoreState(@param:StringRes val label: Int, internal val turnMillis: I
     ERROR(R.string.core_error, 60_000, 1_100),
 }
 
-/** Ultron's symbol: a red ember inside three silver arcs, circled by ticks. */
+/** Ultron's symbol: a red ember inside three silver arcs, circled by ticks. Every personality moves in its own way. */
 @Composable
-fun UltronCore(state: CoreState, modifier: Modifier = Modifier, size: Dp = 220.dp) {
+fun UltronCore(state: CoreState, modifier: Modifier = Modifier, size: Dp = 220.dp, moving: Boolean = true) {
     val label = stringResource(state.label)
-    val transition = rememberInfiniteTransition(label = "core")
-    val turn by transition.animateFloat(
-        0f, 1f, infiniteRepeatable(tween(state.turnMillis, easing = LinearEasing)), label = "turn",
-    )
-    val pulse by transition.animateFloat(
-        0f, 1f, infiniteRepeatable(tween(state.pulseMillis), RepeatMode.Reverse), label = "pulse",
-    )
+    val look = LocalLook.current
+    val around = rememberAround(look.living && moving)
+    val speed = when (look.personality) { Personality.SERIOUS -> 1f; Personality.SARCASTIC -> 1.25f; Personality.VILLAIN -> 0.8f } * if (look.living && around.night && state == CoreState.IDLE) 0.6f else 1f
+    val motion = rememberMotion(state, moving, speed) {
+        if (!look.living) 0f else when (state) { CoreState.LISTENING -> VoiceLevel.user(); CoreState.SPEAKING -> VoiceLevel.ultron(); else -> 0f }
+    }
+    var song by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(around.song, around.playing) {
+        if (around.playing && song != null && song != around.song) motion.flare = 1f
+        song = around.song.takeIf { around.playing }.orEmpty()
+    }
+    val palette = look.personality.palette
     Canvas(modifier.size(size).semantics { contentDescription = label }) {
+        motion.frame // Draws again after every step.
         val radius = this.size.minDimension / 2
-        val color = if (state == CoreState.ERROR) UltronColors.Amber else UltronColors.Red
-        glow(radius, color, 0.25f + 0.2f * pulse)
-        ticks(state, radius, color, turn, pulse)
-        arcs(state, radius, turn)
-        if (state == CoreState.SPEAKING) ripples(radius, turn)
-        ember(state, radius, color, pulse)
+        val color = if (state == CoreState.ERROR) UltronColors.Amber else palette.bright
+        val idle = state == CoreState.IDLE
+        // A low battery and the night make a resting core dimmer. It never goes dark.
+        val light = if (idle) (0.65f + 0.35f * around.battery) * (if (around.night) 0.8f else 1f) else 1f
+        glow(radius, color, (0.25f + 0.2f * motion.pulse + 0.35f * motion.level + 0.3f * motion.flare).coerceAtMost(0.85f) * light)
+        ticks(state, look.personality, radius, color.copy(alpha = light), motion, idle && around.playing)
+        arcs(state, look.personality, radius, motion)
+        if (state == CoreState.SPEAKING) ripples(radius, motion.beat, palette.soft)
+        if (idle && around.charging) charge(radius, motion.beat, palette.soft)
+        if (motion.flare > 0) drawCircle(palette.soft.copy(alpha = 0.6f * motion.flare), radius * (0.4f + 0.55f * (1 - motion.flare)), style = Stroke(radius * 0.02f))
+        ember(state, radius, color, palette.deep, motion)
     }
 }
 
@@ -67,20 +80,27 @@ private fun DrawScope.glow(radius: Float, color: Color, alpha: Float) = drawCirc
     radius,
 )
 
-private fun DrawScope.ticks(state: CoreState, radius: Float, color: Color, turn: Float, pulse: Float) {
-    val count = 48
+private fun DrawScope.ticks(state: CoreState, who: Personality, radius: Float, color: Color, motion: Motion, music: Boolean) {
+    val count = if (who == Personality.VILLAIN) 36 else 48
     repeat(count) { i ->
         val angle = 2 * PI * i / count
-        val wave = abs(sin(angle * 3 + turn * 2 * PI)).toFloat()
-        val length = radius * when (state) {
-            CoreState.LISTENING -> 0.04f + 0.13f * wave * (0.35f + 0.65f * pulse)
-            CoreState.THINKING -> if ((i / count.toFloat() - turn).mod(1f) > 0.75f) 0.12f else 0.03f
+        val wave = abs(sin(angle * 3 + motion.turn * 2 * PI)).toFloat()
+        val rest = when {
+            // Long and short spikes, like a dark crown.
+            who == Personality.VILLAIN -> if (i % 3 == 0) 0.11f else 0.03f
+            music -> 0.03f + 0.05f * abs(sin(angle * 2 + motion.beat * 6 * PI)).toFloat()
             else -> 0.04f
+        }
+        val length = radius * when (state) {
+            CoreState.LISTENING -> rest + 0.05f * wave * motion.pulse + 0.15f * wave * motion.level
+            CoreState.SPEAKING -> rest + 0.07f * motion.level
+            CoreState.THINKING -> if ((i / count.toFloat() - motion.turn).mod(1f) > 0.75f) 0.12f else 0.03f
+            else -> rest
         }
         val direction = Offset(cos(angle).toFloat(), sin(angle).toFloat())
         val start = radius * 0.77f
         drawLine(
-            color.copy(alpha = 0.75f),
+            color.copy(alpha = 0.75f * color.alpha),
             center + direction * start,
             center + direction * (start + length),
             strokeWidth = radius * 0.014f,
@@ -89,42 +109,56 @@ private fun DrawScope.ticks(state: CoreState, radius: Float, color: Color, turn:
     }
 }
 
-private fun DrawScope.arcs(state: CoreState, radius: Float, turn: Float) {
-    val ring = radius * 0.64f
+private fun DrawScope.arcs(state: CoreState, who: Personality, radius: Float, motion: Motion) {
     // The broken ring makes the error state recognisable without relying on colour.
-    val sweep = if (state == CoreState.ERROR) 42f else 98f
-    rotate(turn * 360f) {
-        repeat(3) { i ->
-            drawArc(
-                UltronColors.Silver,
-                startAngle = i * 120f - 90f,
-                sweepAngle = sweep,
-                useCenter = false,
-                topLeft = center - Offset(ring, ring),
-                size = Size(ring * 2, ring * 2),
-                style = Stroke(radius * 0.055f, cap = StrokeCap.Round),
-            )
-        }
+    val broken = state == CoreState.ERROR
+    val angle = when (who) {
+        Personality.SERIOUS -> motion.turn * 360f
+        // Looks one way, changes its mind, and goes back.
+        Personality.SARCASTIC -> 55f * sin(motion.turn * 2 * PI).toFloat() - 12f
+        Personality.VILLAIN -> -motion.turn * 360f
+    }
+    ring(radius * 0.64f, radius * 0.055f, if (broken) 42f else if (who == Personality.SARCASTIC) 80f else 98f, angle)
+    if (who == Personality.VILLAIN) ring(radius * 0.52f, radius * 0.022f, if (broken) 20f else 60f, motion.turn * 720f)
+}
+
+private fun DrawScope.ring(ring: Float, width: Float, sweep: Float, angle: Float) = rotate(angle) {
+    repeat(3) { i ->
+        drawArc(
+            UltronColors.Silver,
+            startAngle = i * 120f - 90f,
+            sweepAngle = sweep,
+            useCenter = false,
+            topLeft = center - Offset(ring, ring),
+            size = Size(ring * 2, ring * 2),
+            style = Stroke(width, cap = StrokeCap.Round),
+        )
     }
 }
 
-private fun DrawScope.ripples(radius: Float, turn: Float) = repeat(3) { i ->
+private fun DrawScope.ripples(radius: Float, turn: Float, color: Color) = repeat(3) { i ->
     val progress = (turn * 12 + i / 3f).mod(1f)
     drawCircle(
-        UltronColors.Ember.copy(alpha = 0.7f * (1 - progress)),
+        color.copy(alpha = 0.7f * (1 - progress)),
         radius * (0.36f + 0.22f * progress),
         style = Stroke(radius * 0.018f),
     )
 }
 
-private fun DrawScope.ember(state: CoreState, radius: Float, color: Color, pulse: Float) {
-    val strength = if (state == CoreState.IDLE) 0.03f else 0.07f
-    val size = radius * (0.36f + strength * pulse)
+/** A slow ring that fills, while the phone charges. */
+private fun DrawScope.charge(radius: Float, beat: Float, color: Color) {
+    val progress = (beat * 3).mod(1f)
+    drawCircle(color.copy(alpha = 0.35f * (1 - progress)), radius * (0.95f - 0.5f * (1 - progress)), style = Stroke(radius * 0.012f))
+}
+
+private fun DrawScope.ember(state: CoreState, radius: Float, color: Color, deep: Color, motion: Motion) {
+    val strength = if (state == CoreState.IDLE) 0.03f else 0.05f
+    val size = radius * (0.35f + strength * motion.pulse + 0.1f * motion.level)
     drawCircle(
         Brush.radialGradient(
             0f to Color(0xFFFFE9E4),
             0.35f to color,
-            1f to UltronColors.DeepRed,
+            1f to deep,
             center = center,
             radius = size,
         ),

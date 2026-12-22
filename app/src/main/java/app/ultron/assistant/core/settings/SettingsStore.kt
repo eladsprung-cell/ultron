@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import app.ultron.assistant.core.persona.Personality
 import app.ultron.assistant.core.speech.Language
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -38,8 +39,13 @@ data class UltronSettings(
     val silenceSeconds: Int = 3,
     val speakTypedReplies: Boolean = false,
     val interruptByVoice: Boolean = false,
-    /** Listens again after a spoken answer, without the wake word. */
-    val followUp: Boolean = false,
+    /** For how many seconds Ultron listens again after a spoken answer, without the wake word. 0 is off. */
+    val followUpSeconds: Int = 8,
+    val personality: Personality = Personality.SERIOUS,
+    /** Whether Ultron may curse. Only the user turns it on. */
+    val strongLanguage: Boolean = false,
+    /** The core moves with voices, music and the battery. */
+    val livingCore: Boolean = true,
     val speechRate: Float = 1f,
     val robotic: Boolean = false,
     val hebrewVoice: String? = null,
@@ -122,7 +128,10 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[SILENCE] = new.silenceSeconds
             saved[ownFlag(SPEAK_TYPED)] = new.speakTypedReplies
             saved[ownFlag(INTERRUPT)] = new.interruptByVoice
-            saved[ownFlag(FOLLOW_UP)] = new.followUp
+            saved[ownText(FOLLOW_UP_SECONDS)] = new.followUpSeconds.toString()
+            saved[ownText(PERSONALITY)] = new.personality.name
+            saved[ownFlag(STRONG_LANGUAGE)] = new.strongLanguage
+            saved[LIVING_CORE] = new.livingCore
             saved[ownNumber(RATE)] = new.speechRate
             saved[ownFlag(ROBOTIC)] = new.robotic
             saved[WAKE_ON] = new.wakeOn
@@ -170,7 +179,10 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             silenceSeconds = saved[SILENCE] ?: defaults.silenceSeconds,
             speakTypedReplies = saved[ownFlag(SPEAK_TYPED)] ?: defaults.speakTypedReplies,
             interruptByVoice = saved[ownFlag(INTERRUPT)] ?: defaults.interruptByVoice,
-            followUp = saved[ownFlag(FOLLOW_UP)] ?: defaults.followUp,
+            followUpSeconds = saved[ownText(FOLLOW_UP_SECONDS)]?.toIntOrNull() ?: defaults.followUpSeconds,
+            personality = Personality.entries.find { it.name == saved[ownText(PERSONALITY)] } ?: defaults.personality,
+            strongLanguage = saved[ownFlag(STRONG_LANGUAGE)] ?: defaults.strongLanguage,
+            livingCore = saved[LIVING_CORE] ?: defaults.livingCore,
             speechRate = saved[ownNumber(RATE)] ?: defaults.speechRate,
             robotic = saved[ownFlag(ROBOTIC)] ?: defaults.robotic,
             hebrewVoice = saved[ownText(HEBREW_VOICE)],
@@ -237,7 +249,10 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val SILENCE = intPreferencesKey("silence_seconds")
         val SPEAK_TYPED = booleanPreferencesKey("speak_typed")
         val INTERRUPT = booleanPreferencesKey("interrupt_by_voice")
-        val FOLLOW_UP = booleanPreferencesKey("follow_up")
+        val FOLLOW_UP_SECONDS = stringPreferencesKey("follow_up_seconds")
+        val PERSONALITY = stringPreferencesKey("personality")
+        val STRONG_LANGUAGE = booleanPreferencesKey("strong_language")
+        val LIVING_CORE = booleanPreferencesKey("living_core")
         val RATE = floatPreferencesKey("speech_rate")
         val ROBOTIC = booleanPreferencesKey("robotic")
         val HEBREW_VOICE = stringPreferencesKey("voice_he")

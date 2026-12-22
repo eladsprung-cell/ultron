@@ -13,6 +13,7 @@ import app.ultron.assistant.core.settings.SettingsStore
 import app.ultron.assistant.core.settings.SpeechLanguage
 import app.ultron.assistant.core.speech.AndroidSpeechToText
 import app.ultron.assistant.core.speech.BothLanguages
+import app.ultron.assistant.core.speech.VoiceLevel
 import app.ultron.assistant.core.speech.Language
 import app.ultron.assistant.core.speech.ListenOptions
 import app.ultron.assistant.core.speech.SpeechError
@@ -184,6 +185,7 @@ class LocalSpeech @Inject constructor(private val engine: HearingEngine, private
             // Another app holds the microphone.
             emit(SpeechEvent.Failed(SpeechError.BUSY))
         } finally {
+            VoiceLevel.quiet()
             options.feed?.close()
         }
     }.flowOn(Dispatchers.Default)
@@ -199,6 +201,7 @@ internal class Listening(private val hearing: Hearing, private val options: List
         private set
 
     fun add(piece: ShortArray): List<SpeechEvent> {
+        VoiceLevel.heard(piece)
         hearing.add(FloatArray(piece.size) { piece[it] / 32_768f })
         quiet += piece.size
         val text = hearing.text
@@ -209,7 +212,7 @@ internal class Listening(private val hearing: Hearing, private val options: List
         }
         val seconds = quiet.toFloat() / SAMPLE_RATE
         return when {
-            heard.isBlank() -> if (seconds > NOBODY + options.silenceSeconds) end() else emptyList()
+            heard.isBlank() -> if (seconds > (options.waitSeconds?.toFloat() ?: NOBODY) + options.silenceSeconds) end() else emptyList()
             options.continuous -> if (seconds > PAUSE + LATE) listOf(SpeechEvent.Final(hearing.finish().ifBlank { heard })).also { heard = ""; quiet = 0 } else emptyList()
             seconds > maxOf(options.silenceSeconds.toFloat(), LATE) -> end()
             else -> emptyList()
@@ -218,7 +221,7 @@ internal class Listening(private val hearing: Hearing, private val options: List
 
     fun end(): List<SpeechEvent> {
         over = true
-        val text = if (heard.isBlank() && quiet > SAMPLE_RATE * NOBODY) "" else hearing.finish().ifBlank { heard }
+        val text = if (heard.isBlank() && quiet > SAMPLE_RATE * (options.waitSeconds?.toFloat() ?: NOBODY)) "" else hearing.finish().ifBlank { heard }
         return listOf(
             when {
                 text.isBlank() -> SpeechEvent.Failed(SpeechError.NOTHING_HEARD)

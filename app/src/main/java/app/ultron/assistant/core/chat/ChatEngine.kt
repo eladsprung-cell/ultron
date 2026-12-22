@@ -4,7 +4,15 @@ import app.ultron.assistant.core.ErrorLog
 import app.ultron.assistant.core.Speed
 import app.ultron.assistant.core.profile.WhoSpeaks
 import app.ultron.assistant.core.profile.CurrentProfile
+import app.ultron.assistant.core.action.ActionCall
 import app.ultron.assistant.core.action.ActionRegistry
+import app.ultron.assistant.core.persona.Curses
+import app.ultron.assistant.core.persona.Distress
+import app.ultron.assistant.core.persona.Mood
+import app.ultron.assistant.core.persona.PersonaTexts
+import app.ultron.assistant.core.persona.Personality
+import app.ultron.assistant.core.persona.manner
+import app.ultron.assistant.core.profile.GUEST
 import app.ultron.assistant.core.action.ActionResult
 import app.ultron.assistant.core.action.LocalizedText
 import app.ultron.assistant.core.brain.Brain
@@ -103,7 +111,27 @@ class ChatEngine @Inject constructor(
     @param:MainScope private val scope: CoroutineScope,
     private val profile: CurrentProfile = CurrentProfile(),
     private val who: WhoSpeaks? = null,
+    private val persona: PersonaTexts = PersonaTexts(),
 ) {
+    /** What the last command was about, for "and tomorrow?". */
+    private var topic: ActionCall? = null
+    private var topicAt = 0L
+    private fun liveTopic() = topic?.takeIf { System.nanoTime() - topicAt < TOPIC_NANOS }
+    private fun remember(call: ActionCall) { topic = call; topicAt = System.nanoTime() }
+
+    private var calmUntil = 0L
+
+    /** Children, guests and the lock screen never get curses. */
+    private suspend fun mood(text: String): Mood {
+        val now = System.nanoTime()
+        if (Distress.seen(text)) calmUntil = now + CALM_NANOS
+        val calm = calmUntil != 0L && now < calmUntil
+        speaker.calm = calm || actions.kids
+        if (actions.kids) return Mood(calm = calm)
+        val current = settings.current()
+        return Mood(if (calm) Personality.SERIOUS else current.personality, !calm && current.strongLanguage && profile.id.value != GUEST && !actions.isLocked(), calm)
+    }
+
     private val mutableState = MutableStateFlow(ChatState())
     val state: StateFlow<ChatState> = mutableState
     val speaking: StateFlow<Boolean> = speaker.speaking
@@ -151,6 +179,8 @@ class ChatEngine @Inject constructor(
     fun startOverForNewPerson() {
         if (talkingTo == profile.id.value) return
         talkingTo = profile.id.value
+        topic = null
+        calmUntil = 0
         mutableState.update { it.copy(conversationId = null, reply = null, missing = emptySet()) }
     }
 
@@ -171,7 +201,7 @@ class ChatEngine @Inject constructor(
         listenJob = scope.launch {
             mutableState.update { it.copy(listening = true, heard = "", reply = if (followUp) it.reply else null, speechError = null, failed = false) }
             val current = settings.current()
-            val options = ListenOptions(current.speechLanguage, texts.screenLanguage, current.silenceSeconds, feed)
+            val options = ListenOptions(current.speechLanguage, texts.screenLanguage, current.silenceSeconds, feed, waitSeconds = current.followUpSeconds.takeIf { followUp })
             try {
                 ears.listen(options).collect { event ->
                     when (event) {
@@ -179,7 +209,7 @@ class ChatEngine @Inject constructor(
                         SpeechEvent.Cancelled -> stopRinging()
                         is SpeechEvent.Partial -> mutableState.update { it.copy(heard = event.text) }
                         is SpeechEvent.Failed -> if (!followUp) mutableState.update { it.copy(speechError = event.error) }
-                        is SpeechEvent.Final -> if (!followUp || !isGoodbye(event.text)) {
+                        is SpeechEvent.Final -> if (!followUp || !isGoodbye(event.text) && isForUltron(event.text)) {
                             if (feed != null) who?.listenTo(feed.heard())
                             send(if (feed == null) event.text else withoutWakeWord(event.text), spoken = true)
                         }
@@ -191,6 +221,10 @@ class ChatEngine @Inject constructor(
             }
         }
     }
+
+    /** Someone else or a television may be talking, so without the wake word only a request counts. */
+    private suspend fun isForUltron(text: String) =
+        FollowUps.read(text, liveTopic()) != null || Curses.isInsult(text) || FollowUps.isForUltron(text) || commands.think { parse(text) }.isNotEmpty()
 
     /** Stops listening, thinking and speaking. Text that already arrived is kept. */
     fun stop() {
@@ -257,13 +291,27 @@ class ChatEngine @Inject constructor(
     private suspend fun handle(text: String, spoken: Boolean) {
         startOverForNewPerson()
         val speak = spoken || settings.current().speakTypedReplies
-        val calls = commands.think { parse(text) }
+        val mood = mood(text)
+        val pointed = FollowUps.read(text, liveTopic())
+        val calls = pointed?.takeIf { it.isNotEmpty() } ?: commands.think { parse(FollowUps.withName(text, liveTopic())) }
         // Something the user asked to remember may be a password. Do not keep it in the history.
         val saved = if (calls.any { it.id == "memory_remember" } && MemoryRepository.looksSecret(text)) HIDDEN else text
         val conversation = state.value.conversationId ?: chats.start(saved).also { id ->
             mutableState.update { it.copy(conversationId = id) }
         }
-        val message = chats.add(conversation, fromUser = true, text = saved, localOnly = calls.isNotEmpty())
+        val message = chats.add(conversation, fromUser = true, text = saved, localOnly = calls.isNotEmpty() || pointed != null || !actions.kids && Curses.isInsult(text))
+        val ready = when {
+            calls.isNotEmpty() || actions.kids -> null
+            pointed != null -> NothingToCancel.inLanguage(languageOf(text))
+            Curses.isInsult(text) -> persona.insulted(languageOf(text), mood)
+            else -> null
+        }
+        if (ready != null) {
+            chats.add(conversation, fromUser = false, text = ready, localOnly = true)
+            mutableState.update { it.copy(reply = ready) }
+            if (speak) say(ready)
+            return continueTalk(spoken)
+        }
         if (calls.isEmpty() && actions.kids && !(actions.kidsChat && brain.phoneReady)) {
             val reply = OnlyCommands.inLanguage(languageOf(text))
             chats.add(conversation, fromUser = false, text = reply, localOnly = true)
@@ -273,6 +321,7 @@ class ChatEngine @Inject constructor(
         }
         if (calls.isEmpty()) return askBrain(conversation, text, speak, spoken)
         val language = languageOf(text)
+        var quiet = true
         for (call in calls) {
             val began = System.nanoTime() / 1_000_000
             var result = runWithQuestions(call.id, call.arguments, language, speak, byUser = true)
@@ -290,12 +339,19 @@ class ChatEngine @Inject constructor(
             }
             // Only actions that ran at once. A question waits for a person, which says nothing about speed.
             if (result is ActionResult.Done && confirmation == null && actions.find(call.id)?.needsConfirmation == false) Speed.note(Speed.Kind.COMMAND, System.nanoTime() / 1_000_000 - began)
-            val reply = result?.let { texts.result(it, language) } ?: Cancelled.inLanguage(language)
+            if (result is ActionResult.Done) remember(call)
+            val plain = result?.let { texts.result(it, language) } ?: Cancelled.inLanguage(language)
+            // Only a small thing that went well gets a remark. After a question, an error or something private, the plain words stay alone.
+            val reply = if (result is ActionResult.Done && !result.isPrivate && actions.find(call.id)?.needsConfirmation == false && call.id != "personality_set") persona.done(call.id, plain, language, mood) else plain
             chats.add(conversation, fromUser = false, text = reply, localOnly = true)
             mutableState.update { it.copy(reply = reply, replyIsPrivate = result !is ActionResult.Done || result.isPrivate) }
             if (speak) say(reply)
             if (result is ActionResult.PermissionsMissing) mutableState.update { it.copy(missing = it.missing + result.permissions) }
+            // The timer that should be replaced is still there, so there must not be a second one.
+            if (pointed != null && result !is ActionResult.Done) return
+            quiet = quiet && result is ActionResult.Done && TALK_ON.any(call.id::startsWith)
         }
+        if (quiet) continueTalk(spoken)
     }
 
     /** Null means the user said no. */
@@ -336,6 +392,9 @@ class ChatEngine @Inject constructor(
 
     private suspend fun askBrain(conversation: Long, text: String, spoken: Boolean, asked: Boolean = false) {
         val language = languageOf(text)
+        val mood = mood(text)
+        // When the user curses or asks about a curse, the answer may need the word.
+        fun fit(said: String) = if (mood.strong || Curses.has(text)) said else Curses.clean(said)
         val answer = StringBuilder()
         val sentences = SentenceSplitter()
         var error: BrainError? = null
@@ -343,46 +402,50 @@ class ChatEngine @Inject constructor(
         val began = System.nanoTime() / 1_000_000
         mutableState.update { it.copy(thinking = true, answer = null) }
         try {
-            brain.reply(request(conversation)) { id, arguments -> act(conversation, id, arguments, language, spoken) }
+            brain.reply(request(conversation, mood)) { id, arguments -> act(conversation, id, arguments, language, spoken) }
                 .collect { event ->
                     when (event) {
                         is BrainEvent.Answering -> onPhone = event.onPhone
                         is BrainEvent.ModelChanged -> mutableState.update { it.copy(modelChange = event) }
                         is BrainEvent.Text -> {
                             if (answer.isEmpty()) Speed.note(if (onPhone == true) Speed.Kind.PHONE else Speed.Kind.CLOUD, System.nanoTime() / 1_000_000 - began)
-                            if (spoken) sentences.add(event.text).forEach(::say)
-                            reveal(answer, event.text)
+                            if (spoken) sentences.add(event.text).forEach { say(fit(it)) }
+                            reveal(answer, event.text, ::fit)
                         }
                     }
                 }
-            if (spoken) sentences.finish()?.let(::say)
+            if (spoken) sentences.finish()?.let { say(fit(it)) }
         } catch (e: BrainException) {
             error = e.error
         } finally {
             withContext(NonCancellable) {
-                if (answer.isNotBlank()) chats.add(conversation, fromUser = false, text = plainText(answer.toString()).trim(), onPhone = onPhone)
+                if (answer.isNotBlank()) chats.add(conversation, fromUser = false, text = fit(plainText(answer.toString()).trim()), onPhone = onPhone)
                 error?.let { chats.add(conversation, fromUser = false, text = "", error = it.name) }
-                val reply = error?.let { texts.error(it, language) } ?: plainText(answer.toString()).trim()
+                val reply = error?.let { texts.error(it, language) } ?: fit(plainText(answer.toString()).trim())
                 mutableState.update { it.copy(thinking = false, answer = null, reply = reply, replyIsPrivate = false, failed = error != null) }
             }
         }
         if (spoken) error?.let { say(texts.error(it, language)) }
         if (spoken) listenForInterruption()
-        // Only after conversation. After a command, the microphone could disturb a call or music that just began.
-        if (asked && error == null && settings.current().followUp) {
-            speaker.awaitQuiet()
-            // In a job of its own, because listening ends the job of the answer.
-            scope.launch { listen(feed = null, followUp = true) }
-        }
+        if (asked && error == null) continueTalk(true)
+    }
+
+    /** Listens once more without the wake word. Not for children. */
+    private suspend fun continueTalk(spoken: Boolean) {
+        if (!spoken || actions.kids || settings.current().followUpSeconds == 0) return
+        speaker.awaitQuiet()
+        delay(ECHO_MILLIS) // The end of Ultron's own voice must not count as an answer.
+        // In a job of its own, because listening ends the job of the answer.
+        scope.launch { listen(feed = null, followUp = true) }
     }
 
     /** Shows the answer word by word. Speech gets the text at once, so this never delays it. */
-    private suspend fun reveal(answer: StringBuilder, text: String) {
+    private suspend fun reveal(answer: StringBuilder, text: String, fit: (String) -> String) {
         val words = Regex("""\s*\S+|\s+$""").findAll(text).map { it.value }.toList()
         val pause = if (words.isEmpty()) 0L else (REVEAL_MILLIS / words.size).coerceAtMost(40)
         words.forEach { word ->
             answer.append(word)
-            mutableState.update { it.copy(thinking = false, answer = plainText(answer.toString())) }
+            mutableState.update { it.copy(thinking = false, answer = fit(plainText(answer.toString()))) }
             delay(pause)
         }
     }
@@ -395,7 +458,11 @@ class ChatEngine @Inject constructor(
         language: Language,
         speak: Boolean,
     ): String {
-        val result = runWithQuestions(id, arguments, language, speak) ?: return "The user said no. Nothing was done."
+        // The AI may write to someone else for the user. A curse stays only if the user said it.
+        val asked = chats.messagesNow(conversation).lastOrNull { it.fromUser }?.text.orEmpty()
+        val fitting = if (Curses.has(asked)) arguments else arguments.mapValues { (_, value) -> if (value is String) Curses.clean(value) else value }
+        val result = runWithQuestions(id, fitting, language, speak) ?: return "The user said no. Nothing was done."
+        if (result is ActionResult.Done) remember(ActionCall(id, fitting))
         mutableState.update { it.copy(thinking = true) }
         if (result is ActionResult.Done && result.isPrivate) {
             val message = texts.result(result, language)
@@ -407,7 +474,7 @@ class ChatEngine @Inject constructor(
         return if (result is ActionResult.Done) "Done. $report" else "Not done. $report"
     }
 
-    private suspend fun request(conversation: Long): BrainRequest {
+    private suspend fun request(conversation: Long, mood: Mood): BrainRequest {
         // Someone else could be asking. They get an answer to this question only, not the earlier chat or the memories.
         val locked = actions.isLocked()
         var room = MAX_CONTEXT_LETTERS
@@ -419,7 +486,7 @@ class ChatEngine @Inject constructor(
             .map { BrainTurn(it.fromUser, it.text) }
         val facts = if (settings.current().shareMemories && !locked) memories.allNow().map { it.text } else emptyList()
         if (actions.kids) return BrainRequest(kidsInstructions(), turns, emptyList(), onlyPhone = true)
-        return BrainRequest(instructions(facts), turns, commands.think { picker.pick(turns.filter { it.fromUser }.takeLast(2).map { it.text }) })
+        return BrainRequest(instructions(facts, manner(mood)), turns, commands.think { picker.pick(turns.filter { it.fromUser }.takeLast(2).map { it.text }) }, manner = manner(mood))
     }
 
     private fun say(text: String) = speaker.say(text)
@@ -443,13 +510,19 @@ class ChatEngine @Inject constructor(
         private const val MAX_CONTEXT_MESSAGES = 20
         private const val MAX_CONTEXT_LETTERS = 12_000
         private const val REVEAL_MILLIS = 400L
+        private const val ECHO_MILLIS = 250L
+        private const val TOPIC_NANOS = 5 * 60_000_000_000L
+        private const val CALM_NANOS = 15 * 60_000_000_000L
+        /** After these, the microphone disturbs nothing. After a call, music or another app it could. */
+        private val TALK_ON = listOf("timer_", "alarm_", "reminder_", "weather", "calendar_", "list_", "current_", "battery_", "flashlight_", "brightness_", "calculate", "percent_of", "unit_convert", "currency", "news", "personality_", "world_time", "days_until")
+        val NothingToCancel = LocalizedText("אין משהו אחרון שאני יכול לבטל.", "There is nothing recent that I can take back.")
         val OnlyCommands = LocalizedText("במצב ילדים אני עוזר עם טיימר, פנס, שעה, מזג אוויר ועוד קצת.", "In Kids Mode I help with timers, the flashlight, the time, the weather and a few more things.")
         val Cancelled = LocalizedText("בסדר, לא עשיתי כלום.", "All right, I did nothing.")
     }
 }
 
-private val YES = setOf("yes", "yeah", "yep", "ok", "okay", "sure", "confirm", "do it", "כן", "אישור", "מאשר", "מאשרת", "בטח", "אוקיי", "אוקי", "סבבה", "כן בבקשה")
-private val NO = setOf("no", "nope", "cancel", "stop", "don't", "no thanks", "לא", "ביטול", "בטל", "בטלי", "תבטל", "תבטלי", "עצור", "עצרי", "לא תודה")
+private val YES = setOf("yes", "yeah", "yep", "yup", "ok", "okay", "sure", "confirm", "do it", "כן", "אישור", "מאשר", "מאשרת", "בטח", "אוקיי", "אוקי", "סבבה", "אחלה", "כן בבקשה")
+private val NO = setOf("no", "nope", "nah", "nvm", "cancel", "stop", "don't", "no thanks", "לא", "ביטול", "בטל", "בטלי", "תבטל", "תבטלי", "עצור", "עצרי", "לא תודה", "חלאס", "עזוב", "עזבי", "תעזוב", "תעזבי")
 
 private val ORDER = listOf(
     setOf("1", "one", "first", "the first", "the first one", "אחת", "אחד", "הראשון", "הראשונה"),
@@ -481,8 +554,9 @@ internal fun kidsInstructions(): String =
         "Never talk about violence, sex, drugs, weapons, gambling, dieting or scary things: say kindly that this is a question for a parent. " +
         "If the child is sad, hurt or in danger, tell them to go to a parent or another trusted adult now. Never ask for a name, address, school, photo or phone number."
 
-internal fun instructions(facts: List<String>): String = buildString {
-    appendLine("You are Ultron, a helpful voice assistant in an Android phone app. You are friendly and calm.")
+internal fun instructions(facts: List<String>, manner: String = manner(Mood())): String = buildString {
+    appendLine("You are Ultron, a helpful voice assistant in an Android phone app.")
+    appendLine(manner)
     appendLine("Answer in the language of the user's last message: Hebrew or English. For mixed messages use the main language.")
     appendLine("In Hebrew, speak about yourself as male. Address the user in neutral wording unless they show their gender.")
     appendLine("Your answers are read aloud: keep them short and natural, in plain text with no markdown, tables or emoji.")

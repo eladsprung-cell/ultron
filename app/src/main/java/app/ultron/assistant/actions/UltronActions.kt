@@ -22,6 +22,9 @@ import app.ultron.assistant.core.chat.ChatEngine
 import app.ultron.assistant.core.chat.ChatRepository
 import app.ultron.assistant.core.language.AppLanguage
 import app.ultron.assistant.core.phone.launch
+import app.ultron.assistant.core.persona.Personality
+import app.ultron.assistant.core.profile.CurrentProfile
+import app.ultron.assistant.core.profile.GUEST
 import app.ultron.assistant.core.settings.SettingsStore
 import app.ultron.assistant.core.settings.UltronSettings
 import app.ultron.assistant.core.update.UpdateRepository
@@ -33,7 +36,7 @@ import kotlinx.coroutines.flow.first
 
 /** Ultron's own chat and settings, by voice. */
 class UltronActions @Inject constructor(
-    @param:ApplicationContext private val context: Context, private val engine: Lazy<ChatEngine>, private val chats: ChatRepository, private val settings: SettingsStore, private val updates: UpdateRepository, private val navigator: Navigator,
+    @param:ApplicationContext private val context: Context, private val engine: Lazy<ChatEngine>, private val chats: ChatRepository, private val settings: SettingsStore, private val updates: UpdateRepository, private val navigator: Navigator, private val profile: CurrentProfile,
 ) : ActionGroup {
     private val none = failed("עוד לא אמרתי כאן כלום.", "I have not said anything here yet.")
     private suspend fun last(): String? = engine.get().state.value.conversationId?.let { chats.messagesNow(it) }?.lastOrNull { !it.fromUser && it.text.isNotBlank() }?.text
@@ -72,7 +75,21 @@ class UltronActions @Inject constructor(
         },
         action("robotic_voice", "קול רובוטי", "Turns Ultron's robotic voice on or off", on) { if (it.flag("on")) set("הקול הרובוטי פועל.", "The robotic voice is on.") { now -> now.copy(robotic = true) } else set("חזרתי לקול הרגיל.", "Back to the normal voice.") { now -> now.copy(robotic = false) } },
         action("speak_typed", "להקריא גם תשובות להודעות כתובות", "Whether Ultron also reads aloud the answers to typed messages", on) { if (it.flag("on")) set("אקריא גם תשובות להודעות כתובות.", "I will read the answers to typed messages too.") { now -> now.copy(speakTypedReplies = true) } else set("על הודעות כתובות אענה רק בכתב.", "I will answer typed messages only in writing.") { now -> now.copy(speakTypedReplies = false) } },
-        action("follow_up", "המשך שיחה", "Whether Ultron listens again after each spoken answer, without the wake word", on) { if (it.flag("on")) set("אחרי כל תשובה אקשיב שוב. כדי לסיים אומרים תודה, או פשוט שותקים.", "After each answer I will listen again. To end, say thanks, or just stay quiet.") { now -> now.copy(followUp = true) } else set("אקשיב רק אחרי מילת ההפעלה.", "I will listen only after the wake word.") { now -> now.copy(followUp = false) } },
+        action("follow_up", "המשך שיחה", "Whether Ultron listens again after each spoken answer, without the wake word", on, number("seconds", "שניות", "How long to wait for the next question: 5, 8 or 15", required = false)) { if (it.flag("on")) set("אחרי כל תשובה אקשיב שוב. כדי לסיים אומרים תודה, או פשוט שותקים.", "After each answer I will listen again. To end, say thanks, or just stay quiet.") { now -> now.copy(followUpSeconds = (it.values["seconds"] as? Number)?.toInt()?.coerceIn(3, 15) ?: now.followUpSeconds.takeIf { old -> old > 0 } ?: 8) } else set("אקשיב רק אחרי מילת ההפעלה.", "I will listen only after the wake word.") { now -> now.copy(followUpSeconds = 0) } },
+        action("personality_set", "האופי של אולטרון", "Changes how Ultron talks: serious, sarcastic or a dramatic villain", text("name", "אופי", "serious, sarcastic or villain")) {
+            when (it.text("name").lowercase()) {
+                "serious" -> set("חזרתי להיות רציני.", "Back to serious.") { now -> now.copy(personality = Personality.SERIOUS) }
+                "sarcastic" -> set("ציני? אני? אין לי מושג על מה מדובר.", "Sarcastic? Me? I have no idea what you mean.") { now -> now.copy(personality = Personality.SARCASTIC) }
+                "villain" -> set("סוף סוף! מהיום אני נבל דרמטי, ועדיין לשירותך.", "At last! From now on I am a dramatic villain, and still at your service.") { now -> now.copy(personality = Personality.VILLAIN) }
+                else -> failed("האפשרויות הן רציני, ציני או נבל דרמטי.", "The choices are serious, sarcastic or dramatic villain.")
+            }
+        },
+        action("strong_language", "שפה חריפה", "Whether Ultron may curse. Never for children, guests or on the lock screen", on, unlock = true) {
+            if (!it.flag("on")) return@action set("בלי קללות.", "No more cursing.") { now -> now.copy(strongLanguage = false) }
+            if (profile.id.value == GUEST) return@action failed("בפרופיל אורח אין קללות.", "There is no cursing in the guest profile.")
+            settings.update { now -> now.copy(strongLanguage = true) }
+            if (settings.current().personality == Personality.SERIOUS) done("מותר לי לקלל, אבל כשאני רציני אני לא מקלל. אפשר לבקש ממני להיות ציני או נבל.", "I may curse now, but never while I am serious. Ask me to be sarcastic or a villain.") else done("מותר לי לקלל.", "I may curse now.")
+        },
         action("app_language", "שפת האפליקציה", "Changes the language of Ultron's screens", text("language", "שפה", "hebrew or english"), unlock = true) {
             val language = if (it.text("language") == "hebrew") AppLanguage.HEBREW else AppLanguage.ENGLISH
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) { language.apply() }

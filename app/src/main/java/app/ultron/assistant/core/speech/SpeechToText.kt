@@ -40,6 +40,8 @@ sealed interface SpeechEvent {
 data class ListenOptions(val language: SpeechLanguage, val fallback: Language, val silenceSeconds: Int, val feed: AudioFeed? = null,
     /** For dictation: gives one result after each pause, for as long as the recognizer agrees to go on. */
     val continuous: Boolean = false,
+    /** How long to wait for the first word. Null is the usual time. */
+    val waitSeconds: Int? = null,
 )
 
 /** Turns speech into text. Stage 10 adds an offline engine beside the Android one. */
@@ -48,7 +50,7 @@ interface SpeechToText {
     fun listen(options: ListenOptions): Flow<SpeechEvent>
 }
 
-private val STOP_WORDS = setOf("stop", "עצור", "עצרי", "תעצור", "תעצרי", "עצרו")
+private val STOP_WORDS = setOf("stop", "עצור", "עצרי", "תעצור", "תעצרי", "עצרו", "חלאס", "די", "enough")
 
 /** Politely ends a conversation that goes on by itself. */
 private val GOODBYES = setOf("thanks", "thank you", "no thanks", "no thank you", "thats all", "that is all", "bye", "goodbye", "never mind", "nevermind", "תודה", "תודה רבה", "לא תודה", "זהו", "זה הכל", "זה הכול", "ביי", "להתראות", "לא משנה")
@@ -126,7 +128,7 @@ class AndroidSpeechToText @Inject constructor(@param:ApplicationContext private 
                 setRecognitionListener(object : RecognitionListener {
                     override fun onReadyForSpeech(params: Bundle?) { trySend(SpeechEvent.Ready) }
                     override fun onBeginningOfSpeech() = Unit
-                    override fun onRmsChanged(rmsdB: Float) = Unit
+                    override fun onRmsChanged(rmsdB: Float) = VoiceLevel.heard(rmsdB)
                     override fun onBufferReceived(buffer: ByteArray?) = Unit
                     override fun onEndOfSpeech() = Unit
                     override fun onEvent(eventType: Int, params: Bundle?) = Unit
@@ -195,11 +197,12 @@ class AndroidSpeechToText @Inject constructor(@param:ApplicationContext private 
         // A recognizer that reads from an app may never notice that nobody speaks.
         val nobody = launch {
             if (options.continuous) return@launch
-            delay(NOBODY_MILLIS + options.silenceSeconds * 1_000L)
+            delay(options.waitSeconds?.let { it * 1_000L } ?: (NOBODY_MILLIS + options.silenceSeconds * 1_000L))
             if (heard.isBlank()) finish(SpeechEvent.Failed(SpeechError.NOTHING_HEARD))
         }
         awaitClose {
             nobody.cancel()
+            VoiceLevel.quiet()
             silence?.cancel()
             feed?.close()
             audio?.close()
@@ -213,6 +216,8 @@ class AndroidSpeechToText @Inject constructor(@param:ApplicationContext private 
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, attempt.tag)
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, if (options.continuous) PAUSE_MILLIS else options.silenceSeconds * 1_000)
+            // Curses arrive as they were said. Android hides them with stars unless asked not to.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) putExtra(RecognizerIntent.EXTRA_MASK_OFFENSIVE_WORDS, false)
             if (options.continuous && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS)
             }

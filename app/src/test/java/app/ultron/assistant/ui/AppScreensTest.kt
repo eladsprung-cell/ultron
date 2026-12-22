@@ -372,6 +372,7 @@ class AppScreensTest {
             Triple(R.string.profiles, R.string.profiles_how, "profiles"),
             Triple(R.string.backup, R.string.backup_what, "backup"),
             Triple(R.string.feedback, R.string.feedback_how, "feedback"),
+            Triple(R.string.personality, R.string.personality_note, "personality"),
             Triple(R.string.settings_voice, R.string.voice_listen_title, "voice"),
             Triple(R.string.settings_wake, R.string.wake_phrases, "wake"),
             Triple(R.string.dictation, R.string.dictation_words_title, "dictation"),
@@ -391,6 +392,20 @@ class AppScreensTest {
             see(text(expected))
             if (link == R.string.feedback) waitFor("Recent errors:", part = true)
             picture("$prefix-$name")
+            if (link == R.string.personality) {
+                // The other two, and back to the first for the rest of the pictures.
+                app.ultron.assistant.core.persona.Personality.entries.reversed().forEach { who ->
+                    val node = compose.onNode(hasText(if (prefix.startsWith("he")) who.title.hebrew else who.title.english) and hasClickAction())
+                    node.performScrollTo()
+                    node.performClick()
+                    compose.waitUntil(5_000) {
+                        compose.mainClock.advanceTimeByFrame()
+                        runCatching { node.fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Selected] }.getOrDefault(false)
+                    }
+                    compose.mainClock.advanceTimeBy(1_500)
+                    picture("$prefix-personality-${who.name.lowercase()}")
+                }
+            }
             if (link == R.string.settings_core) {
                 CoreState.entries.forEach { tap(it.label); picture("$prefix-core-${it.name.lowercase()}") }
             }

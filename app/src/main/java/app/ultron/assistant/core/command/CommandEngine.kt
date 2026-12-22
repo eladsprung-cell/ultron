@@ -3,6 +3,8 @@ package app.ultron.assistant.core.command
 import app.ultron.assistant.core.handy.Sums
 import app.ultron.assistant.core.routine.RoutineParser
 import app.ultron.assistant.core.action.ActionCall
+import app.ultron.assistant.core.persona.Curses
+import app.ultron.assistant.core.persona.Slang
 import app.ultron.assistant.core.memory.MemoryCommandParser
 import app.ultron.assistant.core.speech.Language
 import java.time.LocalDateTime
@@ -57,7 +59,15 @@ class CommandEngine @Inject constructor() {
         return Found(match.call.also { it.said = text }, match.splittable)
     }
 
-    private fun match(text: String, now: LocalDateTime, skip: Set<String>) = grammar.match(text, now, skip) ?: grammar.match(withoutPoliteness(text), now, skip)
+    private fun match(text: String, now: LocalDateTime, skip: Set<String>): Grammar.Match? {
+        val asSaid = grammar.match(text, now, skip) ?: grammar.match(withoutPoliteness(text), now, skip)
+        // What goes to another person or into a text field stays exactly as it was said.
+        if (asSaid != null && asSaid.call.id in WORD_FOR_WORD) return asSaid
+        val plain = Slang.plain(Curses.withoutEmphasis(text))
+        if (plain == text) return asSaid
+        val calm = grammar.match(plain, now, skip) ?: grammar.match(withoutPoliteness(plain), now, skip)
+        return if (asSaid == null || calm != null && Curses.has(text) || calm != null && calm.call.id == asSaid.call.id && calm.call.arguments.size > asSaid.call.arguments.size) calm else asSaid
+    }
 
     /**
      * The next best meaning of a sentence. "Open the blinds" looks like "open WhatsApp" until it
@@ -86,6 +96,7 @@ class CommandEngine @Inject constructor() {
     }
 
     private companion object {
+        val WORD_FOR_WORD = setOf("message_send", "message_reply", "voice_note_send", "email_write", "screen_type", "say_text", "translate", "share_text", "send_text", "spell_word", "web_search", "youtube_search", "music_search", "calendar_add")
         val FILES = listOf("phone", "sound", "time", "lists", "messages", "control", "info", "home", "offline", "routines", "handy")
 
         /** Between two commands: "and", "then", a comma, or a Hebrew ו at the start of a word. */

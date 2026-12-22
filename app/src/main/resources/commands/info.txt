@@ -5,6 +5,7 @@ let play = (תנגן|תנגני|נגן|נגני|תשמיע|תשמיעי|תפעי
 let go = (נווט|נווטי|תנווט|תנווטי|לנווט|קח אותי|קחי אותי|תיקח אותי|תיקחי אותי)
 
 [weather]
+en (give|tell|show) me the weather
 en (whats|what is|how is|hows) the weather [like] [today|now|outside]
 en (whats|what is|how is|hows) the weather [like] in {city:text}
 en (whats|what is|how is|hows) the weather [like] (on|for|) {day:when}
@@ -122,7 +123,10 @@ he (מחק|מחקי|תמחק|תמחקי|תוריד|תורידי) [את] {event:t
 [music_play]
 en (play|resume|continue|start) [the|my|some] music
 en (resume|continue) [the] song
+en (play|put on) (something|anything) [good|nice|fun]
+en (play|put on) [me] (some tunes|a tune|a good song)
 he <play> [קצת|את] (מוזיקה|המוזיקה)
+he <play> [לי] (משהו טוב|משהו נחמד|משהו כיפי|משהו לשמוע|שיר טוב|קצת מוזיקה)
 he (המשך|המשיכי|תמשיך|תמשיכי) [את] (המוזיקה|השיר|לנגן)
 
 [music_pause]

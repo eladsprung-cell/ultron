@@ -25,7 +25,7 @@ Statuses:
 | Signing key created and backed up (user step) | working | Public certificate SHA-256: bdade1e42a61addb76c6b672d86e296bec624dd12163e53de3abd2887cb6a746. Every release must show the same one |
 | Public ultron-releases repo and limited access token (user step) | working | |
 | Publishing APKs to ultron-releases | working | 0.1.0 published |
-| In-app check for new versions and update button | tested on phone | S22, Android 16, 1.0.2, 2026-12-22. Real update from 0.1.0 to 0.1.1 still needs a phone check |
+| In-app check for new versions and update button | tested on phone | S22, Android 16, 1.0.2, 2026-12-22 |
 
 ## Stage 1 - Chat, cloud brain and voice
 
@@ -281,3 +281,24 @@ Statuses:
 | 1.0.3: "Gemini has a problem right now" | working | Google was reached and answered with an error, but 1.0.2 did not keep which one, so the exact cause is not proven. Now: one retry, then up to two other free models, and the reason goes in the report without the key or the question. Not tried with a real key |
 | 1.0.3: the Gemini self-check asks a real question | working | Before, it only listed the models, and said "fine" while every question failed |
 | Checks inside real Android on GitHub (Android 14 emulator) | working | 2026-12-22: 536 command sentences answered, every screen opened in both languages, listening again by itself after being killed, and a timer that rang after a restart before the first unlock. An emulator is not a Samsung phone |
+
+## Stage 14 - Personality and conversation (1.1.0)
+
+| Feature | Status | Notes |
+|---|---|---|
+| Three original personalities: serious, sarcastic, dramatic villain | working | Settings > Personality, or "be sarcastic" / "תהיה ציני". Per person. Needs a phone check |
+| Own writing, voice speed and pitch, colours and core movement | working | The voice is the phone's own, only faster, slower, higher or lower |
+| Works in cloud answers, phone answers and ready-made sentences | working | `core/persona/`. The plain sentence stays word for word inside the styled one. Never the same line twice in a row |
+| Errors, warnings, private results, long results and confirmations stay plain | working | Tested |
+| Drops the act when the user seems upset or in danger | limited | Known phrases on the phone, plus an instruction to the model. It cannot notice everything. Lasts 15 minutes |
+| Slang in commands and chat | working | Fills gaps only: a sentence that is already understood is not changed |
+| "Soon", "תכף", "later" in reminders | working | 5 or 10 minutes, or 2 hours. The answer always says the time |
+| Curses in commands are ignored, insults get a local answer | working | Also with stars. Messages, dictation and translation keep the user's exact words |
+| Android's stars over curses are turned off | limited | `EXTRA_MASK_OFFENSIVE_WORDS`, Android 13 and newer. A speech service may ignore it |
+| Strong language | working | Off for a new user. Never when serious, for children, guests, on the lock screen, or in text written for someone else. The model is told never to use slurs or real threats |
+| Follow-up talk: off, 5, 8 or 15 seconds | limited | 8 is the default. Now also after commands, but not after calls, music or opening an app. What does not look like a request closes it quietly, but a question from a TV can still pass |
+| "And tomorrow?", "make it 10", "ומה איתו?", "cancel that" | working | Weather, calendar, timer, alarm, volume and brightness on the phone. Other topics go to Gemini with the chat so far. Deleting still asks |
+| Core follows the user's voice and Ultron's voice | limited | Android does not promise loudness reports from every speech service or voice |
+| Core changes with battery, charging, night and music | limited | Music: play, pause and a new song only. Android gives no beats without the microphone permission and recording the output |
+| No animation when hidden or when animations are removed | working | |
+| Battery cost of the core | not tested | "Measure" in the core preview compares a still and a moving core on the phone, and puts the result in the report |

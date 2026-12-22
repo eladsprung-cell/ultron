@@ -11,6 +11,7 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.speech.tts.Voice
 import app.ultron.assistant.core.ErrorLog
+import app.ultron.assistant.core.persona.Personality
 import app.ultron.assistant.core.settings.SettingsStore
 import app.ultron.assistant.core.settings.UltronSettings
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -40,6 +41,10 @@ enum class VoiceStatus { READY, NEEDS_DOWNLOAD, NOT_SUPPORTED, NO_ENGINE }
 /** Speaks text aloud, one piece after another. */
 interface Speaker {
     val speaking: StateFlow<Boolean>
+    /** Without the character's voice, for someone who is upset. */
+    var calm: Boolean
+        get() = false
+        set(_) = Unit
     fun say(text: String)
     fun stop()
     suspend fun voices(language: Language): List<VoiceOption>
@@ -68,6 +73,7 @@ class AndroidSpeaker @Inject constructor(
 ) : Speaker {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + ErrorLog.keepRunning("speech"))
     private val mutableSpeaking = MutableStateFlow(false)
+    override var calm = false
     override val speaking: StateFlow<Boolean> = mutableSpeaking
 
     private val waiting = ArrayDeque<String>()
@@ -116,14 +122,17 @@ class AndroidSpeaker @Inject constructor(
         }
     }
 
-    private fun quiet() { mutableSpeaking.value = false }
+    private fun quiet() { mutableSpeaking.value = false; VoiceLevel.prepare() }
 
     private suspend fun speak(tts: TextToSpeech, language: Language, text: String, settings: UltronSettings) {
         val chosen = settings.voice(language)?.let { name -> tts.allVoices().find { it.name == name } }
         val ready = if (chosen != null) tts.setVoice(chosen) == TextToSpeech.SUCCESS else tts.setLanguage(language.locale) >= 0
         // Without a voice for this language, silence is better than unreadable noise.
         if (!ready) return
-        tts.setSpeechRate(settings.speechRate)
+        val character = if (calm) Personality.SERIOUS else settings.personality
+        tts.setSpeechRate(settings.speechRate * character.rate)
+        tts.setPitch(character.pitch)
+        VoiceLevel.prepare()
         if (!settings.robotic || !speakRobotic(tts, text)) {
             utter { id -> tts.speak(text, TextToSpeech.QUEUE_ADD, Bundle(), id) }
         }
@@ -156,7 +165,10 @@ class AndroidSpeaker @Inject constructor(
             .build()
         try {
             track.write(sound.samples, 0, sound.samples.size)
+            VoiceLevel.prepare()
+            VoiceLevel.add(sound.samples, sound.sampleRate)
             track.play()
+            VoiceLevel.begin()
             val longest = sound.samples.size * 1_000L / sound.sampleRate + 500
             var waited = 0L
             while (track.playbackHeadPosition < sound.samples.size && waited < longest) {
@@ -222,7 +234,12 @@ class AndroidSpeaker @Inject constructor(
     private fun prepare(tts: TextToSpeech) {
         tts.setAudioAttributes(attributes)
         tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(id: String) = Unit
+            private var rate = 0
+            override fun onBeginSynthesis(id: String, sampleRateInHz: Int, audioFormat: Int, channelCount: Int) { rate = if (audioFormat == AudioFormat.ENCODING_PCM_16BIT && channelCount == 1) sampleRateInHz else 0 }
+            override fun onAudioAvailable(id: String, audio: ByteArray) {
+                if (rate > 0) VoiceLevel.add(ShortArray(audio.size / 2) { i -> ((audio[i * 2 + 1].toInt() shl 8) or (audio[i * 2].toInt() and 0xFF)).toShort() }, rate)
+            }
+            override fun onStart(id: String) = VoiceLevel.begin()
             override fun onDone(id: String) { finished[id]?.complete(true) }
             override fun onStop(id: String, interrupted: Boolean) { finished[id]?.complete(false) }
             @Deprecated("Required by Android")

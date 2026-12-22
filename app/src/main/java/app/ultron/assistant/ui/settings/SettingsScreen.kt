@@ -50,6 +50,7 @@ fun SettingsScreen(open: (String) -> Unit, viewModel: SettingsViewModel = hiltVi
         LinkRow(R.string.routines, stringResource(R.string.routines_hint)) { open(SettingsRoute.ROUTINES) }
         LinkRow(R.string.proactive, stringResource(R.string.proactive_hint)) { open(SettingsRoute.PROACTIVE) }
         LinkRow(R.string.profiles, stringResource(R.string.profiles_hint)) { open(SettingsRoute.PROFILES) }
+        LinkRow(R.string.personality, stringResource(R.string.personality_hint)) { open(SettingsRoute.PERSONALITY) }
         LinkRow(R.string.settings_voice, stringResource(R.string.settings_voice_hint)) { open(SettingsRoute.VOICE) }
         LinkRow(R.string.settings_wake, stringResource(R.string.settings_wake_hint)) { open(SettingsRoute.WAKE) }
         LinkRow(R.string.dictation, stringResource(R.string.settings_dictation_hint)) { open(SettingsRoute.DICTATION) }

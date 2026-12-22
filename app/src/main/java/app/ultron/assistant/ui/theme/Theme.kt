@@ -3,6 +3,13 @@ package app.ultron.assistant.ui.theme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.map
 import androidx.compose.ui.graphics.Color
 
 object UltronColors {
@@ -41,6 +48,17 @@ private val Scheme = darkColorScheme(
     onError = UltronColors.NearBlack,
 )
 
-/** Ultron is always dark: near-black, dark red and silver. */
+/** Ultron is always dark: near-black, dark red and silver. A personality changes only the accents. */
 @Composable
-fun UltronTheme(content: @Composable () -> Unit) = MaterialTheme(colorScheme = Scheme, content = content)
+fun UltronTheme(content: @Composable () -> Unit) {
+    val context = LocalContext.current
+    val settings = remember { context.lookParts()?.settings()?.settings ?: emptyFlow() }
+    val look by remember { settings.map { Look(it.personality, it.livingCore) } }.collectAsState(Look())
+    UltronTheme(look, content)
+}
+
+@Composable
+fun UltronTheme(look: Look, content: @Composable () -> Unit) {
+    val scheme = remember(look.personality) { look.personality.palette.let { Scheme.copy(primary = it.soft, primaryContainer = it.container, secondaryContainer = it.container) } }
+    CompositionLocalProvider(LocalLook provides look) { MaterialTheme(colorScheme = scheme, content = content) }
+}

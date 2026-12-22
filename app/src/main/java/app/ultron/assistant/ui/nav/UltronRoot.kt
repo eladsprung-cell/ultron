@@ -98,6 +98,7 @@ object SettingsRoute {
     const val PROFILES = "settings/profiles"
     const val BACKUP = "settings/backup"
     const val FEEDBACK = "settings/feedback"
+    const val PERSONALITY = "settings/personality"
     const val PHONE_TEST = "settings/phone_test"
     const val WAKE = "settings/wake"
     const val DICTATION = "settings/dictation"
@@ -119,7 +120,7 @@ object SettingsRoute {
 /** Every screen, for the test that opens all of them inside Android. */
 internal val ALL_SCREENS = listOf(
     CHAT_MAIN, CHAT_HISTORY, CHAT_CAPABILITIES, Tab.MESSAGES.route, HUB_MAIN, HUB_CONNECT, HUB_SCENES, Tab.LISTS.route, SettingsRoute.MAIN, SettingsRoute.BRAIN, SettingsRoute.OFFLINE,
-    SettingsRoute.HEARING_TEST, SettingsRoute.VOICE, SettingsRoute.ROUTINES, SettingsRoute.PROACTIVE, SettingsRoute.PROFILES, SettingsRoute.BACKUP, SettingsRoute.FEEDBACK, SettingsRoute.PHONE_TEST, SettingsRoute.WAKE,
+    SettingsRoute.HEARING_TEST, SettingsRoute.VOICE, SettingsRoute.PERSONALITY, SettingsRoute.ROUTINES, SettingsRoute.PROACTIVE, SettingsRoute.PROFILES, SettingsRoute.BACKUP, SettingsRoute.FEEDBACK, SettingsRoute.PHONE_TEST, SettingsRoute.WAKE,
     SettingsRoute.DICTATION, SettingsRoute.LOCK, SettingsRoute.INFO, SettingsRoute.TRANSLATE, SettingsRoute.CONTROL, SettingsRoute.CONTROL_TESTS, SettingsRoute.ALERTS, SettingsRoute.MEMORY,
     SettingsRoute.PRIVACY, SettingsRoute.PERMISSIONS, SettingsRoute.GUIDE, SettingsRoute.UPDATES, SettingsRoute.CORE,
 )
@@ -193,6 +194,7 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
                 composable(SettingsRoute.FEEDBACK) { FeedbackScreen(back) }
                 composable(SettingsRoute.PHONE_TEST) { PhoneTestScreen(back, open = { nav.navigate(it) { launchSingleTop = true } }) }
                 composable(SettingsRoute.VOICE) { VoiceScreen(back) }
+                composable(SettingsRoute.PERSONALITY) { app.ultron.assistant.ui.settings.PersonalityScreen(back) }
                 composable(SettingsRoute.WAKE) { WakeScreen(back, openPermissions = { nav.navigate(SettingsRoute.PERMISSIONS) }) }
                 composable(SettingsRoute.DICTATION) { DictationScreen(back, openPermissions = { nav.navigate(SettingsRoute.PERMISSIONS) }) }
                 composable(SettingsRoute.LOCK) { LockScreen(back) }

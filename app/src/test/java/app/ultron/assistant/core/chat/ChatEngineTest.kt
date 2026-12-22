@@ -39,6 +39,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -97,7 +98,8 @@ class ChatEngineTest {
         texts, ringing, scope,
     )
 
-    private fun test(block: suspend TestScope.() -> Unit) = scope.runTest { block() }
+    /** Talking on is off here, because the microphone of these tests says the same sentence again and again. */
+    private fun test(block: suspend TestScope.() -> Unit) = scope.runTest { settings.update { it.copy(followUpSeconds = 0) }; block() }
     private fun said(vararg texts: String) = assertEquals(texts.toList(), dao.saved.value.map { it.text })
 
     @Test fun `answers and saves both sides`() = test {
@@ -110,7 +112,7 @@ class ChatEngineTest {
     }
 
     @Test fun `a follow-up needs no wake word, and ends quietly`() = test {
-        settings.update { it.copy(followUp = true) }
+        settings.update { it.copy(followUpSeconds = 8) }
         val said = ArrayDeque(listOf(SpeechEvent.Final("Who was Newton"), SpeechEvent.Final("And Einstein"), SpeechEvent.Failed(app.ultron.assistant.core.speech.SpeechError.NOTHING_HEARD)))
         ears.next = kotlinx.coroutines.flow.flow { emit(said.removeFirst()) }
         engine.listen()
@@ -122,7 +124,7 @@ class ChatEngineTest {
     }
 
     @Test fun `thanks ends the conversation`() = test {
-        settings.update { it.copy(followUp = true) }
+        settings.update { it.copy(followUpSeconds = 8) }
         val said = ArrayDeque(listOf("Who was Newton", "תודה"))
         ears.next = kotlinx.coroutines.flow.flow { emit(SpeechEvent.Final(said.removeFirst())) }
         engine.listen()
@@ -131,12 +133,13 @@ class ChatEngineTest {
         assertEquals(2, ears.asked)
     }
 
-    @Test fun `no follow-up after a typed message, a command, or when it is off`() = test {
+    @Test fun `no follow-up after a typed message, a silent kind of command, or when it is off`() = test {
+        settings.update { it.copy(followUpSeconds = 0) }
         ears.next = flowOf(SpeechEvent.Final("Who was Newton"))
         engine.listen()
         advanceUntilIdle()
         assertEquals(1, ears.asked)
-        settings.update { it.copy(followUp = true, speakTypedReplies = true) }
+        settings.update { it.copy(followUpSeconds = 8, speakTypedReplies = true) }
         engine.send("Hi")
         advanceUntilIdle()
         assertEquals(1, ears.asked)
@@ -144,6 +147,60 @@ class ChatEngineTest {
         engine.listen()
         advanceUntilIdle()
         assertEquals(2, ears.asked)
+    }
+
+    @Test fun `speech that is not for Ultron ends the talk quietly`() = test {
+        val said = ArrayDeque(listOf("Who was Newton", "the minister said yesterday that the talks will continue"))
+        settings.update { it.copy(followUpSeconds = 8) }
+        ears.next = kotlinx.coroutines.flow.flow { emit(SpeechEvent.Final(said.removeFirst())) }
+        engine.listen()
+        advanceUntilIdle()
+        assertEquals(1, brain.requests.size)
+        assertEquals(listOf("Who was Newton"), dao.saved.value.filter { it.fromUser }.map { it.text })
+        assertEquals(2, ears.asked)
+    }
+
+    @Test fun `cancel that takes the last thing off the list, and asks nothing of the cloud`() = test {
+        engine.send("add milk to the shopping list")
+        advanceUntilIdle()
+        engine.send("cancel that")
+        runCurrent()
+        assertNotNull(engine.state.value.question) // Deleting asks first, also here.
+        engine.send("yes")
+        advanceUntilIdle()
+        assertEquals(dao.saved.value.last().text, 0, lists.names().sumOf { lists.itemsOf(it).size })
+        assertTrue(brain.requests.isEmpty())
+    }
+
+    @Test fun `an insult gets an answer on the phone, and breaks nothing`() = test {
+        engine.send("fuck you")
+        advanceUntilIdle()
+        assertTrue(brain.requests.isEmpty())
+        assertEquals(2, dao.saved.value.size)
+    }
+
+    @Test fun `curses from the cloud are removed unless they are allowed`() = test {
+        brain.script = { emit(BrainEvent.Text("That is fucking great.")) }
+        settings.update { it.copy(personality = app.ultron.assistant.core.persona.Personality.VILLAIN) }
+        engine.send("Hi")
+        advanceUntilIdle()
+        assertEquals("That is great.", dao.saved.value.last().text)
+        settings.update { it.copy(strongLanguage = true) }
+        engine.send("Hi")
+        advanceUntilIdle()
+        assertEquals("That is fucking great.", dao.saved.value.last().text)
+        device.locked = true
+        engine.send("Hi")
+        advanceUntilIdle()
+        assertEquals("That is great.", dao.saved.value.last().text)
+    }
+
+    @Test fun `trouble ends the act`() = test {
+        settings.update { it.copy(personality = app.ultron.assistant.core.persona.Personality.VILLAIN, strongLanguage = true) }
+        engine.send("my dad died")
+        advanceUntilIdle()
+        assertFalse("villain" in brain.requests.single().instructions)
+        assertTrue("warm" in brain.requests.single().instructions)
     }
 
     @Test fun `memory works without the cloud, and its content never reaches it`() = test {
@@ -349,7 +406,7 @@ class ChatEngineTest {
         assertTrue(dao.saved.value.isEmpty())
     }
 
-    @Test fun `on a locked phone the AI does not get the earlier chat`() = scope.runTest {
+    @Test fun `on a locked phone the AI does not get the earlier chat`() = test {
         brain.script = { emit(BrainEvent.Text("Fine.")) }
         engine.send("My plan for the summer is a secret trip", spoken = false)
         advanceUntilIdle()
@@ -359,7 +416,7 @@ class ChatEngineTest {
         assertEquals(listOf("What did we talk about?"), brain.requests.last().turns.map { it.text })
     }
 
-    @Test fun `the wake word is not part of the command, and the sound is closed`() = scope.runTest {
+    @Test fun `the wake word is not part of the command, and the sound is closed`() = test {
         val feed = AudioFeed(emptyList())
         ears.next = flowOf(SpeechEvent.Final("Hey Ultron, add milk to the shopping list"))
         engine.listen(feed)

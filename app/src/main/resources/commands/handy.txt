@@ -497,6 +497,7 @@ he (תענה|תעני) בכתב [בלבד] להודעות כתובות
 [follow_up]
 -> on=true
 en (turn on|enable) (follow up questions|conversation mode|continuous conversation)
+en (listen|keep listening) for {seconds:number} seconds after (you answer|every answer)
 en keep listening after (you answer|every answer|your answers)
 he <on> [את] (מצב שיחה|המשך שיחה)
 he (תמשיך|תמשיכי) להקשיב אחרי (שאתה עונה|שאת עונה|כל תשובה)
@@ -746,3 +747,42 @@ en how (much|long) is left (in|of|on) (the|this) (song|video|episode|podcast|tra
 en when does (the|this) (song|video|episode|podcast) end
 he כמה (זמן|) (נשאר|נותר) (לשיר|בשיר|לסרטון|בסרטון|לפרק|בפרק|לפודקאסט|בפודקאסט)
 he מתי (נגמר|מסתיים) (השיר|הסרטון|הפרק|הפודקאסט)
+
+[personality_set]
+-> name=sarcastic
+en (be|act|sound) [more] (sarcastic|cynical|ironic)
+en (switch|change) to [the|your] sarcastic (personality|mode)
+en sarcastic (mode|personality)
+he (תהיה|תהיי|היה|היי) [יותר] (ציני|צינית|סרקסטי|סרקסטית)
+he (תעבור|תעברי|עבור|עברי) למצב (ציני|סרקסטי)
+he מצב (ציני|סרקסטי)
+-> name=villain
+en (be|act like|play) (a|the|my) [dramatic|evil] villain
+en (be|act) (evil|villainous|dramatic)
+en (switch|change) to [the|your] villain (personality|mode)
+en villain (mode|personality)
+he (תהיה|תהיי|היה|היי) (נבל|נבלית|מרושע|מרושעת|דרמטי|דרמטית|נבל דרמטי|נבל מרושע)
+he (תעבור|תעברי|עבור|עברי) למצב נבל
+he מצב נבל
+-> name=serious
+en (be|act) (serious|normal)
+en (switch|change) [back] to [the|your] (serious|normal) (personality|mode)
+en serious (mode|personality)
+en normal personality
+en stop being (sarcastic|a villain|evil|dramatic|funny)
+he (תהיה|תהיי|היה|היי) (רציני|רצינית|נורמלי|נורמלית)
+he (תעבור|תעברי|עבור|עברי) למצב (רציני|רגיל)
+he מצב רציני
+he (תפסיק|תפסיקי) להיות (ציני|צינית|נבל|נבלית|דרמטי|דרמטית)
+
+[strong_language]
+-> on=true
+en (turn on|enable|allow) (strong language|cursing|swearing)
+en you (can|may) (curse|swear)
+he <on> [את] (השפה החריפה|שפה חריפה)
+he מותר לך לקלל
+-> on=false
+en (turn off|disable|stop) (strong language|cursing|swearing)
+en (dont|do not|stop) (curse|swear|cursing|swearing)
+he <off> [את] (השפה החריפה|שפה חריפה)
+he (אל תקלל|אל תקללי|תפסיק לקלל|תפסיקי לקלל|בלי קללות)

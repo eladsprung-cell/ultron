@@ -105,7 +105,7 @@ class LocalBrain @Inject constructor(private val models: ModelStore, private val
                 var said = false
                 val thoughts = WithoutThoughts()
                 val english = StringBuilder()
-                model.answer(INSTRUCTIONS, turns).collect { piece ->
+                model.answer(if (request.manner.isEmpty()) INSTRUCTIONS else "$INSTRUCTIONS ${request.manner}", turns).collect { piece ->
                     val text = thoughts.add(piece)
                     if (hebrew) english.append(text) else if (text.isNotEmpty()) { said = true; emit(BrainEvent.Text(text)) }
                 }
