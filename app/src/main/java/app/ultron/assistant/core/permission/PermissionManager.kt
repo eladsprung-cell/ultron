@@ -2,6 +2,7 @@ package app.ultron.assistant.core.permission
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.provider.Settings
 import androidx.core.net.toUri
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -17,16 +18,19 @@ class PermissionManager @Inject constructor(@param:ApplicationContext private va
         else -> PermissionStatus.OFF
     }
 
-    fun isGranted(permission: AppPermission): Boolean = when (permission) {
-        AppPermission.INSTALL_UPDATES -> context.packageManager.canRequestPackageInstalls()
+    fun isGranted(permission: AppPermission): Boolean = when {
+        permission.runtime.isNotEmpty() ->
+            permission.runtime.all { context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
+        permission == AppPermission.INSTALL_UPDATES -> context.packageManager.canRequestPackageInstalls()
         // Not declared in the manifest yet, so Android cannot have granted them.
         else -> false
     }
 
-    /** The system screen where this permission is switched on or off, once its stage is built. */
-    fun settingsIntent(permission: AppPermission): Intent? = when (permission) {
-        AppPermission.INSTALL_UPDATES ->
-            Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${context.packageName}".toUri())
-        else -> null
+    /** The system screen where this permission is switched on or off. */
+    fun settingsIntent(permission: AppPermission): Intent = when (permission) {
+        AppPermission.INSTALL_UPDATES -> Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, packageUri())
+        else -> Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri())
     }
+
+    private fun packageUri() = "package:${context.packageName}".toUri()
 }

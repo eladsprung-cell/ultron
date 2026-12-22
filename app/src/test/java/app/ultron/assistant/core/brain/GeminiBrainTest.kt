@@ -1,0 +1,138 @@
+package app.ultron.assistant.core.brain
+
+import app.ultron.assistant.FakePreferences
+import app.ultron.assistant.FakeSecretBox
+import app.ultron.assistant.core.action.ActionDefinition
+import app.ultron.assistant.core.action.LocalizedText
+import app.ultron.assistant.core.security.ApiKeyStore
+import app.ultron.assistant.core.settings.SettingsStore
+import app.ultron.assistant.testContext
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
+import org.json.JSONObject
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class GeminiBrainTest {
+    private val server = MockWebServer()
+    private val settings = SettingsStore(FakePreferences())
+    private lateinit var keys: ApiKeyStore
+    private lateinit var brain: GeminiBrain
+
+    @Before fun start() = runBlocking {
+        server.start()
+        keys = ApiKeyStore(testContext(), FakeSecretBox())
+        keys.save("secret-key")
+        settings.update { it.copy(model = "gemini-3.8-flash") }
+        brain = GeminiBrain(keys, settings, server.url("/").toString().trimEnd('/'))
+    }
+
+    @After fun stop() = server.close()
+
+    private val request = BrainRequest("Be nice", listOf(BrainTurn(true, "Hi")), listOf(ActionDefinition("wave", LocalizedText("נפנוף", "Waves"))))
+
+    private fun json(code: Int, body: String) = server.enqueue(MockResponse.Builder().code(code).body(body).build())
+    private fun chunks(vararg parts: String) = json(200, parts.joinToString("") { """data: {"candidates":[{"content":{"parts":[$it]}}]}""" + "\r\n\r\n" })
+    private fun models(vararg ids: String) = json(200, ids.joinToString(prefix = """{"models":[""", postfix = "]}") { """{"name":"models/$it","supportedGenerationMethods":["generateContent"]}""" })
+
+    private fun replies(act: suspend (String, Map<String, Any>) -> String = { _, _ -> "" }) = runBlocking { brain.reply(request, act).toList() }
+
+    private fun errorOf(block: suspend () -> Unit): BrainError = runBlocking {
+        try {
+            block()
+            fail("Expected an error")
+            error("unreachable")
+        } catch (e: BrainException) {
+            e.error
+        }
+    }
+
+    @Test fun `streams text and keeps the key out of the address`() {
+        chunks("""{"text":"Hel"}""", """{"text":"hidden","thought":true}""", """{"text":"lo"}""")
+        assertEquals(listOf(BrainEvent.Text("Hel"), BrainEvent.Text("lo")), replies())
+        val sent = server.takeRequest()
+        assertEquals("secret-key", sent.headers["x-goog-api-key"])
+        assertFalse("secret-key" in sent.url.toString())
+        assertEquals("/v1beta/models/gemini-3.8-flash:streamGenerateContent", sent.url.encodedPath)
+    }
+
+    @Test fun `runs an action and returns its report with the signature`() {
+        chunks("""{"functionCall":{"id":"c1","name":"wave","args":{"times":2}},"thoughtSignature":"sig"}""")
+        chunks("""{"text":"Done"}""")
+        val asked = mutableListOf<Pair<String, Map<String, Any>>>()
+        assertEquals(listOf(BrainEvent.Text("Done")), replies { id, arguments -> asked += id to arguments; "waved" })
+        assertEquals(listOf("wave" to mapOf<String, Any>("times" to 2)), asked)
+        server.takeRequest()
+        val contents = JSONObject(server.takeRequest().body!!.utf8()).getJSONArray("contents")
+        assertEquals("sig", contents.getJSONObject(1).getJSONArray("parts").getJSONObject(0).getString("thoughtSignature"))
+        val response = contents.getJSONObject(2).getJSONArray("parts").getJSONObject(0).getJSONObject("functionResponse")
+        assertEquals("c1", response.getString("id"))
+        assertEquals("waved", response.getJSONObject("response").getString("result"))
+    }
+
+    @Test fun `an AI that never stops asking is stopped`() {
+        repeat(8) { chunks("""{"functionCall":{"name":"wave"}}""") }
+        replies()
+        assertEquals(5, server.requestCount)
+    }
+
+    @Test fun `replaces a retired model and says so`() {
+        json(404, """{"error":{"code":404,"message":"models/gemini-3.8-flash is not found"}}""")
+        models("gemini-3.8-flash", "gemini-4-flash", "gemini-4-pro", "embedding-1")
+        chunks("""{"text":"Hi"}""")
+        assertEquals(listOf(BrainEvent.ModelChanged("gemini-3.8-flash", "gemini-4-flash"), BrainEvent.Text("Hi")), replies())
+        assertEquals("gemini-4-flash", runBlocking { settings.current().model })
+    }
+
+    @Test fun `names each problem`() {
+        json(400, """{"error":{"code":400,"message":"API key not valid.","details":[{"reason":"API_KEY_INVALID"}]}}""")
+        assertEquals(BrainError.WRONG_KEY, errorOf { brain.test("bad") })
+        json(429, """{"error":{"code":429,"message":"Quota exceeded, limit: 20"}}""")
+        assertEquals(BrainError.LIMIT, errorOf { brain.reply(request) { _, _ -> "" }.toList() })
+        json(400, """{"error":{"code":400,"message":"User location is not supported for the API use."}}""")
+        assertEquals(BrainError.REGION, errorOf { brain.reply(request) { _, _ -> "" }.toList() })
+        json(200, "data: {\"promptFeedback\":{\"blockReason\":\"SAFETY\"}}\n\n")
+        assertEquals(BrainError.BLOCKED, errorOf { brain.reply(request) { _, _ -> "" }.toList() })
+        json(503, "busy")
+        assertEquals(BrainError.SERVER, errorOf { brain.reply(request) { _, _ -> "" }.toList() })
+        server.close()
+        assertEquals(BrainError.OFFLINE, errorOf { brain.reply(request) { _, _ -> "" }.toList() })
+        runBlocking { keys.delete() }
+        assertEquals(BrainError.NO_KEY, errorOf { brain.reply(request) { _, _ -> "" }.toList() })
+    }
+
+    @Test fun `stopping closes a slow answer at once`() {
+        server.enqueue(
+            MockResponse.Builder().body("data: {\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"Hi\"}]}}]}\n\n" + " ".repeat(10_000))
+                .throttleBody(200, 5, TimeUnit.SECONDS).build(),
+        )
+        runBlocking { withTimeout(4_000) { assertEquals(BrainEvent.Text("Hi"), brain.reply(request) { _, _ -> "" }.first()) } }
+    }
+
+    @Test fun `prefers the newest stable Flash`() {
+        val ids = listOf("gemini-4-pro", "gemini-4-flash-preview", "gemini-3.8-flash-lite", "gemini-3-flash", "gemini-3.8-flash", "gemini-3.8-flash-tts", "gemma-4")
+        assertEquals(
+            listOf("gemini-3.8-flash", "gemini-3-flash", "gemini-3.8-flash-lite", "gemini-4-flash-preview", "gemini-4-pro"),
+            rankModels(ids.map { BrainModel(it, it) }).map { it.id },
+        )
+    }
+
+    @Test fun `the key is stored encrypted`() {
+        val stored = testContext().getSharedPreferences("secrets", 0).all.values.joinToString()
+        assertTrue(stored.isNotEmpty())
+        assertFalse("secret-key" in stored)
+    }
+}

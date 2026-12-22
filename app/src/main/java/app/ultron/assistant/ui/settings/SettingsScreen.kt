@@ -7,13 +7,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,7 +19,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -29,6 +26,7 @@ import app.ultron.assistant.BuildConfig
 import app.ultron.assistant.R
 import app.ultron.assistant.core.language.AppLanguage
 import app.ultron.assistant.core.update.UpdateState
+import app.ultron.assistant.ui.components.ChoiceRow
 import app.ultron.assistant.ui.components.Hint
 import app.ultron.assistant.ui.components.Page
 import app.ultron.assistant.ui.components.Panel
@@ -39,9 +37,17 @@ import app.ultron.assistant.ui.nav.SettingsRoute
 fun SettingsScreen(open: (String) -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val update by viewModel.update.collectAsStateWithLifecycle()
     val available = update as? UpdateState.Available
+    val hasKey by viewModel.hasKey.collectAsStateWithLifecycle()
 
     Page(R.string.tab_settings) {
         LanguagePanel()
+        LinkRow(
+            R.string.settings_brain,
+            stringResource(if (hasKey) R.string.settings_brain_on else R.string.settings_brain_off),
+        ) { open(SettingsRoute.BRAIN) }
+        LinkRow(R.string.settings_voice, stringResource(R.string.settings_voice_hint)) { open(SettingsRoute.VOICE) }
+        LinkRow(R.string.settings_memory, stringResource(R.string.settings_memory_hint)) { open(SettingsRoute.MEMORY) }
+        LinkRow(R.string.settings_privacy, stringResource(R.string.settings_privacy_hint)) { open(SettingsRoute.PRIVACY) }
         LinkRow(R.string.permissions, stringResource(R.string.settings_permissions_hint)) { open(SettingsRoute.PERMISSIONS) }
         LinkRow(R.string.settings_guide, stringResource(R.string.settings_guide_hint)) { open(SettingsRoute.GUIDE) }
         LinkRow(
@@ -63,19 +69,10 @@ private fun LanguagePanel() = Panel {
     // Choosing a language recreates the screen, so reading the value once is enough.
     val current = AppLanguage.current()
     Column(Modifier.selectableGroup()) {
-        LanguageOption(R.string.language_system, current == AppLanguage.SYSTEM) { AppLanguage.SYSTEM.apply() }
-        LanguageOption(R.string.language_hebrew, current == AppLanguage.HEBREW) { AppLanguage.HEBREW.apply() }
-        LanguageOption(R.string.language_english, current == AppLanguage.ENGLISH) { AppLanguage.ENGLISH.apply() }
+        ChoiceRow(stringResource(R.string.language_system), current == AppLanguage.SYSTEM) { AppLanguage.SYSTEM.apply() }
+        ChoiceRow(stringResource(R.string.language_hebrew), current == AppLanguage.HEBREW) { AppLanguage.HEBREW.apply() }
+        ChoiceRow(stringResource(R.string.language_english), current == AppLanguage.ENGLISH) { AppLanguage.ENGLISH.apply() }
     }
-}
-
-@Composable
-private fun LanguageOption(@StringRes label: Int, selected: Boolean, onClick: () -> Unit) = Row(
-    Modifier.fillMaxWidth().heightIn(min = 52.dp).selectable(selected, role = Role.RadioButton, onClick = onClick),
-    verticalAlignment = Alignment.CenterVertically,
-) {
-    RadioButton(selected, onClick = null)
-    Text(stringResource(label), Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.bodyLarge)
 }
 
 @Composable

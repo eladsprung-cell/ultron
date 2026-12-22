@@ -1,19 +1,22 @@
 package app.ultron.assistant.core.permission
 
+import android.Manifest
 import androidx.annotation.StringRes
 import app.ultron.assistant.R
 
 /** The stage this build contains. Permissions of later stages are listed, but never requested. */
-const val CURRENT_STAGE = 0
+const val CURRENT_STAGE = 1
 
 /** Every permission Ultron will ever ask for, and the stage whose features first need it. */
 enum class AppPermission(
     val stage: Int,
     @param:StringRes val title: Int,
     @param:StringRes val reason: Int,
+    /** Asked for with Android's own dialog. The others are switched on in a settings screen. */
+    val runtime: List<String> = emptyList(),
 ) {
     INSTALL_UPDATES(0, R.string.perm_install_title, R.string.perm_install_reason),
-    MICROPHONE(1, R.string.perm_microphone_title, R.string.perm_microphone_reason),
+    MICROPHONE(1, R.string.perm_microphone_title, R.string.perm_microphone_reason, listOf(Manifest.permission.RECORD_AUDIO)),
     NOTIFICATIONS(2, R.string.perm_notifications_title, R.string.perm_notifications_reason),
     EXACT_ALARMS(2, R.string.perm_alarms_title, R.string.perm_alarms_reason),
     BATTERY(2, R.string.perm_battery_title, R.string.perm_battery_reason),

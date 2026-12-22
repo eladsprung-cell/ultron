@@ -1,0 +1,50 @@
+package app.ultron.assistant.ui.chat
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import app.ultron.assistant.core.chat.ChatEngine
+import app.ultron.assistant.core.chat.ChatRepository
+import app.ultron.assistant.core.chat.ChatState
+import app.ultron.assistant.core.data.Conversation
+import app.ultron.assistant.core.data.Message
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@HiltViewModel
+class ChatViewModel @Inject constructor(
+    private val engine: ChatEngine,
+    private val chats: ChatRepository,
+) : ViewModel() {
+    val state: StateFlow<ChatState> = engine.state
+    val speaking: StateFlow<Boolean> = engine.speaking
+
+    val messages: StateFlow<List<Message>> = engine.state.map { it.conversationId }.distinctUntilChanged()
+        .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else chats.messages(id) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val query = MutableStateFlow("")
+    val history: StateFlow<List<Conversation>> = query.flatMapLatest(chats::search)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    fun send(text: String) = engine.send(text)
+    fun listen() = engine.listen()
+    fun stop() = engine.stop()
+    fun retry() = engine.retry()
+    fun answerQuestion(yes: Boolean) = engine.answerQuestion(yes)
+    fun open(conversationId: Long?) = engine.open(conversationId)
+    fun clearNotices() = engine.clearNotices()
+    fun delete(conversationId: Long) {
+        viewModelScope.launch { engine.delete(conversationId) }
+    }
+}

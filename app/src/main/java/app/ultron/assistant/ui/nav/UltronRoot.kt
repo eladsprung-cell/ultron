@@ -32,13 +32,17 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import app.ultron.assistant.R
-import app.ultron.assistant.ui.core.CoreState
-import app.ultron.assistant.ui.core.UltronCore
+import app.ultron.assistant.ui.chat.ChatScreen
+import app.ultron.assistant.ui.chat.HistoryScreen
+import app.ultron.assistant.ui.settings.BrainScreen
 import app.ultron.assistant.ui.settings.CorePreviewScreen
 import app.ultron.assistant.ui.settings.GuideScreen
+import app.ultron.assistant.ui.settings.MemoryScreen
 import app.ultron.assistant.ui.settings.PermissionsScreen
+import app.ultron.assistant.ui.settings.PrivacyScreen
 import app.ultron.assistant.ui.settings.SettingsScreen
 import app.ultron.assistant.ui.settings.UpdatesScreen
+import app.ultron.assistant.ui.settings.VoiceScreen
 
 private enum class Tab(val route: String, @param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
     CHAT("chat", R.string.tab_chat, R.drawable.ic_chat),
@@ -48,7 +52,14 @@ private enum class Tab(val route: String, @param:StringRes val label: Int, @para
     SETTINGS("settings", R.string.tab_settings, R.drawable.ic_settings),
 }
 
+private const val CHAT_MAIN = "chat/main"
+private const val CHAT_HISTORY = "chat/history"
+
 object SettingsRoute {
+    const val BRAIN = "settings/brain"
+    const val VOICE = "settings/voice"
+    const val MEMORY = "settings/memory"
+    const val PRIVACY = "settings/privacy"
     const val MAIN = "settings/main"
     const val PERMISSIONS = "settings/permissions"
     const val GUIDE = "settings/guide"
@@ -83,13 +94,20 @@ fun UltronRoot() {
         },
     ) { padding ->
         NavHost(nav, Tab.CHAT.route, Modifier.padding(padding).consumeWindowInsets(padding)) {
-            composable(Tab.CHAT.route) { ComingSoon(R.string.tab_chat, R.string.soon_chat, stage = 1, showCore = true) }
+            navigation(startDestination = CHAT_MAIN, route = Tab.CHAT.route) {
+                composable(CHAT_MAIN) { ChatScreen(openHistory = { nav.navigate(CHAT_HISTORY) { launchSingleTop = true } }) }
+                composable(CHAT_HISTORY) { HistoryScreen(onBack = { nav.popBackStack() }) }
+            }
             composable(Tab.MESSAGES.route) { ComingSoon(R.string.tab_messages, R.string.soon_messages, stage = 5) }
             composable(Tab.SMART_HUB.route) { ComingSoon(R.string.tab_smart_hub, R.string.soon_smart_hub, stage = 9) }
             composable(Tab.LISTS.route) { ComingSoon(R.string.tab_lists, R.string.soon_lists, stage = 2) }
             navigation(startDestination = SettingsRoute.MAIN, route = Tab.SETTINGS.route) {
                 val back: () -> Unit = { nav.popBackStack() }
                 composable(SettingsRoute.MAIN) { SettingsScreen(open = { nav.navigate(it) { launchSingleTop = true } }) }
+                composable(SettingsRoute.BRAIN) { BrainScreen(back) }
+                composable(SettingsRoute.VOICE) { VoiceScreen(back) }
+                composable(SettingsRoute.MEMORY) { MemoryScreen(back) }
+                composable(SettingsRoute.PRIVACY) { PrivacyScreen(back) }
                 composable(SettingsRoute.PERMISSIONS) { PermissionsScreen(back) }
                 composable(SettingsRoute.GUIDE) { GuideScreen(back) }
                 composable(SettingsRoute.UPDATES) { UpdatesScreen(back) }
@@ -100,12 +118,11 @@ fun UltronRoot() {
 }
 
 @Composable
-private fun ComingSoon(@StringRes title: Int, @StringRes body: Int, stage: Int, showCore: Boolean = false) = Column(
+private fun ComingSoon(@StringRes title: Int, @StringRes body: Int, stage: Int) = Column(
     Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
     horizontalAlignment = Alignment.CenterHorizontally,
 ) {
-    if (showCore) UltronCore(CoreState.IDLE)
     Text(
         stringResource(title),
         Modifier.semantics { heading() },

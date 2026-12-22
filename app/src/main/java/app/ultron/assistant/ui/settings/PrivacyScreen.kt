@@ -1,0 +1,49 @@
+package app.ultron.assistant.ui.settings
+
+import android.content.Intent
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.core.net.toUri
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.ultron.assistant.R
+import app.ultron.assistant.ui.components.Page
+import app.ultron.assistant.ui.components.Panel
+import app.ultron.assistant.ui.components.SectionTitle
+import app.ultron.assistant.ui.components.SwitchRow
+
+@Composable
+fun PrivacyScreen(onBack: () -> Unit, viewModel: AssistantViewModel = hiltViewModel()) {
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    Page(R.string.settings_privacy, onBack) {
+        Section(R.string.privacy_phone_title, R.string.privacy_phone)
+        Section(R.string.privacy_cloud_title, R.string.privacy_cloud)
+        Section(R.string.privacy_free_title, R.string.privacy_free) {
+            OutlinedButton(
+                { context.startActivity(Intent(Intent.ACTION_VIEW, "https://ai.google.dev/gemini-api/terms".toUri())) },
+                Modifier.fillMaxWidth(),
+            ) { Text(stringResource(R.string.privacy_terms)) }
+        }
+        Section(R.string.privacy_speech_title, R.string.privacy_speech)
+        Panel {
+            SwitchRow(R.string.privacy_share_memories, R.string.privacy_share_memories_note, settings.shareMemories) { on ->
+                viewModel.change { it.copy(shareMemories = on) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Section(@StringRes title: Int, @StringRes text: Int, extra: @Composable () -> Unit = {}) = Panel {
+    SectionTitle(title)
+    Text(stringResource(text))
+    extra()
+}

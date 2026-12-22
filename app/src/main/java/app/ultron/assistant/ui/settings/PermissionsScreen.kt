@@ -1,5 +1,7 @@
 package app.ultron.assistant.ui.settings
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
@@ -38,8 +40,16 @@ fun PermissionsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltVie
         SectionTitle(R.string.permissions_now)
         now.forEach { (permission, status) ->
             PermissionPanel(permission, status) {
-                viewModel.settingsIntent(permission)?.let { intent ->
-                    BigButton(R.string.open_settings) { context.startActivity(intent) }
+                val openSettings = { context.startActivity(viewModel.settingsIntent(permission)) }
+                val ask = rememberLauncherForActivityResult(RequestMultiplePermissions()) { results ->
+                    viewModel.refreshPermissions()
+                    // Android stops showing its dialog after two refusals. Then only settings help.
+                    if (results.values.any { !it }) openSettings()
+                }
+                if (status == PermissionStatus.OFF && permission.runtime.isNotEmpty()) {
+                    BigButton(R.string.allow) { ask.launch(permission.runtime.toTypedArray()) }
+                } else {
+                    BigButton(R.string.open_settings, onClick = openSettings)
                 }
             }
         }

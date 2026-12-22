@@ -103,16 +103,25 @@ class ActionRegistryTest {
     @Test fun `sensitive action never runs without confirmation`() = runTest {
         val action = action { copy(needsConfirmation = true) }
         val registry = registry(action)
-        assertEquals(ActionResult.ConfirmationRequired, registry.run("test_action"))
+        val result = registry.run("test_action") as ActionResult.ConfirmationRequired
+        assertEquals(text, result.pending.question)
         assertEquals(0, action.runs)
-        assertEquals(ActionResult.Done(), registry.run("test_action", userConfirmed = true))
+        assertEquals(ActionResult.Done(), registry.confirm(result.pending))
         assertEquals(1, action.runs)
     }
 
-    @Test fun `confirmation does not bypass the lock screen`() = runTest {
+    @Test fun `phone locked after the question still blocks the action`() = runTest {
+        var locked = false
+        val device = object : DeviceState {
+            override fun isGranted(permission: AppPermission) = true
+            override fun isOnline() = true
+            override fun isLocked() = locked
+        }
         val action = action { copy(needsConfirmation = true, needsUnlock = true) }
-        val registry = registry(action, device = FakeDevice(locked = true))
-        assertEquals(ActionResult.UnlockRequired, registry.run("test_action", userConfirmed = true))
+        val registry = registry(action, device = device)
+        val result = registry.run("test_action") as ActionResult.ConfirmationRequired
+        locked = true
+        assertEquals(ActionResult.UnlockRequired, registry.confirm(result.pending))
         assertEquals(0, action.runs)
     }
 }

@@ -46,8 +46,11 @@ Answers the user gave after Prompt 0:
 - The permanent application ID is `app.ultron.assistant`. Never change it.
 - In Hebrew, Ultron speaks about himself as male ("אני מקשיב"). He must understand and answer when spoken to as male or female ("תזכור" / "תזכרי"). Address the user in neutral wording.
 - After a stage's tests pass, Claude may merge it into `main`. Releases are built only from `main`.
-- Stop after each stage so the user can do the phone checks.
+- Do not stop for approval between stages (the user changed this on 2026-12-22). Where a prompt asks the user to choose, use the recommended option, write it down here, and list it for the user. Phone checks stay open in docs/PROGRESS.md until the user reports them.
 - Versions: stage N is `0.(N+1).0`, fixes raise the last number, stage 12 is `1.0.0`.
+- Memories are not sent to the cloud unless the user turns that on in Privacy. Results marked `isPrivate` never go to the cloud.
+- Gemini is called with stateless `generateContent` behind the `Brain` interface. Google calls it the older API, but it stores no conversation on the server.
+- Only `ActionRegistry` creates confirmations, and only the user's own yes completes them. The AI cannot.
 
 ## BUILD
 
@@ -56,4 +59,5 @@ Answers the user gave after Prompt 0:
 - To release: raise `appVersion` in `app/build.gradle.kts`, add `release/notes/<version>.md` (Hebrew and English), merge to `main`.
 - The signing key and token exist only as GitHub secrets. Setup: `docs/RELEASE_SETUP.md`. Never ask the user to paste them in chat.
 - Kotlin stays on 2.4 until Hilt can read Kotlin 2.5 metadata.
+- Tests replace `ServicesModule` with the fakes in `Fakes.kt`. Put anything that touches the network, microphone or phone hardware there.
 - Raise `CURRENT_STAGE` in `AppPermission.kt` when a stage starts using its permissions, and add their checks to `PermissionManager`.

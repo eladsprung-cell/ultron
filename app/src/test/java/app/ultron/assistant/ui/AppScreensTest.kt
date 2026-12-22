@@ -7,20 +7,34 @@ import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.core.os.LocaleListCompat
 import app.ultron.assistant.MainActivity
 import app.ultron.assistant.R
+import app.ultron.assistant.FakeBrain
+import app.ultron.assistant.FakeEars
+import app.ultron.assistant.FakeSecretBox
+import app.ultron.assistant.FakeSpeaker
+import app.ultron.assistant.core.brain.Brain
+import app.ultron.assistant.core.brain.BrainEvent
 import app.ultron.assistant.core.language.AppLanguage
+import app.ultron.assistant.core.security.SecretBox
+import app.ultron.assistant.core.speech.Speaker
+import app.ultron.assistant.core.speech.SpeechToText
+import app.ultron.assistant.core.speech.VoiceInterrupt
 import app.ultron.assistant.core.update.AppVersion
 import app.ultron.assistant.core.update.Release
 import app.ultron.assistant.core.update.ReleaseSource
-import app.ultron.assistant.di.UpdateModule
+import app.ultron.assistant.di.ServicesModule
 import app.ultron.assistant.ui.core.CoreState
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -41,7 +55,7 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [32], qualifiers = "w360dp-h780dp-xhdpi")
 @HiltAndroidTest
-@UninstallModules(UpdateModule::class)
+@UninstallModules(ServicesModule::class)
 class AppScreensTest {
     @get:Rule(order = 0) val hilt = HiltAndroidRule(this)
     @get:Rule(order = 1) val compose = createAndroidComposeRule<MainActivity>()
@@ -51,6 +65,13 @@ class AppScreensTest {
         override suspend fun download(release: Release, target: File, onProgress: (Float) -> Unit) = Unit
     }
 
+    private val fakeBrain = FakeBrain()
+    @BindValue val brain: Brain = fakeBrain
+    @BindValue val secrets: SecretBox = FakeSecretBox()
+    @BindValue val ears: SpeechToText = FakeEars()
+    @BindValue val speaker: Speaker = FakeSpeaker()
+    @BindValue val interrupt: VoiceInterrupt = object : VoiceInterrupt { override suspend fun awaitVoice() = false }
+
     @After fun resetLanguage() = AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList())
 
     private fun text(@StringRes id: Int, vararg arguments: Any) = compose.activity.getString(id, *arguments)
@@ -58,6 +79,7 @@ class AppScreensTest {
     private fun tap(@StringRes id: Int) {
         val node = compose.onNode(hasText(text(id)) and hasClickAction())
         runCatching { node.performScrollTo() } // The bottom bar does not scroll.
+        compose.mainClock.advanceTimeBy(500)
         node.performClick()
         compose.mainClock.advanceTimeBy(1_000)
     }
@@ -82,23 +104,55 @@ class AppScreensTest {
 
     private fun AppLanguage.codes() = if (this == AppLanguage.HEBREW) setOf("he", "iw") else setOf("en")
 
+    private fun chat(prefix: String) {
+        val (question, answer) = if (prefix == "he") {
+            "מה זה YouTube?" to "אתר סרטונים של Google. אפשר לצפות בו בחינם."
+        } else {
+            "What is YouTube?" to "A video site by Google. Watching is free."
+        }
+        fakeBrain.script = { emit(BrainEvent.Text(answer)) }
+        compose.onNode(hasSetTextAction()).performTextInput(question)
+        compose.mainClock.advanceTimeBy(500)
+        compose.onNodeWithContentDescription(text(R.string.chat_send)).performClick()
+        compose.waitUntil(5_000) {
+            compose.mainClock.advanceTimeByFrame()
+            compose.onAllNodesWithContentDescription(text(R.string.chat_retry)).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText(answer).assertIsDisplayed()
+        picture("$prefix-chat-answer")
+        compose.onNodeWithContentDescription(text(R.string.chat_history)).performClick()
+        compose.mainClock.advanceTimeBy(1_000) // The chat, with the same text, is gone after this.
+        compose.waitUntil(5_000) {
+            compose.mainClock.advanceTimeByFrame()
+            compose.onAllNodesWithText(question).fetchSemanticsNodes().isNotEmpty()
+        }
+        picture("$prefix-history")
+        compose.onNodeWithContentDescription(text(R.string.back)).performClick()
+        compose.mainClock.advanceTimeBy(1_000)
+    }
+
     private fun visitEverything(prefix: String) {
         listOf(
             R.string.tab_messages to R.string.soon_messages,
             R.string.tab_smart_hub to R.string.soon_smart_hub,
             R.string.tab_lists to R.string.soon_lists,
-            R.string.tab_chat to R.string.soon_chat,
+            R.string.tab_chat to R.string.chat_hello,
         ).forEach { (tab, body) ->
             tap(tab)
             compose.onNodeWithText(text(body)).assertIsDisplayed()
         }
         picture("$prefix-chat")
+        chat(prefix)
 
         tap(R.string.tab_settings)
         compose.onNodeWithText(text(R.string.language)).assertIsDisplayed()
         picture("$prefix-settings")
 
         listOf(
+            Triple(R.string.settings_brain, R.string.key_open_studio, "brain"),
+            Triple(R.string.settings_voice, R.string.voice_listen_title, "voice"),
+            Triple(R.string.settings_memory, R.string.memory_intro, "memory"),
+            Triple(R.string.settings_privacy, R.string.privacy_phone_title, "privacy"),
             Triple(R.string.permissions, R.string.permissions_intro, "permissions"),
             Triple(R.string.settings_guide, R.string.guide_intro, "guide"),
             Triple(R.string.settings_updates, R.string.update_download, "updates"),

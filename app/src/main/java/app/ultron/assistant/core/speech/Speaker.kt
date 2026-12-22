@@ -1,0 +1,232 @@
+package app.ultron.assistant.core.speech
+
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioFormat
+import android.media.AudioManager
+import android.media.AudioTrack
+import android.os.Bundle
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import android.speech.tts.Voice
+import app.ultron.assistant.core.settings.SettingsStore
+import app.ultron.assistant.core.settings.UltronSettings
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.File
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+enum class VoiceGender { MALE, FEMALE }
+
+data class VoiceOption(val name: String, val gender: VoiceGender?, val needsInternet: Boolean, val installed: Boolean)
+
+enum class VoiceStatus { READY, NEEDS_DOWNLOAD, NOT_SUPPORTED, NO_ENGINE }
+
+/** Speaks text aloud, one piece after another. */
+interface Speaker {
+    val speaking: StateFlow<Boolean>
+    fun say(text: String)
+    fun stop()
+    suspend fun voices(language: Language): List<VoiceOption>
+    suspend fun status(language: Language): VoiceStatus
+}
+
+suspend fun Speaker.awaitQuiet() { speaking.first { !it } }
+
+/**
+ * Android voices have no gender field. Some engines put the word in the name or features, so only
+ * those are shown as male or female.
+ */
+internal fun genderOf(name: String, features: Set<String>): VoiceGender? {
+    val words = (features + name).flatMap { it.lowercase().split(Regex("[^a-z]+")) }.toSet()
+    return when {
+        "female" in words -> VoiceGender.FEMALE
+        "male" in words -> VoiceGender.MALE
+        else -> null
+    }
+}
+
+@Singleton
+class AndroidSpeaker @Inject constructor(
+    @param:ApplicationContext private val context: Context,
+    private val settings: SettingsStore,
+) : Speaker {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val mutableSpeaking = MutableStateFlow(false)
+    override val speaking: StateFlow<Boolean> = mutableSpeaking
+
+    private val waiting = ArrayDeque<String>()
+    private var worker: Job? = null
+    private val finished = ConcurrentHashMap<String, CompletableDeferred<Boolean>>()
+    private var engine: CompletableDeferred<TextToSpeech?>? = null
+
+    private val attributes = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_ASSISTANT)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+        .build()
+    private val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+        .setAudioAttributes(attributes)
+        .build()
+
+    override fun say(text: String) {
+        if (text.none(Char::isLetterOrDigit)) return
+        scope.launch {
+            waiting += text
+            if (worker?.isActive != true) worker = scope.launch { work() }
+        }
+    }
+
+    override fun stop() {
+        waiting.clear()
+        worker?.cancel()
+        worker = null
+        scope.launch { engineIfReady()?.stop() }
+        quiet()
+    }
+
+    private suspend fun work() {
+        val audio = context.getSystemService(AudioManager::class.java)
+        try {
+            val tts = engine() ?: return
+            mutableSpeaking.value = true
+            audio.requestAudioFocus(focus)
+            while (waiting.isNotEmpty()) {
+                val text = waiting.removeFirst()
+                val now = settings.current()
+                Language.split(text).forEach { (language, part) -> speak(tts, language ?: Language.ENGLISH, part, now) }
+            }
+        } finally {
+            audio.abandonAudioFocusRequest(focus)
+            quiet()
+        }
+    }
+
+    private fun quiet() { mutableSpeaking.value = false }
+
+    private suspend fun speak(tts: TextToSpeech, language: Language, text: String, settings: UltronSettings) {
+        val chosen = settings.voice(language)?.let { name -> tts.allVoices().find { it.name == name } }
+        val ready = if (chosen != null) tts.setVoice(chosen) == TextToSpeech.SUCCESS else tts.setLanguage(language.locale) >= 0
+        // Without a voice for this language, silence is better than unreadable noise.
+        if (!ready) return
+        tts.setSpeechRate(settings.speechRate)
+        if (!settings.robotic || !speakRobotic(tts, text)) {
+            utter { id -> tts.speak(text, TextToSpeech.QUEUE_ADD, Bundle(), id) }
+        }
+    }
+
+    private suspend fun speakRobotic(tts: TextToSpeech, text: String): Boolean {
+        val file = File(context.cacheDir, "speech-${UUID.randomUUID()}.wav")
+        try {
+            if (!utter { id -> tts.synthesizeToFile(text, Bundle(), file, id) }) return false
+            val sound = withContext(Dispatchers.Default) { readWav(file.readBytes())?.let(::robotic) } ?: return false
+            play(sound)
+            return true
+        } finally {
+            file.delete()
+        }
+    }
+
+    private suspend fun play(sound: Sound) {
+        if (sound.samples.isEmpty()) return
+        val format = AudioFormat.Builder()
+            .setSampleRate(sound.sampleRate)
+            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+            .build()
+        val track = AudioTrack.Builder()
+            .setAudioAttributes(attributes)
+            .setAudioFormat(format)
+            .setTransferMode(AudioTrack.MODE_STATIC)
+            .setBufferSizeInBytes(sound.samples.size * 2)
+            .build()
+        try {
+            track.write(sound.samples, 0, sound.samples.size)
+            track.play()
+            val longest = sound.samples.size * 1_000L / sound.sampleRate + 500
+            var waited = 0L
+            while (track.playbackHeadPosition < sound.samples.size && waited < longest) {
+                delay(20)
+                waited += 20
+            }
+        } finally {
+            track.release()
+        }
+    }
+
+    /** Runs one speech request and waits for its end. */
+    private suspend fun utter(request: (String) -> Int): Boolean {
+        val id = UUID.randomUUID().toString()
+        val end = CompletableDeferred<Boolean>()
+        finished[id] = end
+        try {
+            return request(id) == TextToSpeech.SUCCESS && end.await()
+        } finally {
+            finished -= id
+        }
+    }
+
+    override suspend fun voices(language: Language): List<VoiceOption> =
+        engine()?.allVoices().orEmpty()
+            .filter { Language.of(it.locale.language) == language }
+            .map {
+                VoiceOption(
+                    name = it.name,
+                    gender = genderOf(it.name, it.features.orEmpty()),
+                    needsInternet = it.isNetworkConnectionRequired,
+                    installed = TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in it.features.orEmpty(),
+                )
+            }
+            .sortedWith(compareBy({ !it.installed }, { it.needsInternet }, { it.name }))
+
+    override suspend fun status(language: Language): VoiceStatus {
+        val tts = engine() ?: return VoiceStatus.NO_ENGINE
+        return when (tts.isLanguageAvailable(language.locale)) {
+            TextToSpeech.LANG_MISSING_DATA -> VoiceStatus.NEEDS_DOWNLOAD
+            TextToSpeech.LANG_NOT_SUPPORTED -> VoiceStatus.NOT_SUPPORTED
+            else -> VoiceStatus.READY
+        }
+    }
+
+    private fun TextToSpeech.allVoices(): Set<Voice> = runCatching { voices }.getOrNull().orEmpty()
+
+    private suspend fun engine(): TextToSpeech? = withContext(Dispatchers.Main.immediate) {
+        val existing = engine
+        // After a failure, try again: the user may have installed an engine since.
+        if (existing != null && !(existing.isCompleted && existing.await() == null)) return@withContext existing.await()
+        val started = CompletableDeferred<TextToSpeech?>()
+        engine = started
+        var tts: TextToSpeech? = null
+        tts = TextToSpeech(context) { status ->
+            scope.launch { started.complete(tts.takeIf { status == TextToSpeech.SUCCESS }?.also(::prepare)) }
+        }
+        started.await()
+    }
+
+    private suspend fun engineIfReady() = engine?.takeIf { it.isCompleted }?.await()
+
+    private fun prepare(tts: TextToSpeech) {
+        tts.setAudioAttributes(attributes)
+        tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(id: String) = Unit
+            override fun onDone(id: String) { finished[id]?.complete(true) }
+            override fun onStop(id: String, interrupted: Boolean) { finished[id]?.complete(false) }
+            @Deprecated("Required by Android")
+            override fun onError(id: String) { finished[id]?.complete(false) }
+            override fun onError(id: String, code: Int) { finished[id]?.complete(false) }
+        })
+    }
+}

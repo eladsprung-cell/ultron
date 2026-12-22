@@ -31,26 +31,26 @@ Statuses:
 
 | Feature | Status | Notes |
 |---|---|---|
-| Chat screen: word-by-word streaming, stop, copy, retry | not started | |
-| Saved chat history and history search | not started | |
-| Mic button with core animation | not started | |
-| API key: paste, test, delete, encrypted with Android Keystore | not started | |
-| Gemini provider behind a replaceable interface | not started | |
-| Model list loaded from the API, free Flash default, retired model handling | not started | |
-| Clear errors: no key, wrong key, free limit, no internet | not started | |
-| Privacy screen: exactly what is sent | not started | |
-| Function calling limited to the action registry, confirmations enforced in code | not started | |
-| Android speech recognition (Hebrew, English, Auto-detect) | not started | |
-| Mixed Hebrew + English speech, with tested limits reported | not started | |
-| Stop on silence (adjustable) or "Stop" / "עצור" | not started | |
-| Text to speech in the language spoken, mixed text split by voice | not started | |
-| Missing Hebrew voice guidance | not started | |
-| Voice speed, Male / Female (only if present), Robotic effect | not started | |
-| Speaking starts at the first full sentence | not started | |
-| Echo handling and interrupting while it speaks | not started | |
-| Memory by voice: remember, recall, forget | not started | |
-| Memory screen: view, edit, delete | not started | |
-| Masculine and feminine Hebrew accepted | not started | |
+| Chat screen: word-by-word streaming, stop, copy, retry | working | |
+| Saved chat history and history search | working | |
+| Mic button with core animation | working | |
+| API key: paste, test, delete, encrypted with Android Keystore | working | |
+| Gemini provider behind a replaceable interface | working | Tested against a local copy of the API's replies. A real key was never used here |
+| Model list loaded from the API, free Flash default, retired model handling | working | |
+| Clear errors: no key, wrong key, free limit, no internet | working | |
+| Privacy screen: exactly what is sent | working | |
+| Function calling limited to the action registry, confirmations enforced in code | working | |
+| Android speech recognition (Hebrew, English, Auto-detect) | working | Needs a phone check: the phone's own speech service does the work |
+| Mixed Hebrew + English speech, with tested limits reported | limited | Depends on the phone's speech service, and automatic detection needs Android 14. English words may be written in Hebrew letters. Real limits still have to be tested on the S22 |
+| Stop on silence (adjustable) or "Stop" / "עצור" | limited | A shorter time always works. The phone's speech service may stop earlier than a long one |
+| Text to speech in the language spoken, mixed text split by voice | working | |
+| Missing Hebrew voice guidance | working | Opens the voice download screen; needs a phone check |
+| Voice speed, Male / Female (only if present), Robotic effect | limited | Android does not say which voices are male or female, so they are marked only when the engine's own name says so |
+| Speaking starts at the first full sentence | working | |
+| Echo handling and interrupting while it speaks | limited | The microphone is closed while Ultron speaks and a tap interrupts. Interrupting by talking is experimental and off by default |
+| Memory by voice: remember, recall, forget | working | |
+| Memory screen: view, edit, delete | working | |
+| Masculine and feminine Hebrew accepted | working | |
 
 ## Stage 2 - Phone commands, timers and lists
 

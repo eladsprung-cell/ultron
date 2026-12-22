@@ -7,6 +7,7 @@ import app.ultron.assistant.core.permission.AndroidDeviceState
 import app.ultron.assistant.core.permission.AppPermission
 import app.ultron.assistant.core.permission.PermissionManager
 import app.ultron.assistant.core.permission.PermissionStatus
+import app.ultron.assistant.core.security.ApiKeyStore
 import app.ultron.assistant.core.update.Release
 import app.ultron.assistant.core.update.UpdateRepository
 import app.ultron.assistant.core.update.UpdateState
@@ -27,10 +28,12 @@ class SettingsViewModel @Inject constructor(
     private val permissionManager: PermissionManager,
     private val device: AndroidDeviceState,
     private val updates: UpdateRepository,
+    keys: ApiKeyStore,
 ) : ViewModel() {
     private val mutablePermissions = MutableStateFlow(readPermissions())
     val permissions: StateFlow<PermissionsUi> = mutablePermissions
     val update: StateFlow<UpdateState> = updates.state
+    val hasKey: StateFlow<Boolean> = keys.hasKey
 
     init {
         if (updates.state.value == UpdateState.NotChecked) checkForUpdate()
@@ -49,7 +52,7 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { updates.download(release) }
     }
 
-    fun settingsIntent(permission: AppPermission): Intent? = permissionManager.settingsIntent(permission)
+    fun settingsIntent(permission: AppPermission): Intent = permissionManager.settingsIntent(permission)
     fun installIntent(apk: File): Intent = updates.installIntent(apk)
 
     private fun readPermissions() = PermissionsUi(

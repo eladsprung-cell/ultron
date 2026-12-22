@@ -1,0 +1,39 @@
+package app.ultron.assistant.core.chat
+
+import app.ultron.assistant.core.data.ChatDao
+import app.ultron.assistant.core.data.Conversation
+import app.ultron.assistant.core.data.Message
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
+
+@Singleton
+class ChatRepository @Inject constructor(private val dao: ChatDao) {
+    fun messages(conversationId: Long): Flow<List<Message>> = dao.messages(conversationId)
+    suspend fun messagesNow(conversationId: Long) = dao.messagesNow(conversationId)
+
+    /** Conversations with [query] somewhere in their messages. An empty query finds all of them. */
+    fun search(query: String): Flow<List<Conversation>> {
+        val escaped = query.trim().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        return dao.search("%$escaped%")
+    }
+
+    suspend fun start(firstMessage: String): Long =
+        dao.add(Conversation(title = firstMessage.lineSequence().first().take(60), updatedAt = now()))
+
+    suspend fun add(
+        conversationId: Long,
+        fromUser: Boolean,
+        text: String,
+        localOnly: Boolean = false,
+        error: String? = null,
+    ): Long {
+        dao.touch(conversationId, now())
+        return dao.add(Message(0, conversationId, fromUser, text, now(), localOnly, error))
+    }
+
+    suspend fun deleteAfter(conversationId: Long, messageId: Long) = dao.deleteAfter(conversationId, messageId)
+    suspend fun delete(conversationId: Long) = dao.delete(conversationId)
+
+    private fun now() = System.currentTimeMillis()
+}

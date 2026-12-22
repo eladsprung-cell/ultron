@@ -1,0 +1,97 @@
+package app.ultron.assistant.core.data
+
+import androidx.room3.ColumnInfo
+import androidx.room3.Dao
+import androidx.room3.Database
+import androidx.room3.Entity
+import androidx.room3.ForeignKey
+import androidx.room3.Index
+import androidx.room3.Insert
+import androidx.room3.PrimaryKey
+import androidx.room3.Query
+import androidx.room3.RoomDatabase
+import kotlinx.coroutines.flow.Flow
+
+@Entity
+data class Conversation(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val title: String,
+    val updatedAt: Long,
+)
+
+@Entity(
+    foreignKeys = [
+        ForeignKey(Conversation::class, ["id"], ["conversationId"], onDelete = ForeignKey.CASCADE),
+    ],
+    indices = [Index("conversationId")],
+)
+data class Message(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val conversationId: Long,
+    val fromUser: Boolean,
+    val text: String,
+    val createdAt: Long,
+    /** Handled on the phone. Never included in what is sent to the cloud. */
+    val localOnly: Boolean = false,
+    /** Name of a BrainError. The text is looked up when shown, in the current language. */
+    val error: String? = null,
+)
+
+@Entity
+data class Memory(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(collate = ColumnInfo.NOCASE) val text: String,
+    val updatedAt: Long,
+)
+
+@Dao
+interface ChatDao {
+    @Insert suspend fun add(conversation: Conversation): Long
+    @Insert suspend fun add(message: Message): Long
+
+    @Query("UPDATE Conversation SET updatedAt = :now WHERE id = :id")
+    suspend fun touch(id: Long, now: Long)
+
+    @Query("SELECT * FROM Message WHERE conversationId = :id ORDER BY id")
+    fun messages(id: Long): Flow<List<Message>>
+
+    @Query("SELECT * FROM Message WHERE conversationId = :id ORDER BY id")
+    suspend fun messagesNow(id: Long): List<Message>
+
+    @Query("DELETE FROM Message WHERE conversationId = :conversationId AND id > :afterId")
+    suspend fun deleteAfter(conversationId: Long, afterId: Long)
+
+    @Query("DELETE FROM Conversation WHERE id = :id")
+    suspend fun delete(id: Long)
+
+    /** [pattern] is a LIKE pattern with \ as its escape character. */
+    @Query(
+        """SELECT * FROM Conversation WHERE id IN
+           (SELECT conversationId FROM Message WHERE text LIKE :pattern ESCAPE '\')
+           ORDER BY updatedAt DESC""",
+    )
+    fun search(pattern: String): Flow<List<Conversation>>
+}
+
+@Dao
+interface MemoryDao {
+    @Insert suspend fun add(memory: Memory): Long
+
+    @Query("SELECT * FROM Memory ORDER BY updatedAt DESC, id DESC")
+    fun all(): Flow<List<Memory>>
+
+    @Query("SELECT * FROM Memory ORDER BY updatedAt DESC, id DESC")
+    suspend fun allNow(): List<Memory>
+
+    @Query("UPDATE Memory SET text = :text, updatedAt = :now WHERE id = :id")
+    suspend fun update(id: Long, text: String, now: Long)
+
+    @Query("DELETE FROM Memory WHERE id = :id")
+    suspend fun delete(id: Long): Int
+}
+
+@Database(entities = [Conversation::class, Message::class, Memory::class], version = 1)
+abstract class UltronDatabase : RoomDatabase() {
+    abstract fun chats(): ChatDao
+    abstract fun memories(): MemoryDao
+}

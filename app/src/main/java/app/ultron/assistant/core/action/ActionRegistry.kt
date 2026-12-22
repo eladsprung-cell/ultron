@@ -33,26 +33,35 @@ class ActionRegistry @Inject constructor(
 
     fun find(id: String): ActionDefinition? = byId[id]?.definition
 
-    /** [userConfirmed] may be true only after the user said or tapped yes to this exact action. */
-    suspend fun run(
-        id: String,
-        arguments: Map<String, Any> = emptyMap(),
-        userConfirmed: Boolean = false,
-    ): ActionResult {
+    suspend fun run(id: String, arguments: Map<String, Any> = emptyMap()): ActionResult {
         val action = byId[id] ?: return ActionResult.UnknownAction(id)
-        val definition = action.definition
-
-        val invalid = invalidArguments(definition, arguments)
+        val invalid = invalidArguments(action.definition, arguments)
         if (invalid.isNotEmpty()) return ActionResult.InvalidArguments(invalid)
+        blockedBy(action.definition)?.let { return it }
 
+        return when (val prepared = action.prepare(arguments)) {
+            is Preparation.Rejected -> ActionResult.Failed(prepared.reason)
+            is Preparation.Ready -> if (action.definition.needsConfirmation) {
+                val question = prepared.question ?: action.definition.description
+                ActionResult.ConfirmationRequired(PendingAction(action, prepared.arguments, question))
+            } else {
+                action.execute(prepared.arguments)
+            }
+        }
+    }
+
+    /** Call this only after the user said or tapped yes to [PendingAction.question]. */
+    suspend fun confirm(pending: PendingAction): ActionResult =
+        blockedBy(pending.action.definition) ?: pending.action.execute(pending.arguments)
+
+    private fun blockedBy(definition: ActionDefinition): ActionResult? {
         val missing = definition.requiredPermissions.filterNot(device::isGranted).toSet()
-        if (missing.isNotEmpty()) return ActionResult.PermissionsMissing(missing)
-
-        if (definition.needsInternet && !device.isOnline()) return ActionResult.NoInternet
-        if (definition.needsUnlock && device.isLocked()) return ActionResult.UnlockRequired
-        if (definition.needsConfirmation && !userConfirmed) return ActionResult.ConfirmationRequired
-
-        return action.execute(arguments)
+        return when {
+            missing.isNotEmpty() -> ActionResult.PermissionsMissing(missing)
+            definition.needsInternet && !device.isOnline() -> ActionResult.NoInternet
+            definition.needsUnlock && device.isLocked() -> ActionResult.UnlockRequired
+            else -> null
+        }
     }
 
     private fun invalidArguments(definition: ActionDefinition, arguments: Map<String, Any>): Set<String> {

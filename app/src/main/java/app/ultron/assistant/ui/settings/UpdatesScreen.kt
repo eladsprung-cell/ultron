@@ -61,7 +61,7 @@ fun UpdatesScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMod
                 } else {
                     Hint(stringResource(R.string.update_allow_first))
                     BigButton(R.string.open_settings) {
-                        viewModel.settingsIntent(AppPermission.INSTALL_UPDATES)?.let(context::startActivity)
+                        context.startActivity(viewModel.settingsIntent(AppPermission.INSTALL_UPDATES))
                     }
                 }
             }
