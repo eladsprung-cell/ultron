@@ -266,8 +266,8 @@ Statuses:
 
 | Feature | Status | Notes |
 |---|---|---|
-| 1.0.2: Ultron closed after every command | working | Three patterns were valid in desktop Java and not in Android, so no test saw it. The tests now also run inside Android (job `android`) |
-| 1.0.2: "Always on" | working | The user has to choose Ultron as the phone's assistant once. Android gives no other way to reopen the microphone from the background |
+| 1.1.0: Ultron closed after every command | working | Three patterns were valid in desktop Java and not in Android, so no test saw it. The tests now also run inside Android (job `android`) |
+| 1.1.0: "Always on" | working | The user has to choose Ultron as the phone's assistant once. Android gives no other way to reopen the microphone from the background |
 | 1.1.0: follow-up questions without the wake word | working | Off until turned on. Someone talking nearby may be heard as a question |
 | 1.1.0: secrets are hidden before anything goes to Gemini | limited | Finds known patterns only |
 | 1.1.0: "stop listening for 30 minutes" | working | |
