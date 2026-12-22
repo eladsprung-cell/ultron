@@ -1,5 +1,6 @@
 package app.ultron.assistant.core.command
 
+import app.ultron.assistant.core.routine.RoutineParser
 import app.ultron.assistant.core.action.ActionCall
 import app.ultron.assistant.core.memory.MemoryCommandParser
 import app.ultron.assistant.core.speech.Language
@@ -21,6 +22,11 @@ class CommandEngine @Inject constructor() {
 
     /** The commands in [text], in order. Empty when the sentence is not clearly a command. */
     fun parse(text: String, now: LocalDateTime = LocalDateTime.now()): List<ActionCall> {
+        RoutineParser.parse(text) { commands(it, now) }?.let { return listOf(it) }
+        return commands(text, now)
+    }
+
+    private fun commands(text: String, now: LocalDateTime): List<ActionCall> {
         val whole = one(text, now)
         // "Open YouTube and turn on the flashlight" also fits "open {name}". Two clear commands win
         // over a strange name or item. A reminder that ends with its own words keeps its "and".
@@ -50,7 +56,7 @@ class CommandEngine @Inject constructor() {
         for (joint in JOINT.findAll(text)) {
             val first = one(text.substring(0, joint.range.first), now) ?: continue
             val rest = text.substring(joint.range.last + 1)
-            val others = parse(rest, now).ifEmpty { continue }
+            val others = commands(rest, now).ifEmpty { continue }
             return listOf(first.call) + others
         }
         return null
@@ -66,7 +72,7 @@ class CommandEngine @Inject constructor() {
     }
 
     private companion object {
-        val FILES = listOf("phone", "sound", "time", "lists", "messages", "control", "info", "home", "offline")
+        val FILES = listOf("phone", "sound", "time", "lists", "messages", "control", "info", "home", "offline", "routines")
 
         /** Between two commands: "and", "then", a comma, or a Hebrew ו at the start of a word. */
         val JOINT = Regex("""\s*(?:,|;|\.)\s+(?:and |then |and then |ואז |אחר כך )?|\s+(?:and then|and|then|ואז|ואחר כך)\s+|\s+ו(?=[א-ת]{3})""", RegexOption.IGNORE_CASE)

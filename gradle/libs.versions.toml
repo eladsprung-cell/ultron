@@ -43,6 +43,7 @@ androidx-datastore-preferences = { module = "androidx.datastore:datastore-prefer
 androidx-room-compiler = { module = "androidx.room3:room3-compiler", version.ref = "room" }
 androidx-room-runtime = { module = "androidx.room3:room3-runtime", version.ref = "room" }
 androidx-sqlite-framework = { module = "androidx.sqlite:sqlite-framework", version.ref = "sqlite" }
+play-location = "com.google.android.gms:play-services-location:21.4.0"
 litertlm = "com.google.ai.edge.litertlm:litertlm-android:0.21.0"
 sherpa-onnx = "k2-fsa:sherpa-onnx-static-link-onnxruntime:1.13.8"
 androidx-work = "androidx.work:work-runtime:2.12.0"

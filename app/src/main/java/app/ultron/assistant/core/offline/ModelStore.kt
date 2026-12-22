@@ -40,7 +40,7 @@ import okhttp3.Request
 /** [sha256] is null only when the publisher's server tells it with the download. */
 data class ModelFile(val name: String, val urls: List<String>, val size: Long, val sha256: String?)
 
-enum class ModelUse { HEAR_HEBREW, HEAR_ENGLISH, CHAT }
+enum class ModelUse { HEAR_HEBREW, HEAR_ENGLISH, CHAT, WHO }
 
 /** A model that is downloaded only when the user asks. [memory] is what the phone should have, in GB. */
 data class OfflineModel(val id: String, val use: ModelUse, val name: String, val note: LocalizedText, val credit: String, val source: String, val files: List<ModelFile>, val memory: Int = 0) {
@@ -71,6 +71,11 @@ val OFFLINE_MODELS = listOf(
             ModelFile("joiner.int8.onnx", listOf("$EN/joiner.int8.onnx"), 1_408_181, "a9861a0b32aa8a2de65d882e2a3607b531d6ffa0b77f92a9cc3261930437f2fc"),
             ModelFile("tokens.txt", listOf("$EN/tokens.txt"), 11_896, "618dc110fc2213886b52e063ff42329bbdf37a266ca7705184090fa5f39f3131"),
         ),
+    ),
+    OfflineModel(
+        "who", ModelUse.WHO, "ERES2Net base 200k", LocalizedText("זיהוי מי מדבר, לפרופילים", "Recognizes who is speaking, for profiles"),
+        "ERES2Net, 3D-Speaker, Alibaba. Apache 2.0. Converted by k2-fsa", "https://github.com/modelscope/3D-Speaker",
+        listOf(ModelFile("speaker.onnx", listOf("https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_eres2net_base_200k_sv_zh-cn_16k-common.onnx"), 39_593_766, "78d4730ad5a6dc1ed86914e2d76c796c6bfc6852f558dd1cbb9b16abd3c3f672")),
     ),
     OfflineModel(
         "chat_small", ModelUse.CHAT, "Qwen3 0.6B", LocalizedText("שיחה פשוטה בלי אינטרנט. קטן ומהיר, וטועה הרבה, במיוחד בעברית", "Simple chat without internet. Small and quick, and often wrong, mostly in Hebrew"),

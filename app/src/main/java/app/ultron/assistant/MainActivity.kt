@@ -1,5 +1,12 @@
 package app.ultron.assistant
 
+import app.ultron.assistant.ui.profile.KidsScreen
+import app.ultron.assistant.core.routine.AndroidRoutineHardware
+import app.ultron.assistant.core.profile.Profiles
+import app.ultron.assistant.core.chat.ChatEngine
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.getValue
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
@@ -23,10 +30,13 @@ class MainActivity : AppCompatActivity() {
 
     @Inject lateinit var wake: Wake
     @Inject lateinit var settings: SettingsStore
+    @Inject lateinit var profiles: Profiles
+    @Inject lateinit var engine: ChatEngine
 
     /** The app is on the screen, so this is a moment when Android allows the microphone to start. */
     override fun onResume() {
         super.onResume()
+        lifecycleScope.launch { profiles.appOpened() }
         lifecycleScope.launch { if (settings.current().wakeOn) wake.start() }
     }
 
@@ -34,6 +44,26 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         val dark = SystemBarStyle.dark(Color.TRANSPARENT)
         enableEdgeToEdge(statusBarStyle = dark, navigationBarStyle = dark)
-        setContent { UltronTheme { UltronRoot(navigator.wanted, onShown = { navigator.wanted.value = null }) } }
+        setContent {
+            UltronTheme {
+                val people by profiles.state.collectAsStateWithLifecycle()
+                if (people.kids) KidsScreen() else UltronRoot(navigator.wanted, onShown = { navigator.wanted.value = null })
+            }
+        }
+        if (savedInstanceState == null) propose(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        propose(intent)
+    }
+
+    /** The user tapped the notification of a routine that waits for a yes. */
+    private fun propose(intent: Intent) {
+        val command = intent.getStringExtra(AndroidRoutineHardware.EXTRA_ASK) ?: return
+        intent.removeExtra(AndroidRoutineHardware.EXTRA_ASK)
+        engine.open(null)
+        navigator.open("chat")
+        engine.propose(command)
     }
 }

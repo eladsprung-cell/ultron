@@ -27,9 +27,14 @@ class AudioFeed(start: List<ShortArray>) {
     @Volatile var open = true
         private set
 
-    init { start.forEach(queue::offer) }
+    /** The last seconds, only in memory, to tell who is speaking. */
+    private val kept = java.util.concurrent.ConcurrentLinkedDeque<ShortArray>()
+    fun heard(): List<ShortArray> = kept.toList()
 
-    fun add(chunk: ShortArray) { if (open) queue.offer(chunk.copyOf()) }
+    init { start.forEach(::keep) }
+
+    fun add(chunk: ShortArray) { if (open) keep(chunk.copyOf()) }
+    private fun keep(chunk: ShortArray) { queue.offer(chunk); kept += chunk; if (kept.size > 200) kept.pollFirst() }
     fun close() { open = false }
 
     /** The same sound for a recognizer inside the app. */

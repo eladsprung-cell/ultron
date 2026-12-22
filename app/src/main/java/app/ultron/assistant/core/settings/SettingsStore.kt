@@ -1,5 +1,8 @@
 package app.ultron.assistant.core.settings
 
+import kotlinx.coroutines.flow.combine
+import app.ultron.assistant.core.profile.OWNER
+import app.ultron.assistant.core.profile.CurrentProfile
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -78,13 +81,28 @@ data class UltronSettings(
     val thinkWith: ThinkWith = ThinkWith.AUTO,
     /** Whether large downloads may use mobile data. */
     val modelsOnMobile: Boolean = false,
+    /** What Ultron says before he is asked. */
+    val alertMeetings: Boolean = true,
+    val meetingMinutes: Int = 10,
+    val alertBattery: Boolean = true,
+    val batteryLevel: Int = 20,
+    val alertFlights: Boolean = true,
+    val alertsAloud: Boolean = false,
 ) {
     fun voice(language: Language) = if (language == Language.HEBREW) hebrewVoice else englishVoice
 }
 
 @Singleton
-class SettingsStore @Inject constructor(private val store: DataStore<Preferences>) {
-    val settings: Flow<UltronSettings> = store.data.map(::read)
+class SettingsStore @Inject constructor(private val store: DataStore<Preferences>, private val profile: CurrentProfile = CurrentProfile()) {
+    val settings: Flow<UltronSettings> = combine(store.data, profile.id) { saved, _ -> read(saved) }
+
+    // Voice and language belong to one person. The owner keeps the plain names.
+    private fun own(name: String) = profile.id.value.let { if (it == OWNER) name else "${name}_p$it" }
+    private fun ownText(key: Preferences.Key<String>) = stringPreferencesKey(own(key.name))
+    private fun ownFlag(key: Preferences.Key<Boolean>) = booleanPreferencesKey(own(key.name))
+    private fun ownNumber(key: Preferences.Key<Float>) = floatPreferencesKey(own(key.name))
+
+    suspend fun forget(person: Int) { store.edit { saved -> saved.asMap().keys.filter { it.name.endsWith("_p$person") }.forEach { saved.remove(it) } } }
 
     suspend fun current(): UltronSettings = settings.first()
 
@@ -95,15 +113,15 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
                 if (value == null) saved.remove(key) else saved[key] = value
             }
             put(MODEL, new.model)
-            put(HEBREW_VOICE, new.hebrewVoice)
-            put(ENGLISH_VOICE, new.englishVoice)
-            saved[SHARE_MEMORIES] = new.shareMemories
-            saved[SPEECH_LANGUAGE] = new.speechLanguage.name
+            put(ownText(HEBREW_VOICE), new.hebrewVoice)
+            put(ownText(ENGLISH_VOICE), new.englishVoice)
+            saved[ownFlag(SHARE_MEMORIES)] = new.shareMemories
+            saved[ownText(SPEECH_LANGUAGE)] = new.speechLanguage.name
             saved[SILENCE] = new.silenceSeconds
-            saved[SPEAK_TYPED] = new.speakTypedReplies
-            saved[INTERRUPT] = new.interruptByVoice
-            saved[RATE] = new.speechRate
-            saved[ROBOTIC] = new.robotic
+            saved[ownFlag(SPEAK_TYPED)] = new.speakTypedReplies
+            saved[ownFlag(INTERRUPT)] = new.interruptByVoice
+            saved[ownNumber(RATE)] = new.speechRate
+            saved[ownFlag(ROBOTIC)] = new.robotic
             saved[WAKE_ON] = new.wakeOn
             saved[WAKE_PHRASES] = new.wakePhrases
             saved[WAKE_SENSITIVITY] = new.wakeSensitivity
@@ -130,6 +148,12 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[HEAR_WITH] = new.hearWith.name
             saved[THINK_WITH] = new.thinkWith.name
             saved[MODELS_ON_MOBILE] = new.modelsOnMobile
+            saved[ALERT_MEETINGS] = new.alertMeetings
+            saved[MEETING_MINUTES] = new.meetingMinutes
+            saved[ALERT_BATTERY] = new.alertBattery
+            saved[BATTERY_LEVEL] = new.batteryLevel
+            saved[ALERT_FLIGHTS] = new.alertFlights
+            saved[ALERTS_ALOUD] = new.alertsAloud
             if (new.alertsToCloud == null) saved -= ALERTS_TO_CLOUD else saved[ALERTS_TO_CLOUD] = new.alertsToCloud
         }
     }
@@ -138,15 +162,15 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val defaults = UltronSettings()
         return UltronSettings(
             model = saved[MODEL],
-            shareMemories = saved[SHARE_MEMORIES] ?: defaults.shareMemories,
-            speechLanguage = SpeechLanguage.entries.find { it.name == saved[SPEECH_LANGUAGE] } ?: defaults.speechLanguage,
+            shareMemories = saved[ownFlag(SHARE_MEMORIES)] ?: defaults.shareMemories,
+            speechLanguage = SpeechLanguage.entries.find { it.name == saved[ownText(SPEECH_LANGUAGE)] } ?: defaults.speechLanguage,
             silenceSeconds = saved[SILENCE] ?: defaults.silenceSeconds,
-            speakTypedReplies = saved[SPEAK_TYPED] ?: defaults.speakTypedReplies,
-            interruptByVoice = saved[INTERRUPT] ?: defaults.interruptByVoice,
-            speechRate = saved[RATE] ?: defaults.speechRate,
-            robotic = saved[ROBOTIC] ?: defaults.robotic,
-            hebrewVoice = saved[HEBREW_VOICE],
-            englishVoice = saved[ENGLISH_VOICE],
+            speakTypedReplies = saved[ownFlag(SPEAK_TYPED)] ?: defaults.speakTypedReplies,
+            interruptByVoice = saved[ownFlag(INTERRUPT)] ?: defaults.interruptByVoice,
+            speechRate = saved[ownNumber(RATE)] ?: defaults.speechRate,
+            robotic = saved[ownFlag(ROBOTIC)] ?: defaults.robotic,
+            hebrewVoice = saved[ownText(HEBREW_VOICE)],
+            englishVoice = saved[ownText(ENGLISH_VOICE)],
             wakeOn = saved[WAKE_ON] ?: defaults.wakeOn,
             wakePhrases = saved[WAKE_PHRASES] ?: defaults.wakePhrases,
             wakeSensitivity = saved[WAKE_SENSITIVITY] ?: defaults.wakeSensitivity,
@@ -174,10 +198,22 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             hearWith = HearWith.entries.find { it.name == saved[HEAR_WITH] } ?: defaults.hearWith,
             thinkWith = ThinkWith.entries.find { it.name == saved[THINK_WITH] } ?: defaults.thinkWith,
             modelsOnMobile = saved[MODELS_ON_MOBILE] ?: defaults.modelsOnMobile,
+            alertMeetings = saved[ALERT_MEETINGS] ?: defaults.alertMeetings,
+            meetingMinutes = saved[MEETING_MINUTES] ?: defaults.meetingMinutes,
+            alertBattery = saved[ALERT_BATTERY] ?: defaults.alertBattery,
+            batteryLevel = saved[BATTERY_LEVEL] ?: defaults.batteryLevel,
+            alertFlights = saved[ALERT_FLIGHTS] ?: defaults.alertFlights,
+            alertsAloud = saved[ALERTS_ALOUD] ?: defaults.alertsAloud,
         )
     }
 
     private companion object {
+        val ALERT_MEETINGS = booleanPreferencesKey("alert_meetings")
+        val MEETING_MINUTES = intPreferencesKey("meeting_minutes")
+        val ALERT_BATTERY = booleanPreferencesKey("alert_battery")
+        val BATTERY_LEVEL = intPreferencesKey("battery_level")
+        val ALERT_FLIGHTS = booleanPreferencesKey("alert_flights")
+        val ALERTS_ALOUD = booleanPreferencesKey("alerts_aloud")
         val HEAR_WITH = stringPreferencesKey("hear_with")
         val THINK_WITH = stringPreferencesKey("think_with")
         val MODELS_ON_MOBILE = booleanPreferencesKey("models_on_mobile")

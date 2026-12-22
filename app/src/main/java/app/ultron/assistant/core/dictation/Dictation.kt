@@ -1,5 +1,7 @@
 package app.ultron.assistant.core.dictation
 
+import app.ultron.assistant.core.action.Gate
+import app.ultron.assistant.core.action.OpenGate
 import app.ultron.assistant.core.language.AppLanguage
 import app.ultron.assistant.core.permission.AppPermission
 import app.ultron.assistant.core.permission.PermissionManager
@@ -43,6 +45,7 @@ class Dictation @Inject constructor(
     private val wake: Wake,
     private val permissions: PermissionManager,
     @param:MainScope private val scope: CoroutineScope,
+    private val gate: Gate = OpenGate,
 ) {
     private val mutable = MutableStateFlow(DictationState())
     val state: StateFlow<DictationState> = mutable
@@ -69,6 +72,7 @@ class Dictation @Inject constructor(
     }
 
     fun start() {
+        if (gate.kids) return // A child must not write messages with Ultron.
         dictated.forget()
         shown = ""
         fields.restart()

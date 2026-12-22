@@ -21,6 +21,7 @@ interface DeviceState {
 class ActionRegistry @Inject constructor(
     actions: Set<@JvmSuppressWildcards UltronAction>,
     private val device: DeviceState,
+    private val gate: Gate = OpenGate,
 ) {
     private val byId: Map<String, UltronAction>
 
@@ -35,12 +36,19 @@ class ActionRegistry @Inject constructor(
 
     fun find(id: String): ActionDefinition? = byId[id]?.definition
 
-    /** [byUser] is true only when the user's own words or finger chose this action. */
-    suspend fun run(id: String, arguments: Map<String, Any> = emptyMap(), byUser: Boolean = false): ActionResult {
+    val kids get() = gate.kids
+    val kidsChat get() = gate.kidsChat
+
+    /**
+     * [byUser] is true only when the user's own words or finger chose this action. [unattended] is a
+     * routine: nobody is there to unlock the phone, so it is never asked for. A grown-up made the
+     * routine, so it also runs in Kids Mode.
+     */
+    suspend fun run(id: String, arguments: Map<String, Any> = emptyMap(), byUser: Boolean = false, unattended: Boolean = false): ActionResult {
         val action = byId[id] ?: return ActionResult.UnknownAction(id)
         val invalid = invalidArguments(action.definition, arguments)
         if (invalid.isNotEmpty()) return ActionResult.InvalidArguments(invalid)
-        blockedBy(action.definition)?.let { return it }
+        blockedBy(action.definition, unattended)?.let { return it }
 
         return when (val prepared = action.prepare(arguments)) {
             is Preparation.Rejected -> ActionResult.Failed(prepared.reason)
@@ -72,12 +80,13 @@ class ActionRegistry @Inject constructor(
     fun isLocked() = device.isLocked()
 
     /** An action that needs an unlocked phone asks for it here, and then the same action continues. */
-    private suspend fun blockedBy(definition: ActionDefinition): ActionResult? {
+    private suspend fun blockedBy(definition: ActionDefinition, unattended: Boolean = false): ActionResult? {
+        if (!unattended && gate.blocks(definition.id)) return ActionResult.Failed(NotForKids)
         val missing = definition.requiredPermissions.filterNot(device::isGranted).toSet()
         return when {
             missing.isNotEmpty() -> ActionResult.PermissionsMissing(missing)
             definition.needsInternet && !device.isOnline() -> ActionResult.NoInternet
-            definition.needsUnlock && device.isLocked() && !device.unlock() -> ActionResult.UnlockRequired
+            definition.needsUnlock && device.isLocked() && (unattended || !device.unlock()) -> ActionResult.UnlockRequired
             else -> null
         }
     }
@@ -115,6 +124,8 @@ class ActionRegistry @Inject constructor(
     }
 
     private companion object {
+        val NotForKids = LocalizedText("זה לא זמין במצב ילדים.", "This is not available in Kids Mode.")
+
         /** Letters, digits and underscores only, which is also safe as a cloud function name. */
         val ID_FORMAT = Regex("[a-z][a-z0-9_]{1,63}")
     }

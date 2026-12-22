@@ -121,6 +121,11 @@ class AppScreensTest {
     @BindValue @JvmField val hearing: app.ultron.assistant.core.offline.HearingEngine = app.ultron.assistant.FakeHearing()
     @BindValue @JvmField val microphone: app.ultron.assistant.core.offline.Microphone = object : app.ultron.assistant.core.offline.Microphone { override fun sound() = kotlinx.coroutines.flow.emptyFlow<ShortArray>() }
     @BindValue @JvmField val phoneModel: app.ultron.assistant.core.offline.PhoneModel = app.ultron.assistant.FakePhoneModel()
+    @BindValue @JvmField val routineHardware: app.ultron.assistant.core.routine.RoutineHardware = app.ultron.assistant.FakeRoutineHardware()
+    @BindValue @JvmField val alertBox: app.ultron.assistant.core.routine.AlertBox = app.ultron.assistant.FakeAlertBox()
+    @BindValue @JvmField val ownerCheck: app.ultron.assistant.core.profile.OwnerCheck = app.ultron.assistant.FakeOwnerCheck()
+    @BindValue @JvmField val voicePrints: app.ultron.assistant.core.profile.VoicePrints = app.ultron.assistant.FakeVoicePrints(ready = false)
+    @BindValue @JvmField val earbuds: app.ultron.assistant.core.phone.Earbuds = app.ultron.assistant.FakeEarbuds()
     @BindValue @JvmField val homeNet: app.ultron.assistant.core.hub.HomeNet = app.ultron.assistant.FakeHomeNet()
     @BindValue val placeFinder: app.ultron.assistant.core.info.PlaceFinder = app.ultron.assistant.core.info.PlaceFinder { null }
     @BindValue val calendar: app.ultron.assistant.core.calendar.CalendarBox = app.ultron.assistant.FakeCalendar()
@@ -257,11 +262,11 @@ class AppScreensTest {
         File("build/screens/$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    private fun waitFor(words: String) {
+    private fun waitFor(words: String, part: Boolean = false) {
         compose.waitUntil(8_000) {
             compose.mainClock.advanceTimeByFrame()
             shadowOf(Looper.getMainLooper()).idle()
-            compose.onAllNodesWithText(words).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithText(words, substring = part).fetchSemanticsNodes().isNotEmpty()
         }
         compose.mainClock.advanceTimeBy(500)
     }
@@ -335,6 +340,11 @@ class AppScreensTest {
         listOf(
             Triple(R.string.settings_brain, R.string.key_open_studio, "brain"),
             Triple(R.string.settings_offline, R.string.offline_works_title, "offline"),
+            Triple(R.string.routines, R.string.routines_none, "routines"),
+            Triple(R.string.proactive, R.string.proactive_how, "proactive"),
+            Triple(R.string.profiles, R.string.profiles_how, "profiles"),
+            Triple(R.string.backup, R.string.backup_what, "backup"),
+            Triple(R.string.feedback, R.string.feedback_how, "feedback"),
             Triple(R.string.settings_voice, R.string.voice_listen_title, "voice"),
             Triple(R.string.settings_wake, R.string.wake_phrases, "wake"),
             Triple(R.string.dictation, R.string.dictation_words_title, "dictation"),
@@ -352,6 +362,7 @@ class AppScreensTest {
         ).forEach { (link, expected, name) ->
             tap(link)
             compose.onNodeWithText(text(expected)).assertIsDisplayed()
+            if (link == R.string.feedback) waitFor("Recent errors:", part = true)
             picture("$prefix-$name")
             if (link == R.string.settings_core) {
                 CoreState.entries.forEach { tap(it.label); picture("$prefix-core-${it.name.lowercase()}") }
@@ -373,6 +384,33 @@ class AppScreensTest {
         assertEquals(View.LAYOUT_DIRECTION_RTL, compose.activity.resources.configuration.layoutDirection)
         assertEquals("הגדרות", text(R.string.tab_settings))
         visitEverything("he")
+    }
+
+    @Inject lateinit var diagnostics: app.ultron.assistant.core.backup.Diagnostics
+    @Inject lateinit var keys: app.ultron.assistant.core.security.ApiKeyStore
+    @Inject lateinit var people: app.ultron.assistant.core.profile.Profiles
+
+    @Test fun `the feedback text never holds the key or an error's words`() = runBlocking {
+        keys.save("AIzaVerySecretKey123")
+        app.ultron.assistant.core.ErrorLog.start(compose.activity.cacheDir)
+        app.ultron.assistant.core.ErrorLog.note("chat", IllegalStateException("Dana wrote AIzaVerySecretKey123"))
+        val text = diagnostics.text()
+        assertEquals(text, true, "Gemini key: saved" in text && "IllegalStateException" in text && "Ultron " in text)
+        listOf("AIza", "Secret", "Dana").forEach { assertEquals(it, false, it in text) }
+    }
+
+    @Test fun `Kids Mode replaces the whole app, in both languages`() {
+        val child = people.add("", app.ultron.assistant.core.profile.ProfileKind.KID)
+        for (language in listOf(AppLanguage.ENGLISH, AppLanguage.HEBREW)) {
+            switchTo(language)
+            runBlocking { people.choose(child.id, language) }
+            waitFor(text(R.string.kids_talk))
+            picture((if (language == AppLanguage.HEBREW) "he" else "en") + "-kids")
+            compose.onNodeWithText(text(R.string.tab_settings)).assertDoesNotExist()
+            tap(R.string.kids_leave) // The fake owner check says no.
+            waitFor(text(R.string.kids_talk))
+            runBlocking { people.choose(app.ultron.assistant.core.profile.OWNER, language) }
+        }
     }
 
     @Test fun `every phrase has a real action, and every action has phrases`() {

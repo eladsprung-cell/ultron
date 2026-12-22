@@ -1,0 +1,40 @@
+package app.ultron.assistant.core.backup
+
+import android.app.UiModeManager
+import android.content.Context
+import android.os.Build
+import app.ultron.assistant.BuildConfig
+import app.ultron.assistant.core.ErrorLog
+import app.ultron.assistant.core.offline.ModelState
+import app.ultron.assistant.core.offline.ModelStore
+import app.ultron.assistant.core.permission.AppPermission
+import app.ultron.assistant.core.permission.PermissionManager
+import app.ultron.assistant.core.security.ApiKeyStore
+import app.ultron.assistant.core.settings.SettingsStore
+import app.ultron.assistant.core.wake.isDefaultAssistant
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+
+/**
+ * The text of "Send Feedback". It is built from a fixed list of harmless facts, so a key, a message or
+ * a name cannot slip in. The user reads it before copying.
+ */
+class Diagnostics @Inject constructor(
+    @param:ApplicationContext private val context: Context, private val permissions: PermissionManager, private val settings: SettingsStore,
+    private val models: ModelStore, private val key: ApiKeyStore,
+) {
+    suspend fun text(): String {
+        val now = settings.current()
+        return buildString {
+            appendLine("Ultron ${BuildConfig.VERSION_NAME}")
+            appendLine("Phone: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (${Build.VERSION.SDK_INT}), ${models.memory} GB")
+            appendLine("Language: ${context.resources.configuration.locales[0].language}, speech: ${now.speechLanguage}, text size: ${context.resources.configuration.fontScale}")
+            appendLine("Gemini key: ${if (key.hasKey.value) "saved" else "none"}, answers: ${now.thinkWith}, listening: ${now.hearWith}")
+            appendLine("Downloaded: ${models.state.value.filterValues { it == ModelState.Ready }.keys.joinToString().ifEmpty { "nothing" }}")
+            appendLine("Wake word: ${if (now.wakeOn) "on, sensitivity ${now.wakeSensitivity}" else "off"}, default assistant: ${isDefaultAssistant(context)}")
+            AppPermission.entries.groupBy { permissions.status(it) }.forEach { (status, all) -> appendLine("Permissions $status: ${all.joinToString()}") }
+            appendLine("Recent errors:")
+            append(ErrorLog.read().joinToString("\n").ifEmpty { "none" })
+        }
+    }
+}

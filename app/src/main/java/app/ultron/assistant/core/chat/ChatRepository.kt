@@ -1,5 +1,7 @@
 package app.ultron.assistant.core.chat
 
+import kotlinx.coroutines.flow.flatMapLatest
+import app.ultron.assistant.core.profile.CurrentProfile
 import app.ultron.assistant.core.data.ChatDao
 import app.ultron.assistant.core.data.Conversation
 import app.ultron.assistant.core.data.Message
@@ -7,19 +9,20 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 @Singleton
-class ChatRepository @Inject constructor(private val dao: ChatDao) {
+class ChatRepository @Inject constructor(private val dao: ChatDao, private val profile: CurrentProfile = CurrentProfile()) {
     fun messages(conversationId: Long): Flow<List<Message>> = dao.messages(conversationId)
     suspend fun messagesNow(conversationId: Long) = dao.messagesNow(conversationId)
 
     /** Conversations with [query] somewhere in their messages. An empty query finds all of them. */
     fun search(query: String): Flow<List<Conversation>> {
         val escaped = query.trim().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        return dao.search("%$escaped%")
+        return profile.id.flatMapLatest { dao.search("%$escaped%", it) }
     }
 
     suspend fun start(firstMessage: String): Long =
-        dao.add(Conversation(title = firstMessage.lineSequence().first().take(60), updatedAt = now()))
+        dao.add(Conversation(title = firstMessage.lineSequence().first().take(60), updatedAt = now(), profile = profile.id.value))
 
     suspend fun add(
         conversationId: Long,

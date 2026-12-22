@@ -242,7 +242,7 @@ private fun Notices(state: ChatState, clear: () -> Unit) {
 }
 
 @Composable
-private fun QuestionCard(question: Question, answer: (Int?) -> Unit) = Surface(
+internal fun QuestionCard(question: Question, answer: (Int?) -> Unit) = Surface(
     Modifier.fillMaxWidth().padding(16.dp).semantics { liveRegion = LiveRegionMode.Assertive },
     shape = RoundedCornerShape(18.dp),
     color = MaterialTheme.colorScheme.surfaceContainerHigh,

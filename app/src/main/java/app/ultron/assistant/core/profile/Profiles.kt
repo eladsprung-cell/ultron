@@ -1,0 +1,155 @@
+package app.ultron.assistant.core.profile
+
+import android.content.Context
+import androidx.core.content.edit
+import app.ultron.assistant.core.action.Gate
+import app.ultron.assistant.core.data.ChatDao
+import app.ultron.assistant.core.data.MemoryDao
+import app.ultron.assistant.core.language.AppLanguage
+import app.ultron.assistant.core.names.NameMatcher
+import app.ultron.assistant.core.security.SecretBox
+import app.ultron.assistant.core.settings.SettingsStore
+import dagger.Lazy
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import org.json.JSONArray
+import org.json.JSONObject
+
+enum class ProfileKind { OWNER, PERSON, GUEST, KID }
+
+/** [hasVoice] is true after this person agreed and recorded their voice profile. */
+data class Profile(val id: Int, val name: String, val kind: ProfileKind, val language: AppLanguage? = null, val hasVoice: Boolean = false)
+
+data class ProfilesState(
+    val people: List<Profile> = listOf(Profile(OWNER, "", ProfileKind.OWNER), Profile(GUEST, "", ProfileKind.GUEST)),
+    /** Chosen by hand or by a command. */
+    val chosen: Int = OWNER,
+    /** Recognized by voice, until the app is opened again. */
+    val heard: Int? = null,
+    val recognize: Boolean = false,
+    val kidActions: Set<String> = KID_START,
+    val kidApps: Set<String> = emptySet(),
+    val kidChat: Boolean = false,
+) {
+    fun find(id: Int) = people.find { it.id == id }
+    val kids get() = find(chosen)?.kind == ProfileKind.KID
+    /** A voice never leads out of Kids Mode. */
+    val now get() = find(if (kids) chosen else heard ?: chosen) ?: people.first()
+}
+
+/** Everything a parent may allow. Nothing that sends, buys, deletes, opens locks or shows adult information is here. */
+val KID_CHOICES = listOf(
+    "timer_start", "timer_status", "timer_pause", "timer_resume", "timer_add", "timer_cancel", "stopwatch_start", "stopwatch_stop", "stopwatch_status", "stopwatch_reset", "stopwatch_lap",
+    "flashlight_on", "flashlight_off", "current_time", "current_date", "weather", "battery_status", "volume_up", "volume_down", "volume_set", "volume_mute", "volume_unmute",
+    "music_play", "music_pause", "music_next", "music_previous", "translate", "open_camera", "list_add", "list_read", "find_phone", "open_app",
+)
+private val KID_ALWAYS = setOf("ring_stop", "kids_off", "task_stop")
+val KID_START = KID_CHOICES.toSet() - setOf("open_app", "open_camera", "list_add", "list_read", "volume_set", "music_play", "find_phone")
+
+/** The people who use this phone. For convenience, not for security: only Kids Mode asks for a fingerprint or PIN. */
+@Singleton
+class Profiles @Inject constructor(
+    @ApplicationContext context: Context,
+    private val current: CurrentProfile,
+    private val box: SecretBox,
+    private val chats: ChatDao,
+    private val memories: MemoryDao,
+    private val settings: Lazy<SettingsStore>,
+) : Gate {
+    private val file = context.getSharedPreferences("profiles", Context.MODE_PRIVATE)
+    /** Voice profiles are kept encrypted. */
+    private val voices = context.getSharedPreferences("secrets", Context.MODE_PRIVATE)
+    private val mutable = MutableStateFlow(file.getString("state", null)?.let { runCatching { read(JSONObject(it)) }.getOrNull() } ?: ProfilesState())
+    val state: StateFlow<ProfilesState> = mutable
+
+    init { current.id.value = mutable.value.now.id }
+
+    override val kids get() = mutable.value.kids
+    override val kidsChat get() = mutable.value.kidChat
+    override fun blocks(id: String) = kids && id !in KID_ALWAYS && !(id in mutable.value.kidActions && id in KID_CHOICES)
+    override fun blocksApp(packageName: String) = kids && packageName !in mutable.value.kidApps
+
+    fun change(change: (ProfilesState) -> ProfilesState) {
+        val new = change(mutable.value)
+        file.edit(commit = true) { putString("state", write(new).toString()) }
+        mutable.value = new
+        current.id.value = new.now.id
+    }
+
+    /** An unnamed profile is "me" or "guest" in both languages. */
+    fun find(name: String): Profile? = NameMatcher.find(name, state.value.people.filter { it.kind != ProfileKind.KID }) { names(it) }.firstOrNull()
+
+    private fun names(profile: Profile) = listOf(profile.name).filter { it.isNotEmpty() } + when (profile.kind) {
+        ProfileKind.OWNER -> listOf("me", "my", "mine", "owner", "אני", "שלי", "הראשי")
+        ProfileKind.GUEST -> listOf("guest", "אורח", "אורחת", "אורחים")
+        else -> emptyList()
+    }
+
+    fun add(name: String, kind: ProfileKind = ProfileKind.PERSON): Profile {
+        val profile = Profile((state.value.people.maxOf { it.id } + 1).coerceAtLeast(OWNER + 1), name.trim(), kind)
+        change { it.copy(people = it.people + profile) }
+        return profile
+    }
+
+    /** Leaving a child's profile is allowed only after Android checked the fingerprint or PIN. The caller does that. */
+    suspend fun choose(id: Int, language: AppLanguage? = null) {
+        val before = state.value.find(state.value.chosen)
+        val after = state.value.find(id) ?: return
+        change { old -> old.copy(chosen = id, heard = null, people = old.people.map { if (it.id == before?.id && language != null) it.copy(language = language) else it }) }
+        if (before?.kind == ProfileKind.GUEST && id != GUEST) forgetGuest()
+        // A child has no settings, so Kids Mode stays in the language it was started in.
+        after.language?.takeIf { language != null && it != language && after.kind != ProfileKind.KID }?.apply()
+    }
+
+    /** Called with every sentence after the wake word, when recognition is on. Null means "not sure". */
+    fun heard(id: Int?) { if (!kids) change { it.copy(heard = id ?: GUEST) } }
+
+    /** Someone holds the phone in their hands, so the chosen profile counts again. */
+    suspend fun appOpened() {
+        val guest = state.value.heard == GUEST && state.value.chosen != GUEST
+        if (state.value.heard != null) change { it.copy(heard = null) }
+        if (guest) forgetGuest()
+    }
+
+    /** A guest leaves nothing behind. */
+    private suspend fun forgetGuest() { chats.deleteProfile(GUEST); memories.deleteProfile(GUEST) }
+
+    suspend fun delete(id: Int) {
+        if (id == OWNER || id == GUEST) return
+        if (state.value.chosen == id) choose(OWNER)
+        change { old -> old.copy(people = old.people.filter { it.id != id }, heard = old.heard.takeIf { it != id }) }
+        keepVoice(id, null)
+        chats.deleteProfile(id)
+        memories.deleteProfile(id)
+        settings.get().forget(id)
+    }
+
+    fun keepVoice(id: Int, print: FloatArray?) {
+        voices.edit(commit = true) { if (print == null) remove("voice_$id") else putString("voice_$id", box.seal(print.joinToString(","))) }
+        change { old -> old.copy(people = old.people.map { if (it.id == id) it.copy(hasVoice = print != null) else it }, recognize = old.recognize && old.people.any { (it.id != id || print != null) && (it.hasVoice || it.id == id) }) }
+    }
+
+    fun voice(id: Int): FloatArray? = voices.getString("voice_$id", null)?.let(box::open)?.split(',')?.map { it.toFloat() }?.toFloatArray()
+
+    companion object {
+        /** Also used by the backup. It has no voice profiles. */
+        fun write(state: ProfilesState): JSONObject = JSONObject()
+            .put("people", JSONArray(state.people.map { p -> JSONObject().put("id", p.id).put("name", p.name).put("kind", p.kind.name).put("language", p.language?.name).put("voice", p.hasVoice) }))
+            .put("chosen", state.chosen).put("heard", state.heard).put("recognize", state.recognize)
+            .put("kidActions", JSONArray(state.kidActions)).put("kidApps", JSONArray(state.kidApps)).put("kidChat", state.kidChat)
+
+        fun read(json: JSONObject): ProfilesState {
+            fun texts(name: String) = json.optJSONArray(name)?.let { list -> List(list.length()) { list.getString(it) } }?.toSet()
+            val people = json.getJSONArray("people").let { list -> List(list.length()) { list.getJSONObject(it) } }.map { p ->
+                Profile(p.getInt("id"), p.getString("name"), ProfileKind.valueOf(p.getString("kind")), AppLanguage.entries.find { it.name == p.optString("language") }, p.optBoolean("voice"))
+            }
+            return ProfilesState(
+                people, json.optInt("chosen", OWNER), if (json.isNull("heard")) null else json.optInt("heard"), json.optBoolean("recognize"),
+                texts("kidActions") ?: KID_START, texts("kidApps").orEmpty(), json.optBoolean("kidChat"),
+            )
+        }
+    }
+}

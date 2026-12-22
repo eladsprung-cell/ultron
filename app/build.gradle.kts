@@ -7,7 +7,7 @@ plugins {
 }
 
 // The one place to change the version. 0.<stage + 1>.<fix>; stage 12 becomes 1.0.0.
-val appVersion = "0.11.0"
+val appVersion = "0.12.0"
 val (major, minor, patch) = appVersion.split(".").map(String::toInt)
 
 // The permanent signing key is passed in by GitHub Actions. It is never stored in this repo.
@@ -107,6 +107,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.work)
     implementation(libs.litertlm)
+    implementation(libs.play.location)
     implementation(libs.mlkit.translate)
     implementation(libs.okhttp)
     implementation(libs.onnxruntime.android)

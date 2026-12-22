@@ -1,0 +1,137 @@
+# Routines, places, people, Kids Mode, backup and earbuds. New routines are understood by RoutineParser.
+let open = (תפתח|תפתחי|פתח|פתחי|תראה|תראי|הצג|הציגי)
+let on = (תפעיל|תפעילי|הפעל|הפעילי|תדליק|תדליקי|הדלק|הדליקי)
+let off = (תכבה|תכבי|כבה|כבי|תשבית|תשביתי|תפסיק|תפסיקי)
+let delete = (תמחק|תמחקי|מחק|מחקי)
+let switch = (תעבור|תעברי|עבור|עברי|תחליף|תחליפי|החלף|החליפי)
+
+[routine_create]
+en (create|make|add|new) [a] routine [that runs] {when:text} (to|that|which|with) {commands:text}
+he (תיצור|תיצרי|צור|צרי|תוסיף|תוסיפי) [לי] שגרה {when:text} (שבה |עם |של |לעשות ){commands:text}
+
+[routine_list]
+en (what are|list|tell me|read) [all] my routines
+en (what|which) routines (do i have|are there|are on)
+he (מה|אילו|איזה) (השגרות שלי|שגרות יש לי|שגרות יש|השגרות)
+he (תקריא|תקריאי|תגיד|תגידי) [לי] [את] השגרות [שלי]
+
+[routine_open]
+en (open|show) [me] [my|the] routines [screen]
+en (create|make|add) (a|a new|new) routine
+he <open> [לי] [את] (מסך השגרות|השגרות שלי|השגרות)
+he (תיצור|תיצרי|צור|צרי|תוסיף|תוסיפי) [לי] שגרה [חדשה]
+
+[routine_run]
+en (run|start|test|play) [the|my] {name:name} routine [now]
+en (run|start|test) [the|my] routine {name:name} [now]
+he <on> [את] (השגרה|שגרת) {name:name} [עכשיו]
+he (תריץ|תריצי|הרץ|הריצי|תבדוק|תבדקי) [את] (השגרה|שגרת) {name:name} [עכשיו]
+
+[routine_enable]
+en (turn on|enable|activate|resume) [the|my] {name:name} routine
+en (turn on|enable|activate|resume) [the|my] routine {name:name}
+he (תחזיר|תחזירי|החזר|החזירי) [את] (השגרה|שגרת) {name:name} [לפעולה]
+
+[routine_disable]
+en (turn off|disable|deactivate|pause|stop) [the|my] {name:name} routine
+en (turn off|disable|deactivate|pause|stop) [the|my] routine {name:name}
+he <off> [את] (השגרה|שגרת) {name:name}
+
+[routine_delete]
+en (delete|remove) [the|my] {name:name} routine
+en (delete|remove) [the|my] routine {name:name}
+he <delete> [את] (השגרה|שגרת) {name:name}
+
+[place_save]
+en save (this|the) (place|location) as {name:text}
+en save where i am as {name:text}
+en call this place {name:text}
+he (תשמור|תשמרי|שמור|שמרי) את (המקום הזה|המקום|המיקום הזה|המיקום) (בשם |בתור |כ){name:text}
+he (תקרא|תקראי) למקום הזה {name:text}
+
+[place_delete]
+en (delete|remove) the (place|saved place|location) {name:name}
+he <delete> את המקום [השמור] {name:name}
+
+[profile_switch]
+en (switch|change|go) to [the] {name:name} profile
+en (switch|change) [the] profile to {name:name}
+en (switch|change) to the profile of {name:name}
+en use [the] {name:name} profile
+he <switch> [ל](פרופיל|לפרופיל) (|של |ה){name:name}
+he (תשתמש|תשתמשי) בפרופיל (|של |ה){name:name}
+
+[profile_who]
+en (whose|which|what) profile is this
+en (which|whose) profile (is on|am i using|are you using)
+en who am i [to you]
+he (של מי|איזה) (הפרופיל הזה|הפרופיל|פרופיל זה|פרופיל פעיל)
+he מי אני [בשבילך]
+
+[profile_open]
+en (open|show) [me] [the|my] profiles
+en (add|create) a [new] profile
+he <open> [לי] [את] (הפרופילים|מסך הפרופילים)
+he (תוסיף|תוסיפי|תיצור|תיצרי) פרופיל [חדש]
+
+[kids_on]
+en (turn on|start|enable|activate|switch to|go to) (kids|kid|child|children) mode
+en (kids|child) mode [on]
+he [<on>|<switch>] [את] (מצב ילדים|למצב ילדים)
+he מצב ילדים
+
+[kids_off]
+en (turn off|stop|exit|leave|end|disable) (kids|kid|child|children) mode
+he (<off>|תצא|תצאי|צא|צאי|לצאת) [את|מ] (מצב ילדים|ממצב ילדים)
+
+[backup_open]
+en (open|show) [the] backup [screen]
+en (back up|backup) [my] (data|memories|lists|everything|ultron)
+en (make|create) a backup
+en restore [from] [a|my|the] backup
+he (תגבה|תגבי|גבה|גבי) [את] [הכל|הכול|הנתונים|הזיכרון]
+he (תעשה|תעשי|עשה|עשי) גיבוי
+he <open> [את] (הגיבוי|מסך הגיבוי)
+he (תשחזר|תשחזרי|שחזר|שחזרי) [את] [ה]גיבוי
+
+[feedback_open]
+en (send|give) [a] feedback
+en report [a] (problem|bug)
+he (תשלח|תשלחי|שלח|שלחי|לשלוח) משוב
+he (תדווח|תדווחי|דווח|דווחי|לדווח) על (בעיה|תקלה|באג)
+
+[proactive_set]
+-> which=meetings on=true
+en (remind|tell|alert|warn) me before [my|every|all] (meetings|meeting|events)
+he (תזכיר|תזכירי) לי לפני [כל] (פגישות|פגישה|אירועים)
+-> which=meetings on=false
+en (dont|do not|stop) (remind|reminding|alert|alerting) me before [my] (meetings|events)
+en turn off [the] meeting (alerts|reminders)
+he (אל תזכיר|אל תזכירי|תפסיק להזכיר|תפסיקי להזכיר) לי לפני [כל] (פגישות|פגישה|אירועים)
+-> which=battery on=true
+en (tell|alert|warn) me when the battery is low
+he (תגיד|תגידי|תודיע|תודיעי) לי כשהסוללה (חלשה|נמוכה|נגמרת)
+-> which=battery on=false
+en turn off [the] [low] battery (alerts|alert|warnings|warning)
+he (אל תגיד|אל תגידי|אל תודיע|אל תודיעי) לי כשהסוללה (חלשה|נמוכה|נגמרת)
+-> which=flights on=true
+en (tell|remind|alert) me about [my] flights
+he (תזכיר|תזכירי) לי על טיסות
+-> which=flights on=false
+en turn off [the] flight (alerts|reminders)
+he (אל תזכיר|אל תזכירי) לי על טיסות
+-> which=all on=false
+en (dont|do not) alert me by yourself
+en turn off [all] [the] proactive (alerts|reminders)
+he (אל תזכיר|אל תזכירי) לי דברים (מעצמך|מיוזמתך)
+-> which=all on=true
+en turn on [all] [the] proactive (alerts|reminders)
+he (תזכיר|תזכירי) לי דברים (מעצמך|מיוזמתך)
+
+[find_earbuds]
+en (find|locate|where are|ring) my (earbuds|ear buds|headphones|buds|airpods|galaxy buds|earphones)
+en i (lost|cant find|cannot find) my (earbuds|headphones|buds|earphones)
+he (תמצא|תמצאי|מצא|מצאי|חפש|חפשי|תחפש|תחפשי) [לי] [את] האוזניות [שלי]
+he איפה האוזניות [שלי]
+he (איבדתי|לא מוצא|לא מוצאת|אני לא מוצא|אני לא מוצאת) את האוזניות [שלי]
+he (תצלצל|תצלצלי|צלצל|צלצלי) לאוזניות [שלי]

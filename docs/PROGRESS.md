@@ -236,17 +236,17 @@ Statuses:
 
 | Feature | Status | Notes |
 |---|---|---|
-| Routines by voice and on screen | not started | |
-| Triggers: time, days, charging, battery, Bluetooth, place | not started | |
-| Routine confirmation, test button, history, on / off | not started | |
-| Routines cannot send, delete, buy or unlock alone | not started | |
-| Proactive: meetings, low battery, flights | not started | |
-| Find earbuds | not started | |
-| Profiles for several people | not started | |
-| Optional on-device speaker recognition | not started | |
-| Kids Mode | not started | |
-| Encrypted backup and restore, merge or replace | not started | |
-| Send Feedback diagnostics with preview | not started | |
+| Routines by voice and on screen | working | |
+| Triggers: time, days, charging, battery, Bluetooth, place | limited | All are built and tested without a phone. Charging and battery routines need a small permanent notification, because Android sends these events only to a running app. Places can be some minutes late and need location "all the time". |
+| Routine confirmation, test button, history, on / off | working | |
+| Routines cannot send, delete, buy or unlock alone | working | |
+| Proactive: meetings, low battery, flights | limited | Meetings are exact. The battery is checked about once an hour. A meeting added at the last moment can be missed. |
+| Find earbuds | limited | Loud sound only while they are connected. Otherwise the last time and place that Ultron saw. It cannot find earbuds in their case. |
+| Profiles for several people | working | |
+| Optional on-device speaker recognition | limited | Works after the wake word only. Test numbers and why real life will be worse: docs/PROFILES.md. |
+| Kids Mode | limited | Limits Ultron, not the rest of the phone. No Gemini, because of Google's age rule. |
+| Encrypted backup and restore, merge or replace | working | Not inside: keys, smart home, voices, chats, alarms, reminders. |
+| Send Feedback diagnostics with preview | working | |
 
 ## Stage 12 - Final check and the APK for friends
 

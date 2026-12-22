@@ -1,0 +1,140 @@
+package app.ultron.assistant.core.routine
+
+import android.app.AlarmManager
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.BatteryManager
+import androidx.core.app.NotificationCompat
+import androidx.core.content.edit
+import app.ultron.assistant.R
+import app.ultron.assistant.core.action.DeviceState
+import app.ultron.assistant.core.action.Gate
+import app.ultron.assistant.core.action.LocalizedText
+import app.ultron.assistant.core.calendar.CalendarBox
+import app.ultron.assistant.core.calendar.CalendarEvent
+import app.ultron.assistant.core.chat.SpokenTexts
+import app.ultron.assistant.core.permission.AppPermission
+import app.ultron.assistant.core.schedule.Now
+import app.ultron.assistant.core.schedule.inAppLanguage
+import app.ultron.assistant.core.schedule.openApp
+import app.ultron.assistant.core.schedule.toMillis
+import app.ultron.assistant.core.settings.SettingsStore
+import app.ultron.assistant.core.speech.Say
+import app.ultron.assistant.core.speech.Speaker
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+/** The parts of Android that the proactive alerts need. */
+interface AlertBox {
+    /** Percent, or null while charging. */
+    fun batteryLeft(): Int?
+    fun doNotDisturb(): Boolean
+    fun show(id: String, text: String, sound: Boolean)
+    /** Looks again at this time. Up to an hour ahead, so it need not be exact unless [exact]. */
+    fun lookAgain(at: Long, exact: Boolean)
+}
+
+class AndroidAlertBox @Inject constructor(@param:ApplicationContext private val context: Context) : AlertBox {
+    private val notifications = context.getSystemService(NotificationManager::class.java)
+
+    override fun batteryLeft(): Int? {
+        val now = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return null
+        return if (now.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0) null else now.getIntExtra(BatteryManager.EXTRA_LEVEL, 100) * 100 / now.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
+    }
+
+    override fun doNotDisturb() = notifications.currentInterruptionFilter > NotificationManager.INTERRUPTION_FILTER_ALL
+
+    override fun show(id: String, text: String, sound: Boolean) {
+        val channel = if (sound) "proactive" else "proactive_quiet"
+        notifications.createNotificationChannel(NotificationChannel(channel, context.inAppLanguage().getString(if (sound) R.string.proactive else R.string.proactive_quiet), if (sound) NotificationManager.IMPORTANCE_HIGH else NotificationManager.IMPORTANCE_LOW))
+        notifications.notify("proactive-$id", 0, NotificationCompat.Builder(context, channel).setSmallIcon(R.drawable.ic_lists).setContentTitle(text).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setContentIntent(openApp(context)).setAutoCancel(true).build())
+    }
+
+    override fun lookAgain(at: Long, exact: Boolean) {
+        val alarms = context.getSystemService(AlarmManager::class.java)
+        val pending = PendingIntent.getBroadcast(context, 0, RoutineReceiver.intent(context, RoutineReceiver.LOOK), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        if (exact && alarms.canScheduleExactAlarms()) alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending) else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+    }
+}
+
+/** A flight in the calendar: the word itself, or a flight number next to an airport word. */
+internal fun isFlight(event: CalendarEvent): Boolean {
+    val text = "${event.title} ${event.place}"
+    return Regex("""\b(flight|flying to|boarding)\b|(?<![א-ת])ה?טיסה|(?<![א-ת])טסים|(?<![א-ת])טס(ה)? ל""", RegexOption.IGNORE_CASE).containsMatchIn(text) ||
+        Regex("""\b[A-Z][A-Z0-9] ?\d{2,4}\b""").containsMatchIn(text) && Regex("""\b(airport|terminal|TLV)\b|נתב["״]?ג|שדה התעופה""", RegexOption.IGNORE_CASE).containsMatchIn(text)
+}
+
+/** Says something before it is asked: a meeting soon, a low battery, a flight tomorrow. Each of them once. */
+@Singleton
+class Proactive @Inject constructor(
+    @ApplicationContext context: Context,
+    private val settings: SettingsStore,
+    private val calendar: CalendarBox,
+    private val device: DeviceState,
+    private val box: AlertBox,
+    private val speaker: Speaker,
+    private val texts: SpokenTexts,
+    private val gate: Gate,
+    private val now: Now,
+) {
+    /** What was already said, with the time. */
+    private val said = context.getSharedPreferences("proactive", Context.MODE_PRIVATE)
+    private val lock = Mutex()
+
+    suspend fun look() = lock.withLock {
+        val set = settings.current()
+        val time = LocalDateTime.ofInstant(Instant.ofEpochMilli(now.millis()), ZoneId.systemDefault())
+        var next = time.plusHours(1)
+        var exact = false
+        if (set.alertMeetings || set.alertBattery || set.alertFlights) {
+            if ((set.alertMeetings || set.alertFlights) && device.isGranted(AppPermission.CALENDAR)) {
+                val events = runCatching { calendar.between(time, time.toLocalDate().plusDays(2).atStartOfDay()) }.getOrDefault(emptyList())
+                if (set.alertMeetings) events.filter { !it.allDay && it.start > time }.forEach { event ->
+                    val moment = event.start.minusMinutes(set.meetingMinutes.toLong())
+                    if (moment <= time) {
+                        val minutes = java.time.Duration.between(time, event.start).toMinutes().coerceAtLeast(1)
+                        val length = Say.duration(minutes * 60)
+                        say("meeting-${event.id}-${event.start}", LocalizedText("בעוד ${length.hebrew}: ${event.title}", "In ${length.english}: ${event.title}"), time)
+                    } else if (moment < next) { next = moment; exact = true }
+                }
+                val tomorrow = time.toLocalDate().plusDays(1)
+                if (set.alertFlights && time.hour >= FLIGHTS_FROM) events.filter { it.start.toLocalDate() == tomorrow && isFlight(it) }.forEach { event ->
+                    val at = if (event.allDay) LocalizedText("", "") else LocalizedText(" ב-${Say.time(event.start)}", " at ${Say.time(event.start)}")
+                    say("flight-${event.id}-${event.start}", LocalizedText("מחר יש טיסה${at.hebrew}: ${event.title}", "There is a flight tomorrow${at.english}: ${event.title}"), time)
+                }
+            }
+            val left = box.batteryLeft()
+            // Charging, or a clearly higher level, starts over. Hovering around the level does not.
+            if (left == null || left > set.batteryLevel + 10) said.edit { remove("battery") }
+            else if (set.alertBattery && left <= set.batteryLevel) say("battery", LocalizedText("נשארו $left אחוז סוללה. כדאי לטעון.", "$left percent battery left. Time to charge."), time)
+        }
+        val old = now.millis() - 7 * 86_400_000L
+        said.edit { said.all.forEach { (key, at) -> if (key != "battery" && (at as Long) < old) remove(key) } }
+        box.lookAgain(next.toMillis(), exact)
+    }
+
+    private suspend fun say(id: String, text: LocalizedText, time: LocalDateTime) {
+        if (said.contains(id) || gate.kids) return
+        said.edit(commit = true) { putLong(id, now.millis()) }
+        val set = settings.current()
+        val quiet = box.doNotDisturb() || inQuietHours(time.hour, set.quietFrom, set.quietTo)
+        val words = text.inLanguage(texts.screenLanguage)
+        box.show(id, words, sound = !quiet)
+        // Titles of meetings are private, so nothing is said next to a locked phone.
+        if (set.alertsAloud && !quiet && !device.isLocked()) speaker.say(words)
+    }
+
+    private fun inQuietHours(hour: Int, from: Int, to: Int) = if (from <= to) hour in from until to else hour >= from || hour < to
+
+    private companion object { const val FLIGHTS_FROM = 18 }
+}

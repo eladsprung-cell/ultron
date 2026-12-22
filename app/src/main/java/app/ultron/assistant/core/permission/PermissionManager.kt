@@ -1,5 +1,6 @@
 package app.ultron.assistant.core.permission
 
+import android.Manifest
 import android.app.AlarmManager
 import android.app.NotificationManager
 import android.content.ComponentName
@@ -42,6 +43,7 @@ class PermissionManager @Inject constructor(@param:ApplicationContext private va
         permission == AppPermission.OVERLAY -> Settings.canDrawOverlays(context)
         permission == AppPermission.FULL_SCREEN ->
             Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE || notifications.canUseFullScreenIntent()
+        permission == AppPermission.LOCATION_ALWAYS -> listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_BACKGROUND_LOCATION).all { context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
         // Not declared in the manifest yet, so Android cannot have granted them.
         else -> false
     }

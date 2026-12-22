@@ -84,7 +84,8 @@ class FakeChatDao : ChatDao {
         conversations.value = conversations.value.filterNot { it.id == id }
         saved.value = saved.value.filterNot { it.conversationId == id }
     }
-    override fun search(pattern: String): Flow<List<Conversation>> = conversations
+    override fun search(pattern: String, profile: Int): Flow<List<Conversation>> = conversations
+    override suspend fun deleteProfile(profile: Int) { conversations.value = conversations.value.filterNot { it.profile == profile } }
 }
 
 class FakeMemoryDao : MemoryDao {
@@ -94,8 +95,10 @@ class FakeMemoryDao : MemoryDao {
         saved.value = listOf(memory.copy(id = id)) + saved.value
         return id
     }
-    override fun all() = saved
-    override suspend fun allNow() = saved.value
+    override fun all(profile: Int) = kotlinx.coroutines.flow.flow { saved.collect { all -> emit(all.filter { it.profile == profile }) } }
+    override suspend fun allNow(profile: Int) = saved.value.filter { it.profile == profile }
+    override suspend fun everyone() = saved.value
+    override suspend fun deleteProfile(profile: Int) { saved.value = saved.value.filterNot { it.profile == profile } }
     override suspend fun update(id: Long, text: String, now: Long) {
         saved.value = saved.value.map { if (it.id == id) it.copy(text = text) else it }
     }
@@ -347,4 +350,41 @@ class FakePhoneModel : app.ultron.assistant.core.offline.PhoneModel {
     override fun open(file: java.io.File) { if (fails) error("no memory"); opened++ }
     override fun close() { closed++ }
     override fun answer(instructions: String, turns: List<app.ultron.assistant.core.brain.BrainTurn>) = kotlinx.coroutines.flow.flow { asked += turns; answer.forEach { emit(it) } }
+}
+
+class FakeRoutineHardware : app.ultron.assistant.core.routine.RoutineHardware {
+    val times = mutableMapOf<Long, Long>()
+    var placed = listOf<Long>()
+    var watching = false
+    val told = mutableListOf<Pair<String, String?>>()
+    override fun setTime(id: Long, at: Long) { times[id] = at }
+    override fun cancelTime(id: Long) { times -= id }
+    override fun setPlaces(routines: List<app.ultron.assistant.core.routine.Routine>) { placed = routines.map { it.id } }
+    override fun watchPower(on: Boolean) { watching = on }
+    override fun tell(routine: app.ultron.assistant.core.routine.Routine, text: String, ask: String?) { told += text to ask }
+}
+
+class FakeAlertBox(var battery: Int? = 80, var quiet: Boolean = false) : app.ultron.assistant.core.routine.AlertBox {
+    val shown = mutableListOf<Pair<String, Boolean>>()
+    var next = 0L
+    var exact = false
+    override fun batteryLeft() = battery
+    override fun doNotDisturb() = quiet
+    override fun show(id: String, text: String, sound: Boolean) { shown += text to sound }
+    override fun lookAgain(at: Long, exact: Boolean) { next = at; this.exact = exact }
+}
+
+class FakeOwnerCheck(override var possible: Boolean = true, var yes: Boolean = false) : app.ultron.assistant.core.profile.OwnerCheck { override suspend fun ask() = yes }
+
+/** The "voice" is the first sample of the sound. */
+class FakeVoicePrints(override var ready: Boolean = true) : app.ultron.assistant.core.profile.VoicePrints {
+    override suspend fun of(sound: List<ShortArray>) = sound.firstOrNull()?.let { if (it[0].toInt() == 0) null else if (it[0] > 0) floatArrayOf(1f, it[0] / 100f) else floatArrayOf(-1f, 1f) }
+}
+
+class FakeEarbuds(var name: String? = null) : app.ultron.assistant.core.phone.Earbuds {
+    var rang = 0
+    var seen: app.ultron.assistant.core.phone.SeenEarbuds? = null
+    override fun connected() = name
+    override suspend fun ring() = (name != null).also { rang++ }
+    override fun lastSeen() = seen
 }

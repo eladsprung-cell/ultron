@@ -1,21 +1,24 @@
 package app.ultron.assistant.core.memory
 
+import kotlinx.coroutines.flow.flatMapLatest
+import app.ultron.assistant.core.profile.CurrentProfile
 import app.ultron.assistant.core.data.Memory
 import app.ultron.assistant.core.data.MemoryDao
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 @Singleton
-class MemoryRepository @Inject constructor(private val dao: MemoryDao) {
-    val all: Flow<List<Memory>> = dao.all()
+class MemoryRepository @Inject constructor(private val dao: MemoryDao, private val profile: CurrentProfile = CurrentProfile()) {
+    val all: Flow<List<Memory>> = profile.id.flatMapLatest(dao::all)
 
-    suspend fun allNow() = dao.allNow()
+    suspend fun allNow() = dao.allNow(profile.id.value)
 
     /** Returns false, and saves nothing, for passwords and codes (rule 6). */
     suspend fun remember(text: String): Boolean {
         if (looksSecret(text)) return false
-        dao.add(Memory(text = text.trim(), updatedAt = System.currentTimeMillis()))
+        dao.add(Memory(text = text.trim(), updatedAt = System.currentTimeMillis(), profile = profile.id.value))
         return true
     }
 
@@ -30,7 +33,7 @@ class MemoryRepository @Inject constructor(private val dao: MemoryDao) {
     /** Best matches first. An empty query returns everything, newest first. */
     suspend fun find(query: String?): List<Memory> {
         val wanted = words(query.orEmpty())
-        val all = dao.allNow()
+        val all = allNow()
         if (wanted.isEmpty()) return all
         return all.map { memory -> memory to words(memory.text).let { have -> wanted.count { w -> have.any { same(w, it) } } } }
             .filter { it.second > 0 }

@@ -1,5 +1,19 @@
 package app.ultron.assistant.di
 
+import app.ultron.assistant.core.phone.Earbuds
+import app.ultron.assistant.core.phone.AndroidEarbuds
+import app.ultron.assistant.core.routine.AndroidAlertBox
+import app.ultron.assistant.core.routine.AlertBox
+import app.ultron.assistant.core.routine.RoutineHardware
+import app.ultron.assistant.core.routine.AndroidRoutineHardware
+import app.ultron.assistant.core.profile.OwnerCheck
+import app.ultron.assistant.core.profile.AndroidOwnerCheck
+import app.ultron.assistant.core.profile.VoicePrints
+import app.ultron.assistant.core.profile.SherpaVoicePrints
+import app.ultron.assistant.core.profile.Profiles
+import app.ultron.assistant.core.action.Gate
+import app.ultron.assistant.actions.RoutineActions
+import app.ultron.assistant.actions.PeopleActions
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
@@ -139,6 +153,8 @@ interface ActionsModule {
     @Binds @IntoSet fun messages(group: SendActions): ActionGroup
     @Binds @IntoSet fun home(group: HomeActions): ActionGroup
     @Binds @IntoSet fun offline(group: OfflineActions): ActionGroup
+    @Binds @IntoSet fun routines(group: RoutineActions): ActionGroup
+    @Binds @IntoSet fun people(group: PeopleActions): ActionGroup
 
     companion object {
         @Provides @ElementsIntoSet
@@ -149,6 +165,7 @@ interface ActionsModule {
 @Module
 @InstallIn(SingletonComponent::class)
 interface AppModule {
+    @Binds fun gate(impl: Profiles): Gate
     @Binds fun deviceState(impl: AndroidDeviceState): DeviceState
     @Binds fun scheduleNotifier(impl: AndroidScheduleNotifier): ScheduleNotifier
     @Binds fun spokenTexts(impl: AndroidSpokenTexts): SpokenTexts
@@ -182,6 +199,11 @@ interface ServicesModule {
     @Binds fun hearing(impl: SherpaHearing): HearingEngine
     @Binds fun microphone(impl: AndroidMicrophone): Microphone
     @Binds fun phoneModel(impl: LiteRtModel): PhoneModel
+    @Binds fun voicePrints(impl: SherpaVoicePrints): VoicePrints
+    @Binds fun ownerCheck(impl: AndroidOwnerCheck): OwnerCheck
+    @Binds fun routineHardware(impl: AndroidRoutineHardware): RoutineHardware
+    @Binds fun alertBox(impl: AndroidAlertBox): AlertBox
+    @Binds fun earbuds(impl: AndroidEarbuds): Earbuds
     @Binds fun homeNet(impl: AndroidHomeNet): HomeNet
     @Binds fun placeFinder(impl: AndroidPlaceFinder): PlaceFinder
     @Binds fun calendarBox(impl: AndroidCalendarBox): CalendarBox
@@ -203,6 +225,7 @@ object StorageModule {
     @Provides fun chats(database: UltronDatabase) = database.chats()
     @Provides fun memories(database: UltronDatabase) = database.memories()
     @Provides fun lists(database: UltronDatabase) = database.lists()
+    @Provides fun routines(database: UltronDatabase) = database.routines()
     @Provides fun chatMessages(database: UltronDatabase) = database.chatMessages()
 
     @Provides @Singleton

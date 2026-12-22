@@ -46,6 +46,9 @@ fun SettingsScreen(open: (String) -> Unit, viewModel: SettingsViewModel = hiltVi
             stringResource(if (hasKey) R.string.settings_brain_on else R.string.settings_brain_off),
         ) { open(SettingsRoute.BRAIN) }
         LinkRow(R.string.settings_offline, stringResource(R.string.settings_offline_hint)) { open(SettingsRoute.OFFLINE) }
+        LinkRow(R.string.routines, stringResource(R.string.routines_hint)) { open(SettingsRoute.ROUTINES) }
+        LinkRow(R.string.proactive, stringResource(R.string.proactive_hint)) { open(SettingsRoute.PROACTIVE) }
+        LinkRow(R.string.profiles, stringResource(R.string.profiles_hint)) { open(SettingsRoute.PROFILES) }
         LinkRow(R.string.settings_voice, stringResource(R.string.settings_voice_hint)) { open(SettingsRoute.VOICE) }
         LinkRow(R.string.settings_wake, stringResource(R.string.settings_wake_hint)) { open(SettingsRoute.WAKE) }
         LinkRow(R.string.dictation, stringResource(R.string.settings_dictation_hint)) { open(SettingsRoute.DICTATION) }
@@ -56,6 +59,7 @@ fun SettingsScreen(open: (String) -> Unit, viewModel: SettingsViewModel = hiltVi
         LinkRow(R.string.settings_alerts, stringResource(R.string.settings_alerts_hint)) { open(SettingsRoute.ALERTS) }
         LinkRow(R.string.settings_memory, stringResource(R.string.settings_memory_hint)) { open(SettingsRoute.MEMORY) }
         LinkRow(R.string.settings_privacy, stringResource(R.string.settings_privacy_hint)) { open(SettingsRoute.PRIVACY) }
+        LinkRow(R.string.backup, stringResource(R.string.backup_hint)) { open(SettingsRoute.BACKUP) }
         LinkRow(R.string.permissions, stringResource(R.string.settings_permissions_hint)) { open(SettingsRoute.PERMISSIONS) }
         LinkRow(R.string.settings_guide, stringResource(R.string.settings_guide_hint)) { open(SettingsRoute.GUIDE) }
         LinkRow(
@@ -67,6 +71,7 @@ fun SettingsScreen(open: (String) -> Unit, viewModel: SettingsViewModel = hiltVi
             },
             highlight = available != null,
         ) { open(SettingsRoute.UPDATES) }
+        LinkRow(R.string.feedback, stringResource(R.string.feedback_hint)) { open(SettingsRoute.FEEDBACK) }
         LinkRow(R.string.settings_core, stringResource(R.string.settings_core_hint)) { open(SettingsRoute.CORE) }
     }
 }

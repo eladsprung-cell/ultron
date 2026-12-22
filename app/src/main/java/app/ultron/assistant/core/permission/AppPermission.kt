@@ -5,7 +5,7 @@ import androidx.annotation.StringRes
 import app.ultron.assistant.R
 
 /** The stage this build contains. Permissions of later stages are listed, but never requested. */
-const val CURRENT_STAGE = 10
+const val CURRENT_STAGE = 11
 
 /** Every permission Ultron will ever ask for, and the stage whose features first need it. */
 enum class AppPermission(
@@ -27,10 +27,11 @@ enum class AppPermission(
     SYSTEM_SETTINGS(2, R.string.perm_system_title, R.string.perm_system_reason),
     OVERLAY(3, R.string.perm_overlay_title, R.string.perm_overlay_reason),
     FULL_SCREEN(2, R.string.perm_fullscreen_title, R.string.perm_fullscreen_reason),
-    BLUETOOTH(11, R.string.perm_bluetooth_title, R.string.perm_bluetooth_reason),
+    BLUETOOTH(11, R.string.perm_bluetooth_title, R.string.perm_bluetooth_reason, listOf(Manifest.permission.BLUETOOTH_CONNECT)),
     NOTIFICATION_ACCESS(5, R.string.perm_notif_access_title, R.string.perm_notif_access_reason),
     SMS(5, R.string.perm_sms_title, R.string.perm_sms_reason, listOf(Manifest.permission.SEND_SMS, Manifest.permission.READ_SMS)),
     LOCATION(7, R.string.perm_location_title, R.string.perm_location_reason, listOf(Manifest.permission.ACCESS_COARSE_LOCATION)),
+    LOCATION_ALWAYS(11, R.string.perm_place_title, R.string.perm_place_reason),
     CALENDAR(7, R.string.perm_calendar_title, R.string.perm_calendar_reason, listOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)),
     LOCAL_NETWORK(9, R.string.perm_network_title, R.string.perm_network_reason, listOf("android.permission.ACCESS_LOCAL_NETWORK")),
 }

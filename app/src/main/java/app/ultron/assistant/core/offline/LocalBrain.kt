@@ -169,10 +169,12 @@ internal class WithoutThoughts {
 class SwitchingBrain @Inject constructor(private val cloud: GeminiBrain, private val phone: LocalBrain, private val settings: SettingsStore, private val device: DeviceState) : Brain {
     override val ready get() = cloud.ready || phone.ready
     override val cloudReady get() = cloud.ready
+    override val phoneReady get() = phone.ready
     override suspend fun test(key: String) = cloud.test(key)
     override suspend fun models() = cloud.models()
 
     override fun reply(request: BrainRequest, act: suspend (String, Map<String, Any>) -> String): Flow<BrainEvent> = flow {
+        if (request.onlyPhone) return@flow phone.reply(request, act).collect { emit(it) }
         val choice = settings.current().thinkWith
         val online = device.isOnline()
         val local = !request.needsCloud && phone.ready && choice != ThinkWith.CLOUD

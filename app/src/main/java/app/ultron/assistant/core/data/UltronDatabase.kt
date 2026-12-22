@@ -1,5 +1,9 @@
 package app.ultron.assistant.core.data
 
+import app.ultron.assistant.core.routine.RoutineRun
+import app.ultron.assistant.core.routine.RoutineDao
+import app.ultron.assistant.core.routine.Routine
+import app.ultron.assistant.core.profile.OWNER
 import androidx.room3.AutoMigration
 import androidx.room3.ColumnInfo
 import androidx.room3.Dao
@@ -23,6 +27,8 @@ data class Conversation(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val title: String,
     val updatedAt: Long,
+    /** Whose chat it is. */
+    @ColumnInfo(defaultValue = "1") val profile: Int = OWNER,
 )
 
 @Entity(
@@ -50,6 +56,7 @@ data class Memory(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     @ColumnInfo(collate = ColumnInfo.NOCASE) val text: String,
     val updatedAt: Long,
+    @ColumnInfo(defaultValue = "1") val profile: Int = OWNER,
 )
 
 @Dao
@@ -75,24 +82,33 @@ interface ChatDao {
     @Query("DELETE FROM Conversation WHERE id = :id")
     suspend fun delete(id: Long)
 
+    @Query("DELETE FROM Conversation WHERE profile = :profile")
+    suspend fun deleteProfile(profile: Int)
+
     /** [pattern] is a LIKE pattern with \ as its escape character. */
     @Query(
-        """SELECT * FROM Conversation WHERE id IN
+        """SELECT * FROM Conversation WHERE profile = :profile AND id IN
            (SELECT conversationId FROM Message WHERE text LIKE :pattern ESCAPE '\')
            ORDER BY updatedAt DESC""",
     )
-    fun search(pattern: String): Flow<List<Conversation>>
+    fun search(pattern: String, profile: Int): Flow<List<Conversation>>
 }
 
 @Dao
 interface MemoryDao {
     @Insert suspend fun add(memory: Memory): Long
 
-    @Query("SELECT * FROM Memory ORDER BY updatedAt DESC, id DESC")
-    fun all(): Flow<List<Memory>>
+    @Query("SELECT * FROM Memory WHERE profile = :profile ORDER BY updatedAt DESC, id DESC")
+    fun all(profile: Int): Flow<List<Memory>>
 
-    @Query("SELECT * FROM Memory ORDER BY updatedAt DESC, id DESC")
-    suspend fun allNow(): List<Memory>
+    @Query("SELECT * FROM Memory WHERE profile = :profile ORDER BY updatedAt DESC, id DESC")
+    suspend fun allNow(profile: Int): List<Memory>
+
+    @Query("SELECT * FROM Memory ORDER BY id")
+    suspend fun everyone(): List<Memory>
+
+    @Query("DELETE FROM Memory WHERE profile = :profile")
+    suspend fun deleteProfile(profile: Int)
 
     @Query("UPDATE Memory SET text = :text, updatedAt = :now WHERE id = :id")
     suspend fun update(id: Long, text: String, now: Long)
@@ -102,13 +118,14 @@ interface MemoryDao {
 }
 
 @Database(
-    entities = [Conversation::class, Message::class, Memory::class, UserList::class, ListItem::class, ChatMessage::class],
-    version = 4,
-    autoMigrations = [AutoMigration(1, 2), AutoMigration(2, 3), AutoMigration(3, 4)],
+    entities = [Conversation::class, Message::class, Memory::class, UserList::class, ListItem::class, ChatMessage::class, Routine::class, RoutineRun::class],
+    version = 5,
+    autoMigrations = [AutoMigration(1, 2), AutoMigration(2, 3), AutoMigration(3, 4), AutoMigration(4, 5)],
 )
 abstract class UltronDatabase : RoomDatabase() {
     abstract fun chats(): ChatDao
     abstract fun memories(): MemoryDao
     abstract fun lists(): ListDao
     abstract fun chatMessages(): ChatMessageDao
+    abstract fun routines(): RoutineDao
 }

@@ -20,6 +20,8 @@ data class BrainRequest(
     val actions: List<ActionDefinition>,
     /** For work that a small model on the phone cannot do well. */
     val needsCloud: Boolean = false,
+    /** For children. Google does not allow its cloud AI for people under 18. */
+    val onlyPhone: Boolean = false,
 )
 
 sealed interface BrainEvent {
@@ -37,6 +39,7 @@ interface Brain {
 
     /** False when only the small model on the phone can answer. */
     val cloudReady: Boolean get() = ready
+    val phoneReady: Boolean get() = false
 
     /** Throws [BrainException] when [key] does not work. */
     suspend fun test(key: String)

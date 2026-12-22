@@ -1,5 +1,7 @@
 package app.ultron.assistant.actions
 
+import app.ultron.assistant.core.action.OpenGate
+import app.ultron.assistant.core.action.Gate
 import android.accessibilityservice.AccessibilityService
 import android.content.ClipDescription
 import android.content.ClipboardManager
@@ -43,13 +45,14 @@ class AppActions @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val apps: AppFinder,
     private val navigator: Navigator,
+    private val gate: Gate = OpenGate,
 ) : ActionGroup {
     private val appName = text("app", "שם האפליקציה", "The app's name, as the user said it")
 
     /** Finds the app before anything happens. Asks when several fit. */
     private suspend fun choose(arguments: Arguments): Preparation {
         val wanted = arguments.text("app")
-        val found = apps.find(wanted)
+        val found = apps.find(wanted).filterNot { gate.blocksApp(it.packageName) }
         fun values(app: AppEntry) = mapOf("app" to app.name, "package" to app.packageName)
         return when (found.size) {
             0 -> Preparation.NotUnderstood(LocalizedText("לא מצאתי אפליקציה בשם $wanted.", "I could not find an app called $wanted."))

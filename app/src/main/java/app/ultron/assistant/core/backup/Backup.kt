@@ -1,0 +1,159 @@
+package app.ultron.assistant.core.backup
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
+import app.ultron.assistant.core.data.Memory
+import app.ultron.assistant.core.data.MemoryDao
+import app.ultron.assistant.core.lists.ListDao
+import app.ultron.assistant.core.lists.ListItem
+import app.ultron.assistant.core.lists.UserList
+import app.ultron.assistant.core.profile.GUEST
+import app.ultron.assistant.core.profile.OWNER
+import app.ultron.assistant.core.profile.ProfileKind
+import app.ultron.assistant.core.profile.Profiles
+import app.ultron.assistant.core.routine.PlaceBook
+import app.ultron.assistant.core.routine.Routine
+import app.ultron.assistant.core.routine.RoutineDao
+import app.ultron.assistant.core.routine.Routines
+import java.security.GeneralSecurityException
+import java.security.SecureRandom
+import java.time.LocalDate
+import javax.crypto.Cipher
+import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.GCMParameterSpec
+import javax.crypto.spec.PBEKeySpec
+import javax.crypto.spec.SecretKeySpec
+import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONException
+import org.json.JSONObject
+
+/** Locks a backup with a password that only the user knows. Ultron does not keep the password. */
+object BackupFile {
+    private val HEADER = "ULTRON-BACKUP-1\n".toByteArray()
+    private const val ROUNDS = 600_000
+    private const val SALT = 16
+    private const val IV = 12
+
+    fun seal(text: String, password: String): ByteArray {
+        val salt = ByteArray(SALT).also(SecureRandom()::nextBytes)
+        val iv = ByteArray(IV).also(SecureRandom()::nextBytes)
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, key(password, salt), GCMParameterSpec(128, iv)); updateAAD(HEADER) }
+        return HEADER + salt + iv + cipher.doFinal(text.toByteArray())
+    }
+
+    /** Null for a wrong password, a damaged file, or a file that is not a backup. */
+    fun open(file: ByteArray, password: String): String? {
+        if (file.size < HEADER.size + SALT + IV + 16 || !file.copyOf(HEADER.size).contentEquals(HEADER)) return null
+        val salt = file.copyOfRange(HEADER.size, HEADER.size + SALT)
+        val iv = file.copyOfRange(HEADER.size + SALT, HEADER.size + SALT + IV)
+        return try {
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.DECRYPT_MODE, key(password, salt), GCMParameterSpec(128, iv)); updateAAD(HEADER) }
+            String(cipher.doFinal(file, HEADER.size + SALT + IV, file.size - HEADER.size - SALT - IV))
+        } catch (_: GeneralSecurityException) {
+            null
+        }
+    }
+
+    private fun key(password: String, salt: ByteArray) =
+        SecretKeySpec(SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(PBEKeySpec(password.toCharArray(), salt, ROUNDS, 256)).encoded, "AES")
+}
+
+data class BackupContents(val date: String, val memories: Int, val lists: Int, val items: Int, val routines: Int, val places: Int, val people: Int, val settings: Int, internal val json: JSONObject)
+
+/** Memory, lists, routines, places, people and settings. Never keys, smart home tokens, voices, messages or chats. */
+class Backup @Inject constructor(
+    private val memories: MemoryDao, private val lists: ListDao, private val routineDao: RoutineDao, private val routines: Routines,
+    private val places: PlaceBook, private val profiles: Profiles, private val settings: DataStore<Preferences>,
+) {
+    suspend fun create(password: String): ByteArray = withContext(Dispatchers.Default) { BackupFile.seal(json().toString(), password) }
+
+    internal suspend fun json(): JSONObject {
+        fun <T> array(all: List<T>, one: (T) -> JSONObject) = JSONArray(all.map(one))
+        return JSONObject().put("version", 1).put("date", LocalDate.now().toString())
+            .put("memories", array(memories.everyone().filter { it.profile != GUEST }) { JSONObject().put("text", it.text).put("at", it.updatedAt).put("profile", it.profile) })
+            .put("lists", JSONArray(lists.listsNow().map { it.name }))
+            .put("items", array(lists.items().first()) { JSONObject().put("list", it.list).put("text", it.text).put("done", it.done) })
+            .put("routines", array(routineDao.allNow()) { JSONObject().put("name", it.name).put("trigger", it.trigger).put("steps", it.steps).put("on", it.enabled) })
+            .put("places", JSONArray(PlaceBook.write(places.places.value)))
+            .put("people", array(profiles.state.value.people) { JSONObject().put("id", it.id).put("name", it.name).put("kind", it.kind.name) })
+            .put("settings", JSONObject().also { all ->
+                settings.data.first().asMap().forEach { (key, value) ->
+                    all.put(key.name, JSONObject().put(value.javaClass.simpleName.takeIf { value !is Set<*> } ?: "Set", if (value is Set<*>) JSONArray(value) else value))
+                }
+            })
+    }
+
+    /** Null when the password is wrong or the file is damaged. Nothing is changed yet. */
+    suspend fun open(file: ByteArray, password: String): BackupContents? = withContext(Dispatchers.Default) {
+        val text = BackupFile.open(file, password) ?: return@withContext null
+        try {
+            val json = JSONObject(text)
+            if (json.getInt("version") != 1) return@withContext null
+            fun count(name: String) = json.getJSONArray(name).length()
+            BackupContents(json.getString("date"), count("memories"), count("lists"), count("items"), count("routines"), count("places"), count("people") - 2, json.getJSONObject("settings").length(), json)
+        } catch (_: JSONException) {
+            null
+        }
+    }
+
+    /** [replace] deletes what is on the phone first. Otherwise only what is missing is added, and settings stay. */
+    suspend fun restore(contents: BackupContents, replace: Boolean) {
+        val json = contents.json
+        fun all(name: String) = json.getJSONArray(name).let { list -> List(list.length()) { list.getJSONObject(it) } }
+        if (replace) {
+            profiles.state.value.people.filter { it.id > OWNER }.forEach { profiles.delete(it.id) }
+            memories.everyone().forEach { memories.delete(it.id) }
+            lists.items().first().forEach { lists.delete(it.id) }
+            lists.listsNow().forEach { lists.deleteList(it.name) }
+            routineDao.allNow().forEach { routines.delete(it.id) }
+            places.set(emptyList())
+        }
+        // The same person can have another number on this phone.
+        val people = all("people").associate { one ->
+            val kind = ProfileKind.valueOf(one.getString("kind"))
+            val old = one.getInt("id")
+            old to if (old <= OWNER) old else (profiles.state.value.people.find { it.kind == kind && it.name == one.getString("name") } ?: profiles.add(one.getString("name"), kind)).id
+        }
+        val known = memories.everyone().map { it.profile to it.text }.toMutableSet()
+        all("memories").forEach { one ->
+            val memory = Memory(text = one.getString("text"), updatedAt = one.getLong("at"), profile = people[one.getInt("profile")] ?: return@forEach)
+            if (known.add(memory.profile to memory.text)) memories.add(memory)
+        }
+        json.getJSONArray("lists").let { names -> repeat(names.length()) { lists.add(UserList(names.getString(it))) } }
+        val items = lists.items().first().map { it.list to it.text }.toMutableSet()
+        all("items").forEach { one -> ListItem(list = one.getString("list"), text = one.getString("text"), done = one.getBoolean("done")).let { if (items.add(it.list to it.text)) lists.add(it) } }
+        val before = routineDao.allNow().map { it.trigger to it.steps }.toMutableSet()
+        all("routines").forEach { one ->
+            Routine(name = one.getString("name"), trigger = one.getString("trigger"), steps = one.getString("steps"), enabled = one.getBoolean("on")).let { if (before.add(it.trigger to it.steps)) routineDao.add(it) }
+        }
+        PlaceBook.read(json.getJSONArray("places").toString()).filter { place -> places.places.value.none { it.name == place.name } }.forEach(places::save)
+        if (replace) settings.edit { saved -> saved.clear(); json.getJSONObject("settings").let { all -> all.keys().forEach { name -> put(saved, person(name, people) ?: return@forEach, all.getJSONObject(name)) } } }
+        routines.arm()
+    }
+
+    /** "speech_rate_p3" belongs to person 3, who may be person 2 here. */
+    private fun person(name: String, people: Map<Int, Int>): String? {
+        val old = Regex("(.+)_p(\\d+)").matchEntire(name) ?: return name
+        return people[old.groupValues[2].toInt()]?.let { "${old.groupValues[1]}_p$it" }
+    }
+
+    private fun put(saved: androidx.datastore.preferences.core.MutablePreferences, name: String, value: JSONObject) {
+        when (value.keys().next()) {
+            "Boolean" -> saved[booleanPreferencesKey(name)] = value.getBoolean("Boolean")
+            "Integer" -> saved[intPreferencesKey(name)] = value.getInt("Integer")
+            "Float" -> saved[floatPreferencesKey(name)] = value.getDouble("Float").toFloat()
+            "String" -> saved[stringPreferencesKey(name)] = value.getString("String")
+            "Set" -> saved[stringSetPreferencesKey(name)] = value.getJSONArray("Set").let { list -> List(list.length()) { list.getString(it) } }.toSet()
+        }
+    }
+}

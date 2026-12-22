@@ -1,5 +1,10 @@
 package app.ultron.assistant.ui.nav
 
+import app.ultron.assistant.ui.routine.RoutinesScreen
+import app.ultron.assistant.ui.routine.ProactiveScreen
+import app.ultron.assistant.ui.profile.ProfilesScreen
+import app.ultron.assistant.ui.profile.FeedbackScreen
+import app.ultron.assistant.ui.profile.BackupScreen
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -76,7 +81,8 @@ private const val CHAT_CAPABILITIES = "chat/capabilities"
 /** Screens that a command can open, by the names used in the phrase files. */
 private val SCREENS = mapOf(
     "lists" to Tab.LISTS.route, "ultron_settings" to Tab.SETTINGS.route, "messages" to Tab.MESSAGES.route, "chat" to CHAT_MAIN,
-    "history" to CHAT_HISTORY, "translate" to SettingsRoute.TRANSLATE, "offline" to SettingsRoute.OFFLINE, "capabilities" to CHAT_CAPABILITIES,
+    "history" to CHAT_HISTORY, "translate" to SettingsRoute.TRANSLATE, "offline" to SettingsRoute.OFFLINE, "routines" to SettingsRoute.ROUTINES, "profiles" to SettingsRoute.PROFILES,
+    "backup" to SettingsRoute.BACKUP, "feedback" to SettingsRoute.FEEDBACK, "capabilities" to CHAT_CAPABILITIES,
 )
 
 object SettingsRoute {
@@ -84,6 +90,11 @@ object SettingsRoute {
     const val OFFLINE = "settings/offline"
     const val HEARING_TEST = "settings/hearing_test"
     const val VOICE = "settings/voice"
+    const val ROUTINES = "settings/routines"
+    const val PROACTIVE = "settings/proactive"
+    const val PROFILES = "settings/profiles"
+    const val BACKUP = "settings/backup"
+    const val FEEDBACK = "settings/feedback"
     const val WAKE = "settings/wake"
     const val DICTATION = "settings/dictation"
     const val LOCK = "settings/lock"
@@ -160,6 +171,11 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
                 composable(SettingsRoute.BRAIN) { BrainScreen(back) }
                 composable(SettingsRoute.OFFLINE) { OfflineScreen(back, { nav.navigate(SettingsRoute.HEARING_TEST) }) }
                 composable(SettingsRoute.HEARING_TEST) { HearingTestScreen(back) }
+                composable(SettingsRoute.ROUTINES) { RoutinesScreen(back, openPermissions = { nav.navigate(SettingsRoute.PERMISSIONS) }) }
+                composable(SettingsRoute.PROACTIVE) { ProactiveScreen(back) }
+                composable(SettingsRoute.PROFILES) { ProfilesScreen(back, openOffline = { nav.navigate(SettingsRoute.OFFLINE) }) }
+                composable(SettingsRoute.BACKUP) { BackupScreen(back) }
+                composable(SettingsRoute.FEEDBACK) { FeedbackScreen(back) }
                 composable(SettingsRoute.VOICE) { VoiceScreen(back) }
                 composable(SettingsRoute.WAKE) { WakeScreen(back, openPermissions = { nav.navigate(SettingsRoute.PERMISSIONS) }) }
                 composable(SettingsRoute.DICTATION) { DictationScreen(back, openPermissions = { nav.navigate(SettingsRoute.PERMISSIONS) }) }

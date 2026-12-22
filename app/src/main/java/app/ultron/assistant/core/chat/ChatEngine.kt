@@ -1,5 +1,7 @@
 package app.ultron.assistant.core.chat
 
+import app.ultron.assistant.core.profile.WhoSpeaks
+import app.ultron.assistant.core.profile.CurrentProfile
 import app.ultron.assistant.core.action.ActionRegistry
 import app.ultron.assistant.core.action.ActionResult
 import app.ultron.assistant.core.action.LocalizedText
@@ -93,11 +95,14 @@ class ChatEngine @Inject constructor(
     private val texts: SpokenTexts,
     private val ringing: Ringing,
     @param:MainScope private val scope: CoroutineScope,
+    private val profile: CurrentProfile = CurrentProfile(),
+    private val who: WhoSpeaks? = null,
 ) {
     private val mutableState = MutableStateFlow(ChatState())
     val state: StateFlow<ChatState> = mutableState
     val speaking: StateFlow<Boolean> = speaker.speaking
 
+    private var talkingTo = profile.id.value
     private var answerJob: Job? = null
     private var listenJob: Job? = null
     /** Completed with the number of the chosen option, 0 for yes, or null for no. */
@@ -124,6 +129,25 @@ class ChatEngine @Inject constructor(
         startAnswer { handle(text, spoken) }
     }
 
+    /** A command that a routine prepared. It is only a suggestion, so the user is always asked. */
+    fun propose(text: String) = startAnswer {
+        val language = languageOf(text)
+        commands.parse(text).forEach { call ->
+            val asks = actions.find(call.id)?.needsConfirmation == true
+            if (!asks && ask(Question(LocalizedText("לבצע? \"${call.said}\"", "Do this? \"${call.said}\"")), language, speak = false) == null) return@forEach
+            val reply = runWithQuestions(call.id, call.arguments, language, speak = false)?.let { texts.result(it, language) } ?: Cancelled.inLanguage(language)
+            mutableState.update { it.copy(reply = reply, replyIsPrivate = true) }
+            chats.add(state.value.conversationId ?: chats.start(call.said).also { id -> mutableState.update { it.copy(conversationId = id) } }, fromUser = false, text = reply, localOnly = true)
+        }
+    }
+
+    /** Another person must not see or continue this chat. */
+    fun startOverForNewPerson() {
+        if (talkingTo == profile.id.value) return
+        talkingTo = profile.id.value
+        mutableState.update { it.copy(conversationId = null, reply = null, missing = emptySet()) }
+    }
+
     /** [option] is null for no, 0 for yes, or the number of the option. */
     fun answerQuestion(option: Int?) {
         confirmation?.complete(option)
@@ -146,7 +170,10 @@ class ChatEngine @Inject constructor(
                         SpeechEvent.Cancelled -> stopRinging()
                         is SpeechEvent.Partial -> mutableState.update { it.copy(heard = event.text) }
                         is SpeechEvent.Failed -> mutableState.update { it.copy(speechError = event.error) }
-                        is SpeechEvent.Final -> send(if (feed == null) event.text else withoutWakeWord(event.text), spoken = true)
+                        is SpeechEvent.Final -> {
+                            if (feed != null) who?.listenTo(feed.heard())
+                            send(if (feed == null) event.text else withoutWakeWord(event.text), spoken = true)
+                        }
                     }
                 }
             } finally {
@@ -206,6 +233,7 @@ class ChatEngine @Inject constructor(
     }
 
     private suspend fun handle(text: String, spoken: Boolean) {
+        startOverForNewPerson()
         val speak = spoken || settings.current().speakTypedReplies
         val calls = commands.parse(text)
         // Something the user asked to remember may be a password. Do not keep it in the history.
@@ -214,6 +242,13 @@ class ChatEngine @Inject constructor(
             mutableState.update { it.copy(conversationId = id) }
         }
         val message = chats.add(conversation, fromUser = true, text = saved, localOnly = calls.isNotEmpty())
+        if (calls.isEmpty() && actions.kids && !(actions.kidsChat && brain.phoneReady)) {
+            val reply = OnlyCommands.inLanguage(languageOf(text))
+            chats.add(conversation, fromUser = false, text = reply, localOnly = true)
+            mutableState.update { it.copy(reply = reply) }
+            if (speak) say(reply)
+            return
+        }
         if (calls.isEmpty()) return askBrain(conversation, text, speak)
         val language = languageOf(text)
         for (call in calls) {
@@ -225,7 +260,7 @@ class ChatEngine @Inject constructor(
                 // Keeps the first explanation when no other meaning fits either.
                 runWithQuestions(next.id, next.arguments, language, speak, byUser = true).let { if (it !is ActionResult.NotUnderstood) result = it }
             }
-            if (result is ActionResult.NotUnderstood && calls.size == 1 && brain.ready) {
+            if (result is ActionResult.NotUnderstood && calls.size == 1 && brain.ready && !actions.kids) {
                 // "Open your heart" sounded like a command, but there is no such app.
                 chats.shareWithCloud(message)
                 return askBrain(conversation, text, speak)
@@ -350,6 +385,7 @@ class ChatEngine @Inject constructor(
             .dropWhile { !it.fromUser }
             .map { BrainTurn(it.fromUser, it.text) }
         val facts = if (settings.current().shareMemories && !locked) memories.allNow().map { it.text } else emptyList()
+        if (actions.kids) return BrainRequest(kidsInstructions(), turns, emptyList(), onlyPhone = true)
         return BrainRequest(instructions(facts), turns, picker.pick(turns.filter { it.fromUser }.takeLast(2).map { it.text }))
     }
 
@@ -374,6 +410,7 @@ class ChatEngine @Inject constructor(
         private const val MAX_CONTEXT_MESSAGES = 20
         private const val MAX_CONTEXT_LETTERS = 12_000
         private const val REVEAL_MILLIS = 400L
+        val OnlyCommands = LocalizedText("במצב ילדים אני עוזר עם טיימר, פנס, שעה, מזג אוויר ועוד קצת.", "In Kids Mode I help with timers, the flashlight, the time, the weather and a few more things.")
         val Cancelled = LocalizedText("בסדר, לא עשיתי כלום.", "All right, I did nothing.")
     }
 }
@@ -404,6 +441,12 @@ internal fun parseYesNo(text: String): Boolean? =
         in NO -> false
         else -> null
     }
+
+/** A small model does not always follow this, so the parent has to turn chat on. */
+internal fun kidsInstructions(): String =
+    "You are Ultron, a kind helper talking with a child. Answer in the child's language, Hebrew or English, in one or two short simple sentences. " +
+        "Never talk about violence, sex, drugs, weapons, gambling, dieting or scary things: say kindly that this is a question for a parent. " +
+        "If the child is sad, hurt or in danger, tell them to go to a parent or another trusted adult now. Never ask for a name, address, school, photo or phone number."
 
 internal fun instructions(facts: List<String>): String = buildString {
     appendLine("You are Ultron, a helpful voice assistant in an Android phone app. You are friendly and calm.")
