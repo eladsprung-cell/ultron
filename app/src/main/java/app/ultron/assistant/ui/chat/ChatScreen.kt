@@ -33,9 +33,11 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -45,7 +47,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -59,20 +60,20 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ultron.assistant.R
-import app.ultron.assistant.core.action.LocalizedText
 import app.ultron.assistant.core.brain.BrainError
 import app.ultron.assistant.core.chat.ChatState
+import app.ultron.assistant.core.chat.Question
 import app.ultron.assistant.core.chat.message
 import app.ultron.assistant.core.data.Message
-import app.ultron.assistant.core.speech.Language
 import app.ultron.assistant.core.speech.SpeechError
 import app.ultron.assistant.ui.components.BigButton
 import app.ultron.assistant.ui.components.Hint
 import app.ultron.assistant.ui.core.CoreState
 import app.ultron.assistant.ui.core.UltronCore
+import app.ultron.assistant.ui.lists.screenLanguage
 
 @Composable
-fun ChatScreen(openHistory: () -> Unit, viewModel: ChatViewModel = hiltViewModel()) {
+fun ChatScreen(openHistory: () -> Unit, openPermissions: () -> Unit, viewModel: ChatViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val speaking by viewModel.speaking.collectAsStateWithLifecycle()
     val messages by viewModel.messages.collectAsStateWithLifecycle()
@@ -98,7 +99,8 @@ fun ChatScreen(openHistory: () -> Unit, viewModel: ChatViewModel = hiltViewModel
             }
         }
         Notices(state, viewModel::clearNotices)
-        state.question?.let { Question(it, viewModel::answerQuestion) }
+        state.question?.let { QuestionCard(it, viewModel::answerQuestion) }
+        if (state.missing.isNotEmpty()) Box(Modifier.padding(horizontal = 16.dp)) { BigButton(R.string.open_permissions, onClick = openPermissions) }
         InputRow(busy, viewModel::send, viewModel::stop, listen)
     }
 }
@@ -237,17 +239,24 @@ private fun Notices(state: ChatState, clear: () -> Unit) {
 }
 
 @Composable
-private fun Question(question: LocalizedText, answer: (Boolean) -> Unit) = Surface(
+private fun QuestionCard(question: Question, answer: (Int?) -> Unit) = Surface(
     Modifier.fillMaxWidth().padding(16.dp).semantics { liveRegion = LiveRegionMode.Assertive },
     shape = RoundedCornerShape(18.dp),
     color = MaterialTheme.colorScheme.surfaceContainerHigh,
 ) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        val language = Language.of(LocalConfiguration.current.locales[0].language) ?: Language.ENGLISH
-        Text(question.inLanguage(language), style = MaterialTheme.typography.titleMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.weight(1f)) { BigButton(R.string.yes) { answer(true) } }
-            Box(Modifier.weight(1f)) { BigButton(R.string.no) { answer(false) } }
+        val language = screenLanguage()
+        Text(question.text.inLanguage(language), style = MaterialTheme.typography.titleMedium)
+        if (question.options.isEmpty()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.weight(1f)) { BigButton(R.string.yes) { answer(0) } }
+                Box(Modifier.weight(1f)) { BigButton(R.string.no) { answer(null) } }
+            }
+        } else {
+            question.options.forEachIndexed { i, option ->
+                OutlinedButton({ answer(i) }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("${i + 1}. ${option.inLanguage(language)}") }
+            }
+            TextButton({ answer(null) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.cancel)) }
         }
     }
 }

@@ -1,0 +1,339 @@
+# Apps, navigation, screen, clipboard, calls and phone status.
+
+[open_app]
+en (open|launch|start|run|go to) [the] {app:name} [app]
+he (תפתח|תפתחי|תפתחו|פתח|פתחי|לפתוח) [לי] [את] {app:name}
+he (תפתח|תפתחי|פתח|פתחי) [לי] [את] (אפליקציית|האפליקציה|אפליקציה) {app:name}
+he (תפעיל|תפעילי|הפעל|הפעילי|תעבור|תעברי|תכנס|תכנסי|תיכנס|תיכנסי) ל{app:name}
+he (תפעיל|תפעילי|הפעל|הפעילי) את (אפליקציית|האפליקציה) {app:name}
+
+[app_info]
+en (open|show) (the|) app info (for|of) {app:name}
+en (open|show) {app:name} app (info|settings)
+he (תפתח|תפתחי|פתח|פתחי) [את] (פרטי|הגדרות) (האפליקציה|אפליקציית|האפליקציה של) {app:name}
+he (תפתח|תפתחי|פתח|פתחי) את המידע על [האפליקציה] {app:name}
+
+[app_uninstall]
+en (uninstall|delete the app|remove the app) {app:name}
+en (uninstall|delete|remove) [the] {app:name} app
+he (תסיר|תסירי|הסר|הסירי|תמחק|תמחקי|מחק|מחקי) את (האפליקציה|אפליקציית) {app:name}
+he (תסיר|תסירי|הסר|הסירי) התקנה של {app:name}
+
+[open_camera]
+-> mode=photo
+en (open|start|launch) [the] camera
+en take (a|) (photo|picture)
+he (תפתח|תפתחי|פתח|פתחי|תפעיל|תפעילי) [לי] [את] (המצלמה)
+he (תפתח|תפתחי|פתח|פתחי) מצלמה
+he (תצלם|תצלמי|צלם|צלמי) תמונה
+-> mode=video
+en (open|start) [the] video camera
+en (record|take|shoot|film) (a|) video
+he (תצלם|תצלמי|צלם|צלמי|תקליט|תקליטי) (סרטון|וידאו|וידיאו|סרט)
+he (תפתח|תפתחי|פתח|פתחי) מצלמת (וידאו|וידיאו)
+
+[open_settings]
+-> page=main
+en (open|show|go to) [the] [phone|system|android] settings
+he (תפתח|תפתחי|תפתחו|פתח|פתחי|לפתוח) [לי] [את] [ה]הגדרות
+he (תפתח|תפתחי|פתח|פתחי) את הגדרות (הטלפון|המכשיר|המערכת)
+-> page=display
+en (open|show|go to) [the] (display|screen) settings
+he (תפתח|תפתחי|פתח|פתחי) [את] הגדרות [ה](תצוגה|מסך)
+-> page=sound
+en (open|show|go to) [the] (sound|volume|audio) settings
+he (תפתח|תפתחי|פתח|פתחי) [את] הגדרות [ה](צליל|סאונד|שמע|צלילים)
+-> page=battery
+en (open|show|go to) [the] battery (settings|usage)
+he (תפתח|תפתחי|פתח|פתחי) [את] הגדרות [ה]סוללה
+-> page=storage
+en (open|show|go to) [the] storage settings
+he (תפתח|תפתחי|פתח|פתחי) [את] הגדרות [ה]אחסון
+-> page=apps
+en (open|show|go to) [the] (app|apps|application) settings
+he (תפתח|תפתחי|פתח|פתחי) [את] הגדרות [ה](אפליקציות|יישומים)
+-> page=notifications
+en (open|show|go to) [the] notification settings
+he (תפתח|תפתחי|פתח|פתחי) [את] הגדרות [ה](התראות|נוטיפיקציות)
+-> page=security
+en (open|show|go to) [the] (security|lock screen|fingerprint) settings
+he (תפתח|תפתחי|פתח|פתחי) [את] הגדרות [ה](אבטחה|נעילה|טביעת אצבע)
+-> page=privacy
+en (open|show|go to) [the] privacy settings
+he (תפתח|תפתחי|פתח|פתחי) [את] הגדרות [ה]פרטיות
+-> page=location
+en (open|show|go to) [the] location settings
+en (turn on|turn off|switch on|switch off) [the] (location|gps)
+he (תפתח|תפתחי|פתח|פתחי) [את] הגדרות [ה]מיקום
+he (תדליק|תדליקי|תפעיל|תפעילי|תכבה|תכבי) [את] (המיקום|הגיפיאס|הgps)
+-> page=accessibility
+en (open|show|go to) [the] accessibility settings
+he (תפתח|תפתחי|פתח|פתחי) [את] הגדרות [ה]נגישות
+-> page=language
+en (open|show|go to) [the] (language|keyboard) settings
+he (תפתח|תפתחי|פתח|פתחי) [את] הגדרות [ה](שפה|שפות|מקלדת)
+-> page=date
+en (open|show|go to) [the] (date|time|date and time) settings
+he (תפתח|תפתחי|פתח|פתחי) [את] הגדרות [ה](תאריך|שעה|תאריך והשעה)
+-> page=accounts
+en (open|show|go to) [the] account[s] settings
+he (תפתח|תפתחי|פתח|פתחי) [את] הגדרות [ה](חשבונות|חשבון)
+-> page=wallpaper
+en (change|set) [the|my] (wallpaper|background)
+he (תחליף|תחליפי|תשנה|תשני|החלף|החליפי) [את] (הרקע|טפט|הטפט|תמונת הרקע)
+-> page=update
+en (check for|open) (system|software|phone|android) updates
+he (תבדוק|תבדקי|בדוק|בדקי) אם יש עדכון (לטלפון|למערכת|תוכנה)
+he (תפתח|תפתחי|פתח|פתחי) [את] עדכוני (התוכנה|המערכת)
+-> page=about
+en (show|open) about phone
+en (open|show) [the] (phone|device) (info|information)
+he (תפתח|תפתחי|פתח|פתחי|תראה לי|תראי לי) [את] (אודות הטלפון|פרטי הטלפון)
+-> page=developer
+en (open|show|go to) [the] developer (settings|options)
+he (תפתח|תפתחי|פתח|פתחי) [את] אפשרויות (מפתח|מפתחים|המפתחים|למפתחים)
+-> page=default_apps
+en (open|change) [the] default apps [settings]
+he (תפתח|תפתחי|פתח|פתחי|תשנה|תשני) [את] אפליקציות ברירת [ה]מחדל
+
+[open_connection]
+-> kind=wifi
+en (turn on|turn off|switch on|switch off|enable|disable|open|toggle) [the] (wifi|wi-fi|wireless)
+en (open|show) (wifi|wi-fi) settings
+en (connect to|change) [the] (wifi|wi-fi)
+he (תדליק|תדליקי|תפעיל|תפעילי|תכבה|תכבי|הדלק|כבה|תנתק|תנתקי|תפתח|תפתחי|תחבר|תחברי) [את] (הוויפי|הוואיפי|הויפי|הואיפי|הווייפיי|הwifi|הwi-fi|וויפי|ויפי|וואיפי|wifi|wi-fi|האינטרנט האלחוטי)
+he (תפתח|תפתחי|פתח|פתחי) [את] הגדרות [ה](וויפי|ויפי|וואיפי|wifi|wi-fi)
+-> kind=mobile_data
+en (turn on|turn off|switch on|switch off|enable|disable) [the] (mobile data|cellular|cellular data|data)
+en (open|show) (mobile|cellular|data) [data] settings
+he (תדליק|תדליקי|תפעיל|תפעילי|תכבה|תכבי|הדלק|כבה|תנתק|תנתקי) [את] (הנתונים הסלולריים|הנתונים הסלולאריים|נתונים סלולריים|הגלישה הסלולרית|הנתונים הניידים|הגלישה|הסלולרי)
+he (תפתח|תפתחי|פתח|פתחי) [את] הגדרות [ה](סלולר|נתונים|גלישה)
+-> kind=airplane
+en (turn on|turn off|switch on|switch off|enable|disable) [the] (airplane|flight|aeroplane) mode
+en (go into|put the phone in|put my phone in) (airplane|flight) mode
+he (תדליק|תדליקי|תפעיל|תפעילי|תכבה|תכבי|הדלק|כבה|תעבור ל|תעברי ל|תצא מ|תצאי מ) [את] (מצב טיסה|מצב הטיסה)
+he (תעביר|תעבירי) [את הטלפון] למצב טיסה
+he מצב טיסה
+-> kind=bluetooth
+en (turn on|turn off|switch on|switch off|enable|disable|open) [the] bluetooth
+en (open|show) bluetooth settings
+en connect [a|my] bluetooth [device|headphones|speaker]
+he (תדליק|תדליקי|תפעיל|תפעילי|תכבה|תכבי|הדלק|כבה|תנתק|תנתקי|תפתח|תפתחי) [את] (הבלוטות|הבלוטוס|בלוטות|הbluetooth|bluetooth|שן כחולה)
+he (תפתח|תפתחי|פתח|פתחי) [את] הגדרות [ה](בלוטות|בלוטוס|bluetooth)
+-> kind=hotspot
+en (turn on|turn off|switch on|switch off|enable|disable|open) [the|my] (hotspot|mobile hotspot|tethering)
+he (תדליק|תדליקי|תפעיל|תפעילי|תכבה|תכבי|תפתח|תפתחי) [את] (הנקודה החמה|נקודה חמה|נקודת הגישה|ההוטספוט|הוטספוט|שיתוף האינטרנט)
+-> kind=nfc
+en (turn on|turn off|switch on|switch off|enable|disable|open) [the] nfc
+he (תדליק|תדליקי|תפעיל|תפעילי|תכבה|תכבי|תפתח|תפתחי) [את] [ה]nfc
+
+[go_home]
+en (go|go to|go to the|return|take me|return to the) home [screen]
+en home screen
+he (תחזור|תחזרי|חזור|חזרי|לחזור|תעבור|תעברי|לך|לכי) (למסך הבית|הביתה למסך|לדף הבית|למסך הראשי)
+he מסך [ה]בית
+he (תצא|תצאי) מהאפליקציה
+
+[go_back]
+en (go|navigate|press|step) back
+en back
+he (תחזור|תחזרי|חזור|חזרי|לחזור|לך|תלך|תלכי) (אחורה|למסך הקודם|לדף הקודם|חזרה)
+he (תחזור|תחזרי|חזור|חזרי)
+he אחורה
+
+[recent_apps]
+en (show|open|show me) [the|my|all] (recent apps|recents|open apps|running apps)
+en (task switcher|app switcher|recent apps)
+he (תראה|תראי|תפתח|תפתחי|הצג|הציגי) [לי] [את] (האפליקציות האחרונות|האפליקציות הפתוחות|האפליקציות שפתוחות|אפליקציות אחרונות)
+he אפליקציות (אחרונות|פתוחות)
+
+[previous_app]
+en (switch|go|go back|return|switch back) to [the|my] (previous|last|other) app
+en switch app[s]
+he (תחזור|תחזרי|תעבור|תעברי|חזור|חזרי|עבור|עברי) לאפליקציה (הקודמת|האחרונה|השנייה)
+he (תחליף|תחליפי|החלף|החליפי) אפליקציה
+
+[open_notifications]
+en (open|show|pull down|show me) [the|my] (notifications|notification shade|notification panel|notification bar)
+he (תפתח|תפתחי|פתח|פתחי|תוריד|תורידי|תראה לי|תראי לי|הצג|הציגי) [את] (ההתראות|חלונית ההתראות|מסך ההתראות|שורת ההתראות|לוח ההתראות)
+
+[open_quick_settings]
+en (open|show|pull down) [the] (quick settings|quick panel|control panel)
+he (תפתח|תפתחי|פתח|פתחי|תוריד|תורידי|תראה לי|תראי לי) [את] (ההגדרות המהירות|הגדרות מהירות|הלוח המהיר|לוח מהיר|חלונית ההגדרות המהירות)
+
+[close_shade]
+en (close|hide|dismiss) [the|my] (notifications|notification shade|notification panel|quick settings|quick panel)
+he (תסגור|תסגרי|סגור|סגרי|תעלים|תעלימי) [את] (ההתראות|חלונית ההתראות|לוח ההתראות|ההגדרות המהירות|הלוח המהיר)
+
+[scroll]
+-> direction=down
+en (scroll|move|page|swipe) down [a bit|a little|more]
+en scroll
+he (תגלול|תגללי|גלול|גללי|לגלול|תזוז|תזוזי) [קצת|עוד] (למטה|מטה)
+he (תגלול|תגללי|גלול|גללי) למטה [קצת|עוד]
+he (תרד|תרדי|רד|רדי) [קצת|עוד] למטה
+-> direction=up
+en (scroll|move|page|swipe) up [a bit|a little|more]
+he (תגלול|תגללי|גלול|גללי|לגלול|תזוז|תזוזי) [קצת|עוד] (למעלה|מעלה)
+he (תגלול|תגללי|גלול|גללי) למעלה [קצת|עוד]
+he (תעלה|תעלי|עלה|עלי) [קצת|עוד] למעלה
+-> direction=top
+en (scroll|go|jump) [all the way] to the top
+en scroll all the way up
+he (תגלול|תגללי|גלול|גללי|תחזור|תחזרי|לך|תעלה|תעלי) (לראש הדף|לתחילת הדף|להתחלה|לגמרי למעלה|עד למעלה|הכי למעלה)
+-> direction=bottom
+en (scroll|go|jump) [all the way] to the (bottom|end)
+en scroll all the way down
+he (תגלול|תגללי|גלול|גללי|לך|תרד|תרדי) (לסוף הדף|לתחתית|לתחתית הדף|לסוף|לגמרי למטה|עד למטה|הכי למטה)
+-> direction=left
+en (scroll|swipe) left
+he (תגלול|תגללי|גלול|גללי|תחליק|תחליקי|החלק|החליקי) שמאלה
+-> direction=right
+en (scroll|swipe) right
+he (תגלול|תגללי|גלול|גללי|תחליק|תחליקי|החלק|החליקי) ימינה
+
+[lock_phone]
+en lock [the|my] (phone|screen|device)
+en (turn off|switch off) [the|my] screen
+he (תנעל|תנעלי|נעל|נעלי|לנעול) [את] (הטלפון|המסך|המכשיר|הפלאפון|הנייד)
+he (תכבה|תכבי|כבה|כבי|לכבות) [את] המסך
+
+[take_screenshot]
+en (take|grab|capture|make) (a|) (screenshot|screen shot|screen capture)
+en screenshot [this|the screen]
+en capture [the|my] screen
+he (תצלם|תצלמי|צלם|צלמי|לצלם) [את] (המסך|מסך)
+he (תעשה|תעשי|עשה|עשי|קח|תיקח|תיקחי) (צילום מסך|סקרינשוט)
+he (צילום מסך|סקרינשוט)
+
+[power_menu]
+en (open|show) [the] power (menu|options)
+en (restart|reboot|power off|shut down) [the|my] (phone|device)
+en turn off (the|my) (phone|device)
+he (תפתח|תפתחי|פתח|פתחי) [את] תפריט (הכיבוי|ההפעלה)
+he (תכבה|תכבי|כבה|כבי|תפעיל מחדש|תפעילי מחדש|לכבות) את (הטלפון|המכשיר|הפלאפון)
+he (תעשה|תעשי) (ריסטארט|הפעלה מחדש) [לטלפון|למכשיר]
+
+[split_screen]
+en (open|start|turn on|toggle|exit|stop|close) [the] split screen [mode]
+en split [the] screen
+he (תפצל|תפצלי|פצל|פצלי|לפצל) [את] (המסך|מסך)
+he (תפתח|תפתחי|תסגור|תסגרי|תפעיל|תפעילי) [את] (מסך מפוצל|המסך המפוצל)
+
+[clipboard_copy]
+en copy [this|that|it|the text|the selected text|the selection]
+he (תעתיק|תעתיקי|תעתיקו|העתק|העתיקי|להעתיק) [את זה|את הטקסט|את מה שמסומן|את הטקסט המסומן]
+
+[clipboard_cut]
+en cut [this|that|it|the text|the selected text]
+he (תגזור|תגזרי|גזור|גזרי|לגזור) [את זה|את הטקסט|את הטקסט המסומן]
+
+[clipboard_paste]
+en paste [it|this|that|here|the text]
+he (תדביק|תדביקי|תדביקו|הדבק|הדביקי|להדביק) [כאן|פה|את זה|את הטקסט]
+
+[select_all]
+en select (all|everything|all the text|all text)
+he (תבחר|תבחרי|תסמן|תסמני|בחר|בחרי|סמן|סמני|לבחור|לסמן) [את] (הכל|הכול|כל הטקסט)
+
+[clipboard_read]
+en (whats|what is) (on|in) [the|my] clipboard
+en (read|show|show me|read me) [the|my] clipboard
+en what did i copy
+he מה [יש] (בלוח|בלוח ההעתקה|בלוח הגזירים|בקליפבורד)
+he מה העתקתי
+he (תקריא|תקריאי|הקרא|הקריאי|תראה לי|תראי לי) [את] (הלוח|לוח ההעתקה|מה שהעתקתי|מה שבלוח)
+
+[clipboard_clear]
+en (clear|empty|erase) [the|my] clipboard
+he (תנקה|תנקי|נקה|נקי|תרוקן|תרוקני|תמחק|תמחקי) [את] (הלוח|לוח ההעתקה|הקליפבורד)
+
+[call_contact]
+en (call|phone|dial|ring) {contact:name}
+en (make a|make|place a) (call|phone call) to {contact:name}
+en give {contact:name} a call
+he (תתקשר|תתקשרי|תתקשרו|התקשר|התקשרי|להתקשר|תחייג|תחייגי|חייג|חייגי|לחייג|תצלצל|תצלצלי|צלצל|צלצלי) (אל|ל) {contact:name}
+he (תתקשר|תתקשרי|תתקשרו|התקשר|התקשרי|להתקשר|תחייג|תחייגי|חייג|חייגי|לחייג|תצלצל|תצלצלי|צלצל|צלצלי) (אל |)ל{contact:name}
+he (תתקשר|תתקשרי|התקשר|התקשרי|תחייג|תחייגי|חייג|חייגי) אל {contact:name}
+he (שיחה|שיחת טלפון) (אל |עם |ל){contact:name}
+
+[open_dialer]
+en (open|show) [the] (dialer|keypad|dial pad|phone app)
+he (תפתח|תפתחי|פתח|פתחי) [את] (החייגן|המקשים|לוח החיוג|חייגן|אפליקציית הטלפון)
+
+[find_phone]
+en where is my phone
+en (wheres|where are you|find) my phone
+en (find|locate|ring) (my|the) (phone|device|mobile)
+en i (cant|cannot|can not) find my phone
+en i lost my phone
+he (איפה|היכן) (הטלפון|הפלאפון|הנייד|המכשיר|הסמארטפון) [שלי]
+he (תמצא|תמצאי|מצא|מצאי|תצלצל ל|תצלצלי ל|תאתר|תאתרי) [לי] [את] (הטלפון|הפלאפון|הנייד|המכשיר) [שלי]
+he (אני לא מוצא|אני לא מוצאת|לא מוצא|לא מוצאת|איבדתי) את (הטלפון|הפלאפון|הנייד) [שלי]
+
+[capabilities]
+en what can (you|i) (do|ask|say) [you]
+en (what are|show me|show|list) (your|all your|the|all) (commands|abilities|features|capabilities)
+en what (do you know how to do|are you able to do|else can you do)
+en help [me]
+he מה (אתה|את) (יודע|יודעת|יכול|יכולה|מסוגל|מסוגלת) (לעשות|לעזור)
+he (מה אפשר לבקש|מה אפשר לשאול|מה אפשר להגיד|מה אפשר לומר) [ממך|אותך|לך]
+he (תראה|תראי|הצג|הציגי) [לי] [את] (הפקודות|כל הפקודות|היכולות שלך|רשימת הפקודות)
+he (עזרה|איך אתה יכול לעזור|איך את יכולה לעזור|במה אתה יכול לעזור|במה את יכולה לעזור)
+
+[battery_status]
+en (how much|whats my|what is my|whats the|what is the|check|check the|check my) battery [level|percentage|do i have|is left|left|do i have left]
+en (battery|battery level|battery status)
+en is my phone charging
+he כמה (סוללה|בטרייה|אחוזים) (יש|נשאר|נשארה|נשארו|יש לי|נשארה לי|נשארו לי) [לי|בטלפון]
+he (מה מצב|מה מצב ה|מה אחוז ה)(סוללה|הסוללה|בטרייה|הבטרייה)
+he מצב [ה]סוללה
+he [האם] הטלפון (נטען|בטעינה)
+
+[current_time]
+en (what time is it|whats the time|what is the time|tell me the time|what time)
+en (do you have|give me) the time
+he מה השעה [אצלך|בבקשה]
+he (תגיד|תגידי) [לי] מה השעה
+he (מה הזמן|איזו שעה עכשיו|איזה שעה עכשיו|מה השעה עכשיו)
+
+[current_date]
+en (whats|what is) (the date|todays date|the date today)
+en what (day|date) is (it|today) [today]
+he (מה התאריך|איזה תאריך) [היום]
+he איזה יום [היום|היום בשבוע]
+he (תגיד|תגידי) [לי] (מה התאריך|איזה יום היום)
+
+[storage_status]
+en how much (storage|space|free space|memory) (do i have|is left|is free|do i have left)
+en (check|check my|whats my|show my) (storage|free space)
+he כמה (מקום|אחסון|זיכרון) (פנוי|נשאר|יש|נשאר פנוי) [לי|בטלפון|לי בטלפון]
+he מה מצב האחסון
+
+[connection_status]
+en am i (online|connected|connected to the internet|offline)
+en (is there|do i have) (internet|an internet connection|a connection|wifi)
+en (check|check my|whats my) (internet|connection|internet connection)
+he (יש|האם יש|יש לי) (אינטרנט|חיבור|חיבור לאינטרנט|קליטה)
+he (אני|האם אני|הטלפון) (מחובר|מחוברת) לאינטרנט
+he מה מצב (האינטרנט|החיבור|הרשת)
+
+[device_info]
+en (what phone|which phone|what device) is this
+en (what|which) android version (do i have|is this|am i on)
+he (איזה טלפון|איזה מכשיר|איזה דגם) (זה|יש לי)
+he איזו גרסת אנדרואיד [יש לי|זו|זאת]
+
+[open_screen]
+-> screen=lists
+en (open|show|show me|go to) [my|the] lists
+he (תפתח|תפתחי|תראה לי|תראי לי|הצג|הציגי) [את] (הרשימות|הרשימות שלי|כל הרשימות)
+-> screen=ultron_settings
+en (open|show) (ultron|your) settings
+he (תפתח|תפתחי|תראה לי|תראי לי) [את] (ההגדרות שלך|הגדרות אולטרון|ההגדרות של אולטרון)
+-> screen=chat
+en (open|show) (the|our) chat
+he (תפתח|תפתחי) [את] הצאט
+-> screen=history
+en (open|show|show me) (chat history|my chats|my old chats|old chats)
+he (תפתח|תפתחי|תראה לי|תראי לי) [את] (היסטוריית השיחות|השיחות הקודמות|השיחות הישנות)

@@ -1,0 +1,171 @@
+# Timers, alarms, stopwatch and reminders.
+
+[timer_start]
+en (set|start|create|make|run|begin) (a|the|another|) timer for {seconds:duration}
+en (set|start|create|make|give me) (a|an|another|) {seconds:duration} timer
+en timer [for] {seconds:duration}
+en {seconds:duration} timer
+en (time|count down) {seconds:duration}
+en (set|start|create|make) (a|an|another|) {name:text} timer for {seconds:duration}
+en (set|start|create|make) (a|another|) timer (called|named) {name:text} for {seconds:duration}
+en (set|start|create|make) (a|another|) timer for {seconds:duration} (called|named|for the|for) {name:text}
+he (תשים|תשימי|שים|שימי|תפעיל|תפעילי|הפעל|הפעילי|תכוון|תכווני|תגדיר|תגדירי|תתחיל|תתחילי|תעשה|תעשי|תוסיף|תוסיפי|תקבע|תקבעי|להפעיל|לשים) [לי] [עוד] [את ה]טיימר (ל|של |על |למשך ){seconds:duration}
+he טיימר (|ל|של |על ){seconds:duration}
+he (תשים|תשימי|שים|שימי|תפעיל|תפעילי|הפעל|הפעילי|תכוון|תכווני|תגדיר|תגדירי) [לי] טיימר (ל|של |על ){seconds:duration} (בשם |ל|עבור ){name:text}
+he (תשים|תשימי|שים|שימי|תפעיל|תפעילי|הפעל|הפעילי|תכוון|תכווני) [לי] טיימר (בשם |ל){name:text} (ל|של |על ){seconds:duration}
+he (תמדוד|תמדדי|תספור|תספרי) [לי] {seconds:duration}
+
+[timer_cancel]
+en (cancel|stop|delete|remove|end|clear) [the|my] timer
+en (cancel|stop|delete|remove|end) [the|my] {name:name} timer
+he (תבטל|תבטלי|בטל|בטלי|תעצור|תעצרי|עצור|עצרי|תמחק|תמחקי|מחק|מחקי|תפסיק|תפסיקי|תכבה|תכבי|כבה|כבי) [את] הטיימר
+he (תבטל|תבטלי|בטל|בטלי|תעצור|תעצרי|עצור|עצרי|תמחק|תמחקי|מחק|מחקי|תכבה|תכבי) [את] (הטיימר|טיימר) (של |ל|בשם ){name:name}
+
+[timer_cancel_all]
+en (cancel|stop|delete|remove|clear) (all|all the|all my) timers
+he (תבטל|תבטלי|בטל|בטלי|תעצור|תעצרי|תמחק|תמחקי|מחק|מחקי|תכבה|תכבי) את כל הטיימרים
+
+[timer_pause]
+en (pause|hold|freeze) [the|my] timer
+en (pause|hold) [the|my] {name:name} timer
+he (תשהה|תשהי|השהה|השהי|תקפיא|תקפיאי) [את] הטיימר
+he (תעצור|תעצרי) [את] הטיימר (לרגע|רגע|זמנית)
+he (תשהה|תשהי|השהה|השהי) [את] (הטיימר|טיימר) (של |ל){name:name}
+
+[timer_resume]
+en (resume|continue|unpause|restart) [the|my] timer
+en (resume|continue|unpause) [the|my] {name:name} timer
+he (תמשיך|תמשיכי|המשך|המשיכי|תחדש|תחדשי|חדש|חדשי) [את] הטיימר
+he (תמשיך|תמשיכי|המשך|המשיכי) [את] (הטיימר|טיימר) (של |ל){name:name}
+
+[timer_add]
+en add {seconds:duration} to [the|my] timer
+en (extend|lengthen) [the|my] timer by {seconds:duration}
+en add {seconds:duration} to [the|my] {name:name} timer
+he (תוסיף|תוסיפי|הוסף|הוסיפי) [עוד] {seconds:duration} לטיימר
+he (תאריך|תאריכי) את הטיימר ב{seconds:duration}
+
+[timer_status]
+en how (much time|long) (is|) (left|remaining) [on|in] [the|my] timer
+en how (much time|long) is (left|remaining)
+en (check|show|show me|open|list) [the|my] timer[s]
+en (what timers|which timers) (do i have|are running)
+he כמה זמן (נשאר|נותר) [לי] [בטיימר|לטיימר]
+he (תראה|תראי|הצג|הציגי|תפתח|תפתחי) [לי] [את] הטיימרים
+he (מה מצב הטיימר|אילו טיימרים יש|איזה טיימרים יש|איזה טיימרים פועלים)
+
+[alarm_set]
+en (set|create|make|add) (an|the|another|) alarm (for|at) {time:time}
+en (set|create|make|add) (an|) alarm {time:time}
+en (wake me up|wake me|get me up) [at|by] {time:time}
+en alarm [for|at] {time:time}
+en (set|create|make|add) (an|another|) alarm (for|at) {time:time} {days:days}
+en (set|create|make|add) (an|) alarm {days:days} (for|at) {time:time}
+en (wake me up|wake me) {days:days} at {time:time}
+en (wake me up|wake me) at {time:time} {days:days}
+en (set|create|make|add) (an|another|) alarm (for|at) {time:time} (called|named) {name:text}
+he (תשים|תשימי|שים|שימי|תכוון|תכווני|כוון|כווני|תקבע|תקבעי|תגדיר|תגדירי|תפעיל|תפעילי|להעמיד|תעמיד|תעמידי) [לי] (שעון מעורר|שעון|השכמה|אזעקה|מעורר|שעון המעורר) (|ל|על |ב|לשעה |בשעה ){time:time}
+he (תעיר|תעירי|להעיר) אותי (|ב|בשעה ){time:time}
+he (שעון מעורר|השכמה|שעון) (|ל|ב|לשעה |בשעה ){time:time}
+he (תשים|תשימי|שים|שימי|תכוון|תכווני|תקבע|תקבעי|תגדיר|תגדירי) [לי] (שעון מעורר|שעון|השכמה) {days:days} (ל|ב|לשעה |בשעה ){time:time}
+he (תשים|תשימי|שים|שימי|תכוון|תכווני|תקבע|תקבעי|תגדיר|תגדירי) [לי] (שעון מעורר|שעון|השכמה) (ל|ב|לשעה |בשעה ){time:time} {days:days}
+he (תעיר|תעירי) אותי {days:days} (ב|בשעה ){time:time}
+he (תעיר|תעירי) אותי (ב|בשעה ){time:time} {days:days}
+
+[alarm_cancel]
+en (cancel|delete|remove|turn off|disable) [the|my] alarm
+en (cancel|delete|remove|turn off|disable) [the|my] {time:time} alarm
+en (cancel|delete|remove|turn off|disable) [the|my] alarm (for|at) {time:time}
+he (תבטל|תבטלי|בטל|בטלי|תמחק|תמחקי|מחק|מחקי|תכבה|תכבי|כבה|כבי) [את] (השעון המעורר|ההשכמה|השעון|המעורר)
+he (תבטל|תבטלי|בטל|בטלי|תמחק|תמחקי|מחק|מחקי|תכבה|תכבי) [את] (השעון המעורר|ההשכמה|השעון) (של |ל|ב|של השעה ){time:time}
+
+[alarm_cancel_all]
+en (cancel|delete|remove|turn off|clear) (all|all the|all my) alarms
+he (תבטל|תבטלי|בטל|בטלי|תמחק|תמחקי|מחק|מחקי|תכבה|תכבי) את כל (השעונים המעוררים|השעונים|ההשכמות|המעוררים)
+
+[alarm_list]
+en (show|show me|list|what are|open|check) [the|my] alarms
+en (when is|whats|what time is) my [next] alarm
+en do i have (an alarm|any alarms) [set]
+he (תראה|תראי|הצג|הציגי|תפתח|תפתחי) [לי] [את] (השעונים המעוררים|ההשכמות|השעונים)
+he (מתי|לאיזו שעה|לאיזה שעה) (השעון המעורר|ההשכמה|השעון) [שלי|הבא|הבאה]
+he (יש לי|האם יש לי) (שעון מעורר|השכמה)
+he (אילו|איזה) (שעונים מעוררים|השכמות) יש [לי]
+
+[alarm_snooze]
+en snooze [the alarm|it]
+en (snooze|snooze the alarm|snooze it) for {seconds:duration}
+en (five|5) more minutes
+he (נודניק|תעשה נודניק|תעשי נודניק|תדחה את השעון|תדחי את השעון|תדחה את ההשכמה|תדחי את ההשכמה)
+he נודניק (ל|של ){seconds:duration}
+he עוד (חמש|5) דקות
+
+[ring_stop]
+en stop [the] (alarm|ringing|ring|sound|noise)
+en (dismiss|silence|shut off) [the|it] [alarm|timer]
+en (im|i am) (up|awake)
+en (found it|i found it|i found my phone)
+he (תעצור|תעצרי|עצור|עצרי|תפסיק|תפסיקי|הפסק|הפסיקי) [את] (הצלצול|לצלצל|השעון המעורר|ההשכמה|האזעקה|הרעש)
+he (אני ער|אני ערה|קמתי|התעוררתי)
+he (מצאתי|מצאתי אותו|מצאתי את הטלפון)
+
+[stopwatch_start]
+en (start|begin|run|resume|continue|open) [the|a|my] (stopwatch|stop watch)
+en stopwatch
+he (תפעיל|תפעילי|הפעל|הפעילי|תתחיל|תתחילי|התחל|התחילי|תמשיך|תמשיכי|תדליק|תדליקי) [את] (הסטופר|סטופר|שעון העצר|שעון עצר)
+he (סטופר|שעון עצר)
+
+[stopwatch_stop]
+en (stop|pause|end) [the|my] (stopwatch|stop watch)
+he (תעצור|תעצרי|עצור|עצרי|תפסיק|תפסיקי|תשהה|תשהי|תכבה|תכבי) [את] (הסטופר|סטופר|שעון העצר)
+
+[stopwatch_reset]
+en (reset|clear|zero) [the|my] (stopwatch|stop watch)
+he (תאפס|תאפסי|אפס|אפסי|לאפס) [את] (הסטופר|סטופר|שעון העצר)
+
+[stopwatch_lap]
+en (lap|new lap|mark a lap|add a lap|save a lap)
+he (הקפה|הקפה חדשה|תסמן הקפה|תסמני הקפה|תוסיף הקפה|תוסיפי הקפה)
+
+[stopwatch_status]
+en (whats on|what is on|read|check|show) [the|my] (stopwatch|stop watch)
+en how long has [the|my] stopwatch been running
+he (מה מראה|כמה מראה|מה מצב|תראה את|תראי את|כמה זמן ב) (הסטופר|סטופר|שעון העצר)
+he כמה זמן [רץ|עובד|עבר ב] הסטופר
+
+[reminder_set]
+en remind me to {text:text} {time:time}
+en remind me {time:time} to {text:text}
+en remind me [in|at|on] {time:time} (to|about|that) {text:text}
+en remind me (about|of|that) {text:text} {time:time}
+en (set|create|add|make) (a|) reminder (to|for|about) {text:text} {time:time}
+en (set|create|add|make) (a|) reminder (for|at|on) {time:time} (to|about) {text:text}
+en remind me to {text:text}
+en (set|create|add|make) (a|) reminder to {text:text}
+en remind me {days:days} at {time:time} to {text:text}
+en remind me to {text:text} {days:days} at {time:time}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי {time:time} {text:text}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי {text:text} {time:time}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי {text:text}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי {days:days} {time:time} {text:text}
+he (תוסיף|תוסיפי|תשים|תשימי|תקבע|תקבעי|תיצור|תיצרי|תגדיר|תגדירי) [לי] (תזכורת |תזכורת ל){time:time} {text:text}
+he (תוסיף|תוסיפי|תשים|תשימי|תקבע|תקבעי|תיצור|תיצרי|תגדיר|תגדירי) [לי] תזכורת {text:text} {time:time}
+he תזכורת {time:time} {text:text}
+
+[reminder_list]
+en (show|show me|list|read|read me|what are|open|check) [the|my] reminders
+en do i have any reminders
+he (תראה|תראי|הצג|הציגי|תקריא|תקריאי|תפתח|תפתחי) [לי] [את] התזכורות [שלי]
+he (אילו|איזה|מה) (תזכורות יש לי|התזכורות שלי|תזכורות יש)
+he יש לי תזכורות
+
+[reminder_cancel]
+en (cancel|delete|remove) [the|my] reminder [to|about|for] {name:name}
+en (cancel|delete|remove) [the|my] {name:name} reminder
+en (cancel|delete|remove) [the|my] [last] reminder
+he (תבטל|תבטלי|בטל|בטלי|תמחק|תמחקי|מחק|מחקי|תסיר|תסירי) [את] התזכורת [האחרונה]
+he (תבטל|תבטלי|בטל|בטלי|תמחק|תמחקי|מחק|מחקי|תסיר|תסירי) [את] (התזכורת|תזכורת) (על |ל|של ){name:name}
+
+[reminder_cancel_all]
+en (cancel|delete|remove|clear) (all|all the|all my) reminders
+he (תבטל|תבטלי|בטל|בטלי|תמחק|תמחקי|מחק|מחקי) את כל התזכורות

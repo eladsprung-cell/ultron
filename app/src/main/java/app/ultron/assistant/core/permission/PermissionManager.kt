@@ -1,10 +1,16 @@
 package app.ultron.assistant.core.permission
 
+import android.app.AlarmManager
+import android.app.NotificationManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
+import android.os.PowerManager
 import android.provider.Settings
 import androidx.core.net.toUri
+import app.ultron.assistant.core.phone.UltronAccessibilityService
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -22,6 +28,15 @@ class PermissionManager @Inject constructor(@param:ApplicationContext private va
         permission.runtime.isNotEmpty() ->
             permission.runtime.all { context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
         permission == AppPermission.INSTALL_UPDATES -> context.packageManager.canRequestPackageInstalls()
+        permission == AppPermission.NOTIFICATIONS -> notifications.areNotificationsEnabled()
+        permission == AppPermission.EXACT_ALARMS -> context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
+        permission == AppPermission.BATTERY ->
+            context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)
+        permission == AppPermission.ACCESSIBILITY -> isAccessibilityOn()
+        permission == AppPermission.DO_NOT_DISTURB -> notifications.isNotificationPolicyAccessGranted
+        permission == AppPermission.SYSTEM_SETTINGS -> Settings.System.canWrite(context)
+        permission == AppPermission.FULL_SCREEN ->
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE || notifications.canUseFullScreenIntent()
         // Not declared in the manifest yet, so Android cannot have granted them.
         else -> false
     }
@@ -29,7 +44,26 @@ class PermissionManager @Inject constructor(@param:ApplicationContext private va
     /** The system screen where this permission is switched on or off. */
     fun settingsIntent(permission: AppPermission): Intent = when (permission) {
         AppPermission.INSTALL_UPDATES -> Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, packageUri())
+        AppPermission.NOTIFICATIONS -> Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        AppPermission.EXACT_ALARMS -> Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, packageUri())
+        AppPermission.BATTERY -> Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, packageUri())
+        AppPermission.ACCESSIBILITY -> Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+        AppPermission.DO_NOT_DISTURB -> Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
+        AppPermission.SYSTEM_SETTINGS -> Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, packageUri())
+        AppPermission.FULL_SCREEN -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, packageUri())
+        } else {
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri())
+        }
         else -> Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri())
+    }
+
+    private val notifications = context.getSystemService(NotificationManager::class.java)
+
+    private fun isAccessibilityOn(): Boolean {
+        val mine = ComponentName(context, UltronAccessibilityService::class.java)
+        return Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
+            .split(':').any { ComponentName.unflattenFromString(it) == mine }
     }
 
     private fun packageUri() = "package:${context.packageName}".toUri()

@@ -41,6 +41,8 @@ class ActionRegistry @Inject constructor(
 
         return when (val prepared = action.prepare(arguments)) {
             is Preparation.Rejected -> ActionResult.Failed(prepared.reason)
+            is Preparation.NotUnderstood -> ActionResult.NotUnderstood(prepared.reason)
+            is Preparation.Choose -> ActionResult.ChoiceRequired(PendingChoice(action, prepared.question, prepared.options))
             is Preparation.Ready -> if (action.definition.needsConfirmation) {
                 val question = prepared.question ?: action.definition.description
                 ActionResult.ConfirmationRequired(PendingAction(action, prepared.arguments, question))
@@ -53,6 +55,15 @@ class ActionRegistry @Inject constructor(
     /** Call this only after the user said or tapped yes to [PendingAction.question]. */
     suspend fun confirm(pending: PendingAction): ActionResult =
         blockedBy(pending.action.definition) ?: pending.action.execute(pending.arguments)
+
+    /**
+     * Call this only with an option the user picked from [PendingChoice.options]. Picking who to call
+     * from a list is a clear yes, so there is no second question.
+     */
+    suspend fun choose(pending: PendingChoice, choice: Choice): ActionResult {
+        require(choice in pending.options)
+        return blockedBy(pending.action.definition) ?: pending.action.execute(choice.arguments)
+    }
 
     private fun blockedBy(definition: ActionDefinition): ActionResult? {
         val missing = definition.requiredPermissions.filterNot(device::isGranted).toSet()

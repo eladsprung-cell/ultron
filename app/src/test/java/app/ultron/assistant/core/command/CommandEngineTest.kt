@@ -1,0 +1,134 @@
+package app.ultron.assistant.core.command
+
+import app.ultron.assistant.core.action.ActionCall
+import java.time.LocalDateTime
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class CommandEngineTest {
+    private val engine = CommandEngine()
+
+    /** A Tuesday, at ten in the morning. */
+    private val now = LocalDateTime.of(2026, 12, 22, 10, 0)
+
+    private fun check(said: String, vararg expected: ActionCall) = assertEquals(said, expected.toList(), engine.parse(said, now))
+    private fun call(id: String, vararg arguments: Pair<String, Any>) = ActionCall(id, arguments.toMap())
+    private fun timer(seconds: Int, vararg more: Pair<String, Any>) = call("timer_start", "seconds" to seconds.toDouble(), *more)
+
+    @Test fun `understands natural sentences`() {
+        check("Ultron, turn on the flashlight please", call("flashlight_on"))
+        check("אולטרון, תדליקי את הפנס בבקשה", call("flashlight_on"))
+        check("Can you set the volume to 50%?", call("volume_set", "stream" to "media", "percent" to 50.0))
+        check("תשים את הווליום על חמישים אחוז", call("volume_set", "stream" to "media", "percent" to 50.0))
+        check("Set the volume to thirty five percent", call("volume_set", "stream" to "media", "percent" to 35.0))
+        check("תפתח את וואטסאפ", call("open_app", "app" to "וואטסאפ"))
+        check("תפתחי YouTube Music", call("open_app", "app" to "YouTube Music"))
+        check("תתקשר לדני כהן", call("call_contact", "contact" to "דני כהן"))
+        check("תפתח את ההגדרות", call("open_settings", "page" to "main"))
+        check("Turn off the Wi-Fi", call("open_connection", "kind" to "wifi"))
+        check("תכבה את ה-WiFi", call("open_connection", "kind" to "wifi"))
+        check("איפה הטלפון שלי?", call("find_phone"))
+        check("מה את יודעת לעשות?", call("capabilities"))
+    }
+
+    @Test fun `understands durations`() {
+        check("טיימר לדקה", timer(60))
+        check("timer for 1 minute", timer(60))
+        check("תשים טיימר לחמש דקות", timer(300))
+        check("תפעיל טיימר ל-5 דקות", timer(300))
+        check("set a timer for half an hour", timer(1_800))
+        check("טיימר לשעה וחצי", timer(5_400))
+        check("טיימר לחצי שעה", timer(1_800))
+        check("טיימר לשעתיים ועשר דקות", timer(7_800))
+        check("תשימי טיימר לרבע שעה", timer(900))
+        check("timer for an hour and a half", timer(5_400))
+        check("set a timer for two and a half hours", timer(9_000))
+        check("set a pasta timer for 9 minutes", timer(540, "name" to "pasta"))
+        check("תשים טיימר לפסטה ל-9 דקות", timer(540, "name" to "פסטה"))
+        check("טיימר לדקה ועשרים שניות", timer(80))
+    }
+
+    @Test fun `understands times`() {
+        fun alarm(time: String) = call("alarm_set", "time" to time)
+        check("תעיר אותי בשבע", alarm("2026-12-22T19:00"))
+        check("תעירי אותי מחר בשבע", alarm("2026-12-23T07:00"))
+        check("wake me up at 7 am", alarm("2026-12-23T07:00"))
+        check("set an alarm for quarter to eight in the evening", alarm("2026-12-22T19:45"))
+        check("תשים שעון מעורר לרבע לשמונה", alarm("2026-12-22T19:45"))
+        check("תשים שעון מעורר למחר בשש וחצי בבוקר", alarm("2026-12-23T06:30"))
+        check("set an alarm for half past six tomorrow morning", alarm("2026-12-23T06:30"))
+        check("alarm at 23:15", alarm("2026-12-22T23:15"))
+        check("תשים שעון מעורר כל יום בשבע בבוקר", call("alarm_set", "time" to "2026-12-23T07:00", "days" to "MONDAY,TUESDAY,WEDNESDAY,THURSDAY,FRIDAY,SATURDAY,SUNDAY"))
+    }
+
+    @Test fun `reads many ways to say a time`() {
+        mapOf(
+            "tomorrow evening" to "2026-12-23T19:00", "מחר בערב" to "2026-12-23T19:00", "הערב" to "2026-12-22T19:00",
+            "in 20 minutes" to "2026-12-22T10:20", "בעוד שעתיים" to "2026-12-22T12:00", "עוד רבע שעה" to "2026-12-22T10:15",
+            "ביום שלישי בעשר בבוקר" to "2026-12-29T10:00", "on friday at 3" to "2026-12-25T15:00",
+            "tonight at 9" to "2026-12-22T21:00", "ב-5 בינואר בשמונה בערב" to "2027-01-05T20:00",
+            "january 5th at 8 pm" to "2027-01-05T20:00", "מחרתיים בצהריים" to "2026-12-24T12:00",
+            "at midnight" to "2026-12-23T00:00", "07:30" to "2026-12-23T07:30", "שמונה ועשרים" to "2026-12-22T20:20",
+            "חמש דקות לשמונה בערב" to "2026-12-22T19:55", "seven thirty pm" to "2026-12-22T19:30",
+            "24/12 at 14:00" to "2026-12-24T14:00", "מחר בשלוש" to "2026-12-23T15:00", "ten past eight" to "2026-12-22T20:10",
+            "שמונה וחצי בערב" to "2026-12-22T20:30", "today at 5" to "2026-12-22T17:00",
+        ).forEach { (said, time) -> assertEquals(said, LocalDateTime.parse(time), parseTime(words(said), now)) }
+        listOf("milk", "the car", "מחר חלב", "25:00", "at", "קניות").forEach { assertNull(it, parseTime(words(it), now)) }
+    }
+
+    @Test fun `reads numbers in words`() {
+        mapOf(
+            "עשרים וחמש" to 25, "twenty five" to 25, "מאה וחמישים" to 150, "a hundred and fifty" to 150, "שלוש מאות" to 300,
+            "two thousand five hundred" to 2_500, "אלפיים" to 2_000, "שמונה עשרה" to 18, "1,000" to 1_000, "100" to 100,
+            "שלושת אלפים" to 3_000, "מאתיים ועשרים" to 220,
+        ).forEach { (said, number) -> assertEquals(said, number.toDouble(), parseNumber(words(said))!!, 0.0) }
+        assertEquals(2.5, parseNumber(words("שתיים וחצי"))!!, 0.0)
+        listOf("five six", "hello", "and", "").forEach { assertNull(it, parseNumber(words(it))) }
+    }
+
+    @Test fun `reminders keep the text and find the time`() {
+        check("Remind me to buy milk and eggs tomorrow at 9", call("reminder_set", "text" to "buy milk and eggs", "time" to "2026-12-23T09:00"))
+        check("תזכיר לי מחר בעשר לקנות חלב", call("reminder_set", "time" to "2026-12-23T10:00", "text" to "לקנות חלב"))
+        check("תזכירי לי לצאת עם הכלב בעוד שעה", call("reminder_set", "text" to "לצאת עם הכלב", "time" to "2026-12-22T11:00"))
+        check("remind me in 10 minutes to call Dana", call("reminder_set", "time" to "2026-12-22T10:10", "text" to "call Dana"))
+        check("תזכיר לי לשלם חשבון", call("reminder_set", "text" to "לשלם חשבון"))
+    }
+
+    @Test fun `two commands in one sentence`() {
+        check("turn on the flashlight and set a timer for 5 minutes", call("flashlight_on"), timer(300))
+        check("תדליק את הפנס ותפעיל טיימר ל-5 דקות", call("flashlight_on"), timer(300))
+        check("open YouTube and turn on the flashlight", call("open_app", "app" to "YouTube"), call("flashlight_on"))
+        check("תפתח את Spotify ותגביר את הווליום, ואז תכבה את הפנס", call("open_app", "app" to "Spotify"), call("volume_up"), call("flashlight_off"))
+        check("Add milk and eggs to the shopping list", call("list_add", "list" to "shopping", "item" to "milk and eggs"))
+        check("תוסיף חלב וביצים לרשימת הקניות", call("list_add", "list" to "shopping", "item" to "חלב וביצים"))
+        check(
+            "add milk to the shopping list and add bread to the shopping list",
+            call("list_add", "list" to "shopping", "item" to "milk"), call("list_add", "list" to "shopping", "item" to "bread"),
+        )
+        check("remind me to buy milk and call mom at 9 pm", call("reminder_set", "text" to "buy milk and call mom", "time" to "2026-12-22T21:00"))
+        check("set a timer for an hour and 20 minutes", timer(4_800))
+    }
+
+    @Test fun `lists`() {
+        check("Put batteries on my camping list", call("list_add", "item" to "batteries", "list" to "camping"))
+        check("תוסיפי לחם לרשימת הסופר", call("list_add", "list" to "shopping", "item" to "לחם"))
+        check("מה יש ברשימת הקניות?", call("list_read", "list" to "shopping"))
+        check("new task call the bank", call("list_add", "list" to "tasks", "item" to "call the bank"))
+    }
+
+    @Test fun `ordinary sentences are not commands`() {
+        listOf(
+            "What is the capital of France?", "מה הבירה של צרפת?", "I turned on the flashlight yesterday and it broke",
+            "אתמול הדלקתי את הפנס", "How does an alarm clock work?", "איך עובד שעון מעורר?", "Tell me a joke", "ספר לי בדיחה",
+            "Why is the volume of a sphere 4/3 pi r cubed?", "The timer on my oven is broken", "הטיימר בתנור שלי מקולקל",
+            "I like to scroll through photos", "Is it safe to lock a phone in a car?", "מה דעתך על הטלפון החדש?",
+            "Who invented the telephone?", "מי המציא את הטלפון?", "I have five minutes", "יש לי חמש דקות",
+            "My brightness in the morning is coffee", "כמה עולה סוללה לרכב?", "Write a poem about going home",
+            "תכתוב שיר על מסך הבית", "What should I paste on the wall?", "Can you explain how Bluetooth works?",
+            "אני אוהב את הצליל של הגשם", "Good morning", "בוקר טוב", "מה שלומך?", "How are you?", "Thanks", "תודה",
+            "It is time to go", "The list of kings of England", "רשימת מלכי ישראל", "Silence is golden", "שתיקה שווה זהב",
+            "I will call you later", "אני אתקשר אליך אחר כך", "He said turn on the flashlight", "הוא אמר תדליק את הפנס",
+        ).forEach { check(it) }
+    }
+}

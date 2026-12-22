@@ -1,6 +1,5 @@
 package app.ultron.assistant.core.chat
 
-import app.ultron.assistant.core.action.ActionCall
 import app.ultron.assistant.core.action.ActionRegistry
 import app.ultron.assistant.core.action.ActionResult
 import app.ultron.assistant.core.action.LocalizedText
@@ -10,8 +9,12 @@ import app.ultron.assistant.core.brain.BrainEvent
 import app.ultron.assistant.core.brain.BrainException
 import app.ultron.assistant.core.brain.BrainRequest
 import app.ultron.assistant.core.brain.BrainTurn
-import app.ultron.assistant.core.memory.MemoryCommandParser
+import app.ultron.assistant.core.command.ActionPicker
+import app.ultron.assistant.core.command.CommandEngine
 import app.ultron.assistant.core.memory.MemoryRepository
+import app.ultron.assistant.core.names.NameMatcher
+import app.ultron.assistant.core.permission.AppPermission
+import app.ultron.assistant.core.schedule.Ringing
 import app.ultron.assistant.core.settings.SettingsStore
 import app.ultron.assistant.core.speech.Language
 import app.ultron.assistant.core.speech.ListenOptions
@@ -22,6 +25,7 @@ import app.ultron.assistant.core.speech.SpeechToText
 import app.ultron.assistant.core.speech.Speaker
 import app.ultron.assistant.core.speech.VoiceInterrupt
 import app.ultron.assistant.core.speech.awaitQuiet
+import app.ultron.assistant.core.speech.isStopWord
 import app.ultron.assistant.core.speech.plainText
 import app.ultron.assistant.di.MainScope
 import javax.inject.Inject
@@ -46,11 +50,16 @@ data class ChatState(
     val thinking: Boolean = false,
     /** The answer so far, while it is still arriving. */
     val answer: String? = null,
-    val question: LocalizedText? = null,
+    val question: Question? = null,
+    /** Permissions that the last command needed and did not have. */
+    val missing: Set<AppPermission> = emptySet(),
     val speechError: SpeechError? = null,
     val failed: Boolean = false,
     val modelChange: BrainEvent.ModelChanged? = null,
 )
+
+/** A question only the user can answer. Without [options] it is a yes or no question. */
+data class Question(val text: LocalizedText, val options: List<LocalizedText> = emptyList())
 
 /** Texts that are spoken, so they follow the language of the conversation and not of the screen. */
 interface SpokenTexts {
@@ -67,6 +76,8 @@ interface SpokenTexts {
 class ChatEngine @Inject constructor(
     private val chats: ChatRepository,
     private val brain: Brain,
+    private val commands: CommandEngine,
+    private val picker: ActionPicker,
     private val actions: ActionRegistry,
     private val memories: MemoryRepository,
     private val settings: SettingsStore,
@@ -74,6 +85,7 @@ class ChatEngine @Inject constructor(
     private val speaker: Speaker,
     private val interrupt: VoiceInterrupt,
     private val texts: SpokenTexts,
+    private val ringing: Ringing,
     @param:MainScope private val scope: CoroutineScope,
 ) {
     private val mutableState = MutableStateFlow(ChatState())
@@ -82,22 +94,33 @@ class ChatEngine @Inject constructor(
 
     private var answerJob: Job? = null
     private var listenJob: Job? = null
-    private var confirmation: CompletableDeferred<Boolean>? = null
+    /** Completed with the number of the chosen option, 0 for yes, or null for no. */
+    private var confirmation: CompletableDeferred<Int?>? = null
 
     fun send(input: String, spoken: Boolean = false) {
         val text = input.trim()
         if (text.isEmpty()) return
         confirmation?.let { waiting ->
-            parseYesNo(text)?.let { answer ->
-                waiting.complete(answer)
+            val question = state.value.question ?: return@let
+            if (parseYesNo(text) == false) return answerQuestion(null)
+            val picked = if (question.options.isEmpty()) 0.takeIf { parseYesNo(text) == true } else pick(text, question.options)
+            if (picked != null) {
+                waiting.complete(picked)
                 return
             }
+        }
+        // "Stop" alone stops whatever is going on, and is not a message.
+        if (isStopWord(text)) {
+            stop()
+            stopRinging()
+            return
         }
         startAnswer { handle(text, spoken) }
     }
 
-    fun answerQuestion(yes: Boolean) {
-        confirmation?.complete(yes)
+    /** [option] is null for no, 0 for yes, or the number of the option. */
+    fun answerQuestion(option: Int?) {
+        confirmation?.complete(option)
     }
 
     fun listen() {
@@ -112,7 +135,8 @@ class ChatEngine @Inject constructor(
             try {
                 ears.listen(options).collect { event ->
                     when (event) {
-                        SpeechEvent.Ready, SpeechEvent.Cancelled -> Unit
+                        SpeechEvent.Ready -> Unit
+                        SpeechEvent.Cancelled -> stopRinging()
                         is SpeechEvent.Partial -> mutableState.update { it.copy(heard = event.text) }
                         is SpeechEvent.Failed -> mutableState.update { it.copy(speechError = event.error) }
                         is SpeechEvent.Final -> send(event.text, spoken = true)
@@ -129,6 +153,10 @@ class ChatEngine @Inject constructor(
         listenJob?.cancel()
         answerJob?.cancel()
         speaker.stop()
+    }
+
+    private fun stopRinging() {
+        if (ringing.state.value.active) scope.launch { actions.run("ring_stop") }
     }
 
     fun retry() {
@@ -162,51 +190,65 @@ class ChatEngine @Inject constructor(
         answerJob = scope.launch {
             previous?.cancelAndJoin()
             speaker.stop()
-            mutableState.update { it.copy(speechError = null, failed = false) }
+            mutableState.update { it.copy(speechError = null, failed = false, missing = emptySet()) }
             block()
         }
     }
 
     private suspend fun handle(text: String, spoken: Boolean) {
         val speak = spoken || settings.current().speakTypedReplies
-        val call = MemoryCommandParser.parse(text)
+        val calls = commands.parse(text)
         // Something the user asked to remember may be a password. Do not keep it in the history.
-        val saved = if (call != null && MemoryRepository.looksSecret(text)) HIDDEN else text
+        val saved = if (calls.any { it.id == "memory_remember" } && MemoryRepository.looksSecret(text)) HIDDEN else text
         val conversation = state.value.conversationId ?: chats.start(saved).also { id ->
             mutableState.update { it.copy(conversationId = id) }
         }
-        chats.add(conversation, fromUser = true, text = saved, localOnly = call != null)
-        if (call != null) runLocally(conversation, call, languageOf(text), speak) else askBrain(conversation, text, speak)
-    }
-
-    private suspend fun runLocally(conversation: Long, call: ActionCall, language: Language, speak: Boolean) {
-        val result = runWithConfirmation(call.id, call.arguments, language, speak)
-        val reply = result?.let { texts.result(it, language) } ?: Cancelled.inLanguage(language)
-        chats.add(conversation, fromUser = false, text = reply, localOnly = true)
-        if (speak) say(reply)
+        val message = chats.add(conversation, fromUser = true, text = saved, localOnly = calls.isNotEmpty())
+        if (calls.isEmpty()) return askBrain(conversation, text, speak)
+        val language = languageOf(text)
+        for (call in calls) {
+            val result = runWithQuestions(call.id, call.arguments, language, speak)
+            if (result is ActionResult.NotUnderstood && calls.size == 1 && brain.ready) {
+                // "Open your heart" sounded like a command, but there is no such app.
+                chats.shareWithCloud(message)
+                return askBrain(conversation, text, speak)
+            }
+            val reply = result?.let { texts.result(it, language) } ?: Cancelled.inLanguage(language)
+            chats.add(conversation, fromUser = false, text = reply, localOnly = true)
+            if (speak) say(reply)
+            if (result is ActionResult.PermissionsMissing) mutableState.update { it.copy(missing = it.missing + result.permissions) }
+        }
     }
 
     /** Null means the user said no. */
-    private suspend fun runWithConfirmation(
+    private suspend fun runWithQuestions(
         id: String,
         arguments: Map<String, Any>,
         language: Language,
         speak: Boolean,
-    ): ActionResult? {
-        val result = actions.run(id, arguments)
-        if (result !is ActionResult.ConfirmationRequired) return result
+    ): ActionResult? = when (val result = actions.run(id, arguments)) {
+        is ActionResult.ConfirmationRequired ->
+            ask(Question(result.pending.question), language, speak)?.let { actions.confirm(result.pending) }
+        is ActionResult.ChoiceRequired -> {
+            val options = result.pending.options
+            ask(Question(result.pending.question, options.map { it.label }), language, speak)
+                ?.let { actions.choose(result.pending, options[it]) }
+        }
+        else -> result
+    }
 
-        val question = result.pending.question
-        val waiting = CompletableDeferred<Boolean>()
+    private suspend fun ask(question: Question, language: Language, speak: Boolean): Int? {
+        val waiting = CompletableDeferred<Int?>()
         confirmation = waiting
         mutableState.update { it.copy(question = question, thinking = false) }
         try {
             if (speak) {
-                speaker.say(question.inLanguage(language))
+                speaker.say(question.text.inLanguage(language))
+                question.options.forEachIndexed { i, option -> speaker.say("${i + 1}: ${option.inLanguage(language).substringBefore(" · ")}.") }
                 speaker.awaitQuiet()
                 listen()
             }
-            return if (waiting.await()) actions.confirm(result.pending) else null
+            return waiting.await()
         } finally {
             confirmation = null
             mutableState.update { it.copy(question = null) }
@@ -263,7 +305,7 @@ class ChatEngine @Inject constructor(
         language: Language,
         speak: Boolean,
     ): String {
-        val result = runWithConfirmation(id, arguments, language, speak) ?: return "The user said no. Nothing was done."
+        val result = runWithQuestions(id, arguments, language, speak) ?: return "The user said no. Nothing was done."
         mutableState.update { it.copy(thinking = true) }
         if (result is ActionResult.Done && result.isPrivate) {
             val message = texts.result(result, language)
@@ -284,7 +326,7 @@ class ChatEngine @Inject constructor(
             .dropWhile { !it.fromUser }
             .map { BrainTurn(it.fromUser, it.text) }
         val facts = if (settings.current().shareMemories) memories.allNow().map { it.text } else emptyList()
-        return BrainRequest(instructions(facts), turns, actions.definitions)
+        return BrainRequest(instructions(facts), turns, picker.pick(turns.filter { it.fromUser }.takeLast(2).map { it.text }))
     }
 
     private fun say(text: String) = speaker.say(text)
@@ -314,6 +356,22 @@ class ChatEngine @Inject constructor(
 
 private val YES = setOf("yes", "yeah", "yep", "ok", "okay", "sure", "confirm", "do it", "כן", "אישור", "מאשר", "מאשרת", "בטח", "אוקיי", "אוקי", "סבבה", "כן בבקשה")
 private val NO = setOf("no", "nope", "cancel", "stop", "don't", "no thanks", "לא", "ביטול", "בטל", "בטלי", "תבטל", "תבטלי", "עצור", "עצרי", "לא תודה")
+
+private val ORDER = listOf(
+    setOf("1", "one", "first", "the first", "the first one", "אחת", "אחד", "הראשון", "הראשונה"),
+    setOf("2", "two", "second", "the second", "the second one", "שתיים", "שניים", "השני", "השנייה"),
+    setOf("3", "three", "third", "the third", "the third one", "שלוש", "שלושה", "השלישי", "השלישית"),
+    setOf("4", "four", "fourth", "the fourth", "ארבע", "ארבעה", "הרביעי", "הרביעית"),
+    setOf("5", "five", "fifth", "the fifth", "חמש", "חמישה", "החמישי", "החמישית"),
+    setOf("6", "six", "sixth", "the sixth", "שש", "שישה", "השישי", "השישית"),
+)
+
+/** Which option the user meant, by number or by name. Null when it is not clear. */
+internal fun pick(text: String, options: List<LocalizedText>): Int? {
+    val said = text.lowercase().trim(' ', '.', '!', ',')
+    ORDER.indexOfFirst { said in it }.takeIf { it in options.indices }?.let { return it }
+    return NameMatcher.find(said, options.indices.toList()) { listOf(options[it].hebrew, options[it].english, options[it].english.substringBefore(" · ")) }.singleOrNull()
+}
 
 /** Only a clear, short answer counts. Anything else is not a confirmation. */
 internal fun parseYesNo(text: String): Boolean? =

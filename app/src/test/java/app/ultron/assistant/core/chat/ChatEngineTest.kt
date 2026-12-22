@@ -7,15 +7,28 @@ import app.ultron.assistant.FakeEars
 import app.ultron.assistant.FakeMemoryDao
 import app.ultron.assistant.FakePreferences
 import app.ultron.assistant.FakeSpeaker
+import app.ultron.assistant.FakeListDao
+import app.ultron.assistant.actions.ListActions
 import app.ultron.assistant.core.action.ActionRegistry
 import app.ultron.assistant.core.action.ActionResult
+import app.ultron.assistant.core.action.Choice
+import app.ultron.assistant.core.action.LocalizedText
+import app.ultron.assistant.core.action.Preparation
+import app.ultron.assistant.core.action.action
+import app.ultron.assistant.core.action.done
+import app.ultron.assistant.core.action.text
 import app.ultron.assistant.core.brain.BrainError
 import app.ultron.assistant.core.brain.BrainEvent
 import app.ultron.assistant.core.brain.BrainException
+import app.ultron.assistant.core.command.ActionPicker
+import app.ultron.assistant.core.command.CommandEngine
+import app.ultron.assistant.core.lists.Lists
 import app.ultron.assistant.core.memory.ForgetAction
 import app.ultron.assistant.core.memory.MemoryRepository
 import app.ultron.assistant.core.memory.RecallAction
 import app.ultron.assistant.core.memory.RememberAction
+import app.ultron.assistant.core.permission.AppPermission
+import app.ultron.assistant.core.schedule.Ringing
 import app.ultron.assistant.core.settings.SettingsStore
 import app.ultron.assistant.core.speech.Language
 import app.ultron.assistant.core.speech.SpeechEvent
@@ -48,16 +61,37 @@ class ChatEngineTest {
         override fun result(result: ActionResult, language: Language) = when (result) {
             is ActionResult.Done -> result.message!!.inLanguage(language)
             is ActionResult.Failed -> result.reason.inLanguage(language)
+            is ActionResult.NotUnderstood -> result.reason.inLanguage(language)
+            is ActionResult.PermissionsMissing -> "needs permission"
             else -> result.toString()
         }
     }
 
+    private val device = FakeDevice()
+    private val called = mutableListOf<String>()
+    private val lists = Lists(FakeListDao())
+    private val call = action(
+        "call_contact", "שיחה", "Calls", text("contact", "שם", "Name"), permissions = setOf(AppPermission.PHONE), confirm = true,
+        prepare = { arguments ->
+            when (val name = arguments.text("contact").lowercase()) {
+                "dani" -> Preparation.Choose(LocalizedText("למי?", "Who?"), listOf("Dani Cohen", "Dani Levi").map { Choice(it, mapOf("contact" to it)) })
+                "home" -> Preparation.Ready(arguments.values, LocalizedText("להתקשר?", "Call home?"))
+                else -> Preparation.NotUnderstood(LocalizedText("אין $name", "No $name"))
+            }
+        },
+    ) { called += it.text("contact"); done("מתקשר.", "Calling ${it.text("contact")}.") }
+
+    private val registry = ActionRegistry(
+        setOf(RememberAction(memories), RecallAction(memories), ForgetAction(memories), call) + ListActions(lists).actions, device,
+    )
+    private val commands = CommandEngine()
+    private val ringing = Ringing()
+
     private val engine = ChatEngine(
-        ChatRepository(dao), brain,
-        ActionRegistry(setOf(RememberAction(memories), RecallAction(memories), ForgetAction(memories)), FakeDevice()),
+        ChatRepository(dao), brain, commands, ActionPicker(commands, registry), registry,
         memories, settings, ears, speaker,
         object : VoiceInterrupt { override suspend fun awaitVoice(): Boolean = awaitCancellation() },
-        texts, scope,
+        texts, ringing, scope,
     )
 
     private fun test(block: suspend TestScope.() -> Unit) = scope.runTest { block() }
@@ -138,7 +172,7 @@ class ChatEngineTest {
         engine.send("Clean up")
         advanceUntilIdle()
         assertEquals(1, memories.allNow().size)
-        engine.answerQuestion(false)
+        engine.answerQuestion(null)
         advanceUntilIdle()
         assertEquals(1, memories.allNow().size)
         assertEquals("The user said no. Nothing was done.", dao.saved.value.last().text)
@@ -204,5 +238,74 @@ class ChatEngineTest {
         listOf("yes", "Yes!", "כן", "כן.").forEach { assertEquals(it, true, parseYesNo(it)) }
         listOf("no", "לא", "Cancel", "תבטלי").forEach { assertEquals(it, false, parseYesNo(it)) }
         listOf("yes but not that", "maybe", "כן ולא").forEach { assertNull(it, parseYesNo(it)) }
+    }
+
+    @Test fun `several commands in one message all run`() = test {
+        engine.send("add milk to the shopping list and add bread to the shopping list")
+        advanceUntilIdle()
+        assertEquals(listOf("milk", "bread"), lists.itemsOf(Lists.SHOPPING).map { it.text })
+        assertTrue(brain.requests.isEmpty())
+    }
+
+    @Test fun `a call waits for a yes`() = test {
+        engine.send("call home")
+        advanceUntilIdle()
+        assertTrue(called.isEmpty())
+        engine.send("yes")
+        advanceUntilIdle()
+        assertEquals(listOf("home"), called)
+    }
+
+    @Test fun `one of two contacts is chosen by number, by name or by touch`() = test {
+        listOf<() -> Unit>({ engine.send("the second") }, { engine.send("Levi") }, { engine.answerQuestion(1) }).forEach { answer ->
+            engine.send("call Dani")
+            advanceUntilIdle()
+            assertEquals(2, engine.state.value.question?.options?.size)
+            answer()
+            advanceUntilIdle()
+        }
+        assertEquals(List(3) { "Dani Levi" }, called)
+        engine.send("call Dani")
+        advanceUntilIdle()
+        engine.send("no")
+        advanceUntilIdle()
+        assertEquals(3, called.size)
+    }
+
+    @Test fun `an unclear choice calls nobody`() = test {
+        engine.send("call Dani")
+        advanceUntilIdle()
+        engine.send("Dani")
+        advanceUntilIdle()
+        assertTrue(called.isEmpty())
+    }
+
+    @Test fun `a sentence that only looks like a command goes to the cloud when there is one`() = test {
+        engine.send("call me a poet")
+        advanceUntilIdle()
+        assertEquals("call me a poet", brain.requests.single().turns.last().text)
+        brain.ready = false
+        engine.send("call Zorba")
+        advanceUntilIdle()
+        assertEquals("No zorba", dao.saved.value.last().text)
+        assertEquals(1, brain.requests.size)
+    }
+
+    @Test fun `a missing permission is explained and can be opened`() = test {
+        device.granted = false
+        engine.send("call home")
+        advanceUntilIdle()
+        assertEquals(setOf(AppPermission.PHONE), engine.state.value.missing)
+        assertEquals("needs permission", dao.saved.value.last().text)
+        device.granted = true
+        engine.send("Hi")
+        advanceUntilIdle()
+        assertTrue(engine.state.value.missing.isEmpty())
+    }
+
+    @Test fun `stop alone is not sent as a message`() = test {
+        engine.send("stop")
+        advanceUntilIdle()
+        assertTrue(dao.saved.value.isEmpty())
     }
 }

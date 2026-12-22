@@ -1,0 +1,226 @@
+package app.ultron.assistant.core.schedule
+
+import android.app.AlarmManager
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.os.UserManager
+import android.text.format.DateFormat
+import androidx.annotation.StringRes
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
+import app.ultron.assistant.MainActivity
+import app.ultron.assistant.R
+import app.ultron.assistant.di.MainScope
+import dagger.hilt.android.AndroidEntryPoint
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.util.Date
+import javax.inject.Inject
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+
+/** setAlarmClock is the one kind of alarm that Android never delays, also in battery saving mode. */
+class AndroidAlarmClock @Inject constructor(@param:ApplicationContext private val context: Context) : AlarmClock {
+    private val manager = context.getSystemService(AlarmManager::class.java)
+
+    override fun set(item: Scheduled) {
+        if (!manager.canScheduleExactAlarms()) return
+        manager.setAlarmClock(AlarmManager.AlarmClockInfo(item.at, openApp(context)), pending(item.id))
+    }
+
+    override fun cancel(id: Long) = manager.cancel(pending(id))
+
+    private fun pending(id: Long) = PendingIntent.getBroadcast(
+        context, id.toInt(), Intent(context, RingReceiver::class.java).putExtra(EXTRA_ID, id),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+}
+
+const val EXTRA_ID = "id"
+
+internal fun openApp(context: Context): PendingIntent = PendingIntent.getActivity(
+    context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
+)
+
+/** A context that speaks the language chosen inside the app. Services do not get it by themselves. */
+fun Context.inAppLanguage(): Context {
+    val locale = AppCompatDelegate.getApplicationLocales()[0] ?: return this
+    return createConfigurationContext(android.content.res.Configuration(resources.configuration).apply { setLocale(locale) })
+}
+
+/** Before the first unlock after a restart, only the kind is shown and not the private text. */
+internal fun Scheduled.title(context: Context): String {
+    val unlocked = context.getSystemService(UserManager::class.java).isUserUnlocked
+    val kindName = context.getString(
+        when (kind) {
+            Kind.TIMER -> R.string.ring_timer
+            Kind.ALARM -> R.string.ring_alarm
+            Kind.REMINDER -> R.string.ring_reminder
+        },
+    )
+    return if (label.isNotBlank() && unlocked) label else kindName
+}
+
+class AndroidScheduleNotifier @Inject constructor(@ApplicationContext context: Context) : ScheduleNotifier {
+    private val app = context
+    private val manager = context.getSystemService(NotificationManager::class.java)
+
+    private fun channel(id: String, @StringRes name: Int, importance: Int) = id.also {
+        manager.createNotificationChannel(NotificationChannel(id, app.inAppLanguage().getString(name), importance))
+    }
+
+    override fun showTimer(timer: Scheduled) {
+        val context = app.inAppLanguage()
+        val builder = NotificationCompat.Builder(context, channel("timers", R.string.channel_timers, NotificationManager.IMPORTANCE_LOW))
+            .setSmallIcon(R.drawable.ic_timer)
+            .setContentTitle(timer.title(context))
+            .setContentIntent(openApp(context))
+            .setOngoing(true)
+            .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
+        val paused = timer.pausedMillis
+        if (paused == null) {
+            builder.setUsesChronometer(true).setChronometerCountDown(true).setWhen(timer.at).setShowWhen(true)
+                .setTimeoutAfter((timer.at - System.currentTimeMillis()).coerceAtLeast(1))
+        } else {
+            builder.setContentText(context.getString(R.string.timer_paused, clockText(paused)))
+        }
+        manager.notify(tag(timer.id), 0, builder.build())
+    }
+
+    override fun hide(id: Long) = manager.cancel(tag(id), 0)
+
+    override fun missed(item: Scheduled) {
+        val context = app.inAppLanguage()
+        val time = DateFormat.getTimeFormat(context).format(Date(item.at))
+        manager.notify(
+            tag(item.id) + "missed", 0,
+            builder(context).setContentTitle(item.title(context)).setContentText(context.getString(R.string.ring_missed, time)).build(),
+        )
+    }
+
+    /** A reminder is a notification with a sound. Unlike an alarm, it does not keep ringing. */
+    fun remind(item: Scheduled) {
+        val context = app.inAppLanguage()
+        manager.notify(
+            tag(item.id) + "reminder", 0,
+            builder(context).setContentTitle(item.title(context)).setContentText(context.getString(R.string.ring_reminder))
+                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+                .addAction(0, context.getString(R.string.ring_snooze), action(item, RingReceiver.SNOOZE))
+                .build(),
+        )
+    }
+
+    fun hideReminder(id: Long) = manager.cancel(tag(id) + "reminder", 0)
+
+    private fun builder(context: Context) =
+        NotificationCompat.Builder(context, channel("reminders", R.string.channel_reminders, NotificationManager.IMPORTANCE_HIGH))
+            .setSmallIcon(R.drawable.ic_lists)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setContentIntent(openApp(context))
+            .setAutoCancel(true)
+
+    private fun action(item: Scheduled, name: String) = PendingIntent.getBroadcast(
+        app, item.id.toInt(),
+        Intent(app, RingReceiver::class.java).setAction(name).putExtra(EXTRA_ID, item.id)
+            .putExtra(EXTRA_LABEL, item.label),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+
+    /** The notification that belongs to a ringing alarm or timer. */
+    fun ringing(context: Context, item: Scheduled?, findPhone: Boolean, fullScreen: PendingIntent, stop: PendingIntent, more: PendingIntent?): Notification {
+        val builder = NotificationCompat.Builder(context, channel("ringing", R.string.channel_ringing, NotificationManager.IMPORTANCE_HIGH))
+            .setSmallIcon(R.drawable.ic_timer)
+            .setContentTitle(if (findPhone) context.getString(R.string.ring_find) else item?.title(context))
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setOngoing(true)
+            .setSilent(true)
+            .setFullScreenIntent(fullScreen, true)
+            .setContentIntent(fullScreen)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+            .addAction(0, context.getString(R.string.ring_stop), stop)
+        if (more != null) {
+            builder.addAction(0, context.getString(if (item?.kind == Kind.TIMER) R.string.ring_minute else R.string.ring_snooze), more)
+        }
+        // "Silent" also hides the pop-up, so the channel itself has no sound instead.
+        manager.getNotificationChannel("ringing")?.setSound(null, null)
+        return builder.setSilent(false).build()
+    }
+
+    private fun tag(id: Long) = "schedule-$id"
+
+    companion object {
+        const val EXTRA_LABEL = "label"
+    }
+}
+
+/** 1:05:09 or 4:30. */
+fun clockText(millis: Long): String {
+    val seconds = (millis + 999) / 1_000
+    val rest = "%02d:%02d".format(java.util.Locale.ROOT, seconds / 60 % 60, seconds % 60)
+    return if (seconds >= 3_600) "${seconds / 3_600}:$rest" else rest.removePrefix("0")
+}
+
+/** Android calls this at the exact time, also when Ultron is closed. */
+@AndroidEntryPoint
+class RingReceiver : BroadcastReceiver() {
+    @Inject lateinit var scheduler: Scheduler
+    @Inject lateinit var notifier: AndroidScheduleNotifier
+    @Inject @MainScope lateinit var scope: CoroutineScope
+
+    override fun onReceive(context: Context, intent: Intent) {
+        val id = intent.getLongExtra(EXTRA_ID, 0)
+        val result = goAsync()
+        scope.launch {
+            try {
+                if (intent.action == SNOOZE) {
+                    notifier.hideReminder(id)
+                    val later = scheduler.localNow().plusMinutes(10)
+                    scheduler.plan(Kind.REMINDER, later, label = intent.getStringExtra(AndroidScheduleNotifier.EXTRA_LABEL).orEmpty())
+                    return@launch
+                }
+                val item = scheduler.find(id)?.takeIf { it.enabled && it.pausedMillis == null } ?: return@launch
+                if (item.kind == Kind.REMINDER) notifier.remind(item)
+                else ContextCompat.startForegroundService(context, RingService.intent(context, item))
+                scheduler.fired(item)
+            } finally {
+                result.finish()
+            }
+        }
+    }
+
+    companion object { const val SNOOZE = "app.ultron.assistant.SNOOZE_REMINDER" }
+}
+
+/** Sets everything again after a restart, an app update, or a change of time or time zone. */
+@AndroidEntryPoint
+class RestoreReceiver : BroadcastReceiver() {
+    @Inject lateinit var scheduler: Scheduler
+    @Inject @MainScope lateinit var scope: CoroutineScope
+
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action !in EXPECTED) return
+        val result = goAsync()
+        scope.launch {
+            try {
+                scheduler.restoreAll()
+            } finally {
+                result.finish()
+            }
+        }
+    }
+
+    private companion object {
+        val EXPECTED = setOf(
+            Intent.ACTION_LOCKED_BOOT_COMPLETED, Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED,
+            Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED,
+            AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED,
+        )
+    }
+}

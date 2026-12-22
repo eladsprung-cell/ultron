@@ -36,9 +36,17 @@ interface UltronAction {
     suspend fun execute(arguments: Map<String, Any>): ActionResult
 }
 
+data class Choice(val label: LocalizedText, val arguments: Map<String, Any>) {
+    constructor(label: String, arguments: Map<String, Any>) : this(LocalizedText(label, label), arguments)
+}
+
 sealed interface Preparation {
     data class Ready(val arguments: Map<String, Any>, val question: LocalizedText? = null) : Preparation
     data class Rejected(val reason: LocalizedText) : Preparation
+    /** Several things fit, such as two contacts called Dani. The user picks one. */
+    data class Choose(val question: LocalizedText, val options: List<Choice>) : Preparation
+    /** The sentence fits this action, but what it names does not exist. It probably means something else. */
+    data class NotUnderstood(val reason: LocalizedText) : Preparation
 }
 
 /** A question for the user. Only [ActionRegistry] can create one, so nothing can fake a "yes". */
@@ -46,6 +54,13 @@ class PendingAction internal constructor(
     internal val action: UltronAction,
     internal val arguments: Map<String, Any>,
     val question: LocalizedText,
+)
+
+/** Like [PendingAction], for a question with several answers. */
+class PendingChoice internal constructor(
+    internal val action: UltronAction,
+    val question: LocalizedText,
+    val options: List<Choice>,
 )
 
 sealed interface ActionResult {
@@ -58,4 +73,6 @@ sealed interface ActionResult {
     data object NoInternet : ActionResult
     data object UnlockRequired : ActionResult
     data class ConfirmationRequired(val pending: PendingAction) : ActionResult
+    data class ChoiceRequired(val pending: PendingChoice) : ActionResult
+    data class NotUnderstood(val reason: LocalizedText) : ActionResult
 }

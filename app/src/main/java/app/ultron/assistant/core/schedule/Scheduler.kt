@@ -1,0 +1,122 @@
+package app.ultron.assistant.core.schedule
+
+import java.time.DayOfWeek
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+/** Wakes the phone at an exact time. */
+interface AlarmClock {
+    fun set(item: Scheduled)
+    fun cancel(id: Long)
+}
+
+/** Shows what is planned, and what was missed while the phone was off. */
+interface ScheduleNotifier {
+    fun showTimer(timer: Scheduled)
+    fun hide(id: Long)
+    fun missed(item: Scheduled)
+}
+
+fun interface Now { fun millis(): Long }
+
+@Singleton
+class Scheduler @Inject constructor(
+    private val dao: ScheduleDao,
+    private val clock: AlarmClock,
+    private val notifier: ScheduleNotifier,
+    private val now: Now,
+) {
+    private val lock = Mutex()
+    val items: Flow<List<Scheduled>> = dao.all()
+
+    suspend fun allNow() = dao.allNow()
+    suspend fun find(id: Long) = dao.find(id)
+    suspend fun timers() = dao.allNow().filter { it.kind == Kind.TIMER }
+
+    fun localNow(): LocalDateTime = LocalDateTime.ofInstant(Instant.ofEpochMilli(now.millis()), ZoneId.systemDefault())
+
+    suspend fun startTimer(seconds: Long, label: String = ""): Scheduled =
+        save(Scheduled(kind = Kind.TIMER, label = label, at = now.millis() + seconds * 1_000, seconds = seconds))
+
+    /** Null when the time has already passed. */
+    suspend fun plan(kind: Kind, time: LocalDateTime, days: Set<DayOfWeek> = emptySet(), label: String = ""): Scheduled? {
+        val next = nextTime(time, days, localNow()) ?: return null
+        return save(Scheduled(kind = kind, label = label, local = next.toString(), at = next.toMillis(), days = days.sorted().joinToString(",") { it.name }))
+    }
+
+    suspend fun pause(timer: Scheduled) = change(timer.copy(pausedMillis = timer.remaining(now.millis())))
+    suspend fun resume(timer: Scheduled) = change(timer.copy(at = now.millis() + timer.remaining(now.millis()), pausedMillis = null))
+    suspend fun addTime(timer: Scheduled, seconds: Long) = change(
+        timer.copy(
+            at = timer.at + seconds * 1_000,
+            pausedMillis = timer.pausedMillis?.plus(seconds * 1_000),
+            seconds = timer.seconds + seconds,
+        ),
+    )
+
+    /** Switches an alarm on or off. A one-time alarm that passed moves to its next occurrence. */
+    suspend fun enable(item: Scheduled, on: Boolean) {
+        if (!on) return change(item.copy(enabled = false, snoozed = false))
+        val next = nextTime(item.time, item.repeatDays, localNow())
+            ?: localNow().toLocalDate().atTime(item.time.toLocalTime()).let { if (it > localNow()) it else it.plusDays(1) }
+        change(item.copy(enabled = true, snoozed = false, local = next.toString(), at = next.toMillis()))
+    }
+
+    suspend fun snooze(item: Scheduled, minutes: Long) =
+        change(item.copy(at = now.millis() + minutes * 60_000, enabled = true, snoozed = true))
+
+    suspend fun delete(id: Long) = lock.withLock {
+        clock.cancel(id)
+        notifier.hide(id)
+        dao.delete(id)
+    }
+
+    /**
+     * Called when an item rings. Repeating items are planned again at once, so they do not depend on
+     * the user stopping this one.
+     */
+    suspend fun fired(item: Scheduled) {
+        val next = if (item.kind == Kind.TIMER) null else item.repeatDays.takeIf { it.isNotEmpty() }?.let { nextTime(item.time, it, localNow()) }
+        when {
+            next != null -> change(item.copy(local = next.toString(), at = next.toMillis(), snoozed = false))
+            item.kind == Kind.ALARM -> change(item.copy(enabled = false, snoozed = false))
+            else -> delete(item.id)
+        }
+    }
+
+    /**
+     * Android forgets every alarm when the phone restarts, and a new time zone moves them. Sets them
+     * all again, and reports those that should have rung while the phone was off.
+     */
+    suspend fun restoreAll() {
+        dao.allNow().filter { it.enabled && it.pausedMillis == null }.forEach { item ->
+            val planned = if (item.kind == Kind.TIMER || item.snoozed) item else item.copy(at = item.time.toMillis())
+            if (planned.at > now.millis()) {
+                change(planned)
+            } else {
+                notifier.missed(planned)
+                fired(planned)
+            }
+        }
+    }
+
+    private suspend fun save(item: Scheduled): Scheduled = lock.withLock {
+        item.copy(id = dao.add(item)).also(::arm)
+    }
+
+    private suspend fun change(item: Scheduled) = lock.withLock {
+        dao.update(item)
+        arm(item)
+    }
+
+    private fun arm(item: Scheduled) {
+        if (item.enabled && item.pausedMillis == null) clock.set(item) else clock.cancel(item.id)
+        if (item.kind == Kind.TIMER) notifier.showTimer(item)
+    }
+}

@@ -1,0 +1,79 @@
+package app.ultron.assistant.core.schedule
+
+import androidx.room3.Dao
+import androidx.room3.Database
+import androidx.room3.Entity
+import androidx.room3.Insert
+import androidx.room3.PrimaryKey
+import androidx.room3.Query
+import androidx.room3.RoomDatabase
+import androidx.room3.Update
+import java.time.DayOfWeek
+import java.time.LocalDateTime
+import java.time.ZoneId
+import kotlinx.coroutines.flow.Flow
+
+enum class Kind { TIMER, ALARM, REMINDER }
+
+/** A timer, an alarm or a reminder. */
+@Entity
+data class Scheduled(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val kind: Kind,
+    val label: String = "",
+    /** When it rings, in the phone's own time: "2026-12-23T07:00". It moves along with time zones. Empty for timers. */
+    val local: String = "",
+    /** When it rings next, in milliseconds. */
+    val at: Long,
+    /** Names of days, for alarms and reminders that repeat. */
+    val days: String = "",
+    /** The full length of a timer. */
+    val seconds: Long = 0,
+    /** What is left of a paused timer. */
+    val pausedMillis: Long? = null,
+    val enabled: Boolean = true,
+    val snoozed: Boolean = false,
+) {
+    val repeatDays: Set<DayOfWeek>
+        get() = days.split(',').filter { it.isNotBlank() }.map(DayOfWeek::valueOf).toSet()
+
+    val time: LocalDateTime get() = LocalDateTime.parse(local)
+
+    fun remaining(now: Long) = pausedMillis ?: (at - now).coerceAtLeast(0)
+}
+
+/** The next time a repeating or single alarm should ring after [now], or null when it has passed. */
+fun nextTime(time: LocalDateTime, days: Set<DayOfWeek>, now: LocalDateTime): LocalDateTime? {
+    if (days.isEmpty()) return time.takeIf { it > now }
+    val first = now.toLocalDate().atTime(time.toLocalTime())
+    return (0L..7L).map { first.plusDays(it) }.first { it > now && it.dayOfWeek in days }
+}
+
+fun LocalDateTime.toMillis(zone: ZoneId = ZoneId.systemDefault()) = atZone(zone).toInstant().toEpochMilli()
+
+@Dao
+interface ScheduleDao {
+    @Insert suspend fun add(item: Scheduled): Long
+    @Update suspend fun update(item: Scheduled)
+
+    @Query("SELECT * FROM Scheduled ORDER BY at")
+    fun all(): Flow<List<Scheduled>>
+
+    @Query("SELECT * FROM Scheduled ORDER BY at")
+    suspend fun allNow(): List<Scheduled>
+
+    @Query("SELECT * FROM Scheduled WHERE id = :id")
+    suspend fun find(id: Long): Scheduled?
+
+    @Query("DELETE FROM Scheduled WHERE id = :id")
+    suspend fun delete(id: Long)
+}
+
+/**
+ * Kept apart from the main database, in storage that Android opens before the first unlock after a
+ * restart. Otherwise an alarm could not ring until someone enters the PIN.
+ */
+@Database(entities = [Scheduled::class], version = 1)
+abstract class ScheduleDatabase : RoomDatabase() {
+    abstract fun items(): ScheduleDao
+}

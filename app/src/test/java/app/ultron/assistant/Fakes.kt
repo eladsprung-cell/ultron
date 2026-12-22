@@ -14,7 +14,16 @@ import app.ultron.assistant.core.data.Conversation
 import app.ultron.assistant.core.data.Memory
 import app.ultron.assistant.core.data.MemoryDao
 import app.ultron.assistant.core.data.Message
+import app.ultron.assistant.core.lists.ListDao
+import app.ultron.assistant.core.lists.ListItem
+import app.ultron.assistant.core.lists.UserList
 import app.ultron.assistant.core.permission.AppPermission
+import app.ultron.assistant.core.phone.ContactNumber
+import app.ultron.assistant.core.phone.Contacts
+import app.ultron.assistant.core.schedule.AlarmClock
+import app.ultron.assistant.core.schedule.ScheduleDao
+import app.ultron.assistant.core.schedule.ScheduleNotifier
+import app.ultron.assistant.core.schedule.Scheduled
 import app.ultron.assistant.core.security.SecretBox
 import app.ultron.assistant.core.speech.Language
 import app.ultron.assistant.core.speech.ListenOptions
@@ -51,6 +60,9 @@ class FakeChatDao : ChatDao {
     override suspend fun touch(id: Long, now: Long) = Unit
     override fun messages(id: Long): Flow<List<Message>> = saved.map { all -> all.filter { it.conversationId == id } }
     override suspend fun messagesNow(id: Long) = saved.value.filter { it.conversationId == id }
+    override suspend fun shareWithCloud(id: Long) {
+        saved.value = saved.value.map { if (it.id == id) it.copy(localOnly = false) else it }
+    }
     override suspend fun deleteAfter(conversationId: Long, afterId: Long) {
         saved.value = saved.value.filterNot { it.conversationId == conversationId && it.id > afterId }
     }
@@ -87,6 +99,7 @@ class FakeSecretBox : SecretBox {
 }
 
 class FakeBrain : Brain {
+    override var ready = true
     val requests = mutableListOf<BrainRequest>()
     var script: suspend FlowCollector<BrainEvent>.(act: suspend (String, Map<String, Any>) -> String) -> Unit =
         { emit(BrainEvent.Text("Hello there.")) }
@@ -112,6 +125,51 @@ class FakeSpeaker : Speaker {
     override fun stop() = Unit
     override suspend fun voices(language: Language) = listOf(VoiceOption("${language.tag}-male-1", null, false, true))
     override suspend fun status(language: Language) = if (language == Language.HEBREW) hebrew else VoiceStatus.READY
+}
+
+class FakeScheduleDao : ScheduleDao {
+    val saved = MutableStateFlow(emptyList<Scheduled>())
+    private var nextId = 1L
+    override suspend fun add(item: Scheduled) = nextId++.also { saved.value += item.copy(id = it) }
+    override suspend fun update(item: Scheduled) { saved.value = saved.value.map { if (it.id == item.id) item else it } }
+    override fun all() = saved
+    override suspend fun allNow() = saved.value
+    override suspend fun find(id: Long) = saved.value.find { it.id == id }
+    override suspend fun delete(id: Long) { saved.value = saved.value.filterNot { it.id == id } }
+}
+
+/** Remembers what the phone was asked to wake up for. */
+class FakeAlarmClock : AlarmClock {
+    val armed = mutableMapOf<Long, Long>()
+    override fun set(item: Scheduled) { armed[item.id] = item.at }
+    override fun cancel(id: Long) { armed -= id }
+}
+
+class FakeNotifier : ScheduleNotifier {
+    val missed = mutableListOf<Scheduled>()
+    override fun showTimer(timer: Scheduled) = Unit
+    override fun hide(id: Long) = Unit
+    override fun missed(item: Scheduled) { missed += item }
+}
+
+class FakeListDao : ListDao {
+    private val names = MutableStateFlow(emptyList<UserList>())
+    val saved = MutableStateFlow(emptyList<ListItem>())
+    private var nextId = 1L
+    override fun lists() = names
+    override suspend fun listsNow() = names.value
+    override suspend fun add(list: UserList) { names.value = (names.value + list).distinct() }
+    override suspend fun deleteList(name: String) { names.value = names.value.filterNot { it.name == name } }
+    override fun items() = saved
+    override suspend fun itemsNow(list: String) = saved.value.filter { it.list == list }.sortedBy { it.done }
+    override suspend fun add(item: ListItem) = nextId++.also { saved.value += item.copy(id = it) }
+    override suspend fun setDone(id: Long, done: Boolean) { saved.value = saved.value.map { if (it.id == id) it.copy(done = done) else it } }
+    override suspend fun delete(id: Long) { saved.value = saved.value.filterNot { it.id == id } }
+    override suspend fun clear(list: String) { saved.value = saved.value.filterNot { it.list == list } }
+}
+
+class FakeContacts(vararg val people: ContactNumber) : Contacts {
+    override suspend fun all() = people.toList()
 }
 
 fun testContext(): Context = androidx.test.core.app.ApplicationProvider.getApplicationContext()

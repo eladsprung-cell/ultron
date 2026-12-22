@@ -2,6 +2,7 @@ package app.ultron.assistant.ui
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.os.Looper
 import android.view.View
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatDelegate
@@ -20,13 +21,22 @@ import androidx.compose.ui.test.performTextInput
 import androidx.core.os.LocaleListCompat
 import app.ultron.assistant.MainActivity
 import app.ultron.assistant.R
+import app.ultron.assistant.FakeAlarmClock
 import app.ultron.assistant.FakeBrain
+import app.ultron.assistant.FakeContacts
 import app.ultron.assistant.FakeEars
 import app.ultron.assistant.FakeSecretBox
 import app.ultron.assistant.FakeSpeaker
 import app.ultron.assistant.core.brain.Brain
 import app.ultron.assistant.core.brain.BrainEvent
+import app.ultron.assistant.core.action.ActionRegistry
+import app.ultron.assistant.core.command.CommandEngine
 import app.ultron.assistant.core.language.AppLanguage
+import app.ultron.assistant.core.lists.Lists
+import app.ultron.assistant.core.phone.Contacts
+import app.ultron.assistant.core.schedule.AlarmClock
+import app.ultron.assistant.core.schedule.Kind
+import app.ultron.assistant.core.schedule.Scheduler
 import app.ultron.assistant.core.security.SecretBox
 import app.ultron.assistant.core.speech.Speaker
 import app.ultron.assistant.core.speech.SpeechToText
@@ -41,14 +51,20 @@ import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.UninstallModules
 import java.io.File
+import java.time.DayOfWeek
+import javax.inject.Inject
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowDialog
 
 /** Runs the real app screens in both languages and saves pictures to app/build/screens. */
 @RunWith(RobolectricTestRunner::class)
@@ -70,7 +86,15 @@ class AppScreensTest {
     @BindValue val secrets: SecretBox = FakeSecretBox()
     @BindValue val ears: SpeechToText = FakeEars()
     @BindValue val speaker: Speaker = FakeSpeaker()
+    @BindValue val contacts: Contacts = FakeContacts()
+    @BindValue val clock: AlarmClock = FakeAlarmClock()
+    @Inject lateinit var scheduler: Scheduler
+    @Inject lateinit var lists: Lists
+    @Inject lateinit var registry: ActionRegistry
+    @Inject lateinit var commands: CommandEngine
     @BindValue val interrupt: VoiceInterrupt = object : VoiceInterrupt { override suspend fun awaitVoice() = false }
+
+    @Before fun inject() = hilt.inject()
 
     @After fun resetLanguage() = AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList())
 
@@ -131,11 +155,72 @@ class AppScreensTest {
         compose.mainClock.advanceTimeBy(1_000)
     }
 
+    private fun listsTab(prefix: String) {
+        val hebrew = prefix == "he"
+        val tomorrow = scheduler.localNow().plusDays(1).withHour(7).withMinute(30).withSecond(0).withNano(0)
+        runBlocking {
+            scheduler.startTimer(600, if (hebrew) "פסטה" else "Pasta")
+            scheduler.plan(Kind.ALARM, tomorrow, setOf(DayOfWeek.SUNDAY, DayOfWeek.MONDAY))
+            scheduler.plan(Kind.ALARM, tomorrow.withHour(9))
+            scheduler.plan(Kind.REMINDER, tomorrow, label = if (hebrew) "להתקשר לסבתא" else "Call Grandma")
+            lists.add(Lists.SHOPPING, if (hebrew) "חלב, ביצים ולחם" else "milk, eggs and bread")
+        }
+        tap(R.string.tab_lists)
+        listOf(
+            Triple(R.string.lists_timers, if (hebrew) "פסטה" else "Pasta", "timers"),
+            Triple(R.string.lists_alarms, "9:30", "alarms"),
+            Triple(R.string.lists_reminders, if (hebrew) "להתקשר לסבתא" else "Call Grandma", "reminders"),
+            Triple(R.string.lists_stopwatch, "0:00", "stopwatch"),
+            Triple(R.string.lists_shopping, if (hebrew) "ביצים" else "eggs", "shopping"),
+        ).forEach { (chip, expected, name) ->
+            tap(chip)
+            compose.waitUntil(5_000) {
+                compose.mainClock.advanceTimeByFrame()
+                compose.onAllNodesWithText(expected).fetchSemanticsNodes().isNotEmpty()
+            }
+            picture("$prefix-lists-$name")
+        }
+        listOf(
+            Triple(R.string.lists_timers, R.string.timer_new, "timer"), Triple(R.string.lists_alarms, R.string.alarm_new, "alarm"),
+            Triple(R.string.lists_reminders, R.string.reminder_new, "reminder"),
+        ).forEach { (chip, button, name) ->
+            tap(chip)
+            tap(button)
+            dialogPicture("$prefix-new-$name")
+            tap(R.string.cancel)
+        }
+        // A command opens the full list of what Ultron can do.
+        tap(R.string.tab_chat)
+        compose.onNode(hasSetTextAction()).performTextInput(if (hebrew) "מה אתה יודע לעשות" else "what can you do")
+        compose.mainClock.advanceTimeBy(500)
+        compose.onNodeWithContentDescription(text(R.string.chat_send)).performClick()
+        compose.waitUntil(10_000) {
+            compose.mainClock.advanceTimeByFrame()
+            compose.onAllNodesWithText(text(R.string.capabilities_count, registry.definitions.size)).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.mainClock.advanceTimeBy(1_000)
+        picture("$prefix-capabilities")
+        compose.onNodeWithContentDescription(text(R.string.back)).performClick()
+        compose.mainClock.advanceTimeBy(1_000)
+    }
+
+    private fun dialogPicture(name: String) {
+        val view = ShadowDialog.getLatestDialog().window!!.decorView
+        compose.waitUntil(5_000) {
+            compose.mainClock.advanceTimeByFrame()
+            shadowOf(Looper.getMainLooper()).idle()
+            view.width > 0 && view.height > 0
+        }
+        compose.mainClock.advanceTimeBy(500)
+        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        compose.runOnUiThread { view.draw(Canvas(bitmap)) }
+        File("build/screens/$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
     private fun visitEverything(prefix: String) {
         listOf(
             R.string.tab_messages to R.string.soon_messages,
             R.string.tab_smart_hub to R.string.soon_smart_hub,
-            R.string.tab_lists to R.string.soon_lists,
             R.string.tab_chat to R.string.chat_hello,
         ).forEach { (tab, body) ->
             tap(tab)
@@ -143,6 +228,7 @@ class AppScreensTest {
         }
         picture("$prefix-chat")
         chat(prefix)
+        listsTab(prefix)
 
         tap(R.string.tab_settings)
         compose.onNodeWithText(text(R.string.language)).assertIsDisplayed()
@@ -181,6 +267,20 @@ class AppScreensTest {
         assertEquals(View.LAYOUT_DIRECTION_RTL, compose.activity.resources.configuration.layoutDirection)
         assertEquals("הגדרות", text(R.string.tab_settings))
         visitEverything("he")
+    }
+
+    @Test fun `every phrase has a real action, and every action has phrases`() {
+        val memory = setOf("memory_remember", "memory_list", "memory_forget")
+        assertEquals(commands.phrases.map { it.action }.toSet(), registry.definitions.map { it.id }.toSet() - memory)
+    }
+
+    @Test fun `every value in the phrase files is one the action accepts`() {
+        val actions = registry.definitions.associateBy { it.id }
+        val wrong = commands.phrases.flatMap { phrase ->
+            val names = actions.getValue(phrase.action).parameters.map { it.name }.toSet()
+            (phrase.constants.keys + Regex("""\{(\w+):""").findAll(phrase.sentences.first()).map { it.groupValues[1] }).filter { it !in names }.map { "${phrase.action}: $it" }
+        }
+        assertEquals(emptyList<String>(), wrong.distinct())
     }
 
     @Test fun `switching language keeps the open screen`() {

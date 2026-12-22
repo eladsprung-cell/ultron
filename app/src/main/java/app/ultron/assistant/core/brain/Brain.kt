@@ -25,6 +25,9 @@ sealed interface BrainEvent {
 
 /** A cloud AI service. Gemini is the first one. */
 interface Brain {
+    /** False when it cannot be used at all, such as with no key. */
+    val ready: Boolean
+
     /** Throws [BrainException] when [key] does not work. */
     suspend fun test(key: String)
 

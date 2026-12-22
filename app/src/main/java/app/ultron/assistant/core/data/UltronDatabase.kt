@@ -1,5 +1,6 @@
 package app.ultron.assistant.core.data
 
+import androidx.room3.AutoMigration
 import androidx.room3.ColumnInfo
 import androidx.room3.Dao
 import androidx.room3.Database
@@ -10,6 +11,9 @@ import androidx.room3.Insert
 import androidx.room3.PrimaryKey
 import androidx.room3.Query
 import androidx.room3.RoomDatabase
+import app.ultron.assistant.core.lists.ListDao
+import app.ultron.assistant.core.lists.ListItem
+import app.ultron.assistant.core.lists.UserList
 import kotlinx.coroutines.flow.Flow
 
 @Entity
@@ -58,6 +62,9 @@ interface ChatDao {
     @Query("SELECT * FROM Message WHERE conversationId = :id ORDER BY id")
     suspend fun messagesNow(id: Long): List<Message>
 
+    @Query("UPDATE Message SET localOnly = 0 WHERE id = :id")
+    suspend fun shareWithCloud(id: Long)
+
     @Query("DELETE FROM Message WHERE conversationId = :conversationId AND id > :afterId")
     suspend fun deleteAfter(conversationId: Long, afterId: Long)
 
@@ -90,8 +97,13 @@ interface MemoryDao {
     suspend fun delete(id: Long): Int
 }
 
-@Database(entities = [Conversation::class, Message::class, Memory::class], version = 1)
+@Database(
+    entities = [Conversation::class, Message::class, Memory::class, UserList::class, ListItem::class],
+    version = 2,
+    autoMigrations = [AutoMigration(1, 2)],
+)
 abstract class UltronDatabase : RoomDatabase() {
     abstract fun chats(): ChatDao
     abstract fun memories(): MemoryDao
+    abstract fun lists(): ListDao
 }

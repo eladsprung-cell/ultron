@@ -45,6 +45,8 @@ class GeminiBrain @Inject constructor(
         .readTimeout(60, TimeUnit.SECONDS)
         .build()
 
+    override val ready get() = keys.hasKey.value
+
     override suspend fun test(key: String) {
         listModels(key)
     }

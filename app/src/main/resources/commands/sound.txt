@@ -1,0 +1,188 @@
+# Flashlight, volume, brightness, ringer, recording.
+
+[flashlight_on]
+en (turn on|switch on|activate|enable|start|open) [the|my] (flashlight|torch|flash light|flash)
+en (turn|switch|put) [the|my] (flashlight|torch|flash) on
+en (flashlight|torch) on
+en (flashlight|torch)
+en (give me|i need) [some] light
+he (תדליק|תדליקי|תדליקו|הדלק|הדליקי|להדליק|תפעיל|תפעילי|הפעל|הפעילי|תאיר|תאירי|תפתח|תפתחי) [לי] [את] (הפנס|פנס|הפלאש|פלאש)
+he (פנס|פנס דלוק|תן לי אור|תני לי אור|תעשה אור|תעשי אור)
+
+[flashlight_off]
+en (turn off|switch off|deactivate|disable|stop|close) [the|my] (flashlight|torch|flash light|flash)
+en (turn|switch) [the|my] (flashlight|torch|flash) off
+en (flashlight|torch) off
+he (תכבה|תכבי|תכבו|כבה|כבי|לכבות|תסגור|תסגרי|סגור|סגרי|תפסיק|תפסיקי) [לי] [את] (הפנס|פנס|הפלאש|פלאש)
+
+[flashlight_level]
+en (set|change|put) [the|my] (flashlight|torch) [brightness] to {percent:number} [percent|%]
+en (flashlight|torch) (at|to|on) {percent:number} (percent|%)
+he (תשים|תשימי|תכוון|תכווני|שים|שימי|תדליק|תדליקי) [את] (הפנס|פנס|עוצמת הפנס) (ל|על |ב){percent:number} [אחוז|אחוזים|%]
+
+[volume_set]
+-> stream=media
+en (set|change|put|turn|make) [the|my] (volume|sound|media volume|music volume) [to|at|on] {percent:number} [percent|%]
+en volume [to|at] {percent:number} [percent|%]
+he (תשים|תשימי|שים|שימי|תכוון|תכווני|תגדיר|תגדירי|תעביר|תעבירי|כוון|כווני|תוריד|תורידי|תעלה|תעלי) [את] (הווליום|הוליום|ווליום|וליום|עוצמת הקול|עוצמת השמע|הסאונד|עוצמת המוזיקה) (ל|על |ב){percent:number} [אחוז|אחוזים|%]
+he (ווליום|וליום|עוצמת קול) (|על |ל){percent:number} [אחוז|אחוזים|%]
+-> stream=media,percent=100
+en (set|turn|put) [the] (volume|sound) (to|to the|at) (max|maximum|full|full volume)
+en (turn it|turn the volume) all the way up
+en (full|max|maximum) volume
+he (תשים|תשימי|שים|שימי|תגביר|תגבירי) [את] (הווליום|הוליום|ווליום|וליום|עוצמת הקול) (על מקסימום|למקסימום|עד הסוף|על מלא|הכי חזק)
+he (ווליום|וליום|עוצמה) (מקסימום|מקסימלי|מלא|מקסימלית|מלאה)
+-> stream=media,percent=50
+en (set|turn|put) [the] (volume|sound) (to|at) half
+he (תשים|תשימי|שים|שימי) [את] (הווליום|הוליום|ווליום|וליום|עוצמת הקול) על חצי
+-> stream=ring
+en (set|change|put|turn) [the|my] (ringtone|ringer|ring) [volume] [to|at] {percent:number} [percent|%]
+he (תשים|תשימי|שים|שימי|תכוון|תכווני) [את] (הצלצול|עוצמת הצלצול) (ל|על |ב){percent:number} [אחוז|אחוזים|%]
+-> stream=alarm
+en (set|change|put|turn) [the|my] alarm volume [to|at] {percent:number} [percent|%]
+he (תשים|תשימי|שים|שימי|תכוון|תכווני) [את] (עוצמת השעון המעורר|עוצמת ההשכמה|עוצמת האזעקה) (ל|על |ב){percent:number} [אחוז|אחוזים|%]
+-> stream=call
+en (set|change|put|turn) [the|my] (call|in call) volume [to|at] {percent:number} [percent|%]
+he (תשים|תשימי|שים|שימי|תכוון|תכווני) [את] (עוצמת השיחה|עוצמת השיחות) (ל|על |ב){percent:number} [אחוז|אחוזים|%]
+-> stream=notification
+en (set|change|put|turn) [the|my] notification[s] volume [to|at] {percent:number} [percent|%]
+he (תשים|תשימי|שים|שימי|תכוון|תכווני) [את] עוצמת ההתראות (ל|על |ב){percent:number} [אחוז|אחוזים|%]
+
+[volume_up]
+en (turn up|raise|increase|pump up) [the|my] (volume|sound|music)
+en (turn|make) [it|the volume|the sound|the music] (up|louder) [a bit|a little]
+en (louder|volume up)
+en its too quiet
+he (תגביר|תגבירי|תגבירו|הגבר|הגבירי|להגביר|תעלה|תעלי|העלה|העלי) [קצת] [את] (הווליום|הוליום|ווליום|וליום|עוצמת הקול|הסאונד|הקול|המוזיקה|השמע)
+he (תגביר|תגבירי|הגבר|הגבירי|יותר חזק|יותר חזק בבקשה|תעשה יותר חזק|תעשי יותר חזק)
+
+[volume_down]
+en (turn down|lower|decrease|reduce) [the|my] (volume|sound|music)
+en (turn|make) [it|the volume|the sound|the music] (down|quieter|softer) [a bit|a little]
+en (quieter|softer|volume down)
+en its too loud
+he (תנמיך|תנמיכי|תנמיכו|הנמך|הנמיכי|להנמיך|תוריד|תורידי|הורד|הורידי|תחליש|תחלישי|החלש|החלישי) [קצת] [את] (הווליום|הוליום|ווליום|וליום|עוצמת הקול|הסאונד|הקול|המוזיקה|השמע)
+he (תנמיך|תנמיכי|הנמך|הנמיכי|תחליש|תחלישי|יותר חלש|יותר בשקט|תעשה יותר חלש|תעשי יותר חלש)
+
+[volume_mute]
+en mute [the|my] [volume|sound|music|media|phone]
+en (turn off|switch off) [the] (sound|volume)
+he (תשתיק|תשתיקי|השתק|השתיקי|להשתיק) [את] [הווליום|הוליום|הסאונד|המוזיקה|הקול|השמע|המדיה]
+he (תכבה|תכבי|כבה|כבי) [את] (הווליום|הוליום|הסאונד|הקול)
+
+[volume_unmute]
+en unmute [the|my] [volume|sound|music|media|phone]
+en (turn on|turn back on) [the] (sound|volume)
+he (תבטל|תבטלי|בטל|בטלי) [את] ההשתקה
+he (תחזיר|תחזירי|תדליק|תדליקי) [את] (הווליום|הוליום|הסאונד|הקול)
+
+[volume_status]
+en (whats|what is) the volume [level|at]
+en how loud is (it|the volume|the phone)
+he (מה|כמה) (הווליום|הוליום|עוצמת הקול) [עכשיו]
+he על כמה (הווליום|הוליום|עוצמת הקול)
+
+[brightness_set]
+en (set|change|put|turn) [the|my] (brightness|screen brightness) [to|at] {percent:number} [percent|%]
+en brightness [to|at] {percent:number} [percent|%]
+he (תשים|תשימי|שים|שימי|תכוון|תכווני|תגדיר|תגדירי|תעביר|תעבירי|כוון|כווני|תוריד|תורידי|תעלה|תעלי) [את] (הבהירות|בהירות|בהירות המסך|תאורת המסך) (ל|על |ב){percent:number} [אחוז|אחוזים|%]
+he (בהירות|בהירות מסך) (|על |ל){percent:number} [אחוז|אחוזים|%]
+-> percent=100
+en (set|turn|put) [the] brightness (to|to the|at) (max|maximum|full)
+en (full|max|maximum) brightness
+he (תשים|תשימי|שים|שימי) [את] (הבהירות|בהירות) (על מקסימום|למקסימום|עד הסוף|על מלא)
+he בהירות (מקסימלית|מלאה|מקסימום)
+-> percent=0
+en (set|turn|put) [the] brightness (to|to the|at) (min|minimum|lowest)
+en (minimum|lowest|min) brightness
+he (תשים|תשימי|שים|שימי) [את] (הבהירות|בהירות) (על מינימום|למינימום)
+he בהירות (מינימלית|מינימום)
+
+[brightness_up]
+en (turn up|raise|increase) [the|my] (brightness|screen brightness)
+en (make|turn) [the|my] screen brighter
+en (brighter|brightness up)
+en the screen is too dark
+he (תגביר|תגבירי|הגבר|הגבירי|תעלה|תעלי|העלה|העלי) [קצת] [את] (הבהירות|בהירות המסך|תאורת המסך)
+he (המסך חשוך מדי|המסך כהה מדי|תבהיר את המסך|תבהירי את המסך|יותר בהיר)
+
+[brightness_down]
+en (turn down|lower|decrease|reduce|dim) [the|my] (brightness|screen brightness)
+en dim [the|my] screen
+en make [the|my] screen darker
+en (darker|dimmer|brightness down)
+en the screen is too bright
+he (תנמיך|תנמיכי|הנמך|הנמיכי|תוריד|תורידי|הורד|הורידי|תחליש|תחלישי) [קצת] [את] (הבהירות|בהירות המסך|תאורת המסך)
+he (תעמעם|תעממי|עמעם|תחשיך|תחשיכי) [את] המסך
+he (המסך בהיר מדי|יותר חשוך|יותר כהה)
+
+[auto_brightness]
+-> on=true
+en (turn on|switch on|enable) [the] (auto|automatic|adaptive) brightness
+he (תדליק|תדליקי|תפעיל|תפעילי|הפעל|הפעילי) [את] (בהירות אוטומטית|הבהירות האוטומטית)
+he (תעביר|תעבירי) [את] הבהירות לאוטומטית
+-> on=false
+en (turn off|switch off|disable) [the] (auto|automatic|adaptive) brightness
+he (תכבה|תכבי|כבה|כבי|תבטל|תבטלי) [את] (בהירות אוטומטית|הבהירות האוטומטית)
+
+[auto_rotate]
+-> on=true
+en (turn on|switch on|enable) [the] (auto rotate|auto rotation|screen rotation|rotation)
+en unlock [the] (rotation|screen rotation)
+he (תדליק|תדליקי|תפעיל|תפעילי|הפעל|הפעילי|תאפשר|תאפשרי) [את] (סיבוב מסך|סיבוב המסך|הסיבוב האוטומטי|סיבוב אוטומטי)
+-> on=false
+en (turn off|switch off|disable|lock) [the] (auto rotate|auto rotation|screen rotation|rotation)
+he (תכבה|תכבי|כבה|כבי|תבטל|תבטלי|תנעל|תנעלי|נעל|נעלי) [את] (סיבוב מסך|סיבוב המסך|הסיבוב האוטומטי|סיבוב אוטומטי)
+
+[screen_timeout]
+en (set|change) [the|my] screen (timeout|time out) to {seconds:duration}
+en (keep|leave) the screen on for {seconds:duration}
+he (תשאיר|תשאירי|השאר|השאירי) את המסך (דלוק|דולק|פתוח) (ל|למשך ){seconds:duration}
+he (תשים|תשימי|תשנה|תשני) [את] (זמן כיבוי המסך|כיבוי המסך|זמן קצוב למסך) ל{seconds:duration}
+
+[ringer_mode]
+-> mode=silent
+en (turn on|switch on|enable|activate|switch to|set to|go to) (silent|silent mode)
+en (put|set|switch) (the|my) (phone|ringer) (on|to|in) (silent|silent mode)
+en (silent mode|silence my phone|silence the phone)
+he (תעביר|תעבירי|תשים|תשימי|שים|שימי|העבר|העבירי) [את הטלפון|את הפלאפון|אותו] (למצב שקט|על שקט|לשקט|במצב שקט|על מצב שקט)
+he (תדליק|תדליקי|תפעיל|תפעילי) מצב שקט
+he (תשתיק|תשתיקי|השתק|השתיקי) את (הטלפון|הפלאפון|המכשיר|הצלצול)
+he מצב שקט
+-> mode=vibrate
+en (turn on|switch on|enable|switch to|set to|go to) (vibrate|vibration|vibrate mode)
+en (put|set|switch) (the|my) (phone|ringer) (on|to|in) (vibrate|vibrate mode|vibration)
+en vibrate (mode|only)
+he (תעביר|תעבירי|תשים|תשימי|שים|שימי|העבר|העבירי) [את הטלפון|את הפלאפון|אותו] (לרטט|על רטט|למצב רטט|במצב רטט|על מצב רטט)
+he (תדליק|תדליקי|תפעיל|תפעילי) (רטט|מצב רטט)
+he (מצב רטט|רק רטט)
+-> mode=normal
+en (turn off|switch off|disable|exit|leave) (silent|silent mode|vibrate|vibrate mode)
+en (turn on|switch on) [the|my] (ringer|ringtone)
+en (put|set|switch) (the|my) (phone|ringer) (on|to|in) (normal|normal mode|loud|sound|ring)
+en (normal mode|ring mode|unsilence my phone|unsilence the phone)
+he (תעביר|תעבירי|תשים|תשימי|שים|שימי|העבר|העבירי) [את הטלפון|את הפלאפון|אותו] (למצב רגיל|על רגיל|לצלצול|על צלצול|למצב צלצול)
+he (תכבה|תכבי|כבה|כבי|תבטל|תבטלי|תצא מ|תצאי מ|תוריד|תורידי) [את] (מצב שקט|מצב רטט|המצב השקט|השקט)
+he (תדליק|תדליקי|תפעיל|תפעילי|תחזיר|תחזירי) [את] (הצלצול|צלצול)
+he (מצב רגיל|מצב צלצול)
+
+[do_not_disturb]
+-> on=true
+en (turn on|switch on|enable|activate|start) [the] (do not disturb|dnd|dont disturb) [mode]
+en (do not disturb|dont disturb me|do not disturb me)
+he (תדליק|תדליקי|תפעיל|תפעילי|הפעל|הפעילי|תעביר ל|תעבירי ל) [את] (נא לא להפריע|אל תפריע|מצב נא לא להפריע|מצב לא להפריע|לא להפריע)
+he (נא לא להפריע|אל תפריע לי|אל תפריעי לי|מצב נא לא להפריע)
+-> on=false
+en (turn off|switch off|disable|deactivate|stop|end) [the] (do not disturb|dnd|dont disturb) [mode]
+he (תכבה|תכבי|כבה|כבי|תבטל|תבטלי|בטל|בטלי) [את] (נא לא להפריע|אל תפריע|מצב נא לא להפריע|מצב לא להפריע|לא להפריע)
+
+[recording_start]
+en (start|begin) [a|the] (recording|voice recording|audio recording|voice memo)
+en (record|make) (a|) (voice memo|voice recording|voice note to self|audio)
+en record (me|my voice|this|sound)
+he (תתחיל|תתחילי|התחל|התחילי|להתחיל) (להקליט|הקלטה|הקלטה קולית|הקלטת קול)
+he (תקליט|תקליטי|הקלט|הקליטי|להקליט) [אותי|את זה|הקלטה|קול|את הקול]
+
+[recording_stop]
+en (stop|end|finish) [the|my] (recording|voice recording|voice memo)
+he (תעצור|תעצרי|עצור|עצרי|תפסיק|תפסיקי|הפסק|הפסיקי|תסיים|תסיימי|סיים|סיימי) [את] (ההקלטה|להקליט|הקלטה)

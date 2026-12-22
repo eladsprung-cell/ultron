@@ -56,31 +56,31 @@ Statuses:
 
 | Feature | Status | Notes |
 |---|---|---|
-| Offline command engine, cloud only when not confident | not started | |
-| Hebrew / English / mixed parsing: gender, prefixes, numbers, times, dates | not started | |
-| Fuzzy app and contact matching between languages, asks when several match | not started | |
-| Two commands in one sentence | not started | |
-| Actions and phrasings in data files, real count in the test report | not started | |
-| Tests: every phrasing reaches its action, ordinary sentences trigger nothing | not started | |
-| Open any installed app and system settings pages | not started | |
-| Navigation: home, back, switch app, notifications, quick settings, scroll | not started | |
-| Lock phone and screenshot | not started | |
-| Flashlight | not started | |
-| Volume and brightness in % | not started | |
-| Silent / vibrate / normal, Do Not Disturb | not started | |
-| Voice recording | not started | |
-| Wi-Fi, mobile data and airplane mode: opens the right panel | not started | |
-| Clipboard: copy, paste, select all, read | not started | |
-| Calls, after confirming the contact | not started | |
-| "Where is my phone" / "איפה הטלפון" | not started | |
-| "What can you do?" / "מה את יודעת לעשות" from the registry | not started | |
-| Several named timers | not started | |
-| Alarms with snooze | not started | |
-| Stopwatch | not started | |
-| Reminders | not started | |
-| Tasks, shopping list, custom lists | not started | |
-| Timers and alarms survive app close, screen off, battery saving and restart | not started | |
-| Exact alarm permission handling | not started | |
+| Offline command engine, cloud only when not confident | working | |
+| Hebrew / English / mixed parsing: gender, prefixes, numbers, times, dates | working | |
+| Fuzzy app and contact matching between languages, asks when several match | working | |
+| Two commands in one sentence | working | |
+| Actions and phrasings in data files, real count in the test report | working | 84 actions with 551 written phrasings, which cover 26,235 different sentences. The report is app/build/phrases.txt. |
+| Tests: every phrasing reaches its action, ordinary sentences trigger nothing | working | |
+| Open any installed app and system settings pages | working | |
+| Navigation: home, back, switch app, notifications, quick settings, scroll | working | Needs the accessibility service. Not tried on a phone yet. |
+| Lock phone and screenshot | working | Needs the accessibility service. Not tried on a phone yet. |
+| Flashlight | working | |
+| Volume and brightness in % | limited | Volume has only as many steps as the phone. Brightness may differ a little from Samsung's own slider. |
+| Silent / vibrate / normal, Do Not Disturb | working | |
+| Voice recording | working | Saved in the phone's Recordings folder. Not tried on a phone yet. |
+| Wi-Fi, mobile data and airplane mode: opens the right panel | limited | Android does not let apps switch these, so Ultron opens the right place. |
+| Clipboard: copy, paste, select all, read | limited | Android lets Ultron read the clipboard only while it is open on the screen. Codes and passwords are never read aloud. |
+| Calls, after confirming the contact | working | Emergency numbers open in the dialer, because Android does not let apps call them. Not tried on a phone yet. |
+| "Where is my phone" / "איפה הטלפון" | working | |
+| "What can you do?" / "מה את יודעת לעשות" from the registry | working | |
+| Several named timers | working | |
+| Alarms with snooze | working | |
+| Stopwatch | working | |
+| Reminders | working | |
+| Tasks, shopping list, custom lists | working | |
+| Timers and alarms survive app close, screen off, battery saving and restart | working | Restart logic is tested with a fake clock. The real restart and battery saving need the phone check. |
+| Exact alarm permission handling | working | |
 
 ## Stage 3 - Wake word and the glowing circle
 

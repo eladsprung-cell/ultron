@@ -1,0 +1,96 @@
+package app.ultron.assistant.core.command
+
+import app.ultron.assistant.core.action.ActionCall
+import app.ultron.assistant.core.memory.MemoryCommandParser
+import app.ultron.assistant.core.speech.Language
+import java.time.LocalDateTime
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/** Understands commands on the phone, with no internet. Returns nothing when it is not sure. */
+@Singleton
+class CommandEngine @Inject constructor() {
+    val phrases: List<Phrase> by lazy {
+        val parser = PhraseParser()
+        FILES.flatMap { name ->
+            val file = checkNotNull(javaClass.classLoader?.getResource("commands/$name.txt")) { "Missing phrases: $name" }
+            parser.parse(file.readText())
+        }
+    }
+    private val grammar by lazy { Grammar(phrases) }
+
+    /** The commands in [text], in order. Empty when the sentence is not clearly a command. */
+    fun parse(text: String, now: LocalDateTime = LocalDateTime.now()): List<ActionCall> {
+        val whole = one(text, now)
+        // "Open YouTube and turn on the flashlight" also fits "open {name}". Two clear commands win
+        // over a strange name or item. A reminder that ends with its own words keeps its "and".
+        if (whole != null && !whole.splittable) return listOf(whole.call)
+        val split = split(text, now)
+        return split ?: listOfNotNull(whole?.call)
+    }
+
+    private class Found(val call: ActionCall, val splittable: Boolean)
+
+    private fun one(text: String, now: LocalDateTime): Found? {
+        MemoryCommandParser.parse(text)?.let { return Found(it, splittable = false) }
+        val match = grammar.match(text, now) ?: grammar.match(withoutPoliteness(text), now) ?: return null
+        return Found(match.call, match.splittable)
+    }
+
+    private fun split(text: String, now: LocalDateTime): List<ActionCall>? {
+        for (joint in JOINT.findAll(text)) {
+            val first = one(text.substring(0, joint.range.first), now) ?: continue
+            val rest = text.substring(joint.range.last + 1)
+            val others = parse(rest, now).ifEmpty { continue }
+            return listOf(first.call) + others
+        }
+        return null
+    }
+
+    private fun withoutPoliteness(text: String): String {
+        var rest = text.trim()
+        while (true) {
+            val shorter = rest.replace(POLITE_START, "").replace(POLITE_END, "").trim()
+            if (shorter == rest) return rest
+            rest = shorter
+        }
+    }
+
+    private companion object {
+        val FILES = listOf("phone", "sound", "time", "lists")
+
+        /** Between two commands: "and", "then", a comma, or a Hebrew ו at the start of a word. */
+        val JOINT = Regex("""\s*(?:,|;|\.)\s+(?:and |then |and then |ואז |אחר כך )?|\s+(?:and then|and|then|ואז|ואחר כך)\s+|\s+ו(?=[א-ת]{3})""", RegexOption.IGNORE_CASE)
+
+        val POLITE_START = Regex(
+            """^(?:(?:hey|hi|ok|okay|ultron|please|(?:can|could|would|will) you(?: please)?|i want you to|i need you to|go ahead and|just|""" +
+                """היי|הי|אוקיי|אולטרון|בבקשה|(?:אתה|את) (?:יכול|יכולה)|תוכל|תוכלי|אפשר|בוא|בואי|נא)(?=[\s,.!:-])[\s,.!:-]*|(?:אני רוצה|אני צריך|אני צריכה) ש)""",
+            RegexOption.IGNORE_CASE,
+        )
+        val POLITE_END = Regex(
+            """[\s,.!?]+(?:please|ultron|now|right now|thanks|thank you|for me|בבקשה|אולטרון|עכשיו|תודה|מיד)[\s,.!?]*$""",
+            RegexOption.IGNORE_CASE,
+        )
+    }
+}
+
+private val SAMPLES = mapOf(
+    SlotType.NUMBER to ("50" to "50"), SlotType.DURATION to ("5 דקות" to "5 minutes"), SlotType.TIME to ("7:30" to "7:30"),
+    SlotType.DAYS to ("כל יום" to "every day"),
+)
+private val NAMED = mapOf(
+    "app" to ("וואטסאפ" to "WhatsApp"), "contact" to ("דני" to "Dani"), "item" to ("חלב" to "milk"), "list" to ("טיול" to "camping"),
+    "name" to ("פסטה" to "pasta"), "text" to ("לשתות מים" to "drink water"),
+)
+
+/** Two ways to say it, with the blanks filled in, for the list of what Ultron can do. */
+fun CommandEngine.examples(action: String, language: Language): List<String> = phrases
+    .filter { it.action == action && it.language == language }
+    .let { found -> listOfNotNull(found.firstOrNull(), found.getOrNull(found.size / 2)) }.distinct()
+    .map { phrase ->
+        Regex("""\{(\w+):(\w+)}""").replace(phrase.sentences.first()) { slot ->
+            val (name, type) = slot.destructured
+            val sample = NAMED[name] ?: SAMPLES[SlotType.valueOf(type.uppercase())] ?: (name to name)
+            if (language == Language.HEBREW) sample.first else sample.second
+        }.replaceFirstChar(Char::uppercase)
+    }.distinct()

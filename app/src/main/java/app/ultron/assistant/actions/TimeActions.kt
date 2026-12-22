@@ -1,0 +1,245 @@
+package app.ultron.assistant.actions
+
+import android.content.Context
+import app.ultron.assistant.core.action.ActionGroup
+import app.ultron.assistant.core.action.ActionResult
+import app.ultron.assistant.core.action.Arguments
+import app.ultron.assistant.core.action.Choice
+import app.ultron.assistant.core.action.LocalizedText
+import app.ultron.assistant.core.action.Preparation
+import app.ultron.assistant.core.action.UltronAction
+import app.ultron.assistant.core.action.action
+import app.ultron.assistant.core.action.done
+import app.ultron.assistant.core.action.failed
+import app.ultron.assistant.core.action.number
+import app.ultron.assistant.core.action.rejected
+import app.ultron.assistant.core.action.text
+import app.ultron.assistant.core.names.NameMatcher
+import app.ultron.assistant.core.permission.AppPermission
+import app.ultron.assistant.core.schedule.Kind
+import app.ultron.assistant.core.schedule.Now
+import app.ultron.assistant.core.schedule.RingService
+import app.ultron.assistant.core.schedule.Ringing
+import app.ultron.assistant.core.schedule.Scheduled
+import app.ultron.assistant.core.schedule.Scheduler
+import app.ultron.assistant.core.schedule.Stopwatch
+import app.ultron.assistant.core.speech.Say
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.time.DayOfWeek
+import java.time.LocalDateTime
+import java.time.format.DateTimeParseException
+import javax.inject.Inject
+
+private val EXACT = setOf(AppPermission.EXACT_ALARMS)
+private val days = text("days", "ימים קבועים", "Days it repeats, such as SUNDAY,MONDAY. Leave out for one time", required = false)
+
+private fun Arguments.days(): Set<DayOfWeek> =
+    textOrNull("days").orEmpty().uppercase().split(',').mapNotNull { name -> DayOfWeek.entries.find { it.name == name.trim() } }.toSet()
+
+private fun Arguments.time(name: String = "time"): LocalDateTime? = textOrNull(name)?.let {
+    try {
+        LocalDateTime.parse(it)
+    } catch (_: DateTimeParseException) {
+        null
+    }
+}
+
+class TimerActions @Inject constructor(private val scheduler: Scheduler, private val now: Now) : ActionGroup {
+    private val name = text("name", "שם הטיימר", "The timer's name, if it has one", required = false)
+    private val None = LocalizedText("אין טיימר פועל.", "No timer is running.")
+
+    private fun Scheduled.said(): LocalizedText {
+        val length = Say.duration(seconds)
+        return if (label.isBlank()) length else LocalizedText("$label, ${length.hebrew}", "$label, ${length.english}")
+    }
+
+    /** Finds which timer is meant. With one timer there is no need for a name. */
+    private suspend fun choose(arguments: Arguments): Preparation {
+        val timers = scheduler.timers()
+        val wanted = arguments.textOrNull("name")
+        val found = if (wanted == null) timers else NameMatcher.find(wanted, timers) { listOf(it.label) }
+        fun values(timer: Scheduled) = arguments + ("id" to timer.id)
+        return when {
+            timers.isEmpty() -> Preparation.Rejected(None)
+            found.isEmpty() -> rejected("אין טיימר בשם $wanted.", "There is no timer called $wanted.")
+            found.size == 1 -> Preparation.Ready(values(found[0]))
+            else -> Preparation.Choose(LocalizedText("איזה טיימר?", "Which timer?"), found.map { Choice(it.said(), values(it)) })
+        }
+    }
+
+    private suspend fun Arguments.timer() = scheduler.find((values.getValue("id") as Number).toLong())
+
+    override val actions: List<UltronAction> = listOf(
+        action("timer_start", "הפעלת טיימר", "Starts a timer. Several can run together", number("seconds", "שניות", "Length in seconds"), name, permissions = EXACT) {
+            val seconds = it.number("seconds").toLong()
+            if (seconds !in 1..86_400L * 7) return@action failed("טיימר יכול להיות עד שבוע.", "A timer can be up to a week long.")
+            val said = scheduler.startTimer(seconds, it.textOrNull("name").orEmpty()).said()
+            done("טיימר: ${said.hebrew}.", "Timer: ${said.english}.")
+        },
+        action("timer_cancel", "ביטול טיימר", "Stops a timer", name, prepare = ::choose) {
+            scheduler.delete((it.values.getValue("id") as Number).toLong())
+            done("ביטלתי את הטיימר.", "The timer is cancelled.")
+        },
+        action("timer_cancel_all", "ביטול כל הטיימרים", "Stops all the timers") {
+            scheduler.timers().forEach { timer -> scheduler.delete(timer.id) }
+            done("אין יותר טיימרים.", "All timers are cancelled.")
+        },
+        action("timer_pause", "השהיית טיימר", "Pauses a timer", name, prepare = ::choose) {
+            it.timer()?.let { timer -> scheduler.pause(timer) } ?: return@action ActionResult.Failed(None)
+            done("הטיימר מושהה.", "The timer is paused.")
+        },
+        action("timer_resume", "המשך טיימר", "Continues a paused timer", name, prepare = ::choose) {
+            it.timer()?.let { timer -> if (timer.pausedMillis != null) scheduler.resume(timer) } ?: return@action ActionResult.Failed(None)
+            done("הטיימר ממשיך.", "The timer continues.")
+        },
+        action("timer_add", "הוספת זמן לטיימר", "Adds time to a timer", number("seconds", "שניות", "Seconds to add"), name, prepare = ::choose) {
+            val more = it.number("seconds").toLong()
+            scheduler.addTime(it.timer() ?: return@action ActionResult.Failed(None), more)
+            Say.duration(more).let { said -> done("הוספתי ${said.hebrew}.", "Added ${said.english}.") }
+        },
+        action("timer_status", "כמה זמן נשאר", "Tells how much time is left on the timers") {
+            val timers = scheduler.timers()
+            if (timers.isEmpty()) return@action ActionResult.Done(None)
+            val left = timers.map { timer -> timer.label to Say.duration((timer.remaining(now.millis()) + 999) / 1_000) }
+            done(
+                "נשארו " + left.joinToString(". ") { (label, time) -> (if (label.isBlank()) "" else "$label: ") + time.hebrew } + ".",
+                left.joinToString(". ") { (label, time) -> (if (label.isBlank()) "" else "$label: ") + time.english + " left" } + ".",
+            )
+        },
+    )
+}
+
+class AlarmActions @Inject constructor(
+    @param:ApplicationContext private val context: Context,
+    private val scheduler: Scheduler,
+    private val ringing: Ringing,
+) : ActionGroup {
+    private val time = text("time", "תאריך ושעה", "Local date and time, such as 2026-12-31T07:00")
+    private val name = text("name", "שם", "A name, if the user gave one", required = false)
+
+    private suspend fun alarms() = scheduler.allNow().filter { it.kind == Kind.ALARM && it.enabled }
+
+    private fun Scheduled.said(): LocalizedText {
+        val moment = Say.moment(time, scheduler.localNow().toLocalDate())
+        val repeat = repeatDays
+        val at = if (repeat.isEmpty()) moment else Say.days(repeat).let { LocalizedText("${it.hebrew} ב-${Say.time(time)}", "${it.english} at ${Say.time(time)}") }
+        return if (label.isBlank()) at else LocalizedText("$label, ${at.hebrew}", "$label, ${at.english}")
+    }
+
+    override val actions: List<UltronAction> = listOf(
+        action("alarm_set", "שעון מעורר", "Sets an alarm that rings until stopped", time, days, name, permissions = EXACT) {
+            val time = it.time() ?: return@action failed("לא הבנתי את השעה.", "I did not understand the time.")
+            val alarm = scheduler.plan(Kind.ALARM, time, it.days(), it.textOrNull("name").orEmpty())
+                ?: return@action failed("השעה הזו כבר עברה.", "That time has already passed.")
+            alarm.said().let { said -> done("השעון המעורר יצלצל ${said.hebrew}.", "The alarm will ring ${said.english}.") }
+        },
+        action(
+            "alarm_cancel", "כיבוי שעון מעורר", "Switches an alarm off. It stays in the list",
+            text("time", "השעה", "The alarm's time, if the user said one", required = false),
+            prepare = { arguments ->
+                val wanted = arguments.time()
+                val all = alarms()
+                // "The seven o'clock alarm" can be 7 in the morning or in the evening.
+                val found = if (wanted == null) all else all.filter { it.time.minute == wanted.minute && it.time.hour % 12 == wanted.hour % 12 }
+                when (found.size) {
+                    0 -> rejected("אין שעון מעורר כזה.", "There is no such alarm.")
+                    1 -> Preparation.Ready(mapOf("id" to found[0].id))
+                    else -> Preparation.Choose(LocalizedText("איזה שעון מעורר?", "Which alarm?"), found.map { Choice(Say.time(it.time) + if (it.label.isBlank()) "" else " · ${it.label}", mapOf("id" to it.id)) })
+                }
+            },
+        ) {
+            scheduler.find((it.values.getValue("id") as Number).toLong())?.let { alarm -> scheduler.enable(alarm, false) }
+            done("כיביתי את השעון המעורר.", "The alarm is off.")
+        },
+        action("alarm_cancel_all", "כיבוי כל השעונים המעוררים", "Switches all alarms off. They stay in the list") {
+            alarms().forEach { alarm -> scheduler.enable(alarm, false) }
+            done("כל השעונים המעוררים כבויים.", "All alarms are off.")
+        },
+        action("alarm_list", "אילו שעונים מעוררים יש", "Tells which alarms are on") {
+            val all = alarms().map { alarm -> alarm.said() }
+            if (all.isEmpty()) done("אין שעון מעורר פעיל.", "No alarm is on.")
+            else done(all.joinToString(". ") { it.hebrew } + ".", all.joinToString(". ") { it.english } + ".")
+        },
+        action("alarm_snooze", "נודניק", "Postpones the alarm that is ringing", number("seconds", "שניות", "How long, 600 if not said", required = false)) {
+            if (ringing.state.value.items.isEmpty()) return@action failed("שום דבר לא מצלצל עכשיו.", "Nothing is ringing now.")
+            val minutes = ((it.numberOrNull("seconds") ?: (RingService.SNOOZE_MINUTES * 60.0)) / 60).toLong().coerceIn(1, 120)
+            RingService.snooze(context, minutes)
+            Say.duration(minutes * 60).let { said -> done("אצלצל שוב בעוד ${said.hebrew}.", "I will ring again in ${said.english}.") }
+        },
+        action("ring_stop", "עצירת הצלצול", "Stops an alarm, a timer or the find-my-phone sound that is ringing now") {
+            if (!ringing.state.value.active) return@action failed("שום דבר לא מצלצל עכשיו.", "Nothing is ringing now.")
+            RingService.stop(context)
+            done("עצרתי.", "Stopped.")
+        },
+    )
+}
+
+class ReminderActions @Inject constructor(private val scheduler: Scheduler) : ActionGroup {
+    private suspend fun reminders() = scheduler.allNow().filter { it.kind == Kind.REMINDER }
+
+    override val actions: List<UltronAction> = listOf(
+        action(
+            "reminder_set", "תזכורת", "Shows a reminder at a set time", text("text", "מה להזכיר", "What to remind, in the user's words"),
+            text("time", "מתי", "Local date and time, such as 2026-12-31T07:00. Leave out if the user did not say", required = false), days,
+            permissions = setOf(AppPermission.EXACT_ALARMS, AppPermission.NOTIFICATIONS),
+        ) {
+            val text = it.text("text").trim()
+            if (it.textOrNull("time") == null) {
+                return@action failed(
+                    "מתי להזכיר? אפשר לומר למשל: תזכיר לי מחר בעשר $text.",
+                    "When should I remind you? You can say: remind me tomorrow at ten to $text.",
+                )
+            }
+            val time = it.time() ?: return@action failed("לא הבנתי את השעה.", "I did not understand the time.")
+            val planned = scheduler.plan(Kind.REMINDER, time, it.days(), text) ?: return@action failed("השעה הזו כבר עברה.", "That time has already passed.")
+            val moment = Say.moment(planned.time, scheduler.localNow().toLocalDate())
+            done("אזכיר ${moment.hebrew}: $text", "I will remind you ${moment.english}: $text")
+        },
+        action("reminder_list", "אילו תזכורות יש", "Tells the user their reminders. The content is shown only on the phone", unlock = true) {
+            val today = scheduler.localNow().toLocalDate()
+            val all = reminders().map { reminder -> reminder.label to Say.moment(reminder.time, today) }
+            if (all.isEmpty()) done("אין תזכורות.", "There are no reminders.")
+            else ActionResult.Done(
+                LocalizedText(all.joinToString("\n") { (text, at) -> "$text, ${at.hebrew}." }, all.joinToString("\n") { (text, at) -> "$text, ${at.english}." }),
+                isPrivate = true,
+            )
+        },
+        action(
+            "reminder_cancel", "מחיקת תזכורת", "Deletes a reminder", text("name", "איזו תזכורת", "Words from the reminder. Leave out for the newest one", required = false),
+            unlock = true, confirm = true,
+            prepare = { arguments ->
+                val all = reminders()
+                val wanted = arguments.textOrNull("name")
+                val found = if (wanted == null) all.maxByOrNull { it.id } else NameMatcher.find(wanted, all) { listOf(it.label) }.firstOrNull()
+                if (found == null) rejected("לא מצאתי תזכורת כזו.", "I could not find such a reminder.")
+                else Preparation.Ready(mapOf("id" to found.id), LocalizedText("למחוק את התזכורת \"${found.label}\"?", "Delete the reminder \"${found.label}\"?"))
+            },
+        ) {
+            scheduler.delete((it.values.getValue("id") as Number).toLong())
+            done("מחקתי.", "Deleted.")
+        },
+        action(
+            "reminder_cancel_all", "מחיקת כל התזכורות", "Deletes all the reminders", unlock = true, confirm = true,
+            prepare = { arguments -> Preparation.Ready(arguments.values, LocalizedText("למחוק את כל התזכורות?", "Delete all the reminders?")) },
+        ) {
+            reminders().forEach { reminder -> scheduler.delete(reminder.id) }
+            done("מחקתי את כל התזכורות.", "All reminders are deleted.")
+        },
+    )
+}
+
+class StopwatchActions @Inject constructor(private val stopwatch: Stopwatch) : ActionGroup {
+    private fun shows() = Say.duration(stopwatch.elapsed() / 1_000).let { done("הסטופר מראה ${it.hebrew}.", "The stopwatch shows ${it.english}.") }
+
+    override val actions: List<UltronAction> = listOf(
+        action("stopwatch_start", "הפעלת סטופר", "Starts or continues the stopwatch") { stopwatch.start(); done("הסטופר רץ.", "The stopwatch is running.") },
+        action("stopwatch_stop", "עצירת סטופר", "Pauses the stopwatch") { stopwatch.stop(); shows() },
+        action("stopwatch_reset", "איפוס סטופר", "Sets the stopwatch back to zero") { stopwatch.reset(); done("הסטופר מאופס.", "The stopwatch is reset.") },
+        action("stopwatch_lap", "הקפה בסטופר", "Marks a lap on the stopwatch") {
+            if (stopwatch.state.value.startedAt == null) return@action failed("הסטופר לא רץ.", "The stopwatch is not running.")
+            stopwatch.lap()
+            done("הקפה ${stopwatch.state.value.laps.size}.", "Lap ${stopwatch.state.value.laps.size}.")
+        },
+        action("stopwatch_status", "כמה מראה הסטופר", "Tells the time on the stopwatch") { shows() },
+    )
+}

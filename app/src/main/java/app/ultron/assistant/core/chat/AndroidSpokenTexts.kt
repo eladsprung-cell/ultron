@@ -22,11 +22,13 @@ class AndroidSpokenTexts @Inject constructor(@param:ApplicationContext private v
     override fun result(result: ActionResult, language: Language): String = when (result) {
         is ActionResult.Done -> result.message?.inLanguage(language) ?: text(R.string.action_done, language)
         is ActionResult.Failed -> result.reason.inLanguage(language)
+        is ActionResult.NotUnderstood -> result.reason.inLanguage(language)
         is ActionResult.PermissionsMissing ->
             text(R.string.action_permission, language, result.permissions.joinToString { text(it.title, language) })
         ActionResult.NoInternet -> text(R.string.action_offline, language)
         ActionResult.UnlockRequired -> text(R.string.action_locked, language)
-        is ActionResult.UnknownAction, is ActionResult.InvalidArguments, is ActionResult.ConfirmationRequired ->
+        is ActionResult.UnknownAction, is ActionResult.InvalidArguments, is ActionResult.ConfirmationRequired,
+        is ActionResult.ChoiceRequired ->
             text(R.string.action_unclear, language)
     }
 

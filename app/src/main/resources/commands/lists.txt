@@ -1,0 +1,94 @@
+# Tasks, shopping and custom lists. "list" is "tasks", "shopping", or a name the user chose.
+
+[list_add]
+-> list=shopping
+en (add|put) {item:text} (to|on|in) [the|my] (shopping|grocery|groceries) list
+en (add|put) {item:text} (to|on|in) [the|my] shopping
+en (buy|i need to buy|we need to buy|i need to get|we need) {item:text}
+he (תוסיף|תוסיפי|תוסיפו|הוסף|הוסיפי|להוסיף|תרשום|תרשמי|רשום|רשמי|תכניס|תכניסי|תשים|תשימי) {item:text} (לרשימת הקניות|לרשימת קניות|ברשימת הקניות|לקניות|לרשימת המכולת|לרשימת הסופר)
+he (תוסיף|תוסיפי|הוסף|הוסיפי|תרשום|תרשמי) (לרשימת הקניות|לרשימת קניות|לקניות) {item:text}
+he (צריך|צריכים|צריכה|אני צריך|אני צריכה) לקנות {item:text}
+-> list=tasks
+en (add|put) {item:text} (to|on|in) [the|my] (task|tasks|to do|todo|to-do) list
+en (add|put) {item:text} (to|on|in) [the|my] (tasks|to dos|todos)
+en (add|create|make) (a|a new|new) task [to|called] {item:text}
+en new task {item:text}
+he (תוסיף|תוסיפי|תוסיפו|הוסף|הוסיפי|להוסיף|תרשום|תרשמי|רשום|רשמי|תכניס|תכניסי|תשים|תשימי) {item:text} (לרשימת המשימות|לרשימת משימות|למשימות|ברשימת המשימות|למטלות|לרשימת המטלות)
+he (תוסיף|תוסיפי|תוסיפו|הוסף|הוסיפי|להוסיף|תיצור|תיצרי|צור|צרי|תרשום|תרשמי) (משימה|משימה חדשה|מטלה|מטלה חדשה) {item:text}
+he משימה חדשה {item:text}
+->
+en (add|put) {item:text} (to|on|in) [the|my] {list:name} list
+en (add|put) {item:text} (to|on|in) [the|my] list {list:name}
+he (תוסיף|תוסיפי|תוסיפו|הוסף|הוסיפי|להוסיף|תרשום|תרשמי|רשום|רשמי|תכניס|תכניסי) {item:text} (לרשימת|לרשימה|לרשימה של|לרשימה בשם) {list:name}
+
+[list_read]
+-> list=shopping
+en (show|show me|read|read me|open|whats on|what is on|check) [the|my] (shopping|grocery) list
+en what (do i|do we|should i) need to buy
+he (תקריא|תקריאי|הקרא|הקריאי|תראה לי|תראי לי|תפתח|תפתחי|הצג|הציגי) [לי] [את] (רשימת הקניות|רשימת קניות|הקניות)
+he מה (יש|כתוב|רשום) ברשימת [ה]קניות
+he מה (צריך|אני צריך|אני צריכה) לקנות
+-> list=tasks
+en (show|show me|read|read me|open|whats on|what is on|check) [the|my] (task list|to do list|todo list|tasks|to dos|todos)
+en what (are my tasks|do i need to do|do i have to do) [today]
+he (תקריא|תקריאי|הקרא|הקריאי|תראה לי|תראי לי|תפתח|תפתחי|הצג|הציגי) [לי] [את] (רשימת המשימות|המשימות|המשימות שלי|המטלות|רשימת המטלות)
+he (מה המשימות שלי|אילו משימות יש לי|איזה משימות יש לי|מה יש לי לעשות|מה אני צריך לעשות|מה אני צריכה לעשות) [היום]
+->
+en (show|show me|read|read me|open|whats on|what is on) [the|my] {list:name} list
+he (תקריא|תקריאי|תראה לי|תראי לי|תפתח|תפתחי) [לי] [את] (רשימת|הרשימה|הרשימה של) {list:name}
+he מה (יש|כתוב|רשום) (ברשימת|ברשימה|ברשימה של) {list:name}
+
+[list_check]
+-> list=shopping
+en (check off|tick off|mark|cross off) {item:name} (on|from|in) [the|my] shopping list
+en i (bought|got) [the] {item:name}
+he (קניתי|קנינו) [את] [ה]{item:name}
+he (תסמן|תסמני|סמן|סמני) [את] {item:name} ברשימת הקניות
+-> list=tasks
+en (complete|finish|check off|tick off) [the] task {item:name}
+en mark [the] [task] {item:name} (as|) (done|complete|completed|finished)
+en i (finished|completed|did) the task {item:name}
+he (תסמן|תסמני|סמן|סמני) [את] [המשימה] {item:name} (כבוצע|כבוצעה|כבוצעו|שבוצע|כגמור|כהושלמה)
+he (סיימתי|השלמתי|ביצעתי) את המשימה {item:name}
+
+[list_remove]
+-> list=shopping
+en (remove|delete|take|cross) {item:name} (from|off) [the|my] (shopping|grocery) list
+he (תמחק|תמחקי|מחק|מחקי|תסיר|תסירי|הסר|הסירי|תוריד|תורידי|הורד|הורידי) [את] {item:name} (מרשימת הקניות|מהקניות|מרשימת קניות)
+-> list=tasks
+en (remove|delete|take) {item:name} (from|off) [the|my] (task list|to do list|todo list|tasks)
+en (remove|delete) [the] task {item:name}
+he (תמחק|תמחקי|מחק|מחקי|תסיר|תסירי|הסר|הסירי|תוריד|תורידי) [את] {item:name} (מרשימת המשימות|מהמשימות|מהמטלות)
+he (תמחק|תמחקי|מחק|מחקי|תסיר|תסירי) את המשימה {item:name}
+->
+en (remove|delete|take) {item:name} (from|off) [the|my] {list:name} list
+he (תמחק|תמחקי|מחק|מחקי|תסיר|תסירי|הסר|הסירי|תוריד|תורידי) [את] {item:name} (מרשימת|מהרשימה|מהרשימה של) {list:name}
+
+[list_clear]
+-> list=shopping
+en (clear|empty|erase) [the|my] (shopping|grocery) list
+en (delete|remove) everything (from|on) [the|my] shopping list
+he (תנקה|תנקי|נקה|נקי|תרוקן|תרוקני|רוקן|תמחק|תמחקי|מחק|מחקי) את [כל] (רשימת הקניות|הקניות)
+-> list=tasks
+en (clear|empty|erase|delete all) [the|my] (task list|to do list|todo list|tasks)
+he (תנקה|תנקי|נקה|נקי|תרוקן|תרוקני|רוקן|תמחק|תמחקי|מחק|מחקי) את [כל] (רשימת המשימות|המשימות|המטלות)
+->
+en (clear|empty|erase) [the|my] {list:name} list
+he (תנקה|תנקי|נקה|נקי|תרוקן|תרוקני|רוקן) את (רשימת|הרשימה|הרשימה של) {list:name}
+
+[list_create]
+en (create|make|start|add) (a|a new|new) list (called|named|for) {list:name}
+en (create|make|start) (a|a new|new) {list:name} list
+en new list {list:name}
+he (תיצור|תיצרי|תיצרו|צור|צרי|ליצור|תפתח|תפתחי|תכין|תכיני|תעשה|תעשי|תוסיף|תוסיפי) [לי] (רשימה|רשימה חדשה) (|בשם |של |ל){list:name}
+he (תיצור|תיצרי|צור|צרי|תכין|תכיני) [לי] רשימת {list:name}
+he רשימה חדשה (|בשם |של |ל){list:name}
+
+[list_delete]
+en (delete|remove) [the|my] {list:name} list
+en (delete|remove) [the|my] list {list:name}
+he (תמחק|תמחקי|מחק|מחקי|תסיר|תסירי) את (רשימת|הרשימה|הרשימה של) {list:name}
+
+[list_names]
+en (what|which) lists do i have
+he (אילו|איזה) רשימות יש [לי]

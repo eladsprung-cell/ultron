@@ -1,0 +1,215 @@
+package app.ultron.assistant.core.command
+
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.temporal.ChronoUnit
+import java.time.temporal.TemporalAdjusters
+
+private enum class Part(val hour: Int) { MORNING(8), NOON(12), AFTERNOON(16), EVENING(19), NIGHT(21) }
+
+private fun <T> table(vararg entries: Pair<String, T>): Map<List<String>, T> =
+    entries.flatMap { (names, value) -> names.split('|').map { it.split(' ') to value } }.toMap()
+
+private val PARTS = table(
+    "morning|בבוקר|בוקר" to Part.MORNING,
+    "noon|midday|בצהריים|צהריים|בצהרים|צהרים" to Part.NOON,
+    "afternoon|אחר הצהריים|אחרי הצהריים|אחר הצהרים|אחהצ" to Part.AFTERNOON,
+    "evening|בערב|ערב" to Part.EVENING,
+    "night|בלילה|לילה" to Part.NIGHT,
+)
+private val TODAY_PARTS = table(
+    "this morning|הבוקר" to Part.MORNING, "this afternoon" to Part.AFTERNOON,
+    "tonight|this evening|הערב" to Part.EVENING, "הלילה" to Part.NIGHT,
+)
+private val DAYS_AHEAD = table(
+    "today|היום" to 0L, "tomorrow|מחר" to 1L, "day after tomorrow|מחרתיים" to 2L,
+)
+private val WEEKDAYS = table(
+    "sunday|יום ראשון|ראשון|יום א" to DayOfWeek.SUNDAY, "monday|יום שני|יום ב" to DayOfWeek.MONDAY,
+    "tuesday|יום שלישי|שלישי|יום ג" to DayOfWeek.TUESDAY, "wednesday|יום רביעי|רביעי|יום ד" to DayOfWeek.WEDNESDAY,
+    "thursday|יום חמישי|חמישי|יום ה" to DayOfWeek.THURSDAY, "friday|יום שישי|שישי|יום ו" to DayOfWeek.FRIDAY,
+    "saturday|יום שבת|שבת" to DayOfWeek.SATURDAY,
+)
+private val MONTHS = table(
+    "january|ינואר" to 1, "february|פברואר" to 2, "march|מרץ|מרס" to 3, "april|אפריל" to 4, "may|מאי" to 5,
+    "june|יוני" to 6, "july|יולי" to 7, "august|אוגוסט" to 8, "september|ספטמבר" to 9, "october|אוקטובר" to 10,
+    "november|נובמבר" to 11, "december|דצמבר" to 12,
+)
+private val WORK_WEEK = listOf(DayOfWeek.SUNDAY, DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY)
+private val WORK_WEEK_EN = listOf(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY)
+
+private fun <T> Map<List<String>, T>.at(words: List<String>, position: Int): Pair<T, Int>? =
+    entries.filter { (names, _) -> words.size >= position + names.size && words.subList(position, position + names.size) == names }
+        .maxByOrNull { it.key.size }?.let { it.value to it.key.size }
+
+/** An hour as it was said. [certain] is false when 7 could still mean 7 in the evening. */
+private data class Said(val hour: Int, val minute: Int, val certain: Boolean)
+
+/** Reads a day and a time in any order. Returns null when any word does not fit. */
+fun parseTime(input: List<String>, now: LocalDateTime): LocalDateTime? {
+    if (input.isEmpty()) return null
+    relative(input)?.let { return now.plusSeconds(it).truncatedTo(ChronoUnit.MINUTES).let { t -> if (it % 60 == 0L && it >= 60) t else now.plusSeconds(it) } }
+
+    val words = input.filterNot { it in setOf("at", "on", "in", "the", "of", "oclock", "בשעה", "השעה", "שעה", "by") }
+        .map { word -> if (word.length > 1 && word[0] == 'ב' && !known(word)) word.drop(1) else word }
+    if (words.isEmpty()) return null
+    var date: LocalDate? = null
+    var part: Part? = null
+    var said: Said? = null
+    var named = false
+    var position = 0
+    while (position < words.size) {
+        val today = TODAY_PARTS.at(words, position)
+        val days = DAYS_AHEAD.at(words, position)
+        val partHere = PARTS.at(words, position) ?: PARTS.at(input, position).takeIf { input.size == words.size }
+        val next = if (words[position] == "next") 1 else 0
+        val weekday = WEEKDAYS.at(words, position + next)
+        val calendar = date(words, position, now)
+        val clock = clock(words, position)
+        when {
+            today != null && date == null && part == null -> { date = now.toLocalDate(); part = today.first; position += today.second }
+            days != null && date == null -> { date = now.toLocalDate().plusDays(days.first); position += days.second; named = true }
+            calendar != null && date == null -> { date = calendar.first; position += calendar.second; named = true }
+            weekday != null && date == null -> {
+                date = now.toLocalDate().with(TemporalAdjusters.next(weekday.first))
+                position += weekday.second + next
+                named = true
+            }
+            partHere != null && part == null -> { part = partHere.first; position += partHere.second }
+            clock != null && said == null -> { said = clock.first; position += clock.second }
+            else -> return null
+        }
+    }
+    val time = said ?: return LocalDateTime.of(date ?: now.toLocalDate(), LocalTime.of(part?.hour ?: 9, 0))
+        .let { if (date == null && it <= now) it.plusDays(1) else it }
+    val hour = resolveHour(time, part, named && date != now.toLocalDate())
+    if (hour != null) {
+        // "tonight at 1" is after midnight, so it belongs to the next day.
+        val late = part == Part.NIGHT && hour < 5 && date == now.toLocalDate()
+        val result = LocalDateTime.of(date ?: now.toLocalDate(), LocalTime.of(hour, time.minute)).plusDays(if (late) 1 else 0)
+        return if (date == null && result <= now) result.plusDays(1) else result
+    }
+    // Only "7": take the next time a clock shows it.
+    val first = LocalDateTime.of(now.toLocalDate(), LocalTime.of(time.hour % 12, time.minute))
+    return generateSequence(first) { it.plusHours(12) }.first { it > now }
+}
+
+private fun known(word: String) = PARTS.keys.any { it.first() == word } || word == "בבוקר"
+
+private fun resolveHour(said: Said, part: Part?, otherDay: Boolean): Int? = when {
+    said.certain -> said.hour
+    part == Part.MORNING -> said.hour % 12
+    part == Part.NOON -> if (said.hour in 10..12) said.hour else said.hour + 12
+    part == Part.AFTERNOON || part == Part.EVENING -> said.hour % 12 + 12
+    part == Part.NIGHT -> if (said.hour == 12) 0 else if (said.hour < 5) said.hour else said.hour + 12
+    otherDay -> if (said.hour in 1..6) said.hour + 12 else said.hour
+    else -> null
+}
+
+private fun relative(words: List<String>): Long? = when (words[0]) {
+    "in" -> parseDuration(words.drop(1))
+    "בעוד", "עוד" -> parseDuration(words.drop(1))
+    else -> if (words.last() == "now" && words.getOrNull(words.size - 2) == "from") parseDuration(words.dropLast(2)) else null
+}
+
+private fun date(words: List<String>, position: Int, now: LocalDateTime): Pair<LocalDate, Int>? {
+    fun build(day: Int?, month: Int?, year: Int? = null): LocalDate? {
+        if (day == null || month == null) return null
+        return runCatching {
+            val date = LocalDate.of(year ?: now.year, month, day)
+            if (year == null && date < now.toLocalDate()) date.plusYears(1) else date
+        }.getOrNull()
+    }
+    val word = words[position]
+    Regex("""(\d{1,2})[/.](\d{1,2})(?:[/.](\d{2,4}))?""").matchEntire(word)?.destructured?.let { (day, month, year) ->
+        build(day.toInt(), month.toInt(), year.toIntOrNull()?.let { if (it < 100) 2000 + it else it })?.let { return it to 1 }
+    }
+    val day = word.toIntOrNull()
+    val following = words.getOrNull(position + 1)
+    if (day != null && following != null) {
+        val ordinal = if (following in setOf("st", "nd", "rd", "th")) 1 else 0
+        val at = position + 1 + ordinal
+        val month = words.getOrNull(at)?.let { MONTHS[listOf(it.removePrefix("ל").removePrefix("ב"))] ?: MONTHS[listOf(it)] }
+        build(day, month)?.let { return it to 2 + ordinal }
+    }
+    val month = MONTHS[listOf(word)]
+    if (month != null && following?.toIntOrNull() != null) {
+        val ordinal = if (words.getOrNull(position + 2) in setOf("st", "nd", "rd", "th")) 1 else 0
+        build(following.toInt(), month)?.let { return it to 2 + ordinal }
+    }
+    return null
+}
+
+private fun clock(words: List<String>, position: Int): Pair<Said, Int>? {
+    val rest = words.drop(position)
+    val word = rest[0]
+    fun hour(text: String?): Int? = text?.let { parseNumber(listOf(it))?.toInt()?.takeIf { h -> h in 0..23 && it.toDoubleOrNull()?.rem(1)?.equals(0.0) != false } }
+    fun said(hour: Int, minute: Int, used: Int): Pair<Said, Int> {
+        val suffix = rest.getOrNull(used)
+        return when {
+            suffix == "am" && hour in 1..12 -> Said(hour % 12, minute, true) to used + 1
+            suffix == "pm" && hour in 1..12 -> Said(hour % 12 + 12, minute, true) to used + 1
+            else -> Said(hour, minute, hour > 12 || hour == 0) to used
+        }
+    }
+    if (word == "midnight" || word == "חצות") return Said(0, 0, true) to 1
+    Regex("""(\d{1,2}):(\d{2})""").matchEntire(word)?.destructured?.let { (h, m) ->
+        if (h.toInt() > 23 || m.toInt() > 59) return null
+        // "07:30" is how a 24-hour clock is written.
+        val result = said(h.toInt(), m.toInt(), 1)
+        return if (h.startsWith("0")) result.first.copy(certain = true) to result.second else result
+    }
+    // "quarter to eight", "עשרה לשמונה", "half past seven"
+    val offset = when (word) {
+        "half", "חצי" -> 30
+        "quarter", "רבע" -> 15
+        "a" -> if (rest.getOrNull(1) == "quarter") return clock(words, position + 1)?.let { it.first to it.second + 1 } else return null
+        else -> parseNumber(listOf(word))?.toInt()?.takeIf { it in 1..29 }
+    }
+    if (offset != null) {
+        val skip = if (rest.getOrNull(1) in setOf("minutes", "דקות")) 2 else 1
+        val link = rest.getOrNull(skip)
+        val target = when {
+            link in setOf("to", "past", "אחרי") -> hour(rest.getOrNull(skip + 1))
+            link != null && link.startsWith("ל") -> hour(link.drop(1))
+            else -> null
+        }
+        if (target != null) {
+            val used = skip + if (link!!.startsWith("ל")) 1 else 2
+            val before = link == "to" || link.startsWith("ל")
+            return if (before) said(if (target <= 1) target + 11 else target - 1, 60 - offset, used) else said(target, offset, used)
+        }
+    }
+    val hour = hour(word) ?: return null
+    val following = rest.getOrNull(1)
+    val minute = when (following) {
+        "וחצי" -> 30
+        "ורבע" -> 15
+        null -> null
+        else -> if (following.startsWith("ו") || !following.isHebrew()) {
+            parseNumber(listOf(following))?.toInt()?.takeIf { it in 5..59 && following.none(Char::isDigit) }
+        } else null
+    } ?: return said(hour, 0, 1)
+    val more = rest.getOrNull(2)?.let { parseNumber(listOf(it)) }?.toInt()?.takeIf { minute >= 20 && minute % 10 == 0 && it in 1..9 }
+    val used = 2 + if (more != null) 1 else 0
+    return said(hour, minute + (more ?: 0), used + if (rest.getOrNull(used) in setOf("דקות", "minutes")) 1 else 0)
+}
+
+/** Reads "every day", "כל יום שלישי", "on weekdays". */
+fun parseDays(words: List<String>): List<DayOfWeek>? {
+    val text = words.joinToString(" ")
+    return when (text) {
+        "every day", "daily", "כל יום", "יומי" -> DayOfWeek.entries
+        "every morning", "every evening", "every night", "כל בוקר", "כל ערב", "כל לילה" -> DayOfWeek.entries
+        "weekdays", "on weekdays", "every weekday" -> WORK_WEEK_EN
+        "בימי חול", "ימי חול", "בימים א עד ה", "ימים א עד ה", "בימי השבוע" -> WORK_WEEK
+        "weekends", "on weekends", "every weekend", "כל סוף שבוע", "בסופי שבוע" -> listOf(DayOfWeek.FRIDAY, DayOfWeek.SATURDAY)
+        else -> {
+            val rest = words.dropWhile { it == "every" || it == "כל" }
+            if (rest.size == words.size) return null
+            WEEKDAYS.at(rest, 0)?.takeIf { it.second == rest.size }?.let { listOf(it.first) }
+        }
+    }
+}
