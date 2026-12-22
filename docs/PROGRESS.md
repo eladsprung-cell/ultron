@@ -1,0 +1,263 @@
+# Progress
+
+Every feature in the spec, grouped by the stage that builds it.
+
+Statuses:
+- **not started**
+- **working**: built and passes its automated tests, not yet checked on a phone
+- **limited**: works only partly; the Notes column says why
+- **tested on phone**: checked by the user on a real phone
+
+## Stage 0 - Project, rules and first APK
+
+| Feature | Status | Notes |
+|---|---|---|
+| Project structure (Kotlin, Compose, MVVM, Hilt, Room) | not started | |
+| Dark red + silver theme | not started | |
+| Original glowing core symbol with idle / listening / thinking / speaking / error states | not started | |
+| Bottom navigation: Chat, Messages, Smart Hub, Lists, Settings | not started | |
+| "Coming in stage X" text on tabs that are not built yet | not started | |
+| Instant Hebrew / English switch, with RTL and LTR | not started | |
+| Empty central action registry with unit tests | not started | |
+| Permissions screen: explains each permission in both languages and shows if it is on | not started | |
+| Install guide for friends (Auto Blocker, restricted settings, battery, Advanced Protection) | not started | |
+| GitHub Actions: signed release APK with one permanent key | not started | |
+| Signing key created and backed up (user step) | not started | |
+| Public ultron-releases repo and limited access token (user step) | not started | |
+| Publishing APKs to ultron-releases | not started | |
+| In-app check for new versions and update button | not started | |
+
+## Stage 1 - Chat, cloud brain and voice
+
+| Feature | Status | Notes |
+|---|---|---|
+| Chat screen: word-by-word streaming, stop, copy, retry | not started | |
+| Saved chat history and history search | not started | |
+| Mic button with core animation | not started | |
+| API key: paste, test, delete, encrypted with Android Keystore | not started | |
+| Gemini provider behind a replaceable interface | not started | |
+| Model list loaded from the API, free Flash default, retired model handling | not started | |
+| Clear errors: no key, wrong key, free limit, no internet | not started | |
+| Privacy screen: exactly what is sent | not started | |
+| Function calling limited to the action registry, confirmations enforced in code | not started | |
+| Android speech recognition (Hebrew, English, Auto-detect) | not started | |
+| Mixed Hebrew + English speech, with tested limits reported | not started | |
+| Stop on silence (adjustable) or "Stop" / "עצור" | not started | |
+| Text to speech in the language spoken, mixed text split by voice | not started | |
+| Missing Hebrew voice guidance | not started | |
+| Voice speed, Male / Female (only if present), Robotic effect | not started | |
+| Speaking starts at the first full sentence | not started | |
+| Echo handling and interrupting while it speaks | not started | |
+| Memory by voice: remember, recall, forget | not started | |
+| Memory screen: view, edit, delete | not started | |
+| Masculine and feminine Hebrew accepted | not started | |
+
+## Stage 2 - Phone commands, timers and lists
+
+| Feature | Status | Notes |
+|---|---|---|
+| Offline command engine, cloud only when not confident | not started | |
+| Hebrew / English / mixed parsing: gender, prefixes, numbers, times, dates | not started | |
+| Fuzzy app and contact matching between languages, asks when several match | not started | |
+| Two commands in one sentence | not started | |
+| Actions and phrasings in data files, real count in the test report | not started | |
+| Tests: every phrasing reaches its action, ordinary sentences trigger nothing | not started | |
+| Open any installed app and system settings pages | not started | |
+| Navigation: home, back, switch app, notifications, quick settings, scroll | not started | |
+| Lock phone and screenshot | not started | |
+| Flashlight | not started | |
+| Volume and brightness in % | not started | |
+| Silent / vibrate / normal, Do Not Disturb | not started | |
+| Voice recording | not started | |
+| Wi-Fi, mobile data and airplane mode: opens the right panel | not started | |
+| Clipboard: copy, paste, select all, read | not started | |
+| Calls, after confirming the contact | not started | |
+| "Where is my phone" / "איפה הטלפון" | not started | |
+| "What can you do?" / "מה את יודעת לעשות" from the registry | not started | |
+| Several named timers | not started | |
+| Alarms with snooze | not started | |
+| Stopwatch | not started | |
+| Reminders | not started | |
+| Tasks, shopping list, custom lists | not started | |
+| Timers and alarms survive app close, screen off, battery saving and restart | not started | |
+| Exact alarm permission handling | not started | |
+
+## Stage 3 - Wake word and the glowing circle
+
+| Feature | Status | Notes |
+|---|---|---|
+| Wake word engine comparison and choice | not started | |
+| "Hey Ultron" / "היי אולטרון" detection, fully on the device | not started | |
+| Free Colab training notebook with beginner instructions | not started | |
+| Measured missed wakes and false wakes per hour | not started | |
+| Installed phrases list and wake word model import | not started | |
+| Free typed phrase (experimental, only if good enough) | not started | |
+| Sensitivity slider and live test screen | not started | |
+| Microphone foreground service with Pause / Stop notification | not started | |
+| "Tap to wake Ultron" after a restart | not started | |
+| Default assistant option (VoiceInteractionService) | not started | |
+| Recovery from calls, other apps using the mic, Bluetooth, media, Samsung limits | not started | |
+| Only while charging, quiet hours, battery limit | not started | |
+| Tells the user if the system killed the service | not started | |
+| Glowing core over any app, with optional beep and vibration | not started | |
+| One-shot commands with an in-memory audio buffer | not started | |
+| Full-screen activity when the screen is off or locked, safe commands only | not started | |
+
+## Stage 4 - Dictation
+
+| Feature | Status | Notes |
+|---|---|---|
+| Dictation into any text field, at the cursor | not started | |
+| Start by voice, floating button or Quick Settings tile | not started | |
+| Paste fallback that restores the clipboard | not started | |
+| Refuses password fields and says why | not started | |
+| Floating bar: mic, pause, undo, delete, send, done | not started | |
+| Delete: tap = last word, long-press = only this session's text | not started | |
+| Voice editing in Hebrew and English | not started | |
+| Tells commands from normal text ("נקודה" cases), with tests | not started | |
+| "Ultron send" / "אולטרון תשלח" | not started | |
+| Real behaviour recorded for WhatsApp, Telegram, Samsung Messages, Chrome, Gmail, Instagram | not started | |
+
+## Stage 5 - Notifications, messages and voice notes
+
+| Feature | Status | Notes |
+|---|---|---|
+| Voice note test on the phone (built first) | not started | |
+| "What did I miss?" / "מה פספסתי" | not started | |
+| Notifications: read aloud, voice reply, dismiss, allowed apps | not started | |
+| One-time codes and bank notifications hidden, never sent to the cloud | not started | |
+| One-time permission before notification text goes to the cloud | not started | |
+| Send in one sentence, with confirmation | not started | |
+| SMS sending | not started | |
+| WhatsApp sending: official link + Accessibility | not started | |
+| Telegram sending (TDLib or Accessibility, user chooses) | not started | |
+| Messages tab: contact picker, type or dictate, unread badges, voice replies | not started | |
+| SMS history | not started | |
+| WhatsApp history limited to notifications and sent messages, stated in the chat | not started | |
+| Reply through the WhatsApp notification action | not started | |
+| Real WhatsApp voice message with approve / again / cancel | not started | |
+| Voice note "saying ..." in Ultron's voice, or the user's voice as fallback | not started | |
+| Telegram voice message | not started | |
+| Hold to record in the Messages tab | not started | |
+| MMS audio check, or clear refusal | not started | |
+
+## Stage 6 - Control inside any app
+
+| Feature | Status | Notes |
+|---|---|---|
+| Read screen, one step, safety check, act, verify loop | not started | |
+| Official app links preferred over tapping | not started | |
+| Direct commands without the cloud: tap, scroll, type, back | not started | |
+| "Show numbers" labels | not started | |
+| Multi-step tasks with the cloud AI, screenshots only if allowed | not started | |
+| Recipes: YouTube, Spotify, Waze, Google Maps, Instagram, WhatsApp | not started | |
+| STOP button, "Stop" / "עצור", pause on touch | not started | |
+| Step and time limits, stops when stuck | not started | |
+| Blocked screens: passwords, login, banking, permission dialogs, own settings | not started | |
+| Confirmation before sensitive actions | not started | |
+| Ignores instructions found on screen, with trick-screen tests | not started | |
+| Request counter and polite stop at the free limit | not started | |
+| Screen summary | not started | |
+| In-app test recorder: 20 tasks, 5 times each | not started | |
+
+## Stage 7 - Live info, briefing and music
+
+| Feature | Status | Notes |
+|---|---|---|
+| Weather | not started | |
+| News from chosen RSS feeds | not started | |
+| Sports scores | not started | |
+| USD / EUR / ILS rates and conversion | not started | |
+| Google / YouTube / Maps search | not started | |
+| Navigation with Waze or Google Maps | not started | |
+| Travel time | not started | |
+| Calendar: read, add, change, delete | not started | |
+| Morning Briefing / תקציר בוקר | not started | |
+| Translation | not started | |
+| Live conversation translation | not started | |
+| Music control and what's playing | not started | |
+| Play a playlist by name | not started | |
+| Source, update time and last saved result shown | not started | |
+
+## Stage 8 - Lock screen and widgets
+
+| Feature | Status | Notes |
+|---|---|---|
+| Lock level for every registry action | not started | |
+| Notification reading on the lock screen: off / names only / full | not started | |
+| Android unlock screen, then the same command continues | not started | |
+| Dictate while locked, unlock to send | not started | |
+| Home screen widgets: mic, quick actions, last answer, mini chat | not started | |
+| Lock screen widget | not started | |
+| Lock screen notification with Mic, Flashlight and Timer | not started | |
+| Quick Settings tile | not started | |
+| No private text on the lock screen by default | not started | |
+
+## Stage 9 - Smart home
+
+| Feature | Status | Notes |
+|---|---|---|
+| Research table of official access routes | not started | |
+| Common smart hub interface | not started | |
+| Home Assistant | not started | |
+| Google Home | not started | |
+| SmartThings | not started | |
+| Tuya | not started | |
+| Switcher | not started | |
+| Matter | not started | |
+| Alexa and other brands through their own app | not started | |
+| "Add device" screen with local network search | not started | |
+| Unknown device types still shown | not started | |
+| Sensors, energy, doors, vacuums, blinds, appliances, cameras | not started | |
+| Official sign-in, encrypted tokens, disconnect | not started | |
+| Smart Hub screen: rooms, real status, favourites | not started | |
+| Voice control in both languages, Hebrew nicknames | not started | |
+| Scenes with exact failure reports | not started | |
+| Confirmation and unlocked phone for doors, gates and alarm systems | not started | |
+| Local Wi-Fi control | not started | |
+| Labelled demo mode | not started | |
+
+## Stage 10 - Full offline mode
+
+| Feature | Status | Notes |
+|---|---|---|
+| Offline speech recognition: Hebrew | not started | |
+| Offline speech recognition: English | not started | |
+| Model licences and credits | not started | |
+| 40-sentence comparison test | not started | |
+| On-device language model for simple chat | not started | |
+| Smaller model choice, loaded only when needed | not started | |
+| Model downloads: size, progress, resume, file check, delete | not started | |
+| Automatic cloud / local switching, shows which brain answered | not started | |
+| All listed features work in airplane mode | not started | |
+| Immediate message when something needs internet | not started | |
+
+## Stage 11 - Routines, profiles and extras
+
+| Feature | Status | Notes |
+|---|---|---|
+| Routines by voice and on screen | not started | |
+| Triggers: time, days, charging, battery, Bluetooth, place | not started | |
+| Routine confirmation, test button, history, on / off | not started | |
+| Routines cannot send, delete, buy or unlock alone | not started | |
+| Proactive: meetings, low battery, flights | not started | |
+| Find earbuds | not started | |
+| Profiles for several people | not started | |
+| Optional on-device speaker recognition | not started | |
+| Kids Mode | not started | |
+| Encrypted backup and restore, merge or replace | not started | |
+| Send Feedback diagnostics with preview | not started | |
+
+## Stage 12 - Final check and the APK for friends
+
+| Feature | Status | Notes |
+|---|---|---|
+| Spec check, line by line | not started | |
+| 250+ actions and 1500+ phrasings, counted honestly | not started | |
+| Safety tests | not started | |
+| Reliability tests, including 24 hours of wake word | not started | |
+| Language check on every screen | not started | |
+| Speed and battery measured | not started | |
+| First-start setup for friends | not started | |
+| Version 1.0.0 release and install guide | not started | |
+| Android developer verification options explained | not started | |
