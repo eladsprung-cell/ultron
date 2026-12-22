@@ -1,0 +1,179 @@
+# Smart home. {device} can be a name, a nickname, or a kind and a room.
+let on = (תדליק|תדליקי|הדלק|הדליקי|להדליק|תפעיל|תפעילי|הפעל|הפעילי)
+let off = (תכבה|תכבי|תכבו|כבה|כבי|לכבות)
+let open = (תפתח|תפתחי|פתח|פתחי|תרים|תרימי|הרם|הרימי)
+let close = (תסגור|תסגרי|סגור|סגרי|תוריד|תורידי|הורד|הורידי)
+let set = (תשים|תשימי|שים|שימי|תכוון|תכווני|כוון|כווני|תעביר|תעבירי|תגדיר|תגדירי)
+
+[home_power]
+-> on=true
+en (turn on|switch on) [the] {device:name}
+en (turn|switch) [the] {device:name} on
+he <on> [לי] [את] {device:name}
+-> on=false
+en (turn off|switch off) [the] {device:name}
+en (turn|switch) [the] {device:name} off
+he <off> [לי] [את] {device:name}
+
+[home_power_minutes]
+en (turn on|switch on) [the] {device:name} for {minutes:number} minutes
+he <on> [לי] [את] {device:name} (ל|למשך ){minutes:number} דקות
+
+[home_brightness]
+en (set|dim|change) [the] {device:name} [brightness] to {percent:number} (percent|%)
+en (make|put) [the] {device:name} at {percent:number} (percent|%)
+he <set> [את] {device:name} (על |ל){percent:number} (אחוז|אחוזים|%)
+he (תעמעם|תעמעמי|עמעם|עמעמי) [את] {device:name} (ל|על |ל-){percent:number} [אחוז|אחוזים|%]
+
+[home_color]
+en (turn|set|make|change) [the] {device:name} [color|colour] (to|) {color:name}
+he (תצבע|תצבעי|צבע|צבעי) [את] {device:name} ב{color:name}
+he (תשנה|תשני|שנה|שני) [את] {device:name} לצבע {color:name}
+he <set> [את] {device:name} בצבע {color:name}
+
+[home_temperature]
+en set [the] {device:name} to {degrees:number} (degrees|celsius)
+en set [the] {device:name} temperature to {degrees:number} [degrees]
+he <set> [את] {device:name} (על |ל){degrees:number} מעלות
+
+[home_mode]
+en (set|put|switch) [the] {device:name} (to|on|in) {mode:name} mode
+he <set> [את] {device:name} (על |ב|ל)מצב {mode:name}
+-> mode=cool
+he <set> [את] {device:name} על קירור
+-> mode=heat
+he <set> [את] {device:name} על חימום
+
+[home_open]
+en (open|raise) [the] {device:name}
+he <open> [לי] [את] {device:name}
+
+[home_close]
+en (close|lower|shut) [the] {device:name}
+he <close> [לי] [את] {device:name}
+
+[home_halt]
+en stop [the] {device:name} (there|here|halfway)
+he (תעצור|תעצרי|עצור|עצרי) את {device:name} (כאן|פה|באמצע)
+
+[home_position]
+en open [the] {device:name} to {percent:number} (percent|%)
+he <open> [את] {device:name} (ל|ב|עד ){percent:number} (אחוז|אחוזים|%)
+
+[home_lock]
+en lock [the] {device:name}
+he (תנעל|תנעלי|נעל|נעלי|לנעול) [לי] [את] {device:name}
+
+[home_unlock]
+en unlock [the] {device:name}
+he (תפתח|תפתחי|פתח|פתחי) את הנעילה של {device:name}
+he (תשחרר|תשחררי|שחרר|שחררי) את (הנעילה של|המנעול של) {device:name}
+
+[home_arm]
+-> device=alarm system
+en (arm|activate|turn on) [the] (alarm system|security system|house alarm)
+-> device=אזעקה
+he (תדרוך|תדרכי|דרוך|דרכי|תפעיל|תפעילי|הפעל|הפעילי) את (האזעקה|אזעקת הבית|מערכת האזעקה)
+
+[home_disarm]
+-> device=alarm system
+en (disarm|deactivate|turn off) [the] (alarm system|security system|house alarm)
+-> device=אזעקה
+he (תנטרל|תנטרלי|נטרל|נטרלי|תכבה|תכבי|כבה|כבי) את (אזעקת הבית|מערכת האזעקה)
+he (תנטרל|תנטרלי|נטרל|נטרלי) את האזעקה
+
+[home_tv_volume]
+en set [the] {device:name} volume to {percent:number} [percent|%]
+he <set> [את] (הווליום|הוליום|עוצמת הקול) (של |ב){device:name} (על |ל){percent:number} [אחוז|אחוזים|%]
+
+[home_play]
+-> what=play
+en play on [the] {device:name}
+he (תנגן|תנגני|נגן|נגני) ב{device:name}
+-> what=pause
+en pause [the] {device:name}
+he (תשהה|תשהי|השהה|השהי) את {device:name}
+-> what=next
+en (skip|next) on [the] {device:name}
+he (תעביר|תעבירי) הלאה ב{device:name}
+
+[home_vacuum]
+-> what=start,device=vacuum
+en (start|run) [the] (vacuum|robot|robot vacuum) [cleaner]
+en vacuum the (house|floor|apartment)
+-> what=pause,device=vacuum
+en pause [the] (vacuum|robot|robot vacuum)
+-> what=dock,device=vacuum
+en (dock|send) [the] (vacuum|robot|robot vacuum) [home|back]
+-> what=start,device=שואב
+he (תפעיל|תפעילי|הפעל|הפעילי) את (השואב|שואב האבק|הרובוט|השואב הרובוטי)
+he (תשאב|תשאבי|שאב|שאבי) את (הבית|הרצפה)
+-> what=pause,device=שואב
+he (תשהה|תשהי|תעצור|תעצרי|עצור|עצרי) את (השואב|שואב האבק|הרובוט)
+-> what=dock,device=שואב
+he (תחזיר|תחזירי|החזר|החזירי) את (השואב|שואב האבק|הרובוט) [הביתה|לתחנה]
+
+[home_press]
+en (run|start|activate) [the] {device:name} (script|automation|scene)
+he (תפעיל|תפעילי|הפעל|הפעילי|תריץ|תריצי|הרץ|הריצי) את (התסריט|הסצנה|האוטומציה) {device:name}
+
+[home_status]
+en (what is|whats) the (state|status) of [the] {device:name}
+en is [the] {device:name} (on|off|open|closed|locked)
+he מה המצב של [ה]{device:name}
+he האם {device:name} (דולק|דולקת|כבוי|כבויה|פתוח|פתוחה|סגור|סגורה|נעול|נעולה)
+
+[home_whats_on]
+en (what is|whats|which devices are) on (at home|in the house)
+en which lights are on
+he (מה|אילו מכשירים|איזה מכשירים) (דולק|דולקים|פועל|פועלים|עובד) בבית
+he (אילו|איזה) אורות דולקים
+
+[home_whats_open]
+en (what is|whats) open (at home|in the house)
+en (are any|which) (windows|doors) [are] open
+he מה פתוח בבית
+he (אילו|איזה|יש) (חלונות|דלתות) (פתוחים|פתוחות)
+
+[home_energy]
+en how much (power|electricity|energy) (is the house using|am i using)
+en [show] [the] (power|energy|electricity) (use|usage)
+he כמה חשמל (הבית צורך|הבית משתמש|אני צורך|אני צורכת)
+he [מה] צריכת החשמל [בבית]
+
+[home_list]
+en (list|show) [me] [my|the] (smart|smart home) devices
+en (which|what) smart devices do i have
+he (תראה|תראי|הצג|הציגי) [לי] [את] (המכשירים החכמים|המכשירים בבית)
+he (אילו|איזה) מכשירים חכמים יש לי
+
+[home_scene]
+-> name=movie mode
+en (movie mode|movie time|start movie mode)
+-> name=good night
+en (good night|goodnight)
+en [start|run] good night mode
+-> name=מצב סרט
+he [תפעיל|תפעילי|הפעל|הפעילי|תעשה|תעשי] מצב סרט
+-> name=לילה טוב
+he לילה טוב
+he [תפעיל|תפעילי|הפעל|הפעילי] מצב לילה טוב
+->
+en (start|run|activate) {name:name} mode
+en (start|run|activate) [the] scene {name:name}
+he (תפעיל|תפעילי|הפעל|הפעילי|תעבור|תעברי) [ל|את ]מצב {name:name}
+
+[home_camera]
+en (show|open) [me] [the] {device:name} camera
+en show [me] [the] camera (in|at) [the] {device:name}
+he (תראה|תראי|הצג|הציגי|תפתח|תפתחי) [לי] [את] (המצלמה|מצלמת) (ב|של |){device:name}
+
+[home_refresh]
+en (refresh|update) [the|my] (smart home|smart hub|devices)
+he (תרענן|תרענני|רענן|רענני|תעדכן|תעדכני) [את] (הבית החכם|המכשירים|מצב המכשירים)
+
+[home_nickname]
+en (call|name) [the] {device:name} [as] nickname {name:text}
+en give [the] {device:name} the nickname {name:text}
+he (תקרא|תקראי|קרא|קראי) ל{device:name} בשם {name:text}
+he (תן|תני|תיתן|תיתני) ל{device:name} (כינוי|את הכינוי) {name:text}

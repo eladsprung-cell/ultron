@@ -118,6 +118,7 @@ class AppScreensTest {
     @BindValue val screen: Screen = NoScreen()
     @BindValue val links: LinkOpener = LinkOpener { _, _ -> false }
     @BindValue val web: app.ultron.assistant.core.info.Web = app.ultron.assistant.FakeWeb()
+    @BindValue @JvmField val homeNet: app.ultron.assistant.core.hub.HomeNet = app.ultron.assistant.FakeHomeNet()
     @BindValue val placeFinder: app.ultron.assistant.core.info.PlaceFinder = app.ultron.assistant.core.info.PlaceFinder { null }
     @BindValue val calendar: app.ultron.assistant.core.calendar.CalendarBox = app.ultron.assistant.FakeCalendar()
     @BindValue val players: app.ultron.assistant.core.music.Players = app.ultron.assistant.FakePlayers()
@@ -253,14 +254,65 @@ class AppScreensTest {
         File("build/screens/$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    private fun visitEverything(prefix: String) {
-        listOf(
-            R.string.tab_smart_hub to R.string.soon_smart_hub,
-            R.string.tab_chat to R.string.chat_hello,
-        ).forEach { (tab, body) ->
-            tap(tab)
-            compose.onNodeWithText(text(body)).assertIsDisplayed()
+    private fun waitFor(words: String) {
+        compose.waitUntil(8_000) {
+            compose.mainClock.advanceTimeByFrame()
+            shadowOf(Looper.getMainLooper()).idle()
+            compose.onAllNodesWithText(words).fetchSemanticsNodes().isNotEmpty()
         }
+        compose.mainClock.advanceTimeBy(500)
+    }
+
+    private fun press(words: String) {
+        val node = compose.onNodeWithText(words)
+        compose.mainClock.autoAdvance = true
+        try { node.performScrollTo() } finally { compose.mainClock.autoAdvance = false }
+        node.performClick()
+        compose.mainClock.advanceTimeByFrame()
+    }
+
+    /** The smart hub, with the demo devices. */
+    private fun hubTab(prefix: String) {
+        val hebrew = prefix.startsWith("he")
+        fun back() { compose.onNodeWithContentDescription(text(R.string.back)).performClick(); compose.mainClock.advanceTimeBy(1_000) }
+        tap(R.string.tab_smart_hub)
+        waitFor(text(R.string.hub_add))
+        press(text(R.string.hub_add))
+        waitFor(text(R.string.hub_search))
+        picture("$prefix-hub-connect")
+        press(text(R.string.hub_demo))
+        compose.mainClock.advanceTimeBy(1_000)
+        picture("$prefix-hub-connect-end")
+        back()
+        waitFor(text(R.string.hub_demo_banner))
+        val lamp = if (hebrew) "אור ראשי" else "Main light"
+        waitFor(lamp)
+        picture("$prefix-hub")
+        press(lamp)
+        waitFor(text(R.string.hub_nickname_note))
+        picture("$prefix-hub-device")
+        back()
+        waitFor(text(R.string.hub_scenes))
+        press(text(R.string.hub_scenes))
+        waitFor(text(R.string.hub_scene_movie))
+        press(text(R.string.hub_scene_movie))
+        waitFor(text(R.string.hub_scene_name))
+        picture("$prefix-hub-scene")
+        // Back from the editor, then from the list of scenes.
+        back()
+        back()
+        waitFor(text(R.string.hub_add))
+        press(text(R.string.hub_add))
+        waitFor(text(R.string.hub_search))
+        press(text(R.string.hub_demo))
+        compose.mainClock.advanceTimeBy(1_000)
+        back()
+    }
+
+    private fun visitEverything(prefix: String) {
+        hubTab(prefix)
+        tap(R.string.tab_chat)
+        compose.onNodeWithText(text(R.string.chat_hello)).assertIsDisplayed()
         picture("$prefix-chat")
         chat(prefix)
         listsTab(prefix)

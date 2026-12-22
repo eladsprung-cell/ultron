@@ -137,14 +137,14 @@ class Grammar(phrases: List<Phrase>) {
         if (node.phrase == null) node.phrase = phrase
     }
 
-    fun match(text: String, now: LocalDateTime): Match? {
+    fun match(text: String, now: LocalDateTime, skip: Set<String> = emptySet()): Match? {
         val tokens = tokenize(text)
         if (tokens.isEmpty() || tokens.size > MAX_WORDS) return null
         var best: Match? = null
 
         fun visit(node: Node, position: Int, values: Map<String, Any>, exact: Int, hasName: Boolean, textWords: Int, fixedEnd: Boolean = false) {
             if (position == tokens.size) {
-                val phrase = node.phrase ?: return
+                val phrase = node.phrase?.takeIf { it.action !in skip } ?: return
                 val found = best
                 if (found == null || exact > found.exactWords || exact == found.exactWords && textWords < found.textWords) {
                     best = Match(ActionCall(phrase.action, phrase.constants.mapValues { if (it.value == "*") text.trim() else it.value } + values.filterKeys { !it.startsWith('_') }), exact, hasName || textWords > 0 && fixedEnd, textWords)

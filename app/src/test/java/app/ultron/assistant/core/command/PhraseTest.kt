@@ -35,7 +35,9 @@ class PhraseTest {
             phrase.sentences.filterIndexed { i, _ -> i % step == 0 }.forEach { sentence ->
                 val said = example(sentence, phrase.language)
                 val found = engine.parse(said, now)
-                if (found.map { it.id } != listOf(phrase.action)) wrong += "$said -> ${found.map { it.id }}, expected ${phrase.action}"
+                // "Open X" is an app first, and a blind when there is no such app. The engine then asks for the next meaning.
+                val right = found.map { it.id } == listOf(phrase.action) || found.singleOrNull()?.id == "open_app" && engine.other(found.single(), setOf("open_app"), now)?.id == phrase.action
+                if (!right) wrong += "$said -> ${found.map { it.id }}, expected ${phrase.action}"
             }
             distinct += phrase.sentences.map { words(example(it, phrase.language)).joinToString(" ") }
         }

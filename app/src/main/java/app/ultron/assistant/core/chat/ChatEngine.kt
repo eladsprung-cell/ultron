@@ -217,7 +217,14 @@ class ChatEngine @Inject constructor(
         if (calls.isEmpty()) return askBrain(conversation, text, speak)
         val language = languageOf(text)
         for (call in calls) {
-            val result = runWithQuestions(call.id, call.arguments, language, speak, byUser = true)
+            var result = runWithQuestions(call.id, call.arguments, language, speak, byUser = true)
+            val tried = mutableSetOf(call.id)
+            while (result is ActionResult.NotUnderstood) {
+                val next = commands.other(call, tried) ?: break
+                tried += next.id
+                // Keeps the first explanation when no other meaning fits either.
+                runWithQuestions(next.id, next.arguments, language, speak, byUser = true).let { if (it !is ActionResult.NotUnderstood) result = it }
+            }
             if (result is ActionResult.NotUnderstood && calls.size == 1 && brain.ready) {
                 // "Open your heart" sounded like a command, but there is no such app.
                 chats.shareWithCloud(message)

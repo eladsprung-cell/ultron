@@ -197,25 +197,25 @@ Statuses:
 
 | Feature | Status | Notes |
 |---|---|---|
-| Research table of official access routes | not started | |
-| Common smart hub interface | not started | |
-| Home Assistant | not started | |
-| Google Home | not started | |
-| SmartThings | not started | |
-| Tuya | not started | |
-| Switcher | not started | |
-| Matter | not started | |
-| Alexa and other brands through their own app | not started | |
-| "Add device" screen with local network search | not started | |
-| Unknown device types still shown | not started | |
-| Sensors, energy, doors, vacuums, blinds, appliances, cameras | not started | |
-| Official sign-in, encrypted tokens, disconnect | not started | |
-| Smart Hub screen: rooms, real status, favourites | not started | |
-| Voice control in both languages, Hebrew nicknames | not started | |
-| Scenes with exact failure reports | not started | |
-| Confirmation and unlocked phone for doors, gates and alarm systems | not started | |
-| Local Wi-Fi control | not started | |
-| Labelled demo mode | not started | |
+| Research table of official access routes | working | `docs/SMART_HOME.md` |
+| Common smart hub interface | working | |
+| Home Assistant | working | Tested against a fake server only |
+| Google Home | limited | Its free access needs a cloud project with every friend as a tester. Opens its app |
+| SmartThings | limited | Personal tokens last 24 hours. Home Assistant, or opens its app |
+| Tuya | limited | Trial with 10 devices. Home Assistant, or opens its app |
+| Switcher | limited | Boilers, plugs and Runner blinds. Breeze and the newest models: status only. Not tested with a real device |
+| Matter | limited | Through Home Assistant or Google Home |
+| Alexa and other brands through their own app | limited | Opens the app, and stage 6 can tap in it |
+| "Add device" screen with local network search | working | Finds Home Assistant, Shelly and WLED. Switcher is found when it is switched on |
+| Unknown device types still shown | working | |
+| Sensors, energy, doors, vacuums, blinds, appliances, cameras | working | |
+| Official sign-in, encrypted tokens, disconnect | working | |
+| Smart Hub screen: rooms, real status, favourites | working | |
+| Voice control in both languages, Hebrew nicknames | working | |
+| Scenes with exact failure reports | working | |
+| Confirmation and unlocked phone for doors, gates and alarm systems | working | |
+| Local Wi-Fi control | working | Home Assistant at home, Switcher, Shelly and WLED. Not tested with real devices |
+| Labelled demo mode | working | |
 
 ## Stage 10 - Full offline mode
 

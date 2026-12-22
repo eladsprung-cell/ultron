@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Most devices at home have no encryption, and their addresses are not known in advance.
+     allowedAddress() in HomeNet.kt permits this only for addresses inside the home. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

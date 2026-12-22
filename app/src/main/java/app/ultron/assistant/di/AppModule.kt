@@ -12,6 +12,7 @@ import app.ultron.assistant.actions.AppActions
 import app.ultron.assistant.actions.CallActions
 import app.ultron.assistant.actions.CalendarActions
 import app.ultron.assistant.actions.ControlActions
+import app.ultron.assistant.actions.HomeActions
 import app.ultron.assistant.actions.InfoActions
 import app.ultron.assistant.actions.MusicActions
 import app.ultron.assistant.actions.DeviceActions
@@ -34,6 +35,8 @@ import app.ultron.assistant.core.chat.AndroidSpokenTexts
 import app.ultron.assistant.core.chat.SpokenTexts
 import app.ultron.assistant.core.calendar.AndroidCalendarBox
 import app.ultron.assistant.core.calendar.CalendarBox
+import app.ultron.assistant.core.hub.AndroidHomeNet
+import app.ultron.assistant.core.hub.HomeNet
 import app.ultron.assistant.core.info.AndroidPlaceFinder
 import app.ultron.assistant.core.info.HttpWeb
 import app.ultron.assistant.core.info.PlaceFinder
@@ -125,6 +128,7 @@ interface ActionsModule {
     @Binds @IntoSet fun music(group: MusicActions): ActionGroup
     @Binds @IntoSet fun control(group: ControlActions): ActionGroup
     @Binds @IntoSet fun messages(group: SendActions): ActionGroup
+    @Binds @IntoSet fun home(group: HomeActions): ActionGroup
 
     companion object {
         @Provides @ElementsIntoSet
@@ -165,6 +169,7 @@ interface ServicesModule {
     @Binds fun screen(impl: AndroidScreen): Screen
     @Binds fun links(impl: AndroidLinks): LinkOpener
     @Binds fun web(impl: HttpWeb): Web
+    @Binds fun homeNet(impl: AndroidHomeNet): HomeNet
     @Binds fun placeFinder(impl: AndroidPlaceFinder): PlaceFinder
     @Binds fun calendarBox(impl: AndroidCalendarBox): CalendarBox
     @Binds fun players(impl: AndroidPlayers): Players

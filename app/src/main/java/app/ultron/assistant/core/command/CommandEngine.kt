@@ -33,9 +33,18 @@ class CommandEngine @Inject constructor() {
 
     private fun one(text: String, now: LocalDateTime): Found? {
         MemoryCommandParser.parse(text)?.let { return Found(it, splittable = false) }
-        val match = grammar.match(text, now) ?: grammar.match(withoutPoliteness(text), now) ?: return null
-        return Found(match.call, match.splittable)
+        val match = match(text, now, emptySet()) ?: return null
+        return Found(match.call.also { it.said = text }, match.splittable)
     }
+
+    private fun match(text: String, now: LocalDateTime, skip: Set<String>) = grammar.match(text, now, skip) ?: grammar.match(withoutPoliteness(text), now, skip)
+
+    /**
+     * The next best meaning of a sentence. "Open the blinds" looks like "open WhatsApp" until it
+     * turns out that there is no such app.
+     */
+    fun other(call: ActionCall, tried: Set<String>, now: LocalDateTime = LocalDateTime.now()): ActionCall? =
+        call.said.takeIf { it.isNotEmpty() }?.let { said -> match(said, now, tried)?.call?.also { it.said = said } }
 
     private fun split(text: String, now: LocalDateTime): List<ActionCall>? {
         for (joint in JOINT.findAll(text)) {
@@ -57,7 +66,7 @@ class CommandEngine @Inject constructor() {
     }
 
     private companion object {
-        val FILES = listOf("phone", "sound", "time", "lists", "messages", "control", "info")
+        val FILES = listOf("phone", "sound", "time", "lists", "messages", "control", "info", "home")
 
         /** Between two commands: "and", "then", a comma, or a Hebrew ו at the start of a word. */
         val JOINT = Regex("""\s*(?:,|;|\.)\s+(?:and |then |and then |ואז |אחר כך )?|\s+(?:and then|and|then|ואז|ואחר כך)\s+|\s+ו(?=[א-ת]{3})""", RegexOption.IGNORE_CASE)
@@ -80,6 +89,7 @@ private val SAMPLES = mapOf(
 )
 private val NAMED = mapOf(
     "app" to ("וואטסאפ" to "WhatsApp"), "contact" to ("דני" to "Dani"), "item" to ("חלב" to "milk"), "list" to ("טיול" to "camping"),
+    "device" to ("האור בסלון" to "living room lights"), "color" to ("כחול" to "blue"),
     "name" to ("פסטה" to "pasta"), "text" to ("לשתות מים" to "drink water"),
 )
 

@@ -292,3 +292,33 @@ class FakePlayers(var playing: app.ultron.assistant.core.music.Playing? = null) 
 class FakeTranslator(var result: app.ultron.assistant.core.translate.Translated = app.ultron.assistant.core.translate.Translated.Text("Good morning")) : app.ultron.assistant.core.translate.Translator {
     override suspend fun translate(text: String, from: Language, to: Language) = result
 }
+
+class FakeHomeNet : app.ultron.assistant.core.hub.HomeNet {
+    val pages = mutableMapOf<String, String>()
+    var answers = emptyList<String>()
+    var datagrams = emptyList<app.ultron.assistant.core.hub.Datagram>()
+    var down = false
+    val gets = mutableListOf<String>()
+    val posts = mutableListOf<Pair<String, String>>()
+    val packets = mutableListOf<String>()
+    private fun gone(): Nothing = throw app.ultron.assistant.core.hub.HubException(app.ultron.assistant.core.hub.HubProblem.UNREACHABLE)
+
+    override suspend fun http(address: String, token: String?, body: String?, type: String): app.ultron.assistant.core.hub.Reply {
+        if (down) gone()
+        if (body == null) gets += address else posts += address to body
+        val page = pages.entries.sortedByDescending { it.key.length }.find { address.startsWith(it.key) } ?: gone()
+        return app.ultron.assistant.core.hub.Reply(200, page.value.toByteArray())
+    }
+    override suspend fun ask(address: String, token: String, questions: List<String>): List<Any?> =
+        if (down) gone() else answers.map { org.json.JSONTokener(it).nextValue() }
+    override suspend fun find() = emptyList<app.ultron.assistant.core.hub.Found>()
+    override suspend fun listen(ports: List<Int>, millis: Long) = datagrams
+    override suspend fun talk(host: String, port: Int, first: ByteArray, next: (ByteArray) -> ByteArray?) {
+        if (down) gone()
+        var packet: ByteArray? = first
+        while (packet != null) {
+            packets += packet.joinToString("") { "%02x".format(it) }
+            packet = next(ByteArray(40) { 1 })
+        }
+    }
+}

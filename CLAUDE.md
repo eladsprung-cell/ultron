@@ -54,6 +54,7 @@ Answers the user gave after Prompt 0:
 - Telegram is controlled with its official links and the Accessibility Service, not TDLib.
 - Sports and travel time open an app or a search, because no free official service was found.
 - Exchange rates: Bank of Israel, then Frankfurter. Weather: Open-Meteo. Translation: ML Kit, on the phone.
+- Smart home: Home Assistant, Switcher, Shelly and WLED are built in. Every other brand goes through Home Assistant or its own app. Table and rules: `docs/SMART_HOME.md`.
 - Reading notifications on a locked phone is off until the user chooses otherwise.
 - Only `ActionRegistry` creates confirmations, and only the user's own yes completes them. The AI cannot.
 

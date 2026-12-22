@@ -5,7 +5,7 @@ import androidx.annotation.StringRes
 import app.ultron.assistant.R
 
 /** The stage this build contains. Permissions of later stages are listed, but never requested. */
-const val CURRENT_STAGE = 8
+const val CURRENT_STAGE = 9
 
 /** Every permission Ultron will ever ask for, and the stage whose features first need it. */
 enum class AppPermission(
@@ -32,7 +32,7 @@ enum class AppPermission(
     SMS(5, R.string.perm_sms_title, R.string.perm_sms_reason, listOf(Manifest.permission.SEND_SMS, Manifest.permission.READ_SMS)),
     LOCATION(7, R.string.perm_location_title, R.string.perm_location_reason, listOf(Manifest.permission.ACCESS_COARSE_LOCATION)),
     CALENDAR(7, R.string.perm_calendar_title, R.string.perm_calendar_reason, listOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)),
-    LOCAL_NETWORK(9, R.string.perm_network_title, R.string.perm_network_reason),
+    LOCAL_NETWORK(9, R.string.perm_network_title, R.string.perm_network_reason, listOf("android.permission.ACCESS_LOCAL_NETWORK")),
 }
 
 enum class PermissionStatus { ON, OFF, NOT_NEEDED_YET }

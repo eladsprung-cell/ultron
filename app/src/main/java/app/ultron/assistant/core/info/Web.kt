@@ -22,6 +22,8 @@ class HttpWeb @Inject constructor() : Web {
     private val client by lazy { OkHttpClient.Builder().callTimeout(15, TimeUnit.SECONDS).build() }
 
     override suspend fun get(address: String): ByteArray = withContext(Dispatchers.IO) {
+        // The app allows open addresses only for devices at home, never for web pages.
+        if (!address.startsWith("https://")) throw IOException("Not encrypted")
         client.newCall(Request.Builder().url(address).header("User-Agent", "Mozilla/5.0 (Android) Ultron").build()).execute().use { answer ->
             if (!answer.isSuccessful) throw IOException("HTTP ${answer.code}")
             val source = answer.body.source()
