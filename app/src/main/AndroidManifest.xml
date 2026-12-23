@@ -122,6 +122,9 @@
         <intent>
             <action android:name="android.media.action.STILL_IMAGE_CAMERA" />
         </intent>
+        <intent>
+            <action android:name="android.media.action.VIDEO_CAMERA" />
+        </intent>
     </queries>
 
     <!-- Backup is off so that no key or private data can ever leave through it (rule 7). -->

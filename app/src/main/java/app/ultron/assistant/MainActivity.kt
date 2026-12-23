@@ -38,6 +38,7 @@ class MainActivity : AppCompatActivity() {
     @Inject lateinit var profiles: Profiles
     @Inject lateinit var engine: ChatEngine
     @Inject lateinit var setup: Setup
+    @Inject lateinit var replies: app.ultron.assistant.core.messages.Replies
 
     private val show = kotlinx.coroutines.flow.MutableStateFlow(false)
 
@@ -92,7 +93,7 @@ class MainActivity : AppCompatActivity() {
     /** The user tapped the notification of a routine that waits for a yes. */
     private fun propose(intent: Intent) {
         if (intent.getBooleanExtra(EXTRA_ALWAYS_ON, false)) navigator.open(SettingsRoute.WAKE)
-        intent.getStringExtra(EXTRA_OPEN)?.let { intent.removeExtra(EXTRA_OPEN); if (it.startsWith("how/")) { navigator.open("chat"); it.removePrefix("how/").toLongOrNull()?.let(engine::askHow) } else navigator.open(it) }
+        intent.getStringExtra(EXTRA_OPEN)?.let { intent.removeExtra(EXTRA_OPEN); if (it.startsWith("answer/")) { it.split('/').drop(1).mapNotNull(String::toIntOrNull).let { at -> if (at.size == 2 && replies.take(at[0], at[1])) navigator.open("messages") } } else if (it.startsWith("how/")) { navigator.open("chat"); it.removePrefix("how/").toLongOrNull()?.let(engine::askHow) } else navigator.open(it) }
         val command = intent.getStringExtra(AndroidRoutineHardware.EXTRA_ASK) ?: return
         intent.removeExtra(AndroidRoutineHardware.EXTRA_ASK)
         // This activity is exported. Only Ultron's own routine notification knows the token.

@@ -42,6 +42,7 @@ object ScreenReader {
     private val NO_WORDS = Regex("""[\d\s:.,%/+KMkm-]+""")
 
     fun address(text: String): String? = (ADDRESS_HE.find(text) ?: ADDRESS_EN.find(text))?.value?.trim()
+    fun link(text: String): String? = LINK.find(text)?.value?.trimEnd('.', ',', ')', '…')
     fun phone(text: String): String? = PHONE.find(text)?.value?.trim()
 
     fun read(view: ScreenView, ownPackage: String, now: Long): ScreenFacts {

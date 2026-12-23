@@ -33,6 +33,8 @@ data class Alert(
     val canReply: Boolean = false,
     /** From a chat app, and not a promotion or a system message. */
     val isMessage: Boolean = false,
+    /** A call, an alarm, a reminder or something that is happening right now. */
+    val urgent: Boolean = false,
     val time: Long = lines.maxOfOrNull { it.time } ?: 0,
 )
 
@@ -41,6 +43,13 @@ interface Alerts {
     val now: StateFlow<List<Alert>>
     fun reply(key: String, text: String): Boolean
     fun dismiss(key: String)
+    /** Android hides it and brings it back by itself after [millis]. */
+    fun hold(key: String, millis: Long) = Unit
+    fun held(): List<Alert> = emptyList()
+    /** With the notification's own button. False when it has none. */
+    fun markRead(key: String): Boolean = false
+    /** What a tap on it would do. */
+    fun open(key: String): Boolean = false
 }
 
 @Singleton
@@ -79,6 +88,7 @@ class AndroidAlerts @Inject constructor(@param:ApplicationContext private val co
         return Alert(
             item.key, item.packageName, name, title, lines, extras.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION),
             item.key in replies, chat,
+            urgent = !item.isClearable || item.notification.category in URGENT,
         )
     }
 
@@ -97,6 +107,34 @@ class AndroidAlerts @Inject constructor(@param:ApplicationContext private val co
     }
 
     override fun dismiss(key: String) { service?.cancelNotification(key) }
+    // Android may cut the connection at any moment. Then nothing is held and nothing is lost.
+    override fun hold(key: String, millis: Long) { runCatching { service?.snoozeNotification(key, millis) } }
+    private fun snoozed() = runCatching { service?.snoozedNotifications }.getOrNull().orEmpty().filter { it.notification.flags and Notification.FLAG_GROUP_SUMMARY == 0 && it.packageName != context.packageName }
+    override fun held() = snoozed().mapNotNull { runCatching { read(it) }.getOrNull() }.sortedByDescending { it.time }
+    private fun raw(key: String) = runCatching { service?.getActiveNotifications(arrayOf(key)) }.getOrNull()?.firstOrNull() ?: snoozed().find { it.key == key }
+
+    private fun send(intent: PendingIntent): Boolean = try {
+        val options = android.app.ActivityOptions.makeBasic()
+        if (android.os.Build.VERSION.SDK_INT >= 34) options.setPendingIntentBackgroundActivityStartMode(if (android.os.Build.VERSION.SDK_INT >= 36) android.app.ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_ALWAYS else @Suppress("DEPRECATION") android.app.ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
+        intent.send(context, 0, null, null, null, null, options.toBundle()); true
+    } catch (_: PendingIntent.CanceledException) { false }
+
+    override fun markRead(key: String): Boolean {
+        val button = raw(key)?.notification?.actions?.firstOrNull { it.semanticAction == Notification.Action.SEMANTIC_ACTION_MARK_AS_READ || READ.containsMatchIn(it.title?.toString().orEmpty()) && it.remoteInputs.isNullOrEmpty() } ?: return false
+        return send(button.actionIntent ?: return false)
+    }
+
+    override fun open(key: String): Boolean {
+        val item = raw(key) ?: return false
+        if (!send(item.notification.contentIntent ?: return false)) return false
+        if (item.notification.flags and Notification.FLAG_AUTO_CANCEL != 0) dismiss(key)
+        return true
+    }
+
+    private companion object {
+        val READ = Regex("""^mark (?:all )?as read$|^סמן כנקרא|^סימון כנקרא|^סמן שנקרא""", RegexOption.IGNORE_CASE)
+        val URGENT = setOf(Notification.CATEGORY_CALL, Notification.CATEGORY_ALARM, Notification.CATEGORY_REMINDER, Notification.CATEGORY_EVENT, Notification.CATEGORY_NAVIGATION, Notification.CATEGORY_TRANSPORT, Notification.CATEGORY_MISSED_CALL, Notification.CATEGORY_STOPWATCH, Notification.CATEGORY_SYSTEM, Notification.CATEGORY_ERROR, Notification.CATEGORY_SERVICE, Notification.CATEGORY_LOCATION_SHARING)
+    }
 }
 
 /** Android runs this only after the user allows notification access. */
@@ -108,6 +146,9 @@ class UltronNotificationService : NotificationListenerService() {
     @Inject lateinit var caller: app.ultron.assistant.core.calls.Caller
     @Inject lateinit var rules: app.ultron.assistant.core.routine.IfThens
     @Inject lateinit var driving: app.ultron.assistant.core.drive.Driving
+    @Inject lateinit var quiet: SmartQuiet
+    @Inject lateinit var ideas: Replies
+    @Inject lateinit var proactive: app.ultron.assistant.core.routine.Proactive
     @Inject @MainScope lateinit var scope: CoroutineScope
 
     override fun onListenerConnected() {
@@ -128,7 +169,13 @@ class UltronNotificationService : NotificationListenerService() {
         caller.seen(ring)
         rules.ring(ring)
         rules.messages(alerts.now.value)
-        scope.launch { incoming.save(alerts.now.value) }
+        val now = alerts.now.value
+        scope.launch {
+            incoming.save(now)
+            ideas.seen(now)
+            // The summary has its time, so the alarm that looks at everything must know it.
+            if (quiet.seen(now)) proactive.look()
+        }
     }
 }
 

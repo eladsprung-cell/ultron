@@ -182,6 +182,7 @@ interface ActionsModule {
     @Binds @IntoSet fun ownApps(group: app.ultron.assistant.actions.OwnAppActions): ActionGroup
     @Binds @IntoSet fun mindActions(group: app.ultron.assistant.actions.MindActions): ActionGroup
     @Binds @IntoSet fun media(group: app.ultron.assistant.actions.MediaActions): ActionGroup
+    @Binds @IntoSet fun talks(group: app.ultron.assistant.actions.TalkActions): ActionGroup
     @Binds @IntoSet fun ifThen(group: app.ultron.assistant.actions.IfThenActions): ActionGroup
     @Binds @IntoSet fun helper(group: HelperActions): ActionGroup
     @Binds @IntoSet fun people(group: PeopleActions): ActionGroup

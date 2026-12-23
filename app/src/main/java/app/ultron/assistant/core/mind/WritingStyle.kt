@@ -115,6 +115,11 @@ class WritingStyle @Inject constructor(private val dao: StyleDao, private val pr
         return Draft(if (note == null) about.trim().replaceFirstChar(Char::uppercase) else dress(about, note), note != null)
     }
 
+    private suspend fun note(language: Language) = if (allowed()) dao.allNow(profile.id.value).find { it.language == language.name && it.ready } else null
+    /** A ready-made short answer in the user's style, on the phone. A greeting does not fit an answer. */
+    suspend fun dressed(text: String, language: Language): String = note(language)?.let { dress(text, it.copy(greetings = "")) } ?: text
+    suspend fun shortNotes(language: Language): String = if (settings.current().styleToCloud) note(language)?.words()?.english.orEmpty() else ""
+
     /** For messages that the AI writes. Short notes only, and only when the user allows it. */
     suspend fun manner(): String {
         if (!allowed() || !settings.current().styleToCloud || device.isLocked()) return ""

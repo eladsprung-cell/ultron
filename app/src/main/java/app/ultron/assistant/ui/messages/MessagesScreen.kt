@@ -4,6 +4,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.SuggestionChip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -75,6 +77,7 @@ fun MessagesScreen(openPermissions: () -> Unit, viewModel: MessagesViewModel = h
     val open by viewModel.open.collectAsStateWithLifecycle()
     // New SMS messages, and permissions that were just given.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
+    LaunchedEffect(viewModel) { viewModel.takeFilled() }
     val chat = open
     if (chat == null) ChatList(viewModel, openPermissions) else {
         BackHandler { viewModel.show(null) }
@@ -197,9 +200,13 @@ private fun Bubble(message: ChatMessage, person: String) = Box(Modifier.fillMaxW
 @Composable
 private fun WriteRow(chat: OpenChat, viewModel: MessagesViewModel) {
     val draft by viewModel.draft.collectAsStateWithLifecycle()
+    val ideas by viewModel.ideas.collectAsStateWithLifecycle()
     val busy by viewModel.busy.collectAsStateWithLifecycle()
     val listening by viewModel.listening.collectAsStateWithLifecycle()
     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (draft.isEmpty() && ideas.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ideas.forEach { idea -> SuggestionChip({ viewModel.draft.value = idea }, { Text(idea) }, Modifier.heightIn(min = 48.dp)) }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
             OutlinedTextField(
                 draft, { viewModel.draft.value = it }, Modifier.weight(1f).heightIn(min = 56.dp),

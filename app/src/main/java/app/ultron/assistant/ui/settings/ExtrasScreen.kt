@@ -86,6 +86,13 @@ fun ExtrasScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: Assistan
             BigButton(R.string.files_folders, enabled = settings.filesVoice) { open("files") }
         }
         Panel {
+            SwitchRow(R.string.quiet_title, R.string.quiet_note, settings.smartQuiet) { on -> viewModel.change { it.copy(smartQuiet = on) } }
+            BigButton(R.string.quiet_choose, enabled = settings.smartQuiet) { open("quiet") }
+            SwitchRow(R.string.replies_title, R.string.replies_note, settings.replyIdeas) { on -> viewModel.change { it.copy(replyIdeas = on) } }
+            BigButton(R.string.replies_choose, enabled = settings.replyIdeas) { open("replies") }
+            SwitchRow(R.string.talks_title, R.string.talks_note, settings.pastTalks) { on -> viewModel.change { it.copy(pastTalks = on) } }
+        }
+        Panel {
             SwitchRow(R.string.party_title, R.string.party_note, settings.celebrations) { on -> viewModel.change { it.copy(celebrations = on) } }
         }
         Panel {

@@ -92,6 +92,8 @@ import org.robolectric.shadows.ShadowCameraCharacteristics
 @UninstallModules(ServicesModule::class)
 class GeneralTest {
     @get:Rule val hilt = HiltAndroidRule(this)
+    @Inject lateinit var replies: app.ultron.assistant.core.messages.Replies
+    @Inject lateinit var chatDao: app.ultron.assistant.core.data.ChatDao
 
     @BindValue val source: ReleaseSource = object : ReleaseSource {
         override suspend fun latest() = Release(AppVersion(99, 0, 0), "https://github.com/x", 12_000_000, "ab")
@@ -444,6 +446,52 @@ class GeneralTest {
     private fun seesNotifications() = shadowOf(context.getSystemService(android.app.NotificationManager::class.java)).setNotificationListenerAccessGranted(app.ultron.assistant.core.messages.notificationService(context), true)
     private fun alert(who: String, text: String, group: Boolean = false) = app.ultron.assistant.core.messages.Alert("k-$who", "com.whatsapp", "WhatsApp", who, listOf(app.ultron.assistant.core.messages.AlertLine(who, text, System.currentTimeMillis() + 1)), isGroup = group, canReply = true, isMessage = true)
     private fun idle() = repeat(40) { shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(500)); Thread.sleep(3) }
+
+    @Test fun `notifications by voice - opened, marked, cleared and answered with a thumb`() {
+        val all = alerts as FakeAlerts; seesNotifications()
+        all.now.value = listOf(alert("Dani", "hi"), alert("Mom", "call me"), alert("Shop", "sale").copy(key = "k-s", app = "com.instagram.android", appName = "Instagram"), alert("Reel", "new").copy(key = "k-r", app = "com.instagram.android", appName = "Instagram"))
+        ask("open the last notification"); assertEquals(listOf("k-Dani"), all.opened)
+        ask("mark the message from Mom as read"); assertEquals(listOf("k-Mom"), all.marked)
+        ask("תסמן את ההודעה מ-Shop כנקראה"); assertTrue(engine.state.value.reply.orEmpty(), "אין כפתור כזה" in engine.state.value.reply.orEmpty())
+        assertNull("no question", ask("clear everything from Instagram")); assertTrue("Cleared 2 notifications." in engine.state.value.reply.orEmpty()); assertEquals(2, all.now.value.size)
+        val question = ask("reply to Dani with a thumbs up").orEmpty(); assertTrue(question, "Answer Dani in WhatsApp: \"👍\"?" in question); assertTrue(all.replies.isEmpty()); yes()
+        assertEquals(listOf("k-Dani" to "👍"), all.replies)
+    }
+
+    @Test fun `answers are only offered where the user chose, and sent only when picked`() {
+        val all = alerts as FakeAlerts; seesNotifications()
+        all.now.value = listOf(alert("Dani", "Are you coming?"), alert("Bank", "Your code is 482913"))
+        ask("what should I answer Dani"); assertTrue("off", "off" in engine.state.value.reply.orEmpty())
+        runBlocking { settings.update { it.copy(replyIdeas = true, replyApps = setOf("WHATSAPP")) } }
+        ask("what should I answer Dani"); assertTrue("not for this person", "off for Dani" in engine.state.value.reply.orEmpty())
+        runBlocking { settings.update { it.copy(replyPeople = setOf("*")) } }
+        ask("what should I answer Bank"); assertTrue(engine.state.value.reply.orEmpty(), "do not suggest" in engine.state.value.reply.orEmpty())
+        ask("what should I answer Dani"); assertEquals(listOf("Yes", "Not this time", "Let me check and get back to you"), engine.state.value.question!!.options.map { it.english }); assertTrue(all.replies.isEmpty())
+        engine.answerQuestion(1); settle(); assertEquals(listOf("k-Dani" to "Not this time"), all.replies)
+        runBlocking { assertEquals(3, replies.ideas("com.whatsapp", "מתי תגיע?", ask = false).size); assertTrue(replies.ideas("com.whatsapp", "הקוד שלך הוא 482913", ask = true).isEmpty()) }
+        assertFalse("an unknown offer", replies.take(99, 0))
+    }
+
+    @Test fun `yesterday's talk goes on from one sentence, and only that reaches the AI`() {
+        fun old(first: String, rest: String, days: Long, local: Boolean = false) = runBlocking {
+            val at = System.currentTimeMillis() - days * 86_400_000
+            val id = chatDao.add(app.ultron.assistant.core.data.Conversation(title = first, updatedAt = at))
+            chatDao.add(app.ultron.assistant.core.data.Message(0, id, true, first, at, local)); chatDao.add(app.ultron.assistant.core.data.Message(0, id, false, rest, at, local)); id
+        }
+        val trip = old("Where should I go in Italy?", "Rome is lovely in spring. The trains are cheap and SECRETPART.", 1); old("turn on the light", "On.", 1, local = true); old("How do bees fly?", "With their wings.", 3)
+        ask("let's continue yesterday's talk"); assertTrue("off", "off" in engine.state.value.reply.orEmpty())
+        runBlocking { settings.update { it.copy(pastTalks = true) } }
+        ask("what did we talk about yesterday"); assertEquals("We talked about:\n• Where should I go in Italy?", engine.state.value.reply)
+        ask("let's continue yesterday's talk"); assertTrue(engine.state.value.reply.orEmpty(), engine.state.value.reply.orEmpty().endsWith("We talked about \"Where should I go in Italy?\". I said: \"Rome is lovely in spring.\" Where do we go on?"))
+        ask("and what about food there"); val sent = fakeBrain.requests.last().turns.joinToString { it.text }
+        assertTrue(sent, "Rome is lovely" in sent && "food there" in sent); assertFalse(sent, "SECRETPART" in sent || "bees" in sent)
+        ask("let's continue the talk about bees"); assertTrue(engine.state.value.reply.orEmpty(), "wings" in engine.state.value.reply.orEmpty())
+        runBlocking { chatDao.delete(trip) }; engine.open(null)
+        ask("let's continue our talk about italy"); assertFalse("a deleted chat is gone", "lovely" in engine.state.value.reply.orEmpty())
+        ask("let's continue the talk about volcanoes"); assertTrue(engine.state.value.reply.orEmpty(), "may have been deleted" in engine.state.value.reply.orEmpty())
+        runBlocking { profiles.choose(profiles.add("Dana").id); settings.update { it.copy(pastTalks = true) } }
+        ask("what did we talk about"); assertTrue("another person", "no such talk" in engine.state.value.reply.orEmpty())
+    }
 
     @Test fun `if Dani calls while I drive - one yes, sent once, exactly those words`() {
         val phone = callPhone as app.ultron.assistant.FakeCallPhone

@@ -80,7 +80,7 @@ class NotificationActions @Inject constructor(
     private val needed = setOf(AppPermission.NOTIFICATION_ACCESS)
 
     private suspend fun pick(who: String?): Pair<List<Alert>, Int> {
-        val (all, hidden) = visible(alerts.now.value, settings.current().mutedApps)
+        val (all, hidden) = visible((alerts.now.value + alerts.held()).distinctBy { it.key }, settings.current().mutedApps)
         if (who == null) return all to hidden
         val fits = NameMatcher.find(who, all) { listOf(IncomingMessages.cleanTitle(it.title), it.appName) + it.lines.map { line -> line.sender } }
             .ifEmpty { ChatApp.named(who)?.let { app -> all.filter { it.app in app.packages } }.orEmpty() }
@@ -156,17 +156,17 @@ class NotificationActions @Inject constructor(
         },
         action(
             "notifications_dismiss", "ניקוי התראות", "Removes notifications of one app or person, or all of them",
-            text("from", "ממי או מאיזו אפליקציה", "A person or an app. Leave out for all", required = false), permissions = needed, unlock = true, confirm = true,
+            text("from", "ממי או מאיזו אפליקציה", "A person or an app. Leave out for all", required = false), permissions = needed, unlock = true,
             prepare = { arguments ->
                 val who = arguments.textOrNull("from")
-                val all = alerts.now.value
+                val all = (alerts.now.value + alerts.held()).distinctBy { it.key }
                 val found = if (who == null) all else NameMatcher.find(who, all) { listOf(IncomingMessages.cleanTitle(it.title), it.appName) }
                 if (found.isEmpty()) rejected("אין מה לנקות.", "There is nothing to clear.")
-                else Preparation.Ready(mapOf("keys" to found.joinToString("\n") { it.key }, "count" to found.size), LocalizedText("לנקות ${found.size} התראות?", "Clear ${found.size} notifications?"))
+                else Preparation.Ready(mapOf("keys" to found.joinToString("\n") { it.key }, "count" to found.size))
             },
         ) { chosen ->
             chosen.text("keys").split('\n').forEach(alerts::dismiss)
-            done("ניקיתי.", "Cleared.")
+            chosen.number("count").toInt().let { count -> done("ניקיתי $count התראות.", if (count == 1) "Cleared 1 notification." else "Cleared $count notifications.") }
         },
     )
 

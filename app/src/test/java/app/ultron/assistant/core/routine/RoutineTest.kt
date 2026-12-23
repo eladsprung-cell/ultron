@@ -35,6 +35,8 @@ import app.ultron.assistant.core.control.LinkOpener
 import app.ultron.assistant.core.data.Memory
 import app.ultron.assistant.core.data.UltronDatabase
 import app.ultron.assistant.core.info.Place
+import app.ultron.assistant.core.messages.Alert
+import app.ultron.assistant.core.messages.AlertLine
 import app.ultron.assistant.core.info.PlaceFinder
 import app.ultron.assistant.core.lists.ListItem
 import app.ultron.assistant.core.lists.UserList
@@ -182,6 +184,41 @@ class RoutineTest {
     private val alerts = FakeAlertBox()
     private fun proactive(vararg events: CalendarEvent) = Proactive(testContext(), settings, FakeCalendar(*events), phone, alerts, speaker, texts, profiles, now)
     private fun event(id: Long, title: String, start: LocalDateTime) = CalendarEvent(id, title, start, start.plusHours(1), false)
+
+    @Test fun `smart quiet holds what can wait, lets the rest through, and tells once`() = runBlocking {
+        fun note(key: String, from: String, who: String, text: String, message: Boolean = true, urgent: Boolean = false) = Alert(key, from, from.substringAfterLast('.'), who, listOf(AlertLine(who, text, 1)), isMessage = message, urgent = urgent)
+        val phoneAlerts = app.ultron.assistant.FakeAlerts()
+        val quiet = app.ultron.assistant.core.messages.SmartQuiet(testContext(), phoneAlerts, settings, profiles, now)
+        val it = Proactive(testContext(), settings, FakeCalendar(), phone, alerts, speaker, texts, profiles, now, quiet = { quiet })
+        val dani = note("1", "com.whatsapp", "Dani", "lol"); val sale = note("2", "com.shop", "Sale", "50% off", message = false)
+        phoneAlerts.now.value = listOf(dani, sale)
+        assertFalse("off by default", quiet.seen(phoneAlerts.now.value)); assertTrue(phoneAlerts.holding.isEmpty())
+        settings.update { it.copy(smartQuiet = true, quietPeople = setOf("Mom"), quietApps = setOf("com.work")) }
+        phoneAlerts.now.value += listOf(note("3", "com.whatsapp", "Mom", "hi"), note("4", "com.work", "Boss", "now"), note("5", "com.phone", "Call", "ringing", urgent = true), note("6", "com.sms", "Google", "Your code is 482913"))
+        assertTrue(quiet.seen(phoneAlerts.now.value)); it.look()
+        assertEquals(setOf("1", "2"), phoneAlerts.holding.keys.map { it.key }.toSet())
+        assertEquals("Android brings it back a minute after the summary, by itself", setOf(121 * 60_000L), phoneAlerts.holding.values.toSet())
+        assertTrue(alerts.shown.isEmpty()); assertEquals(moment.plusHours(1).toMillis(), alerts.next)
+        moment = moment.plusMinutes(90); it.look(); assertEquals("exactly at the summary", moment.plusMinutes(30).toMillis() to true, alerts.next to alerts.exact)
+        phoneAlerts.now.value += note("7", "com.whatsapp", "Dana", "?"); assertFalse("the same waiting time", quiet.seen(phoneAlerts.now.value)); assertEquals(31 * 60_000L, phoneAlerts.holding.values.last())
+        moment = moment.plusMinutes(30); it.look(); it.look()
+        assertEquals(listOf("3 notifications waited. whatsapp: Dani 1, Dana 1. shop: 1"), alerts.shown.map { it.first }); assertEquals("held", alerts.opens.last())
+        phoneAlerts.comeBack(); moment = moment.plusMinutes(1)
+        assertFalse("what came back stays", quiet.seen(phoneAlerts.now.value)); assertTrue(phoneAlerts.holding.isEmpty())
+        assertEquals(setOf("1", "2", "7"), quiet.list().map { it.key }.toSet())
+    }
+
+    @Test fun `a late phone still tells what waited, and a new message starts a new wait`() = runBlocking {
+        val phoneAlerts = app.ultron.assistant.FakeAlerts(); val quiet = app.ultron.assistant.core.messages.SmartQuiet(testContext(), phoneAlerts, settings, profiles, now)
+        fun note(text: String) = app.ultron.assistant.core.messages.Alert("1", "com.whatsapp", "WhatsApp", "Dani", listOf(app.ultron.assistant.core.messages.AlertLine("Dani", text, 1)), isMessage = true)
+        settings.update { it.copy(smartQuiet = true, quietEvery = 30) }
+        phoneAlerts.now.value = listOf(note("a")); quiet.seen(phoneAlerts.now.value)
+        moment = moment.plusMinutes(50); phoneAlerts.comeBack()
+        assertFalse("not held again before the summary", quiet.seen(phoneAlerts.now.value))
+        assertEquals("1 notification waited. WhatsApp: Dani 1", quiet.due()!!.english); assertNull(quiet.due())
+        phoneAlerts.now.value = listOf(note("b")); assertTrue(quiet.seen(phoneAlerts.now.value))
+        settings.update { it.copy(smartQuiet = false) }; moment = moment.plusMinutes(31); assertNull("turned off", quiet.due()); assertEquals(0L, quiet.next)
+    }
 
     @Test fun `meetings are announced once, and exactly on time`() = runBlocking {
         val it = proactive(event(1, "Dentist", moment.plusMinutes(40)))

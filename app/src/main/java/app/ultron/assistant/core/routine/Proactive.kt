@@ -55,6 +55,8 @@ interface AlertBox {
     fun doNotDisturb(): Boolean
     /** [open] is a screen of Ultron for the tap. */
     fun show(id: String, text: String, sound: Boolean, open: String? = null)
+    /** Short answers to [who]. Each is a button that opens one of Ultron's screens. Nothing is sent by it. */
+    fun suggest(id: String, who: String, answers: List<Pair<String, String>>) = Unit
     /** The last place the phone knew anyway. Nothing is measured for it. Null without the permission. */
     fun lastPlace(): Pair<Double, Double>?
     fun inCall(): Boolean
@@ -86,6 +88,17 @@ class AndroidAlertBox @Inject constructor(@param:ApplicationContext private val 
         val channel = if (sound) "proactive" else "proactive_quiet"
         notifications.createNotificationChannel(NotificationChannel(channel, context.inAppLanguage().getString(if (sound) R.string.proactive else R.string.proactive_quiet), if (sound) NotificationManager.IMPORTANCE_HIGH else NotificationManager.IMPORTANCE_LOW))
         notifications.notify("proactive-$id", 0, NotificationCompat.Builder(context, channel).setSmallIcon(R.drawable.ic_lists).setContentTitle(text).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setContentIntent(if (open == null) openApp(context) else PendingIntent.getActivity(context, id.hashCode(), Intent(context, app.ultron.assistant.MainActivity::class.java).putExtra(app.ultron.assistant.MainActivity.EXTRA_OPEN, open), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)).setAutoCancel(true).build())
+    }
+
+    override fun suggest(id: String, who: String, answers: List<Pair<String, String>>) {
+        val words = context.inAppLanguage()
+        notifications.createNotificationChannel(NotificationChannel("replies", words.getString(R.string.replies_title), NotificationManager.IMPORTANCE_LOW))
+        val made = NotificationCompat.Builder(context, "replies").setSmallIcon(R.drawable.ic_chat).setContentTitle(words.getString(R.string.replies_for, who)).setVisibility(NotificationCompat.VISIBILITY_SECRET).setAutoCancel(true).setTimeoutAfter(30 * 60_000L)
+        answers.forEachIndexed { i, (text, open) ->
+            made.addAction(0, text, PendingIntent.getActivity(context, ("$id-$i").hashCode(), Intent(context, app.ultron.assistant.MainActivity::class.java).putExtra(app.ultron.assistant.MainActivity.EXTRA_OPEN, open).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+        }
+        // One for all, so that a busy chat does not fill the screen.
+        notifications.notify("replies", 0, made.build())
     }
 
     private val alarms = context.getSystemService(AlarmManager::class.java)
@@ -126,6 +139,7 @@ class Proactive @Inject constructor(
     private val shabbat: ShabbatMode? = null,
     private val happenings: app.ultron.assistant.core.mind.Happenings? = null,
     private val driving: app.ultron.assistant.core.drive.DrivingState? = null,
+    private val quiet: dagger.Lazy<app.ultron.assistant.core.messages.SmartQuiet>? = null,
 ) {
     /** What was already said, with the time. */
     private val said = context.getSharedPreferences("proactive", Context.MODE_PRIVATE)
@@ -133,17 +147,24 @@ class Proactive @Inject constructor(
 
     /** Looks when an alert is turned on or changed, and when a meeting is added. Otherwise a meeting in half an hour could be missed. */
     @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
-    suspend fun keepWatch() = settings.settings.map { listOf(it.alertMeetings, it.alertBattery, it.alertFlights, it.meetingMinutes, it.batteryLevel, it.shabbatMode, it.askHow) }.distinctUntilChanged()
+    suspend fun keepWatch() = settings.settings.map { listOf(it.alertMeetings, it.alertBattery, it.alertFlights, it.meetingMinutes, it.batteryLevel, it.shabbatMode, it.askHow, it.smartQuiet) }.distinctUntilChanged()
         .flatMapLatest { wanted -> if (wanted[0] == true && device.isGranted(AppPermission.CALENDAR)) box.calendarChanges().debounce(3_000).onStart { emit(Unit) } else flowOf(Unit) }
         .collect { look() }
 
     suspend fun look() = lock.withLock {
         val set = settings.current()
         // With all alerts off, the phone need not wake up for them.
-        if (!set.alertMeetings && !set.alertBattery && !set.alertFlights && !set.shabbatMode && !set.askHow) return@withLock box.stopLooking()
+        if (!set.alertMeetings && !set.alertBattery && !set.alertFlights && !set.shabbatMode && !set.askHow && (quiet?.get()?.next ?: 0L) == 0L) return@withLock box.stopLooking()
         val time = LocalDateTime.ofInstant(Instant.ofEpochMilli(now.millis()), ZoneId.systemDefault())
         var next = time.plusHours(1)
         var exact = false
+        quiet?.get()?.let {
+            it.due()?.let { said ->
+                box.show("held", said.inLanguage(texts.screenLanguage), sound = goodMoment(), open = "held")
+                if (set.quietAloud && !device.isLocked() && goodMoment()) speaker.say(said.inLanguage(texts.screenLanguage))
+            }
+            if (it.next != 0L) LocalDateTime.ofInstant(Instant.ofEpochMilli(it.next), ZoneId.systemDefault()).let { at -> if (at < next) { next = at; exact = true } }
+        }
         shabbat?.next()?.let { rest ->
             // Nothing is said until it is over. Meetings and the battery are looked at again right after it.
             if (rest.candles <= time) return@withLock box.lookAgain(rest.end.plusMinutes(1).toMillis(), exact = false)

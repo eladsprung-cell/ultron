@@ -123,6 +123,19 @@ data class UltronSettings(
     val ifThen: Boolean = false,
     val celebrations: Boolean = false,
     val cameraVoice: Boolean = false,
+    /** Holds notifications that can wait, and tells about them every [quietEvery] minutes. */
+    val smartQuiet: Boolean = false,
+    val quietEvery: Int = 120,
+    val quietAloud: Boolean = false,
+    /** Apps and people that always come through at once. */
+    val quietApps: Set<String> = emptySet(),
+    val quietPeople: Set<String> = emptySet(),
+    /** Short answers to choose from. [replyApps] are names of ChatApp. "*" in [replyPeople] is everyone. */
+    val replyIdeas: Boolean = false,
+    val replyApps: Set<String> = emptySet(),
+    val replyPeople: Set<String> = emptySet(),
+    /** "Let's continue yesterday's talk". */
+    val pastTalks: Boolean = false,
     val filesVoice: Boolean = false,
     /** Month and day, such as "03-05". */
     val birthday: String? = null,
@@ -255,6 +268,15 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[IF_THEN] = new.ifThen
             saved[CELEBRATIONS] = new.celebrations
             saved[CAMERA_VOICE] = new.cameraVoice
+            saved[SMART_QUIET] = new.smartQuiet
+            saved[QUIET_EVERY] = new.quietEvery
+            saved[QUIET_ALOUD] = new.quietAloud
+            saved[QUIET_APPS] = new.quietApps
+            saved[QUIET_PEOPLE] = new.quietPeople
+            saved[REPLY_IDEAS] = new.replyIdeas
+            saved[REPLY_APPS] = new.replyApps
+            saved[REPLY_PEOPLE] = new.replyPeople
+            saved[ownFlag(PAST_TALKS)] = new.pastTalks
             saved[FILES_VOICE] = new.filesVoice
             put(ownText(BIRTHDAY), new.birthday)
             saved[SOUNDS] = new.sounds
@@ -360,6 +382,15 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             writeLikeMe = saved[ownFlag(WRITE_LIKE_ME)] ?: defaults.writeLikeMe,
             styleToCloud = saved[ownFlag(STYLE_CLOUD)] ?: defaults.styleToCloud,
             cameraVoice = saved[CAMERA_VOICE] ?: defaults.cameraVoice,
+            smartQuiet = saved[SMART_QUIET] ?: defaults.smartQuiet,
+            quietEvery = saved[QUIET_EVERY] ?: defaults.quietEvery,
+            quietAloud = saved[QUIET_ALOUD] ?: defaults.quietAloud,
+            quietApps = saved[QUIET_APPS] ?: defaults.quietApps,
+            quietPeople = saved[QUIET_PEOPLE] ?: defaults.quietPeople,
+            replyIdeas = saved[REPLY_IDEAS] ?: defaults.replyIdeas,
+            replyApps = saved[REPLY_APPS] ?: defaults.replyApps,
+            replyPeople = saved[REPLY_PEOPLE] ?: defaults.replyPeople,
+            pastTalks = saved[ownFlag(PAST_TALKS)] ?: defaults.pastTalks,
             filesVoice = saved[FILES_VOICE] ?: defaults.filesVoice,
             celebrations = saved[CELEBRATIONS] ?: defaults.celebrations,
             birthday = saved[ownText(BIRTHDAY)],
@@ -418,6 +449,15 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val WRITE_LIKE_ME = booleanPreferencesKey("write_like_me")
         val STYLE_CLOUD = booleanPreferencesKey("style_to_cloud")
         val CAMERA_VOICE = booleanPreferencesKey("camera_voice")
+        val SMART_QUIET = booleanPreferencesKey("smart_quiet")
+        val QUIET_EVERY = intPreferencesKey("quiet_every")
+        val QUIET_ALOUD = booleanPreferencesKey("quiet_aloud")
+        val QUIET_APPS = stringSetPreferencesKey("quiet_apps")
+        val QUIET_PEOPLE = stringSetPreferencesKey("quiet_people")
+        val REPLY_IDEAS = booleanPreferencesKey("reply_ideas")
+        val REPLY_APPS = stringSetPreferencesKey("reply_apps")
+        val REPLY_PEOPLE = stringSetPreferencesKey("reply_people")
+        val PAST_TALKS = booleanPreferencesKey("past_talks")
         val FILES_VOICE = booleanPreferencesKey("files_voice")
         val CELEBRATIONS = booleanPreferencesKey("celebrations")
         val BIRTHDAY = stringPreferencesKey("birthday")

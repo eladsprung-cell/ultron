@@ -462,7 +462,9 @@ class ChatEngine @Inject constructor(
             // Only a small thing that went well gets a remark. After a question, an error or something private, the plain words stay alone.
             val reply = run { if (result is ActionResult.Done && !result.isPrivate && actions.find(call.id)?.needsConfirmation == false && call.id != "personality_set" && !call.id.startsWith("game")) character?.around(plain, language, mood) ?: persona.done(call.id, plain, language, mood) else plain
             }.let { said -> if (result is ActionResult.Done) celebrations?.after(call.id, call.arguments, mood)?.let { "$said ${it.inLanguage(language)}" } ?: said else said }
-            chats.add(conversation, fromUser = false, text = reply, localOnly = true)
+            val shared = (result as? ActionResult.Done)?.shared == true && !actions.isLocked()
+            if (shared) chats.shareWithCloud(message)
+            chats.add(conversation, fromUser = false, text = reply, localOnly = !shared)
             mutableState.update { it.copy(reply = reply, replyIsPrivate = result !is ActionResult.Done || result.isPrivate) }
             if (speak) say(reply)
             if (result is ActionResult.PermissionsMissing) mutableState.update { it.copy(missing = it.missing + result.permissions) }

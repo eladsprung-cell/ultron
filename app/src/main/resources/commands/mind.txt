@@ -1,4 +1,21 @@
 # The brain: what Ultron noticed, and asking how something went.
+[talk_topics]
+en what did we (talk|speak|chat) about
+en what did we (talk|speak|chat) about [on|last] {day:text}
+he על מה דיברנו
+he על מה דיברנו {day:text}
+
+[talk_continue]
+-> day=yesterday
+en (lets|let us) (continue|go on with|resume) (yesterdays|last nights) (talk|chat|conversation)
+en (continue|resume) (yesterdays|last nights) (talk|chat|conversation)
+he [בוא|בואי|אפשר] (נמשיך|להמשיך) (ממה|את מה|מאיפה|את השיחה) (שדיברנו|שהפסקנו|של|מ) אתמול
+->
+en (lets|let us) (continue|go on|resume) (where we|from where we) (stopped|left off)
+en (lets|let us) (continue|resume|go on with) (our|the) (talk|chat|conversation) about {topic:text}
+he [בוא|בואי|אפשר] (נמשיך|להמשיך) [את השיחה] (ממה שדיברנו|את מה שדיברנו|מאיפה שהפסקנו|מהמקום שהפסקנו)
+he [בוא|בואי|אפשר] (נמשיך|להמשיך) את השיחה על {topic:text}
+
 [event_follow]
 en ask me [later|afterwards] how [the|my] {event:text} went [afterwards|later]
 en ask me [later|afterwards] how [the|my] {event:text} was [afterwards|later]

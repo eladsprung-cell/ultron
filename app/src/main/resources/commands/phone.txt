@@ -255,7 +255,23 @@ he (תדביק|תדביקי|תדביקו|הדבק|הדביקי|להדביק) [כ
 en select (all|everything|all the text|all text)
 he (תבחר|תבחרי|תסמן|תסמני|בחר|בחרי|סמן|סמני|לבחור|לסמן) [את] (הכל|הכול|כל הטקסט)
 
+[clipboard_take]
+-> what=address
+en copy [this|the|that] address
+he (תעתיק|תעתיקי|העתק|העתיקי) [לי] [את] הכתובת [הזאת|הזו]
+-> what=phone
+en copy [this|the|that] (phone number|number|phone)
+he (תעתיק|תעתיקי|העתק|העתיקי) [לי] [את] (המספר|מספר הטלפון|הטלפון) [הזה]
+-> what=link
+en copy [this|the|that] (link|url)
+he (תעתיק|תעתיקי|העתק|העתיקי) [לי] [את] (הקישור|הלינק) [הזה]
+->
+en copy the text {what:text}
+he (תעתיק|תעתיקי|העתק|העתיקי) [לי] את הטקסט {what:text}
+
 [clipboard_read]
+en (read|read me|tell me|show me) what i copied
+he (תקריא|תקריאי|הקרא|הקריאי|תגיד|תגידי) [לי] מה העתקתי
 en (whats|what is) (on|in) [the|my] clipboard
 en (read|show|show me|read me) [the|my] clipboard
 en what did i copy

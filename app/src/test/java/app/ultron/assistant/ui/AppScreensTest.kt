@@ -113,6 +113,9 @@ class AppScreensTest {
     @BindValue val fields: TextFields = FakeField()
     @BindValue val sender: Sender = FakeSender()
     @BindValue val alerts: Alerts = FakeAlerts()
+    @Inject lateinit var quiet: app.ultron.assistant.core.messages.SmartQuiet
+    @Inject lateinit var replies: app.ultron.assistant.core.messages.Replies
+    @Inject lateinit var chatMessages: app.ultron.assistant.core.messages.ChatMessageDao
     @BindValue val smsBox: SmsBox = FakeSmsBox(
         mapOf("אמא" to listOf(message("מתי מגיעים?", 1, true), message("עוד עשר דקות", 2, false), message("Great, see you soon", 3, true))),
     )
@@ -512,7 +515,21 @@ class AppScreensTest {
             compose.runOnUiThread { navigator.open("files") }
             waitFor(text(R.string.files_folders))
             picture("$prefix-files")
-            helperSettings.update { it.copy(sounds = true) }
+            helperSettings.update { it.copy(smartQuiet = true, quietPeople = setOf("Mom"), replyIdeas = true, replyApps = setOf("WHATSAPP"), replyPeople = setOf("*")) }
+            (alerts as FakeAlerts).now.value = listOf(app.ultron.assistant.core.messages.Alert("q-$prefix", "com.whatsapp", "WhatsApp", if (prefix == "he") "דנה" else "Dana", listOf(app.ultron.assistant.core.messages.AlertLine("Dana", if (prefix == "he") "ראית את התמונות?" else "Did you see the photos?", now)), isMessage = true))
+            quiet.seen((alerts as FakeAlerts).now.value)
+            compose.runOnUiThread { navigator.open("held") }
+            waitFor(if (prefix == "he") "דנה" else "Dana"); picture("$prefix-held")
+            compose.runOnUiThread { navigator.open("quiet") }
+            waitFor(text(R.string.quiet_every)); picture("$prefix-quiet")
+            compose.runOnUiThread { navigator.open("replies") }
+            waitFor(text(R.string.replies_everyone)); picture("$prefix-replies")
+            chatMessages.add(message("Dana", if (prefix == "he") "מתי נפגשים?" else "When do we meet?").copy(person = "Dana$prefix", sender = "Dana$prefix"))
+            replies.filled.value = app.ultron.assistant.core.messages.Filled(app.ultron.assistant.core.messages.ChatApp.WHATSAPP, "Dana$prefix", "")
+            compose.runOnUiThread { navigator.open("messages") }
+            waitFor(if (prefix == "he") "עוד מעט" else "Soon"); picture("$prefix-reply-ideas")
+            (alerts as FakeAlerts).holding.clear()
+            helperSettings.update { it.copy(smartQuiet = false, replyIdeas = false, sounds = true) }
             compose.runOnUiThread { navigator.open("settings/extras") }
             waitFor(text(R.string.extras))
             see(text(R.string.sound_think)); picture("$prefix-extras-sounds-on")

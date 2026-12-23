@@ -241,6 +241,17 @@ class FakeAlerts(all: List<app.ultron.assistant.core.messages.Alert> = emptyList
     val replies = mutableListOf<Pair<String, String>>()
     override fun reply(key: String, text: String) = replies.add(key to text)
     override fun dismiss(key: String) { now.value = now.value.filterNot { it.key == key } }
+    /** What is held, with the time it is held for. */
+    val holding = linkedMapOf<app.ultron.assistant.core.messages.Alert, Long>()
+    val opened = mutableListOf<String>(); val marked = mutableListOf<String>()
+    /** Apps with a "mark as read" button. */
+    var buttons = setOf("com.whatsapp")
+    override fun hold(key: String, millis: Long) { now.value.find { it.key == key }?.let { holding[it] = millis; dismiss(key) } }
+    override fun held() = holding.keys.toList()
+    /** Android brings everything back. */
+    fun comeBack() { now.value += holding.keys; holding.clear() }
+    override fun markRead(key: String) = now.value.any { it.key == key && it.app in buttons }.also { if (it) marked += key }
+    override fun open(key: String) = opened.add(key)
 }
 
 class FakeChatMessageDao : ChatMessageDao {

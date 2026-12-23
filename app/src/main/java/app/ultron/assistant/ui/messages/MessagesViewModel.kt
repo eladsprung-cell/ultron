@@ -26,6 +26,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -52,6 +53,7 @@ class MessagesViewModel @Inject constructor(
     private val sender: MessageSender,
     private val ears: SpeechToText,
     private val settings: SettingsStore,
+    private val replies: app.ultron.assistant.core.messages.Replies,
 ) : ViewModel() {
     private val refresh = MutableStateFlow(0)
     val open = MutableStateFlow<OpenChat?>(null)
@@ -79,6 +81,15 @@ class MessagesViewModel @Inject constructor(
             else -> saved.chat(chat.app, chat.person)
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Short answers to the last message, for the buttons above the text box. A press only fills the box. */
+    val ideas: StateFlow<List<String>> = messages.map { all ->
+        val last = all.lastOrNull(); val app = open.value?.app?.packages?.firstOrNull()
+        if (last == null || app == null || !last.incoming || last.person != open.value?.person || !replies.allowed(app, last.person)) emptyList() else replies.ideas(app, last.text, ask = false)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Puts an answer that was pressed in a notification into its chat. Only the screen that is visible may call it: Android keeps older copies of this tab. */
+    suspend fun takeFilled(): Unit = replies.filled.collect { wish -> if (wish != null) { show(OpenChat(wish.app, wish.person, null)); draft.value = wish.text; replies.filled.value = null } }
 
     fun missing() = listOf(AppPermission.CONTACTS, AppPermission.NOTIFICATION_ACCESS, AppPermission.SMS, AppPermission.ACCESSIBILITY).filterNot(device::isGranted)
     fun installed(app: ChatApp) = sender.installed(app)

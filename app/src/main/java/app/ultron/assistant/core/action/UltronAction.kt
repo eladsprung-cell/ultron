@@ -78,8 +78,8 @@ sealed interface Preview {
 }
 
 sealed interface ActionResult {
-    /** [isPrivate] results are shown on the phone and never sent to the cloud AI. */
-    data class Done(val message: LocalizedText? = null, val isPrivate: Boolean = false) : ActionResult
+    /** [isPrivate] results are shown on the phone and never sent to the cloud AI. A [shared] one becomes a part of the talk with it. */
+    data class Done(val message: LocalizedText? = null, val isPrivate: Boolean = false, val shared: Boolean = false) : ActionResult
     data class Failed(val reason: LocalizedText) : ActionResult
     data class UnknownAction(val id: String) : ActionResult
     data class InvalidArguments(val names: Set<String>) : ActionResult

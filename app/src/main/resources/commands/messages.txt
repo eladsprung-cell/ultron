@@ -2,6 +2,34 @@
 let tell = (תשלח|תשלחי|שלח|שלחי|לשלוח|תכתוב|תכתבי|כתוב|כתבי|לכתוב)
 let read = (תקריא|תקריאי|הקרא|הקריאי|תקרא|תקראי|קרא|קראי|להקריא)
 
+[notification_open]
+en open [the|my] (last|latest|newest) notification
+en open [the|my] [last|latest] notification from {from:name}
+he (תפתח|תפתחי|פתח|פתחי) [לי] [את] ההתראה האחרונה
+he (תפתח|תפתחי|פתח|פתחי) [לי] [את] ההתראה [האחרונה] (מ|של ){from:name}
+
+[notification_read]
+en mark [it|this|that|the message|the last message] as read
+en mark [the|my] [message|messages|chat] (from|with) {from:name} as read
+he (תסמן|תסמני|סמן|סמני|לסמן) [את זה|את ההודעה] כנקרא
+he (תסמן|תסמני|סמן|סמני|לסמן) [את] (ההודעה|ההודעות|הצאט) (מ|של |עם ){from:name} (כנקרא|כנקראה|כנקראו)
+
+[notifications_held]
+en (whats|what is) (waiting|on hold)
+en (show|open) [me] [the] (held|waiting) notifications
+he מה (מחכה|ממתין|חיכה) [לי]
+he (תראה|תראי|תפתח|תפתחי) [לי] [את] ההתראות (שמחכות|שחיכו|הממתינות)
+
+[reply_ideas]
+en what should i (answer|reply|say to|tell) {contact:name}
+en what should i (answer|reply)
+en (suggest|give me) [a|some] (reply|replies|answer|answers)
+en (suggest|give me) [a|some] (reply|replies|answer|answers) (to|for) {contact:name}
+he מה לענות ל{contact:name}
+he מה לענות [לו|לה|להם]
+he (תציע|תציעי|תן|תני) [לי] (תשובה|תשובות)
+he (תציע|תציעי|תן|תני) [לי] (תשובה|תשובות) ל{contact:name}
+
 [messages_missed]
 en read [me] [the] notifications
 en what did i miss
@@ -25,6 +53,15 @@ he מה {from:name} (כתב|כתבה|כתבו|שלח|שלחה|אמר|אמרה) [
 he מה (כתב|כתבה|כתבו|שלח|שלחה) [לי] {from:name}
 
 [message_reply]
+-> message=👍
+en (reply|answer|respond) with [a] (thumbs up|thumb up)
+en (reply|answer|respond) to {contact:name} with [a] (thumbs up|thumb up)
+he (תענה|תעני|ענה|עני|תשיב|תשיבי) [לו|לה|להם] (באגודל|עם אגודל|בלייק|עם לייק)
+he (תענה|תעני|ענה|עני|תשיב|תשיבי) ל{contact:name} (באגודל|עם אגודל|בלייק|עם לייק)
+-> message=❤️
+en (reply|answer|respond) with [a] heart
+he (תענה|תעני|ענה|עני|תשיב|תשיבי) [לו|לה|להם] (בלב|עם לב)
+->
 en (reply|answer|respond) [with] {message:text}
 en (reply|answer|respond) to {contact:name} (that|saying|with) {message:text}
 en (reply|answer|respond) to {contact:name} {message:text}
@@ -32,6 +69,9 @@ he (תענה|תעני|ענה|עני|תשיב|תשיבי|להשיב|לענות) [
 he (תענה|תעני|ענה|עני|תשיב|תשיבי|להשיב|לענות) ל{contact:name} ש{message:text}
 
 [notifications_dismiss]
+en (clear|dismiss) (everything|all) from {from:name}
+he (תנקה|תנקי|נקה|נקי|תסיר|תסירי) הכול (מ|של ){from:name}
+he (תנקה|תנקי|נקה|נקי|תסיר|תסירי) הכל (מ|של ){from:name}
 he (תנקה|תנקי|נקה|נקי) התראות
 en clear [all] [my|the] notifications
 en (dismiss|remove) all [my|the] notifications
