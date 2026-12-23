@@ -129,6 +129,7 @@ class ChatEngine @Inject constructor(
     private val plans: Plans? = null,
     private val phrases: app.ultron.assistant.core.command.Phrases? = null,
     private val driving: app.ultron.assistant.core.drive.DrivingState = app.ultron.assistant.core.drive.DrivingState(),
+    private val mind: app.ultron.assistant.core.mind.Mind? = null,
 ) {
     /** What the last command was about, for "and tomorrow?". */
     private var topic: ActionCall? = null
@@ -346,6 +347,7 @@ class ChatEngine @Inject constructor(
         startOverForNewPerson()
         val speak = spoken || settings.current().speakTypedReplies
         val mood = mood(text)
+        mind?.heard(text, spoken, languageOf(text))
         if (game?.active == true) game.hear(text, mood, actions.kids, commands.think { parse(text) }.isNotEmpty())?.let { said -> return play(text, said, speak, spoken) }
         FollowUps.instead(text)?.let { wish ->
             val question = unanswered() ?: return@let
@@ -358,6 +360,7 @@ class ChatEngine @Inject constructor(
         // Gemini understands almost any wording. When it cannot be asked, the phone takes its best guess.
         val guess = if (clear.isEmpty() && pointed == null && !Curses.isInsult(text) && !canAsk()) commands.think { guess(text) } else null
         val calls = guess?.let { listOf(it.call) } ?: clear
+        mind?.understood(calls, actions, guess != null)
         if (calls.none { it.id == "not_meant" || it.id == "shortcut_create" }) phrases?.last = text
         // Something the user asked to remember may be a password. Do not keep it in the history.
         val saved = if (calls.any { it.id == "memory_remember" } && MemoryRepository.looksSecret(text)) HIDDEN else text
@@ -393,6 +396,7 @@ class ChatEngine @Inject constructor(
             suspend fun swallowed() = calls.size == 1 && (actions.preview(calls[0].id, calls[0].arguments) as? app.ultron.assistant.core.action.Preview.Not)?.result.let { it is ActionResult.NotUnderstood || it is ActionResult.Failed && calls[0].id.startsWith("home_") }
             if (calls.size < 2 && brain.cloudReady && actions.isOnline() && commands.think { looksCombined(text) } && (calls.isEmpty() || swallowed())) {
                 mutableState.update { it.copy(thinking = true) }
+                mind?.planning()
                 val steps = try { plans.think(text) } catch (_: BrainException) { emptyList() } finally { mutableState.update { it.copy(thinking = false) } }
                 if (steps.size > 1) return tell(together(steps, language, speak))
             }
@@ -411,6 +415,8 @@ class ChatEngine @Inject constructor(
             while (result is ActionResult.NotUnderstood) {
                 val next = commands.think { other(call, tried) } ?: break
                 tried += next.id
+                mind?.lost()
+                mind?.understood(listOf(next), actions, false)
                 // Keeps the first explanation when no other meaning fits either.
                 runWithQuestions(next.id, next.arguments, language, speak, byUser = true).let { if (it !is ActionResult.NotUnderstood) result = it }
             }
@@ -500,6 +506,7 @@ class ChatEngine @Inject constructor(
         val waiting = CompletableDeferred<Int?>()
         confirmation = waiting
         mutableState.update { it.copy(question = question, thinking = false) }
+        mind?.asks(question.text)
         try {
             if (speak) {
                 speaker.say(question.text.inLanguage(language))
@@ -507,7 +514,7 @@ class ChatEngine @Inject constructor(
                 speaker.awaitQuiet()
                 listen()
             }
-            return waiting.await()
+            return waiting.await().also { mind?.answered(it != null, it?.let(question.options::getOrNull)) }
         } finally {
             confirmation = null
             mutableState.update { it.copy(question = null) }
@@ -531,7 +538,7 @@ class ChatEngine @Inject constructor(
             brain.reply(request(conversation, mood)) { id, arguments -> acted = true; act(conversation, id, arguments, language, spoken) }
                 .collect { event ->
                     when (event) {
-                        is BrainEvent.Answering -> onPhone = event.onPhone
+                        is BrainEvent.Answering -> { onPhone = event.onPhone; mind?.answering(event.onPhone) }
                         is BrainEvent.ModelChanged -> mutableState.update { it.copy(modelChange = event) }
                         is BrainEvent.Text -> {
                             if (answer.isEmpty()) Speed.note(if (onPhone == true) Speed.Kind.PHONE else Speed.Kind.CLOUD, System.nanoTime() / 1_000_000 - began)
@@ -549,7 +556,8 @@ class ChatEngine @Inject constructor(
             withContext(NonCancellable) {
                 if (answer.isNotBlank()) chats.add(conversation, fromUser = false, text = fit(plainText(answer.toString()).trim()), onPhone = onPhone)
                 rescued?.let { chats.add(conversation, fromUser = false, text = it, localOnly = true) }
-                error?.let { chats.add(conversation, fromUser = false, text = "", error = it.name) }
+                error?.let { chats.add(conversation, fromUser = false, text = "", error = it.name); mind?.failed(LocalizedText(texts.error(it, Language.HEBREW), texts.error(it, Language.ENGLISH))) }
+                if (error == null && rescued == null && answer.isNotBlank()) mind?.replied()
                 val reply = rescued ?: error?.let { texts.error(it, language) } ?: fit(plainText(answer.toString()).trim())
                 mutableState.update { it.copy(thinking = false, answer = null, reply = reply, replyIsPrivate = false, failed = error != null) }
             }

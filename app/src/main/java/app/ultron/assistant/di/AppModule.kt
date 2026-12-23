@@ -191,6 +191,7 @@ interface ActionsModule {
 @Module
 @InstallIn(SingletonComponent::class)
 interface AppModule {
+    @Binds fun diary(impl: app.ultron.assistant.core.mind.Mind): app.ultron.assistant.core.action.Diary
     @Binds fun gate(impl: Profiles): Gate
     @Binds fun deviceState(impl: AndroidDeviceState): DeviceState
     @Binds fun scheduleNotifier(impl: AndroidScheduleNotifier): ScheduleNotifier
@@ -269,6 +270,7 @@ object StorageModule {
     @Provides fun taught(database: UltronDatabase): app.ultron.assistant.core.teach.TaughtDao = database.taught()
     @Provides fun abilities(database: UltronDatabase) = database.abilities()
     @Provides fun phrases(database: UltronDatabase) = database.phrases()
+    @Provides fun deeds(database: UltronDatabase) = database.deeds()
     @Provides fun unable(database: UltronDatabase) = database.unable()
     @Provides fun chatMessages(database: UltronDatabase) = database.chatMessages()
 

@@ -154,6 +154,8 @@ class GeneralTest {
 
     @Inject lateinit var abilities: Abilities
     @Inject lateinit var unable: UnableList
+    @Inject lateinit var mind: app.ultron.assistant.core.mind.Mind
+    @Inject lateinit var map: app.ultron.assistant.core.mind.MindMap
     @Inject lateinit var profiles: Profiles
     @Inject lateinit var phrases: app.ultron.assistant.core.command.Phrases
     @Inject lateinit var registry: app.ultron.assistant.core.action.ActionRegistry
@@ -205,6 +207,31 @@ class GeneralTest {
     private fun torch() = runCatching { shadowOf(cameras).getTorchMode("0") }.getOrDefault(false)
     private fun timers() = runBlocking { scheduler.items.first().count { it.kind == Kind.TIMER } }
     private fun items() = runBlocking { lists.items.first().map { it.text } }
+
+    @Test fun `the brain shows every step, hides secrets and keeps a history for each person`() {
+        fun steps() = mind.now.value.steps.joinToString("\n") { "${it.kind}: ${it.text.english}" }
+        fun history() = runBlocking { mind.deeds.first() }
+        ask("add milk to the shopping list")
+        assertTrue(steps(), "You wrote (English): add milk" in steps() && "I understood:" in steps() && "milk" in steps() && "stayed on the phone" in steps() && "RESULT" in steps())
+        assertEquals(listOf("list_add"), history().map { it.action }); assertTrue(history()[0].ok)
+        ask("call mom"); no()
+        assertTrue(steps(), "QUESTION" in steps() && "You said no" in steps()); assertEquals(1, history().size)
+        ask("call mom"); yes()
+        assertTrue(steps(), "You said yes" in steps()); assertTrue(history()[0].asked); assertEquals("contact=mom", history()[0].about.lowercase())
+        ask("remember that my wifi password is hunter2")
+        assertFalse(steps(), "hunter2" in steps()); assertFalse(history().toString(), "hunter2" in history().toString())
+        fakeBrain.script = { emit(app.ultron.assistant.core.brain.BrainEvent.Answering(false)); emit(app.ultron.assistant.core.brain.BrainEvent.Text("A star.")) }
+        ask("what is the sun made of"); assertTrue(steps(), "went to Gemini" in steps() && "answered in the chat" in steps())
+        // Someone else sees nothing of it, and a child nothing of the lists.
+        val dana = profiles.add("Dana"); runBlocking { profiles.choose(dana.id) }
+        assertTrue(history().isEmpty()); ask("add eggs to the shopping list"); assertEquals(1, history().size); assertFalse("sun" in steps())
+        runBlocking { profiles.delete(dana.id) }
+        assertEquals(app.ultron.assistant.core.profile.OWNER, profiles.state.value.now.id); assertTrue(history().size > 1)
+        assertTrue(runBlocking { map.dots() }.any { it.kind == app.ultron.assistant.core.mind.DotKind.LIST })
+        val kid = profiles.add("", app.ultron.assistant.core.profile.ProfileKind.KID); runBlocking { profiles.choose(kid.id) }
+        assertEquals(1, runBlocking { map.dots() }.size)
+        runBlocking { profiles.choose(app.ultron.assistant.core.profile.OWNER); mind.delete(history()[0].id); mind.deleteAll() }; assertTrue(history().isEmpty())
+    }
 
     @Test fun `harmless things together just happen`() {
         assertEquals(null, ask("turn on the flashlight and add milk to the shopping list"))

@@ -1,0 +1,352 @@
+package app.ultron.assistant.ui.mind
+
+import android.animation.ValueAnimator
+import android.text.format.DateUtils
+import androidx.annotation.StringRes
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.viewModelScope
+import app.ultron.assistant.R
+import app.ultron.assistant.core.chat.ChatEngine
+import app.ultron.assistant.core.command.Phrases
+import app.ultron.assistant.core.general.Abilities
+import app.ultron.assistant.core.lists.Lists
+import app.ultron.assistant.core.memory.MemoryRepository
+import app.ultron.assistant.core.mind.Deed
+import app.ultron.assistant.core.mind.Dot
+import app.ultron.assistant.core.mind.DotKind
+import app.ultron.assistant.core.mind.Mind
+import app.ultron.assistant.core.mind.MindMap
+import app.ultron.assistant.core.mind.Thinking
+import app.ultron.assistant.core.mind.ThoughtKind
+import app.ultron.assistant.core.profile.Profiles
+import app.ultron.assistant.core.routine.PlaceBook
+import app.ultron.assistant.core.routine.Routines
+import app.ultron.assistant.core.saved.SavedItems
+import app.ultron.assistant.core.settings.SettingsStore
+import app.ultron.assistant.core.teach.TaughtTasks
+import app.ultron.assistant.ui.components.ConfirmDialog
+import app.ultron.assistant.ui.components.Hint
+import app.ultron.assistant.ui.components.Page
+import app.ultron.assistant.ui.components.Panel
+import app.ultron.assistant.ui.components.SectionTitle
+import app.ultron.assistant.ui.core.CoreState
+import app.ultron.assistant.ui.core.UltronCore
+import app.ultron.assistant.ui.lists.screenLanguage
+import app.ultron.assistant.ui.nav.SettingsRoute
+import app.ultron.assistant.ui.theme.UltronColors
+import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import javax.inject.Inject
+import kotlin.math.PI
+import kotlin.math.hypot
+import kotlin.math.sin
+import kotlinx.coroutines.android.awaitFrame
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+/** What Ultron keeps about someone, each with the screen where it can be changed or deleted. */
+data class Known(@param:StringRes val title: Int, val examples: List<String>, val count: Int, val route: String)
+
+@HiltViewModel
+class MindViewModel @Inject constructor(
+    private val mind: Mind, private val map: MindMap, private val profiles: Profiles, private val memories: MemoryRepository, private val saved: SavedItems, private val taught: TaughtTasks,
+    private val phrases: Phrases, private val places: PlaceBook, private val routines: Routines, private val abilities: Abilities, private val settings: SettingsStore, engine: ChatEngine,
+) : ViewModel() {
+    val now = mind.now
+    val deeds = mind.deeds.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val chat = engine.state
+    val speaking = engine.speaking
+    val known = MutableStateFlow<List<Known>>(emptyList())
+    val dots = MutableStateFlow<List<Dot>?>(null)
+    val kids get() = profiles.kids
+
+    /** Read again every time the part is opened, because the lists change elsewhere. */
+    fun look() = viewModelScope.launch {
+        abilities.begin(); taught.begin()
+        val person = profiles.state.value.now
+        val now = settings.current()
+        known.value = if (person.kind == app.ultron.assistant.core.profile.ProfileKind.KID) listOf(known(R.string.settings_memory, memories.allNow().map { it.text }, "")) else listOf(
+            known(R.string.profiles, listOf(person.name).filter { it.isNotEmpty() }, SettingsRoute.PROFILES),
+            known(R.string.settings_memory, memories.allNow().map { it.text }, SettingsRoute.MEMORY),
+            known(R.string.saved_title, saved.allNow().map { it.title }, "saved"),
+            known(R.string.taught_title, taught.all.first { it != null }.orEmpty().map { it.name }, "taught"),
+            known(R.string.abilities_title, abilities.all.value.map { it.name }, "abilities"),
+            known(R.string.phrases_title, phrases.shortcuts.first().map { "${it.said} = ${it.means}" }, "phrases"),
+            known(R.string.routines, routines.allNow().map { it.name }, SettingsRoute.ROUTINES),
+            known(R.string.places, places.places.value.map { it.name }, SettingsRoute.ROUTINES),
+        )
+        dots.value = map.dots()
+        answers.value = now
+    }
+    val answers = MutableStateFlow<app.ultron.assistant.core.settings.UltronSettings?>(null)
+    private fun known(@StringRes title: Int, all: List<String>, route: String) = Known(title, all.take(3), all.size, route)
+
+    fun delete(deed: Deed) = viewModelScope.launch { mind.delete(deed.id) }
+    fun deleteAll() = viewModelScope.launch { mind.deleteAll(); mind.forgetNow() }
+}
+
+private enum class Part(@param:StringRes val title: Int) { NOW(R.string.mind_now), KNOWS(R.string.mind_knows), MAP(R.string.mind_map), HISTORY(R.string.mind_history) }
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun MindScreen(onBack: (() -> Unit)? = null, open: (String) -> Unit, viewModel: MindViewModel = hiltViewModel()) {
+    var part by rememberSaveable { mutableStateOf(Part.NOW) }
+    val deeds by viewModel.deeds.collectAsStateWithLifecycle()
+    var about by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(part) { viewModel.look() }
+    Page(R.string.tab_mind, onBack) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Part.entries.forEach { one -> FilterChip(part == one, { part = one; about = null }, { Text(stringResource(one.title)) }, Modifier.heightIn(min = 48.dp)) }
+        }
+        when (part) {
+            Part.NOW -> {
+                val now by viewModel.now.collectAsStateWithLifecycle()
+                val chat by viewModel.chat.collectAsStateWithLifecycle()
+                val speaking by viewModel.speaking.collectAsStateWithLifecycle()
+                Now(now, when { chat.listening -> CoreState.LISTENING; chat.thinking -> CoreState.THINKING; speaking -> CoreState.SPEAKING; else -> CoreState.IDLE })
+            }
+            Part.KNOWS -> Knows(viewModel, open)
+            Part.MAP -> {
+                val dots by viewModel.dots.collectAsStateWithLifecycle()
+                dots?.let { Map(it, viewModel.kids, open) { name -> about = name; part = Part.HISTORY } }
+            }
+            Part.HISTORY -> History(deeds, about, { about = null }, viewModel::delete) { viewModel.deleteAll() }
+        }
+    }
+}
+
+@Composable
+internal fun ColumnScope.Now(now: Thinking, state: CoreState) {
+    UltronCore(state, Modifier.align(androidx.compose.ui.Alignment.CenterHorizontally), size = 120.dp)
+    if (now.steps.isEmpty()) return Hint(stringResource(R.string.mind_now_none))
+    val language = screenLanguage()
+    androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(8.dp)) {
+        now.steps.forEach { step ->
+            Panel {
+                Text(
+                    step.text.inLanguage(language), style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
+                    color = when (step.kind) { ThoughtKind.PROBLEM -> MaterialTheme.colorScheme.error; ThoughtKind.RESULT -> MaterialTheme.colorScheme.primary; else -> MaterialTheme.colorScheme.onSurface },
+                )
+            }
+        }
+    }
+    Hint(stringResource(R.string.mind_now_safe))
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Knows(viewModel: MindViewModel, open: (String) -> Unit) {
+    val known by viewModel.known.collectAsStateWithLifecycle()
+    val answers by viewModel.answers.collectAsStateWithLifecycle()
+    known.forEach { one ->
+        Panel {
+            Text(stringResource(one.title), style = MaterialTheme.typography.titleMedium)
+            if (one.count == 0) Hint(stringResource(if (one.title == R.string.profiles) R.string.profile_owner else R.string.mind_nothing))
+            one.examples.forEach { Text("· $it", style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content), maxLines = 2, overflow = TextOverflow.Ellipsis) }
+            if (one.count > one.examples.size) Hint(stringResource(R.string.mind_more, one.count - one.examples.size))
+            if (one.route.isNotEmpty()) OutlinedButton({ open(one.route) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.mind_change)) }
+        }
+    }
+    if (!viewModel.kids) answers?.let { now ->
+        Panel {
+            Text(stringResource(R.string.mind_answers), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.mind_personality, now.personality.title.inLanguage(screenLanguage())))
+            Text(stringResource(if (now.shareMemories) R.string.mind_shares else R.string.mind_shares_not))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton({ open(SettingsRoute.PERSONALITY) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.personality)) }
+                OutlinedButton({ open(SettingsRoute.PRIVACY) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.settings_privacy)) }
+            }
+        }
+    }
+}
+
+private fun DotKind.color() = when (this) {
+    DotKind.ME -> UltronColors.Red
+    DotKind.PERSON -> UltronColors.Ember
+    DotKind.PLACE -> UltronColors.Amber
+    DotKind.APP -> UltronColors.Silver
+    DotKind.LIST -> Color(0xFFD96C5F)
+    DotKind.ROUTINE -> UltronColors.Red
+    DotKind.TASK -> UltronColors.DimSilver
+    DotKind.MEMORY -> UltronColors.White
+}
+
+@StringRes private fun DotKind.title() = when (this) {
+    DotKind.ME -> R.string.mind_me
+    DotKind.PERSON -> R.string.mind_person
+    DotKind.PLACE -> R.string.mind_place
+    DotKind.APP -> R.string.mind_app
+    DotKind.LIST -> R.string.mind_list
+    DotKind.ROUTINE -> R.string.mind_routine
+    DotKind.TASK -> R.string.mind_task
+    DotKind.MEMORY -> R.string.mind_memory
+}
+
+@Composable private fun Dot.title() = if (kind == DotKind.LIST && name == Lists.SHOPPING) stringResource(R.string.lists_shopping) else if (kind == DotKind.LIST && name == Lists.TASKS) stringResource(R.string.lists_tasks) else name
+
+@Composable
+internal fun ColumnScope.Map(dots: List<Dot>, kids: Boolean, open: (String) -> Unit, history: (String) -> Unit) {
+    if (dots.size == 1) return Hint(stringResource(R.string.mind_map_none))
+    var chosen by remember { mutableStateOf<Int?>(null) }
+    val time by rememberTime()
+    val measurer = rememberTextMeasurer()
+    val names = dots.map { it.title() }
+    val me = stringResource(R.string.mind_me)
+    val described = stringResource(R.string.mind_map_described, dots.size - 1)
+    Canvas(
+        Modifier.fillMaxWidth().aspectRatio(0.85f).semantics { contentDescription = described }.pointerInput(dots) {
+            detectTapGestures { at ->
+                val size = Offset(size.width.toFloat(), size.height.toFloat())
+                chosen = dots.indices.drop(1).minByOrNull { (place(dots[it], it, time, size) - at).getDistance() }?.takeIf { (place(dots[it], it, time, size) - at).getDistance() < 40.dp.toPx() }
+            }
+        },
+    ) {
+        val space = Offset(size.width, size.height)
+        val at = dots.mapIndexed { i, dot -> place(dot, i, time, space) }
+        val beat = (sin(time / 1_400.0 * PI) * 0.5 + 0.5).toFloat()
+        dots.forEachIndexed { i, dot ->
+            if (i == 0) return@forEachIndexed
+            drawLine(dot.kind.color().copy(alpha = if (chosen == i) 0.9f else 0.28f), at[0], at[i], 1.2.dp.toPx())
+            dot.links.forEach { drawLine(UltronColors.Silver.copy(alpha = 0.45f), at[i], at[it], 1.dp.toPx()) }
+            // A spark that runs from the middle to the dot.
+            val run = ((time / 3_600f) + i * 0.37f).mod(1f)
+            drawCircle(dot.kind.color().copy(alpha = 0.8f * (1 - run)), 1.8.dp.toPx(), at[0] + (at[i] - at[0]) * run)
+        }
+        glow(at[0], 44.dp.toPx() + 6.dp.toPx() * beat, UltronColors.Red)
+        drawCircle(UltronColors.Red, 13.dp.toPx(), at[0])
+        dots.forEachIndexed { i, dot ->
+            val radius = (if (i == 0) 0f else 5f + dot.weight.coerceAtMost(6)).dp.toPx()
+            if (i > 0) { glow(at[i], radius * (2.4f + 0.4f * beat), dot.kind.color()); drawCircle(dot.kind.color(), radius, at[i]) }
+            name(measurer, if (i == 0) me else names[i], at[i], if (i == 0) 15.dp.toPx() else radius)
+        }
+    }
+    chosen?.let(dots::getOrNull)?.let { dot ->
+        Panel(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
+            SectionTitle(dot.kind.title())
+            Text(dot.title(), style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content))
+            val route = when (dot.kind) { DotKind.LIST -> "lists"; DotKind.PLACE, DotKind.ROUTINE -> SettingsRoute.ROUTINES; DotKind.TASK -> "abilities"; DotKind.MEMORY -> SettingsRoute.MEMORY; else -> null }
+            if (route == null || !kids) OutlinedButton({ if (route == null) history(dot.name) else open(route) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(if (route == null) R.string.mind_see_history else R.string.mind_open)) }
+        }
+    } ?: Hint(stringResource(R.string.mind_map_how))
+}
+
+private fun place(dot: Dot, index: Int, time: Long, size: Offset): Offset {
+    if (dot.kind == DotKind.ME) return size / 2f
+    // Every dot swims a little, in its own rhythm.
+    val sway = 0.018f
+    val x = dot.x * 0.84f + sway * sin(time / 2_300.0 + index * 1.7).toFloat()
+    val y = dot.y * 0.9f + sway * sin(time / 2_900.0 + index * 2.3).toFloat()
+    return Offset(size.x * (0.5f + x / 2), size.y * (0.48f + y / 2))
+}
+
+private fun DrawScope.glow(at: Offset, radius: Float, color: Color) = drawCircle(Brush.radialGradient(listOf(color.copy(alpha = 0.55f), Color.Transparent), at, radius), radius, at)
+
+private fun DrawScope.name(measurer: TextMeasurer, text: String, at: Offset, below: Float) {
+    val most = 84.dp.toPx().toInt()
+    val laid = measurer.measure(text, TextStyle(UltronColors.White, 11.sp, textDirection = TextDirection.Content), overflow = TextOverflow.Ellipsis, maxLines = 1, constraints = Constraints(maxWidth = most))
+    val x = (at.x - laid.size.width / 2f).coerceIn(0f, (size.width - laid.size.width).coerceAtLeast(0f))
+    val y = (at.y + below + 2.dp.toPx()).coerceAtMost(size.height - laid.size.height)
+    drawText(laid, topLeft = Offset(x, y))
+}
+
+/** Runs only while the map is on the screen, about 30 pictures a second. Stands still when Android's animations are off. */
+@Composable
+private fun rememberTime(): androidx.compose.runtime.State<Long> {
+    val time = remember { mutableLongStateOf(0L) }
+    val owner = LocalLifecycleOwner.current
+    LaunchedEffect(owner) {
+        owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            if (!ValueAnimator.areAnimatorsEnabled()) return@repeatOnLifecycle
+            var last = 0L
+            while (true) {
+                androidx.compose.runtime.withFrameMillis { now -> time.longValue += if (last == 0L) 0 else (now - last).coerceAtMost(100); last = now }
+                delay(20)
+            }
+        }
+    }
+    return time
+}
+
+@Composable
+internal fun History(all: List<Deed>, about: String?, clear: () -> Unit, delete: (Deed) -> Unit, deleteAll: () -> Unit) {
+    var asking by remember { mutableStateOf(false) }
+    val language = screenLanguage()
+    val zone = ZoneId.systemDefault()
+    val today = LocalDate.now(zone)
+    val shown = all.filter { about == null || it.about.substringAfter('=') == about }
+    Hint(stringResource(R.string.mind_history_what))
+    if (about != null) OutlinedButton(clear, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.mind_history_only, about)) }
+    if (shown.isEmpty()) return Hint(stringResource(R.string.mind_history_none))
+    if (about == null) OutlinedButton({ asking = true }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.unable_clear)) }
+    fun group(deed: Deed) = Instant.ofEpochMilli(deed.at).atZone(zone).toLocalDate().let { day -> when { day == today -> R.string.mind_today; day > today.minusDays(7) -> R.string.mind_week; else -> R.string.mind_earlier } }
+    var most by rememberSaveable { mutableStateOf(40) }
+    shown.take(most).groupBy(::group).forEach { (title, some) ->
+        SectionTitle(title)
+        some.forEach { deed ->
+            Panel {
+                Text(deed.what.inLanguage(language), style = MaterialTheme.typography.titleMedium)
+                if (deed.details.isNotEmpty()) Text(deed.details, style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content))
+                Text(deed.result.inLanguage(language), color = if (deed.ok) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content))
+                if (deed.asked) Hint(stringResource(R.string.mind_asked))
+                if (deed.byItself) Hint(stringResource(R.string.mind_by_routine))
+                Hint(DateUtils.getRelativeDateTimeString(androidx.compose.ui.platform.LocalContext.current, deed.at, DateUtils.MINUTE_IN_MILLIS, DateUtils.WEEK_IN_MILLIS, 0).toString())
+                OutlinedButton({ delete(deed) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.delete)) }
+            }
+        }
+    }
+    if (shown.size > most) OutlinedButton({ most += 40 }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.mind_show_more)) }
+    if (asking) ConfirmDialog(stringResource(R.string.mind_delete_title), stringResource(R.string.mind_delete_body), R.string.delete, onDismiss = { asking = false }, onConfirm = deleteAll)
+}

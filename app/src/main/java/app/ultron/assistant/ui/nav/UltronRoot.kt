@@ -68,6 +68,7 @@ private enum class Tab(val route: String, @param:StringRes val label: Int, @para
     MESSAGES("messages", R.string.tab_messages, R.drawable.ic_messages),
     SMART_HUB("smart_hub", R.string.tab_smart_hub, R.drawable.ic_home),
     LISTS("lists", R.string.tab_lists, R.drawable.ic_lists),
+    MIND("mind", R.string.tab_mind, R.drawable.ic_mind),
     SETTINGS("settings", R.string.tab_settings, R.drawable.ic_settings),
 }
 
@@ -83,7 +84,7 @@ private const val CHAT_CAPABILITIES = "chat/capabilities"
 
 /** Screens that a command can open, by the names used in the phrase files. */
 private val SCREENS = mapOf(
-    "lists" to Tab.LISTS.route, "ultron_settings" to Tab.SETTINGS.route, "messages" to Tab.MESSAGES.route, "chat" to CHAT_MAIN,
+    "lists" to Tab.LISTS.route, "ultron_settings" to Tab.SETTINGS.route, "messages" to Tab.MESSAGES.route, "mind" to Tab.MIND.route, "chat" to CHAT_MAIN,
     "history" to CHAT_HISTORY, "translate" to SettingsRoute.TRANSLATE, "offline" to SettingsRoute.OFFLINE, "updates" to SettingsRoute.UPDATES, "routines" to SettingsRoute.ROUTINES, "profiles" to SettingsRoute.PROFILES,
     "backup" to SettingsRoute.BACKUP, "feedback" to SettingsRoute.FEEDBACK, "capabilities" to CHAT_CAPABILITIES,
 )
@@ -126,7 +127,7 @@ object SettingsRoute {
 
 /** Every screen, for the test that opens all of them inside Android. */
 internal val ALL_SCREENS = listOf(
-    CHAT_MAIN, CHAT_HISTORY, CHAT_CAPABILITIES, Tab.MESSAGES.route, HUB_MAIN, HUB_CONNECT, HUB_SCENES, Tab.LISTS.route, SettingsRoute.MAIN, SettingsRoute.BRAIN, SettingsRoute.OFFLINE,
+    CHAT_MAIN, CHAT_HISTORY, CHAT_CAPABILITIES, Tab.MESSAGES.route, HUB_MAIN, HUB_CONNECT, HUB_SCENES, Tab.LISTS.route, Tab.MIND.route, SettingsRoute.MAIN, SettingsRoute.BRAIN, SettingsRoute.OFFLINE,
     SettingsRoute.HEARING_TEST, SettingsRoute.VOICE, SettingsRoute.PERSONALITY, SettingsRoute.ROUTINES, SettingsRoute.PROACTIVE, SettingsRoute.PROFILES, SettingsRoute.BACKUP, SettingsRoute.FEEDBACK, SettingsRoute.PHONE_TEST, SettingsRoute.WAKE,
     SettingsRoute.DICTATION, SettingsRoute.LOCK, SettingsRoute.INFO, SettingsRoute.TRANSLATE, SettingsRoute.CONTROL, SettingsRoute.CONTROL_TESTS, SettingsRoute.ALERTS, SettingsRoute.MEMORY,
     SettingsRoute.PRIVACY, SettingsRoute.PERMISSIONS, SettingsRoute.GUIDE, SettingsRoute.UPDATES, SettingsRoute.CORE, SettingsRoute.EXTRAS, SettingsRoute.HELPER, "taught", "abilities", "unable", "phrases", "driving", "drive_settings", "caller", "side_key", "transit", "games", "friends", SAVED, LOOK, CATCH_UP,
@@ -158,7 +159,7 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
                         },
                         icon = { Icon(painterResource(tab.icon), contentDescription = null) },
                         label = {
-                            // Five labels share one line, so large text shrinks here instead of being cut off.
+                            // Six labels share one line, so large text shrinks here instead of being cut off.
                             Text(stringResource(tab.label), textAlign = TextAlign.Center, maxLines = 1, softWrap = false, autoSize = TextAutoSize.StepBased(6.sp, MaterialTheme.typography.labelMedium.fontSize, 0.5.sp))
                         },
                     )
@@ -192,6 +193,7 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
             composable(Tab.LISTS.route) {
                 ListsScreen(openPermissions = { nav.navigate(SettingsRoute.PERMISSIONS) { launchSingleTop = true } })
             }
+            composable(Tab.MIND.route) { app.ultron.assistant.ui.mind.MindScreen(open = { nav.navigate(it) { launchSingleTop = true } }) }
             navigation(startDestination = SettingsRoute.MAIN, route = Tab.SETTINGS.route) {
                 val back: () -> Unit = { nav.popBackStack() }
                 composable(SettingsRoute.MAIN) { SettingsScreen(open = { nav.navigate(it) { launchSingleTop = true } }) }

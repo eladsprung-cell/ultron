@@ -334,6 +334,13 @@ he איזו גרסת אנדרואיד [יש לי|זו|זאת]
 -> screen=lists
 en (open|show|show me|go to) [my|the] lists
 he (תפתח|תפתחי|תראה לי|תראי לי|הצג|הציגי) [את] (הרשימות|הרשימות שלי|כל הרשימות)
+-> screen=mind
+en (open|show|show me) (your|the) brain [tab]
+en what (are you thinking|did you do today|did you do this week)
+en show [me] what you (did|did today|know)
+he (תפתח|תפתחי|תראה לי|תראי לי) [את] המוח [שלך]
+he (מה עשית היום|מה עשית השבוע|על מה אתה חושב|על מה את חושבת)
+he (תראה לי|תראי לי) [את] מה (עשית|עשית היום|שאתה יודע|שאת יודעת)
 -> screen=ultron_settings
 en (open|show) (ultron|your) settings
 he (תפתח|תפתחי|תראה לי|תראי לי) [את] (ההגדרות שלך|הגדרות אולטרון|ההגדרות של אולטרון)

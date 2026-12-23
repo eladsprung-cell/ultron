@@ -249,6 +249,8 @@ fun KidsScreen(viewModel: KidsViewModel = hiltViewModel(), profiles: ProfilesVie
     val state by viewModel.state.collectAsStateWithLifecycle()
     val speaking by viewModel.speaking.collectAsStateWithLifecycle()
     var text by remember { mutableStateOf("") }
+    var mind by remember { mutableStateOf(false) }
+    if (mind) { BackHandler { mind = false }; return Surface(Modifier.fillMaxSize().safeDrawingPadding()) { app.ultron.assistant.ui.mind.MindScreen(onBack = { mind = false }, open = {}) } }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { if (it) viewModel.listen() }
     val now = when { state.listening -> CoreState.LISTENING; state.thinking -> CoreState.THINKING; speaking -> CoreState.SPEAKING; else -> CoreState.IDLE }
     Surface(Modifier.fillMaxSize()) {
@@ -259,6 +261,7 @@ fun KidsScreen(viewModel: KidsViewModel = hiltViewModel(), profiles: ProfilesVie
             state.question?.let { QuestionCard(it, viewModel::answer) }
             BigButton(if (now == CoreState.IDLE) R.string.kids_talk else R.string.chat_stop) { if (now == CoreState.IDLE) ask.launch(Manifest.permission.RECORD_AUDIO) else viewModel.stop() }
             OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.chat_input)) }, singleLine = true, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send), keyboardActions = KeyboardActions(onSend = { viewModel.send(text); text = "" }))
+            OutlinedButton({ mind = true }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.kids_mind)) }
             OutlinedButton({ profiles.leaveKids() }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.kids_leave)) }
             Hint(stringResource(R.string.kids_limit))
         }

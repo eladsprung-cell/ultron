@@ -148,6 +148,9 @@ class AppScreensTest {
     @Inject lateinit var quick: app.ultron.assistant.ui.quick.QuickSurfaces
     @Inject lateinit var scheduler: Scheduler
     @Inject lateinit var lists: Lists
+    @Inject lateinit var places: app.ultron.assistant.core.routine.PlaceBook
+    @Inject lateinit var routines: app.ultron.assistant.core.routine.Routines
+    @Inject lateinit var deeds: app.ultron.assistant.core.mind.DeedDao
     @Inject lateinit var registry: ActionRegistry
     @Inject lateinit var commands: CommandEngine
     @BindValue val interrupt: VoiceInterrupt = object : VoiceInterrupt { override suspend fun awaitVoice() = false }
@@ -305,6 +308,22 @@ class AppScreensTest {
     }
 
     /** Large text pushes things down the page, so this may have to scroll. */
+    private fun mindTab(prefix: String) {
+        val hebrew = prefix.startsWith("he")
+        runBlocking {
+            places.save(app.ultron.assistant.core.info.Place(if (hebrew) "בית" else "Home", 32.0, 34.0))
+            routines.save(app.ultron.assistant.core.routine.Routine(name = if (hebrew) "ערב" else "Evening", trigger = app.ultron.assistant.core.routine.Trigger(app.ultron.assistant.core.routine.TriggerKind.ARRIVE, name = if (hebrew) "בית" else "Home").toJson(), steps = "open Spotify"))
+            val names = if (hebrew) listOf("contact=אמא", "contact=דני", "app=Spotify", "app=ויז") else listOf("contact=Mom", "contact=Danny", "app=Spotify", "app=Waze")
+            names.forEachIndexed { i, about -> repeat(3 - i / 2) { deeds.add(app.ultron.assistant.core.mind.Deed(at = System.currentTimeMillis() - i * 40_000_000L, action = "open_app", hebrew = "פתיחת אפליקציה", english = "Opens an app", details = about.substringAfter('='), ok = i != 3, resultHebrew = if (i == 3) "אין אינטרנט." else "בוצע.", resultEnglish = if (i == 3) "There is no internet." else "Done.", asked = i == 1, byItself = i == 2, about = about)) } }
+        }
+        tap(R.string.tab_mind)
+        for ((chip, name) in listOf(R.string.mind_now to "now", R.string.mind_knows to "knows", R.string.mind_map to "map", R.string.mind_history to "history")) {
+            tap(chip)
+            repeat(30) { compose.mainClock.advanceTimeByFrame(); Thread.sleep(10) }
+            picture("$prefix-mind-$name")
+        }
+    }
+
     private fun see(words: String) {
         val node = compose.onNodeWithText(words)
         if (runCatching { node.assertIsDisplayed() }.isFailure) {
@@ -367,6 +386,7 @@ class AppScreensTest {
         picture("$prefix-chat")
         chat(prefix)
         listsTab(prefix)
+        mindTab(prefix)
         tap(R.string.tab_messages)
         compose.waitUntil(5_000) { compose.mainClock.advanceTimeByFrame(); compose.onAllNodesWithText("אמא").fetchSemanticsNodes().isNotEmpty() }
         picture("$prefix-messages")

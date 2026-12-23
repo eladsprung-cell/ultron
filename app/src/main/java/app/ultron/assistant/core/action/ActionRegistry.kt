@@ -15,6 +15,10 @@ interface DeviceState {
     suspend fun unlock(): Boolean = false
 }
 
+/** Gets told what every action came to. It only watches, and nothing waits for its opinion. */
+interface Diary { suspend fun wrote(definition: ActionDefinition, arguments: Map<String, Any>, result: ActionResult, asked: Boolean, unattended: Boolean) }
+object NoDiary : Diary { override suspend fun wrote(definition: ActionDefinition, arguments: Map<String, Any>, result: ActionResult, asked: Boolean, unattended: Boolean) = Unit }
+
 /**
  * The single list of everything Ultron can do. Voice, chat, the cloud AI, routines and widgets
  * all go through [run], so the safety checks live here and cannot be skipped by a caller.
@@ -25,6 +29,7 @@ class ActionRegistry @Inject constructor(
     private val device: DeviceState,
     private val gate: Gate = OpenGate,
     private val driving: app.ultron.assistant.core.drive.DrivingState = app.ultron.assistant.core.drive.DrivingState(),
+    private val diary: Diary = NoDiary,
 ) {
     private val byId: Map<String, UltronAction>
 
@@ -52,18 +57,18 @@ class ActionRegistry @Inject constructor(
         val action = byId[id] ?: return ActionResult.UnknownAction(id)
         val invalid = invalidArguments(action.definition, arguments)
         if (invalid.isNotEmpty()) return ActionResult.InvalidArguments(invalid)
-        blockedBy(action.definition, unattended)?.let { return it }
+        blockedBy(action.definition, unattended)?.let { return action.told(arguments, it, false, unattended) }
 
         val prepared = safely(id, { return it }) { action.prepare(arguments) }
         return when (prepared) {
-            is Preparation.Rejected -> ActionResult.Failed(prepared.reason)
+            is Preparation.Rejected -> action.told(arguments, ActionResult.Failed(prepared.reason), false, unattended)
             is Preparation.NotUnderstood -> ActionResult.NotUnderstood(prepared.reason)
             is Preparation.Choose -> ActionResult.ChoiceRequired(PendingChoice(action, prepared.question, prepared.options))
             is Preparation.Ready -> if (action.definition.needsConfirmation && (alwaysConfirm || !prepared.harmless) && !(byUser && prepared.clear)) {
                 val question = prepared.question ?: action.definition.description
                 ActionResult.ConfirmationRequired(PendingAction(action, prepared.arguments, question))
             } else {
-                action.runSafely(prepared.arguments)
+                action.told(prepared.arguments, action.runSafely(prepared.arguments), false, unattended)
             }
         }
     }
@@ -92,6 +97,12 @@ class ActionRegistry @Inject constructor(
         return PendingAction(pending.action, choice.arguments, choice.label)
     }
 
+    /** A diary that breaks must not break the action. */
+    private suspend fun UltronAction.told(arguments: Map<String, Any>, result: ActionResult, asked: Boolean, unattended: Boolean = false): ActionResult {
+        if (result !is ActionResult.NotUnderstood) safely("diary", { }) { diary.wrote(definition, arguments, result, asked, unattended) }
+        return result
+    }
+
     private suspend fun UltronAction.runSafely(arguments: Map<String, Any>): ActionResult = safely(definition.id, { it }) { execute(arguments) }
 
     /** One action that breaks, for example because a phone does something unusual, must not close the whole app. */
@@ -106,7 +117,7 @@ class ActionRegistry @Inject constructor(
 
     /** Call this only after the user said or tapped yes to [PendingAction.question]. */
     suspend fun confirm(pending: PendingAction): ActionResult =
-        blockedBy(pending.action.definition) ?: pending.action.runSafely(pending.arguments)
+        pending.action.told(pending.arguments, blockedBy(pending.action.definition) ?: pending.action.runSafely(pending.arguments), asked = true)
 
     /**
      * Call this only with an option the user picked from [PendingChoice.options]. Picking who to call
@@ -114,7 +125,7 @@ class ActionRegistry @Inject constructor(
      */
     suspend fun choose(pending: PendingChoice, choice: Choice): ActionResult {
         require(choice in pending.options)
-        return blockedBy(pending.action.definition) ?: pending.action.runSafely(choice.arguments)
+        return pending.action.told(choice.arguments, blockedBy(pending.action.definition) ?: pending.action.runSafely(choice.arguments), asked = true)
     }
 
     /** While it is locked, someone else may be holding the phone. */
