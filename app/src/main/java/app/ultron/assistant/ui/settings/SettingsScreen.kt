@@ -48,6 +48,7 @@ fun SettingsScreen(open: (String) -> Unit, viewModel: SettingsViewModel = hiltVi
         ) { open(SettingsRoute.BRAIN) }
         LinkRow(R.string.settings_offline, stringResource(R.string.settings_offline_hint)) { open(SettingsRoute.OFFLINE) }
         LinkRow(R.string.taught_title, stringResource(R.string.taught_hint)) { open("taught") }
+        LinkRow(R.string.transit_title, stringResource(R.string.transit_hint)) { open("transit") }
         LinkRow(R.string.helper_title, stringResource(R.string.helper_hint)) { open(SettingsRoute.HELPER) }
         LinkRow(R.string.extras, stringResource(R.string.extras_hint)) { open(SettingsRoute.EXTRAS) }
         LinkRow(R.string.routines, stringResource(R.string.routines_hint)) { open(SettingsRoute.ROUTINES) }

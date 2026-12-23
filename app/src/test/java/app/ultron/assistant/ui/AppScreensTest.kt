@@ -133,6 +133,9 @@ class AppScreensTest {
     @BindValue val surroundings: app.ultron.assistant.core.helper.Surroundings = app.ultron.assistant.FakeSurroundings()
     @BindValue val smallModel: app.ultron.assistant.core.helper.SmallModel = app.ultron.assistant.core.helper.SmallModel { null }
     @BindValue val pictureReader: app.ultron.assistant.core.look.PictureReader = app.ultron.assistant.FakePictureReader("Open daily 9-17\nPlease ring the bell")
+    @BindValue val transitHardware: app.ultron.assistant.core.transit.TransitHardware = app.ultron.assistant.FakeTransitHardware()
+    @BindValue val addressFinder: app.ultron.assistant.core.transit.AddressFinder = app.ultron.assistant.core.transit.AddressFinder { null }
+    @BindValue val liveBuses: app.ultron.assistant.core.transit.LiveBuses = app.ultron.assistant.core.transit.LiveBuses { null }
     @BindValue val translator: app.ultron.assistant.core.translate.Translator = app.ultron.assistant.FakeTranslator()
     @BindValue val recorder: RecorderScreen = NoRecorder()
     @Inject lateinit var quick: app.ultron.assistant.ui.quick.QuickSurfaces
@@ -371,6 +374,7 @@ class AppScreensTest {
             Triple(R.string.settings_brain, R.string.key_open_studio, "brain"),
             Triple(R.string.settings_offline, R.string.offline_works_title, "offline"),
             Triple(R.string.taught_title, R.string.taught_what, "taught"),
+            Triple(R.string.transit_title, R.string.transit_what, "transit"),
             Triple(R.string.helper_title, R.string.helper_what, "helper"),
             Triple(R.string.extras, R.string.extras_name_note, "extras"),
             Triple(R.string.routines, R.string.routines_none, "routines"),

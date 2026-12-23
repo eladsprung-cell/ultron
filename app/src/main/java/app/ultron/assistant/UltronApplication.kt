@@ -27,6 +27,7 @@ class UltronApplication : Application() {
     @Inject lateinit var quick: Lazy<QuickSurfaces>
     @Inject lateinit var routines: Lazy<Routines>
     @Inject lateinit var proactive: Lazy<Proactive>
+    @Inject lateinit var leaving: Lazy<app.ultron.assistant.core.transit.LeaveAlerts>
     @Inject lateinit var profile: Lazy<CurrentProfile>
     @Inject lateinit var engine: Lazy<ChatEngine>
     @Inject lateinit var commands: CommandEngine
@@ -49,7 +50,7 @@ class UltronApplication : Application() {
         Speed.start(this)
         quick.get().keepFresh()
         scope.launch { commands.warm() }
-        scope.launch { routines.get().arm(); proactive.get().look() }
+        scope.launch { routines.get().arm(); proactive.get().look(); leaving.get().arm() }
         scope.launch { profile.get().id.collect { engine.get().startOverForNewPerson() } }
     }
 }

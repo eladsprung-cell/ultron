@@ -69,7 +69,8 @@ Answers the user gave after Prompt 0:
 - Stage 15: pictures come from the phone's camera app, so CAMERA is not declared. ML Kit cannot read Hebrew, so Hebrew in pictures goes to Gemini. Sums are made in code, never by the AI. Switches of version 2 features: Settings > Smart extras.
 - Stage 16: the screen helper only offers. Chat apps never use automatic Gemini until the user allows each one. Its texts stay in memory: only hashes and counters are kept.
 - Stage 17: a taught task touches the screen only through `AppTasks` and the registry. Nothing that costs money is ever pressed. A task from a file does nothing, also by its name, until its steps are approved.
-- A permanent notification is used only while a charging or battery routine or the screen helper is on.
+- Stage 18: the timetable is a small file that `timetable.yml` publishes every night as a prerelease in `ultron-releases`. Every time says "live estimate" or "from the timetable". Sources and limits: `docs/TRANSPORT.md`.
+- A permanent notification is used only while a charging or battery routine, the screen helper or a followed ride is on.
 - Reading notifications on a locked phone is off until the user chooses otherwise.
 - Only `ActionRegistry` creates confirmations, and only the user's own yes completes them. The AI cannot.
 

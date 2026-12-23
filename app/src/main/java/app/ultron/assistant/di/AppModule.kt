@@ -171,6 +171,7 @@ interface ActionsModule {
     @Binds @IntoSet fun saved(group: SavedActions): ActionGroup
     @Binds @IntoSet fun extras(group: ExtraActions): ActionGroup
     @Binds @IntoSet fun teach(group: TeachActions): ActionGroup
+    @Binds @IntoSet fun transit(group: app.ultron.assistant.actions.TransitActions): ActionGroup
     @Binds @IntoSet fun helper(group: HelperActions): ActionGroup
     @Binds @IntoSet fun people(group: PeopleActions): ActionGroup
 
@@ -220,6 +221,9 @@ interface ServicesModule {
     @Binds fun voicePrints(impl: SherpaVoicePrints): VoicePrints
     @Binds fun ownerCheck(impl: AndroidOwnerCheck): OwnerCheck
     @Binds fun routineHardware(impl: AndroidRoutineHardware): RoutineHardware
+    @Binds fun transitHardware(impl: app.ultron.assistant.core.transit.AndroidTransitHardware): app.ultron.assistant.core.transit.TransitHardware
+    @Binds fun addressFinder(impl: app.ultron.assistant.core.transit.AndroidAddressFinder): app.ultron.assistant.core.transit.AddressFinder
+    @Binds fun liveBuses(impl: app.ultron.assistant.core.transit.StrideBuses): app.ultron.assistant.core.transit.LiveBuses
     @Binds fun alertBox(impl: AndroidAlertBox): AlertBox
     @Binds fun earbuds(impl: AndroidEarbuds): Earbuds
     @Binds fun homeNet(impl: AndroidHomeNet): HomeNet

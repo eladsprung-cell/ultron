@@ -376,6 +376,16 @@ class FakeRoutineHardware : app.ultron.assistant.core.routine.RoutineHardware {
     override fun tell(routine: app.ultron.assistant.core.routine.Routine, text: String, ask: String?) { told += text to ask }
 }
 
+class FakeTransitHardware(var on: Boolean = true) : app.ultron.assistant.core.transit.TransitHardware {
+    var check: Pair<Long, Boolean>? = null
+    var riding = false
+    override fun setCheck(at: Long, last: Boolean) { check = at to last }
+    override fun cancelCheck() { check = null }
+    override fun startRide() { riding = true }
+    override fun stopRide() { riding = false }
+    override fun locationOn() = on
+}
+
 class FakeAlertBox(var battery: Int? = 80, var quiet: Boolean = false) : app.ultron.assistant.core.routine.AlertBox {
     val shown = mutableListOf<Pair<String, Boolean>>()
     var next = 0L

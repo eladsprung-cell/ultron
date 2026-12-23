@@ -99,7 +99,7 @@ class PhoneToolActions @Inject constructor(
         },
         action("parking_save", "שמירת מקום החניה", "Remembers where the car is parked", permissions = here) {
             val place = finder.precise() ?: return@action noPlace
-            places.save(place.copy(name = PARKING)); done("שמרתי איפה הרכב חונה.", "I saved where the car is.")
+            places.save(place.copy(name = PARKING)); done("שמרתי איפה הרכב חונה. אפשר לומר גם: תזכיר לי בעוד שעה לעצור את תשלום החניה.", "I saved where the car is. You can also say: remind me in an hour to stop the parking payment.")
         },
         action("parking_find", "איפה הרכב", "Shows the way on foot to the parked car", unlock = true) {
             val place = places.places.value.find { one -> one.name == PARKING } ?: return@action failed("לא שמרתי מקום חניה. כשחונים אומרים: \"תזכור איפה חניתי\".", "I have no parking place saved. When you park, say: \"Save my parking spot\".")

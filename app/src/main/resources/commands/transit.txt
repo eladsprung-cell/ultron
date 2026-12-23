@@ -1,0 +1,118 @@
+# Buses, trains and trips. The format is explained in Grammar.kt.
+let tell = (תגיד|תגידי|תודיע|תודיעי|תזכיר|תזכירי)
+let wake = (תעיר|תעירי|הער|תעורר|תעוררי)
+
+[bus_next]
+en (when is|whens|when does|when will) the next bus [come|coming|arrive|arriving|leave|leaving|be here]
+en next bus
+en which buses (are|stop|come) (near me|nearby|here)
+he [מתי] [מגיע] האוטובוס הבא [מגיע|פה|כאן]
+he (אילו|איזה) אוטובוסים (מגיעים|יש) (לידי|פה|כאן|קרוב)
+en (when is|whens) the next [bus] line {line:text}
+en (when is|whens) [the next] bus [number] {line:number}
+en (when does|when will) (bus|line) [number] {line:text} (come|arrive)
+he מתי [מגיע|יגיע|בא] (קו|אוטובוס) [מספר] {line:text}
+he מתי (קו|אוטובוס) [מספר] {line:text} (מגיע|יגיע|בא)
+he (קו|אוטובוס) [מספר] {line:text} הבא
+en (when is|whens) the next bus at [the] [stop|station] {stop:text}
+en (which|what) buses (are coming|come|stop) at [the] [stop|station] {stop:text}
+he מתי האוטובוס הבא (בתחנה|בתחנת) {stop:text}
+he (אילו|איזה) אוטובוסים (מגיעים|עוצרים) (לתחנה|לתחנת|בתחנה|בתחנת) {stop:text}
+
+[bus_to]
+en (when is|whens) the next bus to {to:text}
+en next bus to {to:text}
+he [מתי] האוטובוס הבא ל{to:text}
+he [מתי] האוטובוס הבא אל {to:text}
+
+[train_next]
+en [when is|whens|when does] [the] next train [leave] from {from:text} to {to:text}
+en [when is|whens|when does] [the] next train [leave] to {to:text}
+en (when is there a|when is the|is there a) train from {from:text} to {to:text}
+he [מתי] [יש] הרכבת הבאה מ{from:text} ל{to:text}
+he [מתי] [יש] הרכבת הבאה ל{to:text}
+he מתי יש רכבת מ{from:text} ל{to:text}
+he מתי יש רכבת ל{to:text}
+
+[my_bus]
+en (when is|whens|wheres|where is) my bus [coming]
+en when (does|will) my bus (come|arrive)
+he (מתי|איפה) [מגיע] (האוטובוס|הקו) שלי
+
+[my_bus_save]
+en (save|set) (line|bus) [number] {line:text} as my bus
+en my bus is (line|number|line number) {line:text}
+he (תשמור|תשמרי|שמור|שמרי) [את] (קו|אוטובוס) {line:text} (בתור|כתור) (האוטובוס|הקו) שלי
+he (האוטובוס|הקו) שלי הוא [קו|מספר] {line:text}
+
+[trip_plan]
+en how do i get to {to:text} (by|before) {time:time}
+en (plan|find) (a|the|my) (trip|ride|route|way) to {to:text} (by|before) {time:time}
+en (plan|find) (a|my) (trip|ride) to {to:text}
+en i (need|have|want) to be (at|in) {to:text} (by|before) {time:time}
+he איך (מגיעים|אני מגיע|אני מגיעה|להגיע) ל{to:text} עד {time:time}
+he (תתכנן|תתכנני|תכנן|תכנני) [לי] נסיעה ל{to:text} עד {time:time}
+he (תתכנן|תתכנני|תכנן|תכנני) [לי] נסיעה ל{to:text}
+he אני (צריך|צריכה|חייב|חייבת) להיות ב{to:text} עד {time:time}
+
+[leave_alert]
+en (tell me|remind me|alert me|let me know|notify me) when to leave
+en (tell me|remind me|alert me|let me know|notify me) when to leave for [the] (line|bus) [number] {line:text}
+en (tell me|remind me|alert me|let me know|notify me) when to leave to [get to] {to:text}
+en (tell me|remind me|alert me|let me know|notify me) when to leave to get to {to:text} by {time:time}
+he <tell> לי מתי (לצאת|אני צריך לצאת|אני צריכה לצאת)
+he <tell> לי מתי לצאת (לקו|לאוטובוס) [מספר] {line:text}
+he <tell> לי מתי לצאת כדי להגיע ל{to:text}
+he <tell> לי מתי לצאת כדי להגיע ל{to:text} עד {time:time}
+-> line=my
+en (tell me|remind me|alert me|let me know|notify me) when to leave for my bus
+he <tell> לי מתי לצאת לאוטובוס שלי
+
+[leave_alert_cancel]
+en (cancel|stop) the (leave|leaving|bus) alert
+en (do not|dont) tell me when to leave
+he (תבטל|תבטלי|בטל|בטלי) את ההתראה (לצאת|מתי לצאת|של האוטובוס)
+he (תבטל|תבטלי|בטל|בטלי) את התראת היציאה
+he אל (תגיד|תגידי|תודיע|תודיעי) לי מתי לצאת
+
+[ride_alarm]
+en (wake me [up]|warn me|alert me) at (the|my) (stop|station)
+en (tell me|remind me|let me know) (when|where) to get off
+en get off here
+he <wake> אותי בתחנה [שלי]
+he <tell> לי (מתי|איפה) לרדת
+en (wake me [up]|warn me|alert me) at the (stop|station) {stop:text}
+en (wake me [up]|warn me|alert me) at {stop:text} (stop|station)
+en (tell me|remind me|let me know) (when|where) to get off (at|for) {stop:text}
+en (tell me|remind me|let me know) when we (get to|reach|arrive at) {stop:text}
+he <wake> אותי (בתחנה|בתחנת) {stop:text}
+he <wake> אותי כש(מגיעים|נגיע|אני מגיע|אני מגיעה) ל{stop:text}
+he <tell> לי מתי לרדת ב{stop:text}
+he <tell> לי לרדת ב{stop:text}
+
+[ride_alarm_cancel]
+en (cancel|stop) [the] (ride|stop|station) alarm
+en (do not|dont) wake me at the (stop|station)
+en stop following (my|the) ride
+he (תבטל|תבטלי|בטל|בטלי) את (ההשכמה|ההתראה) בתחנה
+he אל תעיר אותי בתחנה
+he (תפסיק|תפסיקי) לעקוב אחרי הנסיעה
+
+[transit_open]
+en (open|show|show me) [the] public transport [screen]
+he (תפתח|תפתחי|פתח|תראה לי|תראי לי|הצג) [את] (התחבורה הציבורית|תחבורה ציבורית)
+
+[taxi_open]
+en (order|get|call) [me] a (taxi|cab|ride)
+en (order|get|call) [me] a (taxi|cab|ride) to {to:text}
+he (תזמין|תזמיני|הזמן|הזמיני) [לי] מונית
+he (תזמין|תזמיני|הזמן|הזמיני) [לי] מונית ל{to:text}
+
+[scooter_open]
+en (find|rent|get|unlock) [me] a scooter
+he (תמצא|תמצאי|תשכור|תשכרי|תשחרר|תשחררי) [לי] קורקינט
+
+[parking_pay_open]
+en (start|stop|pay for|pay) [the|my] parking [payment]
+en (start|stop) paying for parking
+he (תפעיל|תפעילי|הפעל|תתחיל|תתחילי|תעצור|תעצרי|עצור|תשלם|תשלמי) [את|על] (החניה|החנייה|תשלום החניה|תשלום החנייה)

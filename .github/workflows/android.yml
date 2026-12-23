@@ -13,7 +13,28 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  # main only ever gets a commit that already passed on its branch. Checking the same commit twice would use up the free minutes.
+  passed:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      already: ${{ steps.look.outputs.already }}
+    steps:
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          good=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/android.yml/runs?head_sha=$GITHUB_SHA&event=push&status=success" --jq '[.workflow_runs[] | select(.head_branch | startswith("claude/"))] | length')
+          echo "Runs of this commit that passed on a branch: $good"
+          if [ "$good" -gt 0 ]; then echo "already=true" >> "$GITHUB_OUTPUT"; fi
+
   test:
+    needs: passed
+    # When the look itself fails, everything is checked.
+    if: ${{ !cancelled() && needs.passed.outputs.already != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -33,6 +54,8 @@ jobs:
 
   # Desktop Java forgives things that Android does not. Version 1.0.1 closed at every command because of that.
   android-build:
+    needs: passed
+    if: ${{ !cancelled() && needs.passed.outputs.already != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -53,6 +76,7 @@ jobs:
   # Android itself in an emulator. The parts do not depend on each other, so they run at the same time.
   android:
     needs: android-build
+    if: ${{ !cancelled() && needs.android-build.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
@@ -147,14 +171,15 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: android-${{ matrix.part }}
+          retention-days: 5
           path: |
             *.txt
             ringing.png
             screens
 
   release:
-    needs: [test, android]
-    if: github.ref == 'refs/heads/main'
+    needs: [passed, test, android]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (needs.passed.outputs.already == 'true' || (needs.test.result == 'success' && needs.android.result == 'success')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -205,6 +230,8 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: ultron-${{ steps.build.outputs.version }}
+          # The published copy stays. This one only takes up the free storage.
+          retention-days: 3
           path: ${{ steps.build.outputs.apk }}
 
       - name: Publish to the public releases repo

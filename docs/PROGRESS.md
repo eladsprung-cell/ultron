@@ -383,3 +383,21 @@ Nothing here was checked on a phone yet. Settings > Taught tasks. Switch: Settin
 | Voice, widget and routines | working | A routine waits with the question. A locked phone gets a notification instead |
 | Share as a file, and open one from a friend | working | Typed text and rows of lists are removed, and everything is shown first. A foreign task needs approval of its steps |
 | 10 tasks to try | working | Results are saved by the recorder of app control |
+
+## Stage 18 - Public transport (1.5.0)
+
+Nothing here was checked on a phone or a real ride yet. Sources, measurements and limits: `docs/TRANSPORT.md`. Switch: Settings > Smart extras. The planner was tried on the computer with the real national timetable, and the alerts with pretend locations (`TransitTest`, `TransitDeskTest`).
+
+| Feature | Status | Notes |
+|---|---|---|
+| Next bus near me, for a line, at a stop, to a place | working | `core/transit/`. A small file of the national timetable, made every night by GitHub |
+| Next train between two stations | working | A city with several stations counts as all of them |
+| Live times | limited | Our estimate from Open Bus positions. Always marked, with its age. Not every bus is seen |
+| Weekends and holidays | working | Says that nothing runs, and when the next one is. Holidays only as far as the ministry's file knows them |
+| My bus | working | One line at one stop. In the settings and the backup |
+| Trips, also "by 9" | limited | Two or three options, planned times, walks in a straight line. Google Maps with one button |
+| "Tell me when to leave" | working | Exact alarms, updated by live times, cancelled by voice. Not tried on a sleeping phone |
+| "Wake me at the stop" | limited | Follows the location with a notification. Warns when GPS is weak and uses the timetable if the ride is known. It can miss |
+| Taxis | limited | Gett with the destination, Yango only opened. The user orders |
+| Scooters and parking payment | limited | Only opens Lime, Bird, Pango or Cello if installed |
+| Where I parked, and a reminder to stop paying | working | Existing actions. The reminder is a normal reminder |
