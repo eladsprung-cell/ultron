@@ -52,6 +52,12 @@
             android:scaleType="fitCenter"
             android:visibility="gone" />
         <ImageView
+            android:id="@+id/timers"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            android:visibility="gone" />
+        <ImageView
             android:id="@+id/mic"
             android:layout_width="56dp" android:layout_height="56dp" android:layout_gravity="center"
             android:background="@drawable/widget_core"
@@ -66,6 +72,13 @@
         android:shadowColor="#CC000000" android:shadowRadius="4"
         android:text="@string/core_idle"
         android:textColor="#E8E8EA" android:textSize="13sp" android:textStyle="bold" />
+    <Chronometer
+        android:id="@+id/clock"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:countDown="true" android:maxLines="1"
+        android:shadowColor="#CC000000" android:shadowRadius="4"
+        android:textColor="#FF8A80" android:textSize="13sp"
+        android:visibility="gone" />
     <TextView
         android:id="@+id/next"
         android:layout_width="wrap_content" android:layout_height="wrap_content"

@@ -43,7 +43,7 @@ class WakeWindow @Inject constructor(
         sounds.wake()
         scope.launch {
             val now = settings.current()
-            if (now.wakeVibration) context.getSystemService(Vibrator::class.java).vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK))
+            if (now.wakeVibration && !now.hapticsOn) context.getSystemService(Vibrator::class.java).vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK))
         }
         show(open)
         engine.listen(feed)

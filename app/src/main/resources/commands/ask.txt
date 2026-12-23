@@ -1,0 +1,76 @@
+# Dates that come back every year, what he calls the user, and questions about Ultron himself. Read last, because its sentences are open.
+
+[date_keep]
+-> name=Our anniversary
+en our [wedding] anniversary is [on] {date:text}
+-> name=My anniversary
+en my [wedding] anniversary is [on] {date:text}
+-> name=יום השנה שלנו
+he יום (השנה|הנישואים|הנישואין) שלנו (הוא|חל) ב{date:text}
+he יום (השנה|הנישואים|הנישואין) שלנו ב{date:text}
+he יום (השנה|הנישואים|הנישואין) שלנו (הוא|חל) {date:text}
+-> kind=birthday
+en {name:text} birthday is [on] {date:text}
+he יום ההולדת של {name:text} (הוא|חל) ב{date:text}
+he יום ההולדת של {name:text} ב{date:text}
+he יום הולדת של {name:text} ב{date:text}
+->
+en (remember|keep) the date of {name:text} [on] {date:when}
+he (תזכור|תזכרי|תשמור|תשמרי) את התאריך של {name:text} ב{date:text}
+
+[date_when]
+en (what are|show|read|tell me) [me] my [important|kept] dates
+he (מה התאריכים|התאריכים) שלי
+he (תראה|תראי|תקריא|תקריאי) [לי] את התאריכים שלי
+-> name=anniversary
+en when is (our|my) [wedding] anniversary
+-> name=השנה
+he מתי יום (השנה|הנישואים|הנישואין) (שלנו|שלי)
+-> kind=birthday
+en when is {name:text} birthday
+he מתי יום ההולדת של {name:text}
+he מתי יש יום הולדת ל{name:text}
+
+[date_forget]
+-> name=anniversary
+en (forget|delete|remove) (our|my) [wedding] anniversary
+-> name=השנה
+he (תשכח|תשכחי|תמחק|תמחקי) את יום (השנה|הנישואים|הנישואין) (שלנו|שלי)
+-> kind=birthday
+en (forget|delete|remove) {name:text} birthday
+he (תשכח|תשכחי|תמחק|תמחקי) את יום ההולדת של {name:text}
+
+[call_me_reset]
+en call me by my [real|own|normal] name [again]
+en (stop calling|do not call|dont call) me {old:text}
+he (תקרא|תקראי) לי (שוב|בחזרה) בשם [שלי]
+he (תקרא|תקראי) לי בשם שלי [שוב]
+he (תפסיק|תפסיקי) לקרוא לי {old:text}
+he אל (תקרא|תקראי) לי {old:text}
+
+[call_me]
+-> personality=villain
+en as [the|a] villain [you can] call me {name:text}
+he (כשאתה|בתור) נבל (תקרא|תקראי) לי {name:text}
+-> personality=sarcastic
+en (as|when) [you are] sarcastic call me {name:text}
+he (כשאתה|בתור) ציני (תקרא|תקראי) לי {name:text}
+-> personality=serious
+en (as|when) [you are] serious call me {name:text}
+he (כשאתה|בתור) רציני (תקרא|תקראי) לי {name:text}
+->
+en [please|from now on|you can] call me {name:text} [from now on]
+he [מעכשיו|מהיום] (תקרא|תקראי|קרא|קראי) לי {name:text} [מעכשיו|מהיום]
+
+[help_about]
+en how (do|can|should) i (connect|set up|setup|turn on|switch on|enable|activate|use|teach|change|add|start|stop|make|get|open|train|choose) {what:text}
+en how to (connect|set up|setup|turn on|enable|activate|use|teach|change|add|train|choose) {what:text}
+en how do you (work with|read|use|handle|do) {what:text}
+en what can you do with {what:text}
+en why (dont|do not|cant|can not|cannot|wont|will not|didnt|did not) you {what:text}
+en (explain|tell me about) your {what:text}
+he איך (מחברים|לחבר|מפעילים|להפעיל|מגדירים|להגדיר|משתמשים|להשתמש|מלמדים|ללמד|משנים|לשנות|מוסיפים|להוסיף|מדליקים|להדליק|מכבים|לכבות|בוחרים|לבחור|מאמנים|פותחים) [את] [אותך] {what:text}
+he איך אני (מחבר|מחברת|מפעיל|מפעילה|מגדיר|מגדירה|משתמש|משתמשת|מלמד|מלמדת|משנה|מוסיף|מוסיפה) [את] [אותך] {what:text}
+he מה (אתה|את) (יכול|יכולה|יודע|יודעת) לעשות עם {what:text}
+he למה (אתה|את) לא {what:text}
+he (תסביר|תסבירי) [לי] על {what:text} שלך

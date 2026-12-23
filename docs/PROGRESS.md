@@ -624,3 +624,18 @@ Nothing here was tried on a phone. All of it is **built but not tested yet**: it
 | Silence until the meeting ends | working | Built but not tested yet. Alarms ring. An exact alarm brings the old state back, also after a restart |
 | Keep the screen on | working | Built but not tested yet. Without the accessibility service it does not notice another app, and only the time ends it |
 | A voice from my own recording | limited | Built but not tested yet. English only, and why: `docs/MY_VOICE.md`. The training was not tried, because it needs recordings and a graphics card |
+
+## Stage 32 - Two meanings, help about Ultron, dates, vibrations, timer rings, what he calls me, gestures (2.12.0, not released)
+
+Nothing here was tried on a phone. All of it is **built but not tested yet**: it compiles, and the tests, lint, the pictures of the screens and the signed APK are still open. Quick checks on the computer: all 2,845 phrases load, 44 new sentences reach the right command, the Hebrew dates of 5787-5790 match the calendar, and the shake was measured (`docs/GESTURES.md`).
+
+| Feature | Status | Notes |
+|---|---|---|
+| Did you mean A or B | working | Built but not tested yet. Without the AI: only meanings that can really be done on this phone. With Gemini: it may offer two commands instead of guessing |
+| Ask how to use Ultron | working | Built but not tested yet. 46 topics from the app's own help texts |
+| Dates he remembers | working | Built but not tested yet. Hebrew or regular calendar, a reminder 3 days before and on the day at 9:00, a countdown |
+| Vibrations for his states | working | Built but not tested yet. The strength is the one of the phone |
+| Timer rings | limited | Built but not tested yet. Up to three. In the widget the ring moves in small steps, because Android gives a widget only still pictures. The time below it runs by itself |
+| What he calls me | working | Built but not tested yet. For each personality. In Kids Mode only a name a parent typed |
+| Shake to talk | limited | Built but not tested yet. Android gives no sensor in the background unless something keeps Ultron running. Jogging with the screen on may start it |
+| Flip to quiet | working | Built but not tested yet. It never touches a call |

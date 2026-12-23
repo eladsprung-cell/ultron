@@ -20,11 +20,13 @@ data class Countdown(val name: String, val at: LocalDateTime, val yearly: Boolea
 @Singleton
 class Countdowns @Inject constructor(private val settings: SettingsStore, private val now: Now) {
     fun moment(): LocalDateTime = LocalDateTime.ofInstant(Instant.ofEpochMilli(now.millis()), ZoneId.systemDefault())
-    val all = settings.settings.map { if (it.countdownsOn) coming(read(it.countdowns), moment()) else emptyList() }
-    suspend fun allNow(): List<Countdown> = coming(read(settings.current().countdowns), moment())
+    val all = settings.settings.map { if (it.countdownsOn) coming(read(it.countdowns) + kept(it), moment()) else emptyList() }
+    suspend fun allNow(): List<Countdown> = settings.current().let { coming(read(it.countdowns) + kept(it), moment()) }
     suspend fun find(name: String): Countdown? = allNow().let { all -> all.find { it.name.equals(name, true) } ?: NameMatcher.find(name, all) { listOf(it.name) }.firstOrNull() }
     suspend fun add(one: Countdown) = settings.update { it.copy(countdowns = write(read(it.countdowns).filterNot { old -> old.name.equals(one.name, true) } + one)) }
-    suspend fun remove(name: String) = settings.update { it.copy(countdowns = write(read(it.countdowns).filterNot { old -> old.name == name })) }
+    /** Dates that come back every year and asked for a countdown. */
+    private fun kept(set: app.ultron.assistant.core.settings.UltronSettings) = if (!set.datesOn) emptyList() else KeptDates.read(set.keptDates).filter { it.count }.map { Countdown(it.name, it.next(moment().toLocalDate()).atStartOfDay()) }
+    suspend fun remove(name: String) = settings.update { it.copy(countdowns = write(read(it.countdowns).filterNot { old -> old.name == name }), keptDates = KeptDates.write(KeptDates.read(it.keptDates).map { old -> if (old.name == name) old.copy(count = false) else old })) }
 
     companion object {
         const val MOST = 30

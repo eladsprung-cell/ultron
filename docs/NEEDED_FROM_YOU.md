@@ -127,6 +127,13 @@ Version 2.11.0, when it is published:
 - Look at the icon on the next holiday.
 - If you want your own voice: follow `docs/MY_VOICE.md`. English only, about two hours of recording.
 
+Version 2.12.0, when it is published:
+
+- Type something unclear without internet and pick one of the two meanings.
+- Ask "how do I connect the TV?". Tell him a date, also a Hebrew one.
+- Feel the four vibrations in Smart extras. Run two timers and touch a ring.
+- Say "call me boss". Shake the phone twice, then walk with it. Flip it while he talks, and while an alarm rings.
+
 ## Work in your other repositories
 
 - Paste the prompts from `docs/MY_APPS.md` into שירינוש, FreeMusicPlayer and the two runner games.

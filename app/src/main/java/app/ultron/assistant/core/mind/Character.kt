@@ -93,7 +93,7 @@ class Character internal constructor(private val dao: TraitDao, private val prof
     suspend fun around(plain: String, language: Language, mood: Mood): String? {
         if (mood.calm || plain.length > 110 || '\n' in plain || !allowed() || device.isLocked() || random.nextInt(5) != 0) return null
         val all = dao.allNow(profile.id.value).filter { it.kept && Language.dominant(it.text) == language && !Curses.has(it.text) }
-        val name = all.find { it.kind == TraitKind.NICKNAME.name }?.text
+        val name = if (settings.current().let { it.callNames && (it.callName.isNotEmpty() || it.personaNames.isNotEmpty()) }) null else all.find { it.kind == TraitKind.NICKNAME.name }?.text
         val words = all.filter { it.kind == TraitKind.WORD.name }.map { it.text.replaceFirstChar(Char::titlecase) }
         val jokes = all.filter { it.kind == TraitKind.JOKE.name }.map { it.text }
         val hebrew = language == Language.HEBREW

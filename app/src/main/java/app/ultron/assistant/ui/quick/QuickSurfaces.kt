@@ -40,6 +40,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -62,6 +64,7 @@ class QuickSurfaces @Inject constructor(
     private val now: app.ultron.assistant.core.schedule.Now,
 ) {
     private val widgets = AppWidgetManager.getInstance(context)
+    private val power = context.getSystemService(android.os.PowerManager::class.java)
     private val manager = context.getSystemService(NotificationManager::class.java)
     private var answer = ""
 
@@ -74,6 +77,13 @@ class QuickSurfaces @Inject constructor(
             combine(engine.state, speaker.speaking) { state, speaking -> coreOf(state, speaking) }.distinctUntilChanged().collect { core = it; drawCore() }
         }
         scope.launch { schedule.items.collect { all -> next = all.filter { it.kind == Kind.REMINDER && it.enabled && it.at > now.millis() }.minByOrNull { it.at }; drawCore() } }
+        scope.launch {
+            // Android gives a widget only still pictures, so its rings move in small steps. The time below them runs by itself.
+            app.ultron.assistant.ui.core.TimerRings.shown.collectLatest { all ->
+                rings = all; drawCore()
+                while (all.any { it.paused == null && it.left(now.millis()) > 0 }) { delay((all.filter { it.paused == null }.minOf { it.length } / 40).coerceIn(5_000, 60_000)); if (power.isInteractive) drawCore() }
+            }
+        }
         // The reminder leaves the widget as soon as the phone is locked.
         runCatching { ContextCompat.registerReceiver(context, object : BroadcastReceiver() { override fun onReceive(context: Context, intent: Intent) = drawCore() }, IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_USER_PRESENT); addAction(Intent.ACTION_SCREEN_ON) }, ContextCompat.RECEIVER_NOT_EXPORTED) }
         scope.launch { taught.all.collect { if (it != null) draw() } }
@@ -119,6 +129,7 @@ class QuickSurfaces @Inject constructor(
     private var core = CoreState.IDLE
     private var next: Scheduled? = null
     private var countdowns = ""
+    private var rings = emptyList<app.ultron.assistant.ui.core.RingTimer>()
     private var coreLook: app.ultron.assistant.core.looks.CoreTheme? = null
     /** Worked out at every drawing, because the days pass without anyone touching the phone. */
     private val waiting get() = app.ultron.assistant.core.handy.Countdowns.run { coming(read(countdowns), java.time.LocalDateTime.now()) }.firstOrNull()
@@ -137,12 +148,12 @@ class QuickSurfaces @Inject constructor(
         for (id in widgets.getAppWidgetIds(ComponentName(context, CoreWidget::class.java))) {
             // A lock screen that says it is one never gets the reminder, also while the phone is open.
             val onLock = widgets.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_HOST_CATEGORY, -1) == AppWidgetProviderInfo.WIDGET_CATEGORY_KEYGUARD
-            widgets.updateAppWidget(id, core(core, next.takeIf { !locked && !onLock }, waiting.takeIf { !locked && !onLock }))
+            widgets.updateAppWidget(id, core(core, next.takeIf { !locked && !onLock }, waiting.takeIf { !locked && !onLock }, rings))
         }
     }
 
     /** The living core: its state, and the next reminder when that may be seen. */
-    internal fun core(state: CoreState, next: Scheduled?, waiting: app.ultron.assistant.core.handy.Countdown? = null) = mic(R.layout.widget_core).apply {
+    internal fun core(state: CoreState, next: Scheduled?, waiting: app.ultron.assistant.core.handy.Countdown? = null, timers: List<app.ultron.assistant.ui.core.RingTimer> = emptyList()) = mic(R.layout.widget_core).apply {
         val words = context.inAppLanguage()
         mapOf(R.id.ring_idle to setOf(CoreState.IDLE, CoreState.ERROR), R.id.ring_listening to setOf(CoreState.LISTENING), R.id.ring_thinking to setOf(CoreState.THINKING), R.id.ring_speaking to setOf(CoreState.SPEAKING))
             .forEach { (ring, states) -> setViewVisibility(ring, if (state in states) View.VISIBLE else View.GONE) }
@@ -152,6 +163,12 @@ class QuickSurfaces @Inject constructor(
             setImageViewBitmap(R.id.form, picture); setViewVisibility(R.id.form, View.VISIBLE)
             setInt(R.id.mic, "setBackgroundResource", 0); setImageViewResource(R.id.mic, 0)
         }
+        setViewVisibility(R.id.timers, if (timers.isEmpty()) View.GONE else View.VISIBLE)
+        if (timers.isNotEmpty()) setImageViewBitmap(R.id.timers, app.ultron.assistant.ui.core.ringsPicture(timers, now.millis()))
+        val first = timers.firstOrNull { it.paused == null && it.left(now.millis()) > 0 }
+        setViewVisibility(R.id.clock, if (first == null) View.GONE else View.VISIBLE)
+        // Without the start, a clock that is hidden would go on counting.
+        setChronometer(R.id.clock, android.os.SystemClock.elapsedRealtime() + (first?.left(now.millis()) ?: 0), null, first != null)
         setTextViewText(R.id.state, words.getString(state.label))
         setTextColor(R.id.state, if (state == CoreState.ERROR) 0xFFFFB454.toInt() else 0xFFE8E8EA.toInt())
         setContentDescription(R.id.mic, words.getString(state.label) + ". " + words.getString(R.string.tile_talk))

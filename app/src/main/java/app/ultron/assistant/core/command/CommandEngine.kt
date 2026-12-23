@@ -77,6 +77,18 @@ class CommandEngine @Inject constructor() {
         return loose.match(plain, now, tried)?.call?.let { Guess(it.also { call -> call.said = text }, sure = true) }
     }
 
+    /**
+     * What something unclear could mean, the most likely first: with its typing mistakes corrected, and as "turn on ...", "open ..." and so on.
+     * The caller keeps only what can really be done, and the user chooses, so nothing is guessed.
+     */
+    fun meanings(text: String, now: LocalDateTime = LocalDateTime.now()): List<Guess> {
+        if (text.length > MOST_LETTERS || text.count { it == ' ' } > MOST_LOOSE) return emptyList()
+        val plain = withoutPoliteness(text).trim().trimEnd('?', '!', '.')
+        val begins = if (plain.any { it in 'א'..'ת' }) listOf("תדליק את", "תפתח את", "תקריא את", "תכבה את") else listOf("turn on", "open", "read", "turn off")
+        return (speller.fixes(plain) + begins.map { "$it $plain" }).mapNotNull { said -> commands(said, now).singleOrNull()?.let { Guess(it.also { call -> call.said = said }, sure = false, said) } }
+            .distinctBy { it.call.id to it.call.arguments }
+    }
+
     /** [sure] is false when a word was corrected. Then [text] is what was understood, and the user is asked first. */
     data class Guess(val call: ActionCall, val sure: Boolean, val text: String = call.said)
 
@@ -107,7 +119,12 @@ class CommandEngine @Inject constructor() {
         // "Remember where I parked" saves the place itself. Any other "remember" is a memory.
         if (PARKED.containsMatchIn(text)) match(text, now, emptySet())?.takeIf { it.call.id == "parking_save" }?.let { return Found(it.call.also { call -> call.said = text }, splittable = false) }
         if (BIRTHDAY.containsMatchIn(text)) match(text, now, emptySet())?.takeIf { it.call.id.startsWith("birthday_") }?.let { return Found(it.call.also { call -> call.said = text }, splittable = false) }
-        MemoryCommandParser.parse(text)?.let { return Found(it, splittable = false) }
+        MemoryCommandParser.parse(text)?.let { memory ->
+            // "Remember that mom's birthday is May 14" is a date that comes back every year. Without that feature it stays a memory: see [other].
+            if (YEARLY.containsMatchIn(text)) (if (memory.id == "memory_remember") memory.arguments["text"] as? String else text)?.let { said -> match(said, now, emptySet())?.takeIf { it.call.id == "date_keep" || it.call.id == "date_forget" } }
+                ?.let { return Found(it.call.also { call -> call.said = text }, splittable = false) }
+            return Found(memory, splittable = false)
+        }
         val match = match(text, now, emptySet()) ?: return null
         // "Open my game and start it" is one request: "it" is no app.
         return Found(match.call.also { it.said = text }, match.splittable && match.call.id !in setOf("own_app_start", "pair_open", "call_decline_text"))
@@ -128,7 +145,7 @@ class CommandEngine @Inject constructor() {
      * turns out that there is no such app.
      */
     fun other(call: ActionCall, tried: Set<String>, now: LocalDateTime = LocalDateTime.now()): ActionCall? =
-        call.said.takeIf { it.isNotEmpty() }?.let { said -> match(said, now, tried)?.call?.also { it.said = said } }
+        (if (call.id == "date_keep" || call.id == "date_forget") MemoryCommandParser.parse(call.said)?.takeIf { it.id !in tried }?.also { it.said = call.said } else null) ?: call.said.takeIf { it.isNotEmpty() }?.let { said -> match(said, now, tried)?.call?.also { it.said = said } }
 
     private fun split(text: String, now: LocalDateTime): List<ActionCall>? {
         for (joint in JOINT.findAll(text)) {
@@ -152,7 +169,8 @@ class CommandEngine @Inject constructor() {
     private companion object {
         const val MOST_LETTERS = 1_500; const val MOST_WORDS = 150; const val MOST_LOOSE = 7
         val WORD_FOR_WORD = setOf("contact_save", "message_send", "message_invite", "friend_send", "message_reply", "voice_note_send", "email_write", "screen_type", "say_text", "translate", "share_text", "send_text", "spell_word", "web_search", "youtube_search", "day_plan", "name_say", "note_add", "app_search", "music_search", "own_app_play", "own_app_search", "calendar_add")
-        val FILES = listOf("moment", "evening", "day", "phone", "sound", "time", "general", "shabbat", "drive", "switches", "mind", "lists", "messages", "control", "saved", "helper", "teach", "transit", "games", "info", "home", "offline", "routines", "handy", "ownapps", "friends", "notes", "later")
+        private val YEARLY = Regex("birthday|anniversary|יום ה?הולדת|יום ה?(?:שנה|נישואים|נישואין)", RegexOption.IGNORE_CASE)
+        val FILES = listOf("moment", "evening", "day", "phone", "sound", "time", "general", "shabbat", "drive", "switches", "mind", "lists", "messages", "control", "saved", "helper", "teach", "transit", "games", "info", "home", "offline", "routines", "handy", "ownapps", "friends", "notes", "later", "ask")
 
         /** Between two commands: "and", "then", a comma, or a Hebrew ו at the start of a word. */
         val JOINT = Regex("""\s*(?:,|;|\.)\s+(?:and |then |and then |ואז |אחר כך )?|\s+(?:and then|and|then|ואז|ואחר כך)\s+|\s+ו(?=[א-ת]{3})""", RegexOption.IGNORE_CASE)

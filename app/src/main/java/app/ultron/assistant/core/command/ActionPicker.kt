@@ -38,6 +38,6 @@ class ActionPicker @Inject constructor(private val engine: CommandEngine, privat
 
     private companion object {
         const val MOST = 20
-        val ALWAYS = setOf("open_app", "timer_start", "alarm_set", "reminder_set", "list_add", "list_read", "memory_remember", "memory_list", "app_task", "cannot_do", "message_send", "call_contact")
+        val ALWAYS = setOf("open_app", "timer_start", "alarm_set", "reminder_set", "list_add", "list_read", "memory_remember", "memory_list", "app_task", "cannot_do", "message_send", "call_contact", "did_you_mean")
     }
 }

@@ -225,6 +225,7 @@ private fun KidsPanel(state: ProfilesState, noLock: Boolean, viewModel: Profiles
     TextButton({ open = !open }) { Text(stringResource(R.string.kids_choose)) }
     if (!open) return@Panel
     @Composable fun Pick(label: String, on: Boolean, change: (Boolean) -> Unit) = androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(on, change, Modifier.semantics { contentDescription = label }); Text(label) }
+    app.ultron.assistant.ui.settings.KidNames(state.people.filter { it.kind == ProfileKind.KID }.map { it.id to it.name })
     SwitchRow(R.string.kids_chat, R.string.kids_chat_note, state.kidChat) { on -> viewModel.change { it.copy(kidChat = on) } }
     viewModel.kidActions.forEach { action -> Pick(action.description.inLanguage(language), action.id in state.kidActions) { on -> viewModel.change { it.copy(kidActions = if (on) it.kidActions + action.id else it.kidActions - action.id) } } }
     if ("open_app" in state.kidActions) {

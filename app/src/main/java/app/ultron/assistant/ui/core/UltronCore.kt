@@ -110,6 +110,7 @@ fun UltronCore(state: CoreState, modifier: Modifier = Modifier, size: Dp = 220.d
         if (motion.party > 0) sparks(radius, 1 - motion.party, palette.bright, palette.soft)
     }
     ChargeFill(Modifier.size(size))
+    TimerRingsOver(size)
     }
 }
 

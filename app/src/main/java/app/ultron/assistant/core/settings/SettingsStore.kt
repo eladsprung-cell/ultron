@@ -224,6 +224,20 @@ data class UltronSettings(
     val personaVoiceMap: String = "",
     /** What to say to a caller whose call is declined. Empty for the ready one. */
     val declineWords: String = "",
+    val twoGuesses: Boolean = false,
+    val askHelp: Boolean = false,
+    val datesOn: Boolean = false,
+    val hapticsOn: Boolean = false,
+    val timerRings: Boolean = false,
+    val callNames: Boolean = false,
+    val shakeTalk: Boolean = false,
+    val flipQuiet: Boolean = false,
+    val gesturesDark: Boolean = false,
+    /** What Ultron calls the user, for each personality, and for each child. See [app.ultron.assistant.core.persona.CallName]. */
+    val callName: String = "",
+    val personaNames: String = "",
+    val keptDates: String = "",
+    val kidNames: String = "",
     val filesVoice: Boolean = false,
     /** Month and day, such as "03-05". */
     val birthday: String? = null,
@@ -434,6 +448,19 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[AWAKE_MINUTES] = new.awakeMinutes.toString()
             saved[ownText(PERSONA_VOICES_MAP)] = new.personaVoiceMap
             saved[ownText(DECLINE_WORDS)] = new.declineWords
+            saved[TWO_GUESSES] = new.twoGuesses
+            saved[ASK_HELP] = new.askHelp
+            saved[DATES_ON] = new.datesOn
+            saved[HAPTICS_ON] = new.hapticsOn
+            saved[TIMER_RINGS] = new.timerRings
+            saved[CALL_NAMES] = new.callNames
+            saved[SHAKE_TALK] = new.shakeTalk
+            saved[FLIP_QUIET] = new.flipQuiet
+            saved[GESTURES_DARK] = new.gesturesDark
+            saved[KID_NAMES] = new.kidNames
+            saved[ownText(CALL_NAME)] = new.callName
+            saved[ownText(PERSONA_NAMES)] = new.personaNames
+            saved[ownText(KEPT_DATES)] = new.keptDates
             saved[FILES_VOICE] = new.filesVoice
             put(ownText(BIRTHDAY), new.birthday)
             saved[SOUNDS] = new.sounds
@@ -617,6 +644,19 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             awakeMinutes = saved[AWAKE_MINUTES]?.toIntOrNull()?.coerceIn(1, 180) ?: defaults.awakeMinutes,
             personaVoiceMap = saved[ownText(PERSONA_VOICES_MAP)] ?: defaults.personaVoiceMap,
             declineWords = saved[ownText(DECLINE_WORDS)] ?: defaults.declineWords,
+            twoGuesses = saved[TWO_GUESSES] ?: defaults.twoGuesses,
+            askHelp = saved[ASK_HELP] ?: defaults.askHelp,
+            datesOn = saved[DATES_ON] ?: defaults.datesOn,
+            hapticsOn = saved[HAPTICS_ON] ?: defaults.hapticsOn,
+            timerRings = saved[TIMER_RINGS] ?: defaults.timerRings,
+            callNames = saved[CALL_NAMES] ?: defaults.callNames,
+            shakeTalk = saved[SHAKE_TALK] ?: defaults.shakeTalk,
+            flipQuiet = saved[FLIP_QUIET] ?: defaults.flipQuiet,
+            gesturesDark = saved[GESTURES_DARK] ?: defaults.gesturesDark,
+            kidNames = saved[KID_NAMES] ?: defaults.kidNames,
+            callName = saved[ownText(CALL_NAME)] ?: defaults.callName,
+            personaNames = saved[ownText(PERSONA_NAMES)] ?: defaults.personaNames,
+            keptDates = saved[ownText(KEPT_DATES)] ?: defaults.keptDates,
             filesVoice = saved[FILES_VOICE] ?: defaults.filesVoice,
             celebrations = saved[CELEBRATIONS] ?: defaults.celebrations,
             birthday = saved[ownText(BIRTHDAY)],
@@ -753,6 +793,19 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val AWAKE_MINUTES = stringPreferencesKey("awake_minutes")
         val PERSONA_VOICES_MAP = stringPreferencesKey("persona_voices_map")
         val DECLINE_WORDS = stringPreferencesKey("decline_words")
+        val TWO_GUESSES = booleanPreferencesKey("two_guesses")
+        val ASK_HELP = booleanPreferencesKey("ask_help")
+        val DATES_ON = booleanPreferencesKey("dates_on")
+        val HAPTICS_ON = booleanPreferencesKey("haptics_on")
+        val TIMER_RINGS = booleanPreferencesKey("timer_rings")
+        val CALL_NAMES = booleanPreferencesKey("call_names")
+        val SHAKE_TALK = booleanPreferencesKey("shake_talk")
+        val FLIP_QUIET = booleanPreferencesKey("flip_quiet")
+        val GESTURES_DARK = booleanPreferencesKey("gestures_dark")
+        val CALL_NAME = stringPreferencesKey("call_name")
+        val PERSONA_NAMES = stringPreferencesKey("persona_names")
+        val KEPT_DATES = stringPreferencesKey("kept_dates")
+        val KID_NAMES = stringPreferencesKey("kid_names")
         val FILES_VOICE = booleanPreferencesKey("files_voice")
         val CELEBRATIONS = booleanPreferencesKey("celebrations")
         val BIRTHDAY = stringPreferencesKey("birthday")

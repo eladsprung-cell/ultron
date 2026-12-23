@@ -153,6 +153,18 @@ fun ExtrasScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: Assistan
             }
             SwitchRow(R.string.icon_title, R.string.icon_note, settings.iconFollows) { on -> viewModel.change { it.copy(iconFollows = on) } }
             SwitchRow(R.string.feel_title, R.string.feel_note, settings.coreFeelings) { on -> viewModel.change { it.copy(coreFeelings = on) } }
+            SwitchRow(R.string.guesses_title, R.string.guesses_note, settings.twoGuesses) { on -> viewModel.change { it.copy(twoGuesses = on) } }
+            SwitchRow(R.string.askhelp_title, R.string.askhelp_note, settings.askHelp) { on -> viewModel.change { it.copy(askHelp = on) } }
+            SwitchRow(R.string.dates_title, R.string.dates_note, settings.datesOn) { on -> viewModel.change { it.copy(datesOn = on) } }
+            BigButton(R.string.dates_title, enabled = settings.datesOn) { open("dates") }
+            SwitchRow(R.string.rings_title, R.string.rings_note, settings.timerRings) { on -> viewModel.change { it.copy(timerRings = on) } }
+            SwitchRow(R.string.haptics_title, R.string.haptics_note, settings.hapticsOn) { on -> viewModel.change { it.copy(hapticsOn = on) } }
+            if (settings.hapticsOn) FeelButtons()
+            SwitchRow(R.string.shake_title, R.string.shake_note, settings.shakeTalk) { on -> viewModel.change { it.copy(shakeTalk = on) } }
+            if (settings.shakeTalk) SwitchRow(R.string.shake_dark, R.string.shake_dark_note, settings.gesturesDark) { on -> viewModel.change { it.copy(gesturesDark = on) } }
+            SwitchRow(R.string.flip_title, R.string.flip_note, settings.flipQuiet) { on -> viewModel.change { it.copy(flipQuiet = on) } }
+            SwitchRow(R.string.callname_title, R.string.callname_note, settings.callNames) { on -> viewModel.change { it.copy(callNames = on) } }
+            if (settings.callNames) CallNameFields()
             SwitchRow(R.string.sleep_title, R.string.sleep_note, settings.sleepTimer) { on -> viewModel.change { it.copy(sleepTimer = on) } }
             SwitchRow(R.string.myplace_title, R.string.myplace_note, settings.sendPlace) { on -> viewModel.change { it.copy(sendPlace = on) } }
             SwitchRow(R.string.pair_title, R.string.pair_note, settings.sideBySide) { on -> viewModel.change { it.copy(sideBySide = on) } }
