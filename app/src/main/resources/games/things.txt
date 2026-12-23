@@ -1,0 +1,78 @@
+# name / other names | in Hebrew | traits. ? before a trait means sometimes
+dog / puppy | כלב / כלבלב | animal legs fur pet home ?danger ?small ?play
+cat / kitten | חתול / חתולה | animal legs fur pet home ?small
+horse / pony | סוס / סוסה | animal legs fur farm big ?vehicle
+cow | פרה | animal legs fur farm big
+sheep | כבשה / כבש | animal legs fur farm
+chicken / hen | תרנגולת | animal farm ?fly ?food
+lion | אריה / אריות | animal legs fur danger ?big
+tiger | טיגריס / נמר | animal legs fur danger big ?water
+elephant | פיל / פילה | animal legs big ?danger ?water
+giraffe | ג'ירפה / גירפה | animal legs big fur
+monkey | קוף | animal fur
+bear | דוב | animal legs fur danger big
+rabbit / bunny | ארנב / ארנבת | animal legs fur ?pet ?farm ?small ?home
+mouse | עכבר | animal legs fur small ?home ?pet
+fish | דג | animal water ?pet ?food ?small ?home
+shark | כריש | animal water danger big
+whale | לווייתן | animal water big
+dolphin | דולפין | animal water ?big
+frog | צפרדע | animal water legs small
+turtle | צב | animal legs ?water ?pet ?small ?home
+snake | נחש | animal danger ?pet
+bird / parrot | ציפור / תוכי | animal fly small ?pet ?home
+eagle | נשר / עיט | animal fly danger
+penguin | פינגווין | animal water ?cold
+butterfly | פרפר | animal fly small
+bee | דבורה | animal fly small danger
+crocodile / alligator | תנין / קרוקודיל | animal legs water danger big
+camel | גמל | animal legs fur big ?vehicle ?farm
+apple | תפוח | food fruit sweet small round ?home
+banana | בננה | food fruit sweet small ?home
+watermelon | אבטיח | food fruit sweet round ?home ?cold
+tomato | עגבנייה / עגבניה | food fruit small round ?home
+carrot | גזר | food fruit small ?sweet ?home
+pizza | פיצה | food round hot ?home
+bread | לחם | food home
+ice cream | גלידה | food sweet cold ?home ?small
+chocolate | שוקולד | food sweet small home
+egg | ביצה | food small home ?round
+cake | עוגה | food sweet home ?round
+falafel | פלאפל | food small round hot
+coffee | קפה | drink hot home
+milk | חלב | drink home ?cold
+water | מים | drink nature water home ?cold
+car | מכונית / אוטו / רכב | vehicle wheels big ?electric ?danger
+bicycle / bike | אופניים | vehicle wheels ?electric ?play
+bus | אוטובוס | vehicle wheels big ?electric
+train | רכבת | vehicle wheels big electric
+airplane / plane | מטוס / אווירון | vehicle fly wheels big
+boat / ship | סירה / אונייה / ספינה | vehicle water big
+phone / smartphone | טלפון / סמארטפון / פלאפון | electric small home ?play ?read ?music
+computer / laptop | מחשב | electric home ?play ?read
+television / tv | טלוויזיה | electric home
+refrigerator / fridge | מקרר | electric home big cold
+lamp | מנורה | electric home ?hot
+guitar | גיטרה | music play home ?electric
+piano | פסנתר | music play home big
+drum | תוף / תופים | music play round ?home
+ball / football | כדור / כדורגל | play round ?small ?home
+book | ספר | read home small
+pencil / pen | עיפרון / עט / עפרון | read home small
+chair | כיסא / כסא | home ?legs
+table | שולחן | home legs ?big
+bed | מיטה | home big ?legs
+umbrella | מטרייה / מטריה | home
+key | מפתח | small home
+clock / watch | שעון | home round ?electric ?small ?worn
+shoe / shoes | נעל / נעליים | worn home
+hat | כובע | worn home ?round
+shirt | חולצה | worn home
+glasses | משקפיים | worn small home
+sun | שמש | nature round big hot ?danger
+moon | ירח | nature round big cold
+tree | עץ | nature big
+flower | פרח | nature small ?home
+mountain | הר | nature big ?cold
+snow | שלג | nature cold
+fire | אש | nature hot danger ?home

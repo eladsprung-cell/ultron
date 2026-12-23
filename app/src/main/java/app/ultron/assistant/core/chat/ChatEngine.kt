@@ -23,6 +23,7 @@ import app.ultron.assistant.core.brain.BrainRequest
 import app.ultron.assistant.core.brain.BrainTurn
 import app.ultron.assistant.core.command.ActionPicker
 import app.ultron.assistant.core.command.CommandEngine
+import app.ultron.assistant.core.game.GameHost
 import app.ultron.assistant.core.memory.MemoryRepository
 import app.ultron.assistant.core.names.NameMatcher
 import app.ultron.assistant.core.permission.AppPermission
@@ -112,6 +113,7 @@ class ChatEngine @Inject constructor(
     private val profile: CurrentProfile = CurrentProfile(),
     private val who: WhoSpeaks? = null,
     private val persona: PersonaTexts = PersonaTexts(),
+    private val game: GameHost? = null,
 ) {
     /** What the last command was about, for "and tomorrow?". */
     private var topic: ActionCall? = null
@@ -201,7 +203,7 @@ class ChatEngine @Inject constructor(
         listenJob = scope.launch {
             mutableState.update { it.copy(listening = true, heard = "", reply = if (followUp) it.reply else null, speechError = null, failed = false) }
             val current = settings.current()
-            val options = ListenOptions(current.speechLanguage, texts.screenLanguage, current.silenceSeconds, feed, waitSeconds = current.followUpSeconds.takeIf { followUp })
+            val options = ListenOptions(current.speechLanguage, texts.screenLanguage, current.silenceSeconds, feed, waitSeconds = (if (game?.listens == true) maxOf(current.followUpSeconds, GAME_SECONDS) else current.followUpSeconds).takeIf { followUp })
             try {
                 ears.listen(options).collect { event ->
                     when (event) {
@@ -224,7 +226,7 @@ class ChatEngine @Inject constructor(
 
     /** Someone else or a television may be talking, so without the wake word only a request counts. */
     private suspend fun isForUltron(text: String) =
-        FollowUps.read(text, liveTopic()) != null || Curses.isInsult(text) || FollowUps.isForUltron(text) || commands.think { parse(text) }.isNotEmpty()
+        game?.wants(text) == true || FollowUps.read(text, liveTopic()) != null || Curses.isInsult(text) || FollowUps.isForUltron(text) || commands.think { parse(text) }.isNotEmpty()
 
     /** Stops listening, thinking and speaking. Text that already arrived is kept. */
     fun stop() {
@@ -292,6 +294,7 @@ class ChatEngine @Inject constructor(
         startOverForNewPerson()
         val speak = spoken || settings.current().speakTypedReplies
         val mood = mood(text)
+        if (game?.active == true) game.hear(text, mood, actions.kids, commands.think { parse(text) }.isNotEmpty())?.let { said -> return play(text, said, speak, spoken) }
         val pointed = FollowUps.read(text, liveTopic())
         val calls = pointed?.takeIf { it.isNotEmpty() } ?: commands.think { parse(FollowUps.withName(text, liveTopic())) }
         // Something the user asked to remember may be a password. Do not keep it in the history.
@@ -346,7 +349,7 @@ class ChatEngine @Inject constructor(
             if (result is ActionResult.Done) remember(call)
             val plain = result?.let { texts.result(it, language) } ?: Cancelled.inLanguage(language)
             // Only a small thing that went well gets a remark. After a question, an error or something private, the plain words stay alone.
-            val reply = if (result is ActionResult.Done && !result.isPrivate && actions.find(call.id)?.needsConfirmation == false && call.id != "personality_set") persona.done(call.id, plain, language, mood) else plain
+            val reply = if (result is ActionResult.Done && !result.isPrivate && actions.find(call.id)?.needsConfirmation == false && call.id != "personality_set" && !call.id.startsWith("game")) persona.done(call.id, plain, language, mood) else plain
             chats.add(conversation, fromUser = false, text = reply, localOnly = true)
             mutableState.update { it.copy(reply = reply, replyIsPrivate = result !is ActionResult.Done || result.isPrivate) }
             if (speak) say(reply)
@@ -356,6 +359,17 @@ class ChatEngine @Inject constructor(
             quiet = quiet && result is ActionResult.Done && TALK_ON.any(call.id::startsWith)
         }
         if (quiet) continueTalk(spoken)
+    }
+
+    /** A turn of a game. It stays on the phone. */
+    private suspend fun play(text: String, said: LocalizedText, speak: Boolean, spoken: Boolean) {
+        val conversation = state.value.conversationId ?: chats.start(text).also { id -> mutableState.update { it.copy(conversationId = id) } }
+        val reply = said.inLanguage(languageOf(text))
+        chats.add(conversation, fromUser = true, text = text, localOnly = true)
+        chats.add(conversation, fromUser = false, text = reply, localOnly = true)
+        mutableState.update { it.copy(reply = reply) }
+        if (speak) say(reply)
+        if (game?.active == true) continueTalk(spoken)
     }
 
     /** Null means the user said no. */
@@ -436,7 +450,7 @@ class ChatEngine @Inject constructor(
 
     /** Listens once more without the wake word. Not for children. */
     private suspend fun continueTalk(spoken: Boolean) {
-        if (!spoken || actions.kids || settings.current().followUpSeconds == 0) return
+        if (!spoken || game?.listens != true && (actions.kids || game?.active == true || settings.current().followUpSeconds == 0)) return
         speaker.awaitQuiet()
         delay(ECHO_MILLIS) // The end of Ultron's own voice must not count as an answer.
         // In a job of its own, because listening ends the job of the answer.
@@ -515,10 +529,11 @@ class ChatEngine @Inject constructor(
         private const val MAX_CONTEXT_LETTERS = 12_000
         private const val REVEAL_MILLIS = 400L
         private const val ECHO_MILLIS = 250L
+        private const val GAME_SECONDS = 15
         private const val TOPIC_NANOS = 5 * 60_000_000_000L
         private const val CALM_NANOS = 15 * 60_000_000_000L
         /** After these, the microphone disturbs nothing. After a call, music or another app it could. */
-        private val TALK_ON = listOf("timer_", "alarm_", "reminder_", "weather", "calendar_", "list_", "current_", "battery_", "flashlight_", "brightness_", "calculate", "percent_of", "unit_convert", "currency", "news", "personality_", "world_time", "days_until")
+        private val TALK_ON = listOf("game_start", "timer_", "alarm_", "reminder_", "weather", "calendar_", "list_", "current_", "battery_", "flashlight_", "brightness_", "calculate", "percent_of", "unit_convert", "currency", "news", "personality_", "world_time", "days_until")
         val NothingToCancel = LocalizedText("אין משהו אחרון שאני יכול לבטל.", "There is nothing recent that I can take back.")
         val OnlyCommands = LocalizedText("במצב ילדים אני עוזר עם טיימר, פנס, שעה, מזג אוויר ועוד קצת.", "In Kids Mode I help with timers, the flashlight, the time, the weather and a few more things.")
         val Cancelled = LocalizedText("בסדר, לא עשיתי כלום.", "All right, I did nothing.")

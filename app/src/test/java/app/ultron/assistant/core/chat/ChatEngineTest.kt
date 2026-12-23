@@ -91,11 +91,12 @@ class ChatEngineTest {
     private val commands = CommandEngine().apply { thinking = kotlinx.coroutines.Dispatchers.Unconfined }
     private val ringing = Ringing()
 
+    private val game = app.ultron.assistant.core.game.GameHost(object : app.ultron.assistant.core.game.GameHost.Seen { override fun all() = emptySet<String>(); override fun set(keys: Set<String>) = Unit }, kotlin.random.Random(1)) { 0 }
     private val engine = ChatEngine(
         ChatRepository(dao), brain, commands, ActionPicker(commands, registry), registry,
         memories, settings, ears, speaker,
         object : VoiceInterrupt { override suspend fun awaitVoice(): Boolean = awaitCancellation() },
-        texts, ringing, scope,
+        texts, ringing, scope, game = game,
     )
 
     /** Talking on is off here, because the microphone of these tests says the same sentence again and again. */
@@ -121,6 +122,20 @@ class ChatEngineTest {
         assertEquals(listOf("Who was Newton", "And Einstein"), dao.saved.value.filter { it.fromUser }.map { it.text })
         assertNull(engine.state.value.speechError)
         assertFalse(engine.state.value.working || engine.state.value.listening)
+    }
+
+    @Test fun `a game goes on without the wake word, stays on the phone, and leaves commands alone`() = test {
+        game.start(app.ultron.assistant.core.game.GameKind.TRIVIA, app.ultron.assistant.core.game.Level.FAMILY, emptyList(), each = 2)
+        val said = ArrayDeque(listOf(SpeechEvent.Final("bananas"), SpeechEvent.Final("add milk to the shopping list"), SpeechEvent.Final("no idea")))
+        ears.next = kotlinx.coroutines.flow.flow { emit(said.removeFirst()) }
+        engine.listen() // Follow-up talk is off in the settings, and a game still listens.
+        advanceUntilIdle()
+        assertTrue(brain.requests.isEmpty())
+        assertEquals(1, dao.saved.value.count { "Added to the shopping list: milk" in it.text })
+        assertTrue(dao.saved.value.all { it.localOnly })
+        assertTrue(said.isEmpty())
+        assertFalse(game.active)
+        assertEquals(3, ears.asked)
     }
 
     @Test fun `thanks ends the conversation`() = test {

@@ -1,0 +1,51 @@
+# Games. The format is explained in Grammar.kt.
+let play = (lets play|let us play|play|start|host)
+let nplay = (בוא נשחק|בואי נשחק|בוא נשחק ב|נשחק|תתחיל|תתחילי|תתחיל משחק|תשחק איתי|תשחקי איתי|שחק איתי)
+
+[game_start]
+-> game=trivia
+en <play> [a game of|some] trivia
+en <play> [a game of|some] trivia with {players:text}
+en <play> trivia with {questions:number} questions
+he <nplay> [משחק] טריוויה
+he <nplay> [משחק] טריוויה עם {players:text}
+he <nplay> טריוויה עם {questions:number} שאלות
+-> game=truth_or_dare
+en <play> [a game of] truth or dare
+en <play> [a game of] truth or dare with {players:text}
+he <nplay> אמת או חובה
+he <nplay> אמת או חובה עם {players:text}
+-> game=truth_or_dare,level=family
+en <play> family truth or dare
+en <play> truth or dare [on] [the] family level
+he <nplay> אמת או חובה (משפחתי|ברמת משפחה)
+-> game=truth_or_dare,level=friends
+en <play> truth or dare [on] [the] friends level
+he <nplay> אמת או חובה ברמת חברים
+-> game=truth_or_dare,level=spicy
+en <play> spicy truth or dare
+en <play> truth or dare [on] [the] spicy level
+he <nplay> אמת או חובה (נועז|ברמה נועזת)
+-> game=i_think
+en <play> [a game of] (20|twenty) questions
+en think of something [and] [i will|ill|let me] guess [it]
+he <nplay> (20|עשרים) שאלות
+he (תחשוב|תחשבי) על משהו [ואני] (אנחש|אני אנחש)
+-> game=you_think
+en guess what i am thinking [of|about]
+en guess what im thinking [of|about]
+en i am thinking of something [guess what|guess what it is]
+en im thinking of something [guess what|guess what it is]
+he (תנחש|תנחשי|נחש|נחשי) על מה אני (חושב|חושבת)
+he (חשבתי|אני חושב|אני חושבת) על משהו [תנחש|תנחשי] [מה]
+
+[game_stop]
+en (end|stop|quit|finish) [the|this] game
+he (סיים|סיימי|תסיים|תסיימי|תפסיק|תפסיקי|עצור|עצרי) את המשחק
+
+[games_open]
+en (open|show) [me] [the] games [screen]
+en what games do you (have|know)
+en which games do you (have|know)
+he (תפתח|תפתחי|פתח|פתחי|תראה לי|תראי לי) את (המשחקים|מסך המשחקים)
+he (איזה|אילו) משחקים יש [לך]

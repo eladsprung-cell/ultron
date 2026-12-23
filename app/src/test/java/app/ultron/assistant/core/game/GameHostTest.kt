@@ -1,0 +1,169 @@
+package app.ultron.assistant.core.game
+
+import app.ultron.assistant.actions.GameActions
+import app.ultron.assistant.core.persona.Curses
+import app.ultron.assistant.core.persona.Mood
+import app.ultron.assistant.core.persona.Personality
+import kotlin.random.Random
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class GameHostTest {
+    private class Memory : GameHost.Seen { var keys = emptySet<String>(); override fun all() = keys; override fun set(keys: Set<String>) { this.keys = keys } }
+    private val seen = Memory()
+    private var time = 0L
+    private fun host(seed: Int = 1) = GameHost(seen, Random(seed)) { time }
+    private fun asked(host: GameHost) = host.state.value!!.last.english.let { said -> GameData.trivia.single { said.endsWith(it.question.english) } }
+
+    @Test fun `the files are complete, and every answer is accepted as an answer`() {
+        assertTrue(GameData.trivia.size >= 75)
+        assertEquals(GameData.trivia.size, GameData.trivia.map { it.question.english }.toSet().size)
+        GameData.trivia.forEach { one -> one.answers.forEach { assertTrue("${one.question.english}: $it", GameHost.fits(it, one.answers)) } }
+        for (level in Level.entries) for (dare in listOf(true, false)) assertEquals(10, GameData.cards.count { it.level == level && it.dare == dare })
+        val traits = GameData.traits.map { it.id }.toSet()
+        GameData.things.forEach { assertTrue("${it.name}", (it.yes + it.maybe).all(traits::contains) && it.yes.isNotEmpty()) }
+        (GameData.cards.map { it.text } + GameData.trivia.map { it.question }).forEach { assertFalse(it.english, Curses.has(it.english) || Curses.has(it.hebrew)) }
+    }
+
+    @Test fun `an answer of one question is not taken for another`() {
+        val wrong = GameData.trivia.flatMap { one -> GameData.trivia.filter { it !== one }.flatMap { other -> other.answers.filter { GameHost.fits(it, one.answers) }.map { Triple(one.question.english, one.answer.english, it) } } }
+            // The same word can be right for two questions.
+            .filter { (question, _, said) -> GameData.trivia.first { it.question.english == question }.answers.none { it.equals(said, ignoreCase = true) } }
+        assertTrue(wrong.joinToString("\n"), wrong.size <= 6)
+    }
+
+    @Test fun `nearly right is right, another number is not`() {
+        assertTrue(GameHost.fits("I think it's Shakespear", listOf("Shakespeare")))
+        assertTrue(GameHost.fits("זה איינשטין", listOf("איינשטיין")))
+        assertTrue(GameHost.fits("eight", listOf("8")))
+        assertTrue(GameHost.fits("שמונה", listOf("8")))
+        assertTrue(GameHost.fits("in 1969", listOf("1969")))
+        assertFalse(GameHost.fits("1968", listOf("1969")))
+        assertFalse(GameHost.fits("18", listOf("8")))
+        assertFalse(GameHost.fits("London", listOf("Paris")))
+    }
+
+    @Test fun `trivia with two players counts, says the answer and ends`() {
+        val host = host()
+        host.start(GameKind.TRIVIA, Level.FAMILY, listOf("Dani", "Noa"), each = 2)
+        assertTrue(host.state.value!!.last.english.contains("Dani:"))
+        host.hear(asked(host).answer.english)
+        assertEquals(listOf(1, 0), host.state.value!!.players.map { it.score })
+        assertTrue(host.state.value!!.last.english.contains("Noa:"))
+        val second = asked(host)
+        assertTrue(host.hear("bananas and more bananas")!!.english.contains(second.answer.english))
+        assertTrue(host.hear("skip")!!.english.contains("The answer"))
+        val end = host.hear("no idea")!!.english
+        assertTrue(end, end.contains("Dani 1") && end.contains("Dani wins"))
+        assertFalse(host.active)
+        assertNull(host.hear("Paris"))
+    }
+
+    @Test fun `questions do not come again until all were asked`() {
+        val host = host()
+        val all = mutableListOf<String>()
+        repeat(GameData.trivia.size / 5) { host.start(GameKind.TRIVIA, Level.FAMILY, emptyList(), 5); while (host.active) { all += asked(host).question.english; host.hear("skip") } }
+        assertEquals(all.size, all.toSet().size)
+        host.start(GameKind.TRIVIA, Level.FAMILY, emptyList(), 20)
+        assertTrue(host.active)
+    }
+
+    @Test fun `an ordinary command in the middle of a game is left alone`() {
+        val host = host()
+        host.start(GameKind.TRIVIA, Level.FAMILY, emptyList())
+        val before = host.state.value
+        assertNull(host.hear("set a timer for 5 minutes", isCommand = true))
+        assertEquals(before, host.state.value)
+        assertNotNull(host.hear("skip", isCommand = true))
+    }
+
+    @Test fun `truth or dare keeps the level, never listens to the truth, and anyone can skip`() {
+        val host = host()
+        for (level in Level.entries) {
+            host.start(GameKind.TRUTH_OR_DARE, level, listOf("דני", "נועה"))
+            repeat(12) { round ->
+                val text = host.hear(if (round % 2 == 0) "אמת" else "חובה")!!.english
+                assertTrue(text, GameData.cards.single { text.startsWith(it.text.english) }.let { it.level == level && it.dare == (round % 2 == 1) })
+                assertFalse(host.listens)
+                assertNull(host.hear("it was when I told my boss that"))
+                assertNotNull(host.hear(if (round % 3 == 0) "דלג" else "הבא"))
+                assertTrue(host.listens)
+            }
+        }
+    }
+
+    @Test fun `Kids Mode ends a game that is not for the family`() {
+        val host = host()
+        host.start(GameKind.TRUTH_OR_DARE, Level.SPICY, emptyList())
+        assertNull(host.hear("dare", kids = true))
+        assertFalse(host.active)
+        host.start(GameKind.TRUTH_OR_DARE, Level.FAMILY, emptyList())
+        assertNotNull(host.hear("dare", kids = true))
+    }
+
+    @Test fun `twenty questions, the player asks`() {
+        var seed = 0
+        val dog = generateSequence { host(seed++) }.first { it.start(GameKind.I_THINK, Level.FAMILY, emptyList()); GameHost(Memory(), Random(seed - 1)) { 0 }.let { twin -> twin.start(GameKind.I_THINK, Level.FAMILY, emptyList()); twin.hear("I give up")!!.english.contains(" dog") } }
+        assertEquals("Yes.", dog.hear("is it an animal")!!.english)
+        assertEquals("לא.", dog.hear("זה עובד על חשמל?")!!.hebrew)
+        assertEquals("כן.", dog.hear("יש לו פרווה?")!!.hebrew)
+        assertTrue(dog.hear("is it a cat")!!.english.startsWith("No, it is not"))
+        assertEquals(4, dog.state.value!!.asked)
+        assertTrue(dog.hear("does it like jazz")!!.english.contains("does not count"))
+        assertEquals(4, dog.state.value!!.asked)
+        assertTrue(dog.hear("זה כלב?")!!.hebrew.contains("אחרי 5"))
+        assertFalse(dog.active)
+    }
+
+    @Test fun `twenty questions ends after twenty`() {
+        val host = host()
+        host.start(GameKind.I_THINK, Level.FAMILY, emptyList())
+        repeat(19) { assertNotNull(host.hear("is it sweet")) ; assertTrue(host.active) }
+        assertTrue(host.hear("is it sweet")!!.english.contains("last question"))
+        assertFalse(host.active)
+    }
+
+    @Test fun `Ultron finds most things within twenty questions, also after one wrong answer`() {
+        fun play(thing: Thing, mistakeAt: Int?): Boolean {
+            val host = GameHost(Memory(), Random(3)) { 0 }
+            host.start(GameKind.YOU_THINK, Level.FAMILY, emptyList())
+            var turn = 0
+            while (host.active) {
+                val said = host.state.value!!.last.english.substringAfter(": ")
+                val trait = GameData.traits.find { it.question.english == said.substringAfter(": ").trim() || said.endsWith(it.question.english) }
+                val answer = if (trait == null) if (said.contains("guess: ${thing.name.english}.")) return true else "no" else if (trait.id in thing.maybe) "not sure" else if ((trait.id in thing.yes) != (turn == mistakeAt)) "yes" else "no"
+                turn++
+                host.hear(answer)
+            }
+            return false
+        }
+        val plain = GameData.things.count { play(it, null) }
+        val mistaken = GameData.things.count { play(it, 2) }
+        println("20 questions: found $plain of ${GameData.things.size}, with one wrong answer $mistaken")
+        assertTrue("$plain", plain >= GameData.things.size * 95 / 100)
+        assertTrue("$mistaken", mistaken >= GameData.things.size / 2)
+    }
+
+    @Test fun `a forgotten game is over, and the personality hosts`() {
+        val host = host()
+        host.start(GameKind.TRIVIA, Level.FAMILY, emptyList())
+        assertTrue(host.hear(asked(host).answer.hebrew, Mood(Personality.VILLAIN))!!.english.contains(Regex("mortal|this time|Impressive")))
+        time += GameHost.FORGET_MILLIS
+        assertFalse(host.active)
+        assertNull(host.hear("Paris"))
+        assertNull(host.state.value)
+    }
+
+    @Test fun `names and AI questions are read carefully`() {
+        assertEquals(listOf("Dani", "Noa", "Yossi"), GameActions.names("Dani, Noa and Yossi"))
+        assertEquals(listOf("דני", "נועה", "יוסי"), GameActions.names("דני, נועה ויוסי"))
+        val read = AiTrivia.read("Here are questions:\n1. Who wrote Hamlet? | Shakespeare | William Shakespeare\nbad line\nx | y")
+        assertEquals(1, read.size)
+        assertTrue(read[0].ai)
+        assertTrue(GameHost.fits("shakespeare", read[0].answers))
+    }
+}

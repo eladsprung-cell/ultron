@@ -1,0 +1,61 @@
+# F = family, FR = friends, S = spicy, then truth or dare | English | Hebrew. Never sexual, dangerous, illegal or humiliating.
+F truth | What is the funniest thing that happened to you this week? | מה הדבר הכי מצחיק שקרה לך השבוע?
+F truth | Which food could you eat every day? | איזה אוכל היה אפשר לאכול כל יום בלי להתעייף ממנו?
+F truth | What were you afraid of when you were little? | ממה היה לך פחד בגיל קטן?
+F truth | Which superpower would you choose, and what would you do with it first? | איזה כוח על היה כיף לקבל, ומה הדבר הראשון שהיה קורה איתו?
+F truth | What is the best present you ever got? | מה המתנה הכי טובה שקיבלת?
+F truth | Which animal are you most like, and why? | לאיזו חיה יש אופי כמו שלך, ולמה?
+F truth | What are you really good at? | במה יש לך כישרון אמיתי?
+F truth | What makes you laugh every time? | מה תמיד מצחיק אותך?
+F truth | Who in this room would survive longest on a desert island? | מי בחדר היה מחזיק הכי הרבה זמן על אי בודד?
+F truth | What did you dream about lately? | מה היה החלום האחרון שזכור לך?
+F dare | Talk like a robot until your next turn. | לדבר כמו רובוט עד התור הבא.
+F dare | Make three animal sounds and let the others guess them. | לעשות קולות של שלוש חיות, והשאר מנחשים.
+F dare | Sing one line of a song as an opera singer. | לשיר שורה אחת משיר בסגנון אופרה.
+F dare | Say something kind to everyone in the room. | לומר משהו טוב לכל מי שבחדר.
+F dare | Dance for 15 seconds without music. | לרקוד 15 שניות בלי מוזיקה.
+F dare | Show your best superhero pose. | להראות את תנוחת גיבור העל הכי טובה שלך.
+F dare | Tell a joke. If nobody laughs, tell another one. | לספר בדיחה. אם אף אחד לא צוחק, לספר עוד אחת.
+F dare | Walk to the other side of the room in slow motion. | ללכת לצד השני של החדר בהילוך איטי.
+F dare | Say the alphabet backwards as far as you can. | לומר את האלף בית מהסוף להתחלה, עד איפה שמצליחים.
+F dare | Tell a very serious weather forecast for this room. | להקריא תחזית מזג אוויר רצינית מאוד לחדר הזה.
+FR truth | What is the silliest thing you ever bought? | מה הדבר הכי מיותר שקנית אי פעם?
+FR truth | Which song do you love but do not admit it? | איזה שיר יש לך בלב, אבל לא נעים להודות בזה?
+FR truth | What was your worst haircut? | מה הייתה התספורת הכי גרועה שלך?
+FR truth | What is the longest you wore the same socks? | מה השיא שלך בלבישת אותם גרביים?
+FR truth | Which habit of yours annoys other people? | איזה הרגל שלך מעצבן אחרים?
+FR truth | What did you break and never tell anyone about? | מה נשבר בגללך בלי שאף אחד ידע?
+FR truth | Who here gives the best advice? | מי כאן נותן את העצות הכי טובות?
+FR truth | What is the strangest food you like? | מה האוכל הכי מוזר שטעים לך?
+FR truth | What did you believe for far too long as a child? | באיזה דבר מצחיק האמנת יותר מדי שנים בתור ילד או ילדה?
+FR truth | What would your phone say about you? | מה הטלפון שלך היה מספר עליך?
+FR dare | Imitate someone in the room until the others guess who it is. | לחקות מישהו מהחדר עד שמנחשים מי זה.
+FR dare | Speak only in questions until your next turn. | לדבר רק בשאלות עד התור הבא.
+FR dare | Sell the nearest object to the group in 30 seconds. | למכור לכולם את החפץ הכי קרוב, ב-30 שניות.
+FR dare | Read the last thing you searched for as if it was breaking news. You may choose another one if it is private. | להקריא את החיפוש האחרון שלך כמו מבזק חדשות. אם הוא פרטי, מותר לבחור אחר.
+FR dare | Make up a rap about the person on your right. Keep it friendly. | להמציא ראפ על מי שיושב מימין. בפרגון.
+FR dare | Hold a plank for 20 seconds, or make up a dance move. | להחזיק פלאנק 20 שניות, או להמציא צעד ריקוד.
+FR dare | Tell a story with the words "pickle", "elephant" and "Tuesday". | לספר סיפור עם המילים "מלפפון חמוץ", "פיל" ו"יום שלישי".
+FR dare | Talk with an accent for two turns. | לדבר במבטא מומצא במשך שני תורות.
+FR dare | Let the group choose a pose, and hold it for 20 seconds. | לתת לכולם לבחור לך תנוחת פסל, ולהחזיק אותה 20 שניות.
+FR dare | Give a thank-you speech as if you just won a prize for sleeping. | לנאום נאום תודה, כאילו זכית עכשיו בפרס על שינה.
+S truth | What was the most embarrassing message you sent to the wrong person? | מה ההודעה הכי מביכה ששלחת לאדם הלא נכון?
+S truth | Who was your first crush? A first name is enough, or a hint. | מי היה הקראש הראשון שלך? מספיק שם פרטי או רמז.
+S truth | What was your most awkward date or first meeting? | מה היה הדייט או המפגש הראשון הכי מביך שלך?
+S truth | What was the last little lie you told? | מה היה השקר הקטן האחרון שלך?
+S truth | Which excuse do you use to get out of plans? | באיזה תירוץ נוח לך להשתמש כדי להתחמק מתוכניות?
+S truth | What do you do when nobody is looking? | מה קורה אצלך כשאף אחד לא רואה?
+S truth | Whose profile did you look at for too long? | בפרופיל של מי הסתכלת יותר מדי זמן?
+S truth | What is the worst present you got and pretended to like? | מה המתנה הכי גרועה שקיבלת, עם חיוך מזויף?
+S truth | What would you not want your mother to know? Something small. | מה עדיף שאמא שלך לא תדע? משהו קטן.
+S truth | What was your cringiest phase? | מה הייתה התקופה הכי מביכה שלך?
+S dare | Give a love speech to a piece of furniture. | לנאום נאום אהבה לרהיט.
+S dare | Show the oldest selfie you are willing to show. | להראות את הסלפי הכי ישן שלא נורא להראות.
+S dare | Sing the chorus of a love song to the ceiling, with feeling. | לשיר לתקרה פזמון של שיר אהבה, עם רגש.
+S dare | Act out your walk when you think someone is watching. | להדגים את ההליכה שלך כשנדמה לך שמסתכלים עליך.
+S dare | Let the group ask one question, and answer it with a completely straight face. | לתת לכולם לשאול שאלה אחת, ולענות בפנים רציניות לגמרי.
+S dare | Act out the most dramatic breakup with a pillow. | לשחק את הפרידה הכי דרמטית שיש, עם כרית.
+S dare | Describe yourself as if you were an advertisement for a used car. | לתאר את עצמך כמו מודעה למכירת רכב יד שנייה.
+S dare | Do your best model walk across the room. | לעשות הליכת דוגמנות לאורך החדר.
+S dare | Read a boring text aloud as if it was very romantic. | להקריא טקסט משעמם כאילו הוא רומנטי מאוד.
+S dare | Tell the group three compliments about yourself without laughing. | לתת לעצמך שלוש מחמאות בקול, בלי לצחוק.

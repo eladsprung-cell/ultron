@@ -375,6 +375,7 @@ class AppScreensTest {
             Triple(R.string.settings_offline, R.string.offline_works_title, "offline"),
             Triple(R.string.taught_title, R.string.taught_what, "taught"),
             Triple(R.string.transit_title, R.string.transit_what, "transit"),
+            Triple(R.string.games_title, R.string.games_what, "games"),
             Triple(R.string.helper_title, R.string.helper_what, "helper"),
             Triple(R.string.extras, R.string.extras_name_note, "extras"),
             Triple(R.string.routines, R.string.routines_none, "routines"),

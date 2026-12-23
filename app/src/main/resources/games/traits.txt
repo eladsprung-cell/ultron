@@ -1,0 +1,27 @@
+# id | question | question in Hebrew | words in a player's question that mean this trait, separated by " or "
+animal | Is it an animal? | זה בעל חיים? | \banimals?\b or \balive\b or \bliving\b or \bcreature\b or בעל חיים or בעלי חיים or (?<![א-ת])ה?חיה(?![א-ת]) or (?<![א-ת])חי(?![א-ת])
+drink | Do people drink it? | שותים את זה? | \bdrinks?\b or \bliquid\b or שותים or לשתות or משקה or נוזל
+fruit | Is it a fruit or a vegetable? | זה פרי או ירק? | \bfruits?\b or \bvegetables?\b or (?<![א-ת])פרי(?![א-ת]) or (?<![א-ת])ירק(?![א-ת])
+sweet | Is it sweet? | זה מתוק? | \bsweet\b or \bdessert\b or מתוק or קינוח
+food | Do people eat it? | אוכלים את זה? | \beat it\b or \bfood\b or \bedible\b or \bpeople eat\b or אוכלים or לאכול or אוכל or מאכל
+fly | Can it fly? | זה יכול לעוף? | \bfly\b or \bflies\b or \bwings?\b or לעוף or (?<![א-ת])עף(?![א-ת]) or טס or כנפיים
+water | Is it in the water a lot? | זה נמצא הרבה במים? | \bwater\b or \bswims?\b or \bsea\b or \bocean\b or במים or בים or שוחה or לשחות
+legs | Does it have four legs? | יש לזה ארבע רגליים? | \blegs?\b or רגליים
+fur | Does it have fur or hair? | יש לזה פרווה או שיער? | \bfur(?:ry)?\b or \bhair(?:y)?\b or פרווה or שיער or פרוותי
+pet | Do people keep it at home as a pet? | מגדלים את זה בבית כחיית מחמד? | \bpets?\b or חיית מחמד
+farm | Is it a farm animal? | זאת חיה של משק? | \bfarm\b or משק or חווה
+danger | Can it be dangerous? | זה יכול להיות מסוכן? | \bdangerous\b or \bdanger\b or \bpredator\b or \bbites?\b or מסוכן or מסוכנת or טורף or נושך
+vehicle | Do people ride or travel in it? | נוסעים בזה? | \bvehicle\b or \bride\b or \btravel\b or \bdrive\b or \btransport\b or נוסעים or כלי תחבורה or כלי רכב or רוכבים
+wheels | Does it have wheels? | יש לזה גלגלים? | \bwheels?\b or גלגלים
+electric | Does it use electricity or a battery? | זה עובד על חשמל או סוללה? | \belectric(?:ity|al)?\b or \bbattery\b or \bplug\b or \belectronic\b or חשמל or חשמלי or סוללה or אלקטרוני
+worn | Do people wear it? | לובשים או נועלים את זה? | \bwear\b or \bworn\b or \bclothes\b or \bclothing\b or לובשים or ללבוש or נועלים or חובשים or בגד
+music | Does it make music? | זה משמיע מוזיקה? | \bmusic\b or \binstrument\b or מוזיקה or כלי נגינה or מנגנים
+play | Do people play with it? | משחקים בזה? | \bplay\b or \btoy\b or \bsports?\b or \bgame\b or משחקים or צעצוע or ספורט or משחק
+read | Do people read or write with it? | קוראים או כותבים בזה? | \bread\b or \bwrite\b or \bpaper\b or קוראים or כותבים or לקרוא or לכתוב or נייר
+nature | Is it a part of nature, but not an animal? | זה חלק מהטבע, אבל לא בעל חיים? | \bnature\b or \bnatural\b or \bsky\b or \bspace\b or \bplant\b or \bgrows?\b or טבע or שמיים or חלל or צמח or גדל
+big | Is it bigger than a person? | זה יותר גדול מבן אדם? | \bbig(?:ger)?\b or \blarge(?:r)?\b or \bhuge\b or גדול or גדולה or ענק
+small | Does it fit in one hand? | זה נכנס ביד אחת? | \bsmall(?:er)?\b or \btiny\b or \bin (?:my|your|one|a) hand\b or \bhold\b or קטן or קטנה or ביד
+round | Is it round? | זה עגול? | \bround\b or \bball shaped\b or עגול or עגולה
+home | Is it usually found in a home? | זה נמצא בדרך כלל בבית? | \b(?:at|in a|in the|in my) (?:home|house|room|kitchen)\b or \bindoors?\b or \binside\b or \bfurniture\b or בבית or בחדר or במטבח or רהיט or במקרר
+hot | Is it hot? | זה חם? | \bhot\b or \bwarm\b or (?<![א-ת])חם(?![א-ת]) or חמה
+cold | Is it cold? | זה קר? | \bcold\b or \bfrozen\b or \bice\b or (?<![א-ת])קר(?![א-ת]) or קרה or קפוא

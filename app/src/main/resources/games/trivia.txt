@@ -1,0 +1,80 @@
+# question | answers separated by / (the first one is told) | question in Hebrew | answers in Hebrew
+Which planet is the largest in our solar system? | Jupiter | מהו כוכב הלכת הגדול ביותר במערכת השמש? | צדק / יופיטר
+Which planet is the closest to the Sun? | Mercury | איזה כוכב לכת הכי קרוב לשמש? | חמה / כוכב חמה / מרקורי
+Which planet is known as the Red Planet? | Mars | איזה כוכב לכת נקרא הכוכב האדום? | מאדים / מארס
+Which planet is famous for its big bright rings? | Saturn | איזה כוכב לכת מפורסם בזכות הטבעות הבהירות שלו? | שבתאי / סטורן
+What is the capital of France? | Paris | מהי בירת צרפת? | פריז / פריס
+What is the capital of Japan? | Tokyo | מהי בירת יפן? | טוקיו
+What is the capital of Italy? | Rome | מהי בירת איטליה? | רומא
+What is the capital of Australia? | Canberra | מהי בירת אוסטרליה? | קנברה
+What is the capital of Canada? | Ottawa | מהי בירת קנדה? | אוטווה / אוטאווה
+What is the capital of Egypt? | Cairo | מהי בירת מצרים? | קהיר
+What is the capital of Greece? | Athens | מהי בירת יוון? | אתונה
+What is the capital of Spain? | Madrid | מהי בירת ספרד? | מדריד
+What is the capital of Germany? | Berlin | מהי בירת גרמניה? | ברלין
+What is the largest ocean on Earth? | the Pacific / Pacific / Pacific Ocean | מהו האוקיינוס הגדול ביותר בעולם? | האוקיינוס השקט / השקט / פסיפי
+What is the highest mountain above sea level? | Everest / Mount Everest | מהו ההר הגבוה ביותר מעל פני הים? | אוורסט / האוורסט / הר האוורסט
+On which continent is the Sahara desert? | Africa | באיזו יבשת נמצא מדבר סהרה? | אפריקה
+Which continent is the coldest? | Antarctica | איזו יבשת היא הקרה ביותר? | אנטארקטיקה / אנטרקטיקה
+Which country is shaped like a boot? | Italy | איזו מדינה נראית במפה כמו מגף? | איטליה
+In which country are the pyramids of Giza? | Egypt | באיזו מדינה נמצאות הפירמידות של גיזה? | מצרים
+In which city is the Eiffel Tower? | Paris | באיזו עיר נמצא מגדל אייפל? | פריז / פריס
+In which city is the Colosseum? | Rome | באיזו עיר נמצא הקולוסיאום? | רומא
+In which country is Machu Picchu? | Peru | באיזו מדינה נמצאת מאצ'ו פיצ'ו? | פרו
+What is the lowest place on land on Earth? | the Dead Sea / Dead Sea | מהו המקום היבשתי הנמוך ביותר בעולם? | ים המלח
+What is the southernmost city in Israel? | Eilat | מהי העיר הדרומית ביותר בישראל? | אילת
+Which sea in Israel is really a freshwater lake? | the Sea of Galilee / Sea of Galilee / Kinneret / Lake Kinneret | איזה "ים" בישראל הוא בעצם אגם של מים מתוקים? | הכנרת / כנרת / ים כנרת
+Who was the first Prime Minister of Israel? | David Ben-Gurion / Ben Gurion | מי היה ראש הממשלה הראשון של ישראל? | דוד בן גוריון / בן גוריון
+In which year was the State of Israel founded? | 1948 | באיזו שנה קמה מדינת ישראל? | 1948
+How many legs does a spider have? | 8 | כמה רגליים יש לעכביש? | 8
+How many legs does an insect have? | 6 | כמה רגליים יש לחרק? | 6
+How many arms does an octopus have? | 8 | כמה זרועות יש לתמנון? | 8
+How many hearts does an octopus have? | 3 | כמה לבבות יש לתמנון? | 3
+What is the largest animal in the world? | the blue whale / blue whale / whale | מהו בעל החיים הגדול ביותר בעולם? | לווייתן כחול / הלווייתן הכחול / לוויתן / לווייתן
+What is the tallest animal in the world? | the giraffe / giraffe | מהו בעל החיים הגבוה ביותר בעולם? | ג'ירפה / גירפה
+What is the fastest animal on land? | the cheetah / cheetah | מהו בעל החיים המהיר ביותר ביבשה? | ברדלס / צ'יטה
+What is the largest bird in the world? | the ostrich / ostrich | מהי הציפור הגדולה ביותר בעולם? | יען / היען / בת יענה
+Which animal lives mostly on bamboo? | the giant panda / panda | איזו חיה אוכלת בעיקר במבוק? | פנדה / פנדה ענקית
+What do caterpillars turn into? | butterflies / butterfly / moth / moths | למה הופך זחל כשהוא גדל? | פרפר / פרפרים / עש
+What do bees make that people eat? | honey | מה דבורים מכינות שאנשים אוכלים? | דבש
+How many bones does an adult human usually have? | 206 | כמה עצמות יש בדרך כלל לאדם מבוגר? | 206
+What is the largest organ of the human body? | the skin / skin | מהו האיבר הגדול ביותר בגוף האדם? | העור / עור
+Which organ pumps the blood? | the heart / heart | איזה איבר מזרים את הדם בגוף? | הלב / לב
+How many teeth does an adult usually have, with the wisdom teeth? | 32 | כמה שיניים יש בדרך כלל למבוגר, כולל שיני הבינה? | 32
+What gas do people need to breathe to live? | oxygen | איזה גז אנחנו חייבים לנשום כדי לחיות? | חמצן
+What is the chemical formula of water? | H2O / H 2 O | מהי הנוסחה הכימית של מים? | H2O / אייץ' שתיים או
+What is the chemical symbol for gold? | Au / A U | מהו הסימן הכימי של זהב? | Au / איי יו
+Which metal is liquid at room temperature? | mercury | איזו מתכת נוזלית בטמפרטורת החדר? | כספית
+At how many degrees Celsius does water boil at sea level? | 100 | בכמה מעלות צלזיוס רותחים מים בגובה פני הים? | 100
+At how many degrees Celsius does water freeze? | 0 / zero | בכמה מעלות צלזיוס קופאים מים? | 0 / אפס
+What force pulls things down to the ground? | gravity | איזה כוח מושך דברים אל הקרקע? | כוח הכבידה / כבידה / גרביטציה / כוח המשיכה
+What is the closest star to Earth? | the Sun / Sun | מהו הכוכב הקרוב ביותר לכדור הארץ? | השמש / שמש
+Who was the first person to walk on the Moon? | Neil Armstrong / Armstrong | מי היה האדם הראשון שהלך על הירח? | ניל ארמסטרונג / ארמסטרונג
+In which year did people first walk on the Moon? | 1969 | באיזו שנה הלכו בני אדם לראשונה על הירח? | 1969
+Who painted the Mona Lisa? | Leonardo da Vinci / da Vinci / Leonardo | מי צייר את המונה ליזה? | לאונרדו דה וינצ'י / דה וינצ'י / לאונרדו
+Who painted The Starry Night? | Vincent van Gogh / van Gogh | מי צייר את "ליל כוכבים"? | וינסנט ואן גוך / ואן גוך / ון גוך
+Who wrote Romeo and Juliet? | William Shakespeare / Shakespeare | מי כתב את "רומיאו ויוליה"? | ויליאם שייקספיר / שייקספיר / שקספיר
+Who wrote the Harry Potter books? | J. K. Rowling / Rowling | מי כתבה את ספרי הארי פוטר? | ג'יי קיי רולינג / רולינג
+Which scientist is famous for the theory of relativity? | Albert Einstein / Einstein | איזה מדען מפורסם בזכות תורת היחסות? | אלברט איינשטיין / איינשטיין
+How many days are there in a leap year? | 366 | כמה ימים יש בשנה מעוברת לועזית? | 366
+How many minutes are there in two hours? | 120 | כמה דקות יש בשעתיים? | 120
+How many seconds are there in an hour? | 3600 | כמה שניות יש בשעה? | 3600
+How many sides does a hexagon have? | 6 | כמה צלעות יש למשושה? | 6
+How many sides does an octagon have? | 8 | כמה צלעות יש למתומן? | 8
+How many degrees are there in a right angle? | 90 | כמה מעלות יש בזווית ישרה? | 90
+What is 12 times 12? | 144 | כמה זה 12 כפול 12? | 144
+What is the smallest prime number? | 2 | מהו המספר הראשוני הקטן ביותר? | 2
+How many squares are there on a chessboard, counting only the small ones? | 64 | כמה משבצות קטנות יש על לוח שחמט? | 64
+How many players of one team are on the field in football? | 11 | כמה שחקנים של קבוצה אחת נמצאים על המגרש בכדורגל? | 11
+How many players of one team are on the court in basketball? | 5 | כמה שחקנים של קבוצה אחת נמצאים על המגרש בכדורסל? | 5
+How many rings are on the Olympic flag? | 5 | כמה טבעות יש על הדגל האולימפי? | 5
+How many strings does a standard guitar have? | 6 | כמה מיתרים יש לגיטרה רגילה? | 6
+How many keys does a standard piano have? | 88 | כמה קלידים יש לפסנתר רגיל? | 88
+Which color do you get when you mix blue and yellow paint? | green | איזה צבע מקבלים כשמערבבים צבע כחול וצהוב? | ירוק
+Which color do you get when you mix red and white paint? | pink | איזה צבע מקבלים כשמערבבים צבע אדום ולבן? | ורוד
+How many candles are lit in a menorah on the last night of Hanukkah, with the shamash? | 9 | כמה נרות דולקים בחנוכייה בערב האחרון של חנוכה, כולל השמש? | 9
+On which holiday do Jews eat matzah? | Passover / Pesach | באיזה חג אוכלים מצות? | פסח
+From which grain is most bread made? | wheat | מאיזה דגן עושים את רוב הלחם? | חיטה
+Which fruit is dried to make raisins? | grapes / grape | איזה פרי מייבשים כדי להכין צימוקים? | ענבים / ענב
+Which country is the largest in the world by area? | Russia | מהי המדינה הגדולה ביותר בעולם בשטחה? | רוסיה
+What is the smallest country in the world? | Vatican City / the Vatican / Vatican | מהי המדינה הקטנה ביותר בעולם? | הוותיקן / ותיקן / קריית הוותיקן / וותיקן

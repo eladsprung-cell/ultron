@@ -106,6 +106,10 @@ data class UltronSettings(
     val askPictures: Boolean = true,
     /** Learning tasks by watching, and repeating them. */
     val teachTasks: Boolean = true,
+    /** Trivia, Truth or Dare and 20 Questions. */
+    val games: Boolean = true,
+    /** New trivia questions from Gemini. */
+    val gameAi: Boolean = false,
     /** Buses, trains and trips. */
     val transit: Boolean = true,
     /** Live positions from Open Bus. Off means only the timetable. */
@@ -195,6 +199,8 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[ownText(MY_NAME)] = new.myName
             saved[ASK_PICTURES] = new.askPictures
             saved[TEACH_TASKS] = new.teachTasks
+            saved[GAMES] = new.games
+            saved[GAME_AI] = new.gameAi
             saved[TRANSIT] = new.transit
             saved[TRANSIT_LIVE] = new.transitLive
             saved[TRANSIT_SPARE] = new.transitSpare
@@ -263,6 +269,8 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             myName = saved[ownText(MY_NAME)] ?: defaults.myName,
             askPictures = saved[ASK_PICTURES] ?: defaults.askPictures,
             teachTasks = saved[TEACH_TASKS] ?: defaults.teachTasks,
+            games = saved[GAMES] ?: defaults.games,
+            gameAi = saved[GAME_AI] ?: defaults.gameAi,
             transit = saved[TRANSIT] ?: defaults.transit,
             transitLive = saved[TRANSIT_LIVE] ?: defaults.transitLive,
             transitSpare = saved[TRANSIT_SPARE] ?: defaults.transitSpare,
@@ -292,6 +300,8 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val HELPER_SKIPPED = stringSetPreferencesKey("helper_skipped")
         val ASK_PICTURES = booleanPreferencesKey("ask_pictures")
         val TEACH_TASKS = booleanPreferencesKey("teach_tasks")
+        val GAMES = booleanPreferencesKey("games")
+        val GAME_AI = booleanPreferencesKey("game_ai")
         val TRANSIT = booleanPreferencesKey("transit")
         val TRANSIT_LIVE = booleanPreferencesKey("transit_live")
         val TRANSIT_SPARE = intPreferencesKey("transit_spare")

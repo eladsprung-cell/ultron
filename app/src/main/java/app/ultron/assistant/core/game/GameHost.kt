@@ -1,0 +1,307 @@
+package app.ultron.assistant.core.game
+
+import android.content.Context
+import androidx.core.content.edit
+import app.ultron.assistant.core.action.LocalizedText
+import app.ultron.assistant.core.chat.parseYesNo
+import app.ultron.assistant.core.command.parseNumber
+import app.ultron.assistant.core.command.words
+import app.ultron.assistant.core.names.NameMatcher
+import app.ultron.assistant.core.persona.Mood
+import app.ultron.assistant.core.persona.Personality
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlin.math.abs
+import kotlin.math.pow
+import kotlin.random.Random
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+
+enum class GameKind(val title: LocalizedText) {
+    TRIVIA(LocalizedText("טריוויה", "Trivia")),
+    TRUTH_OR_DARE(LocalizedText("אמת או חובה", "Truth or Dare")),
+    /** Ultron thinks of something and the players ask. */
+    I_THINK(LocalizedText("20 שאלות: אולטרון חושב על משהו", "20 Questions: Ultron thinks of something")),
+    /** A player thinks of something and Ultron asks. */
+    YOU_THINK(LocalizedText("20 שאלות: אולטרון מנחש", "20 Questions: Ultron guesses")),
+}
+
+data class Player(val name: String, val score: Int = 0)
+
+/** What the screen shows. [last] is the last thing that Ultron said. */
+data class GameState(val kind: GameKind, val level: Level, val players: List<Player>, val turn: Int = 0, val asked: Int = 0, val questions: Int = 0, val last: LocalizedText)
+
+/** Leads the games. It gets every sentence while a game is on, and leaves alone what is not about the game. */
+@Singleton
+class GameHost internal constructor(private val seen: Seen, private val random: Random, private val clock: () -> Long) {
+    @Inject constructor(@ApplicationContext context: Context) : this(FileSeen(context), Random.Default, System::currentTimeMillis)
+
+    /** Which questions were already asked, so that the next game brings new ones. */
+    interface Seen { fun all(): Set<String>; fun set(keys: Set<String>) }
+    private class FileSeen(context: Context) : Seen {
+        private val file = context.getSharedPreferences("games", Context.MODE_PRIVATE)
+        override fun all(): Set<String> = file.getStringSet("seen", emptySet()).orEmpty()
+        override fun set(keys: Set<String>) = file.edit { putStringSet("seen", keys) }
+    }
+
+    private val mutable = MutableStateFlow<GameState?>(null)
+    val state: StateFlow<GameState?> = mutable
+    private var heardAt = 0L
+
+    /** A game that nobody touched for a while is over, so that a question the next day is not an answer. */
+    val active: Boolean get() = mutable.value != null && clock() - heardAt < FORGET_MILLIS
+
+    /** Whether to go on listening without the wake word. An answer to a truth is for the friends and not for Ultron. */
+    val listens: Boolean get() = active && card == null
+
+    /** Without the wake word, long sentences are people who talk with each other. */
+    fun wants(text: String) = listens && words(text).size <= 12
+
+    private var deck = ArrayDeque<Trivia>()
+    private var trivia: Trivia? = null
+    private var card: Card? = null
+    private var secret: Thing? = null
+    private var question: LocalizedText? = null
+    private var asking: Trait? = null
+    private var guess: Thing? = null
+    private val known = LinkedHashMap<String, Double>()
+    private val ruledOut = mutableSetOf<Thing>()
+
+    fun start(kind: GameKind, level: Level, names: List<String>, each: Int = 5, extra: List<Trivia> = emptyList()): LocalizedText {
+        val players = names.distinct().take(MOST_PLAYERS).ifEmpty { listOf("") }.map(::Player)
+        heardAt = clock()
+        trivia = null; card = null; secret = null; asking = null; guess = null; question = null
+        known.clear(); ruledOut.clear()
+        val questions = if (kind == GameKind.TRIVIA) each.coerceIn(1, 20) * players.size else 20
+        mutable.value = GameState(kind, level, players, questions = questions, last = kind.title)
+        val opening = when (kind) {
+            GameKind.TRIVIA -> {
+                deck = ArrayDeque(deal(GameData.trivia, questions - extra.size, { it.question.english }).plus(extra).shuffled(random))
+                val length = if (questions == 1) t("שאלה אחת", "one question") else t("$questions שאלות", "$questions questions")
+                t("משחקים טריוויה, ${length.hebrew}. אפשר לומר \"דלג\" או \"סיים את המשחק\".", "Let's play trivia, ${length.english}. You can say \"skip\" or \"end the game\".") + nextTrivia()
+            }
+            GameKind.TRUTH_OR_DARE -> t("משחקים אמת או חובה, ברמת ${level.title.hebrew}. תמיד מותר לומר \"דלג\".", "Let's play truth or dare, level ${level.title.english}. You can always say \"skip\".") + truthOrDare()
+            GameKind.I_THINK -> {
+                secret = GameData.things.random(random)
+                t("חשבתי על משהו. יש 20 שאלות של כן ולא. למשל: זה בעל חיים? אפשר גם לומר \"אני מוותר\".", "I am thinking of something. You have 20 yes or no questions. For example: is it an animal? You can also say \"I give up\".")
+            }
+            GameKind.YOU_THINK -> t("צריך לחשוב על חיה, חפץ, אוכל או משהו בטבע, ולא לגלות לי. עונים כן, לא או לא בטוח.", "Think of an animal, an object, a food or something in nature, and do not tell me. Answer yes, no or not sure.") + nextGuess()
+        }
+        return opening.also(::remember)
+    }
+
+    fun stop(): LocalizedText {
+        val now = mutable.value ?: return t("אין משחק פתוח.", "No game is on.")
+        val told = when (now.kind) {
+            GameKind.TRIVIA -> scores(now)
+            GameKind.I_THINK -> secret?.let { t("זה היה ${it.name.hebrew}.", "It was: ${it.name.english}.") }
+            else -> null
+        }
+        end()
+        return t("סיימנו את המשחק.", "The game is over.") + told
+    }
+
+    private fun end() { mutable.value = null; trivia = null; card = null; secret = null; asking = null; guess = null; question = null; deck.clear() }
+
+    /** Null when the sentence is not about the game. [isCommand] tells whether Ultron would understand it as an ordinary command. */
+    fun hear(text: String, mood: Mood = Mood(), kids: Boolean = false, isCommand: Boolean = false): LocalizedText? {
+        if (!active) { if (mutable.value != null) end(); return null }
+        val now = mutable.value ?: return null
+        if (kids && now.level != Level.FAMILY) { end(); return null }
+        val said = text.trim().trim('.', '!', ',', ' ')
+        if (END.containsMatchIn(said)) return stop()
+        val reply = when {
+            SCORE.containsMatchIn(said) -> if (now.kind == GameKind.TRIVIA) scores(now) else t("במשחק הזה אין ניקוד.", "There is no score in this game.")
+            AGAIN.matches(said) -> question ?: now.last
+            now.kind == GameKind.TRIVIA -> trivia(said, now, mood, isCommand)
+            now.kind == GameKind.TRUTH_OR_DARE -> truthOrDare(said, now)
+            now.kind == GameKind.I_THINK -> answer(said, now, mood, isCommand)
+            else -> listen(said, now)
+        } ?: return null
+        heardAt = clock()
+        remember(reply)
+        return reply
+    }
+
+    private fun remember(told: LocalizedText) { mutable.value = mutable.value?.copy(last = told) }
+
+    // Trivia
+
+    private fun nextTrivia(): LocalizedText {
+        val now = mutable.value!!
+        val next = deck.removeFirstOrNull() ?: return scores(now, final = true).also { end() }
+        trivia = next
+        mutable.value = now.copy(asked = now.asked + 1)
+        val mark = if (next.ai) t("שאלה מהבינה המלאכותית, אולי עם טעות.", "A question by the AI, so it can be wrong.") else null
+        return (called(now)?.let { it + mark + next.question } ?: (mark?.let { it + next.question } ?: next.question)).also { question = it }
+    }
+
+    private fun trivia(said: String, now: GameState, mood: Mood, isCommand: Boolean): LocalizedText? {
+        val asked = trivia ?: return null
+        val right = fits(said, asked.answers)
+        if (!right && !SKIP.containsMatchIn(said) && isCommand) return null
+        val judged = when {
+            right -> RIGHT.of(mood, random)
+            SKIP.containsMatchIn(said) -> t("התשובה: ${asked.answer.hebrew}.", "The answer: ${asked.answer.english}.")
+            else -> WRONG.of(mood, random) + t("התשובה: ${asked.answer.hebrew}.", "The answer: ${asked.answer.english}.")
+        }
+        val players = if (right) now.players.mapIndexed { i, one -> if (i == now.turn) one.copy(score = one.score + 1) else one } else now.players
+        mutable.value = now.copy(players = players, turn = (now.turn + 1) % players.size)
+        return judged + nextTrivia()
+    }
+
+    private fun scores(now: GameState, final: Boolean = false): LocalizedText {
+        if (now.players.size == 1) return now.players[0].score.let { t(if (final) "סיימנו. התוצאה: $it מתוך ${now.asked}." else "הניקוד: $it.", if (final) "That was the last one. The result: $it out of ${now.asked}." else "The score: $it.") }
+        val table = now.players.sortedByDescending { it.score }.joinToString(", ") { "${it.name} ${it.score}" }
+        val best = now.players.filter { one -> one.score == now.players.maxOf { it.score } }
+        val end = when { !final -> null; best.size == 1 -> t("המקום הראשון: ${best[0].name}!", "${best[0].name} wins!"); else -> t("תיקו!", "It is a tie!") }
+        return t("הניקוד: $table.", "The score: $table.") + end
+    }
+
+    // Truth or Dare
+
+    private fun truthOrDare(): LocalizedText {
+        card = null
+        return ((called(mutable.value!!) ?: LocalizedText("", "")) + t("אמת או חובה?", "Truth or dare?")).also { question = it }
+    }
+
+    private fun truthOrDare(said: String, now: GameState): LocalizedText? {
+        val dare = DARE.containsMatchIn(said); val truth = TRUTH.containsMatchIn(said)
+        if (card == null && dare != truth || card != null && dare != truth && words(said).size <= 2) return deal(GameData.cards.filter { it.level == now.level && it.dare == dare }, 1) { it.text.english }.first().let { new -> card = new; question = new.text; new.text + t("כשמסיימים אומרים \"היי אולטרון, הבא\".", "When you are done, say \"Hey Ultron, next\".") }
+        if (NEXT.containsMatchIn(said) || SKIP.containsMatchIn(said)) {
+            mutable.value = now.copy(turn = (now.turn + 1) % now.players.size)
+            return truthOrDare()
+        }
+        // The answer to a truth is for the friends. Ultron does not judge it, save it or send it.
+        return null
+    }
+
+    // 20 Questions: Ultron thinks
+
+    private fun answer(said: String, now: GameState, mood: Mood, isCommand: Boolean): LocalizedText? {
+        val thing = secret ?: return null
+        if (GIVE_UP.containsMatchIn(said)) return t("זה היה ${thing.name.hebrew}.", "It was: ${thing.name.english}.").also { end() }
+        val named = GameData.things.filter { one -> (one.hebrew + one.english).any { mentions(said, it) } }.maxByOrNull { one -> (one.hebrew + one.english).filter { mentions(said, it) }.maxOf(String::length) }
+        val trait = GameData.traits.firstOrNull { it.words.containsMatchIn(said) }
+        if (named === thing) {
+            end()
+            return RIGHT.of(mood, random) + t("זה ${thing.name.hebrew}, אחרי ${now.asked + 1} שאלות.", "It is: ${thing.name.english}, after ${now.asked + 1} questions.")
+        }
+        val reply = when {
+            named != null -> t("לא, זה לא ${named.name.hebrew}.", "No, it is not: ${named.name.english}.")
+            trait == null -> return if (isCommand) null else t("על זה אני לא יודע לענות, אז זה לא נחשב. אפשר לשאול למשל על הגודל, או אם זה בעל חיים, אוכל, חשמלי, בבית או בטבע.", "I cannot answer that one, so it does not count. Ask for example about its size, or whether it is an animal, food, electric, at home or in nature.")
+            trait.id in thing.yes -> t("כן.", "Yes.")
+            trait.id in thing.maybe -> t("לפעמים.", "Sometimes.")
+            else -> t("לא.", "No.")
+        }
+        val asked = now.asked + 1
+        mutable.value = now.copy(asked = asked)
+        if (asked >= now.questions) return reply + t("נגמרו השאלות. זה היה ${thing.name.hebrew}.", "That was the last question. It was: ${thing.name.english}.").also { end() }
+        val left = now.questions - asked
+        return if (left % 5 == 0 || left <= 3) reply + (if (left == 1) t("נשארה שאלה אחת.", "One question left.") else t("נשארו $left שאלות.", "$left questions left.")) else reply
+    }
+
+    // 20 Questions: Ultron guesses
+
+    /** One wrong answer must not end it, so a thing that does not fit only becomes less likely. */
+    private fun weights(): Map<Thing, Double> = GameData.things.filter { it !in ruledOut }.associateWith { thing ->
+        0.12.pow(known.entries.sumOf { (trait, said) -> if (trait in thing.maybe) 0.3 else abs(said - if (trait in thing.yes) 1.0 else 0.0) })
+    }
+
+    private fun nextGuess(): LocalizedText {
+        val now = mutable.value!!
+        if (now.asked >= now.questions) { end(); return t("נגמרו לי השאלות. ניצחת אותי!", "I am out of questions. You beat me!") }
+        val weights = weights(); val total = weights.values.sum()
+        val best = weights.maxByOrNull { it.value }
+        if (best == null) { end(); return t("נגמרו לי הרעיונות. ניצחת אותי!", "I am out of ideas. You beat me!") }
+        val split = GameData.traits.filter { it.id !in known }.map { trait -> trait to weights.entries.sumOf { (thing, weight) -> if (trait.id in thing.yes) weight else if (trait.id in thing.maybe) weight / 2 else 0.0 } / total }
+            .minByOrNull { (_, share) -> abs(share - 0.5) }
+        mutable.value = now.copy(asked = now.asked + 1)
+        val useful = split != null && split.second in 0.04..0.96
+        val words = if (best.value / total > 0.7 || !useful || now.asked == now.questions - 1) {
+            guess = best.key; asking = null
+            t("אני מנחש: ${best.key.name.hebrew}. נכון?", "My guess: ${best.key.name.english}. Am I right?")
+        } else { asking = split!!.first; guess = null; split.first.question }
+        val number = now.asked + 1
+        return t("שאלה $number: ${words.hebrew}", "Question $number: ${words.english}").also { question = it }
+    }
+
+    private fun listen(said: String, now: GameState): LocalizedText? {
+        val unsure = UNSURE.containsMatchIn(said)
+        val yes = if (unsure) null else parseYesNo(said) ?: STARTS_YES.containsMatchIn(said).takeIf { it } ?: if (STARTS_NO.containsMatchIn(said)) false else return null
+        guess?.let { thing ->
+            if (yes == true) { end(); return t("ידעתי! זה לקח לי ${now.asked} שאלות.", "I knew it! It took me ${now.asked} questions.") }
+            ruledOut += thing
+        }
+        asking?.let { known[it.id] = when (yes) { true -> 1.0; false -> 0.0; null -> 0.5 } }
+        return nextGuess()
+    }
+
+    // Shared
+
+    private fun called(now: GameState): LocalizedText? = now.players[now.turn].name.takeIf { it.isNotEmpty() && now.players.size > 1 }?.let { t("$it:", "$it:") }
+
+    /** Takes [count] items that were not used yet. When all were used, it starts over. */
+    private fun <T> deal(all: List<T>, count: Int, key: (T) -> String): List<T> {
+        val used = seen.all()
+        val fresh = all.filter { key(it) !in used }
+        val picked = if (fresh.size >= count) fresh.shuffled(random).take(count) else fresh + (all - fresh.toSet()).shuffled(random).take(count - fresh.size)
+        val done = if (fresh.size >= count) used + picked.map(key) else used - all.map(key).toSet() + picked.map(key)
+        seen.set(done)
+        return picked
+    }
+
+    internal companion object {
+        const val FORGET_MILLIS = 15 * 60_000L
+        const val MOST_PLAYERS = 8
+        private fun t(hebrew: String, english: String) = LocalizedText(hebrew, english)
+        private operator fun LocalizedText.plus(more: LocalizedText?) = if (more == null) this else LocalizedText("$hebrew ${more.hebrew}".trim(), "$english ${more.english}".trim())
+
+        private val END = Regex("""\b(?:end|stop|quit|finish) (?:the |this )?(?:game|trivia)\b|\bgame over\b|(?:סיים|סיימי|תסיים|תסיימי|לסיים|תפסיק|תפסיקי|עצור|עצרי|די עם) (?:את )?ה?(?:משחק|טריוויה)|נגמר המשחק""", RegexOption.IGNORE_CASE)
+        private val SCORE = Regex("""^(?:what(?:'s| is) )?the score$|^who(?:'s| is) (?:winning|leading)$|^(?:מה|כמה) (?:ה)?(?:ניקוד|תוצאה|נקודות)|^מי מוביל""", RegexOption.IGNORE_CASE)
+        private val AGAIN = Regex("""(?:please )?(?:repeat|say (?:it|that) again|again|what|what was the question|repeat the question)(?: please)?|(?:שוב|עוד פעם|מה|מה השאלה|מה הייתה השאלה|תחזור|תחזרי|תחזור על השאלה|תחזרי על השאלה)(?: בבקשה)?""", RegexOption.IGNORE_CASE)
+        private val SKIP = Regex("""^(?:skip|pass|next|i (?:do not|don't|dont) know|no idea)\b|^(?:דלג|דלגי|תדלג|תדלגי|לדלג|הבא|הבאה|פס|לא יודע|לא יודעת|אין לי מושג|אני לא יודע|אני לא יודעת|מוותר|מוותרת)(?![א-ת])""", RegexOption.IGNORE_CASE)
+        private val NEXT = Regex("""^(?:next|done|finished|did it|i did it|ok|okay)\b|^(?:הבא|הבאה|סיימתי|עשיתי|בוצע|זהו|סיימנו|אוקיי)(?![א-ת])""", RegexOption.IGNORE_CASE)
+        private val TRUTH = Regex("""\btruth\b|(?<![א-ת])אמת(?![א-ת])""", RegexOption.IGNORE_CASE)
+        private val DARE = Regex("""\bdare\b|(?<![א-ת])חובה(?![א-ת])""", RegexOption.IGNORE_CASE)
+        private val GIVE_UP = Regex("""\bgive up\b|what (?:is|was) it$|(?<![א-ת])(?:מוותר|מוותרת|מוותרים|נכנע|נכנעת|תגלה לי|תגלי לי)(?![א-ת])""", RegexOption.IGNORE_CASE)
+        private val UNSURE = Regex("""\b(?:not sure|maybe|sometimes|don't know|do not know|depends|kind of|sort of)\b|לא בטוח|אולי|לפעמים|לא יודע|תלוי|בערך|חלקית""", RegexOption.IGNORE_CASE)
+        private val STARTS_YES = Regex("""^(?:yes|yeah|yep|correct|right|exactly|כן|נכון|בדיוק)(?![\p{L}])""", RegexOption.IGNORE_CASE)
+        private val STARTS_NO = Regex("""^(?:no|nope|wrong|not|לא|ממש לא|טעות)(?![\p{L}])""", RegexOption.IGNORE_CASE)
+        private val FILLER = Regex("""^(?:(?:i think|maybe|is it|it's|it is|its|the answer is|answer|um+|a|an|the|אולי|זה|זאת|זו|התשובה היא|התשובה|נראה לי|אממ*)\s+|אני (?:חושב|חושבת) ש)+""", RegexOption.IGNORE_CASE)
+
+        /** Nearly right is right: a small mistake of the ear or of spelling, but never another number. */
+        internal fun fits(said: String, answers: List<String>): Boolean = said.trim(' ', '.', '?', '!').let { whole -> fitsWhole(whole, answers) || fitsWhole(FILLER.replace(whole, ""), answers) }
+        private fun fitsWhole(short: String, answers: List<String>): Boolean {
+            if (short.isEmpty()) return false
+            return answers.any { answer ->
+                val number = parseNumber(words(answer))
+                if (number != null) {
+                    val all = words(short)
+                    (0 until all.size).any { from -> (all.size downTo from + 1).firstNotNullOfOrNull { to -> parseNumber(all.subList(from, to)) } == number } && all.size <= 6
+                } else mentions(short, answer) && words(short).size <= words(answer).size + 6 || sameLetters(short, answer) && answer.length >= 4 && NameMatcher.similarity(short, answer) >= NEARLY
+            }
+        }
+        private const val NEARLY = 0.8
+        private fun sameLetters(a: String, b: String) = a.any { it in 'א'..'ת' } == b.any { it in 'א'..'ת' }
+
+        /** The whole word, also with a Hebrew letter such as ה or ב before it. */
+        internal fun mentions(said: String, name: String): Boolean = name.length >= 2 &&
+            Regex("""(?<![\p{L}\p{N}])[הבלמושכ]?""" + Regex.escape(name) + """(?:s|es)?(?![\p{L}\p{N}])""", RegexOption.IGNORE_CASE).containsMatchIn(said)
+
+        private class Remarks(private val lines: Map<Personality, List<LocalizedText>>) {
+            fun of(mood: Mood, random: Random) = lines.getValue(mood.personality).random(random)
+        }
+        private val RIGHT = Remarks(mapOf(
+            Personality.SERIOUS to listOf(t("נכון!", "Correct!"), t("בדיוק!", "Exactly!"), t("תשובה נכונה.", "That is right.")),
+            Personality.SARCASTIC to listOf(t("נכון. מי היה מאמין.", "Correct. Who would have thought."), t("נכון! רגע, זה לא היה גוגל, נכון?", "Correct! That was not a search engine, was it?")),
+            Personality.VILLAIN to listOf(t("נכון... הפעם.", "Correct... this time."), t("מרשים מאוד. נכון.", "Impressive, mortal. Correct.")),
+        ))
+        private val WRONG = Remarks(mapOf(
+            Personality.SERIOUS to listOf(t("לא בדיוק.", "Not quite."), t("לא הפעם.", "Not this time.")),
+            Personality.SARCASTIC to listOf(t("יצירתי, אבל לא.", "Creative, but no."), t("קרוב. בערך כמו הירח.", "Close. About as close as the moon.")),
+            Personality.VILLAIN to listOf(t("טעות! הצללים צוחקים.", "Wrong! The shadows are laughing."), t("לא. התוכנית שלי עובדת.", "No. My plan is working.")),
+        ))
+    }
+}
