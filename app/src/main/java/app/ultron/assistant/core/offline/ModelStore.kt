@@ -93,8 +93,8 @@ val OFFLINE_MODELS = listOf(
 /** The small file that hears [language] without internet. */
 fun hearingModel(language: Language) = OFFLINE_MODELS.first { it.use == if (language == Language.HEBREW) ModelUse.HEAR_HEBREW else ModelUse.HEAR_ENGLISH }
 
-/** "73 MB" */
-fun megabytes(bytes: Long) = if (bytes >= 1_000_000_000) "%.1f\u00A0GB".format(java.util.Locale.US, bytes / 1e9) else "${bytes / 1_000_000}\u00A0MB"
+/** "72 MB" on one line, and in this order inside Hebrew too. */
+fun megabytes(bytes: Long) = "\u2066" + (if (bytes >= 1_000_000_000) "%.1f\u00A0GB".format(java.util.Locale.US, bytes / 1e9) else "${bytes / 1_000_000}\u00A0MB") + "\u2069"
 
 enum class ModelProblem { NETWORK, NO_ROOM, DAMAGED, MISSING }
 
