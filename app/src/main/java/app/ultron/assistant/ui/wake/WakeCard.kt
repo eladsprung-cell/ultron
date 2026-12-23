@@ -45,6 +45,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ultron.assistant.R
 import app.ultron.assistant.core.chat.ChatEngine
 import app.ultron.assistant.core.chat.ChatState
+import app.ultron.assistant.core.speech.Language
+import app.ultron.assistant.ui.chat.MissingHearing
 import app.ultron.assistant.ui.chat.message
 import app.ultron.assistant.ui.components.BigButton
 import app.ultron.assistant.ui.core.CoreState
@@ -53,6 +55,7 @@ import app.ultron.assistant.ui.lists.screenLanguage
 import kotlinx.coroutines.delay
 
 private const val READING_MILLIS = 2_500L
+private const val CHOOSING_MILLIS = 12_000L
 
 internal fun ChatState.isIdle(speaking: Boolean) = !listening && !thinking && !working && !speaking && answer == null && question == null
 
@@ -71,20 +74,21 @@ fun WakeCard(engine: ChatEngine, onClose: () -> Unit) {
     val state by engine.state.collectAsStateWithLifecycle()
     val speaking by engine.speaking.collectAsStateWithLifecycle()
     val idle = state.isIdle(speaking)
-    LaunchedEffect(idle) {
+    LaunchedEffect(idle, state.missingHearing) {
         if (idle) {
-            delay(READING_MILLIS)
+            // A button needs time to be read and pressed.
+            delay(if (state.missingHearing.isEmpty()) READING_MILLIS else CHOOSING_MILLIS)
             onClose()
         }
     }
-    WakeContent(state, speaking, engine::answerQuestion, { if (idle) engine.listen() else engine.stop() }) {
+    WakeContent(state, speaking, engine::answerQuestion, { if (idle) engine.listen() else engine.stop() }, engine::fetchHearing) {
         engine.stop()
         onClose()
     }
 }
 
 @Composable
-internal fun WakeContent(state: ChatState, speaking: Boolean, answer: (Int?) -> Unit, tapCore: () -> Unit = {}, close: () -> Unit) = Surface(
+internal fun WakeContent(state: ChatState, speaking: Boolean, answer: (Int?) -> Unit, tapCore: () -> Unit = {}, fetch: (Language) -> Unit = {}, close: () -> Unit) = Surface(
     Modifier.padding(16.dp).widthIn(max = 420.dp).fillMaxWidth(),
     shape = RoundedCornerShape(32.dp),
     color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
@@ -111,6 +115,7 @@ internal fun WakeContent(state: ChatState, speaking: Boolean, answer: (Int?) -> 
                 Box(Modifier.weight(1f)) { BigButton(R.string.no) { answer(null) } }
             }
         }
+        if (question == null) MissingHearing(state, fetch)
         question?.options?.forEachIndexed { i, option ->
             OutlinedButton({ answer(i) }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("${i + 1}. ${option.inLanguage(language)}") }
         }

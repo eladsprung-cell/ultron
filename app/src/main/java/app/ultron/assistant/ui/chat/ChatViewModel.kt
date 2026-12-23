@@ -44,6 +44,7 @@ class ChatViewModel @Inject constructor(
     fun listen() = engine.listen()
     fun stop() = engine.stop()
     fun retry() = engine.retry()
+    fun fetchHearing(language: app.ultron.assistant.core.speech.Language) = engine.fetchHearing(language)
     fun search() = engine.searchInstead()
     val canSearch get() = engine.canSearch
     fun answerQuestion(option: Int?) = engine.answerQuestion(option)

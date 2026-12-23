@@ -11,7 +11,6 @@ import app.ultron.assistant.core.action.DeviceState
 import app.ultron.assistant.core.settings.HearWith
 import app.ultron.assistant.core.settings.SettingsStore
 import app.ultron.assistant.core.settings.SpeechLanguage
-import app.ultron.assistant.core.speech.AndroidSpeechToText
 import app.ultron.assistant.core.speech.BothLanguages
 import app.ultron.assistant.core.speech.VoiceLevel
 import app.ultron.assistant.core.speech.Language
@@ -29,6 +28,7 @@ import com.k2fsa.sherpa.onnx.OnlineTransducerModelConfig
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import javax.inject.Inject
+import javax.inject.Named
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -37,6 +37,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
@@ -241,19 +242,47 @@ internal class Listening(private val hearing: Hearing, private val options: List
 
 /** Chooses between the phone's recognizer and Ultron's own. */
 @Singleton
-class SwitchingSpeech @Inject constructor(private val android: AndroidSpeechToText, private val local: LocalSpeech, private val settings: SettingsStore, private val device: DeviceState, private val both: BothLanguages) : SpeechToText {
-    override fun listen(options: ListenOptions): Flow<SpeechEvent> = if (options.language == SpeechLanguage.AUTO) both.listen(options, ::one) else one(options)
+class SwitchingSpeech @Inject constructor(@param:Named("phone") private val android: SpeechToText, private val local: LocalSpeech, private val settings: SettingsStore, private val device: DeviceState, private val both: BothLanguages, private val phone: PhoneHearing) : SpeechToText {
+    override fun listen(options: ListenOptions): Flow<SpeechEvent> = flow {
+        if (device.isOnline()) return@flow emitAll(if (options.language == SpeechLanguage.AUTO) both.listen(options) { one(it, null) } else one(options, null))
+        // Without internet only an installed language can be heard. Asking for another one would only fail.
+        val first = if (options.language == SpeechLanguage.AUTO) both.first(options.fallback) else local.language(options)
+        val wanted = if (options.language == SpeechLanguage.AUTO) listOf(first) + (Language.entries - first) else listOf(first)
+        val asked = if (settings.current().hearWith != HearWith.ANDROID && wanted.all { local.has(options.only(it)) }) null else phone.languages()
+        // A phone that does not tell may still be able to.
+        val able = wanted.filter { local.has(options.only(it)) || asked == null || it in asked.installed }
+        when (able.size) {
+            0 -> { options.feed?.close(); emit(SpeechEvent.Failed(SpeechError.OFFLINE, wanted)) }
+            1 -> emitAll(one(options.only(able.single()), Offline(asked)))
+            else -> emitAll(both.listen(options) { one(it, Offline(asked)) })
+        }
+    }
 
-    private fun one(options: ListenOptions): Flow<SpeechEvent> = flow {
+    private class Offline(val phone: PhoneLanguages?)
+
+    private fun ListenOptions.only(language: Language) = copy(language = if (language == Language.HEBREW) SpeechLanguage.HEBREW else SpeechLanguage.ENGLISH)
+
+    /** Listens in one language. [offline] is null when there is internet. */
+    private fun one(options: ListenOptions, offline: Offline?): Flow<SpeechEvent> = flow {
+        val language = local.language(options)
         val own = local.has(options)
         val choice = settings.current().hearWith
-        if (own && (choice == HearWith.ULTRON || choice == HearWith.AUTO && !device.isOnline())) return@flow local.listen(options).collect { emit(it) }
+        val ear = if (offline == null) null else offline.phone?.installed?.get(language)
+        val ownFirst = choice == HearWith.ULTRON || offline != null && (choice == HearWith.AUTO || ear == null)
+        if (own && ownFirst) return@flow emitAll(local.listen(options))
         var failed: SpeechEvent.Failed? = null
-        android.listen(options).collect { event ->
-            if (own && event is SpeechEvent.Failed && event.error in CANNOT) failed = event else emit(event)
+        android.listen(if (offline == null) options else options.copy(offline = ear ?: OfflineEar.USUAL)).collect { event ->
+            // Without internet some recognizers only say that something failed.
+            val cannot = event is SpeechEvent.Failed && (event.error in CANNOT || offline != null && event.error == SpeechError.FAILED)
+            if (cannot) failed = event as SpeechEvent.Failed else emit(event)
         }
-        // The user may have to say it again, but it works.
-        if (failed != null) local.listen(options.copy(feed = null)).collect { emit(it) }
+        val problem = failed ?: return@flow
+        when {
+            // The user may have to say it again, but it works.
+            own -> emitAll(local.listen(options.copy(feed = null)))
+            offline != null || problem.error == SpeechError.OFFLINE -> emit(SpeechEvent.Failed(SpeechError.OFFLINE, listOf(language)))
+            else -> emit(problem)
+        }
     }
 
     private companion object { val CANNOT = setOf(SpeechError.OFFLINE, SpeechError.NOT_AVAILABLE, SpeechError.LANGUAGE_MISSING) }

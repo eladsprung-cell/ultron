@@ -1,6 +1,8 @@
 # Flashlight, volume, brightness, ringer, recording.
 
 [flashlight_on]
+he (אני צריך|אני צריכה|תן לי|תני לי) (פנס|פלאש)
+he פלאש
 en (turn on|switch on|activate|enable|start|open) [the|my] (flashlight|torch|flash light|flash)
 en (turn|switch|put) [the|my] (flashlight|torch|flash) on
 en (flashlight|torch) on
@@ -10,6 +12,7 @@ he (תדליק|תדליקי|תדליקו|הדלק|הדליקי|להדליק|תפ
 he (פנס|פנס דלוק|תן לי אור|תני לי אור|תעשה אור|תעשי אור)
 
 [flashlight_off]
+he (הפנס|פנס|פלאש) כבוי
 en (turn off|switch off|deactivate|disable|stop|close) [the|my] (flashlight|torch|flash light|flash)
 en (turn|switch) [the|my] (flashlight|torch|flash) off
 en (flashlight|torch) off
@@ -22,11 +25,15 @@ he (תשים|תשימי|תכוון|תכווני|שים|שימי|תדליק|תד�
 
 [volume_set]
 -> stream=media
+he (תשים|תשימי|שים|שימי|תגדיר|תגדירי|תכוון|תכווני) [את ה]עוצמה (|על |ל){percent:number} [אחוז|אחוזים|%]
+he עוצמה (|על |ל){percent:number} [אחוז|אחוזים|%]
 en (set|change|put|turn|make) [the|my] (volume|sound|media volume|music volume) [to|at|on] {percent:number} [percent|%]
 en volume [to|at] {percent:number} [percent|%]
 he (תשים|תשימי|שים|שימי|תכוון|תכווני|תגדיר|תגדירי|תעביר|תעבירי|כוון|כווני|תוריד|תורידי|תעלה|תעלי) [את] (הווליום|הוליום|ווליום|וליום|עוצמת הקול|עוצמת השמע|הסאונד|עוצמת המוזיקה) (ל|על |ב){percent:number} [אחוז|אחוזים|%]
 he (ווליום|וליום|עוצמת קול) (|על |ל){percent:number} [אחוז|אחוזים|%]
 -> stream=media,percent=100
+en (volume|sound) [to|on|at] (max|maximum|full)
+he (ווליום|וליום|עוצמה) (על|ב|) (מלא|מלאה|מקסימום|מקס)
 en (set|turn|put) [the] (volume|sound) (to|to the|at) (max|maximum|full|full volume)
 en (turn it|turn the volume) all the way up
 en (full|max|maximum) volume
@@ -49,6 +56,11 @@ en (set|change|put|turn) [the|my] notification[s] volume [to|at] {percent:number
 he (תשים|תשימי|שים|שימי|תכוון|תכווני) [את] עוצמת ההתראות (ל|על |ב){percent:number} [אחוז|אחוזים|%]
 
 [volume_up]
+en (sound|music) (up|louder)
+en more (volume|sound)
+he (תגביר|תגבירי|הגבר|הגבירי|תעלה|תעלי|העלה|העלי) [קצת] [את] (העוצמה|עוצמה|העצמה|קול)
+he (תגביר|תגבירי|הגבר|הגבירי) (קצת|עוד|עוד קצת)
+he (ווליום|וליום|עוצמה) למעלה
 en (turn up|raise|increase|pump up) [the|my] (volume|sound|music)
 en (turn|make) [it|the volume|the sound|the music] (up|louder) [a bit|a little]
 en (louder|volume up)
@@ -57,6 +69,11 @@ he (תגביר|תגבירי|תגבירו|הגבר|הגבירי|להגביר|תע
 he (תגביר|תגבירי|הגבר|הגבירי|יותר חזק|יותר חזק בבקשה|תעשה יותר חזק|תעשי יותר חזק)
 
 [volume_down]
+en (sound|music) (down|quieter)
+en less (volume|sound)
+he (תנמיך|תנמיכי|הנמך|הנמיכי|תוריד|תורידי|הורד|הורידי|תחליש|תחלישי) [קצת] [את] (העוצמה|עוצמה|העצמה|קול)
+he (תנמיך|תנמיכי|הנמך|הנמיכי|תחליש|תחלישי) (קצת|עוד|עוד קצת)
+he (ווליום|וליום|עוצמה) למטה
 en (turn down|lower|decrease|reduce) [the|my] (volume|sound|music)
 en (turn|make) [it|the volume|the sound|the music] (down|quieter|softer) [a bit|a little]
 en (quieter|softer|volume down)
@@ -65,6 +82,7 @@ he (תנמיך|תנמיכי|תנמיכו|הנמך|הנמיכי|להנמיך|תו
 he (תנמיך|תנמיכי|הנמך|הנמיכי|תחליש|תחלישי|יותר חלש|יותר בשקט|תעשה יותר חלש|תעשי יותר חלש)
 
 [volume_mute]
+he (מיוט|תעשה מיוט|תעשי מיוט|שים על מיוט|שימי על מיוט)
 en mute [the|my] [volume|sound|music|media|phone]
 en (turn off|switch off) [the] (sound|volume)
 he (תשתיק|תשתיקי|השתק|השתיקי|להשתיק) [את] [הווליום|הוליום|הסאונד|המוזיקה|הקול|השמע|המדיה]
@@ -99,6 +117,7 @@ he (תשים|תשימי|שים|שימי) [את] (הבהירות|בהירות) (�
 he בהירות (מינימלית|מינימום)
 
 [brightness_up]
+he (תגביר|תגבירי|הגבר|הגבירי|תעלה|תעלי|העלה|העלי) בהירות
 en (turn up|raise|increase) [the|my] (brightness|screen brightness)
 en (make|turn) [the|my] screen brighter
 en (brighter|brightness up)
@@ -107,6 +126,7 @@ he (תגביר|תגבירי|הגבר|הגבירי|תעלה|תעלי|העלה|ה�
 he (המסך חשוך מדי|המסך כהה מדי|תבהיר את המסך|תבהירי את המסך|יותר בהיר)
 
 [brightness_down]
+he (תנמיך|תנמיכי|הנמך|הנמיכי|תוריד|תורידי|הורד|הורידי) בהירות
 en (turn down|lower|decrease|reduce|dim) [the|my] (brightness|screen brightness)
 en dim [the|my] screen
 en make [the|my] screen darker
@@ -168,11 +188,13 @@ he (מצב רגיל|מצב צלצול)
 
 [do_not_disturb]
 -> on=true
+en (dnd|do not disturb|dont disturb) on
 en (turn on|switch on|enable|activate|start) [the] (do not disturb|dnd|dont disturb) [mode]
 en (do not disturb|dont disturb me|do not disturb me)
 he (תדליק|תדליקי|תפעיל|תפעילי|הפעל|הפעילי|תעביר ל|תעבירי ל) [את] (נא לא להפריע|אל תפריע|מצב נא לא להפריע|מצב לא להפריע|לא להפריע)
 he (נא לא להפריע|אל תפריע לי|אל תפריעי לי|מצב נא לא להפריע)
 -> on=false
+en (dnd|do not disturb|dont disturb) off
 en (turn off|switch off|disable|deactivate|stop|end) [the] (do not disturb|dnd|dont disturb) [mode]
 he (תכבה|תכבי|כבה|כבי|תבטל|תבטלי|בטל|בטלי) [את] (נא לא להפריע|אל תפריע|מצב נא לא להפריע|מצב לא להפריע|לא להפריע)
 

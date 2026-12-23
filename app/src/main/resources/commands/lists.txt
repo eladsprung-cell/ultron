@@ -2,6 +2,9 @@
 
 [list_add]
 -> list=shopping
+en (shopping|grocery) list add {item:text}
+he (תוסיף|תוסיפי|תוסיפו|הוסף|הוסיפי|להוסיף|תרשום|תרשמי|רשום|רשמי|תכניס|תכניסי|תכתוב|תכתבי|כתוב|כתבי) [לי] {item:text} (לרשימה|ברשימה|לרשימה שלי)
+he (תוסיף|תוסיפי|תוסיפו|הוסף|הוסיפי|להוסיף|תרשום|תרשמי|רשום|רשמי|תכניס|תכניסי|תכתוב|תכתבי|כתוב|כתבי) [לי] לרשימה {item:text}
 en (add|put) {item:text} (to|on|in) [the|my] (shopping|grocery|groceries) list
 en (add|put) {item:text} (to|on|in) [the|my] shopping
 en (buy|i need to buy|we need to buy|i need to get|we need) {item:text}
@@ -9,6 +12,7 @@ he (תוסיף|תוסיפי|תוסיפו|הוסף|הוסיפי|להוסיף|תר
 he (תוסיף|תוסיפי|הוסף|הוסיפי|תרשום|תרשמי) (לרשימת הקניות|לרשימת קניות|לקניות) {item:text}
 he (צריך|צריכים|צריכה|אני צריך|אני צריכה) לקנות {item:text}
 -> list=tasks
+he (תוסיף|תוסיפי|תוסיפו|הוסף|הוסיפי|להוסיף|תרשום|תרשמי|רשום|רשמי|תכניס|תכניסי|תכתוב|תכתבי|כתוב|כתבי) (למשימות|למטלות|לרשימת המשימות) {item:text}
 en (add|put) {item:text} (to|on|in) [the|my] (task|tasks|to do|todo|to-do) list
 en (add|put) {item:text} (to|on|in) [the|my] (tasks|to dos|todos)
 en (add|create|make) (a|a new|new) task [to|called] {item:text}
@@ -23,12 +27,18 @@ he (תוסיף|תוסיפי|תוסיפו|הוסף|הוסיפי|להוסיף|תר
 
 [list_read]
 -> list=shopping
+en [the|my] (shopping|grocery) list
+he (רשימת קניות|רשימת הקניות)
+he מה (ברשימת הקניות|ברשימת קניות|ברשימה|יש ברשימה|כתוב ברשימה|רשום ברשימה)
+he (תראה|תראי|תראה לי|תראי לי|תקריא|תקריאי|תקריא לי|תקריאי לי|הצג|הציגי|תפתח|תפתחי) [את] (רשימת הקניות|רשימת קניות|הרשימה)
 en (show|show me|read|read me|open|whats on|what is on|check) [the|my] (shopping|grocery) list
 en what (do i|do we|should i) need to buy
 he (תקריא|תקריאי|הקרא|הקריאי|תראה לי|תראי לי|תפתח|תפתחי|הצג|הציגי) [לי] [את] (רשימת הקניות|רשימת קניות|הקניות)
 he מה (יש|כתוב|רשום) ברשימת [ה]קניות
 he מה (צריך|אני צריך|אני צריכה) לקנות
 -> list=tasks
+en (my tasks|my task list|my to do list)
+he (המשימות שלי|רשימת משימות|רשימת המשימות)
 en (show|show me|read|read me|open|whats on|what is on|check) [the|my] (task list|to do list|todo list|tasks|to dos|todos)
 en what (are my tasks|do i need to do|do i have to do) [today]
 he (תקריא|תקריאי|הקרא|הקריאי|תראה לי|תראי לי|תפתח|תפתחי|הצג|הציגי) [לי] [את] (רשימת המשימות|המשימות|המשימות שלי|המטלות|רשימת המטלות)

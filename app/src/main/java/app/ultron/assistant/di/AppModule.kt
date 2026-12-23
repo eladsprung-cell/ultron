@@ -209,6 +209,8 @@ interface ServicesModule {
     @Binds fun brain(impl: SwitchingBrain): Brain
     @Binds fun secretBox(impl: KeystoreSecretBox): SecretBox
     @Binds fun speechToText(impl: SwitchingSpeech): SpeechToText
+    @Binds @Named("phone") fun phoneEars(impl: app.ultron.assistant.core.speech.AndroidSpeechToText): SpeechToText
+    @Binds fun phoneHearing(impl: app.ultron.assistant.core.offline.AndroidPhoneHearing): app.ultron.assistant.core.offline.PhoneHearing
     @Binds fun speaker(impl: AndroidSpeaker): Speaker
     @Binds fun contacts(impl: AndroidContacts): Contacts
     @Binds fun alarmClock(impl: AndroidAlarmClock): AlarmClock

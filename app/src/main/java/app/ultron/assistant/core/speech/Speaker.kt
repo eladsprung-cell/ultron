@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 enum class VoiceGender { MALE, FEMALE }
 
@@ -70,6 +71,7 @@ internal fun genderOf(name: String, features: Set<String>): VoiceGender? {
 class AndroidSpeaker @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val settings: SettingsStore,
+    private val device: app.ultron.assistant.core.action.DeviceState,
 ) : Speaker {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + ErrorLog.keepRunning("speech"))
     private val mutableSpeaking = MutableStateFlow(false)
@@ -125,8 +127,13 @@ class AndroidSpeaker @Inject constructor(
     private fun quiet() { mutableSpeaking.value = false; VoiceLevel.prepare() }
 
     private suspend fun speak(tts: TextToSpeech, language: Language, text: String, settings: UltronSettings) {
-        val chosen = settings.voice(language)?.let { name -> tts.allVoices().find { it.name == name } }
-        val ready = if (chosen != null) tts.setVoice(chosen) == TextToSpeech.SUCCESS else tts.setLanguage(language.locale) >= 0
+        var chosen = settings.voice(language)?.let { name -> tts.allVoices().find { it.name == name } }
+        var ready = if (chosen != null) tts.setVoice(chosen) == TextToSpeech.SUCCESS else tts.setLanguage(language.locale) >= 0
+        // A voice from the internet stays silent without it, so one that is on the phone speaks instead.
+        if ((chosen ?: tts.usedVoice())?.isNetworkConnectionRequired == true && !device.isOnline()) {
+            chosen = tts.allVoices().filter { Language.of(it.locale.language) == language && !it.isNetworkConnectionRequired && TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in it.features.orEmpty() }.maxByOrNull { it.quality }
+            ready = chosen != null && tts.setVoice(chosen) == TextToSpeech.SUCCESS
+        }
         // Without a voice for this language, silence is better than unreadable noise.
         if (!ready) return
         val character = if (calm) Personality.SERIOUS else settings.personality
@@ -134,14 +141,14 @@ class AndroidSpeaker @Inject constructor(
         tts.setPitch(character.pitch)
         VoiceLevel.prepare()
         if (!settings.robotic || !speakRobotic(tts, text)) {
-            utter { id -> tts.speak(text, TextToSpeech.QUEUE_ADD, Bundle(), id) }
+            utter(tts, text.length) { id -> tts.speak(text, TextToSpeech.QUEUE_ADD, Bundle(), id) }
         }
     }
 
     private suspend fun speakRobotic(tts: TextToSpeech, text: String): Boolean {
         val file = File(context.cacheDir, "speech-${UUID.randomUUID()}.wav")
         try {
-            if (!utter { id -> tts.synthesizeToFile(text, Bundle(), file, id) }) return false
+            if (!utter(tts, text.length) { id -> tts.synthesizeToFile(text, Bundle(), file, id) }) return false
             val sound = withContext(Dispatchers.Default) { readWav(file.readBytes())?.let(::robotic) } ?: return false
             play(sound)
             return true
@@ -180,13 +187,19 @@ class AndroidSpeaker @Inject constructor(
         }
     }
 
-    /** Runs one speech request and waits for its end. */
-    private suspend fun utter(request: (String) -> Int): Boolean {
+    private fun TextToSpeech.usedVoice(): Voice? = runCatching { voice }.getOrNull()
+
+    /** Runs one speech request and waits for its end. An engine that never answers must not leave Ultron "speaking" for ever. */
+    private suspend fun utter(tts: TextToSpeech, letters: Int, request: (String) -> Int): Boolean {
         val id = UUID.randomUUID().toString()
         val end = CompletableDeferred<Boolean>()
         finished[id] = end
         try {
-            return request(id) == TextToSpeech.SUCCESS && end.await()
+            if (request(id) != TextToSpeech.SUCCESS) return false
+            return withTimeoutOrNull(START_MILLIS + letters * LETTER_MILLIS) { end.await() } ?: false.also {
+                ErrorLog.note("speech: the voice did not answer")
+                tts.stop()
+            }
         } finally {
             finished -= id
         }
@@ -246,5 +259,11 @@ class AndroidSpeaker @Inject constructor(
             override fun onError(id: String) { finished[id]?.complete(false) }
             override fun onError(id: String, code: Int) { finished[id]?.complete(false) }
         })
+    }
+
+    private companion object {
+        const val START_MILLIS = 12_000L
+        /** Slow speech is about 8 letters in a second. */
+        const val LETTER_MILLIS = 250L
     }
 }

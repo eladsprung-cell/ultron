@@ -21,6 +21,8 @@ he (תסיר|תסירי|הסר|הסירי) התקנה של {app:name}
 
 [open_camera]
 -> mode=photo
+en take (a|) selfie
+he (סלפי|תצלם סלפי|תצלמי סלפי|צלם סלפי|צלמי סלפי)
 en (open|start|launch) [the] camera
 en take (a|) (photo|picture)
 he (תפתח|תפתחי|פתח|פתחי|תפעיל|תפעילי) [לי] [את] (המצלמה)
@@ -98,6 +100,8 @@ he (תפתח|תפתחי|פתח|פתחי|תשנה|תשני) [את] אפליקצי
 
 [open_connection]
 -> kind=wifi
+en (wifi|wi-fi) (on|off)
+he (תדליק|תדליקי|תפעיל|תפעילי|תכבה|תכבי|הדלק|הדליקי|הפעל|הפעילי|כבה|כבי|תנתק|תנתקי|תפתח|תפתחי) [את] [ה](וויי פיי|ויי פיי|ווי פי|וי פי|ווייפיי|ואי פי)
 en (turn on|turn off|switch on|switch off|enable|disable|open|toggle) [the] (wifi|wi-fi|wireless)
 en (open|show) (wifi|wi-fi) settings
 en (connect to|change) [the] (wifi|wi-fi)
@@ -115,6 +119,10 @@ he (תדליק|תדליקי|תפעיל|תפעילי|תכבה|תכבי|הדלק|�
 he (תעביר|תעבירי) [את הטלפון] למצב טיסה
 he מצב טיסה
 -> kind=bluetooth
+en bluetooth (on|off)
+en bluetooth
+he (בלוטוס|בלוטות)
+he (תדליק|תדליקי|תפעיל|תפעילי|תכבה|תכבי|הדלק|הדליקי|הפעל|הפעילי|כבה|כבי|תנתק|תנתקי|תפתח|תפתחי) בלוטוס
 en (turn on|turn off|switch on|switch off|enable|disable|open) [the] bluetooth
 en (open|show) bluetooth settings
 en connect [a|my] bluetooth [device|headphones|speaker]
@@ -193,6 +201,8 @@ en (scroll|swipe) right
 he (תגלול|תגללי|גלול|גללי|תחליק|תחליקי|החלק|החליקי) ימינה
 
 [lock_phone]
+en lock screen
+he (תנעל|תנעלי|נעל|נעלי) (מסך|טלפון)
 en lock [the|my] (phone|screen|device)
 en (turn off|switch off) [the|my] screen
 he (תנעל|תנעלי|נעל|נעלי|לנעול) [את] (הטלפון|המסך|המכשיר|הפלאפון|הנייד)
@@ -281,6 +291,7 @@ he (תראה|תראי|הצג|הציגי) [לי] [את] (הפקודות|כל הפ
 he (עזרה|איך אתה יכול לעזור|איך את יכולה לעזור|במה אתה יכול לעזור|במה את יכולה לעזור)
 
 [battery_status]
+he כמה [אחוז|אחוזי] (סוללה|בטרייה)
 en (how much|whats my|what is my|whats the|what is the|check|check the|check my) battery [level|percentage|do i have|is left|left|do i have left]
 en (battery|battery level|battery status)
 en is my phone charging
@@ -297,6 +308,9 @@ he (תגיד|תגידי) [לי] מה השעה
 he (מה הזמן|איזו שעה עכשיו|איזה שעה עכשיו|מה השעה עכשיו)
 
 [current_date]
+en whats today
+en todays date
+he מה היום
 en (whats|what is) (the date|todays date|the date today)
 en what (day|date) is (it|today) [today]
 he (מה התאריך|איזה תאריך) [היום]

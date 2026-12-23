@@ -1,0 +1,52 @@
+# Short or loose wordings that can also mean something else. They count only when nobody can be asked: without
+# internet, without a Gemini key, or in Kids Mode. The first lines win over the last one, a bare name of an app.
+
+[flashlight_on]
+en (light|flash) on
+en (i cant see|its dark|its too dark)
+he (תאיר|תאירי) [לי]
+he (חשוך|חשוך פה|חשוך לי)
+
+[flashlight_off]
+en (light|flash) off
+
+[current_time]
+en time
+en the time
+he (השעה|שעה)
+
+[timer_status]
+en how long left
+he (כמה נשאר|כמה עוד)
+
+[music_pause]
+en (pause|pause it)
+he (פאוז|פאוזה|השהה|תשהה|תשהי)
+
+[music_next]
+en (next|next one)
+he (הבא|הבאה|דלג|דלגי|תדלג|תדלגי)
+
+[music_previous]
+en previous
+he (הקודם|הקודמת)
+
+[music_play]
+en (play|resume)
+he (נגן|נגני|תנגן|תנגני|פליי)
+
+[list_add]
+-> list=shopping
+en add {item:text}
+en i need {item:text}
+en (were|we are|im|i am) out of {item:text}
+he (תוסיף|תוסיפי|הוסף|הוסיפי|תרשום|תרשמי|רשום|רשמי) [לי] {item:text}
+he (נגמר|נגמרה|נגמרו) [לי|לנו] [ה]{item:text}
+he לקנות {item:text}
+
+[open_app]
+en show me {app:name}
+en (turn on|put on) {app:name}
+en {app:name}
+he (תפעיל|תפעילי|הפעל|הפעילי|תראה לי|תראי לי|שים|שימי|תשים|תשימי) [לי] [את] {app:name}
+he {app:name}

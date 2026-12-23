@@ -17,6 +17,16 @@ Measured on 120 recordings of real people for each language (Google's FLEURS, de
 - `LocalSpeechRealTest` runs the app's own code with these models. See its comment for how to start it.
 - The library is the build with its own ONNX runtime inside, so it does not clash with the wake word.
 
+### What happens without internet
+
+1. Ultron's own file is used when it was downloaded, also in "Automatic".
+2. Otherwise Android is asked which languages its recognizer has on the phone (`checkRecognitionSupport`, since Android 13), and a language that is there is heard with `EXTRA_PREFER_OFFLINE`.
+3. Otherwise nothing can hear that language. The chat and the wake window say so and offer only its file: Hebrew 72 MB, English 136 MB. A tap also works without internet, because the download waits for Wi-Fi.
+
+`createOnDeviceSpeechRecognizer` is marked as deprecated in the documentation of the next Android. It is used only when Android says that the language is there and not in the usual recognizer.
+
+Typed or heard, a sentence first meets the exact phrases. Only when nobody can be asked (no internet, no key, or Kids Mode), `CommandEngine.guess` also tries the loose wordings in `alone.txt` and corrects small typing mistakes, always with a question.
+
 ## Chat
 
 - Runtime: Google's [LiteRT-LM](https://developer.android.com/agents/skills/device-ai/litert/litert-lm/skill). MediaPipe LLM Inference is only maintained.

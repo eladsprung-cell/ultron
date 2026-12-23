@@ -220,7 +220,7 @@ class RoutineTest {
         val it = Proactive(testContext(), settings, calendar, phone, alerts, speaker, texts, profiles, now)
         val watching = kotlinx.coroutines.GlobalScope.launch { it.keepWatch() }
         suspend fun until(done: () -> Boolean) = kotlinx.coroutines.withTimeout(10_000) { while (!done()) kotlinx.coroutines.delay(20) }
-        until { alerts.next == moment.plusHours(1).toMillis() }
+        until { alerts.next == moment.plusHours(1).toMillis() && alerts.changes.subscriptionCount.value > 0 }
         calendar.all += event(1, "Dentist", moment.plusMinutes(40))
         alerts.changes.emit(Unit)
         until { alerts.next == moment.plusMinutes(30).toMillis() }

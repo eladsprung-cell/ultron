@@ -1,5 +1,6 @@
 package app.ultron.assistant.core.offline
 
+import app.ultron.assistant.core.speech.Language
 import android.app.ActivityManager
 import android.content.Context
 import androidx.work.BackoffPolicy
@@ -88,6 +89,12 @@ val OFFLINE_MODELS = listOf(
         listOf(ModelFile("model.litertlm", listOf("$HUB/litert-community/gemma-4-E2B-it-litert-lm/resolve/c6a1202a829ddd234650c1adaebfa7215c935c8b/gemma-4-E2B-it.litertlm"), 2_481_831_936, "3bbd6af6e175fec302cf1a0ebbbf13a0dd15a446215e20abec980042d9f27415")), memory = 8,
     ),
 )
+
+/** The small file that hears [language] without internet. */
+fun hearingModel(language: Language) = OFFLINE_MODELS.first { it.use == if (language == Language.HEBREW) ModelUse.HEAR_HEBREW else ModelUse.HEAR_ENGLISH }
+
+/** "73 MB" */
+fun megabytes(bytes: Long) = if (bytes >= 1_000_000_000) "%.1f\u00A0GB".format(java.util.Locale.US, bytes / 1e9) else "${bytes / 1_000_000}\u00A0MB"
 
 enum class ModelProblem { NETWORK, NO_ROOM, DAMAGED, MISSING }
 

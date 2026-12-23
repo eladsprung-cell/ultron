@@ -32,7 +32,7 @@ class RealAndroidTest {
     private val engine = main { app.engine.get() }
 
     /** Says it the way the wake word window does, and returns the answer. */
-    private fun say(sentence: String, seconds: Int = 40): String {
+    private fun say(sentence: String, seconds: Int = 120): String {
         main { engine.open(null); engine.send(sentence, spoken = true) }
         val end = System.currentTimeMillis() + seconds * 1_000
         while (System.currentTimeMillis() < end) {

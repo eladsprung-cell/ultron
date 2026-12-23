@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import app.ultron.assistant.R
@@ -33,6 +34,9 @@ import app.ultron.assistant.core.offline.LocalBrain
 import app.ultron.assistant.core.offline.ModelProblem
 import app.ultron.assistant.core.offline.ModelState
 import app.ultron.assistant.core.offline.ModelStore
+import app.ultron.assistant.core.offline.PhoneHearing
+import app.ultron.assistant.core.offline.PhoneLanguages
+import app.ultron.assistant.core.offline.megabytes
 import app.ultron.assistant.core.offline.ModelUse
 import app.ultron.assistant.core.offline.OFFLINE_MODELS
 import app.ultron.assistant.core.offline.OfflineModel
@@ -44,6 +48,7 @@ import app.ultron.assistant.core.settings.ThinkWith
 import app.ultron.assistant.core.settings.UltronSettings
 import app.ultron.assistant.core.speech.Language
 import app.ultron.assistant.core.wake.Wake
+import app.ultron.assistant.ui.chat.label
 import app.ultron.assistant.ui.components.BigButton
 import app.ultron.assistant.ui.components.ChoiceRow
 import app.ultron.assistant.ui.components.ConfirmDialog
@@ -68,12 +73,16 @@ data class TestState(val language: Language = Language.HEBREW, val at: Int = 0, 
 }
 
 @HiltViewModel
-class OfflineViewModel @Inject constructor(private val models: ModelStore, private val brain: LocalBrain, private val store: SettingsStore, private val comparison: SpeechComparison, private val wake: Wake) : ViewModel() {
+class OfflineViewModel @Inject constructor(private val models: ModelStore, private val brain: LocalBrain, private val store: SettingsStore, private val comparison: SpeechComparison, private val wake: Wake, private val hearing: PhoneHearing) : ViewModel() {
     val state = models.state
     val memory get() = models.memory
     val settings = store.settings.stateIn(viewModelScope, SharingStarted.Eagerly, UltronSettings())
     val test = MutableStateFlow(TestState())
     private var job: Job? = null
+    /** What the phone's own recognizer can do without internet. Null when it does not tell. */
+    val phone = MutableStateFlow<PhoneLanguages?>(null)
+    fun lookAtPhone() = viewModelScope.launch { phone.value = hearing.languages() }
+    fun askPhone(language: Language) = viewModelScope.launch { hearing.download(language); phone.value = hearing.languages() }
 
     fun change(change: (UltronSettings) -> UltronSettings) = viewModelScope.launch { store.update(change) }
     fun start(model: OfflineModel) = models.start(model, settings.value.modelsOnMobile)
@@ -106,12 +115,12 @@ class OfflineViewModel @Inject constructor(private val models: ModelStore, priva
     fun stop() { job?.cancel() }
 }
 
-private fun megabytes(bytes: Long) = if (bytes >= 1_000_000_000) "%.1f GB".format(java.util.Locale.US, bytes / 1e9) else "${bytes / 1_000_000} MB"
-
 @Composable
 fun OfflineScreen(onBack: () -> Unit, openTest: () -> Unit, viewModel: OfflineViewModel = hiltViewModel()) {
     val states by viewModel.state.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val phone by viewModel.phone.collectAsStateWithLifecycle()
+    LifecycleResumeEffect(Unit) { viewModel.lookAtPhone(); onPauseOrDispose { } }
     var deleting by remember { mutableStateOf<OfflineModel?>(null) }
     Page(R.string.settings_offline, onBack) {
         Panel { SectionTitle(R.string.offline_works_title); Text(stringResource(R.string.offline_works)) }
@@ -122,6 +131,15 @@ fun OfflineScreen(onBack: () -> Unit, openTest: () -> Unit, viewModel: OfflineVi
             Column(Modifier.selectableGroup()) {
                 listOf(HearWith.AUTO to R.string.offline_hear_auto, HearWith.ANDROID to R.string.offline_hear_android, HearWith.ULTRON to R.string.offline_hear_ultron).forEach { (choice, label) ->
                     ChoiceRow(stringResource(label), settings.hearWith == choice) { viewModel.change { it.copy(hearWith = choice) } }
+                }
+            }
+            // The phone's own recognizer may already hear a language without internet, and that costs no download.
+            phone?.let { known ->
+                Language.entries.forEach { language ->
+                    val name = language.label()
+                    if (language in known.installed) Hint(stringResource(R.string.offline_phone_ready, name))
+                    else if (language in known.offered) OutlinedButton({ viewModel.askPhone(language) }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.offline_phone_get, name)) }
+                    else Hint(stringResource(R.string.offline_phone_never, name))
                 }
             }
             OutlinedButton(openTest, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.offline_test)) }

@@ -428,3 +428,9 @@ class FakeFriendHardware(var talk: Boolean = true) : app.ultron.assistant.core.f
     override fun mayTalk() = talk
     override fun keepWatch(connected: Boolean, look: Boolean) { watch = connected to look }
 }
+
+class FakePhoneHearing(var known: app.ultron.assistant.core.offline.PhoneLanguages? = null) : app.ultron.assistant.core.offline.PhoneHearing {
+    val asked = mutableListOf<Language>()
+    override suspend fun languages() = known
+    override suspend fun download(language: Language) { asked += language }
+}

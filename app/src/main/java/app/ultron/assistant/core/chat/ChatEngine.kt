@@ -33,6 +33,9 @@ import app.ultron.assistant.core.settings.SettingsStore
 import app.ultron.assistant.core.speech.Language
 import app.ultron.assistant.core.speech.ListenOptions
 import app.ultron.assistant.core.speech.SentenceSplitter
+import app.ultron.assistant.core.offline.ModelStore
+import app.ultron.assistant.core.offline.hearingModel
+import app.ultron.assistant.core.settings.ThinkWith
 import app.ultron.assistant.core.speech.SpeechError
 import app.ultron.assistant.core.speech.SpeechEvent
 import app.ultron.assistant.core.speech.SpeechToText
@@ -74,6 +77,10 @@ data class ChatState(
     /** Permissions that the last command needed and did not have. */
     val missing: Set<AppPermission> = emptySet(),
     val speechError: SpeechError? = null,
+    /** Languages that need a small download before Ultron hears them without internet. */
+    val missingHearing: List<Language> = emptyList(),
+    /** The user asked for these, and they arrive when there is a network for them. */
+    val comingHearing: List<Language> = emptyList(),
     /** The answer has something that must not stay on a widget. */
     val replyIsPrivate: Boolean = false,
     val failed: Boolean = false,
@@ -115,6 +122,7 @@ class ChatEngine @Inject constructor(
     private val who: WhoSpeaks? = null,
     private val persona: PersonaTexts = PersonaTexts(),
     private val game: GameHost? = null,
+    private val models: ModelStore? = null,
 ) {
     /** What the last command was about, for "and tomorrow?". */
     private var topic: ActionCall? = null
@@ -202,7 +210,7 @@ class ChatEngine @Inject constructor(
         if (confirmation == null) answerJob?.cancel()
         speaker.stop()
         listenJob = scope.launch {
-            mutableState.update { it.copy(listening = true, heard = "", reply = if (followUp) it.reply else null, speechError = null, failed = false) }
+            mutableState.update { it.copy(listening = true, heard = "", reply = if (followUp) it.reply else null, speechError = null, missingHearing = emptyList(), comingHearing = emptyList(), failed = false) }
             val current = settings.current()
             val options = ListenOptions(current.speechLanguage, texts.screenLanguage, current.silenceSeconds, feed, waitSeconds = (if (game?.listens == true) maxOf(current.followUpSeconds, GAME_SECONDS) else current.followUpSeconds).takeIf { followUp })
             try {
@@ -211,7 +219,7 @@ class ChatEngine @Inject constructor(
                         SpeechEvent.Ready -> if (feed != null) Speed.listeningStarted()
                         SpeechEvent.Cancelled -> stopRinging()
                         is SpeechEvent.Partial -> mutableState.update { it.copy(heard = event.text) }
-                        is SpeechEvent.Failed -> if (!followUp) mutableState.update { it.copy(speechError = event.error) }
+                        is SpeechEvent.Failed -> if (!followUp) mutableState.update { it.copy(speechError = event.error, missingHearing = if (models == null) emptyList() else event.missing) }
                         is SpeechEvent.Final -> if (!followUp || !isGoodbye(event.text) && isForUltron(event.text)) {
                             if (feed != null) who?.listenTo(feed.heard())
                             send(if (feed == null) event.text else withoutWakeWord(event.text), spoken = true)
@@ -288,14 +296,30 @@ class ChatEngine @Inject constructor(
         chats.delete(conversationId)
     }
 
-    fun clearNotices() = mutableState.update { it.copy(speechError = null, modelChange = null) }
+    fun clearNotices() = mutableState.update { it.copy(speechError = null, missingHearing = emptyList(), comingHearing = emptyList(), modelChange = null) }
+
+    /** Downloads what is needed to hear [language] without internet, and nothing else. It waits by itself for a network. */
+    fun fetchHearing(language: Language) {
+        val store = models ?: return
+        scope.launch {
+            store.start(hearingModel(language), settings.current().modelsOnMobile)
+            mutableState.update { it.copy(missingHearing = it.missingHearing - language, comingHearing = it.comingHearing + language) }
+        }
+    }
+
+    /** False without internet or a key, when there is also no model on the phone. Then only the phone's own rules can help. */
+    private suspend fun canAsk() = when {
+        actions.kids -> actions.kidsChat && brain.phoneReady
+        brain.cloudReady && actions.isOnline() -> true
+        else -> brain.phoneReady && settings.current().thinkWith != ThinkWith.CLOUD
+    }
 
     private fun startAnswer(block: suspend () -> Unit) {
         val previous = answerJob
         answerJob = scope.launch {
             previous?.cancelAndJoin()
             speaker.stop()
-            mutableState.update { it.copy(speechError = null, failed = false, missing = emptySet(), working = true) }
+            mutableState.update { it.copy(speechError = null, missingHearing = emptyList(), comingHearing = emptyList(), failed = false, missing = emptySet(), working = true) }
             try {
                 block()
             } catch (stopped: CancellationException) {
@@ -322,7 +346,10 @@ class ChatEngine @Inject constructor(
             return askBrain(question.conversationId, question.text, speak, spoken)
         }
         val pointed = FollowUps.read(text, liveTopic())
-        val calls = pointed?.takeIf { it.isNotEmpty() } ?: commands.think { parse(FollowUps.withName(text, liveTopic())) }
+        val clear = pointed?.takeIf { it.isNotEmpty() } ?: commands.think { parse(FollowUps.withName(text, liveTopic())) }
+        // Gemini understands almost any wording. When it cannot be asked, the phone takes its best guess.
+        val guess = if (clear.isEmpty() && pointed == null && !Curses.isInsult(text) && !canAsk()) commands.think { guess(text) } else null
+        val calls = guess?.let { listOf(it.call) } ?: clear
         // Something the user asked to remember may be a password. Do not keep it in the history.
         val saved = if (calls.any { it.id == "memory_remember" } && MemoryRepository.looksSecret(text)) HIDDEN else text
         val conversation = state.value.conversationId ?: chats.start(saved).also { id ->
@@ -341,15 +368,17 @@ class ChatEngine @Inject constructor(
             if (speak) say(ready)
             return continueTalk(spoken)
         }
-        if (calls.isEmpty() && actions.kids && !(actions.kidsChat && brain.phoneReady)) {
-            val reply = OnlyCommands.inLanguage(languageOf(text))
+        val language = languageOf(text)
+        suspend fun tell(reply: String) {
             chats.add(conversation, fromUser = false, text = reply, localOnly = true)
             mutableState.update { it.copy(reply = reply) }
             if (speak) say(reply)
-            return
         }
-        if (calls.isEmpty()) return askBrain(conversation, text, speak, spoken)
-        val language = languageOf(text)
+        suspend fun meant(it: CommandEngine.Guess) = ask(Question(LocalizedText("התכוונת ל\"${it.text}\"?", "Did you mean \"${it.text}\"?")), language, speak) != null
+        /** It was no command after all. */
+        suspend fun chat() = if (actions.kids && !canAsk()) tell(OnlyCommands.inLanguage(language)) else askBrain(conversation, text, speak, spoken)
+        if (calls.isEmpty()) return chat()
+        if (guess?.sure == false && !meant(guess)) return tell(Cancelled.inLanguage(language))
         var quiet = true
         for (call in calls) {
             val began = System.nanoTime() / 1_000_000
@@ -361,11 +390,22 @@ class ChatEngine @Inject constructor(
                 // Keeps the first explanation when no other meaning fits either.
                 runWithQuestions(next.id, next.arguments, language, speak, byUser = true).let { if (it !is ActionResult.NotUnderstood) result = it }
             }
-            if (result is ActionResult.NotUnderstood && call.id == "screen_tap" && brain.cloudReady && !actions.kids && actions.find("app_task") != null) {
+            if (result is ActionResult.NotUnderstood && call.id == "screen_tap" && brain.cloudReady && actions.isOnline() && !actions.kids && actions.find("app_task") != null) {
                 // "Tap the video in the middle" is no text on the screen. Whoever looks at the screen can find it.
                 result = runWithQuestions("app_task", mapOf("task" to text), language, speak, byUser = true)
             }
-            if (result is ActionResult.NotUnderstood && calls.size == 1 && brain.ready && !actions.kids) {
+            if (result is ActionResult.NotUnderstood && calls.size == 1 && guess == null && !canAsk()) {
+                commands.think { guess(text, tried = if (call.id.startsWith("home_")) tried else tried + "open_app") }?.let { next ->
+                    if (!next.sure && !meant(next)) return tell(Cancelled.inLanguage(language))
+                    runWithQuestions(next.call.id, next.call.arguments, language, speak, byUser = true).let { if (it !is ActionResult.NotUnderstood) result = it }
+                }
+            }
+            // A bare word was no app: "Rome" is a question and not a missing app.
+            if (result is ActionResult.NotUnderstood && guess != null) {
+                if (!actions.kids) chats.shareWithCloud(message)
+                return chat()
+            }
+            if (result is ActionResult.NotUnderstood && calls.size == 1 && canAsk() && !actions.kids) {
                 // "Open your heart" sounded like a command, but there is no such app.
                 chats.shareWithCloud(message)
                 return askBrain(conversation, text, speak, spoken)

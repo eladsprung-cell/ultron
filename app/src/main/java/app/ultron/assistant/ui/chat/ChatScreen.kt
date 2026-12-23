@@ -65,6 +65,9 @@ import app.ultron.assistant.core.chat.ChatState
 import app.ultron.assistant.core.chat.Question
 import app.ultron.assistant.core.chat.message
 import app.ultron.assistant.core.data.Message
+import app.ultron.assistant.core.offline.hearingModel
+import app.ultron.assistant.core.offline.megabytes
+import app.ultron.assistant.core.speech.Language
 import app.ultron.assistant.core.speech.SpeechError
 import app.ultron.assistant.ui.components.BigButton
 import app.ultron.assistant.ui.components.Hint
@@ -100,6 +103,7 @@ fun ChatScreen(openHistory: () -> Unit, openPermissions: () -> Unit, openCamera:
             }
         }
         Notices(state, viewModel::clearNotices)
+        MissingHearing(state, viewModel::fetchHearing)
         state.question?.let { QuestionCard(it, viewModel::answerQuestion) }
         if (state.missing.isNotEmpty()) Box(Modifier.padding(horizontal = 16.dp)) { BigButton(R.string.open_permissions, onClick = openPermissions) }
         InputRow(busy, viewModel::send, viewModel::stop, listen, openCamera.takeIf { looks })
@@ -293,6 +297,20 @@ private fun InputRow(busy: Boolean, send: (String) -> Unit, stop: () -> Unit, li
         FilledIconButton(action, Modifier.size(56.dp)) { Icon(painterResource(icon), stringResource(label)) }
     }
 }
+
+/** Says exactly what is missing to hear without internet, and offers only that. */
+@Composable
+internal fun MissingHearing(state: ChatState, fetch: (Language) -> Unit) = Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    state.missingHearing.forEach { language ->
+        androidx.compose.material3.Button({ fetch(language) }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+            Text(stringResource(R.string.hearing_get, language.label(), megabytes(hearingModel(language).size)), textAlign = TextAlign.Center)
+        }
+    }
+    state.comingHearing.forEach { Text(stringResource(R.string.hearing_coming, it.label()), Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }, textAlign = TextAlign.Center) }
+}
+
+@Composable
+internal fun Language.label() = stringResource(if (this == Language.HEBREW) R.string.hear_hebrew else R.string.hear_english)
 
 @StringRes
 fun SpeechError.message() = when (this) {

@@ -34,7 +34,8 @@ sealed interface SpeechEvent {
     data class Final(val text: String) : SpeechEvent
     /** The user said only "Stop" / "עצור". */
     data object Cancelled : SpeechEvent
-    data class Failed(val error: SpeechError) : SpeechEvent
+    /** [missing] are the languages that need a small download before they work without internet. */
+    data class Failed(val error: SpeechError, val missing: List<Language> = emptyList()) : SpeechEvent
 }
 
 data class ListenOptions(val language: SpeechLanguage, val fallback: Language, val silenceSeconds: Int, val feed: AudioFeed? = null,
@@ -42,6 +43,8 @@ data class ListenOptions(val language: SpeechLanguage, val fallback: Language, v
     val continuous: Boolean = false,
     /** How long to wait for the first word. Null is the usual time. */
     val waitSeconds: Int? = null,
+    /** Without internet: which of the phone's recognizers to ask. Null when there is internet. */
+    val offline: app.ultron.assistant.core.offline.OfflineEar? = null,
 )
 
 /** Turns speech into text. Stage 10 adds an offline engine beside the Android one. */
@@ -124,7 +127,8 @@ class AndroidSpeechToText @Inject constructor(@param:ApplicationContext private 
             recognizer?.destroy()
             audio?.close()
             audio = feed?.read()
-            recognizer = SpeechRecognizer.createSpeechRecognizer(context).apply {
+            val onDevice = options.offline == app.ultron.assistant.core.offline.OfflineEar.ON_DEVICE && SpeechRecognizer.isOnDeviceRecognitionAvailable(context)
+            recognizer = (if (onDevice) SpeechRecognizer.createOnDeviceSpeechRecognizer(context) else SpeechRecognizer.createSpeechRecognizer(context)).apply {
                 setRecognitionListener(object : RecognitionListener {
                     override fun onReadyForSpeech(params: Bundle?) { trySend(SpeechEvent.Ready) }
                     override fun onBeginningOfSpeech() = Unit
@@ -215,6 +219,7 @@ class AndroidSpeechToText @Inject constructor(@param:ApplicationContext private 
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, attempt.tag)
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            if (options.offline != null) putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, if (options.continuous) PAUSE_MILLIS else options.silenceSeconds * 1_000)
             // Curses arrive as they were said. Android hides them with stars unless asked not to.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) putExtra(RecognizerIntent.EXTRA_MASK_OFFENSIVE_WORDS, false)

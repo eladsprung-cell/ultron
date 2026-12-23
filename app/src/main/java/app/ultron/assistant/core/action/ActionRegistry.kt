@@ -94,6 +94,8 @@ class ActionRegistry @Inject constructor(
     /** While it is locked, someone else may be holding the phone. */
     fun isLocked() = device.isLocked()
 
+    fun isOnline() = device.isOnline()
+
     /** An action that needs an unlocked phone asks for it here, and then the same action continues. */
     private suspend fun blockedBy(definition: ActionDefinition, unattended: Boolean = false): ActionResult? {
         if (!unattended && gate.blocks(definition.id)) return ActionResult.Failed(NotForKids)

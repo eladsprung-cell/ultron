@@ -17,9 +17,12 @@ import javax.inject.Singleton
 /** Understands commands on the phone, with no internet. Returns nothing when it is not sure. */
 @Singleton
 class CommandEngine @Inject constructor() {
-    val phrases: List<Phrase> by lazy {
+    val phrases: List<Phrase> by lazy { read(FILES) }
+    /** Loose wordings, for [guess] only. */
+    internal val loosePhrases: List<Phrase> by lazy { read(listOf("alone")) }
+    private fun read(files: List<String>): List<Phrase> {
         val parser = PhraseParser()
-        FILES.flatMap { name ->
+        return files.flatMap { name ->
             val file = checkNotNull(javaClass.classLoader?.getResource("commands/$name.txt")) { "Missing phrases: $name" }
             parser.parse(file.readText())
         }
@@ -27,6 +30,8 @@ class CommandEngine @Inject constructor() {
     /** Names of tasks that the user taught. They win, because the user chose them. */
     @Volatile internal var taught: (String) -> ActionCall? = { null }
     private val grammar by lazy { Grammar(phrases) }
+    private val loose by lazy { Grammar(loosePhrases) }
+    private val speller by lazy { Speller(grammar.wordsOf.values) }
     /** The words of the phrases of each action. */
     internal val wordsOf: Map<String, Set<String>> get() = grammar.wordsOf
 
@@ -42,9 +47,27 @@ class CommandEngine @Inject constructor() {
         // Nobody says this much in one command, and the rules would work on it for minutes. It goes to the chat.
         if (text.length > MOST_LETTERS || text.count { it == ' ' } > MOST_WORDS) return emptyList()
         Sums.parse(text)?.let { return listOf(it) }
+        if (SUM.matches(text)) return listOf(ActionCall("calculate", mapOf("expression" to text.trim())).also { it.said = text })
         RoutineParser.parse(text) { commands(it, now) }?.let { return listOf(it) }
         return commands(text, now)
     }
+
+    /**
+     * The most likely command when the rules found none and nobody can be asked, for example without internet.
+     * It is only for what the phone does by itself, and nothing here sends, calls or deletes.
+     */
+    fun guess(text: String, now: LocalDateTime = LocalDateTime.now(), tried: Set<String> = emptySet()): Guess? {
+        if (text.length > MOST_LETTERS || text.count { it == ' ' } > MOST_LOOSE) return null
+        val plain = withoutPoliteness(text)
+        val found = loose.match(plain, now, tried + "open_app")?.call
+        if (found != null) return Guess(found.also { it.said = text }, sure = true)
+        // A slip of the finger: "flashligt on". The user is asked, because it is a guess.
+        if (tried.all { it.startsWith("home_") }) for (fixed in speller.fixes(plain)) commands(fixed, now).singleOrNull()?.takeIf { it.id !in tried }?.let { return Guess(it, sure = false, fixed) }
+        return loose.match(plain, now, tried)?.call?.let { Guess(it.also { call -> call.said = text }, sure = true) }
+    }
+
+    /** [sure] is false when a word was corrected. Then [text] is what was understood, and the user is asked first. */
+    data class Guess(val call: ActionCall, val sure: Boolean, val text: String = call.said)
 
     private fun commands(text: String, now: LocalDateTime): List<ActionCall> {
         val whole = one(text, now)
@@ -104,12 +127,15 @@ class CommandEngine @Inject constructor() {
     }
 
     private companion object {
-        const val MOST_LETTERS = 1_500; const val MOST_WORDS = 150
+        const val MOST_LETTERS = 1_500; const val MOST_WORDS = 150; const val MOST_LOOSE = 7
         val WORD_FOR_WORD = setOf("message_send", "friend_send", "message_reply", "voice_note_send", "email_write", "screen_type", "say_text", "translate", "share_text", "send_text", "spell_word", "web_search", "youtube_search", "music_search", "own_app_play", "own_app_search", "calendar_add")
         val FILES = listOf("phone", "sound", "time", "lists", "messages", "control", "saved", "helper", "teach", "transit", "games", "info", "home", "offline", "routines", "handy", "ownapps", "friends")
 
         /** Between two commands: "and", "then", a comma, or a Hebrew ו at the start of a word. */
         val JOINT = Regex("""\s*(?:,|;|\.)\s+(?:and |then |and then |ואז |אחר כך )?|\s+(?:and then|and|then|ואז|ואחר כך)\s+|\s+ו(?=[א-ת]{3})""", RegexOption.IGNORE_CASE)
+
+        /** "7*8". A minus or a slash alone is also a phone number or a date. */
+        val SUM = Regex("""\s*\d[\d.,]*(?:\s*[+*×]\s*\d[\d.,]*)+\s*""")
 
         val PARKED = Regex("park|חני|חונה", RegexOption.IGNORE_CASE)
 
@@ -123,6 +149,49 @@ class CommandEngine @Inject constructor() {
             RegexOption.IGNORE_CASE,
         )
     }
+}
+
+/** Finds the words that were probably meant, one or two letters away from what was typed. */
+internal class Speller(known: Collection<Set<String>>) {
+    private val words = known.flatten().filterTo(HashSet()) { it.length >= SHORTEST - 1 && it.none(Char::isDigit) }
+
+    /** The whole text with its strange words corrected, the most likely first. Empty when there is nothing to correct. */
+    fun fixes(text: String): List<String> {
+        var texts = listOf(emptyList<String>())
+        var changed = false
+        words(text).forEach { word ->
+            val near = if (word.length < SHORTEST || word in words || word.any(Char::isDigit)) emptyList() else near(word)
+            if (near.isNotEmpty()) changed = true
+            texts = texts.flatMap { start -> near.ifEmpty { listOf(word) }.map { start + it } }.take(MOST_TEXTS)
+        }
+        return if (changed) texts.map { it.joinToString(" ") } else emptyList()
+    }
+
+    private fun near(word: String): List<String> {
+        val most = if (word.length >= LONG) 2 else 1
+        val letters = word.toList().sorted()
+        // Two letters in the wrong order are the most common slip.
+        return words.map { it to distance(word, it, most) }.filter { it.second <= most }
+            .sortedWith(compareBy({ it.second }, { it.first.toList().sorted() != letters }, { it.first })).take(MOST_WORDS).map { it.first }
+    }
+
+    /** Letters to add, remove, change or swap. Stops counting above [most]. */
+    private fun distance(a: String, b: String, most: Int): Int {
+        if (kotlin.math.abs(a.length - b.length) > most) return most + 1
+        var before = IntArray(0)
+        var last = IntArray(b.length + 1) { it }
+        for (i in 1..a.length) {
+            val row = IntArray(b.length + 1).also { it[0] = i }
+            for (j in 1..b.length) {
+                row[j] = minOf(last[j] + 1, row[j - 1] + 1, last[j - 1] + if (a[i - 1] == b[j - 1]) 0 else 1)
+                if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1]) row[j] = minOf(row[j], before[j - 2] + 1)
+            }
+            before = last; last = row
+        }
+        return last[b.length]
+    }
+
+    private companion object { const val SHORTEST = 4; const val LONG = 8; const val MOST_WORDS = 4; const val MOST_TEXTS = 12 }
 }
 
 private val SAMPLES = mapOf(

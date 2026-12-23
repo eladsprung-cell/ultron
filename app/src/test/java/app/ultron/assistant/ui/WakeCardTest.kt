@@ -59,6 +59,16 @@ class WakeCardTest {
         assertEquals(0, answered)
     }
 
+    private fun missing(prefix: String, button: String) {
+        val languages = listOf(app.ultron.assistant.core.speech.Language.HEBREW, app.ultron.assistant.core.speech.Language.ENGLISH)
+        var fetched: app.ultron.assistant.core.speech.Language? = null
+        show("$prefix-wake-missing") { WakeContent(ChatState(speechError = app.ultron.assistant.core.speech.SpeechError.OFFLINE, missingHearing = languages.take(1), comingHearing = languages.drop(1)), false, {}, fetch = { fetched = it }) {} }
+        compose.onNodeWithText(button).performClick()
+        assertEquals(languages.first(), fetched)
+    }
+    @Test @Config(qualifiers = "en-w360dp-h640dp-xhdpi") fun `the missing file is offered in English`() = missing("en", "Download Hebrew hearing: 72\u00A0MB")
+    @Test @Config(qualifiers = "iw-w360dp-h640dp-xhdpi") fun `the missing file is offered in Hebrew`() = missing("he", "להוריד הבנת עברית: 72\u00A0MB")
+
     @Test @Config(qualifiers = "iw-w360dp-h640dp-xhdpi") fun `a voice message waits for an answer`() {
         var said: NoteAnswer? = null
         show("he-note") { NotePanel(NoteState(NoteStep.DECIDE, person = "אמא", words = "אני בדרך"), { said = it }) {} }

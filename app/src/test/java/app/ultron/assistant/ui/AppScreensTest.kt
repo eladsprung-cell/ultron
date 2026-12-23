@@ -120,6 +120,8 @@ class AppScreensTest {
     @BindValue val web: app.ultron.assistant.core.info.Web = app.ultron.assistant.FakeWeb()
     @BindValue @JvmField val hearing: app.ultron.assistant.core.offline.HearingEngine = app.ultron.assistant.FakeHearing()
     @BindValue @JvmField val microphone: app.ultron.assistant.core.offline.Microphone = object : app.ultron.assistant.core.offline.Microphone { override fun sound() = kotlinx.coroutines.flow.emptyFlow<ShortArray>() }
+    @BindValue val phoneHearing: app.ultron.assistant.core.offline.PhoneHearing = app.ultron.assistant.FakePhoneHearing(
+        app.ultron.assistant.core.offline.PhoneLanguages(emptyMap(), mapOf(app.ultron.assistant.core.speech.Language.ENGLISH to app.ultron.assistant.core.offline.OfflineEar.USUAL)))
     @BindValue @JvmField val phoneModel: app.ultron.assistant.core.offline.PhoneModel = app.ultron.assistant.FakePhoneModel()
     @BindValue @JvmField val routineHardware: app.ultron.assistant.core.routine.RoutineHardware = app.ultron.assistant.FakeRoutineHardware()
     @BindValue @JvmField val alertBox: app.ultron.assistant.core.routine.AlertBox = app.ultron.assistant.FakeAlertBox()

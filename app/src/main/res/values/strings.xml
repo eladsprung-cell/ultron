@@ -116,7 +116,7 @@
     <string name="brain_err_no_key">To chat, I need a Gemini key. You can add one for free in Settings &gt; Cloud brain.</string>
     <string name="brain_err_wrong_key">Google did not accept the key. Check it in Settings &gt; Cloud brain.</string>
     <string name="brain_err_limit">The free limit was reached. Try again in a minute. If it continues, the daily limit was reached and it will reset tomorrow. You can say \"search it\".</string>
-    <string name="brain_err_offline">There is no connection to the internet, so I cannot reach the cloud brain.</string>
+    <string name="brain_err_offline">There is no internet, so I can only do things on the phone, and I found no command here. For example: \"turn on the flashlight\", \"timer for 5 minutes\", \"open WhatsApp\".</string>
     <string name="brain_err_region">Google does not offer the free Gemini service in this location.</string>
     <string name="brain_err_blocked">Gemini chose not to answer this.</string>
     <string name="brain_err_no_model">This key has no model that can be used for free.</string>
@@ -126,7 +126,7 @@
     <string name="speech_err_permission">I need the microphone permission to hear you. You can also type.</string>
     <string name="speech_err_unavailable">This phone has no speech recognition service. Installing or enabling \"Speech Recognition and Synthesis from Google\" adds one.</string>
     <string name="speech_err_nothing">I did not hear anything.</string>
-    <string name="speech_err_offline">Speech recognition needs the internet right now.</string>
+    <string name="speech_err_offline">There is no internet, and a small file is missing to hear you without it. Typing works.</string>
     <string name="speech_err_language">Speech recognition on this phone does not have this language installed.</string>
     <string name="speech_err_busy">Speech recognition is busy. Try again in a moment.</string>
     <string name="speech_err_failed">Speech recognition failed. Try again.</string>
@@ -1037,4 +1037,11 @@
     <string name="setup_extras_list">• \"Remember this\" saves what is on the screen\n• \"What did I miss in the group?\"\n• \"Look at this\" asks about a picture\n• \"Learn this\" watches you once, and then repeats it\n• \"When is the next bus?\"\n• \"Let\'s play trivia\"\n• Messages from Ultron to a friend\'s Ultron</string>
     <string name="setup_helper_off">Turn on Accessibility first (a few steps back), and then this switch appears. It is also in Settings &gt; Screen helper.</string>
     <string name="chat_search_instead">Search the web instead</string>
+    <string name="hearing_get">Download %1$s hearing: %2$s</string>
+    <string name="hearing_coming">%1$s: it downloads by itself as soon as there is Wi-Fi.</string>
+    <string name="offline_phone_ready">The phone\'s recognizer already hears %1$s without internet.</string>
+    <string name="offline_phone_get">Ask the phone\'s recognizer to download %1$s</string>
+    <string name="offline_phone_never">The phone\'s recognizer cannot hear %1$s without internet. Ultron\'s own file above can.</string>
+    <string name="hear_hebrew">Hebrew</string>
+    <string name="hear_english">English</string>
 </resources>

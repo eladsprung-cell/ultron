@@ -1,6 +1,8 @@
 # Timers, alarms, stopwatch and reminders.
 
 [timer_start]
+en (set|start|put|create|make|run|give me) (a|the|my|another|) timer (for|to|of|on|) {seconds:duration}
+he (תשים|תשימי|שים|שימי|תפעיל|תפעילי|הפעל|הפעילי|תגדיר|תגדירי|תתחיל|תתחילי|התחל|התחילי|תעשה|תעשי|עשה|עשי|תוסיף|תוסיפי) [לי] [את ה]טיימר {seconds:duration}
 en (set|start|create|make|run|begin) (a|the|another|) timer for {seconds:duration}
 en (set|start|create|make|give me) (a|an|another|) {seconds:duration} timer
 en timer [for] {seconds:duration}
@@ -16,6 +18,7 @@ he (תשים|תשימי|שים|שימי|תפעיל|תפעילי|הפעל|הפע�
 he (תמדוד|תמדדי|תספור|תספרי) [לי] {seconds:duration}
 
 [timer_cancel]
+he (תבטל|תבטלי|בטל|בטלי|תעצור|תעצרי|עצור|עצרי|תמחק|תמחקי|מחק|מחקי|תפסיק|תפסיקי|תכבה|תכבי|כבה|כבי) טיימר
 en (cancel|stop|delete|remove|end|clear) [the|my] timer
 en (cancel|stop|delete|remove|end) [the|my] {name:name} timer
 he (תבטל|תבטלי|בטל|בטלי|תעצור|תעצרי|עצור|עצרי|תמחק|תמחקי|מחק|מחקי|תפסיק|תפסיקי|תכבה|תכבי|כבה|כבי) [את] הטיימר
@@ -46,6 +49,8 @@ he (תוסיף|תוסיפי|הוסף|הוסיפי) [עוד] {seconds:duration} �
 he (תאריך|תאריכי) את הטיימר ב{seconds:duration}
 
 [timer_status]
+en (time|how much time|how long) (left|remaining)
+he כמה (נשאר|נותר) [לי] (בטיימר|לטיימר)
 en how (much time|long) (is|) (left|remaining) [on|in] [the|my] timer
 en how (much time|long) is (left|remaining)
 en (check|show|show me|open|list) [the|my] timer[s]
@@ -55,6 +60,11 @@ he (תראה|תראי|הצג|הציגי|תפתח|תפתחי) [לי] [את] הט�
 he (מה מצב הטיימר|אילו טיימרים יש|איזה טיימרים יש|איזה טיימרים פועלים)
 
 [alarm_set]
+en (put|set) (a|an|the|my|) alarm (for|at|on|) {time:time}
+en i (need|have|want) to (wake up|get up) (at|by) {time:time}
+en alarm (for|at|) {time:time} {days:days}
+en alarm {days:days} (for|at) {time:time}
+he אזעקה (|ל|ב|לשעה |בשעה ){time:time}
 en (set|create|make|add) (an|the|another|) alarm (for|at) {time:time}
 en (set|create|make|add) (an|) alarm {time:time}
 en (wake me up|wake me|get me up) [at|by] {time:time}
@@ -134,6 +144,10 @@ he (מה מראה|כמה מראה|מה מצב|תראה את|תראי את|כמה
 he כמה זמן [רץ|עובד|עבר ב] הסטופר
 
 [reminder_set]
+en reminder {time:time} (to|about|that|) {text:text}
+en reminder (to|about) {text:text} {time:time}
+he תזכורת {time:time} {text:text}
+he תזכורת {text:text} {time:time}
 en remind me to {text:text} {time:time}
 en remind me {time:time} to {text:text}
 en remind me [in|at|on] {time:time} (to|about|that) {text:text}

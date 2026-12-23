@@ -83,6 +83,7 @@ class AndroidAlertBox @Inject constructor(@param:ApplicationContext private val 
     override fun calendarChanges(): Flow<Unit> = callbackFlow {
         val observer = object : ContentObserver(null) { override fun onChange(selfChange: Boolean) { trySend(Unit) } }
         try { context.contentResolver.registerContentObserver(CalendarContract.CONTENT_URI, true, observer) } catch (_: SecurityException) { /* No permission, so there is nothing to follow. */ }
+        trySend(Unit) // A change during the registration would be lost, so there is one more look after it.
         awaitClose { context.contentResolver.unregisterContentObserver(observer) }
     }
 

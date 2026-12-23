@@ -25,7 +25,7 @@ object Curses {
     fun clean(text: String) = if (has(text)) ANY.replace(text, "").tidy(trim = false) else text
 
     private val INSULT = Regex(
-        """^(?:(?:hey |ultron,? |oh |just )*(?:f\S*k?|screw|damn) (?:you|off|u)|(?:ultron,? )?(?:you|you're|youre|you are|u r) (?:are )?(?:a |an |so |such a |f\S*ing )*(?:idiot|stupid|dumb|useless|moron|garbage|trash|piece of \S+|\S*shit\S*|bitch|asshole|suck|annoying)|shut up|""" +
+        """^(?:(?:hey |ultron,? |oh |just )*(?:f(?:[$*#@_-]\S*|uc?k\w*|c?k)|screw|damn) (?:you|off|u)|(?:ultron,? )?(?:you|you're|youre|you are|u r) (?:are )?(?:a |an |so |such a |f\S*ing )*(?:idiot|stupid|dumb|useless|moron|garbage|trash|piece of \S+|\S*shit\S*|bitch|asshole|suck|annoying)|shut up|""" +
             """(?:אולטרון,? )?(?:לך|לכי) (?:תזדיין|תזדייני|לעזאזל|לכל הרוחות)|(?:אולטרון,? )?(?:אתה|את|איזה|יא|יה) (?:כזה |כזאת |ממש |סתם )?(?:אידיוט|אידיוטית|מטומטם|מטומטמת|טמבל|טמבלית|דפוק|דפוקה|חרא|גרוע|גרועה|מעצבן|מעצבנת|זבל|אפס)|סתום|סתמי|(?:סתום|סתמי) (?:את )?ה?פה)(?: ultron| אולטרון)?[\s.!,]*$""",
         RegexOption.IGNORE_CASE,
     )
