@@ -52,7 +52,7 @@ interface CallPhone {
 @Singleton
 class Caller @Inject constructor(
     private val phone: CallPhone, private val speaker: Speaker, private val ears: SpeechToText, private val settings: SettingsStore, private val registry: Lazy<ActionRegistry>, private val device: DeviceState,
-    private val driving: DrivingState, private val shabbat: ShabbatMode, private val box: AlertBox, private val texts: SpokenTexts, private val now: Now, @param:MainScope private val scope: CoroutineScope,
+    private val driving: DrivingState, private val shabbat: ShabbatMode, private val box: AlertBox, private val texts: SpokenTexts, private val now: Now, private val engine: Lazy<app.ultron.assistant.core.chat.ChatEngine>, @param:MainScope private val scope: CoroutineScope,
 ) {
     private var current: String? = null
     private var job: Job? = null
@@ -60,7 +60,12 @@ class Caller @Inject constructor(
     @Volatile var listening = false
         private set
 
+    /** The call that rings now. */
+    @Volatile var ring: Ring? = null
+        private set
+
     fun seen(ring: Ring?) {
+        this.ring = ring
         if (ring?.key == current) return
         current = ring?.key
         val before = job
@@ -99,7 +104,9 @@ class Caller @Inject constructor(
                 withTimeoutOrNull(15_000) { speaker.awaitQuiet() } ?: return
                 delay(400)
                 if (!phone.ringing()) return
-                when (listen()) {
+                val word = listen()
+                sentence?.let { engine.get().send(it, spoken = true); return }
+                when (word) {
                     Word.ANSWER -> { registry.get().run("call_answer", byUser = true).let { if (it is app.ultron.assistant.core.action.ActionResult.Done) return; problem(it) } }
                     Word.DECLINE -> { registry.get().run("call_decline", byUser = true).let { if (it is app.ultron.assistant.core.action.ActionResult.Done) return; problem(it) } }
                     Word.SILENCE -> { silent = true; phone.quieter(off = true); while (phone.ringing()) delay(300); return }
@@ -114,7 +121,10 @@ class Caller @Inject constructor(
 
     private fun problem(result: app.ultron.assistant.core.action.ActionResult) = speaker.say(texts.result(result, texts.screenLanguage))
 
+    /** "Decline and tell him ..." is a whole command, and goes the way of every spoken command. */
+    private var sentence: String? = null
     private suspend fun listen(): Word? {
+        sentence = null
         val set = settings.current()
         var word: Word? = null
         listening = true
@@ -122,7 +132,7 @@ class Caller @Inject constructor(
             withTimeoutOrNull(12_000) {
                 ears.listen(ListenOptions(set.speechLanguage, texts.screenLanguage, 1, waitSeconds = 6)).collect { event ->
                     when (event) {
-                        is SpeechEvent.Final -> word = word(event.text)
+                        is SpeechEvent.Final -> { word = word(event.text); if (word == null && set.declineText && Declining.COMMAND.matches(event.text.trim())) sentence = event.text }
                         SpeechEvent.Cancelled -> word = Word.SILENCE
                         else -> Unit
                     }

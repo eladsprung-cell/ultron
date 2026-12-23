@@ -86,8 +86,12 @@ he (תעזור|תעזרי) לי (לבחור|להחליט) בין {options:text}
 [spell_word]
 en (spell|spell out) [the word] {word:text}
 en how (do you|do i|to) spell {word:text}
+en (spell|spell out) (it|that|the name|this|that name)
+en how (do you|do i|to) spell (it|that|the name)
 he (תאיית|תאייתי|אייתי) [לי] [את] [המילה] {word:text}
 he איך (מאייתים|כותבים) [את] [המילה] {word:text}
+he (תאיית|תאייתי|אייתי) [לי] [את] [השם|זה|אותו|אותה]
+he איך (מאייתים|כותבים) (את זה|את השם|אותו|אותה)
 
 [say_text]
 en (repeat after me|say out loud|say aloud) {text:text}
@@ -447,6 +451,12 @@ en repeat (your|the) [last] answer
 he (תחזור|תחזרי|חזור|חזרי) על (זה|מה שאמרת|התשובה)
 he מה אמרת
 he (תגיד|תגידי) [את זה] (שוב|עוד פעם)
+-> slower=true
+en (say|repeat) (it|that) [again] (slower|slowly|more slowly)
+en (slower|more slowly) please
+he (תגיד|תגידי|תחזור|תחזרי) [על] [את] [זה] [שוב] (לאט|לאט יותר|יותר לאט)
+he (לאט יותר|יותר לאט) בבקשה
+->
 
 [reply_copy]
 en copy (your|the|that) [last] (answer|reply|response)

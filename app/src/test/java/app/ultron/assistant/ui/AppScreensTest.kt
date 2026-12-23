@@ -19,7 +19,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.core.os.LocaleListCompat
-import app.ultron.assistant.MainActivity
+import app.ultron.assistant.UltronActivity
 import app.ultron.assistant.R
 import app.ultron.assistant.FakeAlarmClock
 import app.ultron.assistant.FakeBrain
@@ -92,7 +92,7 @@ import org.robolectric.shadows.ShadowDialog
 @UninstallModules(ServicesModule::class)
 class AppScreensTest {
     @get:Rule(order = 0) val hilt = HiltAndroidRule(this)
-    @get:Rule(order = 1) val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule(order = 1) val compose = createAndroidComposeRule<UltronActivity>()
 
     @BindValue val source: ReleaseSource = object : ReleaseSource {
         override suspend fun latest() = Release(AppVersion(99, 0, 0), "https://github.com/x", 12_000_000, "ab")

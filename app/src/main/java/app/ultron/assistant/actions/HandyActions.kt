@@ -77,7 +77,6 @@ class MathActions @Inject constructor() : ActionGroup {
             val all = it.text("options").split(Regex("""\s*,\s*(?:or |או )?|\s+(?:or|and|או|לבין)\s+|\s+(?=ל?בין )|\s+ו(?=[א-ת]{2})""")).map { one -> one.trim().removePrefix("לבין ") }.filter(String::isNotBlank)
             if (all.size < 2) failed("בין מה למה?", "Between what and what?") else { Party.start(); both(all.random(Random)) }
         },
-        action("spell_word", "איות מילה", "Spells a word letter by letter", text("word", "המילה", "The word")) { both(it.text("word").trim().split(' ').joinToString(" · ") { word -> word.uppercase().toList().joinToString(", ") }) },
         action("say_text", "לומר משהו בקול", "Says the user's own words back", text("text", "מה לומר", "The words")) { both(it.text("text")) },
     )
 }

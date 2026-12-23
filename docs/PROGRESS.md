@@ -607,3 +607,20 @@ Nothing here was tried on a phone. All of it is **built but not tested yet**: it
 | Sleep timer | working | Built but not tested yet. On a locked phone an app is silenced and not closed. An app in the middle of a download is left open |
 | Send my location | working | Built but not tested yet. Approximate, unless the precise location was allowed for places. Not possible in a routine |
 | Side by side | limited | Built but not tested yet. Android and the apps decide. The result is checked on the screen before Ultron says that it worked |
+
+## Stage 31 - Repeat, fix my writing, topics, icon, feelings, voices, declining with a message, silence, screen on, own voice (2.11.0, not released)
+
+Nothing here was tried on a phone. All of it is **built but not tested yet**: it compiles, and the tests, lint, the pictures of the screens and the signed APK are still open. Quick checks on the computer: all 2,797 phrases load and 37 new sentences reach the right command, and a packed voice speaks with the version of sherpa-onnx that is in the app.
+
+| Feature | Status | Notes |
+|---|---|---|
+| Repeat, slower, spell | working | Built but not tested yet. Always on. A private answer that was only shown is not said aloud |
+| Fix my writing | working | Built but not tested yet. Needs its own yes for Gemini. Translating works on the phone. Up to 1,500 letters. A text that looks like a password is never sent |
+| Back to an earlier topic | working | Built but not tested yet. Works with the words of the topic. Private answers stay on the phone |
+| App icon that changes | limited | Built but not tested yet. Android may move the icon on the home screen. It changes only while Ultron is closed, and up to an hour late |
+| Feelings in the core | working | Built but not tested yet. In every form, only after real events |
+| A voice for each personality | working | Built but not tested yet. The user keeps the voice settings of now for a personality |
+| Decline with a message | limited | Built but not tested yet. SMS only, and the phone must let Ultron decline. On a locked phone the call is declined, and the message waits for an unlocked phone |
+| Silence until the meeting ends | working | Built but not tested yet. Alarms ring. An exact alarm brings the old state back, also after a restart |
+| Keep the screen on | working | Built but not tested yet. Without the accessibility service it does not notice another app, and only the time ends it |
+| A voice from my own recording | limited | Built but not tested yet. English only, and why: `docs/MY_VOICE.md`. The training was not tried, because it needs recordings and a graphics card |

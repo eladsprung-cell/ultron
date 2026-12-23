@@ -1,0 +1,85 @@
+# Silence until a meeting ends, a screen that stays on, an earlier topic, fixing a text, declining with a message.
+
+[silence_until]
+-> meeting=true
+en (silence|mute|quiet) [the|my] phone until (the|my|this) meeting (is over|ends|finishes|is done)
+en (silence|mute|quiet) [the|my] phone (during|for) (the|my|this) meeting
+en [turn on] do not disturb until (the|my|this) meeting (is over|ends)
+he (תשתיק|תשתיקי|השתק|השתיקי) [לי] [את] הטלפון עד (שהפגישה|שהישיבה|שהשיעור) (נגמרת|נגמר|תיגמר|ייגמר|מסתיימת|מסתיים)
+he (תשתיק|תשתיקי|השתק|השתיקי) [לי] [את] הטלפון (עד סוף|בזמן|במשך) (הפגישה|הישיבה|השיעור)
+he נא לא להפריע עד (סוף הפגישה|שהפגישה נגמרת)
+->
+en (silence|mute|quiet) [the|my] phone until {time:when}
+en (silence|mute|quiet) [the|my] phone for {seconds:duration}
+en [turn on] do not disturb until {time:when}
+en [turn on] do not disturb for {seconds:duration}
+he (תשתיק|תשתיקי|השתק|השתיקי) [לי] [את] הטלפון עד [שעה|השעה] {time:when}
+he (תשתיק|תשתיקי|השתק|השתיקי) [לי] [את] הטלפון ל{seconds:duration}
+he (תשתיק|תשתיקי|השתק|השתיקי) [לי] [את] הטלפון (למשך|במשך) {seconds:duration}
+he נא לא להפריע עד [שעה|השעה] {time:when}
+he נא לא להפריע (למשך|במשך) {seconds:duration}
+
+[silence_end]
+en (end|stop|cancel) [the] (silence|quiet time|silent time)
+en the meeting (is over|ended|is done)
+he (תסיים|תסיימי|תבטל|תבטלי|תפסיק|תפסיקי) [את] השקט
+he הפגישה (נגמרה|הסתיימה)
+
+[stay_awake_on]
+en (keep|leave) [the|my] screen (on|awake) [while i read|while i am reading]
+en (keep|leave) [the|my] screen (on|awake) for {seconds:duration}
+en (do not|dont) (turn off|switch off|let) [the|my] screen [go off]
+he (תשאיר|תשאירי|השאר|השאירי) [לי] [את] המסך (דולק|פתוח) [בזמן שאני (קורא|קוראת)|כשאני (קורא|קוראת)]
+he (תשאיר|תשאירי|השאר|השאירי) [לי] [את] המסך (דולק|פתוח) ל{seconds:duration}
+he (תשאיר|תשאירי|השאר|השאירי) [לי] [את] המסך (דולק|פתוח) {seconds:duration}
+he (תשאיר|תשאירי|השאר|השאירי) [לי] [את] המסך (דולק|פתוח) (למשך|במשך) {seconds:duration}
+he אל (תכבה|תכבי) [לי] את המסך
+
+[stay_awake_off]
+en (stop keeping|do not keep|dont keep) [the|my] screen (on|awake)
+en (let|allow) [the|my] screen [to] (go off|turn off|sleep)
+en (i am|im) (done|finished) reading
+he (תפסיק|תפסיקי|אל) (להשאיר|תשאיר|תשאירי) [את] המסך (דולק|פתוח)
+he (סיימתי|גמרתי) לקרוא
+he (תן|תני) למסך להיכבות
+
+[talk_back]
+en [lets|let us] (go back|get back|return|back) to (what we (said|talked about|were talking about|discussed) before|the (last|previous|earlier) (topic|subject))
+en [lets|let us] (go back|get back|return|back) to what we said
+en [lets|let us] (go back|get back) to {topic:text}
+en back to {topic:text}
+he [בוא|בואי|אפשר] (נחזור|לחזור) (למה שדיברנו|למה שאמרנו|לנושא) (קודם|הקודם|עליו קודם|עליו)
+he [בוא|בואי] (נחזור|לחזור) ל{topic:text}
+he (חזרה|נחזור) (לנושא הקודם|למה שדיברנו קודם)
+
+[text_fix]
+-> how=fix
+en (fix|correct) (it|this|my writing|my text|the text|the message|my message|the spelling|my spelling|the grammar)
+he (תתקן|תתקני|תקן|תקני)
+he (תתקן|תתקני|תקן|תקני) (את זה|את הטקסט|את ההודעה|לי את זה|את מה שכתבתי|שגיאות|את השגיאות|את שגיאות הכתיב)
+-> how=short
+en make (it|this|the text|the message) (shorter|short)
+en shorten (it|this|the text|the message)
+he (תקצר|תקצרי|קצר|קצרי) [את] (זה|הטקסט|ההודעה|מה שכתבתי)
+he (תעשה|תעשי) את זה [יותר] קצר [יותר]
+-> how=nice
+en make (it|this|the text|the message) (nicer|more polite|politer|kinder)
+he (תעשה|תעשי|תנסח|תנסחי) את (זה|הטקסט|ההודעה) (יפה יותר|יותר יפה|נחמד יותר|יותר נחמד|מנומס יותר|יותר מנומס)
+-> how=funny
+en make (it|this|the text|the message) (funnier|funny)
+he (תעשה|תעשי|תנסח|תנסחי) את (זה|הטקסט|ההודעה) (מצחיק יותר|יותר מצחיק)
+-> how=english
+en translate (it|this|the text|the message|what i wrote) (to|into) english
+he (תתרגם|תתרגמי|תרגם|תרגמי) [לי] את (זה|הטקסט|ההודעה|מה שכתבתי) לאנגלית
+-> how=hebrew
+en translate (it|this|the text|the message|what i wrote) (to|into) hebrew
+he (תתרגם|תתרגמי|תרגם|תרגמי) [לי] את (זה|הטקסט|ההודעה|מה שכתבתי) לעברית
+
+[call_decline_text]
+en (decline|reject) [the|this|it] [call] and (tell|text|message) (him|her|them) [that] {message:text}
+en (decline|reject) [the|this|it] [call] (with|and send) (a|the|my) (message|text)
+he (תדחה|תדחי|דחה|דחי) [את] [השיחה] ו(תגיד|תגידי|תכתוב|תכתבי) (לו|לה|להם) ש{message:text}
+he (תדחה|תדחי|דחה|דחי) [את] [השיחה] (עם הודעה|ותשלח הודעה|ותשלחי הודעה)
+-> unknown=true
+en (decline|reject) [the|this|it] [call] and (text|message) the number anyway
+he (תדחה|תדחי|דחה|דחי) [את] [השיחה] (ותשלח|ותשלחי) גם למספר

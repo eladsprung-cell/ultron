@@ -77,13 +77,13 @@ class RealAndroidTest {
     /** Only the first half. The workflow then kills Ultron and waits until it listens again by itself. */
     @Test fun the_wake_word_is_switched_on() {
         assumeTrue(InstrumentationRegistry.getArguments().getString("restart") == "yes")
-        app.startActivity(Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        app.startActivity(Intent(app, UltronActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         while (activity() == null) Thread.sleep(200)
         val settings = main { activity()!!.settings }
         runBlocking { settings.update { it.copy(wakeOn = true) } }
     }
 
-    private fun activity(): MainActivity? = main { ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).firstOrNull() as? MainActivity }
+    private fun activity(): UltronActivity? = main { ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).firstOrNull() as? UltronActivity }
 
     /** Opens each screen in both languages and saves a picture of it. */
     @Test fun every_screen_opens() {
@@ -94,7 +94,7 @@ class RealAndroidTest {
             Thread.sleep(400)
         }
         val folder = File(app.getExternalFilesDir(null), "screens").apply { deleteRecursively(); mkdirs() }
-        app.startActivity(Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        app.startActivity(Intent(app, UltronActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         wait("start") { activity() != null }
         main { activity()?.setup?.finish() }
         for (language in listOf(AppLanguage.HEBREW, AppLanguage.ENGLISH)) {

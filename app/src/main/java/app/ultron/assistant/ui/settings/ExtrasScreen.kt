@@ -132,10 +132,27 @@ fun ExtrasScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: Assistan
             SwitchRow(R.string.practice_title, R.string.practice_note, settings.practicesOn) { on -> viewModel.change { it.copy(practicesOn = on) } }
             BigButton(R.string.practice_title, enabled = settings.practicesOn) { open("habits") }
             BigButton(R.string.ownwake_title) { open("own_wake") }
+            BigButton(R.string.ownvoice_title) { open("own_voice") }
             SwitchRow(R.string.blue_title, R.string.blue_note, settings.bluetoothVoice) { on -> viewModel.change { it.copy(bluetoothVoice = on) } }
             SwitchRow(R.string.glow_title, R.string.glow_note, settings.edgeGlow) { on -> viewModel.change { it.copy(edgeGlow = on) } }
             SwitchRow(R.string.slow_title, R.string.slow_note, settings.autoScroll) { on -> viewModel.change { it.copy(autoScroll = on) } }
             SwitchRow(R.string.findapps_title, R.string.findapps_note, settings.findApps) { on -> viewModel.change { it.copy(findApps = on) } }
+            SwitchRow(R.string.hush_title, R.string.hush_note, settings.silenceMeeting) { on -> viewModel.change { it.copy(silenceMeeting = on) } }
+            if (settings.silenceMeeting) SwitchRow(R.string.hush_vibrate, R.string.hush_vibrate_note, settings.silenceVibrate) { on -> viewModel.change { it.copy(silenceVibrate = on) } }
+            SwitchRow(R.string.awake_title, R.string.awake_note, settings.stayAwake) { on -> viewModel.change { it.copy(stayAwake = on) } }
+            if (settings.stayAwake) androidx.compose.foundation.layout.FlowRow(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                listOf(15, 30, 60, 120).forEach { minutes -> androidx.compose.material3.FilterChip(settings.awakeMinutes == minutes, { viewModel.change { it.copy(awakeMinutes = minutes) } }, { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.awake_minutes, minutes)) }) }
+            }
+            SwitchRow(R.string.back_title, R.string.back_note, settings.topicBack) { on -> viewModel.change { it.copy(topicBack = on) } }
+            SwitchRow(R.string.fix_title, R.string.fix_note, settings.fixWriting) { on -> viewModel.change { it.copy(fixWriting = on) } }
+            if (settings.fixWriting) SwitchRow(R.string.fix_cloud, R.string.fix_cloud_note, settings.fixToCloud) { on -> viewModel.change { it.copy(fixToCloud = on) } }
+            SwitchRow(R.string.callnote_title, R.string.callnote_note, settings.declineText) { on -> viewModel.change { it.copy(declineText = on) } }
+            if (settings.declineText) {
+                var words by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(settings.declineWords) }
+                androidx.compose.material3.OutlinedTextField(words, { new -> words = new.take(200); viewModel.change { it.copy(declineWords = new.take(200)) } }, androidx.compose.ui.Modifier.fillMaxWidth(), label = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.callnote_words)) })
+            }
+            SwitchRow(R.string.icon_title, R.string.icon_note, settings.iconFollows) { on -> viewModel.change { it.copy(iconFollows = on) } }
+            SwitchRow(R.string.feel_title, R.string.feel_note, settings.coreFeelings) { on -> viewModel.change { it.copy(coreFeelings = on) } }
             SwitchRow(R.string.sleep_title, R.string.sleep_note, settings.sleepTimer) { on -> viewModel.change { it.copy(sleepTimer = on) } }
             SwitchRow(R.string.myplace_title, R.string.myplace_note, settings.sendPlace) { on -> viewModel.change { it.copy(sendPlace = on) } }
             SwitchRow(R.string.pair_title, R.string.pair_note, settings.sideBySide) { on -> viewModel.change { it.copy(sideBySide = on) } }

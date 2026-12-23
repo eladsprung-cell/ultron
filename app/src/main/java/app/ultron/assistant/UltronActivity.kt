@@ -30,7 +30,7 @@ import kotlinx.coroutines.launch
 
 /** AppCompatActivity is required for switching the language inside the app. */
 @AndroidEntryPoint
-class MainActivity : AppCompatActivity() {
+class UltronActivity : AppCompatActivity() {
     @Inject lateinit var navigator: Navigator
 
     @Inject lateinit var wake: Wake

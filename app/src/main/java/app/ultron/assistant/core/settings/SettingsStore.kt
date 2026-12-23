@@ -208,6 +208,22 @@ data class UltronSettings(
     val cinema: Boolean = false,
     val whisperMode: Boolean = false,
     val whisperNights: Boolean = false,
+    val silenceMeeting: Boolean = false,
+    val silenceVibrate: Boolean = false,
+    val stayAwake: Boolean = false,
+    val topicBack: Boolean = false,
+    val fixWriting: Boolean = false,
+    val fixToCloud: Boolean = false,
+    val iconFollows: Boolean = false,
+    val coreFeelings: Boolean = false,
+    val personaVoices: Boolean = false,
+    val declineText: Boolean = false,
+    /** The screen stays on for at most this long. */
+    val awakeMinutes: Int = 30,
+    /** The voice of each personality, as [app.ultron.assistant.core.persona.PersonaVoices] writes it. */
+    val personaVoiceMap: String = "",
+    /** What to say to a caller whose call is declined. Empty for the ready one. */
+    val declineWords: String = "",
     val filesVoice: Boolean = false,
     /** Month and day, such as "03-05". */
     val birthday: String? = null,
@@ -405,6 +421,19 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[CINEMA] = new.cinema
             saved[WHISPER_MODE] = new.whisperMode
             saved[WHISPER_NIGHTS] = new.whisperNights
+            saved[SILENCE_MEETING] = new.silenceMeeting
+            saved[SILENCE_VIBRATE] = new.silenceVibrate
+            saved[STAY_AWAKE] = new.stayAwake
+            saved[TOPIC_BACK] = new.topicBack
+            saved[FIX_WRITING] = new.fixWriting
+            saved[FIX_TO_CLOUD] = new.fixToCloud
+            saved[ICON_FOLLOWS] = new.iconFollows
+            saved[CORE_FEELINGS] = new.coreFeelings
+            saved[PERSONA_VOICES] = new.personaVoices
+            saved[DECLINE_TEXT] = new.declineText
+            saved[AWAKE_MINUTES] = new.awakeMinutes.toString()
+            saved[ownText(PERSONA_VOICES_MAP)] = new.personaVoiceMap
+            saved[ownText(DECLINE_WORDS)] = new.declineWords
             saved[FILES_VOICE] = new.filesVoice
             put(ownText(BIRTHDAY), new.birthday)
             saved[SOUNDS] = new.sounds
@@ -575,6 +604,19 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             cinema = saved[CINEMA] ?: defaults.cinema,
             whisperMode = saved[WHISPER_MODE] ?: defaults.whisperMode,
             whisperNights = saved[WHISPER_NIGHTS] ?: defaults.whisperNights,
+            silenceMeeting = saved[SILENCE_MEETING] ?: defaults.silenceMeeting,
+            silenceVibrate = saved[SILENCE_VIBRATE] ?: defaults.silenceVibrate,
+            stayAwake = saved[STAY_AWAKE] ?: defaults.stayAwake,
+            topicBack = saved[TOPIC_BACK] ?: defaults.topicBack,
+            fixWriting = saved[FIX_WRITING] ?: defaults.fixWriting,
+            fixToCloud = saved[FIX_TO_CLOUD] ?: defaults.fixToCloud,
+            iconFollows = saved[ICON_FOLLOWS] ?: defaults.iconFollows,
+            coreFeelings = saved[CORE_FEELINGS] ?: defaults.coreFeelings,
+            personaVoices = saved[PERSONA_VOICES] ?: defaults.personaVoices,
+            declineText = saved[DECLINE_TEXT] ?: defaults.declineText,
+            awakeMinutes = saved[AWAKE_MINUTES]?.toIntOrNull()?.coerceIn(1, 180) ?: defaults.awakeMinutes,
+            personaVoiceMap = saved[ownText(PERSONA_VOICES_MAP)] ?: defaults.personaVoiceMap,
+            declineWords = saved[ownText(DECLINE_WORDS)] ?: defaults.declineWords,
             filesVoice = saved[FILES_VOICE] ?: defaults.filesVoice,
             celebrations = saved[CELEBRATIONS] ?: defaults.celebrations,
             birthday = saved[ownText(BIRTHDAY)],
@@ -698,6 +740,19 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val CINEMA = booleanPreferencesKey("cinema")
         val WHISPER_MODE = booleanPreferencesKey("whisper_mode")
         val WHISPER_NIGHTS = booleanPreferencesKey("whisper_nights")
+        val SILENCE_MEETING = booleanPreferencesKey("silence_meeting")
+        val SILENCE_VIBRATE = booleanPreferencesKey("silence_vibrate")
+        val STAY_AWAKE = booleanPreferencesKey("stay_awake")
+        val TOPIC_BACK = booleanPreferencesKey("topic_back")
+        val FIX_WRITING = booleanPreferencesKey("fix_writing")
+        val FIX_TO_CLOUD = booleanPreferencesKey("fix_to_cloud")
+        val ICON_FOLLOWS = booleanPreferencesKey("icon_follows")
+        val CORE_FEELINGS = booleanPreferencesKey("core_feelings")
+        val PERSONA_VOICES = booleanPreferencesKey("persona_voices")
+        val DECLINE_TEXT = booleanPreferencesKey("decline_text")
+        val AWAKE_MINUTES = stringPreferencesKey("awake_minutes")
+        val PERSONA_VOICES_MAP = stringPreferencesKey("persona_voices_map")
+        val DECLINE_WORDS = stringPreferencesKey("decline_words")
         val FILES_VOICE = booleanPreferencesKey("files_voice")
         val CELEBRATIONS = booleanPreferencesKey("celebrations")
         val BIRTHDAY = stringPreferencesKey("birthday")

@@ -33,6 +33,8 @@ interface TextFields {
     suspend fun read(): FieldResult
     /** Removes [delete] characters before the cursor and writes [insert]. Returns false when the app refuses. */
     suspend fun change(delete: Int, insert: String): Boolean
+    /** Puts [new] in place of the whole text, only when it is still [old]. */
+    suspend fun replace(old: String, new: String): Boolean = false
     /** False for apps where only pasting works. There, text appears after each pause and not while speaking. */
     val live: Boolean
     /** Forgets which way of writing worked. */
@@ -130,6 +132,22 @@ class AndroidTextFields @Inject constructor(private val screen: ScreenControl) :
             if (worked) way = candidate
             worked
         }
+    }
+
+    override suspend fun replace(old: String, new: String): Boolean {
+        val open = (read() as? FieldResult.Open)?.state ?: return false
+        if (open.before + open.after != old) return false
+        val node = node() ?: return false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) keyboard(node.packageName)?.let { keyboard ->
+            keyboard.deleteSurroundingText(open.before.length, open.after.length)
+            keyboard.commitText(new, 1, null)
+            delay(150)
+            if ((read() as? FieldResult.Open)?.state?.let { it.before + it.after }?.trimEnd() == new.trimEnd()) return true
+        }
+        if (!node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, new) })) return false
+        delay(150)
+        node.refresh()
+        return node.content().trimEnd() == new.trimEnd()
     }
 
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)

@@ -143,7 +143,18 @@ class ChatEngine @Inject constructor(
     private var topic: ActionCall? = null
     private var topicAt = 0L
     private fun liveTopic() = topic?.takeIf { System.nanoTime() - topicAt < TOPIC_NANOS }
-    private fun remember(call: ActionCall) { topic = call; topicAt = System.nanoTime() }
+    private fun remember(call: ActionCall) { if (call.id != "talk_back") { topic = call; topicAt = System.nanoTime(); said[lastText] = call; while (said.size > 20) said.remove(said.keys.first()) } }
+    /** Which command an earlier message of this chat was, so that "and tomorrow?" works again after going back to it. */
+    private val said = LinkedHashMap<String, ActionCall>()
+    private var lastText = ""
+    fun returnTo(old: Topic) { topic = said[old.asked]; topicAt = System.nanoTime() }
+    /** The last words that were really said aloud. */
+    @Volatile private var aloud: String? = null
+    /** A private answer that was only shown is not said aloud later. */
+    fun mayRepeat(text: String) = state.value.let { !it.replyIsPrivate || it.reply != text } || aloud == text
+    fun slower() { speaker.slow = true }
+    /** "Spell the name": the person of the last command. */
+    val lastName get() = liveTopic()?.arguments?.get("contact") as? String
 
     private var calmUntil = 0L
     /** The last spoken sentence was a whisper. */
@@ -163,6 +174,7 @@ class ChatEngine @Inject constructor(
         if (Distress.seen(text)) calmUntil = now + CALM_NANOS
         val calm = calmUntil != 0L && now < calmUntil
         speaker.calm = calm || actions.kids
+        speaker.slow = false
         speaker.whisper = !actions.kids && quietly()
         if (actions.kids) return Mood(calm = calm)
         val current = settings.current()
@@ -385,6 +397,7 @@ class ChatEngine @Inject constructor(
         }
         if (aboutEvent(text, speak, spoken)) return
         happenings?.heard(text)
+        lastText = text
         val pointed = FollowUps.read(text, liveTopic())
         val clear = app.ultron.assistant.core.calls.CallWords.read(text)?.takeIf { callPhone?.active() == true && settings.current().callControls }?.also { it.said = text }?.let(::listOf) ?: pointed?.takeIf { it.isNotEmpty() } ?: commands.think { parse(FollowUps.withName(text, liveTopic())) }
         // Gemini understands almost any wording. When it cannot be asked, the phone takes its best guess.
@@ -443,6 +456,8 @@ class ChatEngine @Inject constructor(
         for (call in calls) {
             val began = System.nanoTime() / 1_000_000
             var result = runWithQuestions(call.id, call.arguments, language, speak, byUser = true)
+            // The call is declined. What the user wanted to say is asked and sent like every other message.
+            if (call.id == "call_decline_text" && result is ActionResult.Done) app.ultron.assistant.core.calls.Declining.take()?.let { result = runWithQuestions(it.id, it.arguments, language, speak, byUser = true) }
             val tried = mutableSetOf(call.id)
             while (result is ActionResult.NotUnderstood) {
                 val next = commands.think { other(call, tried) } ?: break
@@ -478,6 +493,11 @@ class ChatEngine @Inject constructor(
             // After the answer, and never in its way.
             if (result is ActionResult.Done && pointed == null) scope.launch { habits?.get()?.did(call.said.ifBlank { text }) }
             if (result is ActionResult.NotUnderstood) phrases?.miss(text)
+            when (result) {
+                is ActionResult.Done -> app.ultron.assistant.core.look.Feelings.show(app.ultron.assistant.core.look.Feeling.HAPPY)
+                is ActionResult.NotUnderstood -> app.ultron.assistant.core.look.Feelings.show(app.ultron.assistant.core.look.Feeling.CONFUSED)
+                else -> Unit
+            }
             val plain = result?.let { texts.result(it, language) } ?: Cancelled.inLanguage(language)
             // Only a small thing that went well gets a remark. After a question, an error or something private, the plain words stay alone.
             val reply = run { if (result is ActionResult.Done && !result.isPrivate && actions.find(call.id)?.needsConfirmation == false && call.id != "personality_set" && !call.id.startsWith("game")) character?.around(plain, language, mood) ?: persona.done(call.id, plain, language, mood) else plain
@@ -709,7 +729,7 @@ class ChatEngine @Inject constructor(
         return BrainRequest(instructions(facts, manner), turns, commands.think { picker.pick(turns.filter { it.fromUser }.takeLast(2).map { it.text }) }, manner = manner)
     }
 
-    private fun say(text: String) = speaker.say(text)
+    private fun say(text: String) { aloud = text; speaker.say(text) }
 
     private suspend fun listenForInterruption() {
         if (!settings.current().interruptByVoice || !speaking.value) return

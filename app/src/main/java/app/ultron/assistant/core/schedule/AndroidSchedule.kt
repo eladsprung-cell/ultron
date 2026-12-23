@@ -14,7 +14,7 @@ import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
-import app.ultron.assistant.MainActivity
+import app.ultron.assistant.UltronActivity
 import app.ultron.assistant.R
 import app.ultron.assistant.di.MainScope
 import dagger.hilt.android.AndroidEntryPoint
@@ -50,7 +50,7 @@ const val EXTRA_ID = "id"
 private const val RINGING = "ringing_quiet"
 
 internal fun openApp(context: Context): PendingIntent = PendingIntent.getActivity(
-    context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
+    context, 0, Intent(context, UltronActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
 )
 
 /** A context that speaks the language chosen inside the app. Services do not get it by themselves. */

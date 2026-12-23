@@ -119,7 +119,7 @@ class QrActions @Inject constructor(
         action("qr_scan", "סריקת QR", "Opens the page that reads a QR code with the phone's camera app", unlock = true) {
             if (!settings.current().qrCodes) return@action Off
             navigator.open("qr")
-            context.launch(Intent(context, app.ultron.assistant.MainActivity::class.java))
+            context.launch(Intent(context, app.ultron.assistant.UltronActivity::class.java))
             done("מצלמים את הקוד, ואני אומר לאן הוא מוביל.", "Take a picture of the code, and I will say where it leads.")
         },
         action(

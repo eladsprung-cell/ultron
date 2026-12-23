@@ -38,7 +38,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.ultron.assistant.MainActivity
+import app.ultron.assistant.UltronActivity
 import app.ultron.assistant.R
 import app.ultron.assistant.core.helper.HelperMemory
 import app.ultron.assistant.core.helper.HelperPanel
@@ -159,7 +159,7 @@ class HelperSign @Inject constructor(@param:ApplicationContext private val conte
         val paused = pausedUntil > System.currentTimeMillis()
         manager.createNotificationChannel(NotificationChannel("helper", words.getString(R.string.helper_title), NotificationManager.IMPORTANCE_LOW))
         fun button(what: String) = PendingIntent.getBroadcast(context, what.hashCode(), Intent(context, HelperReceiver::class.java).setAction(what), PendingIntent.FLAG_IMMUTABLE)
-        val open = PendingIntent.getActivity(context, ID, Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_OPEN, "settings/helper").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE)
+        val open = PendingIntent.getActivity(context, ID, Intent(context, UltronActivity::class.java).putExtra(UltronActivity.EXTRA_OPEN, "settings/helper").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE)
         val text = if (paused) words.getString(R.string.helper_paused, Instant.ofEpochMilli(pausedUntil).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))) else words.getString(R.string.helper_on_now)
         manager.notify(
             ID,

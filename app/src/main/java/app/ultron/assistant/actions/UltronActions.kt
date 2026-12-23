@@ -59,7 +59,18 @@ class UltronActions @Inject constructor(
             chats.search("").first().filter { chat -> chat.id != engine.get().state.value.conversationId }.forEach { chat -> chats.delete(chat.id) }
             done("השיחות הקודמות נמחקו.", "The earlier chats are deleted.")
         },
-        action("say_again", "לחזור על התשובה", "Repeats Ultron's last answer", unlock = true) { last()?.let { ActionResult.Done(LocalizedText(it, it), isPrivate = true) } ?: none },
+        action("say_again", "לחזור על התשובה", "Repeats Ultron's last answer", flag("slower", "לאט יותר", "true to say it slower", required = false), unlock = true) { how ->
+            val text = last() ?: return@action none
+            if (!engine.get().mayRepeat(text)) return@action failed("התשובה הזו פרטית ולא נאמרה בקול. היא כתובה בצ'אט.", "That answer is private and was not said aloud. It is written in the chat.")
+            if (how.values["slower"] == true) engine.get().slower()
+            ActionResult.Done(LocalizedText(text, text), isPrivate = true)
+        },
+        action("spell_word", "איות מילה", "Spells a name, a word or a number letter by letter", text("word", "המילה", "The word. Leave out for the name or the word of the last answer", required = false)) { said ->
+            val word = said.textOrNull("word") ?: engine.get().lastName ?: last()?.takeIf { it.trim().count { letter -> letter == ' ' } < 3 && engine.get().mayRepeat(it) }?.trim()?.trimEnd('.', '!', '?')
+                ?: return@action failed("איזו מילה לאיית?", "Which word should I spell?")
+            val letters = word.trim().split(' ').joinToString(" · ") { one -> one.uppercase().toList().joinToString(", ") }
+            ActionResult.Done(LocalizedText(letters, letters))
+        },
         action("reply_copy", "העתקת התשובה", "Copies Ultron's last answer", unlock = true) {
             val text = last() ?: return@action none
             context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Ultron", text)); done("העתקתי את התשובה.", "The answer is copied.")

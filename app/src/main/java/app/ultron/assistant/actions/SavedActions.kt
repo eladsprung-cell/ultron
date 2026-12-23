@@ -2,7 +2,7 @@ package app.ultron.assistant.actions
 
 import android.content.Context
 import android.content.Intent
-import app.ultron.assistant.MainActivity
+import app.ultron.assistant.UltronActivity
 import app.ultron.assistant.core.Navigator
 import app.ultron.assistant.core.action.ActionGroup
 import app.ultron.assistant.core.action.ActionParameter
@@ -36,7 +36,7 @@ import javax.inject.Inject
 internal fun turnedOff() = rejected("האפשרות הזאת כבויה: הגדרות > תוספות חכמות.", "This is turned off: Settings > Smart extras.")
 
 /** Brings Ultron's own window to the front. */
-internal fun Context.openUltron() = launch(Intent(this, MainActivity::class.java))
+internal fun Context.openUltron() = launch(Intent(this, UltronActivity::class.java))
 
 /** Saving what stands on the screen, and finding it again. */
 class SavedActions @Inject constructor(

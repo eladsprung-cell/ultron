@@ -144,15 +144,110 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Ultron">
 
-        <activity
-            android:name=".MainActivity"
+<activity
+            android:name=".UltronActivity"
             android:exported="true"
-            android:windowSoftInputMode="adjustResize">
+            android:windowSoftInputMode="adjustResize" />
+        <!-- The icons. Exactly one is on. The first keeps the old name, so that an update does not remove it from the home screen. -->
+        <activity-alias
+            android:name=".MainActivity"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:targetActivity=".UltronActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+        <activity-alias
+            android:name=".icon.Hanukkah"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_hanukkah"
+            android:targetActivity=".UltronActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".icon.Purim"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_purim"
+            android:targetActivity=".UltronActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".icon.Passover"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_passover"
+            android:targetActivity=".UltronActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".icon.Independence"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_independence"
+            android:targetActivity=".UltronActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".icon.NewYear"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_new_year"
+            android:targetActivity=".UltronActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".icon.Birthday"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_birthday"
+            android:targetActivity=".UltronActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".icon.LevelFive"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_level_five"
+            android:targetActivity=".UltronActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".icon.LevelTen"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_level_ten"
+            android:targetActivity=".UltronActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <!-- These start before the first unlock after a restart, so that alarms still ring. -->
         <activity
@@ -420,6 +515,13 @@
         <receiver
             android:name=".core.music.SleepReceiver"
             android:exported="false" />
+        <receiver
+            android:name=".core.handy.QuietUntilReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
         <receiver
             android:name=".core.transit.TransitReceiver"
             android:exported="false" />

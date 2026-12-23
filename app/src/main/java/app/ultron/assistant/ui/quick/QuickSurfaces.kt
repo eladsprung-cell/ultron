@@ -188,7 +188,7 @@ class QuickSurfaces @Inject constructor(
     }
 
     private fun look() = PendingIntent.getActivity(
-        context, 31, Intent(context, app.ultron.assistant.MainActivity::class.java).putExtra(app.ultron.assistant.MainActivity.EXTRA_OPEN, "look").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        context, 31, Intent(context, app.ultron.assistant.UltronActivity::class.java).putExtra(app.ultron.assistant.UltronActivity.EXTRA_OPEN, "look").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
     internal fun notification(now: UltronSettings) = context.inAppLanguage().let { words ->

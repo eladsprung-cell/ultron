@@ -112,6 +112,14 @@ fun VoiceScreen(onBack: () -> Unit, viewModel: AssistantViewModel = hiltViewMode
                 }
             }
             Hint(stringResource(R.string.length_note))
+            SwitchRow(R.string.pvoice_title, R.string.pvoice_note, settings.personaVoices) { on -> viewModel.change { it.copy(personaVoices = on) } }
+            if (settings.personaVoices) {
+                val name = settings.ownPersona ?: settings.personality.title.inLanguage(app.ultron.assistant.ui.lists.screenLanguage())
+                val kept = app.ultron.assistant.core.persona.PersonaVoices.isOwn(settings)
+                Hint(stringResource(if (kept) R.string.pvoice_own else R.string.pvoice_ready, name))
+                app.ultron.assistant.ui.components.BigButton(R.string.pvoice_keep) { viewModel.change(app.ultron.assistant.core.persona.PersonaVoices::keep); viewModel.saySample(HEBREW_SAMPLE, ENGLISH_SAMPLE) }
+                if (kept) app.ultron.assistant.ui.components.BigButton(R.string.pvoice_forget) { viewModel.change(app.ultron.assistant.core.persona.PersonaVoices::forget) }
+            }
             val rate = stringResource(R.string.voice_rate, String.format(Locale.ROOT, "%.1f", settings.speechRate))
             Text(rate)
             Slider(
@@ -183,7 +191,7 @@ internal fun Voices(@StringRes title: Int, voices: VoicesUi?, chosen: String?, c
     Column(Modifier.selectableGroup()) {
         ChoiceRow(stringResource(R.string.voice_default), chosen == null) { choose(null) }
         voices.options.forEach { voice ->
-            ChoiceRow(voice.name, chosen == voice.name, voice.note()) { choose(voice.name) }
+            ChoiceRow(if (voice.name == app.ultron.assistant.core.speech.OwnVoice.ID) stringResource(R.string.ownvoice_title) else voice.name, chosen == voice.name, voice.note()) { choose(voice.name) }
         }
     }
 }

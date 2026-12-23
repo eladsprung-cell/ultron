@@ -90,7 +90,7 @@ class AndroidAlertBox @Inject constructor(@param:ApplicationContext private val 
     override fun show(id: String, text: String, sound: Boolean, open: String?) {
         val channel = if (sound) "proactive" else "proactive_quiet"
         notifications.createNotificationChannel(NotificationChannel(channel, context.inAppLanguage().getString(if (sound) R.string.proactive else R.string.proactive_quiet), if (sound) NotificationManager.IMPORTANCE_HIGH else NotificationManager.IMPORTANCE_LOW))
-        notifications.notify("proactive-$id", 0, NotificationCompat.Builder(context, channel).setSmallIcon(R.drawable.ic_lists).setContentTitle(text).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setContentIntent(if (open == null) openApp(context) else PendingIntent.getActivity(context, id.hashCode(), Intent(context, app.ultron.assistant.MainActivity::class.java).putExtra(app.ultron.assistant.MainActivity.EXTRA_OPEN, open), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)).setAutoCancel(true).build())
+        notifications.notify("proactive-$id", 0, NotificationCompat.Builder(context, channel).setSmallIcon(R.drawable.ic_lists).setContentTitle(text).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setContentIntent(if (open == null) openApp(context) else PendingIntent.getActivity(context, id.hashCode(), Intent(context, app.ultron.assistant.UltronActivity::class.java).putExtra(app.ultron.assistant.UltronActivity.EXTRA_OPEN, open), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)).setAutoCancel(true).build())
     }
 
     override fun suggest(id: String, who: String, answers: List<Pair<String, String>>) {
@@ -98,7 +98,7 @@ class AndroidAlertBox @Inject constructor(@param:ApplicationContext private val 
         notifications.createNotificationChannel(NotificationChannel("replies", words.getString(R.string.replies_title), NotificationManager.IMPORTANCE_LOW))
         val made = NotificationCompat.Builder(context, "replies").setSmallIcon(R.drawable.ic_chat).setContentTitle(words.getString(R.string.replies_for, who)).setVisibility(NotificationCompat.VISIBILITY_SECRET).setAutoCancel(true).setTimeoutAfter(30 * 60_000L)
         answers.forEachIndexed { i, (text, open) ->
-            made.addAction(0, text, PendingIntent.getActivity(context, ("$id-$i").hashCode(), Intent(context, app.ultron.assistant.MainActivity::class.java).putExtra(app.ultron.assistant.MainActivity.EXTRA_OPEN, open).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+            made.addAction(0, text, PendingIntent.getActivity(context, ("$id-$i").hashCode(), Intent(context, app.ultron.assistant.UltronActivity::class.java).putExtra(app.ultron.assistant.UltronActivity.EXTRA_OPEN, open).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
         }
         // One for all, so that a busy chat does not fill the screen.
         notifications.notify("replies", 0, made.build())
@@ -146,6 +146,7 @@ class Proactive @Inject constructor(
     private val diary: dagger.Lazy<app.ultron.assistant.core.notes.DiaryBook>? = null,
     private val tip: dagger.Lazy<app.ultron.assistant.core.handy.DailyTip>? = null,
     private val practices: app.ultron.assistant.core.handy.Practices? = null,
+    private val icon: dagger.Lazy<app.ultron.assistant.core.looks.AppIcon>? = null,
 ) {
     /** What was already said, with the time. */
     private val said = context.getSharedPreferences("proactive", Context.MODE_PRIVATE)
@@ -159,8 +160,10 @@ class Proactive @Inject constructor(
 
     suspend fun look() = lock.withLock {
         val set = settings.current()
+        // Also when it was just turned off, to bring the normal icon back.
+        icon?.get()?.look()
         // With all alerts off, the phone need not wake up for them.
-        if (!set.alertMeetings && !set.alertBattery && !set.alertFlights && !set.shabbatMode && !set.askHow && !set.diary && !set.dailyTip && !set.practicesOn && (quiet?.get()?.next ?: 0L) == 0L) return@withLock box.stopLooking()
+        if (!set.iconFollows && !set.alertMeetings && !set.alertBattery && !set.alertFlights && !set.shabbatMode && !set.askHow && !set.diary && !set.dailyTip && !set.practicesOn && (quiet?.get()?.next ?: 0L) == 0L) return@withLock box.stopLooking()
         val time = LocalDateTime.ofInstant(Instant.ofEpochMilli(now.millis()), ZoneId.systemDefault())
         var next = time.plusHours(1)
         var exact = false

@@ -58,6 +58,10 @@ interface Speaker {
     var whisper: Boolean
         get() = false
         set(_) = Unit
+    /** Only for the answer that is said again. */
+    var slow: Boolean
+        get() = false
+        set(_) = Unit
     fun say(text: String)
     fun stop()
     suspend fun voices(language: Language): List<VoiceOption>
@@ -84,11 +88,13 @@ class AndroidSpeaker @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val settings: SettingsStore,
     private val device: app.ultron.assistant.core.action.DeviceState,
+    private val own: OwnVoice,
 ) : Speaker {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + ErrorLog.keepRunning("speech"))
     private val mutableSpeaking = MutableStateFlow(false)
     override var calm = false
     @Volatile override var whisper = false
+    @Volatile override var slow = false
     override val speaking: StateFlow<Boolean> = mutableSpeaking
 
     private val mutableSpoken = MutableStateFlow<Spoken?>(null)
@@ -107,6 +113,8 @@ class AndroidSpeaker @Inject constructor(
     @Volatile private var part = ""
 
     private val waiting = ArrayDeque<String>()
+    /** Missing voices that the user already heard about. */
+    private val missed = mutableSetOf<String>()
     private var worker: Job? = null
     private val finished = ConcurrentHashMap<String, CompletableDeferred<Boolean>>()
     private var engine: CompletableDeferred<TextToSpeech?>? = null
@@ -140,12 +148,13 @@ class AndroidSpeaker @Inject constructor(
     private suspend fun work() {
         val audio = context.getSystemService(AudioManager::class.java)
         try {
-            val tts = engine() ?: return
+            // The own voice speaks also on a phone without any voice engine.
+            val tts = engine() ?: if (own.name.value == null) return else null
             mutableSpeaking.value = true
             audio.requestAudioFocus(focus)
             while (waiting.isNotEmpty()) {
                 val text = waiting.removeFirst()
-                val now = settings.current()
+                val now = app.ultron.assistant.core.persona.PersonaVoices.dress(settings.current())
                 val parts = Language.split(if (now.sayNames) app.ultron.assistant.core.names.SaidNames.apply(text, now.saidNames) else text)
                 val follow = if (now.subtitles) Follower(text, parts.map { it.second }) else null
                 follower = follow
@@ -153,7 +162,7 @@ class AndroidSpeaker @Inject constructor(
                     part = one
                     // Not every engine tells which word it says, and a changed voice never does. Until then the time is estimated.
                     val guess = follow?.let { scope.launch { estimate(it, one, now.speechRate) } }
-                    try { speak(tts, language ?: Language.ENGLISH, one, now) } finally { guess?.cancel() }
+                    try { if (!speakOwn(language ?: Language.ENGLISH, one, now) && tts != null) speak(tts, language ?: Language.ENGLISH, one, now) } finally { guess?.cancel() }
                     follow?.over(one)
                 }
             }
@@ -180,8 +189,25 @@ class AndroidSpeaker @Inject constructor(
 
     private fun quiet() { follower = null; mutableSpoken.value = null; mutableSpeaking.value = false; VoiceLevel.prepare() }
 
+    /** False when the own voice is not chosen, or could not speak. Then the phone's voice does. */
+    private suspend fun speakOwn(language: Language, text: String, settings: UltronSettings): Boolean {
+        if (language != Language.ENGLISH || settings.englishVoice != OwnVoice.ID || own.name.value == null) return false
+        val character = if (calm) Personality.SERIOUS else settings.personality
+        val pieces = Pieces()
+        val rate = settings.speechRate * character.rate * (if (whisper) 0.92f else 1f) * if (slow) 0.65f else 1f
+        val pitch = (character.pitch * settings.voicePitch * (if (settings.voiceDeep) DEEP else 1f) * if (whisper) 0.94f else 1f).coerceIn(0.4f, 2f)
+        VoiceLevel.prepare()
+        return coroutineScope {
+            val job = coroutineContext[Job]
+            val made = async { try { own.say(text, rate, { pieces.rate = it }) { sound -> pieces.sound.trySend(sound); job?.isActive != false } } finally { pieces.sound.close() } }
+            val played = play(pieces, settings.robotic, settings.voiceEcho, pitch)
+            made.await() && played
+        }
+    }
+
     private suspend fun speak(tts: TextToSpeech, language: Language, text: String, settings: UltronSettings) {
         var chosen = settings.voice(language)?.let { name -> tts.allVoices().find { it.name == name } }
+        settings.voice(language)?.let { name -> if (chosen == null && settings.personaVoices && name != OwnVoice.ID && missed.add(name)) waiting += app.ultron.assistant.core.action.LocalizedText("הקול של האישיות הזו לא נמצא בטלפון, אז אני מדבר בקול הרגיל.", "The voice of this personality is not on the phone, so I speak with the usual one.").inLanguage(language) }
         var ready = if (chosen != null) tts.setVoice(chosen) == TextToSpeech.SUCCESS else tts.setLanguage(language.locale) >= 0
         // A voice from the internet stays silent without it, so one that is on the phone speaks instead.
         if ((chosen ?: tts.usedVoice())?.isNetworkConnectionRequired == true && !device.isOnline()) {
@@ -191,8 +217,8 @@ class AndroidSpeaker @Inject constructor(
         // Without a voice for this language, silence is better than unreadable noise.
         if (!ready) return
         val character = if (calm) Personality.SERIOUS else settings.personality
-        tts.setSpeechRate(settings.speechRate * character.rate * if (whisper) 0.92f else 1f)
-        tts.setPitch((character.pitch * settings.voicePitch * if (settings.voiceDeep) DEEP else 1f * if (whisper) 0.94f else 1f).coerceIn(0.4f, 2f))
+        tts.setSpeechRate(settings.speechRate * character.rate * (if (whisper) 0.92f else 1f) * if (slow) 0.65f else 1f)
+        tts.setPitch((character.pitch * settings.voicePitch * (if (settings.voiceDeep) DEEP else 1f) * if (whisper) 0.94f else 1f).coerceIn(0.4f, 2f))
         VoiceLevel.prepare()
         if (!settings.robotic && !settings.voiceEcho || !speakChanged(tts, text, settings.robotic, settings.voiceEcho)) {
             utter(tts, text.length) { id -> tts.speak(text, TextToSpeech.QUEUE_ADD, Bundle().apply { if (whisper) putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, QUIET) }, id) }
@@ -225,7 +251,7 @@ class AndroidSpeaker @Inject constructor(
         }
     }
 
-    private suspend fun play(pieces: Pieces, robotic: Boolean, echo: Boolean): Boolean = withContext(Dispatchers.Default) {
+    private suspend fun play(pieces: Pieces, robotic: Boolean, echo: Boolean, pitch: Float = 1f): Boolean = withContext(Dispatchers.Default) {
         var track: AudioTrack? = null
         var effect: VoiceEffect? = null
         var written = 0
@@ -249,6 +275,7 @@ class AndroidSpeaker @Inject constructor(
                     track = AudioTrack.Builder().setAudioAttributes(attributes).setAudioFormat(format).setTransferMode(AudioTrack.MODE_STREAM).setBufferSizeInBytes(least * 2).build()
                     effect = VoiceEffect(pieces.rate, robotic, echo)
                     if (whisper) track.setVolume(QUIET)
+                    if (pitch != 1f) runCatching { track.playbackParams = android.media.PlaybackParams().setPitch(pitch).setSpeed(1f) }
                     track.play()
                     VoiceLevel.begin()
                 }
@@ -296,6 +323,7 @@ class AndroidSpeaker @Inject constructor(
                 )
             }
             .sortedWith(compareBy({ !it.installed }, { it.needsInternet }, { it.name }))
+            .let { all -> if (language == Language.ENGLISH && own.name.value != null) listOf(VoiceOption(OwnVoice.ID, null, needsInternet = false, installed = true)) + all else all }
 
     override suspend fun status(language: Language): VoiceStatus {
         val tts = engine() ?: return VoiceStatus.NO_ENGINE

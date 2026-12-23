@@ -118,6 +118,15 @@ Version 2.10.0, when it is published:
 - Set a sleep timer of one minute on music. Send your location to someone close.
 - Open two apps side by side, swap them, and close it. Tilt the phone and watch the core.
 
+Version 2.11.0, when it is published:
+
+- After the update, check that the icon is still on the home screen and opens Ultron.
+- Ask "what did you say?" and "say it slower". Fix a message before sending. Go back to an earlier topic.
+- Watch the core when a command works and when one fails. Switch personality and hear the voice change.
+- Decline a call with a message. Silence the phone until a meeting ends. Keep the screen on while reading.
+- Look at the icon on the next holiday.
+- If you want your own voice: follow `docs/MY_VOICE.md`. English only, about two hours of recording.
+
 ## Work in your other repositories
 
 - Paste the prompts from `docs/MY_APPS.md` into שירינוש, FreeMusicPlayer and the two runner games.

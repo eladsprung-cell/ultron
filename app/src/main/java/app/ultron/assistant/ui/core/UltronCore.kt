@@ -67,7 +67,8 @@ fun UltronCore(state: CoreState, modifier: Modifier = Modifier, size: Dp = 220.d
         val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
         LaunchedEffect(owner) { owner.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) { Beat.follow(context) } }
     }
-    val motion = rememberMotion(state, moving, speed) {
+    val mood = rememberMood(look.feelings && moving, state, look.night)
+    val motion = rememberMotion(state, moving, speed * mood.speed) {
         if (dancing) Beat.level else if (!look.living) 0f else when (state) { CoreState.LISTENING -> VoiceLevel.user(); CoreState.SPEAKING -> VoiceLevel.ultron(); else -> 0f }
     }
     LaunchedEffect(Unit) { Party.count.drop(1).collect { if (moving) { motion.party = 1f; motion.flare = 1f } } }
@@ -80,13 +81,13 @@ fun UltronCore(state: CoreState, modifier: Modifier = Modifier, size: Dp = 220.d
     val palette = remember(look, state) { own?.color?.let(::paletteOf) ?: look.palette }
     val metal = theme?.let { rgb(Readable.bright(it.metal)) } ?: UltronColors.Silver
     androidx.compose.foundation.layout.Box(modifier) {
-    Canvas(Modifier.size(size).graphicsLayer { if (look.tilt) { rotationY = tilt.x * 26f; rotationX = -tilt.y * 26f; cameraDistance = 9f * density } }.semantics { contentDescription = label }) {
+    Canvas(Modifier.size(size).graphicsLayer { if (mood.feeling != null) { scaleX = mood.wide; scaleY = mood.high; rotationZ = mood.lean(motion.beat) }; if (look.tilt) { rotationY = tilt.x * 26f; rotationX = -tilt.y * 26f; cameraDistance = 9f * density } }.semantics { contentDescription = label }) {
         motion.frame // Draws again after every step.
         val radius = this.size.minDimension / 2
-        val color = if (state == CoreState.ERROR && own?.color == null) UltronColors.Amber else palette.bright
+        val color = if (state == CoreState.ERROR && own?.color == null) UltronColors.Amber else mood.tint(palette.bright)
         val idle = state == CoreState.IDLE
         // A low battery and the night make a resting core dimmer. It never goes dark.
-        val light = if (idle) (0.65f + 0.35f * around.battery) * (if (around.night) 0.8f else 1f) else 1f
+        val light = if (idle) (0.65f + 0.35f * around.battery) * (if (around.night) 0.8f else 1f) * mood.light else 1f
         // Far things move against the lean and near things with it. That is what gives depth.
         translate(-tilt.x * radius * 0.10f, -tilt.y * radius * 0.10f) { glow(radius, color, (0.25f + 0.2f * motion.pulse + 0.35f * motion.level + 0.3f * motion.flare).coerceAtMost(0.85f) * light * ((theme?.glow ?: 1f) * (own?.glow ?: 1f)).coerceAtMost(1.15f)) }
         val form = theme?.shape?.isForm == true
@@ -105,6 +106,7 @@ fun UltronCore(state: CoreState, modifier: Modifier = Modifier, size: Dp = 220.d
             val shine = center + Offset(-tilt.x * radius * 0.45f, -tilt.y * radius * 0.45f - radius * 0.15f)
             drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.16f * light), Color.Transparent), shine, radius * 0.5f), radius * 0.5f, shine)
         }
+        if (mood.feeling != null) feel(mood, radius, motion.beat, color, metal)
         if (motion.party > 0) sparks(radius, 1 - motion.party, palette.bright, palette.soft)
     }
     ChargeFill(Modifier.size(size))

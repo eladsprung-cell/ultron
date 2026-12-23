@@ -33,12 +33,16 @@ class Levels @Inject constructor(private val settings: SettingsStore, private va
         val day = Instant.ofEpochMilli(now.millis()).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay()
         val worth = when { byItself || action.id == "routine_run" -> 2; action.id == "taught_run" || action.id == "ability_run" -> 3; else -> 1 }
         var rose = false
+        var proud = false
         settings.update { all ->
             val old = read(all.levelScore); val new = add(old, day, worth)
             rose = new.level > old.level
+            // The first thing of a day, after a day before it.
+            proud = new.row > old.row && new.row > 1
             all.copy(levelScore = write(new))
         }
         if (rose) Party.start()
+        if (rose || proud) app.ultron.assistant.core.look.Feelings.show(app.ultron.assistant.core.look.Feeling.PROUD)
     }
 
     companion object {
