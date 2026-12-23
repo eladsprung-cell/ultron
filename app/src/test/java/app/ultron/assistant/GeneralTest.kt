@@ -102,7 +102,7 @@ class GeneralTest {
     @BindValue val secrets: SecretBox = FakeSecretBox()
     @BindValue val ears: SpeechToText = object : SpeechToText { override fun listen(options: app.ultron.assistant.core.speech.ListenOptions) = kotlinx.coroutines.flow.flow<SpeechEvent> { emit(SpeechEvent.Failed(SpeechError.FAILED)) } }
     @BindValue val speaker: Speaker = FakeSpeaker()
-    @BindValue val contacts: Contacts = FakeContacts(app.ultron.assistant.core.phone.ContactNumber("Mom", "0501234567", "", true), app.ultron.assistant.core.phone.ContactNumber("אמא", "0501234567", "", true))
+    @BindValue val contacts: Contacts = FakeContacts(app.ultron.assistant.core.phone.ContactNumber("Mom", "0501234567", "", true), app.ultron.assistant.core.phone.ContactNumber("אמא", "0501234567", "", true), app.ultron.assistant.core.phone.ContactNumber("Dani Cohen", "0501111111", "", true), app.ultron.assistant.core.phone.ContactNumber("Dani Levi", "0502222222", "", true), app.ultron.assistant.core.phone.ContactNumber("דני", "0503333333", "", true))
     @BindValue val clock: AlarmClock = FakeAlarmClock()
     @BindValue val fields: TextFields = FakeField()
     @BindValue val sender: Sender = FakeSender()
@@ -153,8 +153,10 @@ class GeneralTest {
     private val sound get() = context.getSystemService(AudioManager::class.java)
     private val cameras get() = context.getSystemService(CameraManager::class.java)
 
+    @Inject lateinit var plans: app.ultron.assistant.core.general.Plans
     @Inject lateinit var abilities: Abilities
     @Inject lateinit var unable: UnableList
+    @Inject lateinit var character: app.ultron.assistant.core.mind.Character
     @Inject lateinit var habits: app.ultron.assistant.core.mind.Habits
     @Inject lateinit var habitDao: app.ultron.assistant.core.mind.HabitDao
     @Inject lateinit var happenings: app.ultron.assistant.core.mind.Happenings
@@ -286,6 +288,24 @@ class GeneralTest {
         engine.askHow(event.id); until("asked") { engine.state.value.reply == "How did the test go?" }; ask("don't ask about this"); assertEquals("STOPPED", runBlocking { happenings.all.first() }.single().state)
     }
 
+    @Test fun `his character grows from my words only, and I can reset it`() {
+        fun known() = runBlocking { character.known.first() }.map { it.text }
+        ask("call me Boss"); assertTrue("off by default", known().isEmpty())
+        runBlocking { settings.update { it.copy(growing = true) } }
+        ask("call me Boss"); ask("my friend Danny is funny")
+        assertEquals(setOf("Boss", "Danny (friend)"), known().toSet())
+        ask("send a message to Danny that my brother Tom is awesome"); ask("no"); settle()
+        assertFalse("not from a message to someone", known().any { "Tom" in it })
+        val told = runBlocking { character.manner(app.ultron.assistant.core.persona.Mood()) }
+        assertEquals("names stay on the phone while memories do", "", told)
+        runBlocking { settings.update { it.copy(shareMemories = true) } }
+        assertTrue("Boss" in runBlocking { character.manner(app.ultron.assistant.core.persona.Mood()) })
+        // Now and then his answer has my name around it. The sentence itself never changes.
+        val answers = (1..40).map { runBlocking { character.around("The timer is set for 10 minutes.", app.ultron.assistant.core.speech.Language.ENGLISH, app.ultron.assistant.core.persona.Mood()) } }
+        assertTrue(answers.any { it != null } && answers.count { it == null } > 10); assertTrue(answers.filterNotNull().all { "The timer is set for 10 minutes." in it })
+        runBlocking { character.reset() }; assertTrue(known().isEmpty())
+    }
+
     @Test fun `harmless things together just happen`() {
         assertEquals(null, ask("turn on the flashlight and add milk to the shopping list"))
         assertTrue(torch()); assertEquals(listOf("milk"), items())
@@ -308,6 +328,55 @@ class GeneralTest {
         assertTrue(reply, "step 2" in reply && "Done:" in reply && "Not done:" in reply)
         assertEquals(listOf("milk"), items()); assertFalse(torch())
     }
+
+    @Test fun `the AI is offered every function that the sentence needs`() {
+        for ((text, needed) in listOf(
+            "Message Dani about the movie Thursday and remind me to buy tickets" to setOf("message_send", "reminder_set"),
+            "let mom know I'm running behind and then get some lights going and put milk down for shopping" to setOf("message_send", "flashlight_on", "list_add"),
+            "תכתוב לדני על הסרט ותוסיף חלב לרשימה ותעיר אותי מחר בשבע" to setOf("message_send", "list_add", "alarm_set"),
+            "ring Dana, then play some jazz and show me the weather for tomorrow" to setOf("call_contact", "music_search", "weather"),
+        )) {
+            fakeBrain.script = { emit(app.ultron.assistant.core.brain.BrainEvent.Text("OK")) }
+            runBlocking { plans.think(text) }
+            val offered = fakeBrain.requests.last().actions.map { it.id }.toSet()
+            assertEquals(text, emptySet<String>(), needed - offered)
+            println("OFFERED ${offered.size} for: $text")
+            assertTrue("${offered.size}", offered.size <= 45)
+        }
+    }
+
+    /** Answers a question and waits for the next one, or for the end. */
+    private fun answer(option: Int): app.ultron.assistant.core.chat.Question? {
+        val before = engine.state.value.question
+        engine.answerQuestion(option)
+        until("an answer") { engine.state.value.question.let { it != null && it !== before } || !engine.state.value.run { working || thinking } }
+        return engine.state.value.question
+    }
+
+    @Test fun `message Dani about the movie and remind me - every choice first, then one yes`() {
+        fakeBrain.script = { act ->
+            act("message_send", mapOf("contact" to "Dani", "message" to "Movie on Thursday?")); act("reminder_set", mapOf("text" to "buy tickets"))
+            emit(app.ultron.assistant.core.brain.BrainEvent.Text("OK"))
+        }
+        ask("Message Dani about the movie Thursday and remind me to buy tickets")
+        assertEquals(listOf("Dani Cohen · 0501111111", "Dani Levi · 0502222222", "דני · 0503333333"), engine.state.value.question!!.options.map { it.english })
+        val whenAsked = answer(1) ?: throw AssertionError("no question: ${engine.state.value}")
+        assertEquals("When should I remind you: buy tickets?", whenAsked.text.english)
+        val list = answer(0)!!.text.english
+        assertEquals("This is the plan:\n1. Send to Dani Levi (0502222222) with WhatsApp: \"Movie on Thursday?\"?\n2. Reminder, in an hour: buy tickets\nStart?", list)
+        assertTrue("nothing before the yes", messages.sent.isEmpty() && reminders() == 0)
+        yes(); assertEquals("0502222222", messages.sent.single().second.number); assertEquals(1, reminders())
+    }
+
+    @Test fun `the same in Hebrew, without the AI`() {
+        ask("תזמין את דני לסרט ביום חמישי ותזכיר לי לקנות כרטיסים")
+        assertEquals("מתי להזכיר: לקנות כרטיסים?", engine.state.value.question!!.text.hebrew)
+        assertEquals("זו התוכנית:\n1. לשלוח ל-דני ב-וואטסאפ: \"בא לך לבוא לסרט ביום חמישי?\"?\n2. תזכורת, בעוד שעה: לקנות כרטיסים\nלהתחיל?", answer(0)!!.text.hebrew)
+        assertTrue(messages.sent.isEmpty()); yes()
+        assertEquals("בא לך לבוא לסרט ביום חמישי?", messages.sent.single().third); assertEquals(1, reminders())
+    }
+
+    private fun reminders() = runBlocking { scheduler.items.first().count { it.kind == Kind.REMINDER } }
 
     @Test fun `the AI plans what the phone does not understand, and nothing runs meanwhile`() {
         fakeBrain.script = { act ->

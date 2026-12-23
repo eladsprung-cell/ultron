@@ -1199,4 +1199,11 @@
     <string name="hub_tv_note">Samsung (2016 and later), LG with webOS, and Google TV or Android TV. Turn the TV on first. It works only on your home Wi-Fi, for free, and nothing leaves the house. Other TVs work through Home Assistant.</string>
     <string name="hub_tv_yes">Now look at the TV and press Allow with its remote.</string>
     <string name="hub_tv_code">The 6 characters on the TV</string>
+    <string name="grow_title">Let his character grow</string>
+    <string name="grow_note">Ultron picks up what to call you, people you talk about, words you like and our jokes, only from what you say to him, and uses them now and then.</string>
+    <string name="grow_off">This is off. When it is on, everything he picked up appears here.</string>
+    <string name="grow_none">Nothing yet. It takes a few days of talking.</string>
+    <string name="grow_reset">Forget all of it</string>
+    <string name="grow_reset_ask">Delete everything his character picked up?</string>
+    <string name="privacy_grow">Names, words and jokes from what you say to Ultron are kept on this phone, for your profile only. He never learns from messages, notifications or the screen. They go to Gemini only if you let memories go there. They are not in a backup.</string>
 </resources>

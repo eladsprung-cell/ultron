@@ -120,7 +120,7 @@ interface MemoryDao {
 }
 
 @Database(
-    entities = [Conversation::class, Message::class, Memory::class, UserList::class, ListItem::class, ChatMessage::class, Routine::class, RoutineRun::class, SavedItem::class, app.ultron.assistant.core.teach.TaughtTask::class, app.ultron.assistant.core.general.Ability::class, app.ultron.assistant.core.general.Unable::class, app.ultron.assistant.core.command.Shortcut::class, app.ultron.assistant.core.command.Missed::class, app.ultron.assistant.core.mind.Deed::class, app.ultron.assistant.core.mind.Habit::class, app.ultron.assistant.core.mind.Happening::class],
+    entities = [Conversation::class, Message::class, Memory::class, UserList::class, ListItem::class, ChatMessage::class, Routine::class, RoutineRun::class, SavedItem::class, app.ultron.assistant.core.teach.TaughtTask::class, app.ultron.assistant.core.general.Ability::class, app.ultron.assistant.core.general.Unable::class, app.ultron.assistant.core.command.Shortcut::class, app.ultron.assistant.core.command.Missed::class, app.ultron.assistant.core.mind.Deed::class, app.ultron.assistant.core.mind.Habit::class, app.ultron.assistant.core.mind.Happening::class, app.ultron.assistant.core.mind.Trait::class],
     version = 10,
     autoMigrations = [AutoMigration(1, 2), AutoMigration(2, 3), AutoMigration(3, 4), AutoMigration(4, 5), AutoMigration(5, 6), AutoMigration(6, 7), AutoMigration(7, 8), AutoMigration(8, 9), AutoMigration(9, 10)],
 )
@@ -136,6 +136,7 @@ abstract class UltronDatabase : RoomDatabase() {
     abstract fun phrases(): app.ultron.assistant.core.command.PhraseDao
     abstract fun habits(): app.ultron.assistant.core.mind.HabitDao
     abstract fun happenings(): app.ultron.assistant.core.mind.HappeningDao
+    abstract fun traits(): app.ultron.assistant.core.mind.TraitDao
     abstract fun deeds(): app.ultron.assistant.core.mind.DeedDao
     abstract fun unable(): app.ultron.assistant.core.general.UnableDao
 }

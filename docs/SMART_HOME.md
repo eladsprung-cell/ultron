@@ -26,3 +26,7 @@ Philips Hue, Xiaomi, Sensibo and other brands also work through Home Assistant o
 - Unknown types from Home Assistant are shown with their state, and with on/off if the server offers it.
 
 Not tested with real devices. The Switcher messages match the test data of aioswitcher.
+
+## TVs
+
+Samsung, LG and Google TV are connected directly, and every other TV through Home Assistant. Details and limits: `docs/TV.md`.

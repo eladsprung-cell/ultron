@@ -126,6 +126,7 @@ he (מחק|מחקי|תמחק|תמחקי|בטל|בטלי|תבטל|תבטלי) א�
 he (מחק|מחקי|תמחק|תמחקי|תוריד|תורידי) [את] {event:text} מהיומן
 
 [music_play]
+en (play|put on) [me] some music
 he (המשך|המשיכי|תמשיך|תמשיכי) מוזיקה
 en (play|resume|continue|start) [the|my|some] music
 en (resume|continue) [the] song
@@ -160,6 +161,8 @@ he איזה שיר (זה|מתנגן|מנגן)
 [music_search]
 en play (the song|the artist|the album|the playlist|my playlist|songs by|music by) {query:text}
 en play my {query:text} playlist
+en (play|put on) [me] some {query:text}
+he (תשים|תשימי|תנגן|תנגני|שים|שימי|נגן|נגני) [לי] קצת {query:text}
 he <play> [לי] [את] (השיר|האלבום|הפלייליסט|פלייליסט|שירים של|מוזיקה של) {query:text}
 -> app=spotify
 en (play|put on) {query:text} on spotify

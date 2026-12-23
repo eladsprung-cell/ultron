@@ -86,10 +86,13 @@ class CommandEngine @Inject constructor() {
         return split ?: listOfNotNull(whole?.call)
     }
 
+    /** "Call mom and then open the map" is two parts. */
+    fun parts(text: String): List<String> = JOINT.split(text).filter { it.isNotBlank() }
+
     /** Several requests in one sentence, of which the phone understands at least one. Then it is worth asking the AI for all of them. */
     fun looksCombined(text: String, now: LocalDateTime = LocalDateTime.now()): Boolean {
         if (text.length > MOST_LETTERS || text.count { it == ' ' } > MOST_WORDS) return false
-        val parts = JOINT.split(text).filter { it.isNotBlank() }
+        val parts = parts(text)
         return parts.size > 1 && parts.any { commands(it, now).isNotEmpty() }
     }
 
@@ -143,7 +146,7 @@ class CommandEngine @Inject constructor() {
 
     private companion object {
         const val MOST_LETTERS = 1_500; const val MOST_WORDS = 150; const val MOST_LOOSE = 7
-        val WORD_FOR_WORD = setOf("message_send", "friend_send", "message_reply", "voice_note_send", "email_write", "screen_type", "say_text", "translate", "share_text", "send_text", "spell_word", "web_search", "youtube_search", "music_search", "own_app_play", "own_app_search", "calendar_add")
+        val WORD_FOR_WORD = setOf("message_send", "message_invite", "friend_send", "message_reply", "voice_note_send", "email_write", "screen_type", "say_text", "translate", "share_text", "send_text", "spell_word", "web_search", "youtube_search", "music_search", "own_app_play", "own_app_search", "calendar_add")
         val FILES = listOf("phone", "sound", "time", "general", "shabbat", "drive", "switches", "mind", "lists", "messages", "control", "saved", "helper", "teach", "transit", "games", "info", "home", "offline", "routines", "handy", "ownapps", "friends")
 
         /** Between two commands: "and", "then", a comma, or a Hebrew ו at the start of a word. */
@@ -216,7 +219,7 @@ private val SAMPLES = mapOf(
 private val NAMED = mapOf(
     "app" to ("וואטסאפ" to "WhatsApp"), "contact" to ("דני" to "Dani"), "item" to ("חלב" to "milk"), "list" to ("טיול" to "camping"),
     "device" to ("האור בסלון" to "living room lights"), "color" to ("כחול" to "blue"),
-    "name" to ("פסטה" to "pasta"), "text" to ("לשתות מים" to "drink water"),
+    "event" to ("ערב סרט" to "movie night"), "name" to ("פסטה" to "pasta"), "text" to ("לשתות מים" to "drink water"),
 )
 
 /** Two ways to say it, with the blanks filled in, for the list of what Ultron can do. */

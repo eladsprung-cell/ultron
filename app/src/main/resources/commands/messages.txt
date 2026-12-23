@@ -59,6 +59,10 @@ en (send|write) [a] (telegram|telegram message) to {contact:name} (saying|that s
 he <tell> [הודעת] טלגרם ל{contact:name} ש{message:text}
 he <tell> ל{contact:name} בטלגרם ש{message:text}
 
+[message_invite]
+en invite {contact:name} (to|for) {event:text}
+he (תזמין|תזמיני|תזמינו|הזמן|הזמיני|להזמין) את {contact:name} ל{event:text}
+
 [voice_note_send]
 en (send|record) [a] (voice message|voice note) to {contact:name}
 en (send|record) [a] (voice message|voice note) to {contact:name} (saying|that says|that) {words:text}

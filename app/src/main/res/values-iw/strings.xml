@@ -1196,4 +1196,11 @@
     <string name="hub_tv_note">Samsung (מ-2016), LG עם webOS, ו-Google TV או Android TV. קודם מדליקים את הטלוויזיה. זה עובד רק ב-Wi-Fi הביתי, בחינם, ושום דבר לא יוצא מהבית. טלוויזיות אחרות עובדות דרך Home Assistant.</string>
     <string name="hub_tv_yes">עכשיו מסתכלים על הטלוויזיה ולוחצים על אישור בשלט שלה.</string>
     <string name="hub_tv_code">6 התווים שמופיעים בטלוויזיה</string>
+    <string name="grow_title">אופי שמתפתח</string>
+    <string name="grow_note">אולטרון קולט איך לקרוא לך, אנשים שמדברים עליהם, מילים אהובות ובדיחות שלנו, רק ממה שאומרים לו, ומשתמש בהם מדי פעם.</string>
+    <string name="grow_off">זה כבוי. כשזה פועל, כל מה שהוא קלט מופיע כאן.</string>
+    <string name="grow_none">עדיין אין כלום. זה לוקח כמה ימים של שיחות.</string>
+    <string name="grow_reset">לשכוח את הכול</string>
+    <string name="grow_reset_ask">למחוק את כל מה שהאופי שלו קלט?</string>
+    <string name="privacy_grow">שמות, מילים ובדיחות ממה שאומרים לאולטרון נשמרים בטלפון, רק בפרופיל שלך. הוא אף פעם לא לומד מהודעות, מהתראות או מהמסך. הם נשלחים ל-Gemini רק אם אישרת לשלוח לשם זיכרונות. הם לא נכללים בגיבוי.</string>
 </resources>

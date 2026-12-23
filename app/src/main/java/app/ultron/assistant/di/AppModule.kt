@@ -272,6 +272,7 @@ object StorageModule {
     @Provides fun abilities(database: UltronDatabase) = database.abilities()
     @Provides fun phrases(database: UltronDatabase) = database.phrases()
     @Provides fun habits(database: UltronDatabase) = database.habits()
+    @Provides fun traits(database: UltronDatabase) = database.traits()
     @Provides fun happenings(database: UltronDatabase) = database.happenings()
     @Provides fun deeds(database: UltronDatabase) = database.deeds()
     @Provides fun unable(database: UltronDatabase) = database.unable()

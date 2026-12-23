@@ -1,5 +1,11 @@
 package app.ultron.assistant.ui.mind
 
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Row
+import app.ultron.assistant.core.mind.title
+import app.ultron.assistant.core.mind.TraitKind
+import app.ultron.assistant.core.mind.Trait
+import app.ultron.assistant.core.mind.Character
 import android.animation.ValueAnimator
 import android.text.format.DateUtils
 import androidx.annotation.StringRes
@@ -116,7 +122,7 @@ data class Known(@param:StringRes val title: Int, val examples: List<String>, va
 class MindViewModel @Inject constructor(
     private val mind: Mind, private val map: MindMap, private val profiles: Profiles, private val memories: MemoryRepository, private val saved: SavedItems, private val taught: TaughtTasks,
     private val phrases: Phrases, private val places: PlaceBook, private val routines: Routines, private val abilities: Abilities, private val settings: SettingsStore, engine: ChatEngine,
-    private val habits: Habits, private val happenings: Happenings, private val registry: ActionRegistry, private val texts: app.ultron.assistant.core.chat.SpokenTexts,
+    private val habits: Habits, private val happenings: Happenings, private val character: Character, private val registry: ActionRegistry, private val texts: app.ultron.assistant.core.chat.SpokenTexts,
 ) : ViewModel() {
     val now = mind.now
     val deeds = mind.deeds.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -172,6 +178,9 @@ class MindViewModel @Inject constructor(
         if (result is ActionResult.Done) habits.accept(habit)
         message.value = texts.result(result, texts.screenLanguage)
     }
+    val traits = character.known.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    fun forget(trait: Trait) = viewModelScope.launch { character.delete(trait) }
+    fun resetCharacter() = viewModelScope.launch { character.reset() }
     fun never(habit: Habit) = viewModelScope.launch { habits.never(habit) }
     fun forget(habit: Habit) = viewModelScope.launch { habits.delete(habit) }
     fun forget(event: Happening) = viewModelScope.launch { happenings.delete(event) }
@@ -244,7 +253,7 @@ private fun Knows(viewModel: MindViewModel, open: (String) -> Unit) {
             if (one.route.isNotEmpty()) OutlinedButton({ open(one.route) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.mind_change)) }
         }
     }
-    if (!viewModel.kids) answers?.let { now -> Noticed(viewModel, now.habits, now.askHow, open) }
+    if (!viewModel.kids) answers?.let { now -> PickedUp(viewModel, now.growing, open); Noticed(viewModel, now.habits, now.askHow, open) }
     if (!viewModel.kids) answers?.let { now ->
         Panel {
             Text(stringResource(R.string.mind_answers), style = MaterialTheme.typography.titleMedium)
@@ -255,6 +264,31 @@ private fun Knows(viewModel: MindViewModel, open: (String) -> Unit) {
                 OutlinedButton({ open(SettingsRoute.PRIVACY) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.settings_privacy)) }
             }
         }
+    }
+}
+
+/** What his character picked up. Everything can be deleted, one by one or all. */
+@Composable
+private fun PickedUp(viewModel: MindViewModel, on: Boolean, open: (String) -> Unit) {
+    val traits by viewModel.traits.collectAsStateWithLifecycle()
+    val language = screenLanguage()
+    var asking by remember { mutableStateOf(false) }
+    if (asking) ConfirmDialog(stringResource(R.string.grow_reset), stringResource(R.string.grow_reset_ask), R.string.delete, { asking = false }) { viewModel.resetCharacter(); asking = false }
+    Panel {
+        Text(stringResource(R.string.grow_title), style = MaterialTheme.typography.titleMedium)
+        if (!on || traits.isEmpty()) Hint(stringResource(if (on) R.string.grow_none else R.string.grow_off))
+        if (!on) OutlinedButton({ open("settings/extras") }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.extras)) }
+        TraitKind.entries.forEach { kind ->
+            val some = traits.filter { it.kind == kind.name }
+            if (some.isNotEmpty()) Hint(kind.title().inLanguage(language))
+            some.forEach { one ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(one.text, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content))
+                    TextButton({ viewModel.forget(one) }) { Text(stringResource(R.string.delete)) }
+                }
+            }
+        }
+        if (traits.isNotEmpty()) OutlinedButton({ asking = true }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.grow_reset)) }
     }
 }
 

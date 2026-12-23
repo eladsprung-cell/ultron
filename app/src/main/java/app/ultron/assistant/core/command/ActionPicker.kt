@@ -21,7 +21,8 @@ class ActionPicker @Inject constructor(private val engine: CommandEngine, privat
         found
     }
 
-    fun pick(messages: List<String>): List<ActionDefinition> {
+    /** With [most] a part of a longer request gets its own share, so that its words do not compete with the other parts. */
+    fun pick(messages: List<String>, most: Int = MOST): List<ActionDefinition> {
         // Only the user's own sentence can teach words. The AI may have read a message or a screen.
         val all = registry.definitions.filter { it.id != "shortcut_create" }
         val scores = HashMap<String, Double>()
@@ -31,12 +32,12 @@ class ActionPicker @Inject constructor(private val engine: CommandEngine, privat
             val weight = ln(1.0 + all.size.toDouble() / fitting.size)
             fitting.forEach { scores.merge(it, weight, Double::plus) }
         }
-        val best = scores.entries.sortedByDescending { it.value }.take(MOST).map { it.key }.toSet()
+        val best = scores.entries.sortedByDescending { it.value }.take(most).map { it.key }.toSet()
         return all.filter { it.id in best || it.id in ALWAYS }
     }
 
     private companion object {
         const val MOST = 20
-        val ALWAYS = setOf("open_app", "timer_start", "alarm_set", "reminder_set", "list_add", "list_read", "memory_remember", "memory_list", "app_task", "cannot_do")
+        val ALWAYS = setOf("open_app", "timer_start", "alarm_set", "reminder_set", "list_add", "list_read", "memory_remember", "memory_list", "app_task", "cannot_do", "message_send", "call_contact")
     }
 }

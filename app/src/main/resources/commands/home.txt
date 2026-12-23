@@ -118,11 +118,11 @@ en (switch|change|put|turn) [the] (tv|television) [on] [to] channel {channel:num
 en (switch|change|go) to channel {channel:number} [on the (tv|television)]
 en channel {channel:number} on the (tv|television)
 he (תעבור|תעברי|עבור|עברי|תעביר|תעבירי|תשים|תשימי|שים|שימי) [את הטלוויזיה] [ל]ערוץ {channel:number} [בטלוויזיה]
--> channel=up, device=tv
+-> way=up, device=tv
 en next channel [on the (tv|television)]
 en channel up
 he (תעבור|תעברי|תעביר|תעבירי) [את הטלוויזיה] לערוץ הבא
--> channel=down, device=tv
+-> way=down, device=tv
 en previous channel [on the (tv|television)]
 en channel down
 he (תעבור|תעברי|תעביר|תעבירי) [את הטלוויזיה] לערוץ הקודם

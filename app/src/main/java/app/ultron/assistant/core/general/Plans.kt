@@ -1,5 +1,6 @@
 package app.ultron.assistant.core.general
 
+import java.time.LocalDateTime
 import app.ultron.assistant.core.action.ActionRegistry
 import app.ultron.assistant.core.action.ActionResult
 import app.ultron.assistant.core.action.LocalizedText
@@ -81,7 +82,12 @@ class Plans @Inject constructor(
     /** The AI chooses the actions, and nothing runs while it does. It sees only the user's words. */
     suspend fun think(text: String): List<PlannedStep> {
         val found = mutableListOf<PlannedStep>()
-        val actions = commands.think { picker.get().pick(listOf(text)) }.filter { allowed(it.id) }
+        val actions = commands.think {
+            val parts = parts(text)
+            (picker.get().pick(listOf(text), if (parts.size > 1) 10 else 20) + parts.take(5).flatMap { picker.get().pick(listOf(it), 8) } +
+                // What the phone understands by itself is certainly needed.
+                parts.take(PlannedSteps.MOST).flatMap { parse(it) }.mapNotNull { registry.get().find(it.id) }).distinctBy { it.id }
+        }.filter { allowed(it.id) }
         val offered = actions.map { it.id }.toSet()
         brain.reply(BrainRequest(INSTRUCTIONS, listOf(BrainTurn(true, text)), actions, needsCloud = true)) { id, arguments ->
             if (id !in offered) "There is no such function."
@@ -96,9 +102,19 @@ class Plans @Inject constructor(
         val ready = mutableListOf<ReadyStep>()
         for (saved in steps) {
             val fresh = freshen(saved)
+            var timed: LocalizedText? = null
             fun problem(why: LocalizedText) = Prepared.Problem(words(fresh).let { LocalizedText("${it.hebrew}: ${why.hebrew}", "${it.english}: ${why.english}") })
             if (!allowed(fresh.id)) return problem(NotHere)
             var step = fresh
+            // Asked now, and not in the middle, when the message before it is already on its way.
+            if (step.id == "reminder_set" && (step.arguments["time"] as? String).isNullOrBlank()) {
+                val times = times(LocalDateTime.now())
+                val what = step.arguments["text"]
+                val picked = (choose ?: return problem(NoTime))(LocalizedText("מתי להזכיר: $what?", "When should I remind you: $what?"), times.map { it.first }) ?: return Prepared.Cancelled
+                val (label, time) = times[picked]
+                step = step.copy(arguments = step.arguments + ("time" to time.toString()), said = "")
+                timed = LocalizedText("תזכורת, ${label.hebrew}: $what", "Reminder, ${label.english.replaceFirstChar(Char::lowercase)}: $what")
+            }
             var seen = registry.get().preview(step.id, step.arguments)
             val tried = mutableSetOf(step.id)
             while (seen is Preview.Not && seen.result is ActionResult.NotUnderstood && step.said.isNotEmpty()) {
@@ -111,13 +127,13 @@ class Plans @Inject constructor(
                 seen = registry.get().preview(step.id, step.arguments)
             }
             when (val now = seen) {
-                is Preview.Ready -> ready += ReadyStep(now.pending, now.asks, if (now.asks) now.pending.question else words(step))
+                is Preview.Ready -> ready += ReadyStep(now.pending, now.asks, if (now.asks) now.pending.question else timed ?: words(step))
                 is Preview.Choose -> {
                     val options = now.pending.options
                     val picked = if (choose == null) return problem(Several) else choose(now.pending.question, options.map { it.label }) ?: return Prepared.Cancelled
                     val label = options[picked].label
                     val about = words(step)
-                    ready += ReadyStep(registry.get().picked(now.pending, options[picked]), now.asks, LocalizedText("${about.hebrew} (${label.hebrew})", "${about.english} (${label.english})"))
+                    ready += ReadyStep(registry.get().picked(now.pending, options[picked]), now.asks, options[picked].question ?: LocalizedText("${about.hebrew} (${label.hebrew})", "${about.english} (${label.english})"))
                 }
                 is Preview.Not -> return problem(LocalizedText(texts.result(now.result, Language.HEBREW), texts.result(now.result, Language.ENGLISH)))
             }
@@ -175,7 +191,16 @@ class Plans @Inject constructor(
         return if (values.isEmpty()) about else LocalizedText("${about.hebrew}: $values", "${about.english}: $values")
     }
 
+    private fun times(now: LocalDateTime) = buildList {
+        val round = now.withSecond(0).withNano(0)
+        add(LocalizedText("בעוד שעה", "In an hour") to round.plusHours(1))
+        if (now.hour < 17) add(LocalizedText("היום בשש בערב", "Today at 6 in the evening") to round.withHour(18).withMinute(0))
+        add(LocalizedText("מחר בתשע בבוקר", "Tomorrow at 9 in the morning") to round.plusDays(1).withHour(9).withMinute(0))
+        add(LocalizedText("מחר בשש בערב", "Tomorrow at 6 in the evening") to round.plusDays(1).withHour(18).withMinute(0))
+    }
+
     companion object {
+        private val NoTime = LocalizedText("חסרה שעה.", "The time is missing.")
         /** These need the user in front of them, change who uses the phone, or are plans themselves. */
         private val NOT_IN_PLANS = Regex("^(kids_|profile_|backup_|feedback|screen_tap$|screen_type$|numbers_|dictation_|send_text$|ability_|cannot_do$|unable_|shortcut_|not_meant$|teach_|task_stop$|game_)")
         private val NotHere = LocalizedText("את זה אי אפשר לשלב עם דברים אחרים.", "This cannot be combined with other things.")

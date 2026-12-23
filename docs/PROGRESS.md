@@ -455,7 +455,6 @@ Built while the phone test of 1.6.0 is open. Nothing here was tried on a phone, 
 | Says why something is impossible, with the closest thing | limited | Gemini writes the reason, so it can be wrong |
 | Settings > Things I can't do yet | working | On the phone only |
 | Codes on the screen are hidden before Gemini | working | "Your code is 482913" was not hidden before |
-| The brain tab | not built | Stage 23. Until then the task window shows the plan |
 
 ## Stage 22 - Everyday help (2.2.0, not released)
 
@@ -471,3 +470,22 @@ Built while the phone test of 1.6.0 is open. Nothing here was tried on a phone. 
 | Driving mode | working | Starts by voice or with the car's Bluetooth. Reads messages of chosen people without codes and links. Nothing that taps or types runs. WhatsApp messages can be answered, new ones cannot be sent, because that needs the screen |
 | Phone settings by voice | limited | Brightness, rotation, screen time, sound and Do Not Disturb change directly. For nine other switches Ultron presses the switch on the settings page, and says "done" only when it moved. Tested with a pretend settings app: Samsung's real names may differ |
 | Security settings are never touched | working | In code, by the name of the row and of the page |
+
+## Stage 23 - Brain and personality (2.3.0, not released)
+
+Nothing here was tried on a phone, and no real TV was used.
+
+| Feature | Status | Notes |
+|---|---|---|
+| Brain tab: now, knows, map and history | working | A sixth tab. All six fit, but the words are small. Recommended: the shorter name "Home" / "בית" for Smart Hub |
+| Notices habits and offers once to make a routine or a reminder | limited | At a place only by the last location that the phone already knows. It does not add quick buttons |
+| Asks how things went | working | At most once a day, and never in quiet hours, Shabbat mode, a call or driving |
+| Floating core | working | Hidden on login, banking, private and full screen apps. Needs accessibility |
+| Voice: pitch, robotic, echo, deep, presets | working | The effect takes about 25 ms for 10 seconds of speech on a computer. The phone's speed is not measured |
+| Boot-up show | working | 1.7 seconds, a tap skips it |
+| Samsung TV | limited | Tested with a pretend TV. The TV does not tell its volume. Turning on needs Wake-on-LAN. See `docs/TV.md` |
+| LG TV | limited | Tested with a pretend TV. Old models may refuse some orders. Turning on needs Wake-on-LAN |
+| Google TV and Android TV | limited | Tested with a pretend TV and against bytes of an open library. Turning on works only from light sleep |
+| Other TVs through Home Assistant | working | Volume steps, mute, channel and apps were added |
+| A character that grows | working | Names, people, liked words and jokes, only from what the user says to Ultron. Goes to Gemini only when memories may |
+| Several steps in one sentence | working | Built on stage 21. New: who gets which message is in the list also when two people fit, a missing reminder time is asked first, and invitations work without the AI |

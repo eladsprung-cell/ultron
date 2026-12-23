@@ -38,8 +38,9 @@ interface UltronAction {
     suspend fun execute(arguments: Map<String, Any>): ActionResult
 }
 
-data class Choice(val label: LocalizedText, val arguments: Map<String, Any>) {
-    constructor(label: String, arguments: Map<String, Any>) : this(LocalizedText(label, label), arguments)
+/** [question] is the full question once this one was picked, for a list of several steps. */
+data class Choice(val label: LocalizedText, val arguments: Map<String, Any>, val question: LocalizedText? = null) {
+    constructor(label: String, arguments: Map<String, Any>, question: LocalizedText? = null) : this(LocalizedText(label, label), arguments, question)
 }
 
 sealed interface Preparation {

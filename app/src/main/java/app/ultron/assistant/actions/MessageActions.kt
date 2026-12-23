@@ -225,9 +225,20 @@ class SendActions @Inject constructor(
             found.isEmpty() -> Preparation.NotUnderstood(LocalizedText("לא מצאתי את $wanted באנשי הקשר.", "I could not find $wanted in your contacts."))
             found.size == 1 -> Preparation.Ready(values(found[0]), question(found[0].name, app), clear)
             else -> Preparation.Choose(
-                question(wanted, app), found.take(6).map { Choice(listOfNotNull(it.name, it.number).joinToString(" · "), values(it)) },
+                question(wanted, app), found.take(6).map { Choice(listOfNotNull(it.name, it.number).joinToString(" · "), values(it), question(listOfNotNull(it.name, it.number?.let { number -> "($number)" }).joinToString(" "), app)) },
             )
         }
+    }
+
+    private suspend fun deliver(chosen: Arguments): ActionResult {
+        val app = ChatApp.valueOf(chosen.text("app"))
+        val to = recipient(chosen)
+        if (driving.on.value && app != ChatApp.SMS) return failed("בנהיגה אני לא נוגע במסך. אפשר לענות להודעה שהגיעה, או לשלוח SMS.", "While driving I do not touch the screen. You can answer a message that came, or send an SMS.")
+        val result = sender.send(app, to, chosen.text("message"))
+        if (result == SendResult.SENT && app != ChatApp.SMS) {
+            saved.add(ChatMessage(app = app, person = to.name, sender = "", text = chosen.text("message"), time = System.currentTimeMillis(), incoming = false, read = true))
+        }
+        return answer(result, app, to.name)
     }
 
     private fun recipient(chosen: Arguments) = Recipient(chosen.text("contact"), chosen.textOrNull("number"))
@@ -246,16 +257,17 @@ class SendActions @Inject constructor(
                 val message = arguments.text("message")
                 choose(arguments) { name, app -> LocalizedText("לשלוח ל-$name ב-${app.hebrew}: \"$message\"?", "Send to $name with ${app.english}: \"$message\"?") }
             },
-        ) { chosen ->
-            val app = ChatApp.valueOf(chosen.text("app"))
-            val to = recipient(chosen)
-            if (driving.on.value && app != ChatApp.SMS) return@action failed("בנהיגה אני לא נוגע במסך. אפשר לענות להודעה שהגיעה, או לשלוח SMS.", "While driving I do not touch the screen. You can answer a message that came, or send an SMS.")
-            val result = sender.send(app, to, chosen.text("message"))
-            if (result == SendResult.SENT && app != ChatApp.SMS) {
-                saved.add(ChatMessage(app = app, person = to.name, sender = "", text = chosen.text("message"), time = System.currentTimeMillis(), incoming = false, read = true))
-            }
-            answer(result, app, to.name)
-        },
+        ) { chosen -> deliver(chosen) },
+        action(
+            "message_invite", "הזמנה בהודעה", "Invites a person to something with a short message. The user sees the message first",
+            contact, text("event", "למה מזמינים", "What the invitation is for, with the day if the user said it, such as: the movie on Thursday"), appName, knownNumber,
+            unlock = true, confirm = true,
+            prepare = { arguments ->
+                val what = arguments.text("event").trim(' ', '.', '?', '!')
+                val message = if (Language.dominant(what) == Language.HEBREW) "בא לך לבוא ל$what?" else "Do you want to come to $what?"
+                choose(Arguments(arguments + ("message" to message))) { name, app -> LocalizedText("לשלוח ל-$name ב-${app.hebrew}: \"$message\"?", "Send to $name with ${app.english}: \"$message\"?") }
+            },
+        ) { chosen -> deliver(chosen) },
         action(
             "voice_note_send", "הודעה קולית", "Records a real voice message in WhatsApp or Telegram. With words, Ultron says them. Without words, the user speaks",
             contact, appName, text("words", "מה להגיד", "What the recording should say. Leave out when the user wants to speak", required = false), knownNumber, inChat,

@@ -133,6 +133,7 @@ class ChatEngine @Inject constructor(
     private val mind: app.ultron.assistant.core.mind.Mind? = null,
     private val habits: Lazy<app.ultron.assistant.core.mind.Habits>? = null,
     private val happenings: app.ultron.assistant.core.mind.Happenings? = null,
+    private val character: app.ultron.assistant.core.mind.Character? = null,
 ) {
     /** What the last command was about, for "and tomorrow?". */
     private var topic: ActionCall? = null
@@ -367,6 +368,8 @@ class ChatEngine @Inject constructor(
         val guess = if (clear.isEmpty() && pointed == null && !Curses.isInsult(text) && !canAsk()) commands.think { guess(text) } else null
         val calls = guess?.let { listOf(it.call) } ?: clear
         mind?.understood(calls, actions, guess != null)
+        // Words for someone else are not words for Ultron.
+        if (calls.none { FOR_OTHERS.containsMatchIn(it.id) }) character?.heard(text)
         if (calls.none { it.id == "not_meant" || it.id == "shortcut_create" }) phrases?.last = text
         // Something the user asked to remember may be a password. Do not keep it in the history.
         val saved = if (calls.any { it.id == "memory_remember" } && MemoryRepository.looksSecret(text)) HIDDEN else text
@@ -454,7 +457,7 @@ class ChatEngine @Inject constructor(
             if (result is ActionResult.NotUnderstood) phrases?.miss(text)
             val plain = result?.let { texts.result(it, language) } ?: Cancelled.inLanguage(language)
             // Only a small thing that went well gets a remark. After a question, an error or something private, the plain words stay alone.
-            val reply = if (result is ActionResult.Done && !result.isPrivate && actions.find(call.id)?.needsConfirmation == false && call.id != "personality_set" && !call.id.startsWith("game")) persona.done(call.id, plain, language, mood) else plain
+            val reply = if (result is ActionResult.Done && !result.isPrivate && actions.find(call.id)?.needsConfirmation == false && call.id != "personality_set" && !call.id.startsWith("game")) character?.around(plain, language, mood) ?: persona.done(call.id, plain, language, mood) else plain
             chats.add(conversation, fromUser = false, text = reply, localOnly = true)
             mutableState.update { it.copy(reply = reply, replyIsPrivate = result !is ActionResult.Done || result.isPrivate) }
             if (speak) say(reply)
@@ -676,7 +679,7 @@ class ChatEngine @Inject constructor(
             .map { BrainTurn(it.fromUser, it.text) }
         val facts = if (settings.current().shareMemories && !locked) memories.allNow().map { it.text } else emptyList()
         if (actions.kids) return BrainRequest(kidsInstructions(), turns, emptyList(), onlyPhone = true)
-        val manner = manner(mood) + if (driving.on.value) " The user is driving and cannot look at the phone. Answer in one or two short spoken sentences, without lists or links, and offer nothing that needs looking at a screen." else ""
+        val manner = manner(mood) + character?.manner(mood).orEmpty() + if (driving.on.value) " The user is driving and cannot look at the phone. Answer in one or two short spoken sentences, without lists or links, and offer nothing that needs looking at a screen." else ""
         return BrainRequest(instructions(facts, manner), turns, commands.think { picker.pick(turns.filter { it.fromUser }.takeLast(2).map { it.text }) }, manner = manner)
     }
 
@@ -698,6 +701,7 @@ class ChatEngine @Inject constructor(
 
     companion object {
         private const val HIDDEN = "•••"
+        private val FOR_OTHERS = Regex("message|send|reply|sms|mail|dictat|note|translate|friend|type|write|post")
         private val DONT_ASK = Regex("""\b(?:don'?t|do not|stop) ask(?:ing)?\b|(?:אל תשאל|אל תשאלי|לא לשאול|תפסיק לשאול|תפסיקי לשאול)""", RegexOption.IGNORE_CASE)
         private val QUESTION = Regex("""^(?:what|who|when|where|why|how|which|is|are|can|could|do|does|did|מה|מי|מתי|איפה|למה|איך|כמה|האם|איזה|איזו)(?![\p{L}'])""", RegexOption.IGNORE_CASE)
         private const val MAX_CONTEXT_MESSAGES = 20
