@@ -146,6 +146,9 @@ object Taught {
     fun import(text: String): TaughtTask? {
         val json = runCatching { JSONObject(text) }.getOrNull()?.takeIf { it.optInt("ultron_task") == 1 } ?: return null
         val steps = read(json.optJSONArray("steps")?.toString().orEmpty()).ifEmpty { return null }
-        return TaughtTask(name = json.optString("name").filterNot(Char::isISOControl).trim().take(40).ifEmpty { "Task" }, steps = write(steps), approved = false)
+        // Invisible letters could make a step look like another one.
+        fun plain(text: String) = text.filterNot { it.isISOControl() || it.category == CharCategory.FORMAT }.trim().take(300)
+        val clean = steps.take(MOST_STEPS).map { it.copy(label = plain(it.label), text = plain(it.text), id = plain(it.id), part = plain(it.part).take(40), seconds = it.seconds.coerceIn(0, 60)) }
+        return TaughtTask(name = plain(json.optString("name")).take(40).ifEmpty { "Task" }, steps = write(clean), approved = false)
     }
 }

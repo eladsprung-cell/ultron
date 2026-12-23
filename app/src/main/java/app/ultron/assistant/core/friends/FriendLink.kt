@@ -55,6 +55,9 @@ data class FriendState(val friends: List<Friend> = emptyList(), val notes: List<
 enum class SendOutcome { SENT, NO_NETWORK, TOO_MANY, SAME, NOT_CONNECTED }
 enum class CodeOutcome { FOUND, NOT_FOUND, NO_NETWORK, OWN, ALREADY }
 
+/** Whether the user and Ultron are talking now. Friends know this and nothing else about the chat. */
+fun interface Conversing { fun now(): Boolean }
+
 /** The parts of Android that messages between friends need. */
 interface FriendHardware {
     /** Not silent, not vibrating, not in a call, and Ultron is not listening right now. */

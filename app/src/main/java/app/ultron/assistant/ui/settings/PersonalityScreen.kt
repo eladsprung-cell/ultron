@@ -49,21 +49,10 @@ class PersonalityViewModel @Inject constructor(private val store: SettingsStore,
 @Composable
 fun PersonalityScreen(onBack: () -> Unit, viewModel: PersonalityViewModel = hiltViewModel()) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
-    val hebrew = AppLanguage.current() == AppLanguage.HEBREW
     Page(R.string.personality, onBack) {
         UltronCore(CoreState.IDLE, Modifier.align(Alignment.CenterHorizontally), size = 170.dp)
         Panel {
-            Column(Modifier.selectableGroup()) {
-                Personality.entries.forEach { who ->
-                    val (note, line) = when (who) {
-                        Personality.SERIOUS -> R.string.personality_serious_note to R.string.personality_serious_line
-                        Personality.SARCASTIC -> R.string.personality_sarcastic_note to R.string.personality_sarcastic_line
-                        Personality.VILLAIN -> R.string.personality_villain_note to R.string.personality_villain_line
-                    }
-                    val said = stringResource(line)
-                    ChoiceRow(if (hebrew) who.title.hebrew else who.title.english, settings.personality == who, stringResource(note)) { viewModel.choose(who, said) }
-                }
-            }
+            Characters(viewModel)
             Hint(stringResource(R.string.personality_note))
         }
         Panel {
@@ -71,5 +60,23 @@ fun PersonalityScreen(onBack: () -> Unit, viewModel: PersonalityViewModel = hilt
             else SwitchRow(R.string.strong_language, R.string.strong_language_note, settings.strongLanguage) { on -> viewModel.change { it.copy(strongLanguage = on) } }
         }
         Panel { SwitchRow(R.string.living_core, R.string.living_core_note, settings.livingCore) { on -> viewModel.change { it.copy(livingCore = on) } } }
+    }
+}
+
+/** The three characters. A tap also lets the user hear one. */
+@Composable
+internal fun Characters(viewModel: PersonalityViewModel = hiltViewModel()) {
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val hebrew = AppLanguage.current() == AppLanguage.HEBREW
+    Column(Modifier.selectableGroup()) {
+        Personality.entries.forEach { who ->
+            val (note, line) = when (who) {
+                Personality.SERIOUS -> R.string.personality_serious_note to R.string.personality_serious_line
+                Personality.SARCASTIC -> R.string.personality_sarcastic_note to R.string.personality_sarcastic_line
+                Personality.VILLAIN -> R.string.personality_villain_note to R.string.personality_villain_line
+            }
+            val said = stringResource(line)
+            ChoiceRow(if (hebrew) who.title.hebrew else who.title.english, settings.personality == who, stringResource(note)) { viewModel.choose(who, said) }
+        }
     }
 }

@@ -17,11 +17,9 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import app.ultron.assistant.R
 import app.ultron.assistant.core.ErrorLog
-import app.ultron.assistant.core.chat.ChatEngine
 import app.ultron.assistant.core.schedule.inAppLanguage
 import app.ultron.assistant.core.schedule.openApp
 import app.ultron.assistant.di.MainScope
-import dagger.Lazy
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -29,11 +27,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
-class AndroidFriendHardware @Inject constructor(@param:ApplicationContext private val context: Context, private val engine: Lazy<ChatEngine>) : FriendHardware {
+class AndroidFriendHardware @Inject constructor(@param:ApplicationContext private val context: Context, private val conversation: Conversing) : FriendHardware {
     private val audio = context.getSystemService(AudioManager::class.java)
     private val alarms = context.getSystemService(AlarmManager::class.java)
 
-    override fun mayTalk() = audio.ringerMode == AudioManager.RINGER_MODE_NORMAL && audio.mode == AudioManager.MODE_NORMAL && engine.get().state.value.let { !it.listening && !it.thinking }
+    override fun mayTalk() = audio.ringerMode == AudioManager.RINGER_MODE_NORMAL && audio.mode == AudioManager.MODE_NORMAL && !conversation.now()
 
     override fun keepWatch(connected: Boolean, look: Boolean) {
         val pending = PendingIntent.getBroadcast(context, 0, Intent(context, FriendReceiver::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)

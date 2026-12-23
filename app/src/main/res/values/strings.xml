@@ -1030,4 +1030,10 @@
     <string name="friends_already">You are already connected.</string>
     <string name="friends_no_scanner">The scanner did not open. You can type the code.</string>
     <string name="privacy_friends">Messages to friends are locked on your phone with Google\'s Tink library and opened only on theirs. They pass through the free server ntfy.sh, which sees locked bytes, their size, the time and internet addresses, and keeps them for up to 12 hours. Keys and the last 60 messages are saved encrypted on this phone, not in the backup. Disconnecting deletes them.</string>
+    <string name="setup_character">My character</string>
+    <string name="setup_character_text">How should I talk? You can change it at any time, also by voice: \"be sarcastic\".</string>
+    <string name="setup_extras">What else I can do</string>
+    <string name="setup_extras_text">These are on and wait until you ask. Each one has a switch in Settings &gt; Smart extras.</string>
+    <string name="setup_extras_list">• \"Remember this\" saves what is on the screen\n• \"What did I miss in the group?\"\n• \"Look at this\" asks about a picture\n• \"Learn this\" watches you once, and then repeats it\n• \"When is the next bus?\"\n• \"Let\'s play trivia\"\n• Messages from Ultron to a friend\'s Ultron</string>
+    <string name="setup_helper_off">Turn on Accessibility first (a few steps back), and then this switch appears. It is also in Settings &gt; Screen helper.</string>
 </resources>

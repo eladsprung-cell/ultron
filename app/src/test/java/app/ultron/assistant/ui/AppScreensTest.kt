@@ -509,7 +509,7 @@ class AppScreensTest {
     private fun setupSteps(prefix: String) {
         compose.runOnUiThread { setup.show() }
         waitFor(text(R.string.setup_hello))
-        val steps = app.ultron.assistant.ui.setup.SETUP_PERMISSIONS.size + 6
+        val steps = app.ultron.assistant.ui.setup.SETUP_STEPS
         repeat(steps) { step ->
             waitFor(text(R.string.setup_step, step + 1, steps))
             compose.mainClock.advanceTimeBy(500)

@@ -42,6 +42,7 @@ import app.ultron.assistant.core.speech.VoiceStatus
 import app.ultron.assistant.ui.components.BigButton
 import app.ultron.assistant.ui.components.Hint
 import app.ultron.assistant.ui.components.Panel
+import app.ultron.assistant.ui.components.SectionTitle
 import app.ultron.assistant.ui.components.SwitchRow
 import app.ultron.assistant.ui.settings.AskPermission
 import app.ultron.assistant.ui.settings.AssistantViewModel
@@ -63,11 +64,14 @@ internal val SETUP_PERMISSIONS = listOf(
 
 private const val LANGUAGE = 0
 private const val VOICE = 1
-private const val PERMISSIONS = 2
+private const val CHARACTER = 2
+private const val PERMISSIONS = 3
 private val KEY = PERMISSIONS + SETUP_PERMISSIONS.size
 private val WAKE = KEY + 1
 private val LOCK = WAKE + 1
-private val END = LOCK + 1
+private val EXTRAS = LOCK + 1
+private val END = EXTRAS + 1
+internal val SETUP_STEPS = END + 1
 
 /** A friendly start for someone who knows nothing about Ultron. Every step can be skipped, and the whole of it too. */
 @Composable
@@ -102,6 +106,8 @@ fun SetupScreen(
                         when (step) {
                             LANGUAGE -> R.string.setup_hello
                             VOICE -> R.string.setup_voice
+                            CHARACTER -> R.string.setup_character
+                            EXTRAS -> R.string.setup_extras
                             KEY -> R.string.setup_key
                             WAKE -> R.string.setup_wake
                             LOCK -> R.string.setup_lock
@@ -115,6 +121,21 @@ fun SetupScreen(
                             LanguagePanel()
                         }
                         VOICE -> VoiceStep(assistant)
+                        CHARACTER -> {
+                            Text(stringResource(R.string.setup_character_text))
+                            Panel { app.ultron.assistant.ui.settings.Characters() }
+                        }
+                        EXTRAS -> {
+                            Text(stringResource(R.string.setup_extras_text))
+                            Panel { Text(stringResource(R.string.setup_extras_list)) }
+                            Panel {
+                                SectionTitle(R.string.helper_title)
+                                Hint(stringResource(R.string.helper_what))
+                                Hint(stringResource(R.string.helper_privacy))
+                                if (settings.helperOn || on(AppPermission.ACCESSIBILITY) && on(AppPermission.NOTIFICATIONS)) SwitchRow(R.string.helper_switch, R.string.helper_switch_note, settings.helperOn) { on -> assistant.change { it.copy(helperOn = on) } }
+                                else Hint(stringResource(R.string.setup_helper_off))
+                            }
+                        }
                         KEY -> {
                             Text(stringResource(R.string.setup_key_text))
                             KeyPanel(assistant)

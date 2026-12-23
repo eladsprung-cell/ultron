@@ -252,6 +252,7 @@ object StorageModule {
     fun database(@ApplicationContext context: Context): UltronDatabase =
         Room.databaseBuilder<UltronDatabase>(context, "ultron.db").setDriver(AndroidSQLiteDriver()).build()
 
+    @Provides fun conversing(engine: dagger.Lazy<app.ultron.assistant.core.chat.ChatEngine>) = app.ultron.assistant.core.friends.Conversing { engine.get().state.value.let { it.listening || it.thinking } }
     @Provides fun chats(database: UltronDatabase) = database.chats()
     @Provides fun memories(database: UltronDatabase) = database.memories()
     @Provides fun lists(database: UltronDatabase) = database.lists()
