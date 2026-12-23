@@ -154,6 +154,7 @@ class WakeService : Service() {
     @Inject lateinit var wake: Wake
     @Inject lateinit var listener: WakeListener
     @Inject lateinit var settings: SettingsStore
+    @Inject lateinit var control: app.ultron.assistant.core.phone.ScreenControl
     @Inject lateinit var engine: ChatEngine
     @Inject lateinit var window: WakeWindow
     @Inject lateinit var caller: app.ultron.assistant.core.calls.Caller
@@ -253,7 +254,7 @@ class WakeService : Service() {
         }
         return when {
             wake.userPaused -> PauseReason.USER
-            mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION || mode == AudioManager.MODE_RINGTONE -> PauseReason.CALL
+            mode == AudioManager.MODE_RINGTONE || (mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION) && !(now?.callWake == true && control.ready) -> PauseReason.CALL
             now == null -> PauseReason.BUSY
             now.wakeOnlyCharging && !charging -> PauseReason.CHARGING
             battery < now.wakeMinBattery && !charging -> PauseReason.BATTERY

@@ -144,6 +144,21 @@ data class UltronSettings(
     /** The screen saver while charging. */
     val standby: Boolean = false,
     val standbySide: Boolean = true,
+    val dayPlans: Boolean = false,
+    val phoneHistory: Boolean = false,
+    val callControls: Boolean = false,
+    /** Hear "Hey Ultron" during a call. */
+    val callWake: Boolean = false,
+    val appSearch: Boolean = false,
+    val sayNames: Boolean = false,
+    /** Lines of SaidName. */
+    val saidNames: Set<String> = emptySet(),
+    /** Lines of OwnPersona. */
+    val ownPersonas: String = "",
+    /** The name of the one that is used now. */
+    val ownPersona: String? = null,
+    val subtitles: Boolean = false,
+    val subtitleSize: Float = 1f,
     val filesVoice: Boolean = false,
     /** Month and day, such as "03-05". */
     val birthday: String? = null,
@@ -290,6 +305,17 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[HOLIDAY_LOOKS] = new.holidayLooks
             saved[STANDBY] = new.standby
             saved[STANDBY_SIDE] = new.standbySide
+            saved[DAY_PLANS] = new.dayPlans
+            saved[PHONE_HISTORY] = new.phoneHistory
+            saved[CALL_CONTROLS] = new.callControls
+            saved[CALL_WAKE] = new.callWake
+            saved[APP_SEARCH] = new.appSearch
+            saved[SAY_NAMES] = new.sayNames
+            saved[SAID_NAMES] = new.saidNames
+            saved[ownText(OWN_PERSONAS)] = new.ownPersonas
+            put(ownText(OWN_PERSONA), new.ownPersona)
+            saved[SUBTITLES] = new.subtitles
+            saved[SUBTITLE_SIZE] = new.subtitleSize
             saved[FILES_VOICE] = new.filesVoice
             put(ownText(BIRTHDAY), new.birthday)
             saved[SOUNDS] = new.sounds
@@ -409,6 +435,17 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             holidayLooks = saved[HOLIDAY_LOOKS] ?: defaults.holidayLooks,
             standby = saved[STANDBY] ?: defaults.standby,
             standbySide = saved[STANDBY_SIDE] ?: defaults.standbySide,
+            dayPlans = saved[DAY_PLANS] ?: defaults.dayPlans,
+            phoneHistory = saved[PHONE_HISTORY] ?: defaults.phoneHistory,
+            callControls = saved[CALL_CONTROLS] ?: defaults.callControls,
+            callWake = saved[CALL_WAKE] ?: defaults.callWake,
+            appSearch = saved[APP_SEARCH] ?: defaults.appSearch,
+            sayNames = saved[SAY_NAMES] ?: defaults.sayNames,
+            saidNames = saved[SAID_NAMES] ?: defaults.saidNames,
+            ownPersonas = saved[ownText(OWN_PERSONAS)] ?: defaults.ownPersonas,
+            ownPersona = saved[ownText(OWN_PERSONA)],
+            subtitles = saved[SUBTITLES] ?: defaults.subtitles,
+            subtitleSize = saved[SUBTITLE_SIZE] ?: defaults.subtitleSize,
             filesVoice = saved[FILES_VOICE] ?: defaults.filesVoice,
             celebrations = saved[CELEBRATIONS] ?: defaults.celebrations,
             birthday = saved[ownText(BIRTHDAY)],
@@ -481,6 +518,17 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val HOLIDAY_LOOKS = booleanPreferencesKey("holiday_looks")
         val STANDBY = booleanPreferencesKey("standby")
         val STANDBY_SIDE = booleanPreferencesKey("standby_side")
+        val DAY_PLANS = booleanPreferencesKey("day_plans")
+        val PHONE_HISTORY = booleanPreferencesKey("phone_history")
+        val CALL_CONTROLS = booleanPreferencesKey("call_controls")
+        val CALL_WAKE = booleanPreferencesKey("call_wake")
+        val APP_SEARCH = booleanPreferencesKey("app_search")
+        val SAY_NAMES = booleanPreferencesKey("say_names")
+        val SAID_NAMES = stringSetPreferencesKey("said_names")
+        val OWN_PERSONAS = stringPreferencesKey("own_personas")
+        val OWN_PERSONA = stringPreferencesKey("own_persona")
+        val SUBTITLES = booleanPreferencesKey("subtitles")
+        val SUBTITLE_SIZE = floatPreferencesKey("subtitle_size")
         val FILES_VOICE = booleanPreferencesKey("files_voice")
         val CELEBRATIONS = booleanPreferencesKey("celebrations")
         val BIRTHDAY = stringPreferencesKey("birthday")

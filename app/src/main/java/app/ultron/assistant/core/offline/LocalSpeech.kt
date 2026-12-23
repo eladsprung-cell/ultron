@@ -328,8 +328,11 @@ internal class Listening(private val hearing: Hearing, private val options: List
 
 /** Chooses between the phone's recognizer and Ultron's own. */
 @Singleton
-class SwitchingSpeech @Inject constructor(@param:Named("phone") private val android: SpeechToText, private val local: LocalSpeech, private val settings: SettingsStore, private val device: DeviceState, private val both: BothLanguages, private val phone: PhoneHearing) : SpeechToText {
+class SwitchingSpeech @Inject constructor(@param:Named("phone") private val android: SpeechToText, private val local: LocalSpeech, private val settings: SettingsStore, private val device: DeviceState, private val both: BothLanguages, private val phone: PhoneHearing, private val call: app.ultron.assistant.core.calls.CallPhone? = null) : SpeechToText {
     override fun listen(options: ListenOptions): Flow<SpeechEvent> = flow {
+        // During a call Android gives the sound only to Ultron himself, because of his accessibility service. Another app would hear silence.
+        val own = if (options.language == SpeechLanguage.AUTO) both.first(options.fallback) else local.language(options)
+        if (call?.active() == true && local.has(options.only(own))) return@flow emitAll(local.listen(options.only(own)))
         if (device.isOnline()) return@flow emitAll(if (options.language == SpeechLanguage.AUTO) both.listen(options) { one(it, null) } else one(options, null))
         // Without internet only an installed language can be heard. Asking for another one would only fail.
         val first = if (options.language == SpeechLanguage.AUTO) both.first(options.fallback) else local.language(options)

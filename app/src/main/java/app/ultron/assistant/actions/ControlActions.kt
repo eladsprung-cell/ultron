@@ -19,6 +19,7 @@ import app.ultron.assistant.core.action.text
 import app.ultron.assistant.core.brain.Brain
 import app.ultron.assistant.core.brain.Summarizer
 import app.ultron.assistant.core.chat.SpokenTexts
+import app.ultron.assistant.core.control.AppSearch
 import app.ultron.assistant.core.control.AppTasks
 import app.ultron.assistant.core.control.Block
 import app.ultron.assistant.core.control.RecipeStep
@@ -31,6 +32,7 @@ import app.ultron.assistant.core.control.ScreenView
 import app.ultron.assistant.core.control.Verdict
 import app.ultron.assistant.core.names.NameMatcher
 import app.ultron.assistant.core.permission.AppPermission
+import app.ultron.assistant.core.phone.launch
 import app.ultron.assistant.core.settings.SettingsStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -47,6 +49,7 @@ class ControlActions @Inject constructor(
     private val device: DeviceState,
     private val texts: SpokenTexts,
     private val players: app.ultron.assistant.core.music.Players? = null,
+    private val appFinder: app.ultron.assistant.core.phone.AppFinder? = null,
 ) : ActionGroup {
     private val noMusic = rejected("לא מתנגן כלום, או שאין גישה להתראות.", "Nothing is playing, or notification access is off.")
     private val needed = setOf(AppPermission.ACCESSIBILITY)
@@ -234,6 +237,25 @@ class ControlActions @Inject constructor(
             val said = summarizer.summarize("the text of a phone screen", AppTasks.describeScreen(view), texts.screenLanguage)
                 ?: return@action failed("לא הצלחתי להגיע ל-Gemini.", "I could not reach Gemini.")
             ActionResult.Done(LocalizedText(said, said), isPrivate = true)
+        },
+        action("app_search", "חיפוש בתוך אפליקציה", "Searches inside an app, such as Wolt or Waze, and only shows the results. It never orders, pays or books", text("app", "באיזו אפליקציה", "The name of the app"), text("query", "מה לחפש", "The words to look for"), internet = true, unlock = true, prepare = prepare@{ arguments ->
+            if (!settings.current().appSearch) return@prepare rejected("חיפוש בתוך אפליקציות כבוי. הגדרות > תוספות חכמות.", "Searching inside apps is off. Settings > Smart extras.")
+            val found = appFinder?.find(arguments.text("app"))
+            val app = found?.firstOrNull() ?: return@prepare rejected("לא מצאתי את האפליקציה הזו בטלפון.", "I did not find this app on the phone.")
+            val ready = arguments.values + mapOf("package" to app.packageName, "app" to app.name)
+            if (AppSearch.link(app.packageName, "") != null) return@prepare Preparation.Ready(ready)
+            if (!screen.ready) return@prepare rejected("כדי לחפש באפליקציה הזו צריך את שירות הנגישות: הגדרות > הרשאות.", "To search in this app I need the accessibility service: Settings > Permissions.")
+            askedForCloud(ready, "ל${app.name} אין קישור לחיפוש, אז אני מקליד בתוך האפליקציה, והטקסט שעל המסך נשלח ל-Gemini. קודים מוסתרים. מותר?", "${app.name} has no link for searching, so I type inside the app, and the text on the screen is sent to Gemini. Codes are hidden. Allow this?")
+        }) { chosen ->
+            val query = chosen.text("query"); val name = chosen.text("app"); val id = chosen.text("package")
+            AppSearch.link(id, query)?.let { link ->
+                return@action if (context.launch(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(link)).setPackage(id))) done("אלה התוצאות ב-$name.", "Here are the results in $name.") else failed("$name לא פתחה את החיפוש.", "$name did not open the search.")
+            }
+            if (!allowed(chosen)) return@action done("בסדר, לא עשיתי כלום.", "All right, I did nothing.")
+            val app = appFinder?.find(name)?.firstOrNull { it.packageName == id }
+            if (app == null || !context.launch(app.intent)) return@action failed("לא הצלחתי לפתוח את $name.", "I could not open $name.")
+            tasks.runGoal("In the app $name, open its search and search for \"${query.replace("\"", "")}\", and stop when the results are shown. Never order, add to a cart, pay, book or subscribe.")
+            done("מחפש ב-$name. אפשר לעצור בכל רגע.", "Searching in $name. You can stop me at any time.")
         },
         recipe("youtube_search", "חיפוש ביוטיוב", "Searches YouTube", LocalizedText("אלה התוצאות.", "Here are the results."), query),
         recipe("youtube_play", "ניגון סרטון ביוטיוב", "Finds a video on YouTube and plays the first one", LocalizedText("מנגן.", "Playing."), query),

@@ -210,6 +210,7 @@ private fun Words(engine: ChatEngine, state: ChatState, now: LocalDateTime, fact
     Text(now.format(DateTimeFormatter.ofPattern(if (android.text.format.DateFormat.is24HourFormat(androidx.compose.ui.platform.LocalContext.current)) "H:mm" else "h:mm", locale)), color = MaterialTheme.colorScheme.onBackground, style = MaterialTheme.typography.displayLarge)
     Text(now.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale)), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleMedium)
     val said = state.question?.text?.inLanguage(screenLanguage()) ?: if (state.listening) state.heard.ifEmpty { stringResource(R.string.core_listening) } else answer
+    app.ultron.assistant.ui.core.Subtitles(engine.spoken, state.replyIsPrivate)
     if (said != null) {
         Text(said, color = MaterialTheme.colorScheme.onBackground, style = MaterialTheme.typography.titleLarge, maxLines = 6, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Start)
         if (state.question != null) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -29,6 +29,7 @@ class ChatViewModel @Inject constructor(
 ) : ViewModel() {
     val state: StateFlow<ChatState> = engine.state
     val speaking: StateFlow<Boolean> = engine.speaking
+    val spoken get() = engine.spoken
     /** Whether the camera button is there. */
     val looks = settings.settings.map { it.askPictures }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 

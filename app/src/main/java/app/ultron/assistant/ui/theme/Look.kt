@@ -29,7 +29,7 @@ fun paletteOf(color: Int) = Palette(rgb(Readable.bright(color)), rgb(Readable.de
 fun rgb(color: Int) = Color(0xFF000000.toInt() or color)
 
 /** What the person who uses the phone chose. */
-data class Look(val personality: Personality = Personality.SERIOUS, val living: Boolean = true, /** A look that the user designed or opened. */ val theme: CoreTheme? = null, val festive: Festive? = null)
+data class Look(val personality: Personality = Personality.SERIOUS, val living: Boolean = true, /** A look that the user designed or opened. */ val theme: CoreTheme? = null, val festive: Festive? = null, /** The size of the subtitles, or null when they are off. */ val subtitles: Float? = null)
 val LocalLook = staticCompositionLocalOf { Look() }
 
 /** The windows above other apps have no Hilt of their own. */

@@ -130,7 +130,7 @@ internal val ALL_SCREENS = listOf(
     CHAT_MAIN, CHAT_HISTORY, CHAT_CAPABILITIES, Tab.MESSAGES.route, HUB_MAIN, HUB_CONNECT, HUB_SCENES, Tab.LISTS.route, Tab.MIND.route, SettingsRoute.MAIN, SettingsRoute.BRAIN, SettingsRoute.OFFLINE,
     SettingsRoute.HEARING_TEST, SettingsRoute.VOICE, SettingsRoute.PERSONALITY, SettingsRoute.ROUTINES, SettingsRoute.PROACTIVE, SettingsRoute.PROFILES, SettingsRoute.BACKUP, SettingsRoute.FEEDBACK, SettingsRoute.PHONE_TEST, SettingsRoute.WAKE,
     SettingsRoute.DICTATION, SettingsRoute.LOCK, SettingsRoute.INFO, SettingsRoute.TRANSLATE, SettingsRoute.CONTROL, SettingsRoute.CONTROL_TESTS, SettingsRoute.ALERTS, SettingsRoute.MEMORY,
-    SettingsRoute.PRIVACY, SettingsRoute.PERMISSIONS, SettingsRoute.GUIDE, SettingsRoute.UPDATES, SettingsRoute.CORE, SettingsRoute.EXTRAS, SettingsRoute.HELPER, "taught", "abilities", "unable", "phrases", "driving", "drive_settings", "caller", "side_key", "transit", "games", "friends", "files", "held", "quiet", "replies", "looks", SAVED, LOOK, CATCH_UP,
+    SettingsRoute.PRIVACY, SettingsRoute.PERMISSIONS, SettingsRoute.GUIDE, SettingsRoute.UPDATES, SettingsRoute.CORE, SettingsRoute.EXTRAS, SettingsRoute.HELPER, "taught", "abilities", "unable", "phrases", "driving", "drive_settings", "caller", "side_key", "transit", "games", "friends", "files", "held", "quiet", "replies", "looks", "persona", "saidnames", SAVED, LOOK, CATCH_UP,
 )
 
 @Composable
@@ -180,6 +180,8 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
                 composable(CHAT_HISTORY) { HistoryScreen(onBack = { nav.popBackStack() }) }
             }
             composable("held") { app.ultron.assistant.ui.messages.HeldScreen({ nav.popBackStack() }) }
+            composable("persona") { app.ultron.assistant.ui.looks.OwnPersonaScreen({ nav.popBackStack() }) }
+            composable("saidnames") { app.ultron.assistant.ui.people.SaidNamesScreen({ nav.popBackStack() }) }
             composable("looks") { app.ultron.assistant.ui.looks.ThemeStudioScreen({ nav.popBackStack() }) }
             composable("quiet") { app.ultron.assistant.ui.messages.QuietScreen({ nav.popBackStack() }) }
             composable("replies") { app.ultron.assistant.ui.messages.RepliesScreen({ nav.popBackStack() }) }
@@ -212,7 +214,7 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
                 composable(SettingsRoute.FEEDBACK) { FeedbackScreen(back) }
                 composable(SettingsRoute.PHONE_TEST) { PhoneTestScreen(back, open = { nav.navigate(it) { launchSingleTop = true } }) }
                 composable(SettingsRoute.VOICE) { VoiceScreen(back) }
-                composable(SettingsRoute.PERSONALITY) { app.ultron.assistant.ui.settings.PersonalityScreen(back) }
+                composable(SettingsRoute.PERSONALITY) { app.ultron.assistant.ui.settings.PersonalityScreen(back, nav::navigate) }
                 composable(SettingsRoute.WAKE) { WakeScreen(back, openPermissions = { nav.navigate(SettingsRoute.PERMISSIONS) }) }
                 composable(SettingsRoute.DICTATION) { DictationScreen(back, openPermissions = { nav.navigate(SettingsRoute.PERMISSIONS) }) }
                 composable(SettingsRoute.LOCK) { LockScreen(back) }

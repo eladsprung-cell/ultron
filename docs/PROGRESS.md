@@ -528,3 +528,19 @@ Nothing here was tried on a phone. Everything is off by default: Settings > Smar
 | Core designer | working | Built but not tested yet. Shape, colors, glow, particles, speed and every state. Files have only names, colors and numbers. Not in Kids Mode |
 | Holiday looks | working | Built but not tested yet. Six looks and one short line a day. The holiday wins over the user's own look for that day. Not in Kids Mode |
 | Galaxy Watch | not started | Checked and written in `docs/WATCH.md`. Split into its own part: it is a second app, it needs ADB to install, and the model of the watch is not known |
+
+## Stage 26 - Day plans, calls, names, own personalities, subtitles (2.6.0, not released)
+
+Nothing here was tried on a phone. Everything is off by default: Settings > Smart extras. All of it is **built but not tested yet**: it compiles, and the tests, lint, the pictures of the screens and the signed APK are still open.
+
+| Feature | Status | Notes |
+|---|---|---|
+| Plan my day | working | Built but not tested yet. Rules on the phone. Events stay in place. One yes sets the reminders, and the calendar needs its own yes |
+| Questions about calls and messages | working | Built but not tested yet. Needs the permission for the list of calls. Answers are private and never go to the AI. Messages are only those that came as notifications. Not in Kids Mode |
+| Names said right | working | Built but not tested yet. Per person in Ultron, in backup. Nothing is saved before a yes |
+| Own personalities | working | Built but not tested yet. Up to five. They only add words around a sentence. Files have only text and a color. Not in Kids Mode |
+| Subtitles | limited | Built but not tested yet. When the voice does not tell which word it says, and always with a changed voice, the time is estimated. Private answers are not shown on a locked phone |
+| Call buttons by voice | limited | Built but not tested yet. Android lets only the phone app switch the speaker, mute and hold, so Ultron presses that app's own buttons. The names of the buttons on a Samsung were not checked. "Off" is pressed only when it is certainly on |
+| Adding someone to a call | limited | Built but not tested yet. Asks first. Joining the two calls is pressed by the user |
+| Wake word in a call | limited | Built but not tested yet. Android gives the microphone during a call only to an app with an accessibility service. It needs Ultron's own hearing file, and Ultron answers only on the screen, so that the other side does not hear him |
+| Search inside apps | limited | Built but not tested yet. A link where the app has an official one. In other apps the words are typed with Gemini. It only opens the results |

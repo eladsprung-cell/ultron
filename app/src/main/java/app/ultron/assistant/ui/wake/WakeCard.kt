@@ -81,14 +81,14 @@ fun WakeCard(engine: ChatEngine, onClose: () -> Unit) {
             onClose()
         }
     }
-    WakeContent(state, speaking, engine::answerQuestion, { if (idle) engine.listen() else engine.stop() }, engine::fetchHearing) {
+    WakeContent(state, speaking, engine::answerQuestion, { if (idle) engine.listen() else engine.stop() }, engine::fetchHearing, { app.ultron.assistant.ui.core.Subtitles(engine.spoken, state.replyIsPrivate) }) {
         engine.stop()
         onClose()
     }
 }
 
 @Composable
-internal fun WakeContent(state: ChatState, speaking: Boolean, answer: (Int?) -> Unit, tapCore: () -> Unit = {}, fetch: (Language) -> Unit = {}, close: () -> Unit) = Surface(
+internal fun WakeContent(state: ChatState, speaking: Boolean, answer: (Int?) -> Unit, tapCore: () -> Unit = {}, fetch: (Language) -> Unit = {}, subtitles: @Composable () -> Unit = {}, close: () -> Unit) = Surface(
     Modifier.padding(16.dp).widthIn(max = 420.dp).fillMaxWidth(),
     shape = RoundedCornerShape(32.dp),
     color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
@@ -100,6 +100,7 @@ internal fun WakeContent(state: ChatState, speaking: Boolean, answer: (Int?) -> 
             Modifier.clip(CircleShape).clickable(onClickLabel = stringResource(if (state.isIdle(speaking)) R.string.chat_speak else R.string.chat_stop), role = Role.Button, onClick = tapCore),
             150.dp,
         )
+        subtitles()
         val question = state.question
         val language = screenLanguage()
         val text = question?.text?.inLanguage(language) ?: state.answer ?: state.speechError?.let { stringResource(it.message()) }

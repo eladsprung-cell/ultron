@@ -33,6 +33,8 @@ object VoiceLevel {
         val size = (rate * STEP / 1_000).toInt().coerceAtLeast(1)
         for (from in samples.indices step size) steps += loudness(samples, from, minOf(from + size, samples.size))
     }
+    /** When the voice was first heard, or 0 while it is only being prepared. */
+    val begun get() = startedAt
     fun begin() { startedAt = SystemClock.uptimeMillis() }
     fun ultron(now: Long = SystemClock.uptimeMillis()) = if (startedAt == 0L) 0f else synchronized(steps) { steps.getOrElse(((now - startedAt) / STEP).toInt()) { 0f } }
 

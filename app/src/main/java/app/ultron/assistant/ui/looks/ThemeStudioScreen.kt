@@ -1,6 +1,5 @@
 package app.ultron.assistant.ui.looks
 
-import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -38,13 +37,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.core.content.FileProvider
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import app.ultron.assistant.R
-import app.ultron.assistant.core.ErrorLog
 import app.ultron.assistant.core.action.LocalizedText
 import app.ultron.assistant.core.looks.CoreShape
 import app.ultron.assistant.core.looks.CoreTheme
@@ -64,16 +61,12 @@ import app.ultron.assistant.ui.theme.LocalLook
 import app.ultron.assistant.ui.theme.rgb
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.io.File
-import java.io.IOException
 import javax.inject.Inject
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 @HiltViewModel
 class ThemeStudioViewModel @Inject constructor(private val settings: SettingsStore, @param:ApplicationContext private val context: Context) : ViewModel() {
@@ -94,29 +87,19 @@ class ThemeStudioViewModel @Inject constructor(private val settings: SettingsSto
     fun delete(theme: CoreTheme) = viewModelScope.launch { settings.update { it.copy(coreLooks = without(it.coreLooks, theme.name)) } }
 
     fun open(from: Uri) = viewModelScope.launch {
-        val text = try {
-            // Only the first letters are read, because a real look is small.
-            withContext(Dispatchers.IO) { (context.contentResolver.openInputStream(from) ?: throw IOException()).use { String(it.readNBytes(CoreTheme.MOST_LETTERS + 1)) } }
-        } catch (e: IOException) { ErrorLog.note("look", e); "" } catch (e: SecurityException) { ErrorLog.note("look", e); "" }
+        val text = SmallFiles.open(context, from, CoreTheme.MOST_LETTERS)
         val theme = CoreTheme.read(text)
         if (theme != null) draft.value = theme
         notice.value = if (theme == null) R.string.looks_bad else R.string.looks_opened
     }
 
-    suspend fun file(theme: CoreTheme): Intent? = try {
-        val uri = withContext(Dispatchers.IO) {
-            val file = File(File(context.cacheDir, "looks").apply { mkdirs() }, theme.name.filter { it.isLetterOrDigit() || it == ' ' || it == '-' }.trim().ifEmpty { "look" } + ".ultronlook")
-            file.writeText(theme.write())
-            FileProvider.getUriForFile(context, "${context.packageName}.files", file)
-        }
-        Intent(Intent.ACTION_SEND).setType("application/octet-stream").putExtra(Intent.EXTRA_STREAM, uri).apply { clipData = ClipData.newRawUri("", uri) }.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    } catch (e: IOException) { ErrorLog.note("look", e); notice.value = R.string.looks_bad; null } catch (e: IllegalArgumentException) { ErrorLog.note("look", e); notice.value = R.string.looks_bad; null }
+    suspend fun file(theme: CoreTheme): Intent? = SmallFiles.share(context, theme.name, "ultronlook", theme.write()).also { if (it == null) notice.value = R.string.looks_bad }
 
     private companion object { const val MOST = 30 }
 }
 
-private class Swatch(val color: Int, hebrew: String, english: String) { val name = LocalizedText(hebrew, english) }
-private val COLORS = listOf(
+internal class Swatch(val color: Int, hebrew: String, english: String) { val name = LocalizedText(hebrew, english) }
+internal val COLORS = listOf(
     Swatch(0xE5322D, "אדום", "Red"), Swatch(0xFF6A3D, "כתום", "Orange"), Swatch(0xE59A1C, "ענבר", "Amber"), Swatch(0xC9C22B, "צהוב", "Yellow"), Swatch(0x3FA65A, "ירוק", "Green"), Swatch(0x1FB5A8, "טורקיז", "Teal"),
     Swatch(0x2F9BFF, "תכלת", "Sky blue"), Swatch(0x3B5BFF, "כחול", "Blue"), Swatch(0x8A4DFF, "סגול", "Purple"), Swatch(0xD0104C, "ארגמן", "Crimson"), Swatch(0xF25CA2, "ורוד", "Pink"), Swatch(0xD9DDE2, "לבן", "White"),
 )
@@ -134,7 +117,7 @@ fun ThemeStudioScreen(onBack: () -> Unit, viewModel: ThemeStudioViewModel = hilt
     val context = androidx.compose.ui.platform.LocalContext.current
     val language = screenLanguage()
     val opener = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let(viewModel::open) }
-    androidx.compose.runtime.LaunchedEffect(sharing) { sharing?.let { theme -> viewModel.file(theme)?.let { context.startActivity(Intent.createChooser(it, null)) }; sharing = null } }
+    androidx.compose.runtime.LaunchedEffect(sharing) { sharing?.let { theme -> viewModel.file(theme)?.let { context.startActivity(it) }; sharing = null } }
     fun change(edit: (CoreTheme) -> CoreTheme) { viewModel.notice.value = null; viewModel.draft.value = edit(draft) }
 
     Page(R.string.looks_title, onBack) {
@@ -185,7 +168,7 @@ fun ThemeStudioScreen(onBack: () -> Unit, viewModel: ThemeStudioViewModel = hilt
 }
 
 @Composable
-private fun Swatches(all: List<Swatch>, chosen: Int?, pick: (Int) -> Unit) {
+internal fun Swatches(all: List<Swatch>, chosen: Int?, pick: (Int) -> Unit) {
     val language = screenLanguage()
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         all.forEach { swatch ->

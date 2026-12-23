@@ -14,7 +14,7 @@ enum class Personality(val title: LocalizedText, val rate: Float, val pitch: Flo
 }
 
 /** How Ultron talks right now. [strong] allows curses. [calm] means that the user seems to be in trouble. */
-data class Mood(val personality: Personality = Personality.SERIOUS, val strong: Boolean = false, val calm: Boolean = false)
+data class Mood(val personality: Personality = Personality.SERIOUS, val strong: Boolean = false, val calm: Boolean = false, /** A personality that the user made, on top of the serious one. */ val own: OwnPersona? = null)
 
 private class Lines(val hebrew: List<String>, val english: List<String>) {
     fun of(language: Language) = if (language == Language.HEBREW) hebrew else english
@@ -189,6 +189,7 @@ private val INSULTED = mapOf(
 /** What the cloud and the phone's model are told. Short, because every word uses up the free limit. */
 fun manner(mood: Mood): String = when {
     mood.calm -> "The user may be upset or in trouble. Be warm, plain and serious: no jokes, no character and no curses. If anyone may be in danger, first say to call the emergency services (in Israel: 101 ambulance, 100 police, and 1201 for emotional support) or a person they trust."
+    mood.own != null -> mood.own.manner() + if (mood.strong) "" else " Never curse."
     else -> when (mood.personality) {
         Personality.SERIOUS -> "Your manner: friendly, calm and to the point. Never curse."
         Personality.SARCASTIC -> "Your manner: dry, sarcastic humor, like a clever friend who still helps at once. Tease the situation, never a weakness of the user. " + if (mood.strong) "You may use a light curse now and then." else "Never curse."
@@ -214,6 +215,11 @@ class PersonaTexts internal constructor(private val random: Random) {
     fun done(action: String, plain: String, language: Language, mood: Mood): String {
         // A long answer is information. A joke around it would only make it longer.
         if (mood.calm || plain.length > LONGEST || '\n' in plain) return plain
+        // The user's own phrases are only added around the sentence, and never a curse that is not allowed.
+        mood.own?.let { own ->
+            val fit = own.phrases.filter { mood.strong || !Curses.has(it) }.map { if (it.last().isLetterOrDigit()) "$it." else it }.flatMap { listOf("* $it", "$it *") }
+            return choose("own ${own.name}", List(listOf(6, 3, 1)[own.funny] * (fit.size / 2 + 1)) { "*" } + fit).replace("*", plain)
+        }
         val topic = Topic.entries.first { topic -> topic.starts.any(action::startsWith) }
         val curse = mood.strong && random.nextInt(3) == 0
         val options = when (mood.personality) {

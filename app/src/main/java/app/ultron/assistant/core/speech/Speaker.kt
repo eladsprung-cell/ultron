@@ -42,9 +42,14 @@ data class VoiceOption(val name: String, val gender: VoiceGender?, val needsInte
 
 enum class VoiceStatus { READY, NEEDS_DOWNLOAD, NOT_SUPPORTED, NO_ENGINE }
 
+/** [word] is the number of the word in [text] that is being said now. */
+data class Spoken(val text: String, val word: Int)
+private val NothingSpoken: StateFlow<Spoken?> = MutableStateFlow(null)
+
 /** Speaks text aloud, one piece after another. */
 interface Speaker {
     val speaking: StateFlow<Boolean>
+    val spoken: StateFlow<Spoken?> get() = NothingSpoken
     /** Without the character's voice, for someone who is upset. */
     var calm: Boolean
         get() = false
@@ -81,6 +86,21 @@ class AndroidSpeaker @Inject constructor(
     override var calm = false
     override val speaking: StateFlow<Boolean> = mutableSpeaking
 
+    private val mutableSpoken = MutableStateFlow<Spoken?>(null)
+    override val spoken: StateFlow<Spoken?> = mutableSpoken
+    /** Follows one sentence. The words are counted, because a name may be said in another spelling than it is written. */
+    private inner class Follower(val text: String, parts: List<String>) {
+        private val shown = count(text)
+        private val said = parts.sumOf(::count).coerceAtLeast(1)
+        private var before = 0
+        @Volatile var told = false
+        fun word(inPart: Int) { mutableSpoken.value = Spoken(text, ((before + inPart) * shown / said).coerceIn(0, (shown - 1).coerceAtLeast(0))) }
+        fun over(part: String) { before += count(part) }
+    }
+    private fun count(text: String) = text.split(' ', '\n').count(String::isNotEmpty)
+    @Volatile private var follower: Follower? = null
+    @Volatile private var part = ""
+
     private val waiting = ArrayDeque<String>()
     private var worker: Job? = null
     private val finished = ConcurrentHashMap<String, CompletableDeferred<Boolean>>()
@@ -96,6 +116,8 @@ class AndroidSpeaker @Inject constructor(
 
     override fun say(text: String) {
         if (text.none(Char::isLetterOrDigit)) return
+        // During a call the other side would hear it. The answer is on the screen.
+        if (context.getSystemService(AudioManager::class.java).mode.let { it == AudioManager.MODE_IN_CALL || it == AudioManager.MODE_IN_COMMUNICATION }) return
         scope.launch {
             waiting += text
             if (worker?.isActive != true) worker = scope.launch { work() }
@@ -119,7 +141,16 @@ class AndroidSpeaker @Inject constructor(
             while (waiting.isNotEmpty()) {
                 val text = waiting.removeFirst()
                 val now = settings.current()
-                Language.split(text).forEach { (language, part) -> speak(tts, language ?: Language.ENGLISH, part, now) }
+                val parts = Language.split(if (now.sayNames) app.ultron.assistant.core.names.SaidNames.apply(text, now.saidNames) else text)
+                val follow = if (now.subtitles) Follower(text, parts.map { it.second }) else null
+                follower = follow
+                parts.forEach { (language, one) ->
+                    part = one
+                    // Not every engine tells which word it says, and a changed voice never does. Until then the time is estimated.
+                    val guess = follow?.let { scope.launch { estimate(it, one, now.speechRate) } }
+                    try { speak(tts, language ?: Language.ENGLISH, one, now) } finally { guess?.cancel() }
+                    follow?.over(one)
+                }
             }
         } finally {
             // After stop() a new worker may already be speaking. An old, cancelled one must not end its sentence for it.
@@ -131,7 +162,18 @@ class AndroidSpeaker @Inject constructor(
         }
     }
 
-    private fun quiet() { mutableSpeaking.value = false; VoiceLevel.prepare() }
+    private suspend fun estimate(follow: Follower, text: String, rate: Float) {
+        // The voice begins when there is sound, and not when it is asked to speak.
+        val began = VoiceLevel.begun
+        var left = 3_000; while ((VoiceLevel.begun == 0L || VoiceLevel.begun == began) && left > 0) { delay(50); left -= 50 }
+        text.split(' ', '\n').filter(String::isNotEmpty).forEachIndexed { i, word ->
+            if (follow.told) return
+            follow.word(i)
+            delay(((word.length + 1) * LETTER_USUAL / rate.coerceAtLeast(0.3f)).toLong())
+        }
+    }
+
+    private fun quiet() { follower = null; mutableSpoken.value = null; mutableSpeaking.value = false; VoiceLevel.prepare() }
 
     private suspend fun speak(tts: TextToSpeech, language: Language, text: String, settings: UltronSettings) {
         var chosen = settings.voice(language)?.let { name -> tts.allVoices().find { it.name == name } }
@@ -287,6 +329,13 @@ class AndroidSpeaker @Inject constructor(
                 val sound = ShortArray(audio.size / 2) { i -> ((audio[i * 2 + 1].toInt() shl 8) or (audio[i * 2].toInt() and 0xFF)).toShort() }
                 changing[id]?.sound?.trySend(sound) ?: VoiceLevel.add(sound, rate)
             }
+            override fun onRangeStart(id: String, start: Int, end: Int, frame: Int) {
+                // For a changed voice this comes while the sound is made, and not when it is heard.
+                if (changing.containsKey(id)) return
+                val follow = follower ?: return
+                follow.told = true
+                follow.word(count(part.take(start)))
+            }
             override fun onStart(id: String) { if (!changing.containsKey(id)) VoiceLevel.begin() }
             override fun onDone(id: String) { finished[id]?.complete(true) }
             override fun onStop(id: String, interrupted: Boolean) { finished[id]?.complete(false) }
@@ -298,6 +347,7 @@ class AndroidSpeaker @Inject constructor(
 
     private companion object {
         const val DEEP = 0.78f
+        const val LETTER_USUAL = 72f
         const val START_MILLIS = 12_000L
         /** Slow speech is about 8 letters in a second. */
         const val LETTER_MILLIS = 250L

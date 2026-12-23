@@ -90,6 +90,24 @@ fun ExtrasScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: Assistan
             BigButton(R.string.quiet_choose, enabled = settings.smartQuiet) { open("quiet") }
             SwitchRow(R.string.replies_title, R.string.replies_note, settings.replyIdeas) { on -> viewModel.change { it.copy(replyIdeas = on) } }
             BigButton(R.string.replies_choose, enabled = settings.replyIdeas) { open("replies") }
+            SwitchRow(R.string.dayplan_title, R.string.dayplan_note, settings.dayPlans) { on -> viewModel.change { it.copy(dayPlans = on) } }
+            SwitchRow(R.string.history_title, R.string.history_note, settings.phoneHistory) { on -> viewModel.change { it.copy(phoneHistory = on) } }
+            SwitchRow(R.string.incall_title, R.string.incall_note, settings.callControls) { on -> viewModel.change { it.copy(callControls = on) } }
+            SwitchRow(R.string.callwake_title, R.string.callwake_note, settings.callWake) { on -> viewModel.change { it.copy(callWake = on) } }
+            SwitchRow(R.string.appsearch_title, R.string.appsearch_note, settings.appSearch) { on -> viewModel.change { it.copy(appSearch = on) } }
+        }
+        Panel {
+            SwitchRow(R.string.names_title, R.string.names_hint, settings.sayNames) { on -> viewModel.change { it.copy(sayNames = on) } }
+            BigButton(R.string.names_open, enabled = settings.sayNames) { open("saidnames") }
+            BigButton(R.string.persona_title) { open("persona") }
+            SwitchRow(R.string.subtitles_title, R.string.subtitles_note, settings.subtitles) { on -> viewModel.change { it.copy(subtitles = on) } }
+            if (settings.subtitles) androidx.compose.foundation.layout.Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                listOf(0.8f to R.string.subtitles_small, 1f to R.string.subtitles_middle, 1.4f to R.string.subtitles_big).forEach { (size, name) ->
+                    androidx.compose.material3.FilterChip(settings.subtitleSize == size, { viewModel.change { it.copy(subtitleSize = size) } }, { androidx.compose.material3.Text(stringResource(name)) }, Modifier.heightIn(min = 48.dp))
+                }
+            }
+        }
+        Panel {
             SwitchRow(R.string.talks_title, R.string.talks_note, settings.pastTalks) { on -> viewModel.change { it.copy(pastTalks = on) } }
         }
         Panel {

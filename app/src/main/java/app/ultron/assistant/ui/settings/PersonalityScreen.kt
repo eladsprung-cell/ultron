@@ -42,18 +42,19 @@ class PersonalityViewModel @Inject constructor(private val store: SettingsStore,
 
     /** Also says a line, so the difference is heard at once. */
     fun choose(personality: Personality, line: String) {
-        viewModelScope.launch { store.update { it.copy(personality = personality) }; speaker.stop(); speaker.calm = false; speaker.say(line) }
+        viewModelScope.launch { store.update { it.copy(personality = personality, ownPersona = null) }; speaker.stop(); speaker.calm = false; speaker.say(line) }
     }
 }
 
 @Composable
-fun PersonalityScreen(onBack: () -> Unit, viewModel: PersonalityViewModel = hiltViewModel()) {
+fun PersonalityScreen(onBack: () -> Unit, open: (String) -> Unit = {}, viewModel: PersonalityViewModel = hiltViewModel()) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     Page(R.string.personality, onBack) {
         UltronCore(CoreState.IDLE, Modifier.align(Alignment.CenterHorizontally), size = 170.dp)
         Panel {
             Characters(viewModel)
             Hint(stringResource(R.string.personality_note))
+            app.ultron.assistant.ui.components.BigButton(R.string.persona_title) { open("persona") }
         }
         Panel {
             if (viewModel.guest) Text(stringResource(R.string.strong_language_guest))
@@ -76,7 +77,7 @@ internal fun Characters(viewModel: PersonalityViewModel = hiltViewModel()) {
                 Personality.VILLAIN -> R.string.personality_villain_note to R.string.personality_villain_line
             }
             val said = stringResource(line)
-            ChoiceRow(if (hebrew) who.title.hebrew else who.title.english, settings.personality == who, stringResource(note)) { viewModel.choose(who, said) }
+            ChoiceRow(if (hebrew) who.title.hebrew else who.title.english, settings.ownPersona == null && settings.personality == who, stringResource(note)) { viewModel.choose(who, said) }
         }
     }
 }

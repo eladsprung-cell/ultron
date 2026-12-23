@@ -136,6 +136,7 @@ class ChatEngine @Inject constructor(
     private val character: app.ultron.assistant.core.mind.Character? = null,
     private val style: app.ultron.assistant.core.mind.WritingStyle? = null,
     private val celebrations: app.ultron.assistant.core.handy.Celebrations? = null,
+    private val callPhone: app.ultron.assistant.core.calls.CallPhone? = null,
     private val festivals: app.ultron.assistant.core.looks.Festivals? = null,
 ) {
     /** What the last command was about, for "and tomorrow?". */
@@ -154,12 +155,16 @@ class ChatEngine @Inject constructor(
         speaker.calm = calm || actions.kids
         if (actions.kids) return Mood(calm = calm)
         val current = settings.current()
+        val own = current.ownPersona?.takeUnless { calm }?.let { name -> app.ultron.assistant.core.persona.OwnPersona.all(current.ownPersonas).find { it.name == name } }
+        if (own != null) return Mood(Personality.SERIOUS, current.strongLanguage && profile.id.value != GUEST && !actions.isLocked(), calm, own)
         return Mood(if (calm) Personality.SERIOUS else current.personality, !calm && current.strongLanguage && profile.id.value != GUEST && !actions.isLocked(), calm)
     }
 
     private val mutableState = MutableStateFlow(ChatState())
     val state: StateFlow<ChatState> = mutableState
     val speaking: StateFlow<Boolean> = speaker.speaking
+    /** The words that are being said now, for the subtitles. */
+    val spoken get() = speaker.spoken
 
     private var talkingTo = profile.id.value
     private var answerJob: Job? = null
@@ -367,7 +372,7 @@ class ChatEngine @Inject constructor(
         if (aboutEvent(text, speak, spoken)) return
         happenings?.heard(text)
         val pointed = FollowUps.read(text, liveTopic())
-        val clear = pointed?.takeIf { it.isNotEmpty() } ?: commands.think { parse(FollowUps.withName(text, liveTopic())) }
+        val clear = app.ultron.assistant.core.calls.CallWords.read(text)?.takeIf { callPhone?.active() == true && settings.current().callControls }?.also { it.said = text }?.let(::listOf) ?: pointed?.takeIf { it.isNotEmpty() } ?: commands.think { parse(FollowUps.withName(text, liveTopic())) }
         // Gemini understands almost any wording. When it cannot be asked, the phone takes its best guess.
         val guess = if (clear.isEmpty() && pointed == null && !Curses.isInsult(text) && !canAsk()) commands.think { guess(text) } else null
         val calls = guess?.let { listOf(it.call) } ?: clear

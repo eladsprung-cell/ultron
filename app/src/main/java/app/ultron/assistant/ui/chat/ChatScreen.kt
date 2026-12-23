@@ -102,6 +102,7 @@ fun ChatScreen(openHistory: () -> Unit, openPermissions: () -> Unit, openCamera:
                 Core(state.core(speaking), 96, tapCore)
             }
         }
+        app.ultron.assistant.ui.core.Subtitles(viewModel.spoken, state.replyIsPrivate, Modifier.padding(horizontal = 16.dp))
         Notices(state, viewModel::clearNotices)
         MissingHearing(state, viewModel::fetchHearing)
         state.question?.let { QuestionCard(it, viewModel::answerQuestion) }

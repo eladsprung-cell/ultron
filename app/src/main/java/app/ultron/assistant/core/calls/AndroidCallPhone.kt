@@ -1,5 +1,8 @@
 package app.ultron.assistant.core.calls
 
+import app.ultron.assistant.core.dictation.spot
+import app.ultron.assistant.core.messages.everything
+import kotlinx.coroutines.delay
 import android.Manifest
 import android.accessibilityservice.AccessibilityService
 import android.annotation.SuppressLint
@@ -33,6 +36,7 @@ class AndroidCallPhone @Inject constructor(@param:ApplicationContext private val
 
     /** The ringing call among the notifications. An outgoing or running call also has a notification, but is not "incoming". */
     fun find(all: Array<StatusBarNotification>): Ring? {
+        going = all.filter { it.packageName != context.packageName && it.notification.category == Notification.CATEGORY_CALL }.firstOrNull { it.notification.extras.getInt(Notification.EXTRA_CALL_TYPE, 0) != Notification.CallStyle.CALL_TYPE_INCOMING }
         now = all.filter { it.packageName != context.packageName && it.notification.category == Notification.CATEGORY_CALL }.firstNotNullOfOrNull { item ->
             val extras = item.notification.extras
             val type = extras.getInt(Notification.EXTRA_CALL_TYPE, 0)
@@ -49,6 +53,38 @@ class AndroidCallPhone @Inject constructor(@param:ApplicationContext private val
         // Some chat apps ring by themselves, without telling Android.
         AudioManager.MODE_NORMAL -> now?.type == Notification.CallStyle.CALL_TYPE_INCOMING
         else -> false
+    }
+
+    /** The notification of a call that is going on. */
+    @Volatile private var going: StatusBarNotification? = null
+
+    override fun active() = audio.mode == AudioManager.MODE_IN_CALL || audio.mode == AudioManager.MODE_IN_COMMUNICATION
+
+    override suspend fun press(button: CallButton, on: Boolean): Pressed {
+        val item = going
+        // Android says for sure whether the microphone or the speaker is on.
+        @Suppress("DEPRECATION")
+        val now = when (button) { CallButton.MUTE -> audio.isMicrophoneMute.takeIf { it }; CallButton.SPEAKER -> audio.isSpeakerphoneOn; CallButton.HOLD -> null }
+        if (now == on) return Pressed.ALREADY
+        item?.notification?.actions?.filter { it.remoteInputs.isNullOrEmpty() && button.fits(it.title?.toString().orEmpty()) }?.singleOrNull()?.let { action ->
+            val lit = now ?: button.isOn(action.title.toString())
+            if (lit == on) return Pressed.ALREADY
+            // A press only switches, so "off" is pressed only when it is certainly on.
+            if ((on || lit == true) && action.actionIntent?.press() == true) return Pressed.DONE
+        }
+        val dialer = context.getSystemService(TelecomManager::class.java).defaultDialerPackage
+        val apps = setOfNotNull(dialer, item?.packageName, "com.samsung.android.incallui", "com.android.incallui")
+        fun nodes() = control.root?.takeIf { it.packageName?.toString() in apps }?.everything().orEmpty()
+        if (button.find(nodes().map { it.spot() }) == null) {
+            item?.notification?.contentIntent?.press()
+            repeat(12) { if (button.find(nodes().map { it.spot() }) == null) delay(250) }
+        }
+        val all = nodes(); val spot = button.find(all.map { it.spot() }) ?: return Pressed.NOT_FOUND
+        val node = all.first { it.spot() == spot }
+        val lit = now ?: if (node.isCheckable) node.isChecked else if (node.isSelected) true else button.isOn(spot.label)
+        if (lit == on) return Pressed.ALREADY
+        if (!on && lit != true) return Pressed.UNSURE
+        return if (control.press(node)) Pressed.DONE else Pressed.NOT_FOUND
     }
 
     override fun headphones() = audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any { it.type in WORN }

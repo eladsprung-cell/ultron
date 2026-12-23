@@ -1,0 +1,148 @@
+# A plan for the day, what already happened on the phone, buttons of a call, and how to say a name.
+let plan = (תתכנן|תתכנני|תכנן|תכנני|תארגן|תארגני|ארגן|ארגני|תסדר|תסדרי)
+let when = (מתי|באיזו שעה)
+
+[day_plan]
+en plan my day
+en (plan|organize) my day [with] {wishes:text}
+en (make|build) me a plan for (today|the day)
+he <plan> [לי] את היום
+he <plan> [לי] את היום [עם] {wishes:text}
+he תבנה לי תוכנית ליום
+-> day=tomorrow
+en plan (tomorrow|my tomorrow|my day tomorrow|my day for tomorrow)
+en plan (tomorrow|my day tomorrow) [with] {wishes:text}
+he <plan> [לי] את (מחר|היום של מחר|יום המחר)
+he <plan> [לי] את מחר [עם] {wishes:text}
+
+[day_plan_move]
+en move {item:text} in (the plan|my plan) to {time:text}
+he (תזיז|תזיזי|הזז|הזיזי|תעביר|תעבירי) בתוכנית את {item:text} ל{time:text}
+
+[day_plan_drop]
+en (remove|drop|take) {item:text} (from|out of) (the plan|my plan)
+he (תוריד|תורידי|הורד|הורידי) [את] {item:text} (מהתוכנית|מהתכנון)
+
+[day_plan_calendar]
+en (add|put|save) (the plan|my plan) (to|in|into) (the|my) calendar
+he (תוסיף|תוסיפי|תכניס|תכניסי|תשמור|תשמרי) את התוכנית (ליומן|ביומן)
+
+[history_last_call]
+-> direction=out
+en when did i last call {contact:name}
+en when was the last time i called {contact:name}
+he <when> התקשרתי ל{contact:name} (בפעם האחרונה|לאחרונה)
+he <when> (בפעם האחרונה|לאחרונה) התקשרתי ל{contact:name}
+-> direction=in
+en when did {contact:name} last call [me]
+en when was the last time {contact:name} called [me]
+he <when> {contact:name} (התקשר|התקשרה) [אליי|אלי] (בפעם האחרונה|לאחרונה)
+he <when> (בפעם האחרונה|לאחרונה) (התקשר|התקשרה) [אליי|אלי] {contact:name}
+->
+en when did i last (talk|speak) (to|with) {contact:name} on the phone
+he <when> דיברתי עם {contact:name} בטלפון [בפעם האחרונה]
+
+[history_count]
+en how many times did {contact:name} call [me] today
+he כמה פעמים {contact:name} (התקשר|התקשרה) [אליי|אלי] היום
+he כמה פעמים (התקשר|התקשרה) [אליי|אלי] היום {contact:name}
+-> day=yesterday
+en how many times did {contact:name} call [me] yesterday
+he כמה פעמים {contact:name} (התקשר|התקשרה) [אליי|אלי] אתמול
+
+[history_callers]
+en who called [me] today
+he מי (התקשר|התקשרה|התקשרו) [אליי|אלי] היום
+-> event=meeting
+en who called [me] (while i was in|during) (the|my) (meeting|last meeting)
+he מי (התקשר|התקשרה|התקשרו) [אליי|אלי] (בזמן|כשהייתי ב|במהלך) [ה](פגישה|ישיבה)
+
+[history_message]
+en when did {contact:name} last (message|text|write to|write) me
+en when was the last time {contact:name} (messaged|texted|wrote to|wrote) me
+he <when> {contact:name} (כתב|כתבה|שלח|שלחה) לי [הודעה] (בפעם האחרונה|לאחרונה)
+he <when> (בפעם האחרונה|לאחרונה) {contact:name} (כתב|כתבה|שלח|שלחה) לי
+
+[call_speaker]
+-> on=true
+en (turn on|put|switch on) the (call on speaker|speakerphone)
+en put (him|her|them|it|this call) on speaker
+he (תעביר|תעבירי|שים|שימי|תשים|תשימי) את השיחה (לרמקול|על רמקול|ברמקול)
+-> on=false
+en turn off the speakerphone
+en take (him|her|them|it|this call) off speaker
+he (תוריד|תורידי) את השיחה מ[ה]רמקול
+
+[call_mute]
+-> on=true
+en mute (me|the call|my microphone|the microphone|my mic)
+he (תשתיק|תשתיקי|השתק|השתיקי) (אותי|אותי בשיחה|את השיחה|את המיקרופון|את המיקרופון שלי)
+-> on=false
+en unmute (me|the call|my microphone|the microphone|my mic)
+he (תבטל|תבטלי|בטל|בטלי) את השתקת (השיחה|המיקרופון)
+
+[call_hold]
+-> on=true
+en put (the call|him|her|them|it) on hold
+en hold the call
+he (שים|שימי|תשים|תשימי) (את השיחה|אותו|אותה|אותם) בהמתנה
+-> on=false
+en (resume|unhold) the call
+he (תחזור|תחזרי) לשיחה
+
+[call_add]
+en add {contact:name} to (the|this|my) call
+he (תוסיף|תוסיפי|תצרף|תצרפי|צרף|צרפי) [את] {contact:name} לשיחה
+
+[name_say]
+en say {name:name} name like this {said:text}
+en (pronounce|say) the name {name:name} like this {said:text}
+en (pronounce|say) the name {name:name} as {said:text}
+he (תגיד|תגידי|תבטא|תבטאי) את השם [של] {name:name} (ככה|כך) {said:text}
+
+[app_search]
+-> app=wolt
+en search wolt for {query:text}
+en (find|search|search for|look for) {query:text} (on|in) wolt
+he (תחפש|תחפשי|חפש|חפשי|תמצא|תמצאי) [לי] בוולט [את] {query:text}
+he (תחפש|תחפשי|חפש|חפשי|תמצא|תמצאי) [לי] [את] {query:text} בוולט
+-> app=waze
+en search waze for {query:text}
+en (find|search|search for|look for) {query:text} (on|in) waze
+he (תחפש|תחפשי|חפש|חפשי|תמצא|תמצאי) [לי] ב(וייז|ווייז|וויז) [את] {query:text}
+he (תחפש|תחפשי|חפש|חפשי|תמצא|תמצאי) [לי] [את] {query:text} ב(וייז|ווייז|וויז)
+-> app=ten bis
+en search (ten bis|10bis) for {query:text}
+en (find|search|search for|look for) {query:text} (on|in) (ten bis|10bis)
+he (תחפש|תחפשי|חפש|חפשי|תמצא|תמצאי) [לי] בתן ביס [את] {query:text}
+he (תחפש|תחפשי|חפש|חפשי|תמצא|תמצאי) [לי] [את] {query:text} בתן ביס
+-> app=play store
+en search (the play store|play store|google play) for {query:text}
+en (find|search|search for|look for) {query:text} (on|in) (the play store|play store|google play)
+he (תחפש|תחפשי|חפש|חפשי|תמצא|תמצאי) [לי] ב(חנות האפליקציות|גוגל פליי) [את] {query:text}
+he (תחפש|תחפשי|חפש|חפשי|תמצא|תמצאי) [לי] [את] {query:text} ב(חנות האפליקציות|גוגל פליי)
+-> app=instagram
+en search instagram for {query:text}
+en (find|search|search for|look for) {query:text} (on|in) instagram
+he (תחפש|תחפשי|חפש|חפשי|תמצא|תמצאי) [לי] ב(אינסטגרם|אינסטה) [את] {query:text}
+he (תחפש|תחפשי|חפש|חפשי|תמצא|תמצאי) [לי] [את] {query:text} ב(אינסטגרם|אינסטה)
+-> app=tiktok
+en search (tiktok|tik tok) for {query:text}
+en (find|search|search for|look for) {query:text} (on|in) (tiktok|tik tok)
+he (תחפש|תחפשי|חפש|חפשי|תמצא|תמצאי) [לי] ב(טיקטוק|טיק טוק) [את] {query:text}
+he (תחפש|תחפשי|חפש|חפשי|תמצא|תמצאי) [לי] [את] {query:text} ב(טיקטוק|טיק טוק)
+-> app=facebook
+en search facebook for {query:text}
+en (find|search|search for|look for) {query:text} (on|in) facebook
+he (תחפש|תחפשי|חפש|חפשי|תמצא|תמצאי) [לי] בפייסבוק [את] {query:text}
+he (תחפש|תחפשי|חפש|חפשי|תמצא|תמצאי) [לי] [את] {query:text} בפייסבוק
+-> app=aliexpress
+en search (aliexpress|ali express) for {query:text}
+en (find|search|search for|look for) {query:text} (on|in) (aliexpress|ali express)
+he (תחפש|תחפשי|חפש|חפשי|תמצא|תמצאי) [לי] ב(עליאקספרס|עלי אקספרס) [את] {query:text}
+he (תחפש|תחפשי|חפש|חפשי|תמצא|תמצאי) [לי] [את] {query:text} ב(עליאקספרס|עלי אקספרס)
+-> app=netflix
+en search netflix for {query:text}
+en (find|search|search for|look for) {query:text} (on|in) netflix
+he (תחפש|תחפשי|חפש|חפשי|תמצא|תמצאי) [לי] בנטפליקס [את] {query:text}
+he (תחפש|תחפשי|חפש|חפשי|תמצא|תמצאי) [לי] [את] {query:text} בנטפליקס

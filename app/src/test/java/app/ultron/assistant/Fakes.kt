@@ -508,3 +508,7 @@ class FakeCallPhone(@Volatile var rings: Boolean = false, var worn: Boolean = fa
     override fun answer(): Boolean { done += "answer"; rings = false; return true }
     override fun decline(): Boolean? { done += "decline"; rings = false; return true }
 }
+
+class FakeCallHistory(var calls: List<app.ultron.assistant.core.calls.PastCall> = emptyList()) : app.ultron.assistant.core.calls.CallHistory {
+    override suspend fun since(millis: Long) = calls.filter { it.at >= millis }.sortedByDescending { it.at }
+}

@@ -40,6 +40,10 @@ interface CallPhone {
     fun quieter(off: Boolean)
     fun loud()
     fun answer(): Boolean
+    /** A call is going on, of the phone or of a chat app. */
+    fun active(): Boolean = false
+    /** Presses a button of the call that is going on: in its notification, or on its own screen. */
+    suspend fun press(button: CallButton, on: Boolean): Pressed = Pressed.NOT_FOUND
     /** Null when Android first needs the permission. */
     fun decline(): Boolean?
 }

@@ -1,5 +1,6 @@
 package app.ultron.assistant.ui.theme
 
+import app.ultron.assistant.core.persona.OwnPersona
 import app.ultron.assistant.core.looks.CoreTheme
 import app.ultron.assistant.core.looks.Festivals
 import java.time.LocalDate
@@ -56,7 +57,7 @@ private val Scheme = darkColorScheme(
 fun UltronTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
     val settings = remember { context.lookParts()?.settings()?.settings ?: emptyFlow() }
-    val look by remember { settings.map { val kids = context.lookParts()?.gate()?.kids == true; Look(it.personality, it.livingCore, if (kids) null else CoreTheme.read(it.coreLook), if (kids) null else Festivals.today(it, LocalDate.now())) } }.collectAsState(Look())
+    val look by remember { settings.map { val kids = context.lookParts()?.gate()?.kids == true; Look(it.personality, it.livingCore, if (kids) null else CoreTheme.read(it.coreLook).let { look -> OwnPersona.all(it.ownPersonas).find { one -> one.name == it.ownPersona }?.color?.let { color -> (look ?: CoreTheme()).copy(color = color) } ?: look }, if (kids) null else Festivals.today(it, LocalDate.now()), it.subtitleSize.takeIf { _ -> it.subtitles }) } }.collectAsState(Look())
     UltronTheme(look, content)
 }
 

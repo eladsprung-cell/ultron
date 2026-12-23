@@ -81,6 +81,13 @@ Version 2.5.0, when it is published:
 - Design a look and share it with yourself.
 - Clear the Instagram notifications by voice.
 
+Version 2.6.0, when it is published:
+
+- Plan tomorrow by voice, ask who called today, and teach him one name.
+- Make your own personality, and watch the subtitles in Hebrew and in English.
+- During a call, turn on the speaker by voice. If nothing happens, send me a picture of the call screen without the name and number.
+- Search YouTube by voice.
+
 ## Work in your other repositories
 
 - Paste the prompts from `docs/MY_APPS.md` into שירינוש, FreeMusicPlayer and the two runner games.
