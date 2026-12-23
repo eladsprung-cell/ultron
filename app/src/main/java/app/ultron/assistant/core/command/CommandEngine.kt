@@ -32,6 +32,8 @@ class CommandEngine @Inject constructor() {
     /** Names of tasks that the user taught. They win, because the user chose them. */
     @Volatile internal var taught: (String) -> ActionCall? = { null }
     /** While it is on, "when I get home, tell Dana ..." is one approved message and not a routine that asks. */
+    /** "Send Dani happy birthday at midnight" waits for midnight. */
+    @Volatile internal var sendLater = false
     @Volatile internal var ifThen = false
     /** "I will call Mom later" is offered as a reminder. */
     @Volatile internal var promises = false
@@ -122,6 +124,7 @@ class CommandEngine @Inject constructor() {
         (taught(text) ?: abilities(text))?.let { return Found(it, splittable = false) }
         if (finding && NEXT.matches(text.trim())) return Found(ActionCall("page_find_next", emptyMap()).also { it.said = text }, splittable = false)
         if (promises) app.ultron.assistant.core.routine.Promises.read(text, now)?.let { return Found(ActionCall("promise_remind", mapOf("said" to text)).also { it.said = text }, splittable = false) }
+        if (sendLater) app.ultron.assistant.core.messages.MessageLater.read(text, now)?.let { return Found(ActionCall("message_schedule", mapOf("said" to text)).also { it.said = text }, splittable = false) }
         IfThenParser.read(text, now, all = ifThen) { commands(it, now).isNotEmpty() }?.let { return Found(ActionCall("if_then_create", mapOf("rule" to text)).also { call -> call.said = text }, splittable = false) }
         // "Set an alarm for tomorrow at 8" and "stop the music in 30 minutes" have commands of their own.
         if (match(text, now, emptySet())?.call?.let { LaterParser.isTimed(it.id) } != true) LaterParser.read(text, now) { commands(it, now) }?.let { return Found(ActionCall("later_add", mapOf("said" to text)).also { call -> call.said = text }, splittable = false) }

@@ -49,7 +49,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
 @HiltViewModel
-class EventsViewModel @Inject constructor(private val events: PictureEvents, private val reader: PictureReader, private val device: DeviceState, private val settings: SettingsStore) : ViewModel() {
+class EventsViewModel @Inject constructor(private val events: PictureEvents, private val reader: PictureReader, private val device: DeviceState, private val settings: SettingsStore, private val calendar: app.ultron.assistant.core.calendar.Clashes? = null) : ViewModel() {
+    suspend fun clash(one: FoundEvent): LocalizedText? = one.start?.takeIf { one.from != null && one.keep }?.let { calendar?.at(it, one.minutes.toLong()) }?.takeIf { it.isNotEmpty() }?.let { app.ultron.assistant.core.calendar.Clashes.said(it) }
+
     val found = events.found
     val busy = MutableStateFlow(false)
     val message = MutableStateFlow<LocalizedText?>(null)
@@ -84,17 +86,19 @@ fun EventsScreen(onBack: () -> Unit, viewModel: EventsViewModel = hiltViewModel(
         BigButton(R.string.qr_pick, enabled = !busy) { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         message?.let { Text(it.inLanguage(screenLanguage()), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.primary) }
-        found.forEachIndexed { i, one -> EventCard(one) { viewModel.change(i, it) } }
+        found.forEachIndexed { i, one -> EventCard(one, viewModel::clash) { viewModel.change(i, it) } }
         if (found.isNotEmpty()) BigButton(R.string.events_add, enabled = !busy && found.any { it.keep } && found.all { !it.keep || it.ready }) { viewModel.add() }
     }
 }
 
 @Composable
-private fun EventCard(one: FoundEvent, change: (FoundEvent) -> Unit) = Panel {
+private fun EventCard(one: FoundEvent, clash: suspend (FoundEvent) -> LocalizedText?, change: (FoundEvent) -> Unit) = Panel {
     // What is typed stays as it is, also while it is not a day yet.
     var day by remember { mutableStateOf(one.day?.format(DAY).orEmpty()) }
     var hours by remember { mutableStateOf(listOfNotNull(one.from, one.to).joinToString(" - ") { it.format(HOUR) }) }
     val style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content)
+    val busy by androidx.compose.runtime.produceState<LocalizedText?>(null, one) { value = clash(one) }
+    busy?.let { Text(it.inLanguage(screenLanguage()), color = MaterialTheme.colorScheme.error) }
     SwitchRow(R.string.events_keep, null, one.keep) { change(one.copy(keep = it)) }
     OutlinedTextField(one.title, { change(one.copy(title = it)) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.events_name)) }, isError = one.title.isBlank(), textStyle = style)
     OutlinedTextField(day, { day = it; change(one.copy(day = EventReader.day(it, LocalDate.now()))) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.events_day)) }, isError = one.day == null, singleLine = true, textStyle = style)

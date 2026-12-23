@@ -85,7 +85,8 @@ private fun minutes() = flow { while (true) { val now = LocalDateTime.now(); emi
 fun UltronTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
     val settings = remember { context.lookParts()?.settings()?.settings ?: emptyFlow() }
-    val look by remember { combine(settings, minutes()) { it, time -> val kids = context.lookParts()?.gate()?.kids == true; Look(it.personality, it.livingCore, if (kids) null else CoreTheme.read(it.coreLook).let { look -> OwnPersona.all(it.ownPersonas).find { one -> one.name == it.ownPersona }?.color?.let { color -> (look ?: CoreTheme()).copy(color = color) } ?: look }, if (kids) null else Festivals.today(it, LocalDate.now()), it.subtitleSize.takeIf { _ -> it.subtitles }, it.corePlay && !kids, it.coreDance && !kids, glow = it.edgeGlow && !kids, tilt = it.coreTilt && !kids, cinema = it.cinema && !kids, feelings = it.coreFeelings && !kids, sciFont = it.sciFont && !kids, touch = it.touchSparks && !kids, sparks = if (it.levels && Levels.read(it.levelScore).level >= Levels.HOLIDAY) 24 else 0).let { look -> if (!kids && NightLook.now(it, time)) look.copy(theme = NightLook.dim(look.theme), festive = null, night = true) else look } }.distinctUntilChanged() }.collectAsState(Look())
+    val driving = remember { context.lookParts()?.driving()?.on ?: kotlinx.coroutines.flow.MutableStateFlow(false) }
+    val look by remember { combine(settings, minutes(), driving, app.ultron.assistant.core.kids.Stories.telling) { it, time, drives, story -> val kids = context.lookParts()?.gate()?.kids == true; Look(it.personality, it.livingCore, if (kids) null else CoreTheme.read(it.coreLook).let { look -> OwnPersona.all(it.ownPersonas).find { one -> one.name == it.ownPersona }?.color?.let { color -> (look ?: CoreTheme()).copy(color = color) } ?: look }, if (kids) null else Festivals.today(it, LocalDate.now()), it.subtitleSize.takeIf { _ -> it.subtitles }, it.corePlay && !kids, it.coreDance && !kids, glow = it.edgeGlow && !kids, tilt = it.coreTilt && !kids, cinema = it.cinema && !kids, feelings = it.coreFeelings && !kids, sciFont = it.sciFont && !kids, touch = it.touchSparks && !kids, big = it.bigText || it.bigTextDriving && drives, sparks = if (it.levels && Levels.read(it.levelScore).level >= Levels.HOLIDAY) 24 else 0).let { look -> if (story || !kids && NightLook.now(it, time)) look.copy(theme = NightLook.dim(look.theme), festive = null, night = true) else look } }.distinctUntilChanged() }.collectAsState(Look())
     UltronTheme(look, content)
 }
 
@@ -99,5 +100,9 @@ fun UltronTheme(look: Look, content: @Composable () -> Unit) {
             )
         } else look.palette.let { val plain = Scheme.copy(primary = it.soft, primaryContainer = it.container, secondaryContainer = it.container); if (look.dressed == null) plain else plain.copy(onPrimary = UltronColors.NearBlack) }
     }
-    CompositionLocalProvider(LocalLook provides look) { MaterialTheme(colorScheme = scheme, typography = if (look.sciFont) SciTitles else Typography(), content = content) }
+    val usual = androidx.compose.ui.platform.LocalDensity.current
+    // On top of what is chosen in Android, but never so big that a word does not fit in a line.
+    val density = if (look.big) androidx.compose.ui.unit.Density(usual.density, (usual.fontScale * 1.3f).coerceIn(usual.fontScale, maxOf(2f, usual.fontScale))) else usual
+    val clear = if (look.big && !look.night) scheme.copy(onSurface = Color.White, onBackground = Color.White, onSurfaceVariant = UltronColors.Silver, outline = UltronColors.Silver, background = Color.Black, surface = Color.Black) else scheme
+    CompositionLocalProvider(LocalLook provides look, androidx.compose.ui.platform.LocalDensity provides density) { MaterialTheme(colorScheme = clear, typography = if (look.sciFont) SciTitles else Typography(), content = content) }
 }

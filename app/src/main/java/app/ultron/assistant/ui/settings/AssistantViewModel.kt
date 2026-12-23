@@ -41,7 +41,10 @@ class AssistantViewModel @Inject constructor(
     private val brain: Brain,
     private val speaker: Speaker,
     private val memoryRepository: MemoryRepository,
+    private val kept: app.ultron.assistant.core.brain.KeptAnswers? = null,
 ) : ViewModel() {
+    fun clearAnswers() = viewModelScope.launch { kept?.clear() }
+
     val settings: StateFlow<UltronSettings> =
         store.settings.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UltronSettings())
     val hasKey: StateFlow<Boolean> = keys.hasKey

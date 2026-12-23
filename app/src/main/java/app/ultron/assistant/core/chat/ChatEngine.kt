@@ -91,6 +91,8 @@ data class ChatState(
     /** From a message until everything it asked for is done, also between the visible steps. */
     val working: Boolean = false,
     val modelChange: BrainEvent.ModelChanged? = null,
+    /** Pictures beside answers, by the number of the message. Only until the app is closed. */
+    val cards: Map<Long, AnswerCard> = emptyMap(),
 )
 
 /** A question only the user can answer. Without [options] it is a yes or no question. */
@@ -139,6 +141,7 @@ class ChatEngine @Inject constructor(
     private val callPhone: app.ultron.assistant.core.calls.CallPhone? = null,
     private val festivals: app.ultron.assistant.core.looks.Festivals? = null,
     private val callName: app.ultron.assistant.core.persona.CallName? = null,
+    private val kept: app.ultron.assistant.core.brain.KeptAnswers? = null,
 ) {
     /** What the last command was about, for "and tomorrow?". */
     private var topic: ActionCall? = null
@@ -308,7 +311,7 @@ class ChatEngine @Inject constructor(
             val question = chats.messagesNow(conversation).lastOrNull { it.fromUser } ?: return@startAnswer
             if (question.localOnly) return@startAnswer
             chats.deleteAfter(conversation, question.id)
-            askBrain(conversation, question.text, spoken = false)
+            askBrain(conversation, question.text, spoken = false, fresh = true)
         }
     }
 
@@ -439,6 +442,8 @@ class ChatEngine @Inject constructor(
         suspend fun meant(it: CommandEngine.Guess) = ask(Question(LocalizedText("התכוונת ל\"${it.text}\"?", "Did you mean \"${it.text}\"?")), language, speak) != null
         /** It was no command after all. */
         suspend fun chat() = if (actions.kids && !canAsk()) tell(OnlyCommands.inLanguage(language)) else askBrain(conversation, text, speak, spoken)
+        // The phone would only guess, but this question was answered before.
+        if (clear.isEmpty() && kept?.find(text) != null) return askBrain(conversation, text, speak, spoken)
         if (guess != null && !actions.kids && settings.current().twoGuesses) {
             val two = commands.think { meanings(text) }.filter { actions.preview(it.call.id, it.call.arguments) !is app.ultron.assistant.core.action.Preview.Not }.take(2)
             if (two.size == 2) {
@@ -519,7 +524,8 @@ class ChatEngine @Inject constructor(
             }.let { said -> if (result is ActionResult.Done) (celebrations?.after(call.id, call.arguments, mood) ?: festivals?.line(mood))?.let { "$said ${it.inLanguage(language)}" } ?: said else said }
             val shared = (result as? ActionResult.Done)?.shared == true && !actions.isLocked()
             if (shared) chats.shareWithCloud(message)
-            chats.add(conversation, fromUser = false, text = reply, localOnly = !shared)
+            val shown = chats.add(conversation, fromUser = false, text = reply, localOnly = !shared)
+            if (result is ActionResult.Done && settings.current().answerCards && !actions.kids) AnswerCard.of(call, result, java.time.LocalDateTime.now())?.let { card -> mutableState.update { it.copy(cards = (it.cards + (shown to card)).entries.toList().takeLast(20).associate { one -> one.key to one.value }) } }
             mutableState.update { it.copy(reply = reply, replyIsPrivate = result !is ActionResult.Done || result.isPrivate) }
             if (speak) say(reply)
             if (result is ActionResult.PermissionsMissing) mutableState.update { it.copy(missing = it.missing + result.permissions) }
@@ -651,8 +657,17 @@ class ChatEngine @Inject constructor(
         }
     }
 
-    private suspend fun askBrain(conversation: Long, text: String, spoken: Boolean, asked: Boolean = false) {
+    private suspend fun askBrain(conversation: Long, text: String, spoken: Boolean, asked: Boolean = false, fresh: Boolean = false) {
         val language = languageOf(text)
+        if (!fresh) kept?.find(text)?.let { old ->
+            val age = old.age(System.currentTimeMillis()).inLanguage(language)
+            chats.add(conversation, fromUser = false, text = "${old.text}\n($age)")
+            mutableState.update { it.copy(thinking = false, answer = null, reply = old.text, replyIsPrivate = false, failed = false) }
+            // How old it is comes first, so that nobody takes it for new.
+            if (spoken) { say("$age. ${old.text}"); listenForInterruption() }
+            if (asked) continueTalk(true)
+            return
+        }
         val mood = mood(text)
         // When the user curses or asks about a curse, the answer may need the word.
         fun fit(said: String) = if (mood.strong || Curses.has(text)) said else Curses.clean(said)
@@ -692,6 +707,7 @@ class ChatEngine @Inject constructor(
                 mutableState.update { it.copy(thinking = false, answer = null, reply = reply, replyIsPrivate = false, failed = error != null) }
             }
         }
+        if (error == null && rescued == null && !acted && onPhone != true && answer.isNotBlank()) kept?.keep(text, fit(plainText(answer.toString()).trim()))
         if (spoken) (rescued ?: error?.let { texts.error(it, language) })?.let(::say)
         if (spoken) listenForInterruption()
         // After an error the user can say "search it" or "try again".

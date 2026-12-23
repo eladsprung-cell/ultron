@@ -48,13 +48,13 @@ val KID_CHOICES = listOf(
     "music_play", "music_pause", "music_next", "music_previous", "translate", "open_camera", "list_add", "list_read", "find_phone", "open_app",
     "calculate", "unit_convert", "coin_flip", "dice_roll", "random_number", "pick_one", "spell_word", "world_time", "days_until", "weekday_of", "hebrew_date", "jewish_holiday", "moon_phase", "who_are_you", "game_start",
 )
-private val KID_ALWAYS = setOf("ring_stop", "kids_off", "task_stop", "game_stop")
+private val KID_ALWAYS = setOf("ring_stop", "kids_off", "task_stop", "game_stop", "story_tell", "big_text")
 val KID_START = KID_CHOICES.toSet() - setOf("open_app", "open_camera", "list_add", "list_read", "volume_set", "music_play", "find_phone")
 
 /** The people who use this phone. For convenience, not for security: only Kids Mode asks for a fingerprint or PIN. */
 @Singleton
 class Profiles @Inject constructor(
-    @ApplicationContext context: Context,
+    @param:ApplicationContext private val context: Context,
     private val current: CurrentProfile,
     private val box: SecretBox,
     private val chats: ChatDao,
@@ -128,7 +128,7 @@ class Profiles @Inject constructor(
     }
 
     /** A guest leaves nothing behind. */
-    private suspend fun forgetGuest() { chats.deleteProfile(GUEST); memories.deleteProfile(GUEST); saved.get().deleteProfile(GUEST); abilities?.get()?.deleteProfile(GUEST); unable?.get()?.deleteProfile(GUEST); phrases?.get()?.let { it.deleteShortcuts(GUEST); it.deleteAllMissed(GUEST) }; deeds?.get()?.deleteProfile(GUEST); notes?.get()?.deleteProfile(GUEST) }
+    private suspend fun forgetGuest() { app.ultron.assistant.core.brain.KeptAnswers.forget(context, GUEST); chats.deleteProfile(GUEST); memories.deleteProfile(GUEST); saved.get().deleteProfile(GUEST); abilities?.get()?.deleteProfile(GUEST); unable?.get()?.deleteProfile(GUEST); phrases?.get()?.let { it.deleteShortcuts(GUEST); it.deleteAllMissed(GUEST) }; deeds?.get()?.deleteProfile(GUEST); notes?.get()?.deleteProfile(GUEST) }
 
     suspend fun delete(id: Int) {
         if (id == OWNER || id == GUEST) return
@@ -148,6 +148,7 @@ class Profiles @Inject constructor(
         ifThens?.get()?.deleteProfile(id)
         styles?.get()?.deleteProfile(id)
         notes?.get()?.deleteProfile(id)
+        app.ultron.assistant.core.brain.KeptAnswers.forget(context, id)
         settings.get().forget(id)
     }
 

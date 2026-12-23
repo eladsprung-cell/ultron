@@ -279,6 +279,15 @@ data class UltronSettings(
     val meetingRule: String = "",
     val meetingMade: String = "",
     val mutedChats: String = "",
+    val keepAnswers: Boolean = false,
+    val kidStories: Boolean = false,
+    val clashWarn: Boolean = false,
+    val answerCards: Boolean = false,
+    val sendLater: Boolean = false,
+    val lastDownload: Boolean = false,
+    val whoseNumber: Boolean = false,
+    val bigText: Boolean = false,
+    val bigTextDriving: Boolean = false,
     val filesVoice: Boolean = false,
     /** Month and day, such as "03-05". */
     val birthday: String? = null,
@@ -542,6 +551,15 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[MUTED_CHATS] = new.mutedChats
             saved[ownText(MEETING_RULE)] = new.meetingRule
             saved[ownText(MEETING_MADE)] = new.meetingMade
+            saved[KEEP_ANSWERS] = new.keepAnswers
+            saved[KID_STORIES] = new.kidStories
+            saved[CLASH_WARN] = new.clashWarn
+            saved[ANSWER_CARDS] = new.answerCards
+            saved[SEND_LATER] = new.sendLater
+            saved[LAST_DOWNLOAD] = new.lastDownload
+            saved[WHOSE_NUMBER] = new.whoseNumber
+            saved[BIG_TEXT] = new.bigText
+            saved[BIG_TEXT_DRIVING] = new.bigTextDriving
             saved[FILES_VOICE] = new.filesVoice
             put(ownText(BIRTHDAY), new.birthday)
             saved[SOUNDS] = new.sounds
@@ -778,6 +796,15 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             mutedChats = saved[MUTED_CHATS] ?: defaults.mutedChats,
             meetingRule = saved[ownText(MEETING_RULE)] ?: defaults.meetingRule,
             meetingMade = saved[ownText(MEETING_MADE)] ?: defaults.meetingMade,
+            keepAnswers = saved[KEEP_ANSWERS] ?: defaults.keepAnswers,
+            kidStories = saved[KID_STORIES] ?: defaults.kidStories,
+            clashWarn = saved[CLASH_WARN] ?: defaults.clashWarn,
+            answerCards = saved[ANSWER_CARDS] ?: defaults.answerCards,
+            sendLater = saved[SEND_LATER] ?: defaults.sendLater,
+            lastDownload = saved[LAST_DOWNLOAD] ?: defaults.lastDownload,
+            whoseNumber = saved[WHOSE_NUMBER] ?: defaults.whoseNumber,
+            bigText = saved[BIG_TEXT] ?: defaults.bigText,
+            bigTextDriving = saved[BIG_TEXT_DRIVING] ?: defaults.bigTextDriving,
             filesVoice = saved[FILES_VOICE] ?: defaults.filesVoice,
             celebrations = saved[CELEBRATIONS] ?: defaults.celebrations,
             birthday = saved[ownText(BIRTHDAY)],
@@ -967,6 +994,15 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val MEETING_RULE = stringPreferencesKey("meeting_rule")
         val MEETING_MADE = stringPreferencesKey("meeting_made")
         val MUTED_CHATS = stringPreferencesKey("muted_chats")
+        val KEEP_ANSWERS = booleanPreferencesKey("keep_answers")
+        val KID_STORIES = booleanPreferencesKey("kid_stories")
+        val CLASH_WARN = booleanPreferencesKey("clash_warn")
+        val ANSWER_CARDS = booleanPreferencesKey("answer_cards")
+        val SEND_LATER = booleanPreferencesKey("send_later")
+        val LAST_DOWNLOAD = booleanPreferencesKey("last_download")
+        val WHOSE_NUMBER = booleanPreferencesKey("whose_number")
+        val BIG_TEXT = booleanPreferencesKey("big_text")
+        val BIG_TEXT_DRIVING = booleanPreferencesKey("big_text_driving")
         val FILES_VOICE = booleanPreferencesKey("files_voice")
         val CELEBRATIONS = booleanPreferencesKey("celebrations")
         val BIRTHDAY = stringPreferencesKey("birthday")

@@ -24,7 +24,7 @@ import java.time.LocalDateTime
 import javax.inject.Inject
 
 /** The phone's calendar. Changing and deleting always ask first, and name the exact event. */
-class CalendarActions @Inject constructor(private val box: CalendarBox, private val scheduler: Scheduler, private val texts: InfoTexts) : ActionGroup {
+class CalendarActions @Inject constructor(private val box: CalendarBox, private val scheduler: Scheduler, private val texts: InfoTexts, private val clashes: app.ultron.assistant.core.calendar.Clashes? = null) : ActionGroup {
     private val needed = setOf(AppPermission.CALENDAR)
     private val id = number("id", "מזהה", "Filled in by Ultron", required = false)
     private val refused = failed("היומן לא קיבל את השינוי.", "The calendar did not accept the change.")
@@ -47,6 +47,17 @@ class CalendarActions @Inject constructor(private val box: CalendarBox, private 
         if (event.repeats) return rejected("זה אירוע שחוזר על עצמו. משנים אותו באפליקציית היומן, כדי לא לשנות את כולם בטעות.", "This event repeats. Change it in the calendar app, so that not all of them change by mistake.")
         if (!event.canChange) return rejected("היומן הזה לקריאה בלבד.", "This calendar is read-only.")
         return Preparation.Ready(arguments.values + ("id" to event.id.toDouble()), question(event))
+    }
+
+    /** Something else is there at that time: add it anyway, take the next free time, or cancel. Choosing is the yes. */
+    private suspend fun clash(plain: Preparation.Ready, at: LocalDateTime, minutes: Long, title: String, except: Long?): Preparation {
+        val found = clashes?.at(at, minutes, except).orEmpty().ifEmpty { return plain }
+        val said = app.ultron.assistant.core.calendar.Clashes.said(found); val free = clashes?.free(at, minutes, except)
+        fun option(time: LocalDateTime, hebrew: String, english: String) = moment(time).let { Choice(LocalizedText("$hebrew, ${it.hebrew}", "$english, ${it.english}"), plain.arguments + ("time" to time.withNano(0).toString())) }
+        return Preparation.Choose(
+            LocalizedText("${said.hebrew} מה לעשות עם \"$title\"?", "${said.english} What should I do with \"$title\"?"),
+            listOfNotNull(option(at, "בכל זאת", "Anyway"), free?.let { option(it, "בזמן הפנוי הבא", "At the next free time") }),
+        )
     }
 
     private suspend fun chosen(arguments: Arguments): CalendarEvent? {
@@ -94,7 +105,8 @@ class CalendarActions @Inject constructor(private val box: CalendarBox, private 
                     val at = found.time
                     val said = if (found.onlyDay) moment(at).let { LocalizedText(it.hebrew.substringBefore(" ב-") + ", כל היום", it.english.substringBefore(" at ") + ", all day") } else moment(at)
                     // The exact time is kept, so a yes a moment later means the same minute.
-                    Preparation.Ready(arguments.values + ("time" to (if (found.onlyDay) at.toLocalDate() else at.withNano(0)).toString()), LocalizedText("להוסיף ליומן \"${arguments.text("title")}\", ${said.hebrew}?", "Add \"${arguments.text("title")}\" to the calendar, ${said.english}?"), clear = true)
+                    val plain = Preparation.Ready(arguments.values + ("time" to (if (found.onlyDay) at.toLocalDate() else at.withNano(0)).toString()), LocalizedText("להוסיף ליומן \"${arguments.text("title")}\", ${said.hebrew}?", "Add \"${arguments.text("title")}\" to the calendar, ${said.english}?"), clear = true)
+                    if (found.onlyDay) plain else clash(plain, at.withNano(0), arguments.numberOrNull("minutes")?.toLong() ?: 60, arguments.text("title"), null)
                 }
             },
         ) { arguments ->
@@ -108,7 +120,11 @@ class CalendarActions @Inject constructor(private val box: CalendarBox, private 
             prepare = { arguments ->
                 val at = time(arguments.text("time"))?.withNano(0)
                 // The exact time is kept, so a yes a moment later moves it to the time in the question.
-                if (at == null) rejected("לא הבנתי לאיזו שעה.", "I did not understand the new time.") else find(Arguments(arguments.values + ("time" to at.toString()))) { LocalizedText("להזיז את \"${it.title}\" מ${moment(it.start).hebrew} ל${moment(at).hebrew}?", "Move \"${it.title}\" from ${moment(it.start).english} to ${moment(at).english}?") }
+                if (at == null) rejected("לא הבנתי לאיזו שעה.", "I did not understand the new time.") else {
+                    val plain = find(Arguments(arguments.values + ("time" to at.toString()))) { LocalizedText("להזיז את \"${it.title}\" מ${moment(it.start).hebrew} ל${moment(at).hebrew}?", "Move \"${it.title}\" from ${moment(it.start).english} to ${moment(at).english}?") }
+                    val one = if (plain is Preparation.Ready) chosen(Arguments(plain.arguments)) else null
+                    if (one == null || one.allDay) plain else clash(plain as Preparation.Ready, at, java.time.Duration.between(one.start, one.end).toMinutes(), one.title, one.id)
+                }
             },
         ) { arguments -> val it = chosen(arguments) ?: return@action gone; if (box.move(it, time(arguments.text("time"))!!)) done("הזזתי.", "Moved.") else refused },
         action(

@@ -80,7 +80,7 @@ class IfThenActions @Inject constructor(
         return IfThen(
             kind = rule.kind.name, who = who.name, number = who.number.orEmpty(), trigger = rule.trigger?.toJson().orEmpty(), time = rule.time?.millis() ?: 0, driving = rule.driving,
             toName = person.name, toNumber = person.number.orEmpty(), app = (rule.app ?: ChatApp.SMS).name, text = rule.text, command = rule.command, once = rule.once,
-            until = if (rule.forever) 0 else maxOf((rule.until ?: now.plusHours(24)).millis(), (rule.time?.millis() ?: 0) + 60_000),
+            until = if (rule.forever) 0 else maxOf((rule.until ?: now.plusHours(24)).millis(), (rule.time?.millis() ?: 0) + IfThens.LATE + 60_000),
         )
     }
 

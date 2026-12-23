@@ -29,7 +29,7 @@ fun paletteOf(color: Int) = Palette(rgb(Readable.bright(color)), rgb(Readable.de
 fun rgb(color: Int) = Color(0xFF000000.toInt() or color)
 
 /** What the person who uses the phone chose. */
-data class Look(val personality: Personality = Personality.SERIOUS, val living: Boolean = true, /** A look that the user designed or opened. */ val theme: CoreTheme? = null, val festive: Festive? = null, /** The size of the subtitles, or null when they are off. */ val subtitles: Float? = null, /** Playing with the core. */ val play: Boolean = false, /** The core moves with the music. */ val dance: Boolean = false, /** Dim red on black. */ val night: Boolean = false, /** Sparks on a holiday, from a level. */ val sparks: Int = 0, /** Light along the edges while listening or speaking. */ val glow: Boolean = false, /** The core leans with the phone. */ val tilt: Boolean = false, /** Animated moves between screens. */ val cinema: Boolean = false, /** The core shows feelings. */ val feelings: Boolean = false, /** Titles in the futuristic font. */ val sciFont: Boolean = false, /** Sparks under the finger. */ val touch: Boolean = false)
+data class Look(val personality: Personality = Personality.SERIOUS, val living: Boolean = true, /** A look that the user designed or opened. */ val theme: CoreTheme? = null, val festive: Festive? = null, /** The size of the subtitles, or null when they are off. */ val subtitles: Float? = null, /** Playing with the core. */ val play: Boolean = false, /** The core moves with the music. */ val dance: Boolean = false, /** Dim red on black. */ val night: Boolean = false, /** Sparks on a holiday, from a level. */ val sparks: Int = 0, /** Light along the edges while listening or speaking. */ val glow: Boolean = false, /** The core leans with the phone. */ val tilt: Boolean = false, /** Animated moves between screens. */ val cinema: Boolean = false, /** The core shows feelings. */ val feelings: Boolean = false, /** Titles in the futuristic font. */ val sciFont: Boolean = false, /** Sparks under the finger. */ val touch: Boolean = false, /** Bigger letters, fewer things and stronger contrast. */ val big: Boolean = false)
 val LocalLook = staticCompositionLocalOf { Look() }
 
 /** The windows above other apps have no Hilt of their own. */
@@ -39,6 +39,7 @@ interface LookParts {
     fun settings(): SettingsStore
     fun players(): Players
     fun gate(): Gate
+    fun driving(): app.ultron.assistant.core.drive.DrivingState
     fun play(): app.ultron.assistant.ui.core.CorePlay
 }
 /** Null in a preview or a test without the real application. */

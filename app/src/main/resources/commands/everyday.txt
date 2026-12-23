@@ -120,3 +120,56 @@ he (תעיר אותי|תעירי אותי|תכוון שעון|תכווני שע�
 [alarm_first_meeting_end]
 en (stop|cancel|end) the (alarm|alarms|rule) before my first meeting
 he (תבטל|תבטלי|תפסיק|תפסיקי) [את] (השעון|השעונים|הכלל) לפני הפגישה הראשונה
+
+[messages_scheduled]
+en (what|which) (messages|scheduled messages) are (scheduled|waiting to be sent)
+en (show|list|read) [me] my scheduled messages
+he (אילו|איזה|מה) [הן] (הודעות מתוזמנות יש|ההודעות המתוזמנות|הודעות מתוזמנות) [לי|שלי]
+he (תראה|תראי|תקריא|תקריאי) [לי] את ההודעות המתוזמנות [שלי]
+
+[download_open]
+en open [the|my] last (file i downloaded|downloaded file|download|file that i downloaded)
+en open the file i just downloaded
+he (תפתח|תפתחי|פתח|פתחי) [לי] את (הקובץ האחרון שהורדתי|ההורדה האחרונה [שלי]|מה שהורדתי עכשיו|הקובץ שהורדתי)
+
+[downloads_show]
+en (show|open|show me) [the|my] (downloads|downloaded files|downloads folder)
+he (תראה|תראי|תפתח|תפתחי|פתח|פתחי) [לי] את (ההורדות|הקבצים שהורדתי|תיקיית ההורדות) [שלי]
+
+[number_who]
+en (whose|who's|whos) number is (this|that)
+en (whose|who's|whos) number is on [the|my] screen
+en who is this number
+he של מי המספר (הזה|שעל המסך)
+he (מי זה המספר הזה|מה זה המספר הזה|של מי זה המספר הזה)
+-> from=call
+en (whose|who's|whos) number (called|just called|called me|just called me)
+en whose number was that
+he של מי המספר (שהתקשר|שהתקשר אליי|שהתקשר אלי|מהשיחה האחרונה)
+he מאיזה מספר התקשרו [אליי|אלי]
+->
+en (whose|who's|whos) number is {number:text}
+he של מי המספר {number:text}
+
+[story_tell]
+en tell [me|us] a [bedtime|good night] story
+en tell [me|us] a [bedtime|good night] story about {topic:text}
+en (another story|one more story|read me a bedtime story)
+he (תספר|תספרי|ספר|ספרי) [לי|לנו] סיפור [לפני השינה|לילה טוב]
+he (תספר|תספרי|ספר|ספרי) [לי|לנו] סיפור על {topic:text}
+he (עוד סיפור|סיפור לפני השינה)
+
+[big_text]
+-> on=true
+en (turn on|enable|switch on|start) [the] big text [mode]
+en [use] big text mode
+en make your (screens|text|letters) (big|bigger)
+he (תפעיל|תפעילי|הפעל|הפעילי|תדליק|תדליקי) [את] [מצב] (טקסט גדול|הטקסט הגדול|אותיות גדולות)
+he (מצב טקסט גדול|מצב אותיות גדולות)
+-> on=false
+en (turn off|disable|switch off|stop) [the] big text [mode]
+he (תכבה|תכבי|כבה|כבי|תבטל|תבטלי) [את] [מצב] (טקסט גדול|הטקסט הגדול|אותיות גדולות)
+
+[answers_forget]
+en (delete|forget|clear) [all] [the|your|my] (saved|kept) answers
+he (תמחק|תמחקי|תשכח|תשכחי|מחק|מחקי) את [כל] התשובות השמורות

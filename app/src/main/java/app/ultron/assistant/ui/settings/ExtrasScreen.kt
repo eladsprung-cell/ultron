@@ -195,6 +195,17 @@ fun ExtrasScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: Assistan
             SwitchRow(R.string.screencall_title, R.string.screencall_note, settings.screenCall) { on -> viewModel.change { it.copy(screenCall = on) } }
             SwitchRow(R.string.mutes_title, R.string.mutes_note, settings.mutesOn) { on -> viewModel.change { it.copy(mutesOn = on) } }
             SwitchRow(R.string.meetalarm_title, R.string.meetalarm_note, settings.meetingAlarm) { on -> viewModel.change { it.copy(meetingAlarm = on) } }
+            SwitchRow(R.string.keptanswers_title, R.string.keptanswers_note, settings.keepAnswers) { on -> viewModel.change { it.copy(keepAnswers = on) } }
+            BigButton(R.string.keptanswers_clear, enabled = settings.keepAnswers) { viewModel.clearAnswers() }
+            SwitchRow(R.string.kidstories_title, R.string.kidstories_note, settings.kidStories) { on -> viewModel.change { it.copy(kidStories = on) } }
+            SwitchRow(R.string.clash_title, R.string.clash_note, settings.clashWarn) { on -> viewModel.change { it.copy(clashWarn = on) } }
+            SwitchRow(R.string.cards_title, R.string.cards_note, settings.answerCards) { on -> viewModel.change { it.copy(answerCards = on) } }
+            SwitchRow(R.string.sendlater_title, R.string.sendlater_note, settings.sendLater) { on -> viewModel.change { it.copy(sendLater = on) } }
+            BigButton(R.string.sendlater_open, enabled = settings.sendLater) { open("scheduled") }
+            SwitchRow(R.string.lastdownload_title, R.string.lastdownload_note, settings.lastDownload) { on -> viewModel.change { it.copy(lastDownload = on) } }
+            SwitchRow(R.string.whosenumber_title, R.string.whosenumber_note, settings.whoseNumber) { on -> viewModel.change { it.copy(whoseNumber = on) } }
+            SwitchRow(R.string.bigtext_title, R.string.bigtext_note, settings.bigText) { on -> viewModel.change { it.copy(bigText = on) } }
+            SwitchRow(R.string.bigdrive_title, R.string.bigdrive_note, settings.bigTextDriving) { on -> viewModel.change { it.copy(bigTextDriving = on) } }
             SwitchRow(R.string.sleep_title, R.string.sleep_note, settings.sleepTimer) { on -> viewModel.change { it.copy(sleepTimer = on) } }
             SwitchRow(R.string.myplace_title, R.string.myplace_note, settings.sendPlace) { on -> viewModel.change { it.copy(sendPlace = on) } }
             SwitchRow(R.string.pair_title, R.string.pair_note, settings.sideBySide) { on -> viewModel.change { it.copy(sideBySide = on) } }

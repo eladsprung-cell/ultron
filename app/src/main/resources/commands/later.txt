@@ -60,12 +60,12 @@ he (תסרוק|תסרקי|תקרא|תקראי) את (ה-qr|הqr|הקוד) (מה�
 
 [contact_save]
 en (save|add) this number (as|under|for) {name:name}
-en (save|add) the number {number:number} (as|under|for) {name:name}
+en (save|add) the number {number:text} (as|under|for) {name:name}
 en (add|save) {name:name} email {email:text}
 en (add|save) {email:text} as the email of {name:name}
 he (תשמור|תשמרי|שמור|שמרי) את המספר [הזה] (בתור|בשם|על שם) {name:name}
 he (תשמור|תשמרי|שמור|שמרי) את המספר [הזה] כ{name:name}
-he (תשמור|תשמרי|שמור|שמרי) את המספר {number:number} (בתור|בשם|על שם) {name:name}
+he (תשמור|תשמרי|שמור|שמרי) את המספר {number:text} (בתור|בשם|על שם) {name:name}
 he (תוסיף|תוסיפי|תשמור|תשמרי) [את] האימייל של {name:name} {email:text}
 
 -> from=call

@@ -697,3 +697,18 @@ Nothing here was tried on a phone. All of it is **built but not tested yet**: it
 | Call a number on the screen | working | Built but not tested yet. The text of the screen first, then digits in a picture (ML Kit). Not on private, banking or password screens |
 | Mute a chat | limited | Built but not tested yet. Android lets an ordinary app change no other app's channels. So notifications of the chat are snoozed until the end. A short sound may be heard, and what already waits cannot be brought back early. Only chats that sent a message are known. SMS chats are not muted |
 | Alarm before my first meeting | working | Built but not tested yet. The repeating rule is checked every evening at 20:00 and after that when Ultron looks again. A meeting added at night, after the last look, may be missed |
+
+## Stage 37 - Saved answers, kids' stories, calendar clashes, answer cards, scheduled messages, downloads, whose number, big text (2.17.0, not released)
+
+Nothing here was tried on a phone. All of it is **built but not tested yet**: it compiles, and the tests, lint, pictures and the signed APK are still open. Quick check on the computer: 35 command sentences, 20 sentences about scheduled messages and 26 questions for saved answers were read, and the mistakes found were fixed. The same check found an older bug, also fixed: a phone number that was said lost its first zero in "save the number ... as Dani" and "add contact ...".
+
+| Feature | Status | Notes |
+|---|---|---|
+| Saved answers | working | Built but not tested yet. Only answers of the cloud AI to general questions that stand alone, up to 200 for each person and 90 days. Anything with today, prices, news, records, presidents and the like is never saved. The age is shown and said. "Try again" asks anew |
+| Stories for kids | limited | Built but not tested yet. 8 heroes and ready-made parts, about 220-260 Hebrew or 300-370 English words, which should be 2-4 minutes. The length was not measured with a voice. The Hebrew was written for this app and nobody heard it yet. Other topics get another story, and he says so. The offline model is not used, because its Hebrew invents things |
+| Clash warning | working | Built but not tested yet. For adding, moving, the day plan and events from pictures. Whole-day events do not count |
+| Answer cards | limited | Built but not tested yet. Weather, timers, events, countdowns, rates and routines. They last until the app is closed, and the text stays |
+| Scheduled messages | limited | Built but not tested yet. The exact words, person, app and time are approved. WhatsApp and Telegram need the screen: when the phone is locked or in driving mode, a notification comes, and a tap after unlocking sends it. When the time stands at the end of the sentence it may belong to the message, so he shows both |
+| Last download | limited | Built but not tested yet. Android shows other apps' files only when they are media, in a picked folder, or still have a notification. Otherwise the phone's downloads page opens. App files are never opened |
+| Whose number | working | Built but not tested yet. Contacts and calls of the last year only |
+| Big text mode | working | Built but not tested yet. No screen was looked at in it. The home screen gets large buttons, and four tabs stay |

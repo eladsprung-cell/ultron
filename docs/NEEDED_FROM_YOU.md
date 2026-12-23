@@ -163,6 +163,15 @@ Version 2.16.0, when it is published:
 - Mute a group for 5 minutes. Say whether a short sound was heard.
 - Set an alarm before tomorrow's first meeting.
 
+Version 2.17.0, when it is published:
+
+- Ask the same question twice, for example "what is photosynthesis".
+- Enter Kids Mode and ask for a story about a dragon. Say how the Hebrew sounds and how long it took.
+- Add an event at a time that is taken. Ask about the weather and look at the card.
+- Schedule a message to yourself in 2 minutes, once with the phone open and once locked.
+- Open your last download, once a picture and once a PDF. Ask whose number called you.
+- Turn on big text mode and go over the screens.
+
 ## Work in your other repositories
 
 - Paste the prompts from `docs/MY_APPS.md` into שירינוש, FreeMusicPlayer and the two runner games.

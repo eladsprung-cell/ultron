@@ -134,7 +134,7 @@ internal val ALL_SCREENS = listOf(
     CHAT_MAIN, CHAT_HISTORY, CHAT_CAPABILITIES, Tab.MESSAGES.route, HUB_MAIN, HUB_CONNECT, HUB_SCENES, Tab.LISTS.route, Tab.MIND.route, SettingsRoute.MAIN, SettingsRoute.BRAIN, SettingsRoute.OFFLINE,
     SettingsRoute.HEARING_TEST, SettingsRoute.VOICE, SettingsRoute.PERSONALITY, SettingsRoute.ROUTINES, SettingsRoute.PROACTIVE, SettingsRoute.PROFILES, SettingsRoute.BACKUP, SettingsRoute.FEEDBACK, SettingsRoute.PHONE_TEST, SettingsRoute.WAKE,
     SettingsRoute.DICTATION, SettingsRoute.LOCK, SettingsRoute.INFO, SettingsRoute.TRANSLATE, SettingsRoute.CONTROL, SettingsRoute.CONTROL_TESTS, SettingsRoute.ALERTS, SettingsRoute.MEMORY,
-    SettingsRoute.PRIVACY, SettingsRoute.PERMISSIONS, SettingsRoute.GUIDE, SettingsRoute.UPDATES, SettingsRoute.CORE, SettingsRoute.EXTRAS, SettingsRoute.HELPER, "taught", "abilities", "unable", "phrases", "driving", "drive_settings", "caller", "side_key", "transit", "games", "friends", "snippets", "sleep_times", "data_use", "translate_from", "usual_apps", "stickers", "files", "held", "quiet", "replies", "looks", "persona", "saidnames", "notes", "qr", "events", "own_wake", "own_voice", "dates", "habits", "levels", "diary", "relatives", SAVED, LOOK, CATCH_UP,
+    SettingsRoute.PRIVACY, SettingsRoute.PERMISSIONS, SettingsRoute.GUIDE, SettingsRoute.UPDATES, SettingsRoute.CORE, SettingsRoute.EXTRAS, SettingsRoute.HELPER, "taught", "abilities", "unable", "phrases", "driving", "drive_settings", "caller", "side_key", "transit", "games", "friends", "snippets", "scheduled", "sleep_times", "data_use", "translate_from", "usual_apps", "stickers", "files", "held", "quiet", "replies", "looks", "persona", "saidnames", "notes", "qr", "events", "own_wake", "own_voice", "dates", "habits", "levels", "diary", "relatives", SAVED, LOOK, CATCH_UP,
 )
 
 @Composable
@@ -151,7 +151,9 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
     Scaffold(
         bottomBar = {
             NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-                Tab.entries.forEach { tab ->
+                val big = app.ultron.assistant.ui.theme.LocalLook.current.big
+                // The other two stand on the first screen then.
+                Tab.entries.filter { !big || it != Tab.SMART_HUB && it != Tab.MIND }.forEach { tab ->
                     NavigationBarItem(
                         selected = currentTab == tab.route,
                         onClick = {
@@ -199,6 +201,7 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
             composable("sleep_times") { app.ultron.assistant.ui.settings.SleepTimesScreen({ nav.popBackStack() }) }
             composable("data_use") { app.ultron.assistant.ui.settings.DataUseScreen({ nav.popBackStack() }) }
             composable("translate_from") { app.ultron.assistant.ui.settings.TranslateFromScreen({ nav.popBackStack() }) }
+            composable("scheduled") { app.ultron.assistant.ui.settings.ScheduledScreen({ nav.popBackStack() }) }
             composable("snippets") { app.ultron.assistant.ui.settings.SnippetsScreen({ nav.popBackStack() }) }
             composable("usual_apps") { app.ultron.assistant.ui.settings.UsualAppsScreen({ nav.popBackStack() }) }
             composable("stickers") { app.ultron.assistant.ui.stickers.StickersScreen({ nav.popBackStack() }) }

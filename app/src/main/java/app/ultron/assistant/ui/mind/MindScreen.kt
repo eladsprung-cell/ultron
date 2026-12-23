@@ -126,6 +126,7 @@ class MindViewModel @Inject constructor(
     private val countdowns: app.ultron.assistant.core.handy.Countdowns,
     private val notes: app.ultron.assistant.core.notes.Notes, private val relatives: app.ultron.assistant.core.names.Relatives,
     private val habits: Habits, private val happenings: Happenings, private val character: Character, private val writing: app.ultron.assistant.core.mind.WritingStyle, private val rules: app.ultron.assistant.core.routine.IfThens, private val registry: ActionRegistry, private val texts: app.ultron.assistant.core.chat.SpokenTexts,
+    private val kept: app.ultron.assistant.core.brain.KeptAnswers? = null,
 ) : ViewModel() {
     val now = mind.now
     val deeds = mind.deeds.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -147,6 +148,7 @@ class MindViewModel @Inject constructor(
             known(R.string.who_title, relatives.all.first().map { "${if (screenHebrew()) it.key.hebrew else it.key.english} = ${it.value}" }, "relatives"),
             known(R.string.usual_title, app.ultron.assistant.core.names.UsualApps.read(now.usualApps).takeIf { now.usualAppOn }.orEmpty().mapNotNull { one -> one.app?.let { "${one.name} = ${if (screenHebrew()) it.hebrew else it.english}" } }, "usual_apps"),
             known(R.string.sleeplearn_title, app.ultron.assistant.core.handy.SleepTimes.read(now.sleepNights).takeIf { now.sleepLearn }.orEmpty().let(app.ultron.assistant.core.handy.SleepTimes::usual)?.let { listOf("${it.first}:00 - ${it.second}:00") }.orEmpty(), "sleep_times"),
+            known(R.string.keptanswers_title, kept?.questions().orEmpty(), "settings/extras"),
             known(R.string.snippets_title, app.ultron.assistant.core.dictation.Snippets.read(now.snippets).takeIf { now.snippetsOn }.orEmpty().map { it.name }, "snippets"),
             known(R.string.diary_title, notes.pages().map { it.text.lineSequence().first() }, "diary"),
             known(R.string.levels_title, app.ultron.assistant.core.handy.Levels.read(now.levelScore).let { if (now.levels) listOf("${it.level} · ${it.points}") else emptyList() }, "levels"),
@@ -273,7 +275,7 @@ private fun Knows(viewModel: MindViewModel, open: (String) -> Unit) {
             if (one.route.isNotEmpty()) OutlinedButton({ open(one.route) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.mind_change)) }
         }
     }
-    if (!viewModel.kids) answers?.let { now -> Rules(viewModel, now.ifThen || now.laterOn, open); Writes(viewModel, now.writeLikeMe, open); PickedUp(viewModel, now.growing, open); Noticed(viewModel, now.habits, now.askHow, open) }
+    if (!viewModel.kids) answers?.let { now -> Rules(viewModel, now.ifThen || now.laterOn || now.sendLater, open); Writes(viewModel, now.writeLikeMe, open); PickedUp(viewModel, now.growing, open); Noticed(viewModel, now.habits, now.askHow, open) }
     if (!viewModel.kids) answers?.let { now ->
         Panel {
             Text(stringResource(R.string.mind_answers), style = MaterialTheme.typography.titleMedium)
@@ -298,6 +300,7 @@ private fun Rules(viewModel: MindViewModel, on: Boolean, open: (String) -> Unit)
         if (!on) OutlinedButton({ open("settings/extras") }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.extras)) }
         rules.forEach { rule ->
             Text(rule.words().inLanguage(language), style = MaterialTheme.typography.bodyLarge)
+            if (rule.scheduled) OutlinedButton({ open("scheduled") }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.sendlater_change)) }
             OutlinedButton({ viewModel.cancel(rule) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.rules_cancel)) }
         }
     }

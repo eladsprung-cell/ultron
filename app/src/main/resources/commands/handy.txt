@@ -216,11 +216,11 @@ he יש לי [את] (המספר|הטלפון|מספר הטלפון) של {contac
 [contact_add]
 en (add|create|save|new) [a] [new] contact [called|named] {name:name}
 en save {name:name} (as a contact|to my contacts|in my contacts)
-en (add|create|save) [a] [new] contact {name:name} [with] number {number:number}
+en (add|create|save) [a] [new] contact {name:name} [with] number {number:text}
 he (תוסיף|תוסיפי|הוסף|הוסיפי|תיצור|תיצרי|צור|צרי|תשמור|תשמרי) איש קשר [חדש] [בשם] {name:name}
 he (תוסיף|תוסיפי|הוסף|הוסיפי|תשמור|תשמרי) את {name:name} לאנשי הקשר
 he איש קשר חדש [בשם] {name:name}
-he (תוסיף|תוסיפי|תשמור|תשמרי) איש קשר [חדש] {name:name} (מספר|עם המספר) {number:number}
+he (תוסיף|תוסיפי|תשמור|תשמרי) איש קשר [חדש] {name:name} (מספר|עם המספר) {number:text}
 
 [email_write]
 en (send|write) a mail (saying|that says) {text:text}

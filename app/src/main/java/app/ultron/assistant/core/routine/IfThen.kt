@@ -74,6 +74,8 @@ data class IfThen(
     val samePerson get() = toName.isNotEmpty() && toName == who
     /** "In 10 minutes turn off the lights." It has a switch of its own. */
     val later get() = kind == WhenKind.TIME.name && command.isNotEmpty() && text.isEmpty()
+    /** A message for one time. */
+    val scheduled get() = kind == WhenKind.TIME.name && text.isNotEmpty()
     fun live(now: Long) = !done && (until == 0L || now <= until)
 
     /** The exact rule: the trigger, who gets what, the exact words, and when it ends. */
@@ -108,7 +110,7 @@ interface IfThenDao {
     @Query("SELECT * FROM IfThen WHERE id = :id") suspend fun find(id: Long): IfThen?
     @Query("DELETE FROM IfThen WHERE id = :id") suspend fun delete(id: Long)
     @Query("DELETE FROM IfThen WHERE profile = :profile") suspend fun deleteProfile(profile: Int)
-    @Query("DELETE FROM IfThen WHERE done OR (until > 0 AND until < :before)") suspend fun tidy(before: Long)
+    @Query("DELETE FROM IfThen WHERE (done AND max(last, time, since) < :before) OR (until > 0 AND until < :before)") suspend fun tidy(before: Long)
 }
 
 /** What the user said, before the names are looked up. */
@@ -239,12 +241,12 @@ class IfThens @Inject constructor(
     suspend fun allNow() = dao.allNow().filter { it.profile == profile.id.value && live(it) }
 
     fun begin() {
-        scope.launch { settings.settings.map { Triple(it.ifThen, it.laterOn, it.promisesOn) }.distinctUntilChanged().collect { (on, _, promise) -> commands.ifThen = on; commands.promises = promise; routines.get().arm() } }
+        scope.launch { settings.settings.map { listOf(it.ifThen, it.laterOn, it.promisesOn, it.sendLater) }.distinctUntilChanged().collect { (on, _, promise, send) -> commands.ifThen = on; commands.promises = promise; commands.sendLater = send; routines.get().arm() } }
         scope.launch { driving.on.collect { on -> if (on) waiting(WhenKind.DRIVING).forEach { fire(it) } } }
     }
 
     suspend fun save(rule: IfThen): Long {
-        dao.tidy(now.millis())
+        dao.tidy(now.millis() - KEPT)
         return dao.add(rule.copy(profile = profile.id.value, since = now.millis())).also { routines.get().arm() }
     }
 
@@ -264,9 +266,10 @@ class IfThens @Inject constructor(
             dao.update(rule.copy(done = true))
             if (rule.profile == profile.id.value) hardware.tell(routine(rule), LocalizedText("לא ביצעתי, כי הטלפון היה כבוי או במצב ילדים: ${rule.command}", "Not done, because the phone was off or in Kids Mode: ${rule.command}").inLanguage(texts.screenLanguage), null)
         }
-        return all.filter { it.time > time || it.later && it.time + LATE >= time }.associate { -it.id to maxOf(it.time, time + 2_000) }
+        all.filter { it.scheduled && it.time + LATE < time }.forEach { hold(it, off = true) }
+        return all.filter { it.time > time || it.time + LATE >= time }.associate { -it.id to maxOf(it.time, time + 2_000) }
     }
-    private fun on(rule: IfThen, set: app.ultron.assistant.core.settings.UltronSettings) = if (rule.later) set.laterOn else set.ifThen
+    private fun on(rule: IfThen, set: app.ultron.assistant.core.settings.UltronSettings) = if (rule.later) set.laterOn else if (rule.scheduled) set.ifThen || set.sendLater else set.ifThen
     internal suspend fun find(id: Long): Routine? = dao.find(-id)?.takeIf { !it.done }?.let(::routine)
     private fun routine(rule: IfThen) = Routine(-rule.id, (rule.toName.ifEmpty { rule.command }), rule.trigger.ifEmpty { Trigger(TriggerKind.TIME).toJson() }, rule.command)
     internal suspend fun fire(routine: Routine) { dao.find(-routine.id)?.let { fire(it) } }
@@ -332,6 +335,7 @@ class IfThens @Inject constructor(
             touches && (device.isLocked() || driving.on.value) -> null
             else -> sender.send(app, Recipient(rule.toName, rule.toNumber.ifEmpty { null }), rule.text)
         }
+        if (result == null && rule.scheduled) return hold(rule)
         if (result == SendResult.SENT && used != ChatApp.SMS) sent.add(ChatMessage(app = used, person = rule.toName, sender = "", text = rule.text, time = now.millis(), incoming = false, read = true))
         val told = when (result) {
             SendResult.SENT -> LocalizedText("שלחתי ל-${rule.toName}, כמו שאישרת: \"${rule.text}\"", "I sent this to ${rule.toName}, as you approved: \"${rule.text}\"")
@@ -342,7 +346,32 @@ class IfThens @Inject constructor(
         registry.get().find("message_send")?.let { diary.wrote(it, mapOf("contact" to rule.toName, "message" to rule.text), if (result == SendResult.SENT) ActionResult.Done(told) else ActionResult.Failed(told), asked = true, unattended = true) }
     }
 
+    /** The message waits for a tap on its notification. The tap sends exactly what was approved. */
+    private suspend fun hold(rule: IfThen, off: Boolean = false) {
+        dao.update(rule.copy(done = true, last = WAITS))
+        if (rule.profile != profile.id.value) return
+        val why = if (off) LocalizedText("הטלפון היה כבוי", "the phone was off") else LocalizedText("הטלפון נעול או במצב נהיגה", "the phone is locked or in driving mode")
+        hardware.tell(routine(rule), LocalizedText("לא שלחתי ל-${rule.toName} בזמן, כי ${why.hebrew}. נגיעה כאן שולחת: \"${rule.text}\"", "Not sent to ${rule.toName} in time, because ${why.english}. Tap to send: \"${rule.text}\"").inLanguage(texts.screenLanguage), "$SEND${rule.id}")
+    }
+
+    /** The user tapped the notification. It works once, and never on a locked phone. */
+    fun sendNow(id: Long) = scope.launch {
+        // The notification is gone after a tap, so it comes again.
+        if (gate.kids || device.isLocked()) { dao.find(id)?.takeIf { it.done && it.last == WAITS }?.let { hold(it) }; return@launch }
+        val rule = lock.withLock { dao.find(id)?.takeIf { it.done && it.last == WAITS && it.profile == profile.id.value }?.also { dao.update(it.copy(last = now.millis())) } } ?: return@launch
+        val app = ChatApp.valueOf(rule.app)
+        val result = sender.send(app, Recipient(rule.toName, rule.toNumber.ifEmpty { null }), rule.text)
+        if (result == SendResult.SENT && app != ChatApp.SMS) sent.add(ChatMessage(app = app, person = rule.toName, sender = "", text = rule.text, time = now.millis(), incoming = false, read = true))
+        val told = if (result == SendResult.SENT) LocalizedText("שלחתי ל-${rule.toName}, כמו שאישרת: \"${rule.text}\"", "I sent this to ${rule.toName}, as you approved: \"${rule.text}\"") else LocalizedText("לא הצלחתי לשלוח ל-${rule.toName}: \"${rule.text}\"", "I could not send this to ${rule.toName}: \"${rule.text}\"")
+        hardware.tell(routine(rule), told.inLanguage(texts.screenLanguage), null)
+        registry.get().find("message_send")?.let { diary.wrote(it, mapOf("contact" to rule.toName, "message" to rule.text), if (result == SendResult.SENT) ActionResult.Done(told) else ActionResult.Failed(told), asked = true, unattended = false) }
+    }
+
     companion object {
+        /** Before the number of a message, in the notification. */
+        const val SEND = "send:"
+        private const val WAITS = -1L
+        private const val KEPT = 7 * 86_400_000L
         const val GAP = 10 * 60_000L
         /** After this it is too late to do a command. */
         const val LATE = 15 * 60_000L

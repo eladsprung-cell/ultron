@@ -38,6 +38,7 @@ class UltronActivity : AppCompatActivity() {
     @Inject lateinit var wake: Wake
     @Inject lateinit var settings: SettingsStore
     @Inject lateinit var profiles: Profiles
+    @Inject lateinit var rules: app.ultron.assistant.core.routine.IfThens
     @Inject lateinit var engine: ChatEngine
     @Inject lateinit var setup: Setup
     @Inject lateinit var replies: app.ultron.assistant.core.messages.Replies
@@ -114,6 +115,7 @@ class UltronActivity : AppCompatActivity() {
         val token = intent.getStringExtra(AndroidRoutineHardware.EXTRA_TOKEN)
         intent.removeExtra(AndroidRoutineHardware.EXTRA_TOKEN)
         if (token == null || token != AndroidRoutineHardware.token(this)) return
+        if (command.startsWith(app.ultron.assistant.core.routine.IfThens.SEND)) { command.removePrefix(app.ultron.assistant.core.routine.IfThens.SEND).toLongOrNull()?.let { rules.sendNow(it) }; return }
         engine.open(null)
         navigator.open("chat")
         engine.propose(command)

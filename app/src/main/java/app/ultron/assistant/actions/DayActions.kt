@@ -47,7 +47,7 @@ import kotlinx.coroutines.flow.first
 private fun off(hebrew: String, english: String) = rejected("$hebrew הגדרות > תוספות חכמות.", "$english Settings > Smart extras.")
 
 /** A plan for the day. One yes sets its reminders. */
-class DayActions @Inject constructor(private val plans: DayPlans, private val scheduler: Scheduler, private val settings: SettingsStore) : ActionGroup {
+class DayActions @Inject constructor(private val plans: DayPlans, private val scheduler: Scheduler, private val settings: SettingsStore, private val clashes: app.ultron.assistant.core.calendar.Clashes? = null) : ActionGroup {
     private val item = text("item", "מה", "A word from the item of the plan")
     private fun day(words: String?): LocalDate? { val now = scheduler.localNow(); return if (words == null) (if (now.hour >= 20) now.toLocalDate().plusDays(1) else now.toLocalDate()) else saidTime(words, now)?.time?.toLocalDate() }
 
@@ -85,7 +85,9 @@ class DayActions @Inject constructor(private val plans: DayPlans, private val sc
         action("day_plan_drop", "הורדה מתוכנית היום", "Takes one item out of the day plan that is being shown", item, unlock = true, confirm = true, prepare = { arguments -> plans.drop(arguments.text("item"))?.let { ask(it, arguments.values) } ?: none }) { remind(it) },
         action("day_plan_calendar", "תוכנית היום ליומן", "Adds the new items of the day plan to the calendar", permissions = setOf(AppPermission.CALENDAR), unlock = true, confirm = true, prepare = { arguments ->
             val free = plans.draft?.free.orEmpty()
-            if (free.isEmpty()) none else Preparation.Ready(arguments.values + ("plan" to plans.draft.hashCode().toDouble()), LocalizedText("להוסיף ליומן: ${free.joinToString(", ") { "${it.name} ב-${Say.time(it.start)}" }}?", "Add to the calendar: ${free.joinToString(", ") { "${it.name} at ${Say.time(it.start)}" }}?"))
+            val busy = free.flatMap { one -> clashes?.at(one.start, one.minutes.toLong()).orEmpty() }.distinctBy { it.id }
+            val warn = if (busy.isEmpty()) LocalizedText("", "") else app.ultron.assistant.core.calendar.Clashes.said(busy).let { LocalizedText("${it.hebrew} ", "${it.english} ") }
+            if (free.isEmpty()) none else Preparation.Ready(arguments.values + ("plan" to plans.draft.hashCode().toDouble()), LocalizedText(warn.hebrew + "להוסיף ליומן: ${free.joinToString(", ") { "${it.name} ב-${Say.time(it.start)}" }}?", warn.english + "Add to the calendar: ${free.joinToString(", ") { "${it.name} at ${Say.time(it.start)}" }}?"))
         }) { chosen ->
             val plan = plans.draft?.takeIf { it.hashCode().toDouble() == chosen.values["plan"] } ?: return@action failed("התוכנית השתנתה בינתיים.", "The plan has changed since.")
             val count = plans.toCalendar(plan)

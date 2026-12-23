@@ -97,9 +97,9 @@ fun ChatScreen(openHistory: () -> Unit, openPermissions: () -> Unit, openCamera:
     Column(Modifier.fillMaxSize().imePadding()) {
         TopRow(openHistory) { viewModel.open(null) }
         if (messages.isEmpty() && state.answer == null) {
-            if (hud) Hud(viewModel.desk, viewModel::send, open) { Core(state.core(speaking), 170, tapCore) } else Welcome(state.core(speaking), tapCore)
+            if (app.ultron.assistant.ui.theme.LocalLook.current.big) BigHome(viewModel::send, open) { Core(state.core(speaking), 200, tapCore) } else if (hud) Hud(viewModel.desk, viewModel::send, open) { Core(state.core(speaking), 170, tapCore) } else Welcome(state.core(speaking), tapCore)
         } else {
-            Conversation(messages, state.answer, busy, viewModel::retry, viewModel::search.takeIf { viewModel.canSearch })
+            Conversation(messages, state.answer, busy, viewModel::retry, viewModel::search.takeIf { viewModel.canSearch }) { id -> state.cards[id]?.let { card -> val timers by viewModel.timers.collectAsStateWithLifecycle(); AnswerCardView(card, timers, open) } }
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Core(state.core(speaking), 96, tapCore)
             }
@@ -154,7 +154,7 @@ private fun ColumnScope.Welcome(core: CoreState, tapCore: () -> Unit) = Column(
 }
 
 @Composable
-private fun ColumnScope.Conversation(messages: List<Message>, answer: String?, busy: Boolean, retry: () -> Unit, search: (() -> Unit)?) {
+private fun ColumnScope.Conversation(messages: List<Message>, answer: String?, busy: Boolean, retry: () -> Unit, search: (() -> Unit)?, card: @Composable (Long) -> Unit) {
     val list = rememberLazyListState()
     // Follow new text, unless the user scrolled up to read.
     LaunchedEffect(messages.size, answer) {
@@ -176,6 +176,7 @@ private fun ColumnScope.Conversation(messages: List<Message>, answer: String?, b
                 onPhone = message.onPhone,
                 onRetry = retry.takeIf { isLast && !busy && !message.localOnly && !message.fromUser },
             )
+            card(message.id)
             // The question can still be answered, just not by the AI.
             if (search != null && isLast && !busy && message.error != null && message.error != BrainError.OFFLINE.name) OutlinedButton(search) { Text(stringResource(R.string.chat_search_instead)) }
         }
