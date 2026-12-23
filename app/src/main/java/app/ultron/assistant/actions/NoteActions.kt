@@ -177,3 +177,21 @@ class FollowUpActions @Inject constructor(private val scheduler: Scheduler) : Ac
         },
     )
 }
+
+/** A recording of the screen. Android asks every time, and nothing can answer for the user. */
+class ScreenRecordActions @Inject constructor(@param:ApplicationContext private val context: Context, private val recording: app.ultron.assistant.core.screen.ScreenRecording, private val settings: SettingsStore) : ActionGroup {
+    override val actions: List<UltronAction> = listOf(
+        // With the accessibility service Ultron sees a login or a payment, and stops there.
+        action("screen_record", "הקלטת מסך", "Records the screen without sound. Android asks the user every time", app.ultron.assistant.core.action.number("seconds", "שניות", "How many seconds. Leave out if the user did not say", required = false), permissions = setOf(AppPermission.ACCESSIBILITY), unlock = true) {
+            if (!settings.current().screenRecord) return@action off("הקלטת מסך", "Screen recording")
+            if (recording.running.value) return@action failed("כבר יש הקלטה.", "A recording is already running.")
+            val seconds = (it.numberOrNull("seconds") ?: 0.0).toInt().coerceIn(0, app.ultron.assistant.core.screen.ScreenRecordService.LONGEST)
+            if (!context.launch(app.ultron.assistant.core.screen.ScreenRecordActivity.intent(context, seconds))) return@action failed("הטלפון לא נתן לפתוח את השאלה.", "The phone did not let me open the question.")
+            done("אנדרואיד שואל בכל פעם. מאשרים, וההקלטה מתחילה. בלי צליל, והיא נעצרת במסך עם סיסמה או תשלום.", "Android asks every time. Say yes there, and it starts. Without sound, and it stops at a screen with a password or a payment.")
+        },
+        action("screen_record_stop", "סיום הקלטת מסך", "Stops the screen recording and saves it") {
+            if (!recording.running.value) return@action failed("המסך לא מוקלט עכשיו.", "The screen is not being recorded.")
+            app.ultron.assistant.core.screen.ScreenRecordService.stop(context); done("נשמר בתיקייה Movies.", "Saved in the Movies folder.")
+        },
+    )
+}

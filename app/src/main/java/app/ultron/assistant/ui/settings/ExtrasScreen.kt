@@ -100,6 +100,8 @@ fun ExtrasScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: Assistan
             SwitchRow(R.string.names_title, R.string.names_hint, settings.sayNames) { on -> viewModel.change { it.copy(sayNames = on) } }
             BigButton(R.string.names_open, enabled = settings.sayNames) { open("saidnames") }
             BigButton(R.string.persona_title) { open("persona") }
+            SwitchRow(R.string.play_title, R.string.play_note, settings.corePlay) { on -> viewModel.change { it.copy(corePlay = on) } }
+            SwitchRow(R.string.dance_title, R.string.dance_note, settings.coreDance) { on -> viewModel.change { it.copy(coreDance = on) } }
             SwitchRow(R.string.subtitles_title, R.string.subtitles_note, settings.subtitles) { on -> viewModel.change { it.copy(subtitles = on) } }
             if (settings.subtitles) androidx.compose.foundation.layout.Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
                 listOf(0.8f to R.string.subtitles_small, 1f to R.string.subtitles_middle, 1.4f to R.string.subtitles_big).forEach { (size, name) ->
@@ -122,6 +124,7 @@ fun ExtrasScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: Assistan
                     androidx.compose.material3.FilterChip(settings.followMinutes == minutes, { viewModel.change { it.copy(followMinutes = minutes) } }, { androidx.compose.material3.Text(stringResource(name)) }, Modifier.heightIn(min = 48.dp))
                 }
             }
+            SwitchRow(R.string.record_title, R.string.record_note, settings.screenRecord) { on -> viewModel.change { it.copy(screenRecord = on) } }
             SwitchRow(R.string.close_title, R.string.close_note, settings.closeApps) { on -> viewModel.change { it.copy(closeApps = on) } }
         }
         Panel {

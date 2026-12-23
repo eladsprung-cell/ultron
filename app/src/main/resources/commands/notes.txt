@@ -45,6 +45,20 @@ en (move|postpone|push) it to (the|this) evening
 en remind me (again|) (in the|this) evening
 he (תדחה|תדחי|לדחות|תעביר|תעבירי) [את זה] לערב
 
+[screen_record_stop]
+en (stop|end|finish) [the|my] screen recording
+en stop recording [the|my] screen
+he (תעצור|תעצרי|עצור|עצרי|תפסיק|תפסיקי|הפסק|הפסיקי|סיים|סיימי) [את] הקלטת המסך
+he (תפסיק|תפסיקי|הפסק|הפסיקי) להקליט את המסך
+
+[screen_record]
+en (record|start recording|film) [the|my] screen
+en (start|begin|make) a screen recording
+en (record|start recording) [the|my] screen for {seconds:duration}
+he (תקליט|תקליטי|הקלט|הקליטי|להקליט) [לי] את המסך
+he (תתחיל|תתחילי|התחל|התחילי) (הקלטת מסך|להקליט את המסך)
+he (תקליט|תקליטי|הקלט|הקליטי|להקליט) את המסך (למשך|במשך|ל) {seconds:duration}
+
 [apps_close_all]
 en (close|quit|kill) (all|all the|all my|every) (apps|app|applications)
 he (תסגור|תסגרי|סגור|סגרי|לסגור) את כל האפליקציות

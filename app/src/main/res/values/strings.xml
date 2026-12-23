@@ -1402,4 +1402,13 @@
     <string name="privacy_diary">The diary is made from the history in the brain tab: only kinds of actions and numbers. Never names, messages or texts. You can delete any page.</string>
     <string name="privacy_follow">Nothing new is kept. A reminder that comes back is deleted when you answer it.</string>
     <string name="privacy_close">Ultron reads only the list of recent apps while he closes one, and keeps nothing.</string>
+    <string name="play_title">Play with the core</string>
+    <string name="play_note">Tap twice, press long, spin it, or shake the phone. Sometimes he says something about it. One tap works as always.</string>
+    <string name="dance_title">The core dances to music</string>
+    <string name="dance_note">Moves with the beat of any app while the core is on the screen. Android asks for the microphone permission for this, but the microphone is not used.</string>
+    <string name="record_title">Screen recording</string>
+    <string name="record_note">\"Record the screen for 30 seconds\". Limited: Android asks every time, there is no sound, and it stops at a password or a payment.</string>
+    <string name="screen_recording">Recording the screen</string>
+    <string name="privacy_dance">Ultron asks Android only how loud the phone\'s sound is right now. It is one number, used at once. No sound is recorded, kept or sent.</string>
+    <string name="privacy_record">The video is saved only on this phone, in Movies. Ultron does not look at it and does not send it.</string>
 </resources>

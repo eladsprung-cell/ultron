@@ -7,6 +7,7 @@ import app.ultron.assistant.ui.theme.paletteOf
 import app.ultron.assistant.ui.theme.rgb
 import app.ultron.assistant.core.handy.Party
 import kotlinx.coroutines.flow.drop
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
@@ -58,8 +59,14 @@ fun UltronCore(state: CoreState, modifier: Modifier = Modifier, size: Dp = 220.d
     val own = theme?.state(LookState.valueOf(state.name))
     val around = rememberAround(look.living && moving)
     val speed = when (look.personality) { Personality.SERIOUS -> 1f; Personality.SARCASTIC -> 1.25f; Personality.VILLAIN -> 0.8f } * (theme?.speed ?: 1f) * (own?.speed ?: 1f) * if (look.living && around.night && state == CoreState.IDLE) 0.6f else 1f
+    val dancing = look.dance && look.living && moving && around.playing && state == CoreState.IDLE
+    if (dancing) {
+        val context = androidx.compose.ui.platform.LocalContext.current
+        val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+        LaunchedEffect(owner) { owner.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) { Beat.follow(context) } }
+    }
     val motion = rememberMotion(state, moving, speed) {
-        if (!look.living) 0f else when (state) { CoreState.LISTENING -> VoiceLevel.user(); CoreState.SPEAKING -> VoiceLevel.ultron(); else -> 0f }
+        if (dancing) Beat.level else if (!look.living) 0f else when (state) { CoreState.LISTENING -> VoiceLevel.user(); CoreState.SPEAKING -> VoiceLevel.ultron(); else -> 0f }
     }
     LaunchedEffect(Unit) { Party.count.drop(1).collect { if (moving) { motion.party = 1f; motion.flare = 1f } } }
     var song by remember { mutableStateOf<String?>(null) }

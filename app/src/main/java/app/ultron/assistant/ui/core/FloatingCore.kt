@@ -2,6 +2,7 @@ package app.ultron.assistant.ui.core
 
 import android.content.BroadcastReceiver
 import android.content.Context
+import app.ultron.assistant.ui.theme.lookParts
 import android.content.Intent
 import android.content.IntentFilter
 import android.view.Gravity
@@ -120,7 +121,12 @@ class FloatingCore @Inject constructor(
             val label = stringResource(R.string.float_tap)
             Box(
                 Modifier.size(SIZE.dp).semantics { onClick(label) { talk(); true } }
-                    .pointerInput(Unit) { detectTapGestures { talk() } }
+                    .then(app.ultron.assistant.ui.theme.LocalLook.current.play.let { play ->
+                        Modifier.pointerInput(play) {
+                            fun touched(touch: CoreTouch) { scope.launch { context.lookParts()?.play()?.touched(touch) } }
+                            detectTapGestures(onDoubleTap = if (play) { { app.ultron.assistant.core.handy.Party.start(); touched(CoreTouch.TWICE) } } else null, onLongPress = if (play) { { app.ultron.assistant.core.handy.Party.start(); touched(CoreTouch.LONG) } } else null) { talk() }
+                        }
+                    })
                     .pointerInput(Unit) {
                         detectDragGestures(onDragEnd = {
                             if (top > screen.height() - size * 2) { rules.hidden = true; hide() } else place.edit { putFloat("x", left.toFloat() / screen.width()); putFloat("y", top.toFloat() / screen.height()) }

@@ -25,7 +25,7 @@ class PhoneTestTest {
 
     @Test fun `the list is well made`() {
         assertEquals(PHONE_TESTS.size, PHONE_TESTS.map { it.id }.toSet().size)
-        assertEquals(95, PHONE_TESTS.count { !it.long })
+        assertEquals(98, PHONE_TESTS.count { !it.long })
         PHONE_TESTS.mapNotNull { it.route }.forEach { assertTrue(it, it in ALL_SCREENS) }
         // The Hebrew and the English must both be there.
         PHONE_TESTS.flatMap { listOf(it.title, it.todo, it.expect) }.forEach { assertTrue(it.hebrew.any { c -> c in 'א'..'ת' } && it.english.none { c -> c in 'א'..'ת' }) }

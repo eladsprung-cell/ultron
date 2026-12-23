@@ -1399,4 +1399,13 @@
     <string name="privacy_diary">היומן נכתב מההיסטוריה בלשונית המוח: רק סוגי פעולות ומספרים. אף פעם לא שמות, הודעות או טקסטים. אפשר למחוק כל דף.</string>
     <string name="privacy_follow">לא נשמר שום דבר חדש. תזכורת שחוזרת נמחקת כשעונים לה.</string>
     <string name="privacy_close">אולטרון קורא רק את רשימת האפליקציות האחרונות בזמן הסגירה, ולא שומר כלום.</string>
+    <string name="play_title">לשחק עם הליבה</string>
+    <string name="play_note">לחיצה כפולה, לחיצה ארוכה, סיבוב או ניעור הטלפון. לפעמים הוא אומר על זה משהו. נגיעה אחת עובדת כרגיל.</string>
+    <string name="dance_title">הליבה רוקדת למוזיקה</string>
+    <string name="dance_note">זזה עם הקצב של כל אפליקציה כשהליבה על המסך. אנדרואיד דורש לזה את הרשאת המיקרופון, אבל המיקרופון לא פועל.</string>
+    <string name="record_title">הקלטת מסך</string>
+    <string name="record_note">״תקליט את המסך למשך 30 שניות״. מוגבל: אנדרואיד שואל בכל פעם, אין צליל, וההקלטה נעצרת בסיסמה או בתשלום.</string>
+    <string name="screen_recording">המסך מוקלט</string>
+    <string name="privacy_dance">אולטרון שואל את אנדרואיד רק כמה חזק הצליל של הטלפון ברגע זה. זה מספר אחד, שמשתמשים בו מיד. שום צליל לא מוקלט, נשמר או נשלח.</string>
+    <string name="privacy_record">הסרטון נשמר רק בטלפון, בתיקייה Movies. אולטרון לא צופה בו ולא שולח אותו.</string>
 </resources>

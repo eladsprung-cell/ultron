@@ -69,7 +69,7 @@ interface RoutineHardware {
 private val ASK_FIRST = Regex("_(cancel|cancel_all|delete|clear|remove|dismiss|forget)$")
 
 /** Actions that make no sense, or are not safe, when nobody is there. */
-private val NOT_IN_ROUTINES = Regex("^(note_|who_|diary_|reminder_done$|reminder_evening$|day_plan|history_|call_speaker$|call_mute$|call_hold$|call_add$|name_say$|routine_|if_then_|kids_|profile_|app_task$|teach_|taught_open$|screen_tap$|screen_type$|numbers_|dictation_|send_text$|backup_|feedback|place_|ability_create$|ability_open$|ability_delete$|unable_|cannot_do$|shortcut_|not_meant$|call_decline$|setting_find$)")
+private val NOT_IN_ROUTINES = Regex("^(screen_record|note_|who_|diary_|reminder_done$|reminder_evening$|day_plan|history_|call_speaker$|call_mute$|call_hold$|call_add$|name_say$|routine_|if_then_|kids_|profile_|app_task$|teach_|taught_open$|screen_tap$|screen_type$|numbers_|dictation_|send_text$|backup_|feedback|place_|ability_create$|ability_open$|ability_delete$|unable_|cannot_do$|shortcut_|not_meant$|call_decline$|setting_find$)")
 
 @Singleton
 class Routines @Inject constructor(

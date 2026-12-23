@@ -544,3 +544,19 @@ Nothing here was tried on a phone. Everything is off by default: Settings > Smar
 | Adding someone to a call | limited | Built but not tested yet. Asks first. Joining the two calls is pressed by the user |
 | Wake word in a call | limited | Built but not tested yet. Android gives the microphone during a call only to an app with an accessibility service. It needs Ultron's own hearing file, and Ultron answers only on the screen, so that the other side does not hear him |
 | Search inside apps | limited | Built but not tested yet. A link where the app has an official one. In other apps the words are typed with Gemini. It only opens the results |
+
+## Stage 27 - Notebook, reminders that come back, who's who, playing, diary, screen (2.7.0, not released)
+
+Nothing here was tried on a phone. Everything is off by default: Settings > Smart extras. All of it is **built but not tested yet**: it compiles, and the tests, lint, the pictures of the screens and the signed APK are still open.
+
+| Feature | Status | Notes |
+|---|---|---|
+| Voice notebook | working | Built but not tested yet. Per person, in backup and in the brain tab. Topics by rules on the phone. Gemini only after a switch in Privacy |
+| Reminders that come back | working | Built but not tested yet. At most twice, by AlarmManager. Never in quiet hours, Shabbat mode, a call or driving. Before the first unlock after a restart a reminder comes only once |
+| Who's who | working | Built but not tested yet. 23 relations, for one contact each. Works in calls and messages. Needs the contacts permission |
+| Playing with the core | working | Built but not tested yet. On the floating core only tapping twice and pressing long, because a drag moves it |
+| The core dances | limited | Built but not tested yet. Android's Visualizer gives how loud the sound is, without recording. It is not known whether One UI allows it for other apps |
+| Ultron's diary | working | Built but not tested yet. Only kinds of actions and numbers. The page is written after nine, when Ultron looks around, which can be up to an hour later |
+| Screenshot | working | Existed. Now it refuses a screen with a password, a login or a payment |
+| Screen recording | limited | Built but not tested yet. Android asks every time. No sound. Stops at a password, a login or a payment, and after ten minutes |
+| Closing apps | limited | Built but not tested yet. Through the list of recent apps. Whether One UI lets one app be closed this way is not known, and Ultron says so when it fails |

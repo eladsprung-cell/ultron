@@ -57,7 +57,7 @@ private val Scheme = darkColorScheme(
 fun UltronTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
     val settings = remember { context.lookParts()?.settings()?.settings ?: emptyFlow() }
-    val look by remember { settings.map { val kids = context.lookParts()?.gate()?.kids == true; Look(it.personality, it.livingCore, if (kids) null else CoreTheme.read(it.coreLook).let { look -> OwnPersona.all(it.ownPersonas).find { one -> one.name == it.ownPersona }?.color?.let { color -> (look ?: CoreTheme()).copy(color = color) } ?: look }, if (kids) null else Festivals.today(it, LocalDate.now()), it.subtitleSize.takeIf { _ -> it.subtitles }) } }.collectAsState(Look())
+    val look by remember { settings.map { val kids = context.lookParts()?.gate()?.kids == true; Look(it.personality, it.livingCore, if (kids) null else CoreTheme.read(it.coreLook).let { look -> OwnPersona.all(it.ownPersonas).find { one -> one.name == it.ownPersona }?.color?.let { color -> (look ?: CoreTheme()).copy(color = color) } ?: look }, if (kids) null else Festivals.today(it, LocalDate.now()), it.subtitleSize.takeIf { _ -> it.subtitles }, it.corePlay && !kids, it.coreDance && !kids) } }.collectAsState(Look())
     UltronTheme(look, content)
 }
 

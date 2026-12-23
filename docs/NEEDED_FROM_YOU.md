@@ -88,6 +88,14 @@ Version 2.6.0, when it is published:
 - During a call, turn on the speaker by voice. If nothing happens, send me a picture of the call screen without the name and number.
 - Search YouTube by voice.
 
+Version 2.7.0, when it is published:
+
+- Note two ideas and ask for them back. Leave a reminder unanswered.
+- Say who your brother is, and call him.
+- Play with the core, and play a song and watch it.
+- Read the diary the next day.
+- Take a screenshot, record the screen for ten seconds, and close all apps by voice.
+
 ## Work in your other repositories
 
 - Paste the prompts from `docs/MY_APPS.md` into שירינוש, FreeMusicPlayer and the two runner games.

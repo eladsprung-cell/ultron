@@ -183,6 +183,7 @@ interface ActionsModule {
     @Binds @IntoSet fun mindActions(group: app.ultron.assistant.actions.MindActions): ActionGroup
     @Binds @IntoSet fun media(group: app.ultron.assistant.actions.MediaActions): ActionGroup
     @Binds @IntoSet fun dayPlan(group: app.ultron.assistant.actions.DayActions): ActionGroup
+    @Binds @IntoSet fun screenRecordActions(group: app.ultron.assistant.actions.ScreenRecordActions): ActionGroup
     @Binds @IntoSet fun noteActions(group: app.ultron.assistant.actions.NoteActions): ActionGroup
     @Binds @IntoSet fun whoActions(group: app.ultron.assistant.actions.WhoActions): ActionGroup
     @Binds @IntoSet fun closeActions(group: app.ultron.assistant.actions.CloseActions): ActionGroup

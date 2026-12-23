@@ -168,6 +168,9 @@ data class UltronSettings(
     val diary: Boolean = false,
     val diaryToCloud: Boolean = false,
     val closeApps: Boolean = false,
+    val corePlay: Boolean = false,
+    val coreDance: Boolean = false,
+    val screenRecord: Boolean = false,
     val filesVoice: Boolean = false,
     /** Month and day, such as "03-05". */
     val birthday: String? = null,
@@ -334,6 +337,9 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[DIARY] = new.diary
             saved[DIARY_TO_CLOUD] = new.diaryToCloud
             saved[CLOSE_APPS] = new.closeApps
+            saved[CORE_PLAY] = new.corePlay
+            saved[CORE_DANCE] = new.coreDance
+            saved[SCREEN_RECORD] = new.screenRecord
             saved[FILES_VOICE] = new.filesVoice
             put(ownText(BIRTHDAY), new.birthday)
             saved[SOUNDS] = new.sounds
@@ -473,6 +479,9 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             diary = saved[DIARY] ?: defaults.diary,
             diaryToCloud = saved[DIARY_TO_CLOUD] ?: defaults.diaryToCloud,
             closeApps = saved[CLOSE_APPS] ?: defaults.closeApps,
+            corePlay = saved[CORE_PLAY] ?: defaults.corePlay,
+            coreDance = saved[CORE_DANCE] ?: defaults.coreDance,
+            screenRecord = saved[SCREEN_RECORD] ?: defaults.screenRecord,
             filesVoice = saved[FILES_VOICE] ?: defaults.filesVoice,
             celebrations = saved[CELEBRATIONS] ?: defaults.celebrations,
             birthday = saved[ownText(BIRTHDAY)],
@@ -565,6 +574,9 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val DIARY = booleanPreferencesKey("diary")
         val DIARY_TO_CLOUD = booleanPreferencesKey("diary_to_cloud")
         val CLOSE_APPS = booleanPreferencesKey("close_apps")
+        val CORE_PLAY = booleanPreferencesKey("core_play")
+        val CORE_DANCE = booleanPreferencesKey("core_dance")
+        val SCREEN_RECORD = booleanPreferencesKey("screen_record")
         val FILES_VOICE = booleanPreferencesKey("files_voice")
         val CELEBRATIONS = booleanPreferencesKey("celebrations")
         val BIRTHDAY = stringPreferencesKey("birthday")

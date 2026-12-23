@@ -73,6 +73,7 @@ import app.ultron.assistant.ui.components.BigButton
 import app.ultron.assistant.ui.components.Hint
 import app.ultron.assistant.ui.core.CoreState
 import app.ultron.assistant.ui.core.UltronCore
+import app.ultron.assistant.ui.core.corePlay
 import app.ultron.assistant.ui.lists.screenLanguage
 
 @Composable
@@ -131,11 +132,7 @@ private fun TopRow(openHistory: () -> Unit, startNew: () -> Unit) = Row(
 @Composable
 private fun Core(state: CoreState, size: Int, onTap: () -> Unit) = UltronCore(
     state,
-    Modifier.clip(CircleShape).clickable(
-        onClickLabel = stringResource(if (state == CoreState.IDLE) R.string.chat_speak else R.string.chat_stop),
-        role = Role.Button,
-        onClick = onTap,
-    ),
+    Modifier.clip(CircleShape).corePlay(stringResource(if (state == CoreState.IDLE) R.string.chat_speak else R.string.chat_stop), onTap),
     size.dp,
 )
 
