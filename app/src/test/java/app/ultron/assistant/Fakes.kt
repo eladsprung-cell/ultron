@@ -394,6 +394,9 @@ class FakeAlertBox(var battery: Int? = 80, var quiet: Boolean = false) : app.ult
     override fun doNotDisturb() = quiet
     override fun show(id: String, text: String, sound: Boolean) { shown += text to sound }
     override fun lookAgain(at: Long, exact: Boolean) { next = at; this.exact = exact }
+    override fun stopLooking() { next = 0 }
+    val changes = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 5)
+    override fun calendarChanges() = changes
 }
 
 class FakeOwnerCheck(override var possible: Boolean = true, var yes: Boolean = false) : app.ultron.assistant.core.profile.OwnerCheck { override suspend fun ask() = yes }

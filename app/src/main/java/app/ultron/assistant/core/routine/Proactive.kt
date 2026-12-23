@@ -1,5 +1,18 @@
 package app.ultron.assistant.core.routine
 
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import android.provider.CalendarContract
+import android.database.ContentObserver
 import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -42,6 +55,9 @@ interface AlertBox {
     fun show(id: String, text: String, sound: Boolean)
     /** Looks again at this time. Up to an hour ahead, so it need not be exact unless [exact]. */
     fun lookAgain(at: Long, exact: Boolean)
+    fun stopLooking()
+    /** Something in the calendar changed. Only while Ultron is running, and only with the calendar permission. */
+    fun calendarChanges(): Flow<Unit>
 }
 
 class AndroidAlertBox @Inject constructor(@param:ApplicationContext private val context: Context) : AlertBox {
@@ -60,9 +76,17 @@ class AndroidAlertBox @Inject constructor(@param:ApplicationContext private val 
         notifications.notify("proactive-$id", 0, NotificationCompat.Builder(context, channel).setSmallIcon(R.drawable.ic_lists).setContentTitle(text).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setContentIntent(openApp(context)).setAutoCancel(true).build())
     }
 
+    private val alarms = context.getSystemService(AlarmManager::class.java)
+    private val pending get() = PendingIntent.getBroadcast(context, 0, RoutineReceiver.intent(context, RoutineReceiver.LOOK), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    override fun stopLooking() = alarms.cancel(pending)
+
+    override fun calendarChanges(): Flow<Unit> = callbackFlow {
+        val observer = object : ContentObserver(null) { override fun onChange(selfChange: Boolean) { trySend(Unit) } }
+        try { context.contentResolver.registerContentObserver(CalendarContract.CONTENT_URI, true, observer) } catch (_: SecurityException) { /* No permission, so there is nothing to follow. */ }
+        awaitClose { context.contentResolver.unregisterContentObserver(observer) }
+    }
+
     override fun lookAgain(at: Long, exact: Boolean) {
-        val alarms = context.getSystemService(AlarmManager::class.java)
-        val pending = PendingIntent.getBroadcast(context, 0, RoutineReceiver.intent(context, RoutineReceiver.LOOK), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         if (exact && alarms.canScheduleExactAlarms()) alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending) else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
     }
 }
@@ -91,8 +115,16 @@ class Proactive @Inject constructor(
     private val said = context.getSharedPreferences("proactive", Context.MODE_PRIVATE)
     private val lock = Mutex()
 
+    /** Looks when an alert is turned on or changed, and when a meeting is added. Otherwise a meeting in half an hour could be missed. */
+    @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
+    suspend fun keepWatch() = settings.settings.map { listOf(it.alertMeetings, it.alertBattery, it.alertFlights, it.meetingMinutes, it.batteryLevel) }.distinctUntilChanged()
+        .flatMapLatest { wanted -> if (wanted[0] == true && device.isGranted(AppPermission.CALENDAR)) box.calendarChanges().debounce(3_000).onStart { emit(Unit) } else flowOf(Unit) }
+        .collect { look() }
+
     suspend fun look() = lock.withLock {
         val set = settings.current()
+        // With all alerts off, the phone need not wake up for them.
+        if (!set.alertMeetings && !set.alertBattery && !set.alertFlights) return@withLock box.stopLooking()
         val time = LocalDateTime.ofInstant(Instant.ofEpochMilli(now.millis()), ZoneId.systemDefault())
         var next = time.plusHours(1)
         var exact = false

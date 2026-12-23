@@ -1,5 +1,6 @@
 package app.ultron.assistant.core.routine
 
+import kotlinx.coroutines.launch
 import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import app.ultron.assistant.FakeAlertBox
@@ -212,6 +213,20 @@ class RoutineTest {
         assertEquals(2, alerts.shown.count { "battery" in it.first })
         assertFalse(isFlight(event(2, "Team meeting", moment)))
         listOf("טיסה ללונדון", "Boarding 14:00").forEach { title -> assertTrue(title, isFlight(event(3, title, moment))) }
+    }
+
+    @Test fun `a meeting added at the last moment is not missed, and nothing wakes the phone when all is off`() = runBlocking {
+        val calendar = FakeCalendar()
+        val it = Proactive(testContext(), settings, calendar, phone, alerts, speaker, texts, profiles, now)
+        val watching = kotlinx.coroutines.GlobalScope.launch { it.keepWatch() }
+        suspend fun until(done: () -> Boolean) = kotlinx.coroutines.withTimeout(10_000) { while (!done()) kotlinx.coroutines.delay(20) }
+        until { alerts.next == moment.plusHours(1).toMillis() }
+        calendar.all += event(1, "Dentist", moment.plusMinutes(40))
+        alerts.changes.emit(Unit)
+        until { alerts.next == moment.plusMinutes(30).toMillis() }
+        settings.update { now -> now.copy(alertMeetings = false, alertBattery = false, alertFlights = false) }
+        until { alerts.next == 0L }
+        watching.cancel()
     }
 
     // ---- earbuds

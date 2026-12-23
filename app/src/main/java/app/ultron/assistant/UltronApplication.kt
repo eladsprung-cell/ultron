@@ -51,7 +51,8 @@ class UltronApplication : Application() {
         Speed.start(this)
         quick.get().keepFresh()
         scope.launch { commands.warm() }
-        scope.launch { routines.get().arm(); proactive.get().look(); leaving.get().arm() }
+        scope.launch { routines.get().arm(); leaving.get().arm() }
+        scope.launch { proactive.get().keepWatch() }
         friends.get().start()
         scope.launch { profile.get().id.collect { engine.get().startOverForNewPerson() } }
     }
