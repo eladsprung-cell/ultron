@@ -4,7 +4,9 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
+import android.media.AudioDeviceInfo
 import android.media.AudioFormat
+import android.media.AudioManager
 import android.media.AudioRecord
 import android.media.MediaRecorder
 import android.media.audiofx.AcousticEchoCanceler
@@ -40,23 +42,24 @@ internal class InterruptDetector(private val framesPerSecond: Int = 50) {
     }
 }
 
-class MicrophoneInterrupt @Inject constructor(@param:ApplicationContext private val context: Context) : VoiceInterrupt {
+class MicrophoneInterrupt @Inject constructor(@param:ApplicationContext private val context: Context, private val settings: app.ultron.assistant.core.settings.SettingsStore) : VoiceInterrupt {
     @SuppressLint("MissingPermission") // Checked in the first line.
     override suspend fun awaitVoice(): Boolean = withContext(Dispatchers.IO) {
         if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return@withContext false
-        // Without echo cancellation Ultron would hear himself and stop.
-        if (!AcousticEchoCanceler.isAvailable()) return@withContext false
+        // In headphones the microphone does not hear Ultron. On the loudspeaker it does, and that works only on some phones.
+        val private = context.getSystemService(AudioManager::class.java).getDevices(AudioManager.GET_DEVICES_OUTPUTS).any { it.type in HEADPHONES }
+        if (!private && (!settings.current().interruptSpeaker || !AcousticEchoCanceler.isAvailable())) return@withContext false
         val smallest = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         if (smallest <= 0) return@withContext false
         val recorder = AudioRecord(
             MediaRecorder.AudioSource.VOICE_COMMUNICATION, RATE, AudioFormat.CHANNEL_IN_MONO,
             AudioFormat.ENCODING_PCM_16BIT, maxOf(smallest, FRAME * 4),
         )
-        val canceler = AcousticEchoCanceler.create(recorder.audioSessionId)
+        val canceler = if (AcousticEchoCanceler.isAvailable()) AcousticEchoCanceler.create(recorder.audioSessionId) else null
         val suppressor = if (NoiseSuppressor.isAvailable()) NoiseSuppressor.create(recorder.audioSessionId) else null
         try {
-            if (recorder.state != AudioRecord.STATE_INITIALIZED || canceler == null) return@withContext false
-            canceler.enabled = true
+            if (recorder.state != AudioRecord.STATE_INITIALIZED || canceler == null && !private) return@withContext false
+            canceler?.enabled = true
             suppressor?.enabled = true
             recorder.startRecording()
             val detector = InterruptDetector()
@@ -65,7 +68,8 @@ class MicrophoneInterrupt @Inject constructor(@param:ApplicationContext private 
                 val count = recorder.read(frame, 0, FRAME)
                 if (count <= 0) return@withContext false
                 val level = sqrt((0 until count).sumOf { frame[it].toDouble() * frame[it] } / count)
-                if (detector.hears(level)) return@withContext true
+                // A door or a car is loud too. Only a voice has a pitch.
+                if (detector.hears(if (Voicing.of(frame, count) > 0.45) level else 0.0)) return@withContext true
             }
             false
         } finally {
@@ -76,6 +80,7 @@ class MicrophoneInterrupt @Inject constructor(@param:ApplicationContext private 
     }
 
     private companion object {
+        val HEADPHONES = setOf(AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_USB_HEADSET, AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLE_HEADSET, AudioDeviceInfo.TYPE_HEARING_AID)
         const val RATE = 16_000
         const val FRAME = RATE / 50
     }

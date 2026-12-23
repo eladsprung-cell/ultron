@@ -1491,4 +1491,21 @@
     <string name="ownwake_on">אולטרון מתעורר גם לזה.</string>
     <string name="ownwake_limits">מוגבל: נמדד רק עם קולות מחשב. גם אנשים אחרים שיאמרו את הביטוי יכולים להעיר את אולטרון. הרגישות נמצאת בהגדרות מילת ההפעלה.</string>
     <string name="privacy_ownwake">ההקלטות נמחקות מיד אחרי הלמידה. נשמרים רק המספרים שנלמדו ושם הביטוי, לכל אדם בנפרד, ובגיבוי שלך.</string>
+    <string name="interrupt_speaker">גם ברמקול (מוגבל)</string>
+    <string name="interrupt_speaker_note">בלי אוזניות המיקרופון שומע גם את אולטרון, אז הוא עלול לעצור לבד. באוזניות אין צורך בזה.</string>
+    <string name="length_title">אורך התשובות</string>
+    <string name="length_normal">רגיל</string>
+    <string name="length_short">קצר</string>
+    <string name="length_long">להסביר יותר</string>
+    <string name="length_only">רק התשובה</string>
+    <string name="length_note">גם בקול: ״תדבר יותר קצר״, ״תסביר יותר״, ״רק התשובה״. זה לתשובות של ה-AI, לכל אדם בנפרד.</string>
+    <string name="sleep_title">טיימר שינה</string>
+    <string name="sleep_note">״תעצור את המוזיקה בעוד 30 דקות״, ״תסגור את יוטיוב בעוד שעה״. הצליל נחלש בחצי הדקה האחרונה. בטלפון נעול האפליקציה רק מושתקת.</string>
+    <string name="myplace_title">שליחת המיקום שלי</string>
+    <string name="myplace_note">״תשלח לדני את המיקום שלי״. קודם רואים את האדם, האפליקציה והרחוב, והוא נשלח רק אחרי כן. אף פעם לא לבד.</string>
+    <string name="pair_title">שתי אפליקציות זו לצד זו</string>
+    <string name="pair_note">״תפתח וואטסאפ ויוטיוב אחד ליד השני״, ״תחליף ביניהם״, ״תסגור את המסך המפוצל״. מוגבל: הטלפון והאפליקציות קובעים אם זה עובד.</string>
+    <string name="privacy_interrupt">בזמן שאולטרון מדבר, המיקרופון רק מודד עוצמה וגובה צליל. שום דבר לא מוקלט ולא נשלח. כבוי עד שמפעילים.</string>
+    <string name="privacy_sleep">נשמרים רק השעה והאפליקציה של טיימר השינה, בטלפון, עד שהוא נגמר.</string>
+    <string name="privacy_myplace">המיקום נקרא פעם אחת, כשמבקשים, ושירות הכתובות של אנדרואיד הופך אותו לרחוב. הוא נשלח רק למי שאישרת. הקישור שנשלח נשאר בהיסטוריית ההודעות של אולטרון בטלפון.</string>
 </resources>

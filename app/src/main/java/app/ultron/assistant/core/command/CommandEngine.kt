@@ -110,7 +110,7 @@ class CommandEngine @Inject constructor() {
         MemoryCommandParser.parse(text)?.let { return Found(it, splittable = false) }
         val match = match(text, now, emptySet()) ?: return null
         // "Open my game and start it" is one request: "it" is no app.
-        return Found(match.call.also { it.said = text }, match.splittable && match.call.id != "own_app_start")
+        return Found(match.call.also { it.said = text }, match.splittable && match.call.id !in setOf("own_app_start", "pair_open"))
     }
 
     private fun match(text: String, now: LocalDateTime, skip: Set<String>): Grammar.Match? {
@@ -152,7 +152,7 @@ class CommandEngine @Inject constructor() {
     private companion object {
         const val MOST_LETTERS = 1_500; const val MOST_WORDS = 150; const val MOST_LOOSE = 7
         val WORD_FOR_WORD = setOf("contact_save", "message_send", "message_invite", "friend_send", "message_reply", "voice_note_send", "email_write", "screen_type", "say_text", "translate", "share_text", "send_text", "spell_word", "web_search", "youtube_search", "day_plan", "name_say", "note_add", "app_search", "music_search", "own_app_play", "own_app_search", "calendar_add")
-        val FILES = listOf("day", "phone", "sound", "time", "general", "shabbat", "drive", "switches", "mind", "lists", "messages", "control", "saved", "helper", "teach", "transit", "games", "info", "home", "offline", "routines", "handy", "ownapps", "friends", "notes", "later")
+        val FILES = listOf("evening", "day", "phone", "sound", "time", "general", "shabbat", "drive", "switches", "mind", "lists", "messages", "control", "saved", "helper", "teach", "transit", "games", "info", "home", "offline", "routines", "handy", "ownapps", "friends", "notes", "later")
 
         /** Between two commands: "and", "then", a comma, or a Hebrew ו at the start of a word. */
         val JOINT = Regex("""\s*(?:,|;|\.)\s+(?:and |then |and then |ואז |אחר כך )?|\s+(?:and then|and|then|ואז|ואחר כך)\s+|\s+ו(?=[א-ת]{3})""", RegexOption.IGNORE_CASE)

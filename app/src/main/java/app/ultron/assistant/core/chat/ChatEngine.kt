@@ -691,7 +691,7 @@ class ChatEngine @Inject constructor(
             .map { BrainTurn(it.fromUser, it.text) }
         val facts = if (settings.current().shareMemories && !locked) memories.allNow().map { it.text } else emptyList()
         if (actions.kids) return BrainRequest(kidsInstructions(), turns, emptyList(), onlyPhone = true)
-        val manner = manner(mood) + character?.manner(mood).orEmpty() + style?.manner().orEmpty() + if (driving.on.value) " The user is driving and cannot look at the phone. Answer in one or two short spoken sentences, without lists or links, and offer nothing that needs looking at a screen." else ""
+        val manner = manner(mood) + character?.manner(mood).orEmpty() + style?.manner().orEmpty() + settings.current().answerLength.manner + if (driving.on.value) " The user is driving and cannot look at the phone. Answer in one or two short spoken sentences, without lists or links, and offer nothing that needs looking at a screen." else ""
         return BrainRequest(instructions(facts, manner), turns, commands.think { picker.pick(turns.filter { it.fromUser }.takeLast(2).map { it.text }) }, manner = manner)
     }
 

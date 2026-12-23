@@ -418,6 +418,9 @@
             android:exported="false"
             android:foregroundServiceType="location" />
         <receiver
+            android:name=".core.music.SleepReceiver"
+            android:exported="false" />
+        <receiver
             android:name=".core.transit.TransitReceiver"
             android:exported="false" />
         <receiver

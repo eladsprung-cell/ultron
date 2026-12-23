@@ -1494,4 +1494,21 @@
     <string name="ownwake_on">Ultron wakes to this too.</string>
     <string name="ownwake_limits">Limited: measured only with computer voices. Other people saying it can wake Ultron too. The sensitivity is in the wake word settings.</string>
     <string name="privacy_ownwake">The recordings are deleted right after learning. Only the learned numbers and the name of the phrase are kept, for each person separately, and in your backup.</string>
+    <string name="interrupt_speaker">Also on the loudspeaker (limited)</string>
+    <string name="interrupt_speaker_note">Without headphones the microphone hears Ultron too, so he may stop by himself. In headphones this is not needed.</string>
+    <string name="length_title">Length of answers</string>
+    <string name="length_normal">Normal</string>
+    <string name="length_short">Shorter</string>
+    <string name="length_long">Explain more</string>
+    <string name="length_only">Just the answer</string>
+    <string name="length_note">Also by voice: \"speak shorter\", \"explain more\", \"just the answer\". It is for answers of the AI, for each person separately.</string>
+    <string name="sleep_title">Sleep timer</string>
+    <string name="sleep_note">\"Stop the music in 30 minutes\", \"close YouTube in an hour\". The sound fades out over the last half minute. On a locked phone an app is only silenced.</string>
+    <string name="myplace_title">Send my location</string>
+    <string name="myplace_note">\"Send Dani my location\". You see the person, the app and the street first, and it is sent only after your yes. Never by itself.</string>
+    <string name="pair_title">Two apps side by side</string>
+    <string name="pair_note">\"Open WhatsApp and YouTube side by side\", \"swap them\", \"close split screen\". Limited: the phone and the apps decide if it works.</string>
+    <string name="privacy_interrupt">While Ultron speaks, the microphone only measures loudness and pitch. Nothing is recorded or sent. Off until you turn it on.</string>
+    <string name="privacy_sleep">Only the time and the app of the sleep timer are kept, on the phone, until it ends.</string>
+    <string name="privacy_myplace">Your location is read once, when you ask, and Android\'s address service turns it into a street. It goes only to the person you approved. The sent link stays in Ultron\'s message history on the phone.</string>
 </resources>

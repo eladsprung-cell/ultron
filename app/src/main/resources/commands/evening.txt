@@ -1,0 +1,76 @@
+# How long answers are, the sleep timer, sending a location to a person, two apps side by side.
+
+[answer_length]
+-> length=short
+en (speak|talk|answer|be) [me] (shorter|briefer|more briefly)
+en [give me] shorter answers
+en (keep it|make it|keep your answers) (short|shorter)
+he (תדבר|תדברי|דבר|דברי|תענה|תעני|ענה|עני) [יותר] (קצר|בקצרה|בקיצור) [יותר]
+he תשובות [יותר] קצרות [יותר]
+-> length=long
+en (explain|tell me) more [from now on]
+en (speak|talk|answer) (longer|in more detail)
+en [give me] longer answers
+he (תסביר|תסבירי|הסבר|הסבירי) [לי] יותר
+he (תדבר|תדברי|תענה|תעני) [יותר] (ארוך|בהרחבה|בפירוט) [יותר]
+he תשובות [יותר] ארוכות [יותר]
+-> length=only
+en [give me|say] (just|only) the answer
+he [תגיד|תגידי|תן לי|תני לי] רק [את] התשובה
+-> length=normal
+en (speak|talk|answer) (normally|as usual)
+en (normal|usual) [length] answers
+he (תדבר|תדברי|תענה|תעני) (רגיל|כרגיל|באורך רגיל)
+he תשובות (רגילות|באורך רגיל)
+
+[sleep_timer_set]
+en (stop|pause|turn off) [the] (music|song|playback|video|podcast|everything|sound) in {seconds:duration}
+en (stop|pause|turn off) [the] (music|song|playback|video|podcast|everything|sound) at {time:when}
+en [set|start] [a] sleep timer [for|of|in] {seconds:duration}
+en (set|start) [a] {seconds:duration} sleep timer
+en (set|start) [a] sleep timer (for|at|until) {time:when}
+en close {app:name} in {seconds:duration}
+en close {app:name} at {time:when}
+en in {seconds:duration} (stop|pause) [the] (music|everything|video)
+he (עצור|עצרי|תעצור|תעצרי|תפסיק|תפסיקי|תשהה|תשהי|תכבה|תכבי) [את] (המוזיקה|השיר|הנגינה|הסרטון|הפודקאסט|הכול|הכל|הסאונד) בעוד {seconds:duration}
+he (עצור|עצרי|תעצור|תעצרי|תפסיק|תפסיקי|תשהה|תשהי|תכבה|תכבי) [את] (המוזיקה|השיר|הנגינה|הסרטון|הפודקאסט|הכול|הכל|הסאונד) ב{time:when}
+he [תפעיל|תפעילי|שים|שימי|תשים|תשימי] טיימר שינה [של|בעוד] {seconds:duration}
+he [תפעיל|תפעילי|שים|שימי|תשים|תשימי] טיימר שינה ל{seconds:duration}
+he (סגור|סגרי|תסגור|תסגרי) [את] {app:name} בעוד {seconds:duration}
+he (סגור|סגרי|תסגור|תסגרי) [את] {app:name} בשעה {time:when}
+he בעוד {seconds:duration} (עצור|עצרי|תעצור|תעצרי|תפסיק|תפסיקי) [את] (המוזיקה|הכול|הכל|הסרטון)
+
+[sleep_timer_cancel]
+en (cancel|stop|turn off|remove|delete) [the|my] sleep timer
+he (תבטל|תבטלי|בטל|בטלי|תעצור|תעצרי|תכבה|תכבי) [את] טיימר (השינה|שינה)
+
+[sleep_timer_left]
+en how (long|much time) is left [on|in|of|for] [the|my] sleep timer
+en how (long|much time) [is left] until the (music|sound) stops
+he כמה [זמן] (נשאר|נותר) (לטיימר|בטיימר) (השינה|שינה)
+he כמה [זמן] (נשאר|נותר) עד שהמוזיקה (נעצרת|תיעצר|נפסקת)
+
+[location_send]
+en (send|text|give) {contact:name} my (location|current location)
+en (send|share) my [current] location (to|with) {contact:name}
+en (send|share) my [current] location (to|with) {contact:name} (on|in|with|by) {app:name}
+en (send|text) {contact:name} where i am
+he (שלח|שלחי|תשלח|תשלחי|שתף|שתפי|תשתף|תשתפי) ל{contact:name} [את] המיקום שלי
+he (שלח|שלחי|תשלח|תשלחי|שתף|שתפי|תשתף|תשתפי) [את] המיקום שלי ל{contact:name}
+he (שלח|שלחי|תשלח|תשלחי) ל{contact:name} [את] המיקום שלי ב{app:name}
+he (שלח|שלחי|תשלח|תשלחי) ל{contact:name} איפה אני [נמצא|נמצאת]
+
+[pair_open]
+en (open|show|put) {first:name} and {second:name} (side by side|next to each other|together on the screen|in split screen)
+en split [the] screen (with|between) {first:name} and {second:name}
+he (פתח|פתחי|תפתח|תפתחי|שים|שימי|תשים|תשימי) [את] {first:name} ו{second:name} (אחד ליד השני|אחת ליד השנייה|זה לצד זה|זו לצד זו|זה ליד זה|זו ליד זו|במסך מפוצל)
+he (פצל|פצלי|תפצל|תפצלי) [את] המסך (עם|בין) {first:name} ו{second:name}
+
+[pair_close]
+en (close|end|exit|stop) [the] split screen
+he (סגור|סגרי|תסגור|תסגרי|בטל|בטלי|תבטל|תבטלי) [את] (המסך המפוצל|הפיצול|פיצול המסך)
+
+[pair_swap]
+en swap (them|the apps|the two apps|the sides|sides)
+en (switch|swap) [the] split screen [sides]
+he (החלף|החליפי|תחליף|תחליפי) (ביניהם|ביניהן|בין האפליקציות|בין החצאים|צדדים)

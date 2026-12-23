@@ -32,6 +32,14 @@ enum class ThinkWith { AUTO, CLOUD, PHONE }
 
 enum class SpeechLanguage { AUTO, HEBREW, ENGLISH }
 
+/** How long the AI's answers are. [manner] tells it. Ready-made sentences stay as they are. */
+enum class AnswerLength(val hebrew: String, val english: String, val manner: String) {
+    NORMAL("רגיל", "Normal", ""),
+    SHORT("קצר", "Shorter", " The user asked for shorter answers: one short sentence, two at most."),
+    LONG("להסביר יותר", "Explain more", " The user asked for longer answers: explain the reasons and give an example, in up to eight sentences, even where another line asks for short answers."),
+    ONLY("רק התשובה", "Just the answer", " The user wants just the answer: a few words or one number, with no introduction, explanation or question."),
+}
+
 data class UltronSettings(
     val model: String? = null,
     val shareMemories: Boolean = false,
@@ -190,6 +198,11 @@ data class UltronSettings(
     val practices: String = "",
     val edgeGlow: Boolean = false,
     val ownWake: String = "",
+    val interruptSpeaker: Boolean = false,
+    val sleepTimer: Boolean = false,
+    val sendPlace: Boolean = false,
+    val sideBySide: Boolean = false,
+    val answerLength: AnswerLength = AnswerLength.NORMAL,
     val filesVoice: Boolean = false,
     /** Month and day, such as "03-05". */
     val birthday: String? = null,
@@ -377,6 +390,11 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[ownText(PRACTICES)] = new.practices
             saved[EDGE_GLOW] = new.edgeGlow
             saved[ownText(OWN_WAKE)] = new.ownWake
+            saved[INTERRUPT_SPEAKER] = new.interruptSpeaker
+            saved[SLEEP_TIMER] = new.sleepTimer
+            saved[SEND_PLACE] = new.sendPlace
+            saved[SIDE_BY_SIDE] = new.sideBySide
+            saved[ownText(ANSWER_LENGTH)] = new.answerLength.name
             saved[FILES_VOICE] = new.filesVoice
             put(ownText(BIRTHDAY), new.birthday)
             saved[SOUNDS] = new.sounds
@@ -537,6 +555,11 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             practices = saved[ownText(PRACTICES)] ?: defaults.practices,
             edgeGlow = saved[EDGE_GLOW] ?: defaults.edgeGlow,
             ownWake = saved[ownText(OWN_WAKE)] ?: defaults.ownWake,
+            interruptSpeaker = saved[INTERRUPT_SPEAKER] ?: defaults.interruptSpeaker,
+            sleepTimer = saved[SLEEP_TIMER] ?: defaults.sleepTimer,
+            sendPlace = saved[SEND_PLACE] ?: defaults.sendPlace,
+            sideBySide = saved[SIDE_BY_SIDE] ?: defaults.sideBySide,
+            answerLength = AnswerLength.entries.find { it.name == saved[ownText(ANSWER_LENGTH)] } ?: defaults.answerLength,
             filesVoice = saved[FILES_VOICE] ?: defaults.filesVoice,
             celebrations = saved[CELEBRATIONS] ?: defaults.celebrations,
             birthday = saved[ownText(BIRTHDAY)],
@@ -650,6 +673,11 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val PRACTICES = stringPreferencesKey("practices")
         val EDGE_GLOW = booleanPreferencesKey("edge_glow")
         val OWN_WAKE = stringPreferencesKey("own_wake")
+        val INTERRUPT_SPEAKER = booleanPreferencesKey("interrupt_speaker")
+        val SLEEP_TIMER = booleanPreferencesKey("sleep_timer")
+        val SEND_PLACE = booleanPreferencesKey("send_place")
+        val SIDE_BY_SIDE = booleanPreferencesKey("side_by_side")
+        val ANSWER_LENGTH = stringPreferencesKey("answer_length")
         val FILES_VOICE = booleanPreferencesKey("files_voice")
         val CELEBRATIONS = booleanPreferencesKey("celebrations")
         val BIRTHDAY = stringPreferencesKey("birthday")

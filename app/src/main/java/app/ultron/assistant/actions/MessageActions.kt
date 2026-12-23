@@ -199,6 +199,8 @@ class SendActions @Inject constructor(
     private val device: DeviceState,
     private val driving: app.ultron.assistant.core.drive.DrivingState = app.ultron.assistant.core.drive.DrivingState(),
     private val style: app.ultron.assistant.core.mind.WritingStyle? = null,
+    private val where: app.ultron.assistant.core.info.WhereIAm? = null,
+    private val settings: SettingsStore? = null,
 ) : ActionGroup {
     private val contact = text("contact", "למי", "A contact's name, or a number")
     private val appName = text("app", "באיזו אפליקציה", "One of: whatsapp, sms, telegram. WhatsApp when left out", required = false)
@@ -267,6 +269,18 @@ class SendActions @Inject constructor(
                 val draft = style?.draft(arguments.text("about")) ?: return@prepare rejected("זה לא זמין.", "This is not available.")
                 val hint = if (draft.note) LocalizedText("", "") else LocalizedText("\nעוד לא למדתי את הסגנון שלך: הגדרות > תוספות חכמות.", "\nI do not know your style yet: Settings > Smart extras.")
                 choose(Arguments(arguments + ("message" to draft.text))) { name, app -> LocalizedText("לשלוח ל-$name ב-${app.hebrew}: \"${draft.text}\"?${hint.hebrew}", "Send to $name with ${app.english}: \"${draft.text}\"?${hint.english}") }
+            },
+        ) { chosen -> deliver(chosen) },
+        action(
+            "location_send", "שליחת המיקום שלי", "Sends a map link to where the phone is now to one person. The user sees the place and the person first",
+            contact, appName, knownNumber, permissions = setOf(AppPermission.LOCATION), unlock = true, confirm = true,
+            prepare = prepare@{ arguments ->
+                if (where == null || settings?.current()?.sendPlace != true) return@prepare rejected("קודם מפעילים את \"שליחת המיקום שלי\" בהגדרות > תוספות חכמות.", "First turn on \"Send my location\" in Settings > Smart extras.")
+                val place = where.find() ?: return@prepare rejected("לא מצאתי איפה הטלפון. אולי המיקום כבוי.", "I could not find where the phone is. Location may be off.")
+                val street = where.address(place, Language.HEBREW); val english = where.address(place, Language.ENGLISH) ?: street
+                val about = if (where.precise) LocalizedText("", "") else LocalizedText(" זה מיקום משוער, עד כ-2 קילומטר.", " This is approximate, within about 2 kilometers.")
+                val spot = LocalizedText(street ?: "כתובת לא ידועה, ${where.link(place)}", english ?: "address unknown, ${where.link(place)}")
+                choose(Arguments(arguments.values + ("message" to where.link(place)))) { name, app -> LocalizedText("לשלוח ל-$name ב-${app.hebrew} את המיקום שלך: ${spot.hebrew}?${about.hebrew}", "Send $name your location with ${app.english}: ${spot.english}?${about.english}") }
             },
         ) { chosen -> deliver(chosen) },
         action(

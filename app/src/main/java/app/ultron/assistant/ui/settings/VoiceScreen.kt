@@ -104,6 +104,14 @@ fun VoiceScreen(onBack: () -> Unit, viewModel: AssistantViewModel = hiltViewMode
             SwitchRow(R.string.voice_interrupt, R.string.voice_interrupt_note, settings.interruptByVoice) { on ->
                 viewModel.change { it.copy(interruptByVoice = on) }
             }
+            if (settings.interruptByVoice) SwitchRow(R.string.interrupt_speaker, R.string.interrupt_speaker_note, settings.interruptSpeaker) { on -> viewModel.change { it.copy(interruptSpeaker = on) } }
+            Text(stringResource(R.string.length_title))
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                app.ultron.assistant.core.settings.AnswerLength.entries.zip(listOf(R.string.length_normal, R.string.length_short, R.string.length_long, R.string.length_only)).forEach { (one, name) ->
+                    androidx.compose.material3.FilterChip(settings.answerLength == one, { viewModel.change { it.copy(answerLength = one) } }, { Text(stringResource(name)) })
+                }
+            }
+            Hint(stringResource(R.string.length_note))
             val rate = stringResource(R.string.voice_rate, String.format(Locale.ROOT, "%.1f", settings.speechRate))
             Text(rate)
             Slider(
