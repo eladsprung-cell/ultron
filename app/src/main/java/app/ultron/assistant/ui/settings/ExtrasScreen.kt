@@ -191,6 +191,10 @@ fun ExtrasScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: Assistan
             BigButton(R.string.datause_open, enabled = settings.dataOn) { open("data_use") }
             SwitchRow(R.string.translatein_title, R.string.translatein_note, settings.translateIn) { on -> viewModel.change { it.copy(translateIn = on) } }
             BigButton(R.string.translatein_open, enabled = settings.translateIn) { open("translate_from") }
+            SwitchRow(R.string.popups_title, R.string.popups_note, settings.popupLook) { on -> viewModel.change { it.copy(popupLook = on) } }
+            SwitchRow(R.string.screencall_title, R.string.screencall_note, settings.screenCall) { on -> viewModel.change { it.copy(screenCall = on) } }
+            SwitchRow(R.string.mutes_title, R.string.mutes_note, settings.mutesOn) { on -> viewModel.change { it.copy(mutesOn = on) } }
+            SwitchRow(R.string.meetalarm_title, R.string.meetalarm_note, settings.meetingAlarm) { on -> viewModel.change { it.copy(meetingAlarm = on) } }
             SwitchRow(R.string.sleep_title, R.string.sleep_note, settings.sleepTimer) { on -> viewModel.change { it.copy(sleepTimer = on) } }
             SwitchRow(R.string.myplace_title, R.string.myplace_note, settings.sendPlace) { on -> viewModel.change { it.copy(sendPlace = on) } }
             SwitchRow(R.string.pair_title, R.string.pair_note, settings.sideBySide) { on -> viewModel.change { it.copy(sideBySide = on) } }

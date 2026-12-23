@@ -1,0 +1,27 @@
+# Muting one chat. Read after everything about sound, because "mute the phone" is not a chat.
+
+[chat_mute]
+en (mute|silence) [the] {chat:name} (chat|group) for {seconds:duration}
+en (mute|silence) [the] {chat:name} (chat|group)
+en (mute|silence) [the] (chat|group) {chat:name} for {seconds:duration}
+en (mute|silence) [the] (chat|group) {chat:name}
+en (mute|silence) {chat:name} for {seconds:duration}
+en (mute|silence) {chat:name}
+he (תשתיק|תשתיקי|השתק|השתיקי) [את] (הקבוצה|הצ'אט|הצאט|השיחה) [של|עם] {chat:name} ל{seconds:duration}
+he (תשתיק|תשתיקי|השתק|השתיקי) [את] (הקבוצה|הצ'אט|הצאט|השיחה) [של|עם] {chat:name}
+he (תשתיק|תשתיקי|השתק|השתיקי) [את] קבוצת {chat:name} ל{seconds:duration}
+he (תשתיק|תשתיקי|השתק|השתיקי) [את] קבוצת {chat:name}
+he (תשתיק|תשתיקי|השתק|השתיקי) [את] {chat:name} ל{seconds:duration}
+he (תשתיק|תשתיקי|השתק|השתיקי) [את] {chat:name}
+
+[chat_unmute]
+en unmute [the] {chat:name} (chat|group)
+en unmute [the] (chat|group) {chat:name}
+en unmute {chat:name}
+he (תבטל|תבטלי|בטל|בטלי) [את] ההשתקה של [קבוצת|הקבוצה|הצ'אט|הצאט] {chat:name}
+he (תחזיר|תחזירי) [את] ההתראות של [קבוצת|הקבוצה|הצ'אט|הצאט] {chat:name}
+
+[chat_mutes]
+en (which|what) (chats|groups) are muted
+en whats muted
+he (אילו|איזה|מה) [צ'אטים|צאטים|קבוצות] (מושתק|מושתקים|מושתקות)

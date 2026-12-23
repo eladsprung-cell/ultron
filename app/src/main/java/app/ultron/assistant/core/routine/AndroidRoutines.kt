@@ -84,8 +84,8 @@ class AndroidRoutineHardware @Inject constructor(@param:ApplicationContext priva
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel("routines", words.getString(R.string.routines), NotificationManager.IMPORTANCE_DEFAULT))
         val open = if (ask == null) openApp(context) else PendingIntent.getActivity(context, ask.hashCode(), Intent(context, UltronActivity::class.java).putExtra(EXTRA_ASK, ask).putExtra(EXTRA_TOKEN, token(context)), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        manager.notify("routine-${routine.id}-${ask.orEmpty()}", 0, NotificationCompat.Builder(context, "routines").setSmallIcon(R.drawable.ic_lists).setContentTitle(routine.name).setContentText(text)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(text)).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setContentIntent(open).setAutoCancel(true).build())
+        manager.notify("routine-${routine.id}-${ask.orEmpty()}", 0, app.ultron.assistant.ui.quick.Popups.dress(NotificationCompat.Builder(context, "routines").setStyle(NotificationCompat.BigTextStyle().bigText(text)), context, routine.name, text).setSmallIcon(R.drawable.ic_lists).setContentTitle(routine.name).setContentText(text)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setContentIntent(open).setAutoCancel(true).build())
     }
 
     companion object {

@@ -686,3 +686,14 @@ Nothing here was tried on a phone. All of it is **built but not tested yet**: it
 | Touch sparks | working | Built but not tested yet. Nothing runs while no spark is on the screen |
 | Data usage | working | Built but not tested yet. From the 1st of the month. A mobile company may count from another day |
 | Translate incoming messages | working | Built but not tested yet. ML Kit on the phone. Nothing is translated on a locked phone |
+
+## Stage 36 - Styled notifications, calling a number on the screen, muting a chat, alarm before the first meeting (2.16.0, not released)
+
+Nothing here was tried on a phone. All of it is **built but not tested yet**: it compiles, and the tests, lint, pictures and the signed APK are still open. Quick check on the computer: 40 sentences were read, and the new commands do not take over "mute the phone" or "call Dani".
+
+| Feature | Status | Notes |
+|---|---|---|
+| Notifications in Ultron's style | limited | Built but not tested yet. Since Android 12 every custom layout sits inside Android's own frame. Reminders, routines and alerts get the layout. Timers and ringing alarms get only the core and color, because the running clock and the big Stop button belong to the standard one. With text above 130% the standard layout stays |
+| Call a number on the screen | working | Built but not tested yet. The text of the screen first, then digits in a picture (ML Kit). Not on private, banking or password screens |
+| Mute a chat | limited | Built but not tested yet. Android lets an ordinary app change no other app's channels. So notifications of the chat are snoozed until the end. A short sound may be heard, and what already waits cannot be brought back early. Only chats that sent a message are known. SMS chats are not muted |
+| Alarm before my first meeting | working | Built but not tested yet. The repeating rule is checked every evening at 20:00 and after that when Ultron looks again. A meeting added at night, after the last look, may be missed |

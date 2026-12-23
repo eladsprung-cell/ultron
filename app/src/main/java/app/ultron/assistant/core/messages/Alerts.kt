@@ -154,6 +154,7 @@ class UltronNotificationService : NotificationListenerService() {
     @Inject lateinit var driving: app.ultron.assistant.core.drive.Driving
     @Inject lateinit var quiet: SmartQuiet
     @Inject lateinit var ideas: Replies
+    @Inject lateinit var mutes: ChatMutes
     @Inject lateinit var foreign: ForeignMessages
     @Inject lateinit var proactive: app.ultron.assistant.core.routine.Proactive
     @Inject @MainScope lateinit var scope: CoroutineScope
@@ -179,10 +180,11 @@ class UltronNotificationService : NotificationListenerService() {
         val now = alerts.now.value
         scope.launch {
             incoming.save(now)
-            ideas.seen(now)
-            scope.launch { foreign.seen(now) }
+            val loud = mutes.rest(now)
+            ideas.seen(loud)
+            scope.launch { foreign.seen(loud) }
             // The summary has its time, so the alarm that looks at everything must know it.
-            if (quiet.seen(now)) proactive.look()
+            if (quiet.seen(loud)) proactive.look()
         }
     }
 }

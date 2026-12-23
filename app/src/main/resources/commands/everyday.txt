@@ -95,3 +95,28 @@ en when do i [usually] (sleep|go to sleep)
 en show my sleep (times|hours)
 he מתי אני [בדרך כלל] (ישן|ישנה|הולך לישון|הולכת לישון)
 he (תראה|תראי) [לי] [את] שעות השינה שלי
+
+[screen_call]
+en (call|dial|ring) (this|that|the) number [on the screen]
+en (call|dial) the number on (the|my|this) (screen|page)
+he (תתקשר|תתקשרי|התקשר|התקשרי|תחייג|תחייגי|חייג|חייגי) למספר (הזה|שעל המסך|שכתוב כאן|שכתוב פה|שבמסך)
+
+[alarm_first_meeting]
+-> repeat=workdays
+en [wake me|set an alarm] (every|each) (workday|weekday|work day) {seconds:duration} before my first (meeting|event|appointment)
+en (wake me|set an alarm) {seconds:duration} before my first (meeting|event|appointment) (every|each) (workday|weekday|work day)
+he [תעיר אותי|תעירי אותי|תכוון שעון|תכווני שעון] (כל יום עבודה|בכל יום עבודה|בימי עבודה) {seconds:duration} לפני (הפגישה|הישיבה|האירוע) (הראשונה|הראשון) [שלי]
+he (תעיר אותי|תעירי אותי|תכוון שעון|תכווני שעון) {seconds:duration} לפני (הפגישה|הישיבה|האירוע) (הראשונה|הראשון) [שלי] (כל יום עבודה|בכל יום עבודה|בימי עבודה)
+-> repeat=every_day
+en (wake me|set an alarm) {seconds:duration} before my first (meeting|event|appointment) every day
+he (תעיר אותי|תעירי אותי|תכוון שעון|תכווני שעון) {seconds:duration} לפני (הפגישה|הישיבה|האירוע) (הראשונה|הראשון) [שלי] כל יום
+-> day=today
+en (wake me [up]|set an alarm) {seconds:duration} before my first (meeting|event|appointment) today
+he (תעיר אותי|תעירי אותי|תכוון שעון|תכווני שעון) {seconds:duration} לפני (הפגישה|הישיבה|האירוע) (הראשונה|הראשון) [שלי] היום
+-> day=tomorrow
+en (wake me [up]|set an alarm) {seconds:duration} before my first (meeting|event|appointment) [tomorrow]
+he (תעיר אותי|תעירי אותי|תכוון שעון|תכווני שעון|תכוון לי שעון|תכווני לי שעון) {seconds:duration} לפני (הפגישה|הישיבה|האירוע) (הראשונה|הראשון) [שלי] [מחר]
+
+[alarm_first_meeting_end]
+en (stop|cancel|end) the (alarm|alarms|rule) before my first meeting
+he (תבטל|תבטלי|תפסיק|תפסיקי) [את] (השעון|השעונים|הכלל) לפני הפגישה הראשונה

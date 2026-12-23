@@ -266,22 +266,25 @@ class CallActions @Inject constructor(
             "call_contact", "שיחת טלפון", "Calls a contact or a phone number", text("contact", "שם או מספר", "A contact's name, or a number"),
             permissions = setOf(AppPermission.PHONE), unlock = true, confirm = true, prepare = ::choose,
         ) { chosen ->
-            val number = chosen.text("number")
-            val name = chosen.text("contact")
-            val emergency = runCatching { context.getSystemService(TelephonyManager::class.java).isEmergencyNumber(number) }.getOrDefault(false)
-            val intent = Intent(if (emergency) Intent.ACTION_DIAL else Intent.ACTION_CALL, android.net.Uri.fromParts("tel", number, null))
-            when {
-                !context.launch(intent) -> NotOpened
-                emergency -> done(
-                    "אנדרואיד לא נותן לאפליקציות לחייג למספרי חירום. המספר על המסך, צריך ללחוץ על כפתור החיוג.",
-                    "Android does not let apps call emergency numbers. The number is on the screen, press the call button.",
-                )
-                else -> done("מתקשר אל $name.", "Calling $name.")
-            }
+            dial(context, chosen.text("contact"), chosen.text("number"))
         },
         action("find_phone", "איפה הטלפון", "Rings loudly, vibrates and flashes until stopped, so the user can find the phone") {
             RingService.find(context)
             done("אני כאן! אומרים \"עצור\" או נוגעים בעצירה כדי להפסיק.", "I am here! Say \"stop\" or tap Stop to end this.")
         },
     )
+}
+
+/** Starts a call. Android gives emergency numbers only to the user's own finger. */
+internal fun dial(context: Context, name: String, number: String): ActionResult {
+    val emergency = runCatching { context.getSystemService(TelephonyManager::class.java).isEmergencyNumber(number) }.getOrDefault(false)
+    val intent = Intent(if (emergency) Intent.ACTION_DIAL else Intent.ACTION_CALL, android.net.Uri.fromParts("tel", number, null))
+    return when {
+        !context.launch(intent) -> NotOpened
+        emergency -> done(
+            "אנדרואיד לא נותן לאפליקציות לחייג למספרי חירום. המספר על המסך, צריך ללחוץ על כפתור החיוג.",
+            "Android does not let apps call emergency numbers. The number is on the screen, press the call button.",
+        )
+        else -> done("מתקשר אל $name.", "Calling $name.")
+    }
 }

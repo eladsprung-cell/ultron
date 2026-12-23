@@ -90,7 +90,7 @@ class AndroidAlertBox @Inject constructor(@param:ApplicationContext private val 
     override fun show(id: String, text: String, sound: Boolean, open: String?) {
         val channel = if (sound) "proactive" else "proactive_quiet"
         notifications.createNotificationChannel(NotificationChannel(channel, context.inAppLanguage().getString(if (sound) R.string.proactive else R.string.proactive_quiet), if (sound) NotificationManager.IMPORTANCE_HIGH else NotificationManager.IMPORTANCE_LOW))
-        notifications.notify("proactive-$id", 0, NotificationCompat.Builder(context, channel).setSmallIcon(R.drawable.ic_lists).setContentTitle(text).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setContentIntent(if (open == null) openApp(context) else PendingIntent.getActivity(context, id.hashCode(), Intent(context, app.ultron.assistant.UltronActivity::class.java).putExtra(app.ultron.assistant.UltronActivity.EXTRA_OPEN, open), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)).setAutoCancel(true).build())
+        notifications.notify("proactive-$id", 0, app.ultron.assistant.ui.quick.Popups.dress(NotificationCompat.Builder(context, channel), context, text).setSmallIcon(R.drawable.ic_lists).setContentTitle(text).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setContentIntent(if (open == null) openApp(context) else PendingIntent.getActivity(context, id.hashCode(), Intent(context, app.ultron.assistant.UltronActivity::class.java).putExtra(app.ultron.assistant.UltronActivity.EXTRA_OPEN, open), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)).setAutoCancel(true).build())
     }
 
     override fun suggest(id: String, who: String, answers: List<Pair<String, String>>) {
@@ -149,6 +149,7 @@ class Proactive @Inject constructor(
     private val dates: app.ultron.assistant.core.handy.KeptDates? = null,
     private val icon: dagger.Lazy<app.ultron.assistant.core.looks.AppIcon>? = null,
     private val sleep: app.ultron.assistant.core.handy.SleepTimes? = null,
+    private val meeting: app.ultron.assistant.core.schedule.FirstMeeting? = null,
 ) {
     /** What was already said, with the time. */
     private val said = context.getSharedPreferences("proactive", Context.MODE_PRIVATE)
@@ -165,11 +166,15 @@ class Proactive @Inject constructor(
         // Also when it was just turned off, to bring the normal icon back.
         icon?.get()?.look()
         // With all alerts off, the phone need not wake up for them.
-        if (!set.sleepLearn && !set.iconFollows && !set.alertMeetings && !set.alertBattery && !set.alertFlights && !set.shabbatMode && !set.askHow && !set.diary && !set.dailyTip && !set.practicesOn && !set.datesOn && (quiet?.get()?.next ?: 0L) == 0L) return@withLock box.stopLooking()
+        if (!(set.meetingAlarm && set.meetingRule.isNotEmpty()) && !set.sleepLearn && !set.iconFollows && !set.alertMeetings && !set.alertBattery && !set.alertFlights && !set.shabbatMode && !set.askHow && !set.diary && !set.dailyTip && !set.practicesOn && !set.datesOn && (quiet?.get()?.next ?: 0L) == 0L) return@withLock box.stopLooking()
         val time = LocalDateTime.ofInstant(Instant.ofEpochMilli(now.millis()), ZoneId.systemDefault())
         var next = time.plusHours(1)
         var exact = false
         diary?.get()?.write(texts.screenLanguage)
+        if (set.meetingAlarm && set.meetingRule.isNotEmpty() && !gate.kids) {
+            meeting?.check()?.let { box.show("first-meeting", it.inLanguage(texts.screenLanguage), sound = goodMoment(), open = null) }
+            time.toLocalDate().atTime(app.ultron.assistant.core.schedule.FirstMeeting.EVENING, 0).let { if (it > time && it < next) { next = it; exact = true } }
+        }
         if (set.sleepLearn && goodMoment()) sleep?.look()?.let { hours ->
             sleep.asked(hours)
             offer("sleep-times", LocalizedText("נראה שהשינה היא בערך מ-${hours.first} עד ${hours.second}. להיות בשקט בשעות האלה?", "Looks like you sleep from about ${hours.first} to ${hours.second}. Stay quiet then?"), "sleep_times")

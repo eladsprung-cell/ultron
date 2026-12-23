@@ -156,6 +156,13 @@ Version 2.15.0, when it is published:
 - Look at the new titles and touch the screen. Ask how much data you used. Get a message in another language.
 - After a week, answer the question about your sleep.
 
+Version 2.16.0, when it is published:
+
+- Look at a reminder's notification, also on a locked phone.
+- Open a web page with a phone number and say "call this number".
+- Mute a group for 5 minutes. Say whether a short sound was heard.
+- Set an alarm before tomorrow's first meeting.
+
 ## Work in your other repositories
 
 - Paste the prompts from `docs/MY_APPS.md` into שירינוש, FreeMusicPlayer and the two runner games.

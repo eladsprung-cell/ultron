@@ -272,6 +272,13 @@ data class UltronSettings(
     val noteApp: String = "",
     val translateApps: Set<String> = emptySet(),
     val translatePeople: Set<String> = emptySet(),
+    val popupLook: Boolean = false,
+    val screenCall: Boolean = false,
+    val mutesOn: Boolean = false,
+    val meetingAlarm: Boolean = false,
+    val meetingRule: String = "",
+    val meetingMade: String = "",
+    val mutedChats: String = "",
     val filesVoice: Boolean = false,
     /** Month and day, such as "03-05". */
     val birthday: String? = null,
@@ -528,6 +535,13 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[TRANSLATE_PEOPLE] = new.translatePeople
             saved[ownText(SLEEP_NIGHTS)] = new.sleepNights
             saved[ownText(SLEEP_ASKED)] = new.sleepAsked
+            saved[POPUP_LOOK] = new.popupLook
+            saved[SCREEN_CALL] = new.screenCall
+            saved[MUTES_ON] = new.mutesOn
+            saved[MEETING_ALARM] = new.meetingAlarm
+            saved[MUTED_CHATS] = new.mutedChats
+            saved[ownText(MEETING_RULE)] = new.meetingRule
+            saved[ownText(MEETING_MADE)] = new.meetingMade
             saved[FILES_VOICE] = new.filesVoice
             put(ownText(BIRTHDAY), new.birthday)
             saved[SOUNDS] = new.sounds
@@ -757,6 +771,13 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             translatePeople = saved[TRANSLATE_PEOPLE] ?: defaults.translatePeople,
             sleepNights = saved[ownText(SLEEP_NIGHTS)] ?: defaults.sleepNights,
             sleepAsked = saved[ownText(SLEEP_ASKED)] ?: defaults.sleepAsked,
+            popupLook = saved[POPUP_LOOK] ?: defaults.popupLook,
+            screenCall = saved[SCREEN_CALL] ?: defaults.screenCall,
+            mutesOn = saved[MUTES_ON] ?: defaults.mutesOn,
+            meetingAlarm = saved[MEETING_ALARM] ?: defaults.meetingAlarm,
+            mutedChats = saved[MUTED_CHATS] ?: defaults.mutedChats,
+            meetingRule = saved[ownText(MEETING_RULE)] ?: defaults.meetingRule,
+            meetingMade = saved[ownText(MEETING_MADE)] ?: defaults.meetingMade,
             filesVoice = saved[FILES_VOICE] ?: defaults.filesVoice,
             celebrations = saved[CELEBRATIONS] ?: defaults.celebrations,
             birthday = saved[ownText(BIRTHDAY)],
@@ -939,6 +960,13 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val NOTE_APP = stringPreferencesKey("note_app")
         val TRANSLATE_APPS = stringSetPreferencesKey("translate_apps")
         val TRANSLATE_PEOPLE = stringSetPreferencesKey("translate_people")
+        val POPUP_LOOK = booleanPreferencesKey("popup_look")
+        val SCREEN_CALL = booleanPreferencesKey("screen_call")
+        val MUTES_ON = booleanPreferencesKey("mutes_on")
+        val MEETING_ALARM = booleanPreferencesKey("meeting_alarm")
+        val MEETING_RULE = stringPreferencesKey("meeting_rule")
+        val MEETING_MADE = stringPreferencesKey("meeting_made")
+        val MUTED_CHATS = stringPreferencesKey("muted_chats")
         val FILES_VOICE = booleanPreferencesKey("files_voice")
         val CELEBRATIONS = booleanPreferencesKey("celebrations")
         val BIRTHDAY = stringPreferencesKey("birthday")

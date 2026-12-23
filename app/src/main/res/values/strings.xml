@@ -1742,4 +1742,15 @@
     <string name="privacy_translatein">The message is translated on the phone and not kept. Only the language file comes from Google. On a locked phone nothing is translated.</string>
     <string name="perm_usage_title">Usage access</string>
     <string name="perm_usage_reason">For data usage and for learning when you sleep. Without it, only these two are off.</string>
+    <string name="popups_title">Notifications in Ultron\'s style</string>
+    <string name="popups_note">The core and its color in reminders, timers, routines and alerts. Limited: Android keeps its own frame around them. With very large text the normal layout stays.</string>
+    <string name="screencall_title">Call a number on the screen</string>
+    <string name="screencall_note">\"Call this number\" on a website, a message or a picture. He says the number and calls only after your yes. Not on private or banking screens.</string>
+    <string name="privacy_screencall">The screen is read once, on the phone, only when you ask. The numbers are not kept or sent.</string>
+    <string name="mutes_title">Mute chats by voice</string>
+    <string name="mutes_note">\"Mute the family group for 8 hours\", \"unmute Dani\". Limited: messages wait aside and come back at the end, but a short sound may be heard when one arrives. The chat itself does not change.</string>
+    <string name="privacy_mutes">Kept on the phone: the names of the muted chats and until when. Messages are held by Android, not by Ultron.</string>
+    <string name="meetalarm_title">Alarm before my first meeting</string>
+    <string name="meetalarm_note">\"Wake me an hour before my first meeting tomorrow\", or every workday. Then he checks each evening and says if the alarm moved.</string>
+    <string name="privacy_meetalarm">The calendar is read on the phone. Kept: how long before, the days, and the time of the last alarm. Nothing is sent.</string>
 </resources>

@@ -30,6 +30,7 @@ class UltronApplication : Application() {
     @Inject lateinit var leaving: Lazy<app.ultron.assistant.core.transit.LeaveAlerts>
     @Inject lateinit var friends: Lazy<app.ultron.assistant.core.friends.FriendLink>
     @Inject lateinit var sounds: Lazy<app.ultron.assistant.ui.quick.Sounds>
+    @Inject lateinit var popups: Lazy<app.ultron.assistant.ui.quick.Popups>
     @Inject lateinit var haptics: Lazy<app.ultron.assistant.ui.quick.Haptics>
     @Inject lateinit var gestures: Lazy<app.ultron.assistant.core.gesture.Gestures>
     @Inject lateinit var rings: Lazy<app.ultron.assistant.ui.core.TimerRings>
@@ -64,6 +65,7 @@ class UltronApplication : Application() {
         charge.get().begin()
         sounds.get().begin()
         haptics.get().begin()
+        popups.get().begin()
         gestures.get().begin()
         rings.get().begin()
         scope.launch { profile.get().id.collect { engine.get().startOverForNewPerson() } }

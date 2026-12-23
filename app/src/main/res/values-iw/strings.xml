@@ -1739,4 +1739,15 @@
     <string name="privacy_translatein">ההודעה מתורגמת בטלפון ולא נשמרת. רק קובץ השפה מגיע מ-Google. בטלפון נעול שום דבר לא מתורגם.</string>
     <string name="perm_usage_title">גישה לנתוני שימוש</string>
     <string name="perm_usage_reason">לשאלות על הגלישה וללימוד שעות השינה. בלי זה רק שני אלה כבויים.</string>
+    <string name="popups_title">התראות בעיצוב של אולטרון</string>
+    <string name="popups_note">הליבה והצבע שלה בתזכורות, טיימרים, שגרות והתראות. מוגבל: אנדרואיד שומר על המסגרת שלו מסביב. עם טקסט גדול מאוד נשאר המבנה הרגיל.</string>
+    <string name="screencall_title">שיחה למספר שעל המסך</string>
+    <string name="screencall_note">\"תתקשר למספר הזה\" באתר, בהודעה או בתמונה. הוא אומר את המספר ומתקשר רק אחרי כן. לא במסכים פרטיים או של בנקים.</string>
+    <string name="privacy_screencall">המסך נקרא פעם אחת, בטלפון, ורק כשמבקשים. המספרים לא נשמרים ולא נשלחים.</string>
+    <string name="mutes_title">השתקת צ\'אטים בקול</string>
+    <string name="mutes_note">\"תשתיק את קבוצת המשפחה ל-8 שעות\", \"תבטל את ההשתקה של דני\". מוגבל: ההודעות מחכות בצד וחוזרות בסוף, אבל אולי יישמע צליל קצר כשהודעה מגיעה. הצ\'אט עצמו לא משתנה.</string>
+    <string name="privacy_mutes">נשמרים בטלפון: שמות הצ\'אטים המושתקים ועד מתי. את ההודעות מחזיק אנדרואיד, לא אולטרון.</string>
+    <string name="meetalarm_title">שעון לפני הפגישה הראשונה</string>
+    <string name="meetalarm_note">\"תעיר אותי שעה לפני הפגישה הראשונה שלי מחר\", או בכל יום עבודה. אז הוא בודק כל ערב ואומר אם השעון זז.</string>
+    <string name="privacy_meetalarm">היומן נקרא בטלפון. נשמרים: כמה זמן לפני, הימים, והשעה של השעון האחרון. שום דבר לא נשלח.</string>
 </resources>

@@ -14,6 +14,7 @@ import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import app.ultron.assistant.ui.quick.Popups
 import app.ultron.assistant.UltronActivity
 import app.ultron.assistant.R
 import app.ultron.assistant.di.MainScope
@@ -95,7 +96,7 @@ class AndroidScheduleNotifier @Inject constructor(@ApplicationContext context: C
         } else {
             builder.setContentText(context.getString(R.string.timer_paused, clockText(paused)))
         }
-        manager.notify(tag(timer.id), 0, builder.build())
+        manager.notify(tag(timer.id), 0, Popups.dress(builder, app).build())
     }
 
     override fun hide(id: Long) = manager.cancel(tag(id), 0)
@@ -105,7 +106,7 @@ class AndroidScheduleNotifier @Inject constructor(@ApplicationContext context: C
         val time = DateFormat.getTimeFormat(context).format(Date(item.at))
         manager.notify(
             tag(item.id) + "missed", 0,
-            builder(context).setContentTitle(item.title(context)).setContentText(context.getString(R.string.ring_missed, time)).build(),
+            Popups.dress(builder(context), app, item.title(context), context.getString(R.string.ring_missed, time)).setContentTitle(item.title(context)).setContentText(context.getString(R.string.ring_missed, time)).build(),
         )
     }
 
@@ -114,7 +115,7 @@ class AndroidScheduleNotifier @Inject constructor(@ApplicationContext context: C
         val context = app.inAppLanguage()
         manager.notify(
             tag(item.id) + "reminder", 0,
-            builder(context).setContentTitle(item.title(context)).setContentText(context.getString(R.string.ring_reminder))
+            Popups.dress(builder(context), app, item.title(context), context.getString(R.string.ring_reminder)).setContentTitle(item.title(context)).setContentText(context.getString(R.string.ring_reminder))
                 .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
                 .apply { if (follow) addAction(0, context.getString(R.string.follow_done), action(item, RingReceiver.DONE)) }
                 .addAction(0, context.getString(R.string.ring_snooze), action(item, RingReceiver.SNOOZE))
@@ -161,7 +162,7 @@ class AndroidScheduleNotifier @Inject constructor(@ApplicationContext context: C
             builder.addAction(0, context.getString(if (item?.kind == Kind.TIMER) R.string.ring_minute else R.string.ring_snooze), more)
         }
         // "Silent" also hides the pop-up, so the channel itself has no sound instead.
-        return builder.setSilent(false).setOnlyAlertOnce(true).build()
+        return Popups.dress(builder, app).setSilent(false).setOnlyAlertOnce(true).build()
     }
 
     private fun tag(id: Long) = "schedule-$id"
