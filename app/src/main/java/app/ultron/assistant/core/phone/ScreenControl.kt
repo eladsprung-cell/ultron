@@ -143,6 +143,7 @@ class UltronAccessibilityService : AccessibilityService() {
     @Inject lateinit var wake: Wake
     @Inject lateinit var dictation: DictationWindow
     @Inject lateinit var floating: app.ultron.assistant.ui.core.FloatingCore
+    @Inject lateinit var glow: app.ultron.assistant.ui.core.EdgeGlow
     @Inject lateinit var apps: dagger.Lazy<app.ultron.assistant.core.mind.AppWatch>
     @Inject lateinit var notes: NoteWindow
     @Inject lateinit var tasks: TaskWindow
@@ -157,6 +158,7 @@ class UltronAccessibilityService : AccessibilityService() {
         control.service = this
         dictation.attach(this)
         floating.attach(this)
+        glow.attach(this)
         notes.attach(this)
         tasks.attach(this)
         saved.attach(this)
@@ -170,6 +172,7 @@ class UltronAccessibilityService : AccessibilityService() {
     override fun onUnbind(intent: android.content.Intent?): Boolean {
         dictation.detach()
         floating.detach()
+        glow.detach()
         notes.detach()
         tasks.detach()
         saved.detach()

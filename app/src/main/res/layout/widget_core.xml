@@ -46,6 +46,12 @@
             android:interpolator="@android:anim/linear_interpolator"
             android:visibility="gone" />
         <ImageView
+            android:id="@+id/form"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            android:visibility="gone" />
+        <ImageView
             android:id="@+id/mic"
             android:layout_width="56dp" android:layout_height="56dp" android:layout_gravity="center"
             android:background="@drawable/widget_core"

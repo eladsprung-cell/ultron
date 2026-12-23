@@ -7,7 +7,9 @@ import org.json.JSONObject
 
 /** How the rings around the ember are drawn. */
 enum class CoreShape(val title: LocalizedText) {
-    ARCS(LocalizedText("קשתות", "Arcs")), RING(LocalizedText("טבעת", "Ring")), DASHES(LocalizedText("מקטעים", "Dashes")), PETALS(LocalizedText("עלי כותרת", "Petals")), BLADES(LocalizedText("להבים", "Blades"));
+    ARCS(LocalizedText("קשתות", "Arcs")), RING(LocalizedText("טבעת", "Ring")), DASHES(LocalizedText("מקטעים", "Dashes")), PETALS(LocalizedText("עלי כותרת", "Petals")), BLADES(LocalizedText("להבים", "Blades")),
+    /** These take the place of the whole core. */
+    VISOR(LocalizedText("צורה: משקף", "Form: visor")), ORBITS(LocalizedText("צורה: מסלולים", "Form: orbits")), WAVES(LocalizedText("צורה: גלי קול", "Form: sound waves"));
 }
 
 /** The five states, by the same names as CoreState on the screen. */

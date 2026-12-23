@@ -51,6 +51,7 @@ class WakeActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContent {
             UltronTheme {
+                app.ultron.assistant.ui.core.GlowHere(engine)
                 Box(Modifier.fillMaxSize().safeDrawingPadding(), Alignment.Center) {
                     if (show) return@Box app.ultron.assistant.ui.core.BootShow { show = false }
                     if (typing) TypeCard({ typing = false; engine.send(it) }) { finish() } else WakeCard(engine) {

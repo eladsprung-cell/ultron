@@ -89,6 +89,7 @@ class QuickSurfaces @Inject constructor(
     suspend fun draw() = draw(settings.current())
 
     private fun draw(now: UltronSettings) {
+        coreLook = app.ultron.assistant.core.looks.CoreTheme.read(now.coreLook)
         countdowns = if (now.countdownsOn) now.countdowns else ""
         // Some phones, such as those with a work policy, have no widgets at all.
         if (widgets != null) {
@@ -118,6 +119,7 @@ class QuickSurfaces @Inject constructor(
     private var core = CoreState.IDLE
     private var next: Scheduled? = null
     private var countdowns = ""
+    private var coreLook: app.ultron.assistant.core.looks.CoreTheme? = null
     /** Worked out at every drawing, because the days pass without anyone touching the phone. */
     private val waiting get() = app.ultron.assistant.core.handy.Countdowns.run { coming(read(countdowns), java.time.LocalDateTime.now()) }.firstOrNull()
 
@@ -144,6 +146,12 @@ class QuickSurfaces @Inject constructor(
         val words = context.inAppLanguage()
         mapOf(R.id.ring_idle to setOf(CoreState.IDLE, CoreState.ERROR), R.id.ring_listening to setOf(CoreState.LISTENING), R.id.ring_thinking to setOf(CoreState.THINKING), R.id.ring_speaking to setOf(CoreState.SPEAKING))
             .forEach { (ring, states) -> setViewVisibility(ring, if (state in states) View.VISIBLE else View.GONE) }
+        // A form is one still picture for each state, because a widget cannot draw by itself.
+        app.ultron.assistant.ui.core.formPicture(coreLook, state)?.let { picture ->
+            listOf(R.id.ring_idle, R.id.ring_listening, R.id.ring_thinking, R.id.ring_speaking).forEach { setViewVisibility(it, View.GONE) }
+            setImageViewBitmap(R.id.form, picture); setViewVisibility(R.id.form, View.VISIBLE)
+            setInt(R.id.mic, "setBackgroundResource", 0); setImageViewResource(R.id.mic, 0)
+        }
         setTextViewText(R.id.state, words.getString(state.label))
         setTextColor(R.id.state, if (state == CoreState.ERROR) 0xFFFFB454.toInt() else 0xFFE8E8EA.toInt())
         setContentDescription(R.id.mic, words.getString(state.label) + ". " + words.getString(R.string.tile_talk))

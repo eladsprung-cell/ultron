@@ -188,6 +188,7 @@ data class UltronSettings(
     val autoScroll: Boolean = false,
     val findApps: Boolean = false,
     val practices: String = "",
+    val edgeGlow: Boolean = false,
     val filesVoice: Boolean = false,
     /** Month and day, such as "03-05". */
     val birthday: String? = null,
@@ -373,6 +374,7 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[AUTO_SCROLL] = new.autoScroll
             saved[FIND_APPS] = new.findApps
             saved[ownText(PRACTICES)] = new.practices
+            saved[EDGE_GLOW] = new.edgeGlow
             saved[FILES_VOICE] = new.filesVoice
             put(ownText(BIRTHDAY), new.birthday)
             saved[SOUNDS] = new.sounds
@@ -531,6 +533,7 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             autoScroll = saved[AUTO_SCROLL] ?: defaults.autoScroll,
             findApps = saved[FIND_APPS] ?: defaults.findApps,
             practices = saved[ownText(PRACTICES)] ?: defaults.practices,
+            edgeGlow = saved[EDGE_GLOW] ?: defaults.edgeGlow,
             filesVoice = saved[FILES_VOICE] ?: defaults.filesVoice,
             celebrations = saved[CELEBRATIONS] ?: defaults.celebrations,
             birthday = saved[ownText(BIRTHDAY)],
@@ -642,6 +645,7 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val AUTO_SCROLL = booleanPreferencesKey("auto_scroll")
         val FIND_APPS = booleanPreferencesKey("find_apps")
         val PRACTICES = stringPreferencesKey("practices")
+        val EDGE_GLOW = booleanPreferencesKey("edge_glow")
         val FILES_VOICE = booleanPreferencesKey("files_voice")
         val CELEBRATIONS = booleanPreferencesKey("celebrations")
         val BIRTHDAY = stringPreferencesKey("birthday")

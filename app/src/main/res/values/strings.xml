@@ -1474,4 +1474,7 @@
     <string name="findapps_note">\"Which app can open PDF?\" Looks only at what is installed, and opens the one you pick.</string>
     <string name="privacy_practice">Kept on the phone, for each person separately, and in your backup. Never sent.</string>
     <string name="privacy_slow">Ultron checks that the screen is not private and that there is more to scroll. Nothing on it is kept or sent.</string>
+    <string name="glow_title">Edge glow</string>
+    <string name="glow_note">The edges of the screen glow while Ultron listens or speaks. Above other apps it needs the accessibility and overlay permissions. Never on private screens, videos or games.</string>
+    <string name="privacy_glow">Ultron checks only whether the screen is private, a video or a game. Nothing is kept or sent.</string>
 </resources>

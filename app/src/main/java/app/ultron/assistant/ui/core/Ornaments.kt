@@ -32,6 +32,7 @@ internal fun DrawScope.shape(shape: CoreShape, radius: Float, color: Color, angl
                 drawPath(Path().apply { moveTo(center.x - radius * 0.05f, center.y - radius * 0.5f); lineTo(center.x + radius * 0.17f, center.y - radius * 0.72f); lineTo(center.x + radius * 0.07f, center.y - radius * 0.5f); close() }, color)
             }
         }
+        else -> Unit // The forms draw everything themselves.
     }
 }
 

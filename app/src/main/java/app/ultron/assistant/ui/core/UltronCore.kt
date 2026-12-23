@@ -85,16 +85,17 @@ fun UltronCore(state: CoreState, modifier: Modifier = Modifier, size: Dp = 220.d
         // A low battery and the night make a resting core dimmer. It never goes dark.
         val light = if (idle) (0.65f + 0.35f * around.battery) * (if (around.night) 0.8f else 1f) else 1f
         glow(radius, color, (0.25f + 0.2f * motion.pulse + 0.35f * motion.level + 0.3f * motion.flare).coerceAtMost(0.85f) * light * ((theme?.glow ?: 1f) * (own?.glow ?: 1f)).coerceAtMost(1.15f))
-        ticks(state, look.personality, radius, color.copy(alpha = light), motion, idle && around.playing)
+        val form = theme?.shape?.isForm == true
+        if (form) form(theme!!.shape, state, radius, color.copy(alpha = light), palette, metal, motion) else ticks(state, look.personality, radius, color.copy(alpha = light), motion, idle && around.playing)
         if (theme == null) arcs(state, look.personality, radius, motion) else {
-            shape(theme.shape, radius, metal, motion.turn * 360f, state == CoreState.ERROR)
+            if (!form) shape(theme.shape, radius, metal, motion.turn * 360f, state == CoreState.ERROR)
             particles(if (look.festive != null) maxOf(theme.particles, look.sparks) else theme.particles, radius, motion.beat, palette.soft)
             look.festive?.let { ornaments(it, radius, motion.beat, color, metal) }
         }
-        if (state == CoreState.SPEAKING) ripples(radius, motion.beat, palette.soft)
+        if (state == CoreState.SPEAKING && !form) ripples(radius, motion.beat, palette.soft)
         if (idle && around.charging) charge(radius, motion.beat, palette.soft)
         if (motion.flare > 0) drawCircle(palette.soft.copy(alpha = 0.6f * motion.flare), radius * (0.4f + 0.55f * (1 - motion.flare)), style = Stroke(radius * 0.02f))
-        ember(state, radius, color, palette.deep, motion)
+        if (!form) ember(state, radius, color, palette.deep, motion)
         if (motion.party > 0) sparks(radius, 1 - motion.party, palette.bright, palette.soft)
     }
     ChargeFill(Modifier.size(size))

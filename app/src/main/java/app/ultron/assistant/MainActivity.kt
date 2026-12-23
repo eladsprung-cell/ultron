@@ -62,6 +62,7 @@ class MainActivity : AppCompatActivity() {
                 val people by profiles.state.collectAsStateWithLifecycle()
                 val setupOpen by setup.open.collectAsStateWithLifecycle()
                 if (people.kids) UltronTheme(Look(living = false)) { KidsScreen() } else if (setupOpen) SetupScreen(setup::finish) else UltronRoot(navigator.wanted, onShown = { navigator.wanted.value = null })
+                app.ultron.assistant.ui.core.GlowHere(engine)
                 if (show.collectAsStateWithLifecycle().value) app.ultron.assistant.ui.core.BootShow { show.value = false }
             }
         }
