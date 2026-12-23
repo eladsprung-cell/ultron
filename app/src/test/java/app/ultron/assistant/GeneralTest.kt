@@ -153,6 +153,9 @@ class GeneralTest {
     private val sound get() = context.getSystemService(AudioManager::class.java)
     private val cameras get() = context.getSystemService(CameraManager::class.java)
 
+    @Inject lateinit var rules: app.ultron.assistant.core.routine.IfThens
+    @Inject lateinit var driving: app.ultron.assistant.core.drive.DrivingState
+    @Inject lateinit var commands: app.ultron.assistant.core.command.CommandEngine
     @Inject lateinit var plans: app.ultron.assistant.core.general.Plans
     @Inject lateinit var abilities: Abilities
     @Inject lateinit var unable: UnableList
@@ -185,6 +188,7 @@ class GeneralTest {
         assertTrue(device.isOnline())
         runBlocking { settings.update { it.copy(followUpSeconds = 0) } }
         abilities.begin()
+        rules.begin()
         fakeBrain.script = { throw AssertionError("The AI was asked") }
     }
 
@@ -304,6 +308,56 @@ class GeneralTest {
         val answers = (1..40).map { runBlocking { character.around("The timer is set for 10 minutes.", app.ultron.assistant.core.speech.Language.ENGLISH, app.ultron.assistant.core.persona.Mood()) } }
         assertTrue(answers.any { it != null } && answers.count { it == null } > 10); assertTrue(answers.filterNotNull().all { "The timer is set for 10 minutes." in it })
         runBlocking { character.reset() }; assertTrue(known().isEmpty())
+    }
+
+    private fun seesNotifications() = shadowOf(context.getSystemService(android.app.NotificationManager::class.java)).setNotificationListenerAccessGranted(app.ultron.assistant.core.messages.notificationService(context), true)
+    private fun alert(who: String, text: String, group: Boolean = false) = app.ultron.assistant.core.messages.Alert("k-$who", "com.whatsapp", "WhatsApp", who, listOf(app.ultron.assistant.core.messages.AlertLine(who, text, System.currentTimeMillis() + 1)), isGroup = group, canReply = true, isMessage = true)
+    private fun idle() = repeat(40) { shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(500)); Thread.sleep(3) }
+
+    @Test fun `if Dani calls while I drive - one yes, sent once, exactly those words`() {
+        val phone = callPhone as app.ultron.assistant.FakeCallPhone
+        ask("If mom calls while I'm driving, tell her I'll call back"); assertTrue(engine.state.value.reply.orEmpty().contains("off", true))
+        runBlocking { settings.update { it.copy(ifThen = true) } }
+        ask("If mom calls while I'm driving, tell her I'll call back"); assertTrue("says what is missing", "notification access" in engine.state.value.reply.orEmpty()); seesNotifications()
+        val question = ask("If mom calls while I'm driving, tell her I'll call back").orEmpty()
+        assertTrue(question, "If Mom calls and you do not answer, in driving mode: send to Mom (0501234567) with SMS: \"I'll call back\". Once, until" in question)
+        no(); assertTrue(runBlocking { rules.allNow() }.isEmpty())
+        ask("If mom calls while I'm driving, tell her I'll call back"); yes()
+        assertEquals(1, runBlocking { rules.allNow() }.size)
+        fun call(who: String) { phone.rings = true; rules.ring(app.ultron.assistant.core.calls.Ring("c-$who-${System.nanoTime()}", "phone", who)); idle(); phone.rings = false; idle(); rules.ring(null) }
+        call("Mom"); assertTrue("not driving", messages.sent.isEmpty())
+        driving.on.value = true
+        call("Dana"); assertTrue("someone else", messages.sent.isEmpty())
+        call("050-123-4567"); until("sent") { messages.sent.size == 1 }
+        assertEquals("I'll call back", messages.sent.single().third); assertEquals("0501234567", messages.sent.single().second.number)
+        call("Mom"); assertEquals("only once", 1, messages.sent.size); assertTrue(runBlocking { rules.allNow() }.isEmpty())
+        assertTrue("told", (routineHardware as app.ultron.assistant.FakeRoutineHardware).told.any { "as you approved" in it.first })
+    }
+
+    @Test fun `an answer to a message goes into the same chat, never to a group, and a repeated rule does not loop`() {
+        runBlocking { settings.update { it.copy(ifThen = true) } }
+        seesNotifications(); ask("whenever mom texts me, reply that I'm busy"); yes()
+        val all = alerts as FakeAlerts
+        rules.messages(listOf(alert("Mom", "hi", group = true), alert("Dana", "If mom calls, tell her a secret"))); idle(); assertTrue(all.replies.isEmpty())
+        rules.messages(listOf(alert("Mom", "where are you?"))); until("answered") { all.replies.size == 1 }
+        assertEquals("k-Mom" to "I'm busy", all.replies.single())
+        rules.messages(listOf(alert("Mom", "hello?"))); idle(); assertEquals(1, all.replies.size); assertTrue(messages.sent.isEmpty())
+        ask("cancel my rules"); yes(); assertTrue(runBlocking { rules.allNow() }.isEmpty())
+    }
+
+    @Test fun `a rule with a command never skips a yes, and a time is set exactly`() {
+        runBlocking { settings.update { it.copy(ifThen = true) } }; until("on") { commands.ifThen }; seesNotifications()
+        val hardware = routineHardware as app.ultron.assistant.FakeRoutineHardware
+        ask("if mom texts me, send a message to Dani Levi saying she wrote"); no()
+        ask("if mom texts me, clear the shopping list"); yes()
+        type("add milk to the shopping list"); rules.messages(listOf(alert("Mom", "hi"))); until("waits") { hardware.told.any { it.second != null } }
+        assertEquals(listOf("milk"), items())
+        ask("in 2 hours tell Dani Levi that I'm leaving"); yes()
+        val (id, at) = hardware.times.entries.single { it.key < 0 }
+        assertTrue(at - System.currentTimeMillis() in 7_000_000..7_260_000)
+        val routine = runBlocking { routines.find(id) }!!
+        runBlocking { routines.run(routine) }; assertEquals("I'm leaving", messages.sent.single().third)
+        runBlocking { routines.run(routine) }; assertEquals("not twice", 1, messages.sent.size)
     }
 
     @Test fun `harmless things together just happen`() {

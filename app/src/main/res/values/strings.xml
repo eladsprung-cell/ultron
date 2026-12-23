@@ -1206,4 +1206,10 @@
     <string name="grow_reset">Forget all of it</string>
     <string name="grow_reset_ask">Delete everything his character picked up?</string>
     <string name="privacy_grow">Names, words and jokes from what you say to Ultron are kept on this phone, for your profile only. He never learns from messages, notifications or the screen. They go to Gemini only if you let memories go there. They are not in a backup.</string>
+    <string name="rules_title">If this happens, do that</string>
+    <string name="rules_note">\"If Dani calls while I\'m driving, tell him I\'ll call back.\" Ultron repeats the exact rule and saves it only after your yes. Then it sends exactly those words to that person without asking again. Usually once, within 24 hours.</string>
+    <string name="rules_off">This is off. When it is on, the rules that are waiting appear here.</string>
+    <string name="rules_none">No rules are waiting.</string>
+    <string name="rules_cancel">Cancel this rule</string>
+    <string name="privacy_rules">A rule is kept on this phone with the person, the exact words and when it ends. To notice it, Ultron looks at who calls and who writes, and keeps nothing of it. Only your own sentence can make a rule, never a message or the screen. Rules are not in a backup and do not go to the cloud.</string>
 </resources>

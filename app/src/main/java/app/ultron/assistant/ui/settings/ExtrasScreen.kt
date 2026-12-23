@@ -53,6 +53,7 @@ fun ExtrasScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: Assistan
         }
         Panel {
             SwitchRow(R.string.habits_title, R.string.habits_note, settings.habits) { on -> viewModel.change { it.copy(habits = on) } }
+            SwitchRow(R.string.rules_title, R.string.rules_note, settings.ifThen) { on -> viewModel.change { it.copy(ifThen = on) } }
             SwitchRow(R.string.grow_title, R.string.grow_note, settings.growing) { on -> viewModel.change { it.copy(growing = on) } }
             SwitchRow(R.string.how_title, R.string.how_note, settings.askHow) { on -> viewModel.change { it.copy(askHow = on) } }
             BigButton(R.string.tab_mind) { open("mind") }

@@ -1,5 +1,6 @@
 package app.ultron.assistant.core.command
 
+import app.ultron.assistant.core.routine.IfThenParser
 import app.ultron.assistant.core.handy.Sums
 import app.ultron.assistant.core.routine.RoutineParser
 import app.ultron.assistant.core.action.ActionCall
@@ -29,6 +30,8 @@ class CommandEngine @Inject constructor() {
     }
     /** Names of tasks that the user taught. They win, because the user chose them. */
     @Volatile internal var taught: (String) -> ActionCall? = { null }
+    /** While it is on, "when I get home, tell Dana ..." is one approved message and not a routine that asks. */
+    @Volatile internal var ifThen = false
     /** Names of abilities that the user described. */
     @Volatile internal var abilities: (String) -> ActionCall? = { null }
     /** The user's own words for a whole command. They only replace words, so every check and question stays. */
@@ -100,6 +103,7 @@ class CommandEngine @Inject constructor() {
 
     private fun one(text: String, now: LocalDateTime): Found? {
         (taught(text) ?: abilities(text))?.let { return Found(it, splittable = false) }
+        IfThenParser.read(text, now, all = ifThen) { commands(it, now).isNotEmpty() }?.let { return Found(ActionCall("if_then_create", mapOf("rule" to text)).also { call -> call.said = text }, splittable = false) }
         // "Remember where I parked" saves the place itself. Any other "remember" is a memory.
         if (PARKED.containsMatchIn(text)) match(text, now, emptySet())?.takeIf { it.call.id == "parking_save" }?.let { return Found(it.call.also { call -> call.said = text }, splittable = false) }
         MemoryCommandParser.parse(text)?.let { return Found(it, splittable = false) }

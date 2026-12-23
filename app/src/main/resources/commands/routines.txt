@@ -135,3 +135,15 @@ he (תמצא|תמצאי|מצא|מצאי|חפש|חפשי|תחפש|תחפשי) [ל
 he איפה האוזניות [שלי]
 he (איבדתי|לא מוצא|לא מוצאת|אני לא מוצא|אני לא מוצאת) את האוזניות [שלי]
 he (תצלצל|תצלצלי|צלצל|צלצלי) לאוזניות [שלי]
+
+[if_then_list]
+en (show|list|tell me|what are) [me] my (rules|if then rules|if-then rules)
+en (what|which) rules (do i have|are waiting|are on)
+he (אילו|איזה|מה) (כללים יש|כללים יש לי|הכללים שלי)
+he (תראה|תראי|הצג|הציגי) [לי] את הכללים [שלי]
+
+[if_then_cancel]
+en (cancel|delete|remove) [all] [my|the] rules
+en (cancel|delete|remove) [the|my] rule (about|for|with) {about:name}
+he (תבטל|תבטלי|בטל|בטלי|תמחק|תמחקי|מחק|מחקי) את [כל] הכללים [שלי]
+he (תבטל|תבטלי|בטל|בטלי|תמחק|תמחקי|מחק|מחקי) את הכלל (על|של|עם) {about:name}

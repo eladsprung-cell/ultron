@@ -66,6 +66,7 @@ class Profiles @Inject constructor(
     private val phrases: Lazy<app.ultron.assistant.core.command.PhraseDao>? = null,
     private val deeds: Lazy<app.ultron.assistant.core.mind.DeedDao>? = null,
     private val habits: Lazy<app.ultron.assistant.core.mind.HabitDao>? = null,
+    private val ifThens: Lazy<app.ultron.assistant.core.routine.IfThenDao>? = null,
     private val traits: Lazy<app.ultron.assistant.core.mind.TraitDao>? = null,
     private val happenings: Lazy<app.ultron.assistant.core.mind.HappeningDao>? = null,
 ) : Gate {
@@ -142,6 +143,7 @@ class Profiles @Inject constructor(
         habits?.get()?.deleteProfile(id)
         happenings?.get()?.deleteProfile(id)
         traits?.get()?.deleteProfile(id)
+        ifThens?.get()?.deleteProfile(id)
         settings.get().forget(id)
     }
 

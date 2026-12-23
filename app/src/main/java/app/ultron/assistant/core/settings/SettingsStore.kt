@@ -120,6 +120,7 @@ data class UltronSettings(
     val habits: Boolean = false,
     val askHow: Boolean = false,
     val growing: Boolean = false,
+    val ifThen: Boolean = false,
     /** Whether Ultron says who is calling. In driving mode it always does. */
     val callerMode: app.ultron.assistant.core.calls.CallerMode = app.ultron.assistant.core.calls.CallerMode.OFF,
     val callerLocked: Boolean = false,
@@ -243,6 +244,7 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[HABITS] = new.habits
             saved[ASK_HOW] = new.askHow
             saved[GROWING] = new.growing
+            saved[IF_THEN] = new.ifThen
             saved[CALLER] = new.callerMode.name
             saved[CALLER_LOCKED] = new.callerLocked
             saved[CALLER_NUMBERS] = new.callerNumbers
@@ -336,6 +338,7 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             habits = saved[HABITS] ?: defaults.habits,
             askHow = saved[ASK_HOW] ?: defaults.askHow,
             growing = saved[GROWING] ?: defaults.growing,
+            ifThen = saved[IF_THEN] ?: defaults.ifThen,
             callerMode = app.ultron.assistant.core.calls.CallerMode.entries.find { it.name == saved[CALLER] } ?: defaults.callerMode,
             callerLocked = saved[CALLER_LOCKED] ?: defaults.callerLocked,
             callerNumbers = saved[CALLER_NUMBERS] ?: defaults.callerNumbers,
@@ -382,6 +385,7 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val GENERAL = booleanPreferencesKey("general")
         val SHABBAT = booleanPreferencesKey("shabbat_mode")
         val HABITS = booleanPreferencesKey("habits")
+        val IF_THEN = booleanPreferencesKey("if_then")
         val GROWING = booleanPreferencesKey("growing")
         val ASK_HOW = booleanPreferencesKey("ask_how")
         val PHRASES = booleanPreferencesKey("phrases")

@@ -112,6 +112,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -122,7 +123,7 @@ data class Known(@param:StringRes val title: Int, val examples: List<String>, va
 class MindViewModel @Inject constructor(
     private val mind: Mind, private val map: MindMap, private val profiles: Profiles, private val memories: MemoryRepository, private val saved: SavedItems, private val taught: TaughtTasks,
     private val phrases: Phrases, private val places: PlaceBook, private val routines: Routines, private val abilities: Abilities, private val settings: SettingsStore, engine: ChatEngine,
-    private val habits: Habits, private val happenings: Happenings, private val character: Character, private val registry: ActionRegistry, private val texts: app.ultron.assistant.core.chat.SpokenTexts,
+    private val habits: Habits, private val happenings: Happenings, private val character: Character, private val rules: app.ultron.assistant.core.routine.IfThens, private val registry: ActionRegistry, private val texts: app.ultron.assistant.core.chat.SpokenTexts,
 ) : ViewModel() {
     val now = mind.now
     val deeds = mind.deeds.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -178,6 +179,8 @@ class MindViewModel @Inject constructor(
         if (result is ActionResult.Done) habits.accept(habit)
         message.value = texts.result(result, texts.screenLanguage)
     }
+    val ifThens = rules.all.map { all -> all.filter(rules::live) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    fun cancel(rule: app.ultron.assistant.core.routine.IfThen) = viewModelScope.launch { rules.cancel(rule) }
     val traits = character.known.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     fun forget(trait: Trait) = viewModelScope.launch { character.delete(trait) }
     fun resetCharacter() = viewModelScope.launch { character.reset() }
@@ -253,7 +256,7 @@ private fun Knows(viewModel: MindViewModel, open: (String) -> Unit) {
             if (one.route.isNotEmpty()) OutlinedButton({ open(one.route) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.mind_change)) }
         }
     }
-    if (!viewModel.kids) answers?.let { now -> PickedUp(viewModel, now.growing, open); Noticed(viewModel, now.habits, now.askHow, open) }
+    if (!viewModel.kids) answers?.let { now -> Rules(viewModel, now.ifThen, open); PickedUp(viewModel, now.growing, open); Noticed(viewModel, now.habits, now.askHow, open) }
     if (!viewModel.kids) answers?.let { now ->
         Panel {
             Text(stringResource(R.string.mind_answers), style = MaterialTheme.typography.titleMedium)
@@ -263,6 +266,22 @@ private fun Knows(viewModel: MindViewModel, open: (String) -> Unit) {
                 OutlinedButton({ open(SettingsRoute.PERSONALITY) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.personality)) }
                 OutlinedButton({ open(SettingsRoute.PRIVACY) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.settings_privacy)) }
             }
+        }
+    }
+}
+
+/** The if-then rules that are waiting, word for word. */
+@Composable
+private fun Rules(viewModel: MindViewModel, on: Boolean, open: (String) -> Unit) {
+    val rules by viewModel.ifThens.collectAsStateWithLifecycle()
+    val language = screenLanguage()
+    Panel {
+        Text(stringResource(R.string.rules_title), style = MaterialTheme.typography.titleMedium)
+        if (!on || rules.isEmpty()) Hint(stringResource(if (on) R.string.rules_none else R.string.rules_off))
+        if (!on) OutlinedButton({ open("settings/extras") }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.extras)) }
+        rules.forEach { rule ->
+            Text(rule.words().inLanguage(language), style = MaterialTheme.typography.bodyLarge)
+            OutlinedButton({ viewModel.cancel(rule) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.rules_cancel)) }
         }
     }
 }

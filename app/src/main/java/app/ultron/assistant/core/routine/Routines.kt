@@ -69,7 +69,7 @@ interface RoutineHardware {
 private val ASK_FIRST = Regex("_(cancel|cancel_all|delete|clear|remove|dismiss|forget)$")
 
 /** Actions that make no sense, or are not safe, when nobody is there. */
-private val NOT_IN_ROUTINES = Regex("^(routine_|kids_|profile_|app_task$|teach_|taught_open$|screen_tap$|screen_type$|numbers_|dictation_|send_text$|backup_|feedback|place_|ability_create$|ability_open$|ability_delete$|unable_|cannot_do$|shortcut_|not_meant$|call_decline$|setting_find$)")
+private val NOT_IN_ROUTINES = Regex("^(routine_|if_then_|kids_|profile_|app_task$|teach_|taught_open$|screen_tap$|screen_type$|numbers_|dictation_|send_text$|backup_|feedback|place_|ability_create$|ability_open$|ability_delete$|unable_|cannot_do$|shortcut_|not_meant$|call_decline$|setting_find$)")
 
 @Singleton
 class Routines @Inject constructor(
@@ -81,13 +81,15 @@ class Routines @Inject constructor(
     private val texts: SpokenTexts,
     private val now: Now,
     private val shabbat: app.ultron.assistant.core.handy.ShabbatMode? = null,
+    private val rules: dagger.Lazy<IfThens>? = null,
 ) {
     val all: Flow<List<Routine>> = dao.all()
     val runs: Flow<List<RoutineRun>> = dao.runs()
     private val lock = Mutex()
 
     suspend fun allNow() = dao.allNow()
-    suspend fun find(id: Long) = dao.find(id)
+    /** A number below zero is an if-then rule. */
+    suspend fun find(id: Long) = if (id < 0) rules?.get()?.find(id) else dao.find(id)
     suspend fun find(name: String): List<Routine> = NameMatcher.find(name, dao.allNow()) { listOf(it.name) + it.commands }
 
     /** The first line that is not a command a routine can do, or null when all of them are fine. */
@@ -113,7 +115,8 @@ class Routines @Inject constructor(
             val next = trigger.time?.takeIf { routine.enabled && trigger.kind == TriggerKind.TIME }?.let { nextTime(localNow().toLocalDate().atTime(it), trigger.days, localNow()) }
             if (next == null) hardware.cancelTime(routine.id) else hardware.setTime(routine.id, next.toMillis())
         }
-        val on = routines.filter { it.enabled }
+        rules?.get()?.times()?.forEach { (id, at) -> hardware.setTime(id, at) }
+        val on = routines.filter { it.enabled } + rules?.get()?.asRoutines().orEmpty()
         hardware.setPlaces(on.filter { it.on.kind == TriggerKind.ARRIVE || it.on.kind == TriggerKind.LEAVE })
         hardware.watchPower(on.any { it.on.kind in setOf(TriggerKind.CHARGING, TriggerKind.UNPLUGGED, TriggerKind.BATTERY) })
     }
@@ -121,10 +124,16 @@ class Routines @Inject constructor(
     private fun localNow(): LocalDateTime = LocalDateTime.ofInstant(Instant.ofEpochMilli(now.millis()), ZoneId.systemDefault())
 
     /** Enabled routines for something that just happened. */
-    suspend fun waitingFor(kind: TriggerKind, fits: (Trigger) -> Boolean = { true }) = dao.allNow().filter { it.enabled && it.on.kind == kind && fits(it.on) }
+    suspend fun waitingFor(kind: TriggerKind, fits: (Trigger) -> Boolean = { true }) = (dao.allNow() + rules?.get()?.asRoutines().orEmpty()).filter { it.enabled && it.on.kind == kind && fits(it.on) }
 
     /** Runs every step, also when one of them fails. What needs a yes is only prepared, and waits for the user. */
     suspend fun run(routine: Routine, speak: Boolean = true): RoutineRun {
+        if (routine.id >= 0) return perform(routine, speak)
+        rules?.get()?.fire(routine)
+        return RoutineRun(routine = routine.id, at = now.millis(), ok = true, text = "")
+    }
+
+    internal suspend fun perform(routine: Routine, speak: Boolean = true): RoutineRun {
         // On Shabbat it still does what the user asked for, silently.
         val speak = speak && shabbat?.active() != true
         val lines = mutableListOf<String>()

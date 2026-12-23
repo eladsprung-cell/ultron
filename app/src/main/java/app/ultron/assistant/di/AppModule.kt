@@ -180,6 +180,7 @@ interface ActionsModule {
     @Binds @IntoSet fun games(group: app.ultron.assistant.actions.GameActions): ActionGroup
     @Binds @IntoSet fun friends(group: app.ultron.assistant.actions.FriendActions): ActionGroup
     @Binds @IntoSet fun ownApps(group: app.ultron.assistant.actions.OwnAppActions): ActionGroup
+    @Binds @IntoSet fun ifThen(group: app.ultron.assistant.actions.IfThenActions): ActionGroup
     @Binds @IntoSet fun helper(group: HelperActions): ActionGroup
     @Binds @IntoSet fun people(group: PeopleActions): ActionGroup
 
@@ -272,6 +273,7 @@ object StorageModule {
     @Provides fun abilities(database: UltronDatabase) = database.abilities()
     @Provides fun phrases(database: UltronDatabase) = database.phrases()
     @Provides fun habits(database: UltronDatabase) = database.habits()
+    @Provides fun ifThens(database: UltronDatabase) = database.ifThens()
     @Provides fun traits(database: UltronDatabase) = database.traits()
     @Provides fun happenings(database: UltronDatabase) = database.happenings()
     @Provides fun deeds(database: UltronDatabase) = database.deeds()

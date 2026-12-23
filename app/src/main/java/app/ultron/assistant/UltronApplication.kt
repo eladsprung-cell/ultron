@@ -29,6 +29,7 @@ class UltronApplication : Application() {
     @Inject lateinit var proactive: Lazy<Proactive>
     @Inject lateinit var leaving: Lazy<app.ultron.assistant.core.transit.LeaveAlerts>
     @Inject lateinit var friends: Lazy<app.ultron.assistant.core.friends.FriendLink>
+    @Inject lateinit var rules: Lazy<app.ultron.assistant.core.routine.IfThens>
     @Inject lateinit var profile: Lazy<CurrentProfile>
     @Inject lateinit var engine: Lazy<ChatEngine>
     @Inject lateinit var commands: CommandEngine
@@ -54,6 +55,7 @@ class UltronApplication : Application() {
         scope.launch { routines.get().arm(); leaving.get().arm() }
         scope.launch { proactive.get().keepWatch() }
         friends.get().start()
+        rules.get().begin()
         scope.launch { profile.get().id.collect { engine.get().startOverForNewPerson() } }
     }
 }

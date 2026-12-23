@@ -106,6 +106,7 @@ class UltronNotificationService : NotificationListenerService() {
     @Inject lateinit var incoming: IncomingMessages
     @Inject lateinit var calls: app.ultron.assistant.core.calls.AndroidCallPhone
     @Inject lateinit var caller: app.ultron.assistant.core.calls.Caller
+    @Inject lateinit var rules: app.ultron.assistant.core.routine.IfThens
     @Inject lateinit var driving: app.ultron.assistant.core.drive.Driving
     @Inject @MainScope lateinit var scope: CoroutineScope
 
@@ -123,7 +124,10 @@ class UltronNotificationService : NotificationListenerService() {
         // The system may disconnect the service while this runs.
         val all = try { activeNotifications } catch (_: RuntimeException) { null } ?: return
         alerts.refresh(all)
-        caller.seen(calls.find(all))
+        val ring = calls.find(all)
+        caller.seen(ring)
+        rules.ring(ring)
+        rules.messages(alerts.now.value)
         scope.launch { incoming.save(alerts.now.value) }
     }
 }
