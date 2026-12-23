@@ -46,15 +46,18 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 internal const val HEBREW_SAMPLE = "שלום, אני אולטרון."
+/** A glad sentence, a question and a sorry one. */
+internal const val HEBREW_FEELING = "מעולה, הכול מוכן! רוצה לשמוע עוד? מצטער, זה לא הצליח."
+internal const val ENGLISH_FEELING = "Great, everything is ready! Do you want to hear more? Sorry, that did not work."
 internal const val ENGLISH_SAMPLE = "Hello, I am Ultron."
 
 /** Ready-made voices. Each one sets the pitch, the speed and the effects. */
-internal data class VoicePreset(@param:StringRes val title: Int, val pitch: Float, val rate: Float, val robotic: Boolean = false, val echo: Boolean = false, val deep: Boolean = false) {
-    fun use(now: UltronSettings) = now.copy(voicePitch = pitch, speechRate = rate, robotic = robotic, voiceEcho = echo, voiceDeep = deep)
+internal data class VoicePreset(@param:StringRes val title: Int, val pitch: Float, val rate: Float, val robotic: Boolean = false, val echo: Boolean = false, val deep: Boolean = false, val human: Boolean = false) {
+    fun use(now: UltronSettings) = now.copy(humanRobot = human, voicePitch = pitch, speechRate = rate, robotic = robotic, voiceEcho = echo, voiceDeep = deep)
     fun fits(now: UltronSettings) = use(now) == now
 }
 internal val PRESETS = listOf(
-    VoicePreset(R.string.voice_natural, 1f, 1f), VoicePreset(R.string.voice_machine, 0.9f, 1f, robotic = true), VoicePreset(R.string.voice_hall, 1f, 0.9f, echo = true, deep = true),
+    VoicePreset(R.string.human_title, 1f, 1f, human = true), VoicePreset(R.string.voice_natural, 1f, 1f), VoicePreset(R.string.voice_machine, 0.9f, 1f, robotic = true), VoicePreset(R.string.voice_hall, 1f, 0.9f, echo = true, deep = true),
     VoicePreset(R.string.voice_giant, 0.8f, 0.9f, deep = true), VoicePreset(R.string.voice_quick, 1.2f, 1.3f),
 )
 
@@ -140,6 +143,14 @@ fun VoiceScreen(onBack: () -> Unit, viewModel: AssistantViewModel = hiltViewMode
                 steps = 9,
                 onValueChangeFinished = { viewModel.saySample(HEBREW_SAMPLE, ENGLISH_SAMPLE) },
             )
+            SwitchRow(R.string.human_title, R.string.human_note, settings.humanRobot) { on -> viewModel.change { it.copy(humanRobot = on) }; viewModel.saySample(HEBREW_FEELING, ENGLISH_FEELING) }
+            if (settings.humanRobot) {
+                val robot = stringResource(R.string.human_amount, (settings.robotAmount * 100).roundToInt())
+                Text(robot)
+                Slider(settings.robotAmount, { value -> viewModel.change { it.copy(robotAmount = (value * 20).roundToInt() / 20f) } }, Modifier.semantics { contentDescription = robot }, onValueChangeFinished = { viewModel.saySample(HEBREW_FEELING, ENGLISH_FEELING) })
+                Hint(stringResource(R.string.human_ends))
+            }
+            SwitchRow(R.string.expressive_title, R.string.expressive_note, settings.expressive) { on -> viewModel.change { it.copy(expressive = on) }; viewModel.saySample(HEBREW_FEELING, ENGLISH_FEELING) }
             Text(stringResource(R.string.voice_presets))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PRESETS.forEach { one ->

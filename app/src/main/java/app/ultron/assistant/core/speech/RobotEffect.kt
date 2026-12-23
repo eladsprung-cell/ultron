@@ -37,15 +37,39 @@ internal fun readWav(bytes: ByteArray): Sound? {
 
 /**
  * Changes the voice while it is still being made, piece by piece, so that an effect does not hold up the answer.
+ * [human]: from 0 to 1, a light layer of metal that leaves every word clear. It is strong only where a vowel is held, and hardly touches consonants, which carry the words.
  * [robotic]: the sound is shaken 55 times a second and mixed with a very short echo. [echo]: it comes back softer, as in a hall.
  */
-internal class VoiceEffect(private val rate: Int, private val robotic: Boolean, private val echo: Boolean) {
+internal class VoiceEffect(private val rate: Int, private val robotic: Boolean, private val echo: Boolean, private val human: Float = 0f) {
     private val metal = FloatArray((rate * 9 / 1_000).coerceAtLeast(1))
     private val hall = FloatArray((rate * 170 / 1_000).coerceAtLeast(1))
     private var at = 0L
+    // Two very short pipes of different length, so that no single note stands out.
+    private val pipe = FloatArray((rate * 33 / 10_000).coerceAtLeast(1))
+    private val tube = FloatArray((rate * 51 / 10_000).coerceAtLeast(1))
+    private var low = 0f
+    private var deep = 0f
+    private var all = 0f
+    /** Grows while a vowel lasts. */
+    private var held = 0f
+    private val follow = 1f / (rate * 0.012f)
+
+    private fun metal(now: Float): Float {
+        low += 0.22f * (now - low)
+        deep += follow * (kotlin.math.abs(low) - deep)
+        all += follow * (kotlin.math.abs(now) - all)
+        held = if (all > 500 && deep > all * 0.55f) (held + 1f / (rate * 0.14f)).coerceAtMost(1f) else (held - 1f / (rate * 0.03f)).coerceAtLeast(0f)
+        val a = (at % pipe.size).toInt(); val b = (at % tube.size).toInt()
+        val first = now + pipe[a] * 0.5f; val second = now - tube[b] * 0.42f
+        pipe[a] = first; tube[b] = second
+        val shaken = now * sin(2 * PI * 62 * at / rate).toFloat()
+        val edge = kotlin.math.tanh(now / 5_000f) * 5_000f - low
+        return now * (1 - 0.42f * human) + human * (0.3f * (first + second) * (0.55f + 0.45f * held) + held * (0.5f * shaken + 0.22f * edge))
+    }
 
     fun change(piece: ShortArray) = ShortArray(piece.size) { i ->
         var now = piece[i].toFloat()
+        if (human > 0) now = metal(now)
         if (robotic) {
             val slot = (at % metal.size).toInt()
             now = now * (0.55f + 0.45f * sin(2 * PI * 55 * at / rate).toFloat()) + metal[slot] * 0.45f

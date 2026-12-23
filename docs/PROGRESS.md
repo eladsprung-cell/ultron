@@ -653,3 +653,20 @@ Nothing here was tried on a phone. All of it is **built but not tested yet**: it
 | Ringtones by voice | limited | Built but not tested yet. Only sounds and songs that are files on the phone. A song in Spotify or YouTube is not a file. A Galaxy with two SIM cards may keep a separate ringtone for the second one |
 | Back to an app, previous app | working | Built but not tested yet |
 | Next app | limited | Built but not tested yet. Android has no such button, so Ultron remembers the last ten apps while the switch is on |
+
+## Stage 34 - Usual app, promises, stickers, expression, human-robot voice, snippets, find on screen, screen on the TV (2.14.0, not released)
+
+Nothing here was tried on a phone. All of it is **built but not tested yet**: it compiles, and the tests, lint, the pictures of the screens and the signed APK are still open. Quick checks on the computer: 30 new sentences reach the right command, the moving stickers' file format opens in another program, and the robot layer was measured (below).
+
+| Feature | Status | Notes |
+|---|---|---|
+| Usual app for each person | working | Built but not tested yet. Known after two messages with the same app, or chosen by the user. "No, WhatsApp" asks again with the other app |
+| Catches what you promised | working | Built but not tested yet. Only sentences with a time word such as "later" or "tonight". In Hebrew it knows about 30 verbs, and "I need to" with any verb |
+| Stickers for WhatsApp | working | Built but not tested yet. Two packs of 24, because WhatsApp keeps still and moving ones apart. Nobody has looked at the drawings yet. Rules and sources: `docs/STICKERS.md` |
+| Speaks with expression | limited | Built but not tested yet. Android's documentation promises no speech marks (SSML), so each part of a sentence gets its own speed, pitch and pause. A single word inside a part cannot be stressed. In the own voice only speed, loudness and pauses change |
+| Human-robot voice | working | Built but not tested yet. On for everyone, as the prompt asks, with a slider |
+| Snippets by voice | working | Built but not tested yet. Passwords, codes, cards and identity numbers are refused by patterns, which cannot find every secret |
+| Find on screen | limited | Built but not tested yet. He counts the part of the page that is visible, because an app does not tell what is further down. "Next" scrolls. Some apps do not tell where a letter stands, and then the whole text is marked |
+| Screen on the TV | limited | Built but not tested yet. Android lets only the phone's own page start or stop it. The big sign needs the accessibility service |
+
+The robot layer, 60 Hebrew and 60 English recordings of real people, words that a speech recognizer got wrong: Hebrew 16.9% without it, 16.5% at 40% (the default) and 16.5% at 100%. English 10.7%, 10.2% and 10.7%. So it hides no words. It takes 0.8 ms for each second of sound on this computer. This says nothing about how nice it sounds, and it was not tried with the phone's own voices.

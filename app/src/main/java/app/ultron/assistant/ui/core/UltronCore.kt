@@ -1,5 +1,6 @@
 package app.ultron.assistant.ui.core
 
+import app.ultron.assistant.core.looks.CoreShape
 import app.ultron.assistant.core.looks.LookState
 import app.ultron.assistant.core.looks.Readable
 import app.ultron.assistant.ui.theme.dressed
@@ -213,4 +214,23 @@ private fun DrawScope.ember(state: CoreState, radius: Float, color: Color, deep:
         ),
         size,
     )
+}
+
+/** The core without a screen around it, for stickers. Always in Ultron's own colors. */
+internal fun DrawScope.portrait(state: CoreState, mood: Mood, form: CoreShape?, motion: Motion, radius: Float) {
+    val palette = Personality.SERIOUS.palette
+    val color = if (state == CoreState.ERROR) UltronColors.Amber else mood.tint(palette.bright)
+    // A dark plate, because a chat may be white.
+    drawCircle(Color(0xF2140B0D), radius)
+    drawCircle(UltronColors.Silver.copy(alpha = 0.55f), radius * 0.985f, style = Stroke(radius * 0.02f))
+    glow(radius * 0.97f, color, 0.4f + 0.25f * motion.pulse)
+    val inside = radius * 0.92f
+    if (form != null) form(form, state, inside, color, palette, UltronColors.Silver, motion) else {
+        ticks(state, Personality.SERIOUS, inside, color, motion, false)
+        arcs(state, Personality.SERIOUS, inside, motion)
+        if (state == CoreState.SPEAKING) ripples(inside, motion.beat, palette.soft)
+        ember(state, inside, color, palette.deep, motion)
+    }
+    if (mood.feeling != null) feel(mood, inside, motion.beat, color, UltronColors.Silver)
+    if (motion.party > 0) sparks(radius * 1.15f, 1 - motion.party, palette.bright, palette.soft)
 }

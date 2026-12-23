@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
@@ -66,10 +67,14 @@ class TaskWindow @Inject constructor(
     private val wakeWindow: WakeWindow,
     private val abilities: app.ultron.assistant.core.general.Abilities,
     private val settings: app.ultron.assistant.core.settings.SettingsStore,
+    private val finder: app.ultron.assistant.core.control.PageFinder,
+    private val mirror: app.ultron.assistant.core.control.ScreenMirror,
     @param:MainScope private val scope: CoroutineScope,
 ) {
     private var bar: Overlay? = null
     private var labels: Overlay? = null
+    private var marks: Overlay? = null
+    private var sign: Overlay? = null
     private var job: Job? = null
 
     fun attach(service: UltronAccessibilityService) {
@@ -94,6 +99,20 @@ class TaskWindow @Inject constructor(
                 }
             }
             launch {
+                finder.marks.collectLatest { now ->
+                    marks?.close()
+                    marks = now?.let { Overlay(service, type, Gravity.TOP or Gravity.LEFT, wholeScreen = true, onOutsideTouch = finder::hide) { MarkedWords(it) } }
+                    if (now != null) { delay(45_000); finder.hide() }
+                }
+            }
+            launch {
+                // Android shows its own small icon. This one cannot be missed.
+                combine(mirror.on, settings.settings.map { it.mirrorOn }) { on, wanted -> on && wanted }.distinctUntilChanged().collect { on ->
+                    sign?.close()
+                    sign = if (on) Overlay(service, type, Gravity.TOP or Gravity.CENTER_HORIZONTAL, keepAwake = false) { MirrorSign() } else null
+                }
+            }
+            launch {
                 // collectLatest: new numbers within 30 seconds must replace the old ones, not wait and then be hidden.
                 numbers.shown.collectLatest { view ->
                     labels?.close()
@@ -109,12 +128,39 @@ class TaskWindow @Inject constructor(
         job?.cancel()
         tasks.stop()
         numbers.hide()
+        finder.hide()
+        marks?.close(); marks = null
+        sign?.close(); sign = null
         bar?.close()
         labels?.close()
         bar = null
         labels = null
     }
 }
+
+/** A frame around every match, and a stronger one around the match of now. The colors differ in light and not only in shade. */
+@Composable
+internal fun MarkedWords(marks: app.ultron.assistant.core.control.PageMarks) {
+    val label = stringResource(R.string.page_marks, marks.places.size)
+    androidx.compose.foundation.Canvas(Modifier.fillMaxSize().semantics { contentDescription = label }) {
+        val edge = 3.dp.toPx()
+        marks.places.forEachIndexed { i, boxes ->
+            val now = i == marks.at
+            boxes.forEach { box ->
+                val from = androidx.compose.ui.geometry.Offset(box.left - edge, box.top - edge); val size = androidx.compose.ui.geometry.Size(box.width() + 2 * edge, box.height() + 2 * edge)
+                val round = androidx.compose.ui.geometry.CornerRadius(edge * 1.5f)
+                drawRoundRect(androidx.compose.ui.graphics.Color(if (now) 0x66FF3B30 else 0x40FFC83D), from, size, round)
+                drawRoundRect(androidx.compose.ui.graphics.Color(if (now) 0xFFE5322D else 0xFFB98500), from, size, round, androidx.compose.ui.graphics.drawscope.Stroke(if (now) edge else edge / 2))
+            }
+        }
+    }
+}
+
+@Composable
+internal fun MirrorSign() = Text(
+    stringResource(R.string.mirror_sign), Modifier.padding(top = 4.dp).background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 4.dp),
+    color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.labelLarge,
+)
 
 @Composable
 internal fun NumberLabels(view: ScreenView) = Box(Modifier.fillMaxSize()) {

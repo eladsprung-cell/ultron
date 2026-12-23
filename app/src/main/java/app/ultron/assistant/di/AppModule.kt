@@ -195,6 +195,8 @@ interface ActionsModule {
     @Binds @IntoSet fun waitingActions(group: app.ultron.assistant.actions.WaitingActions): ActionGroup
     @Binds @IntoSet fun toneActions(group: app.ultron.assistant.actions.ToneActions): ActionGroup
     @Binds @IntoSet fun leisureActions(group: app.ultron.assistant.actions.LeisureActions): ActionGroup
+    @Binds @IntoSet fun pageActions(group: app.ultron.assistant.actions.PageActions): ActionGroup
+    @Binds @IntoSet fun snippetActions(group: app.ultron.assistant.actions.SnippetActions): ActionGroup
     @Binds @IntoSet fun askActions(group: app.ultron.assistant.actions.AskActions): ActionGroup
     @Binds @IntoSet fun momentActions(group: app.ultron.assistant.actions.MomentActions): ActionGroup
     @Binds @IntoSet fun eveningActions(group: app.ultron.assistant.actions.EveningActions): ActionGroup

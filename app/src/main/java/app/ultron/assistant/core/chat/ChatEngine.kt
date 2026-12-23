@@ -195,6 +195,9 @@ class ChatEngine @Inject constructor(
     private var listenJob: Job? = null
     /** Completed with the number of the chosen option, 0 for yes, or null for no. */
     private var confirmation: CompletableDeferred<Int?>? = null
+    /** The open question is about sending, so "no, WhatsApp" changes the app. */
+    private var asksToSend = false
+    private var instead: String? = null
 
     fun send(input: String, spoken: Boolean = false) {
         val text = input.trim()
@@ -203,6 +206,7 @@ class ChatEngine @Inject constructor(
         confirmation?.let { waiting ->
             val question = state.value.question ?: return@let
             if (parseYesNo(text) == false) return answerQuestion(null)
+            otherApp(text)?.takeIf { asksToSend }?.let { app -> instead = app; return answerQuestion(null) }
             val picked = if (question.options.isEmpty()) 0.takeIf { parseYesNo(text) == true } else pick(text, question.options)
             if (picked != null) {
                 waiting.complete(picked)
@@ -609,8 +613,17 @@ class ChatEngine @Inject constructor(
 
     /** An answer can lead to one more question: a chosen idea may be a call, and a call asks first. */
     private suspend fun settle(result: ActionResult, language: Language, speak: Boolean, depth: Int = 0): ActionResult? = if (depth > 3) result else when (result) {
-        is ActionResult.ConfirmationRequired ->
-            ask(Question(result.pending.question), language, speak)?.let { settle(actions.confirm(result.pending), language, speak, depth + 1) }
+        is ActionResult.ConfirmationRequired -> {
+            val id = result.pending.action.definition.id
+            asksToSend = id == "message_send" || id == "message_draft" || id == "location_send"
+            instead = null
+            val yes = try { ask(Question(result.pending.question), language, speak) } finally { asksToSend = false }
+            val app = instead.also { instead = null }
+            // The same message with another app is a new question, never a yes.
+            if (yes != null) settle(actions.confirm(result.pending), language, speak, depth + 1)
+            else if (app != null) settle(actions.run(id, result.pending.arguments + ("app" to app), byUser = true, alwaysConfirm = true), language, speak, depth + 1)
+            else null
+        }
         is ActionResult.ChoiceRequired -> {
             val options = result.pending.options
             ask(Question(result.pending.question, options.map { it.label }), language, speak)
@@ -808,6 +821,12 @@ internal fun pick(text: String, options: List<LocalizedText>): Int? {
     val said = text.lowercase().trim(' ', '.', '!', ',')
     ORDER.indexOfFirst { said in it }.takeIf { it in options.indices }?.let { return it }
     return NameMatcher.find(said, options.indices.toList()) { listOf(options[it].hebrew, options[it].english, options[it].english.substringBefore(" · ")) }.singleOrNull()
+}
+
+/** "No, WhatsApp", "in Telegram", "לא, בטלגרם": the name of an app and nothing else. */
+internal fun otherApp(text: String): String? {
+    val said = text.lowercase().trim().trimEnd('.', '!').replace(Regex("^(?:no|not that|לא)[, ]+"), "").replace(Regex("^(?:in|with|on|use|using|by|via|עם|דרך) +"), "")
+    return listOf(said, said.removePrefix("ב"), said.removePrefix("ב-")).firstNotNullOfOrNull(app.ultron.assistant.core.messages.ChatApp::named)?.name?.lowercase()
 }
 
 /** Only a clear, short answer counts. Anything else is not a confirmation. */

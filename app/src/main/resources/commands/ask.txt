@@ -79,3 +79,8 @@ he (תסביר|תסבירי) [לי] על {what:text} שלך
 en cancel {about:text}
 en (dont|do not|don't) {about:text} (after all|anymore)
 he (תבטל|תבטלי|בטל|בטלי) את {about:text}
+
+[snippet_put]
+en (write|type|paste|insert|enter) {name:text} (here|in here|in this field)
+he (תכתוב|תכתבי|כתוב|כתבי|תדביק|תדביקי|הדבק|הדביקי|תכניס|תכניסי|הכנס|הכניסי|תקליד|תקלידי|הקלד|הקלידי) (פה|כאן) [את] {name:text}
+he (תכתוב|תכתבי|כתוב|כתבי|תדביק|תדביקי|הדבק|הדביקי|תכניס|תכניסי|הכנס|הכניסי|תקליד|תקלידי|הקלד|הקלידי) את {name:text} (פה|כאן)

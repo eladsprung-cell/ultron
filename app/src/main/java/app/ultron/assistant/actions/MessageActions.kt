@@ -201,9 +201,10 @@ class SendActions @Inject constructor(
     private val style: app.ultron.assistant.core.mind.WritingStyle? = null,
     private val where: app.ultron.assistant.core.info.WhereIAm? = null,
     private val settings: SettingsStore? = null,
+    private val usual: app.ultron.assistant.core.names.UsualApps? = null,
 ) : ActionGroup {
     private val contact = text("contact", "למי", "A contact's name, or a number")
-    private val appName = text("app", "באיזו אפליקציה", "One of: whatsapp, sms, telegram. WhatsApp when left out", required = false)
+    private val appName = text("app", "באיזו אפליקציה", "One of: whatsapp, sms, telegram. The one that is usual for this person when left out", required = false)
 
     private val knownNumber = text("number", "מספר", "The number, when it is already known", required = false)
     private val inChat = ActionParameter("in_chat", ParameterType.BOOLEAN, LocalizedText("מתוך הצ'אט הפתוח", "Used only by the Messages screen"), required = false)
@@ -215,7 +216,10 @@ class SendActions @Inject constructor(
         val app = app(arguments) ?: return Preparation.NotUnderstood(LocalizedText("אני שולח בוואטסאפ, SMS או טלגרם.", "I can send with WhatsApp, SMS or Telegram."))
         if (!sender.installed(app)) return rejected("${app.hebrew} לא מותקן בטלפון.", "${app.english} is not on this phone.")
         if (app == ChatApp.SMS && !device.isGranted(AppPermission.SMS)) return rejected("כדי לשלוח SMS צריך הרשאה: הגדרות > הרשאות.", "Sending SMS needs a permission: Settings > Permissions.")
-        fun values(to: Recipient) = arguments.values - "app" + mapOf("contact" to to.name, "app" to app.name) + (to.number?.let { mapOf("number" to it) } ?: emptyMap())
+        // Nobody named an app, so it is the one that is usually used with this person.
+        val left = arguments.textOrNull("app") == null && arguments.values["in_chat"] != true
+        suspend fun fits(to: Recipient): ChatApp = (if (left) usual?.of(to.name) else null)?.takeIf { sender.installed(it) && (it != ChatApp.SMS || to.number != null && device.isGranted(AppPermission.SMS)) } ?: app
+        fun values(to: Recipient, with: ChatApp = app) = arguments.values - "app" + mapOf("contact" to to.name, "app" to with.name) + (to.number?.let { mapOf("number" to it) } ?: emptyMap())
         // Tapped Send in the open chat of the Messages tab.
         val clear = arguments.values["in_chat"] == true
         // Outside the open chat the number may come from the AI, so the question shows where it really goes.
@@ -226,9 +230,9 @@ class SendActions @Inject constructor(
         return when {
             found.isEmpty() && !mayRead -> rejected("כדי למצוא את $wanted אני צריך הרשאה לאנשי הקשר: הגדרות > הרשאות.", "To find $wanted I need the contacts permission: Settings > Permissions.")
             found.isEmpty() -> Preparation.NotUnderstood(LocalizedText("לא מצאתי את $wanted באנשי הקשר.", "I could not find $wanted in your contacts."))
-            found.size == 1 -> Preparation.Ready(values(found[0]), question(found[0].name, app), clear)
+            found.size == 1 -> fits(found[0]).let { Preparation.Ready(values(found[0], it), question(found[0].name, it), clear) }
             else -> Preparation.Choose(
-                question(wanted, app), found.take(6).map { Choice(listOfNotNull(it.name, it.number).joinToString(" · "), values(it), question(listOfNotNull(it.name, it.number?.let { number -> "($number)" }).joinToString(" "), app)) },
+                question(wanted, app), found.take(6).map { val with = fits(it); Choice(listOfNotNull(it.name, it.number, if (with != app) with.english else null).joinToString(" · "), values(it, with), question(listOfNotNull(it.name, it.number?.let { number -> "($number)" }).joinToString(" "), with)) },
             )
         }
     }
@@ -241,6 +245,7 @@ class SendActions @Inject constructor(
         if (result == SendResult.SENT && app != ChatApp.SMS) {
             saved.add(ChatMessage(app = app, person = to.name, sender = "", text = chosen.text("message"), time = System.currentTimeMillis(), incoming = false, read = true))
         }
+        if (result == SendResult.SENT) usual?.sent(to.name, app)
         return answer(result, app, to.name)
     }
 

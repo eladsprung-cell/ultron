@@ -141,6 +141,14 @@ Version 2.13.0, when it is published:
 - Say "in 2 minutes turn off the lights" and lock the phone.
 - Set a ringtone for a contact. Say "previous app" and "next app".
 
+Version 2.14.0, when it is published:
+
+- Send two Telegram messages to a friend through Ultron, then message that friend without naming an app.
+- Say "I'll call Mom later".
+- Draw the stickers and add both packs to WhatsApp. Say if you like how they look.
+- Listen to a question and an answer, and move the robot slider. Say which amount you like.
+- Save a snippet and insert it. Find a word on a web page and say "next". Show the screen on the TV.
+
 ## Work in your other repositories
 
 - Paste the prompts from `docs/MY_APPS.md` into שירינוש, FreeMusicPlayer and the two runner games.

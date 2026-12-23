@@ -239,7 +239,7 @@ class IfThens @Inject constructor(
     suspend fun allNow() = dao.allNow().filter { it.profile == profile.id.value && live(it) }
 
     fun begin() {
-        scope.launch { settings.settings.map { it.ifThen to it.laterOn }.distinctUntilChanged().collect { (on, _) -> commands.ifThen = on; routines.get().arm() } }
+        scope.launch { settings.settings.map { Triple(it.ifThen, it.laterOn, it.promisesOn) }.distinctUntilChanged().collect { (on, _, promise) -> commands.ifThen = on; commands.promises = promise; routines.get().arm() } }
         scope.launch { driving.on.collect { on -> if (on) waiting(WhenKind.DRIVING).forEach { fire(it) } } }
     }
 

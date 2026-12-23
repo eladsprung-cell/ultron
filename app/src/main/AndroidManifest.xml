@@ -72,6 +72,11 @@
         android:required="false" />
 
     <queries>
+        <!-- Adding stickers. -->
+        <intent>
+            <action android:name="com.whatsapp.intent.action.ENABLE_STICKER_PACK" />
+        </intent>
+        <package android:name="com.samsung.android.smartmirroring" />
         <!-- The user's own apps, see docs/MY_APPS.md. -->
         <intent>
             <action android:name="android.intent.action.VIEW" />
@@ -481,6 +486,12 @@
                 android:value="true" />
         </service>
 
+        <!-- Only WhatsApp holds this permission. It gives nothing but the drawn stickers. -->
+        <provider
+            android:name=".core.looks.StickerProvider"
+            android:authorities="${applicationId}.stickers"
+            android:exported="true"
+            android:readPermission="com.whatsapp.sticker.READ" />
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"

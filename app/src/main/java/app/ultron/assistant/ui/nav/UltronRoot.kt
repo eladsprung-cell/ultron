@@ -134,7 +134,7 @@ internal val ALL_SCREENS = listOf(
     CHAT_MAIN, CHAT_HISTORY, CHAT_CAPABILITIES, Tab.MESSAGES.route, HUB_MAIN, HUB_CONNECT, HUB_SCENES, Tab.LISTS.route, Tab.MIND.route, SettingsRoute.MAIN, SettingsRoute.BRAIN, SettingsRoute.OFFLINE,
     SettingsRoute.HEARING_TEST, SettingsRoute.VOICE, SettingsRoute.PERSONALITY, SettingsRoute.ROUTINES, SettingsRoute.PROACTIVE, SettingsRoute.PROFILES, SettingsRoute.BACKUP, SettingsRoute.FEEDBACK, SettingsRoute.PHONE_TEST, SettingsRoute.WAKE,
     SettingsRoute.DICTATION, SettingsRoute.LOCK, SettingsRoute.INFO, SettingsRoute.TRANSLATE, SettingsRoute.CONTROL, SettingsRoute.CONTROL_TESTS, SettingsRoute.ALERTS, SettingsRoute.MEMORY,
-    SettingsRoute.PRIVACY, SettingsRoute.PERMISSIONS, SettingsRoute.GUIDE, SettingsRoute.UPDATES, SettingsRoute.CORE, SettingsRoute.EXTRAS, SettingsRoute.HELPER, "taught", "abilities", "unable", "phrases", "driving", "drive_settings", "caller", "side_key", "transit", "games", "friends", "files", "held", "quiet", "replies", "looks", "persona", "saidnames", "notes", "qr", "events", "own_wake", "own_voice", "dates", "habits", "levels", "diary", "relatives", SAVED, LOOK, CATCH_UP,
+    SettingsRoute.PRIVACY, SettingsRoute.PERMISSIONS, SettingsRoute.GUIDE, SettingsRoute.UPDATES, SettingsRoute.CORE, SettingsRoute.EXTRAS, SettingsRoute.HELPER, "taught", "abilities", "unable", "phrases", "driving", "drive_settings", "caller", "side_key", "transit", "games", "friends", "snippets", "usual_apps", "stickers", "files", "held", "quiet", "replies", "looks", "persona", "saidnames", "notes", "qr", "events", "own_wake", "own_voice", "dates", "habits", "levels", "diary", "relatives", SAVED, LOOK, CATCH_UP,
 )
 
 @Composable
@@ -196,6 +196,9 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
             composable("levels") { app.ultron.assistant.ui.levels.LevelsScreen({ nav.popBackStack() }) }
             composable("habits") { app.ultron.assistant.ui.habits.HabitsScreen({ nav.popBackStack() }) }
             composable("own_voice") { app.ultron.assistant.ui.settings.OwnVoiceScreen({ nav.popBackStack() }) }
+            composable("snippets") { app.ultron.assistant.ui.settings.SnippetsScreen({ nav.popBackStack() }) }
+            composable("usual_apps") { app.ultron.assistant.ui.settings.UsualAppsScreen({ nav.popBackStack() }) }
+            composable("stickers") { app.ultron.assistant.ui.stickers.StickersScreen({ nav.popBackStack() }) }
             composable("dates") { app.ultron.assistant.ui.settings.DatesScreen({ nav.popBackStack() }) }
             composable("own_wake") { app.ultron.assistant.ui.settings.OwnWakeScreen({ nav.popBackStack() }) }
             composable("events") { app.ultron.assistant.ui.events.EventsScreen({ nav.popBackStack() }) }

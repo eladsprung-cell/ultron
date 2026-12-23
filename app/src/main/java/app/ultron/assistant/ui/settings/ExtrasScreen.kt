@@ -171,6 +171,15 @@ fun ExtrasScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: Assistan
             SwitchRow(R.string.gifts_title, R.string.gifts_note, settings.giftsOn) { on -> viewModel.change { it.copy(giftsOn = on) } }
             SwitchRow(R.string.tones_title, R.string.tones_note, settings.tonesOn) { on -> viewModel.change { it.copy(tonesOn = on) } }
             SwitchRow(R.string.trail_title, R.string.trail_note, settings.trailOn) { on -> viewModel.change { it.copy(trailOn = on) } }
+            SwitchRow(R.string.usual_title, R.string.usual_note, settings.usualAppOn) { on -> viewModel.change { it.copy(usualAppOn = on) } }
+            BigButton(R.string.usual_open, enabled = settings.usualAppOn) { open("usual_apps") }
+            SwitchRow(R.string.promises_title, R.string.promises_note, settings.promisesOn) { on -> viewModel.change { it.copy(promisesOn = on) } }
+            SwitchRow(R.string.snippets_title, R.string.snippets_note, settings.snippetsOn) { on -> viewModel.change { it.copy(snippetsOn = on) } }
+            BigButton(R.string.snippets_open, enabled = settings.snippetsOn) { open("snippets") }
+            SwitchRow(R.string.stickers_title, R.string.stickers_note, settings.stickersOn) { on -> viewModel.change { it.copy(stickersOn = on) } }
+            BigButton(R.string.stickers_open, enabled = settings.stickersOn) { open("stickers") }
+            SwitchRow(R.string.pagefind_title, R.string.pagefind_note, settings.findOnPage) { on -> viewModel.change { it.copy(findOnPage = on) } }
+            SwitchRow(R.string.mirror_title, R.string.mirror_note, settings.mirrorOn) { on -> viewModel.change { it.copy(mirrorOn = on) } }
             SwitchRow(R.string.sleep_title, R.string.sleep_note, settings.sleepTimer) { on -> viewModel.change { it.copy(sleepTimer = on) } }
             SwitchRow(R.string.myplace_title, R.string.myplace_note, settings.sendPlace) { on -> viewModel.change { it.copy(sendPlace = on) } }
             SwitchRow(R.string.pair_title, R.string.pair_note, settings.sideBySide) { on -> viewModel.change { it.copy(sideBySide = on) } }

@@ -199,8 +199,14 @@ class AndroidSpeaker @Inject constructor(
         VoiceLevel.prepare()
         return coroutineScope {
             val job = coroutineContext[Job]
-            val made = async { try { own.say(text, rate, { pieces.rate = it }) { sound -> pieces.sound.trySend(sound); job?.isActive != false } } finally { pieces.sound.close() } }
-            val played = play(pieces, settings.robotic, settings.voiceEcho, pitch)
+            val made = async {
+                try {
+                    phrases(text, settings).all { one ->
+                        own.say(one.text, rate * one.rate, { pieces.rate = it }) { sound -> pieces.add(sound, one.gain); job?.isActive != false }.also { if (it) pieces.rest(one.pause) }
+                    }
+                } finally { pieces.sound.close() }
+            }
+            val played = play(pieces, settings.robotic, settings.voiceEcho, human(settings), pitch)
             made.await() && played
         }
     }
@@ -217,41 +223,71 @@ class AndroidSpeaker @Inject constructor(
         // Without a voice for this language, silence is better than unreadable noise.
         if (!ready) return
         val character = if (calm) Personality.SERIOUS else settings.personality
-        tts.setSpeechRate(settings.speechRate * character.rate * (if (whisper) 0.92f else 1f) * if (slow) 0.65f else 1f)
-        tts.setPitch((character.pitch * settings.voicePitch * (if (settings.voiceDeep) DEEP else 1f) * if (whisper) 0.94f else 1f).coerceIn(0.4f, 2f))
+        val rate = settings.speechRate * character.rate * (if (whisper) 0.92f else 1f) * if (slow) 0.65f else 1f
+        val pitch = character.pitch * settings.voicePitch * (if (settings.voiceDeep) DEEP else 1f) * if (whisper) 0.94f else 1f
+        val said = phrases(text, settings)
+        fun dress(one: Phrase) { tts.setSpeechRate((rate * one.rate).coerceAtLeast(0.2f)); tts.setPitch((pitch * one.pitch).coerceIn(0.4f, 2f)) }
+        val human = human(settings)
         VoiceLevel.prepare()
-        if (!settings.robotic && !settings.voiceEcho || !speakChanged(tts, text, settings.robotic, settings.voiceEcho)) {
-            utter(tts, text.length) { id -> tts.speak(text, TextToSpeech.QUEUE_ADD, Bundle().apply { if (whisper) putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, QUIET) }, id) }
+        if (settings.robotic || settings.voiceEcho || human > 0) if (speakChanged(tts, said, settings.robotic, settings.voiceEcho, human, ::dress)) return
+        said.forEach { one ->
+            dress(one)
+            utter(tts, one.text.length) { id -> tts.speak(one.text, TextToSpeech.QUEUE_ADD, Bundle().apply { if (whisper) putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, QUIET) }, id) }
+            if (one.pause > 0) utter(tts, 0) { id -> tts.playSilentUtterance(one.pause.toLong(), TextToSpeech.QUEUE_ADD, id) }
         }
     }
 
+    /** The parts of a sentence with their feeling. Without that, and when it is said again slowly, the sentence is one plain part. */
+    private fun phrases(text: String, settings: UltronSettings): List<Phrase> = if (!settings.expressive || slow) listOf(Phrase(text)) else Expression.phrases(text, if (calm || whisper) Tone.CALM else null)
+
+    /** How much of the machine is heard. Less of it for someone who is upset or whispers. */
+    private fun human(settings: UltronSettings) = if (!settings.humanRobot) 0f else settings.robotAmount.coerceIn(0f, 1f) * if (calm || whisper) 0.5f else 1f
+
     /** The pieces of one sentence, on their way from the voice engine to the loudspeaker. */
-    private class Pieces { @Volatile var rate = 0; val sound = Channel<ShortArray>(Channel.UNLIMITED) }
+    private class Pieces {
+        @Volatile var rate = 0
+        @Volatile var gain = 1f
+        @Volatile var count = 0
+        val sound = Channel<ShortArray>(Channel.UNLIMITED)
+        fun add(piece: ShortArray, louder: Float = gain) {
+            count++
+            sound.trySend(if (louder == 1f) piece else ShortArray(piece.size) { (piece[it] * louder).toInt().coerceIn(-32_768, 32_767).toShort() })
+        }
+        fun rest(millis: Int) { if (millis > 0 && rate > 0) sound.trySend(ShortArray(rate * millis / 1_000)) }
+    }
     private val changing = ConcurrentHashMap<String, Pieces>()
 
     /** False when the engine gave no sound that can be changed. Then the plain voice speaks. */
-    private suspend fun speakChanged(tts: TextToSpeech, text: String, robotic: Boolean, echo: Boolean): Boolean {
+    private suspend fun speakChanged(tts: TextToSpeech, said: List<Phrase>, robotic: Boolean, echo: Boolean, human: Float, dress: (Phrase) -> Unit): Boolean {
         val file = File(context.cacheDir, "speech-${UUID.randomUUID()}.wav")
         val pieces = Pieces()
-        val id = UUID.randomUUID().toString()
-        changing[id] = pieces
         try {
             return coroutineScope {
-                val made = async { try { utter(tts, text.length, id) { tts.synthesizeToFile(text, Bundle(), file, it) } } finally { pieces.sound.close() } }
-                val played = play(pieces, robotic, echo)
-                if (!made.await()) return@coroutineScope played
-                // An engine that did not send pieces still wrote the file.
-                if (played) return@coroutineScope true
-                val whole = withContext(Dispatchers.IO) { runCatching { readWav(file.readBytes()) }.getOrNull() } ?: return@coroutineScope false
-                play(Pieces().apply { rate = whole.sampleRate; sound.trySend(whole.samples); sound.close() }, robotic, echo)
+                // The voice is made faster than it is heard, so the next part is ready before the one before it ends.
+                val made = async {
+                    try {
+                        for (one in said) {
+                            val id = UUID.randomUUID().toString()
+                            val before = pieces.count
+                            changing[id] = pieces
+                            pieces.gain = one.gain
+                            dress(one)
+                            val works = try { utter(tts, one.text.length, id) { tts.synthesizeToFile(one.text, Bundle(), file, it) } } finally { changing -= id }
+                            if (!works) break
+                            // An engine that did not send pieces still wrote the file.
+                            if (pieces.count == before) withContext(Dispatchers.IO) { runCatching { readWav(file.readBytes()) }.getOrNull() }?.let { pieces.rate = it.sampleRate; pieces.add(it.samples) }
+                            pieces.rest(one.pause)
+                        }
+                    } finally { pieces.sound.close() }
+                }
+                play(pieces, robotic, echo, human).also { made.await() }
             }
         } finally {
-            changing -= id
             file.delete()
         }
     }
 
-    private suspend fun play(pieces: Pieces, robotic: Boolean, echo: Boolean, pitch: Float = 1f): Boolean = withContext(Dispatchers.Default) {
+    private suspend fun play(pieces: Pieces, robotic: Boolean, echo: Boolean, human: Float, pitch: Float = 1f): Boolean = withContext(Dispatchers.Default) {
         var track: AudioTrack? = null
         var effect: VoiceEffect? = null
         var written = 0
@@ -273,7 +309,7 @@ class AndroidSpeaker @Inject constructor(
                     val format = AudioFormat.Builder().setSampleRate(pieces.rate).setEncoding(AudioFormat.ENCODING_PCM_16BIT).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build()
                     val least = AudioTrack.getMinBufferSize(pieces.rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT).coerceAtLeast(2_048)
                     track = AudioTrack.Builder().setAudioAttributes(attributes).setAudioFormat(format).setTransferMode(AudioTrack.MODE_STREAM).setBufferSizeInBytes(least * 2).build()
-                    effect = VoiceEffect(pieces.rate, robotic, echo)
+                    effect = VoiceEffect(pieces.rate, robotic, echo, human)
                     if (whisper) track.setVolume(QUIET)
                     if (pitch != 1f) runCatching { track.playbackParams = android.media.PlaybackParams().setPitch(pitch).setSpeed(1f) }
                     track.play()
@@ -361,7 +397,7 @@ class AndroidSpeaker @Inject constructor(
             override fun onAudioAvailable(id: String, audio: ByteArray) {
                 if (rate <= 0) return
                 val sound = ShortArray(audio.size / 2) { i -> ((audio[i * 2 + 1].toInt() shl 8) or (audio[i * 2].toInt() and 0xFF)).toShort() }
-                changing[id]?.sound?.trySend(sound) ?: VoiceLevel.add(sound, rate)
+                changing[id]?.add(sound) ?: VoiceLevel.add(sound, rate)
             }
             override fun onRangeStart(id: String, start: Int, end: Int, frame: Int) {
                 // For a changed voice this comes while the sound is made, and not when it is heard.

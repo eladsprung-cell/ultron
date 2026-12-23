@@ -245,6 +245,19 @@ data class UltronSettings(
     val laterOn: Boolean = false,
     val tonesOn: Boolean = false,
     val trailOn: Boolean = false,
+    val usualAppOn: Boolean = false,
+    val promisesOn: Boolean = false,
+    val stickersOn: Boolean = false,
+    val snippetsOn: Boolean = false,
+    val findOnPage: Boolean = false,
+    val mirrorOn: Boolean = false,
+    val mirrorWarned: Boolean = false,
+    val humanRobot: Boolean = true,
+    val expressive: Boolean = true,
+    /** How much of a machine is in the voice, from 0 to 1. */
+    val robotAmount: Float = 0.4f,
+    val usualApps: String = "",
+    val snippets: String = "",
     val filesVoice: Boolean = false,
     /** Month and day, such as "03-05". */
     val birthday: String? = null,
@@ -475,6 +488,18 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[LATER_ON] = new.laterOn
             saved[TONES_ON] = new.tonesOn
             saved[TRAIL_ON] = new.trailOn
+            saved[USUAL_APP_ON] = new.usualAppOn
+            saved[PROMISES_ON] = new.promisesOn
+            saved[STICKERS_ON] = new.stickersOn
+            saved[SNIPPETS_ON] = new.snippetsOn
+            saved[FIND_ON_PAGE] = new.findOnPage
+            saved[MIRROR_ON] = new.mirrorOn
+            saved[MIRROR_WARNED] = new.mirrorWarned
+            saved[HUMAN_ROBOT] = new.humanRobot
+            saved[EXPRESSIVE] = new.expressive
+            saved[ROBOT_AMOUNT] = new.robotAmount
+            saved[ownText(USUAL_APPS)] = new.usualApps
+            saved[ownText(SNIPPETS)] = new.snippets
             saved[FILES_VOICE] = new.filesVoice
             put(ownText(BIRTHDAY), new.birthday)
             saved[SOUNDS] = new.sounds
@@ -678,6 +703,18 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             laterOn = saved[LATER_ON] ?: defaults.laterOn,
             tonesOn = saved[TONES_ON] ?: defaults.tonesOn,
             trailOn = saved[TRAIL_ON] ?: defaults.trailOn,
+            usualAppOn = saved[USUAL_APP_ON] ?: defaults.usualAppOn,
+            promisesOn = saved[PROMISES_ON] ?: defaults.promisesOn,
+            stickersOn = saved[STICKERS_ON] ?: defaults.stickersOn,
+            snippetsOn = saved[SNIPPETS_ON] ?: defaults.snippetsOn,
+            findOnPage = saved[FIND_ON_PAGE] ?: defaults.findOnPage,
+            mirrorOn = saved[MIRROR_ON] ?: defaults.mirrorOn,
+            mirrorWarned = saved[MIRROR_WARNED] ?: defaults.mirrorWarned,
+            humanRobot = saved[HUMAN_ROBOT] ?: defaults.humanRobot,
+            expressive = saved[EXPRESSIVE] ?: defaults.expressive,
+            robotAmount = saved[ROBOT_AMOUNT]?.takeIf(Float::isFinite)?.coerceIn(0f, 1f) ?: defaults.robotAmount,
+            usualApps = saved[ownText(USUAL_APPS)] ?: defaults.usualApps,
+            snippets = saved[ownText(SNIPPETS)] ?: defaults.snippets,
             filesVoice = saved[FILES_VOICE] ?: defaults.filesVoice,
             celebrations = saved[CELEBRATIONS] ?: defaults.celebrations,
             birthday = saved[ownText(BIRTHDAY)],
@@ -834,6 +871,18 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val LATER_ON = booleanPreferencesKey("later_on")
         val TONES_ON = booleanPreferencesKey("tones_on")
         val TRAIL_ON = booleanPreferencesKey("trail_on")
+        val USUAL_APP_ON = booleanPreferencesKey("usual_app_on")
+        val PROMISES_ON = booleanPreferencesKey("promises_on")
+        val STICKERS_ON = booleanPreferencesKey("stickers_on")
+        val SNIPPETS_ON = booleanPreferencesKey("snippets_on")
+        val FIND_ON_PAGE = booleanPreferencesKey("find_on_page")
+        val MIRROR_ON = booleanPreferencesKey("mirror_on")
+        val MIRROR_WARNED = booleanPreferencesKey("mirror_warned")
+        val HUMAN_ROBOT = booleanPreferencesKey("human_robot")
+        val EXPRESSIVE = booleanPreferencesKey("expressive")
+        val ROBOT_AMOUNT = floatPreferencesKey("robot_amount")
+        val USUAL_APPS = stringPreferencesKey("usual_apps")
+        val SNIPPETS = stringPreferencesKey("snippets")
         val FILES_VOICE = booleanPreferencesKey("files_voice")
         val CELEBRATIONS = booleanPreferencesKey("celebrations")
         val BIRTHDAY = stringPreferencesKey("birthday")

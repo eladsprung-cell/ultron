@@ -1,0 +1,80 @@
+# Snippets, a word on the screen, the screen on the TV, stickers, the usual app of a person, and the robot in the voice.
+
+[page_find]
+en (find|search|look for|search for|highlight|show me) [me] [the] (word|words|text) {word:text} (on|in) (this|the) (page|screen|article|site)
+en (find|highlight|look for|search for) {word:text} (on|in) (this|the) (page|screen|article)
+en where does [it|the page] say {word:text} (on|in) (this|the) (page|screen)
+he (תמצא|תמצאי|מצא|מצאי|תחפש|תחפשי|חפש|חפשי|תסמן|תסמני|סמן|סמני) [לי] [את] (המילה|המילים|הטקסט) {word:text} (בדף|במסך|בעמוד|על המסך|בכתבה|באתר) [הזה|הזאת]
+he (תמצא|תמצאי|מצא|מצאי|תחפש|תחפשי|חפש|חפשי|תסמן|תסמני|סמן|סמני) [לי] [את] {word:text} (בדף|במסך|בעמוד|על המסך|בכתבה|באתר) (הזה|הזאת)
+
+[page_find_next]
+en [the|go to the|show the] next (match|word|result|one) (on|in) (this|the) (page|screen)
+en [the|go to the|show the] next (match|occurrence)
+he [תעבור|תעברי|עבור|עברי] [ל] (ההתאמה הבאה|למילה הבאה|המילה הבאה|להתאמה הבאה)
+he איפה עוד (כתוב|מופיע) [בדף]
+
+[page_find_end]
+en (remove|clear|hide|delete) [all] [the] (marks|highlights|highlighting) [from the (page|screen)]
+en stop (highlighting|finding) [words]
+he (תסיר|תסירי|הסר|הסירי|תנקה|תנקי|תמחק|תמחקי) [את] (הסימונים|הסימון|ההדגשות) [מהמסך|מהדף]
+
+[tv_mirror_start]
+en (show|put|mirror|cast|share) my [phone] screen (on|to) [the|my] (tv|television)
+en (mirror|cast) [my|the] (screen|phone) [to the tv|on the tv]
+en (start|turn on) [screen] mirroring
+en (open|start|turn on) smart view
+he (תציג|תציגי|הצג|הציגי|תראה|תראי|תשקף|תשקפי|שקף|שקפי|תקרין|תקריני|הקרן|הקריני|תעביר|תעבירי) [לי] [את] (המסך|מסך הטלפון|הטלפון|המסך של הטלפון) [שלי] (בטלוויזיה|לטלוויזיה|על הטלוויזיה)
+he (תתחיל|תתחילי|תפעיל|תפעילי|הפעל|הפעילי) [את] (שיקוף|שיקוף מסך|שיקוף המסך|סמארט ויו)
+
+[tv_mirror_stop]
+en (stop|end|turn off) [screen] mirroring
+en (stop|end) (mirroring|casting|showing|sharing) my [phone] screen [on the tv|to the tv]
+en (stop|end|turn off) smart view
+he (תפסיק|תפסיקי|הפסק|הפסיקי|תעצור|תעצרי|תכבה|תכבי) [את] (שיקוף|השיקוף|שיקוף המסך|לשקף|סמארט ויו)
+he (תפסיק|תפסיקי|הפסק|הפסיקי) (להציג|להראות|לשקף|להקרין) [את] (המסך|הטלפון) [שלי] [בטלוויזיה|לטלוויזיה|על הטלוויזיה]
+
+[stickers_open]
+en (open|show|show me|add|get) [the|your|ultron|ultrons|my] [ultron|whatsapp] stickers [to whatsapp|for whatsapp]
+he (תפתח|תפתחי|פתח|פתחי|תראה|תראי|תוסיף|תוסיפי|תן|תני) [לי] [את] המדבקות [שלך|של אולטרון] [לוואטסאפ]
+he (תפתח|תפתחי|תראה|תראי|תוסיף|תוסיפי) [לי] מדבקות [של אולטרון|לוואטסאפ]
+
+[usual_app_set]
+en (always|from now on) (write|message|text|send messages) [to] {contact:name} (on|in|with|using) {app:name}
+en (write|message) [to] {contact:name} (on|in|with|using) {app:name} from now on
+he (תמיד|מעכשיו) (תכתוב|תכתבי|תשלח|תשלחי) ל{contact:name} ב{app:name}
+he (תכתוב|תכתבי|תשלח|תשלחי) ל{contact:name} תמיד ב{app:name}
+
+[snippet_save]
+en (save|add|create|make) [a|the] [new] snippet [called|named] {name:text} (as|that says|which says|with the text|saying) {text:text}
+he (תשמור|תשמרי|שמור|שמרי|תוסיף|תוסיפי|הוסף|הוסיפי) קטע [חדש] [בשם] {name:text} (עם הטקסט|שאומר|שכתוב בו|עם המילים) {text:text}
+
+[snippet_list]
+en (show|open|show me) [me] my snippets
+en what snippets do i have
+he (תראה|תראי|תפתח|תפתחי|פתח|פתחי) [לי] [את] הקטעים [שלי|השמורים]
+he אילו קטעים יש לי
+
+[snippet_delete]
+en (delete|remove) [the|my] snippet {name:text}
+en (delete|remove) [the|my] {name:text} snippet
+he (תמחק|תמחקי|מחק|מחקי|תסיר|תסירי) [את] הקטע {name:text}
+
+[snippet_put]
+en (write|type|paste|insert|put|enter) my {name:text} (here|in here|in this field)
+en (write|type|paste|insert|enter) [the] snippet {name:text} [here]
+he (תכתוב|תכתבי|כתוב|כתבי|תדביק|תדביקי|הדבק|הדביקי|תכניס|תכניסי|הכנס|הכניסי|תקליד|תקלידי|הקלד|הקלידי) (פה|כאן) את {name:text} שלי
+he (תכתוב|תכתבי|כתוב|כתבי|תדביק|תדביקי|הדבק|הדביקי|תכניס|תכניסי|הכנס|הכניסי|תקליד|תקלידי|הקלד|הקלידי) את {name:text} שלי (פה|כאן)
+he (תכתוב|תכתבי|כתוב|כתבי|תדביק|תדביקי|הדבק|הדביקי|תכניס|תכניסי|הכנס|הכניסי|תקליד|תקלידי|הקלד|הקלידי) [פה|כאן] [את] הקטע {name:text} [פה|כאן]
+
+[robot_amount]
+-> more=true
+en (sound|be|speak|talk) more (like a robot|robotic|like a machine)
+en (more robot|more robotic) [voice]
+he (תישמע|תישמעי|תדבר|תדברי) יותר (כמו רובוט|רובוטי|רובוטית)
+he יותר רובוט
+-> more=false
+en (sound|be|speak|talk) more (human|like a human|like a person)
+en (sound|be|speak|talk) less (like a robot|robotic|like a machine)
+en less (robot|robotic) [voice]
+he (תישמע|תישמעי|תדבר|תדברי) (יותר אנושי|יותר אנושית|יותר כמו בן אדם|פחות כמו רובוט|פחות רובוטי|פחות רובוטית)
+he פחות רובוט
