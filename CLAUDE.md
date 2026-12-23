@@ -1,10 +1,11 @@
 # U.L.T.R.O.N 1
 
-Bilingual Hebrew + English voice assistant for Android, built in stages 0-12 (version 1) and 13-20 (version 2).
+Bilingual Hebrew + English voice assistant for Android, built in stages 0-12 (version 1), 13-20 (version 2) and 21-37 (after 2.0.0).
 
 - `docs/SPEC.md`: the full original spec.
 - `docs/PROMPTS.md`: one prompt per stage. Where it differs from the spec, **PROMPTS.md wins**.
 - `docs/PROMPTS_V2.md`: the prompts for stages 13-20. It is newer, so for version 2 features it wins over both.
+- `docs/PROMPTS_V3.md`: the prompts for stages 21-37, versions 2.1.0 to 2.17.0. Start only after 2.0.0 is released and the user's phone test passed.
 - Do not change these files unless the user asks.
 - `docs/PROGRESS.md`: status of every feature. Update it at the end of every stage.
 - Work on one stage at a time. Do not build features from later stages early.
