@@ -35,16 +35,41 @@ internal fun readWav(bytes: ByteArray): Sound? {
     return null
 }
 
-/** A metallic voice: the sound is shaken 55 times a second and mixed with a very short echo. */
-internal fun robotic(sound: Sound): Sound {
-    val delay = sound.sampleRate * 9 / 1_000
-    val output = FloatArray(sound.samples.size)
-    for (i in sound.samples.indices) {
-        val shake = 0.55f + 0.45f * sin(2 * PI * 55 * i / sound.sampleRate).toFloat()
-        val echo = if (i >= delay) output[i - delay] * 0.45f else 0f
-        output[i] = sound.samples[i] * shake + echo
+/**
+ * Changes the voice while it is still being made, piece by piece, so that an effect does not hold up the answer.
+ * [robotic]: the sound is shaken 55 times a second and mixed with a very short echo. [echo]: it comes back softer, as in a hall.
+ */
+internal class VoiceEffect(private val rate: Int, private val robotic: Boolean, private val echo: Boolean) {
+    private val metal = FloatArray((rate * 9 / 1_000).coerceAtLeast(1))
+    private val hall = FloatArray((rate * 170 / 1_000).coerceAtLeast(1))
+    private var at = 0L
+
+    fun change(piece: ShortArray) = ShortArray(piece.size) { i ->
+        var now = piece[i].toFloat()
+        if (robotic) {
+            val slot = (at % metal.size).toInt()
+            now = now * (0.55f + 0.45f * sin(2 * PI * 55 * at / rate).toFloat()) + metal[slot] * 0.45f
+            metal[slot] = now
+        }
+        if (echo) {
+            val slot = (at % hall.size).toInt()
+            now += hall[slot] * 0.38f
+            hall[slot] = now
+        }
+        at++
+        soft(now)
     }
-    val peak = output.maxOfOrNull { kotlin.math.abs(it) } ?: 0f
-    val scale = if (peak > Short.MAX_VALUE) Short.MAX_VALUE / peak else 1f
-    return Sound(sound.sampleRate, ShortArray(output.size) { (output[it] * scale).toInt().toShort() })
+
+    /** What still sounds after the last word. */
+    fun end(): ShortArray = if (echo) change(ShortArray(rate * 6 / 10)) else ShortArray(0)
+
+    /** Loud parts are pressed together instead of being cut off, which would crackle. */
+    private fun soft(value: Float): Short {
+        val size = kotlin.math.abs(value) / Short.MAX_VALUE
+        if (size <= KNEE) return value.toInt().toShort()
+        val pressed = KNEE + (1 - KNEE) * kotlin.math.tanh((size - KNEE) / (1 - KNEE))
+        return (pressed * Short.MAX_VALUE * if (value < 0) -1 else 1).toInt().toShort()
+    }
+
+    private companion object { const val KNEE = 0.7f }
 }

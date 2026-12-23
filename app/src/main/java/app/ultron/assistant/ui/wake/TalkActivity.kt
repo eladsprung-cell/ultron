@@ -10,7 +10,7 @@ import android.os.Bundle
 class TalkActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) startActivity(WakeActivity.intent(this, WakeActivity.LISTEN))
+        if (savedInstanceState == null) startActivity(WakeActivity.intent(this, WakeActivity.LISTEN).putExtra(WakeActivity.SHOW, true))
         finish()
     }
 }

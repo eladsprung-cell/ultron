@@ -1170,4 +1170,20 @@
     <string name="how_note">אחרי אירוע שסיפרת עליו לאולטרון, כמו \"יש לי מבחן מחר\", הוא שואל פעם אחת איך היה. לכל היותר פעם ביום.</string>
     <string name="how_none">אין עדיין אירועים. אפשר גם לומר: \"תשאל אותי איך היה הרופא\".</string>
     <string name="privacy_how">השם והשעה של אירוע נשמרים בטלפון למשך 30 יום. התשובה שלך הופכת לזיכרון רק אם מאשרים. השאלה עצמה לא נשלחת לענן.</string>
+    <string name="float_tap">לדבר עם אולטרון</string>
+    <string name="float_title">ליבה צפה</string>
+    <string name="float_note">ליבה קטנה מעל אפליקציות אחרות. נגיעה כדי לדבר, גרירה כדי להזיז, וגרירה לתחתית כדי להסתיר עד הפתיחה הבאה של הטלפון. היא נעלמת במסכים פרטיים, בסרטונים ובמשחקים. צריך הרשאת נגישות.</string>
+    <string name="privacy_float">כשהליבה הצפה פועלת, אולטרון בודק בטלפון כל מסך חדש כדי לדעת מתי להסתתר: סיסמאות, כניסה לחשבון, בנקים ואפליקציות שסימנת כפרטיות. שום דבר מזה לא נשמר ולא נשלח.</string>
+    <string name="boot_title">מופע הדלקה</string>
+    <string name="boot_note">הליבה נדלקת במשך פחות משתי שניות כשפותחים את אולטרון מהסמל או מכפתור הצד. נגיעה מדלגת.</string>
+    <string name="voice_pitch">גובה הקול: %1$s</string>
+    <string name="voice_presets">קולות מוכנים</string>
+    <string name="voice_natural">רגיל</string>
+    <string name="voice_machine">מכונה</string>
+    <string name="voice_hall">אולם אפל</string>
+    <string name="voice_giant">ענק</string>
+    <string name="voice_quick">זריז</string>
+    <string name="voice_echo">הד</string>
+    <string name="voice_deep">עמוק</string>
+    <string name="voice_try">להשמיע</string>
 </resources>

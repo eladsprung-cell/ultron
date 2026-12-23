@@ -53,7 +53,7 @@ class SpeechTest {
 
     @Test fun `robotic voice keeps length and never clips`() {
         val samples = ShortArray(16_000) { if (it % 100 < 50) 32_000 else -32_000 }
-        val result = robotic(Sound(16_000, samples))
+        val result = Sound(16_000, VoiceEffect(16_000, robotic = true, echo = false).change(samples))
         assertEquals(samples.size, result.samples.size)
         assertFalse(samples.contentEquals(result.samples))
     }

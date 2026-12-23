@@ -20,6 +20,8 @@ class Overlay(
     context: Context, type: Int, gravity: Int,
     /** Covers everything and lets every touch through. */
     wholeScreen: Boolean = false,
+    /** False for a window that may stay for hours. */
+    keepAwake: Boolean = true,
     /** Called when the user touches the app below. */
     onOutsideTouch: (() -> Unit)? = null,
     content: @Composable () -> Unit,
@@ -33,7 +35,7 @@ class Overlay(
     private val layout = WindowManager.LayoutParams(
         if (wholeScreen) WindowManager.LayoutParams.MATCH_PARENT else WindowManager.LayoutParams.WRAP_CONTENT,
         if (wholeScreen) WindowManager.LayoutParams.MATCH_PARENT else WindowManager.LayoutParams.WRAP_CONTENT, type,
-        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED or WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED or (if (keepAwake) WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON else 0),
         PixelFormat.TRANSLUCENT,
     ).apply {
         this.gravity = gravity
@@ -61,6 +63,13 @@ class Overlay(
     /** Distance from the side that the window is attached to. */
     fun move(y: Int) {
         if (layout.y == y) return
+        layout.y = y
+        manager.updateViewLayout(view, layout)
+    }
+
+    fun moveTo(x: Int, y: Int) {
+        if (layout.x == x && layout.y == y) return
+        layout.x = x
         layout.y = y
         manager.updateViewLayout(view, layout)
     }

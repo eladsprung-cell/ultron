@@ -56,6 +56,10 @@ fun ExtrasScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: Assistan
             SwitchRow(R.string.how_title, R.string.how_note, settings.askHow) { on -> viewModel.change { it.copy(askHow = on) } }
             BigButton(R.string.tab_mind) { open("mind") }
         }
+        Panel {
+            SwitchRow(R.string.float_title, R.string.float_note, settings.floatingCore) { on -> viewModel.change { it.copy(floatingCore = on) } }
+            SwitchRow(R.string.boot_title, R.string.boot_note, settings.bootShow) { on -> viewModel.change { it.copy(bootShow = on) } }
+        }
         Panel { SwitchRow(R.string.settings_voice_title, R.string.settings_voice_note, settings.settingsByVoice) { on -> viewModel.change { it.copy(settingsByVoice = on) } } }
         Panel {
             BigButton(R.string.driving_title) { open("drive_settings") }

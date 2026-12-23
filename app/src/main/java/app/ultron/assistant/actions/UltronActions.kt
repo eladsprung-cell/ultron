@@ -74,6 +74,15 @@ class UltronActions @Inject constructor(
             when (how) { "faster" -> done("מעכשיו אני מדבר מהר יותר.", "I speak faster from now on."); "slower" -> done("מעכשיו אני מדבר לאט יותר.", "I speak slower from now on."); else -> done("חזרתי למהירות הרגילה.", "Back to the normal speed.") }
         },
         action("robotic_voice", "קול רובוטי", "Turns Ultron's robotic voice on or off", on) { if (it.flag("on")) set("הקול הרובוטי פועל.", "The robotic voice is on.") { now -> now.copy(robotic = true) } else set("חזרתי לקול הרגיל.", "Back to the normal voice.") { now -> now.copy(robotic = false) } },
+        action("voice_effect", "אפקט בקול", "Turns an effect of Ultron's voice on or off", text("name", "אפקט", "echo or deep"), on) {
+            val on = it.flag("on")
+            when (it.text("name").lowercase()) {
+                "echo" -> if (on) set("עכשיו יש הד בקול שלי.", "My voice has an echo now.") { now -> now.copy(voiceEcho = true) } else set("בלי הד.", "No more echo.") { now -> now.copy(voiceEcho = false) }
+                "deep" -> if (on) set("עכשיו אני מדבר בקול עמוק.", "I speak in a deep voice now.") { now -> now.copy(voiceDeep = true) } else set("חזרתי לגובה הרגיל.", "Back to my usual pitch.") { now -> now.copy(voiceDeep = false) }
+                else -> failed("האפקטים הם הד וקול עמוק.", "The effects are echo and a deep voice.")
+            }
+        },
+        action("floating_core", "הליבה הצפה", "Shows or hides the small floating core over other apps", on, permissions = setOf(app.ultron.assistant.core.permission.AppPermission.ACCESSIBILITY)) { if (it.flag("on")) set("הליבה הצפה פועלת. היא לא מופיעה במסכים פרטיים.", "The floating core is on. It does not appear on private screens.") { now -> now.copy(floatingCore = true) } else set("הליבה הצפה כבויה.", "The floating core is off.") { now -> now.copy(floatingCore = false) } },
         action("speak_typed", "להקריא גם תשובות להודעות כתובות", "Whether Ultron also reads aloud the answers to typed messages", on) { if (it.flag("on")) set("אקריא גם תשובות להודעות כתובות.", "I will read the answers to typed messages too.") { now -> now.copy(speakTypedReplies = true) } else set("על הודעות כתובות אענה רק בכתב.", "I will answer typed messages only in writing.") { now -> now.copy(speakTypedReplies = false) } },
         action("follow_up", "המשך שיחה", "Whether Ultron listens again after each spoken answer, without the wake word", on, number("seconds", "שניות", "How long to wait for the next question: 5, 8 or 15", required = false)) { if (it.flag("on")) set("אחרי כל תשובה אקשיב שוב. כדי לסיים אומרים תודה, או פשוט שותקים.", "After each answer I will listen again. To end, say thanks, or just stay quiet.") { now -> now.copy(followUpSeconds = (it.values["seconds"] as? Number)?.toInt()?.coerceIn(3, 15) ?: now.followUpSeconds.takeIf { old -> old > 0 } ?: 8) } else set("אקשיב רק אחרי מילת ההפעלה.", "I will listen only after the wake word.") { now -> now.copy(followUpSeconds = 0) } },
         action("personality_set", "האופי של אולטרון", "Changes how Ultron talks: serious, sarcastic or a dramatic villain", text("name", "אופי", "serious, sarcastic or villain")) {

@@ -1,5 +1,12 @@
 package app.ultron.assistant.ui.settings
 
+import app.ultron.assistant.core.settings.UltronSettings
+import androidx.compose.ui.unit.dp
+import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.Arrangement
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
@@ -41,6 +48,17 @@ import kotlin.math.roundToInt
 internal const val HEBREW_SAMPLE = "שלום, אני אולטרון."
 internal const val ENGLISH_SAMPLE = "Hello, I am Ultron."
 
+/** Ready-made voices. Each one sets the pitch, the speed and the effects. */
+internal data class VoicePreset(@param:StringRes val title: Int, val pitch: Float, val rate: Float, val robotic: Boolean = false, val echo: Boolean = false, val deep: Boolean = false) {
+    fun use(now: UltronSettings) = now.copy(voicePitch = pitch, speechRate = rate, robotic = robotic, voiceEcho = echo, voiceDeep = deep)
+    fun fits(now: UltronSettings) = use(now) == now
+}
+internal val PRESETS = listOf(
+    VoicePreset(R.string.voice_natural, 1f, 1f), VoicePreset(R.string.voice_machine, 0.9f, 1f, robotic = true), VoicePreset(R.string.voice_hall, 1f, 0.9f, echo = true, deep = true),
+    VoicePreset(R.string.voice_giant, 0.8f, 0.9f, deep = true), VoicePreset(R.string.voice_quick, 1.2f, 1.3f),
+)
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun VoiceScreen(onBack: () -> Unit, viewModel: AssistantViewModel = hiltViewModel()) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -96,9 +114,28 @@ fun VoiceScreen(onBack: () -> Unit, viewModel: AssistantViewModel = hiltViewMode
                 steps = 14,
                 onValueChangeFinished = { viewModel.saySample(HEBREW_SAMPLE, ENGLISH_SAMPLE) },
             )
+            val pitch = stringResource(R.string.voice_pitch, String.format(Locale.ROOT, "%.1f", settings.voicePitch))
+            Text(pitch)
+            Slider(
+                settings.voicePitch,
+                { value -> viewModel.change { it.copy(voicePitch = (value * 10).roundToInt() / 10f) } },
+                Modifier.semantics { contentDescription = pitch },
+                valueRange = 0.5f..1.5f,
+                steps = 9,
+                onValueChangeFinished = { viewModel.saySample(HEBREW_SAMPLE, ENGLISH_SAMPLE) },
+            )
+            Text(stringResource(R.string.voice_presets))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PRESETS.forEach { one ->
+                    FilterChip(one.fits(settings), { viewModel.change(one::use); viewModel.saySample(HEBREW_SAMPLE, ENGLISH_SAMPLE) }, { Text(stringResource(one.title)) }, Modifier.heightIn(min = 48.dp))
+                }
+            }
+            SwitchRow(R.string.voice_echo, null, settings.voiceEcho) { on -> viewModel.change { it.copy(voiceEcho = on) } }
+            SwitchRow(R.string.voice_deep, null, settings.voiceDeep) { on -> viewModel.change { it.copy(voiceDeep = on) } }
             SwitchRow(R.string.voice_robotic, R.string.voice_robotic_note, settings.robotic) { on ->
                 viewModel.change { it.copy(robotic = on) }
             }
+            BigButton(R.string.voice_try) { viewModel.saySample(HEBREW_SAMPLE, ENGLISH_SAMPLE) }
             Hint(stringResource(R.string.voice_gender_note))
         }
         Panel {

@@ -39,6 +39,8 @@ class MainActivity : AppCompatActivity() {
     @Inject lateinit var engine: ChatEngine
     @Inject lateinit var setup: Setup
 
+    private val show = kotlinx.coroutines.flow.MutableStateFlow(false)
+
     /** The app is on the screen, so this is a moment when Android allows the microphone to start. */
     override fun onResume() {
         super.onResume()
@@ -50,11 +52,14 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         val dark = SystemBarStyle.dark(Color.TRANSPARENT)
         enableEdgeToEdge(statusBarStyle = dark, navigationBarStyle = dark)
+        // Only for a start from the app's own icon. A notification or a widget wants its screen at once.
+        if (savedInstanceState == null && intent.hasCategory(Intent.CATEGORY_LAUNCHER)) lifecycleScope.launch { show.value = settings.current().bootShow && !profiles.kids && !setup.open.value }
         setContent {
             UltronTheme {
                 val people by profiles.state.collectAsStateWithLifecycle()
                 val setupOpen by setup.open.collectAsStateWithLifecycle()
                 if (people.kids) UltronTheme(Look(living = false)) { KidsScreen() } else if (setupOpen) SetupScreen(setup::finish) else UltronRoot(navigator.wanted, onShown = { navigator.wanted.value = null })
+                if (show.collectAsStateWithLifecycle().value) app.ultron.assistant.ui.core.BootShow { show.value = false }
             }
         }
         if (savedInstanceState == null) {

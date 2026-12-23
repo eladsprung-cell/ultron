@@ -1173,4 +1173,20 @@
     <string name="how_note">After an event you told Ultron about, such as \"I have a test tomorrow\", he asks once how it went. At most once a day.</string>
     <string name="how_none">No events yet. You can also say: \"ask me how the dentist went\".</string>
     <string name="privacy_how">The name and time of an event are kept on this phone for 30 days. Your answer becomes a memory only if you say yes. The question itself is not sent to the cloud.</string>
+    <string name="float_tap">Talk to Ultron</string>
+    <string name="float_title">Floating core</string>
+    <string name="float_note">A small core over other apps. Tap to talk, drag to move, drag to the bottom to hide it until the next unlock. It disappears on private screens, videos and games. Needs accessibility.</string>
+    <string name="privacy_float">While the floating core is on, Ultron checks each new screen on the phone to know when to hide: passwords, sign-in, banking and the apps you marked as private. Nothing of it is saved or sent.</string>
+    <string name="boot_title">Boot-up show</string>
+    <string name="boot_note">The core powers up for less than two seconds when you open Ultron from its icon or the side key. A tap skips it.</string>
+    <string name="voice_pitch">Pitch: %1$s</string>
+    <string name="voice_presets">Ready-made voices</string>
+    <string name="voice_natural">Natural</string>
+    <string name="voice_machine">Machine</string>
+    <string name="voice_hall">Dark hall</string>
+    <string name="voice_giant">Giant</string>
+    <string name="voice_quick">Quick</string>
+    <string name="voice_echo">Echo</string>
+    <string name="voice_deep">Deep</string>
+    <string name="voice_try">Hear it</string>
 </resources>

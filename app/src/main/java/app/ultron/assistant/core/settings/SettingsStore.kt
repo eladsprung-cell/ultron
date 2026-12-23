@@ -48,6 +48,11 @@ data class UltronSettings(
     val livingCore: Boolean = true,
     val speechRate: Float = 1f,
     val robotic: Boolean = false,
+    val voicePitch: Float = 1f,
+    val voiceEcho: Boolean = false,
+    val voiceDeep: Boolean = false,
+    val floatingCore: Boolean = false,
+    val bootShow: Boolean = false,
     val hebrewVoice: String? = null,
     val englishVoice: String? = null,
     val wakeOn: Boolean = false,
@@ -189,6 +194,11 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[LIVING_CORE] = new.livingCore
             saved[ownNumber(RATE)] = new.speechRate
             saved[ownFlag(ROBOTIC)] = new.robotic
+            saved[ownNumber(PITCH)] = new.voicePitch
+            saved[ownFlag(ECHO)] = new.voiceEcho
+            saved[ownFlag(DEEP)] = new.voiceDeep
+            saved[FLOATING_CORE] = new.floatingCore
+            saved[BOOT_SHOW] = new.bootShow
             saved[WAKE_ON] = new.wakeOn
             saved[WAKE_PHRASES] = new.wakePhrases
             saved[WAKE_SENSITIVITY] = new.wakeSensitivity
@@ -273,6 +283,11 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             livingCore = saved[LIVING_CORE] ?: defaults.livingCore,
             speechRate = saved[ownNumber(RATE)] ?: defaults.speechRate,
             robotic = saved[ownFlag(ROBOTIC)] ?: defaults.robotic,
+            voicePitch = saved[ownNumber(PITCH)] ?: defaults.voicePitch,
+            voiceEcho = saved[ownFlag(ECHO)] ?: defaults.voiceEcho,
+            voiceDeep = saved[ownFlag(DEEP)] ?: defaults.voiceDeep,
+            floatingCore = saved[FLOATING_CORE] ?: defaults.floatingCore,
+            bootShow = saved[BOOT_SHOW] ?: defaults.bootShow,
             hebrewVoice = saved[ownText(HEBREW_VOICE)],
             englishVoice = saved[ownText(ENGLISH_VOICE)],
             wakeOn = saved[WAKE_ON] ?: defaults.wakeOn,
@@ -408,6 +423,11 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val STRONG_LANGUAGE = booleanPreferencesKey("strong_language")
         val LIVING_CORE = booleanPreferencesKey("living_core")
         val RATE = floatPreferencesKey("speech_rate")
+        val PITCH = floatPreferencesKey("voice_pitch")
+        val ECHO = booleanPreferencesKey("voice_echo")
+        val DEEP = booleanPreferencesKey("voice_deep")
+        val FLOATING_CORE = booleanPreferencesKey("floating_core")
+        val BOOT_SHOW = booleanPreferencesKey("boot_show")
         val ROBOTIC = booleanPreferencesKey("robotic")
         val HEBREW_VOICE = stringPreferencesKey("voice_he")
         val ENGLISH_VOICE = stringPreferencesKey("voice_en")

@@ -21,6 +21,9 @@ import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -142,60 +145,84 @@ class AndroidSpeaker @Inject constructor(
         if (!ready) return
         val character = if (calm) Personality.SERIOUS else settings.personality
         tts.setSpeechRate(settings.speechRate * character.rate)
-        tts.setPitch(character.pitch)
+        tts.setPitch((character.pitch * settings.voicePitch * if (settings.voiceDeep) DEEP else 1f).coerceIn(0.4f, 2f))
         VoiceLevel.prepare()
-        if (!settings.robotic || !speakRobotic(tts, text)) {
+        if (!settings.robotic && !settings.voiceEcho || !speakChanged(tts, text, settings.robotic, settings.voiceEcho)) {
             utter(tts, text.length) { id -> tts.speak(text, TextToSpeech.QUEUE_ADD, Bundle(), id) }
         }
     }
 
-    private suspend fun speakRobotic(tts: TextToSpeech, text: String): Boolean {
+    /** The pieces of one sentence, on their way from the voice engine to the loudspeaker. */
+    private class Pieces { @Volatile var rate = 0; val sound = Channel<ShortArray>(Channel.UNLIMITED) }
+    private val changing = ConcurrentHashMap<String, Pieces>()
+
+    /** False when the engine gave no sound that can be changed. Then the plain voice speaks. */
+    private suspend fun speakChanged(tts: TextToSpeech, text: String, robotic: Boolean, echo: Boolean): Boolean {
         val file = File(context.cacheDir, "speech-${UUID.randomUUID()}.wav")
+        val pieces = Pieces()
+        val id = UUID.randomUUID().toString()
+        changing[id] = pieces
         try {
-            if (!utter(tts, text.length) { id -> tts.synthesizeToFile(text, Bundle(), file, id) }) return false
-            val sound = withContext(Dispatchers.Default) { readWav(file.readBytes())?.let(::robotic) } ?: return false
-            play(sound)
-            return true
+            return coroutineScope {
+                val made = async { try { utter(tts, text.length, id) { tts.synthesizeToFile(text, Bundle(), file, it) } } finally { pieces.sound.close() } }
+                val played = play(pieces, robotic, echo)
+                if (!made.await()) return@coroutineScope played
+                // An engine that did not send pieces still wrote the file.
+                if (played) return@coroutineScope true
+                val whole = withContext(Dispatchers.IO) { runCatching { readWav(file.readBytes()) }.getOrNull() } ?: return@coroutineScope false
+                play(Pieces().apply { rate = whole.sampleRate; sound.trySend(whole.samples); sound.close() }, robotic, echo)
+            }
         } finally {
+            changing -= id
             file.delete()
         }
     }
 
-    private suspend fun play(sound: Sound) {
-        if (sound.samples.isEmpty()) return
-        val format = AudioFormat.Builder()
-            .setSampleRate(sound.sampleRate)
-            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-            .build()
-        val track = AudioTrack.Builder()
-            .setAudioAttributes(attributes)
-            .setAudioFormat(format)
-            .setTransferMode(AudioTrack.MODE_STATIC)
-            .setBufferSizeInBytes(sound.samples.size * 2)
-            .build()
-        try {
-            track.write(sound.samples, 0, sound.samples.size)
-            VoiceLevel.prepare()
-            VoiceLevel.add(sound.samples, sound.sampleRate)
-            track.play()
-            VoiceLevel.begin()
-            val longest = sound.samples.size * 1_000L / sound.sampleRate + 500
-            var waited = 0L
-            while (track.playbackHeadPosition < sound.samples.size && waited < longest) {
-                delay(20)
-                waited += 20
+    private suspend fun play(pieces: Pieces, robotic: Boolean, echo: Boolean): Boolean = withContext(Dispatchers.Default) {
+        var track: AudioTrack? = null
+        var effect: VoiceEffect? = null
+        var written = 0
+        suspend fun write(sound: ShortArray) {
+            val out = track ?: return
+            var from = 0
+            while (from < sound.size) {
+                val count = out.write(sound, from, sound.size - from, AudioTrack.WRITE_NON_BLOCKING)
+                if (count < 0) return
+                from += count
+                written += count
+                if (count == 0) delay(10)
             }
+        }
+        try {
+            for (piece in pieces.sound) {
+                if (pieces.rate == 0) continue
+                if (track == null) {
+                    val format = AudioFormat.Builder().setSampleRate(pieces.rate).setEncoding(AudioFormat.ENCODING_PCM_16BIT).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build()
+                    val least = AudioTrack.getMinBufferSize(pieces.rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT).coerceAtLeast(2_048)
+                    track = AudioTrack.Builder().setAudioAttributes(attributes).setAudioFormat(format).setTransferMode(AudioTrack.MODE_STREAM).setBufferSizeInBytes(least * 2).build()
+                    effect = VoiceEffect(pieces.rate, robotic, echo)
+                    track.play()
+                    VoiceLevel.begin()
+                }
+                val changed = checkNotNull(effect).change(piece)
+                VoiceLevel.add(changed, pieces.rate)
+                write(changed)
+            }
+            val playing = track ?: return@withContext false
+            effect?.end()?.let { write(it) }
+            playing.stop() // Plays what is still waiting, and then ends.
+            var left = written * 1_000L / pieces.rate.coerceAtLeast(1) + 500
+            while (playing.playbackHeadPosition < written && left > 0) { delay(20); left -= 20; if (playing.playState == AudioTrack.PLAYSTATE_STOPPED && playing.playbackHeadPosition == 0) break }
+            true
         } finally {
-            track.release()
+            track?.release()
         }
     }
 
     private fun TextToSpeech.usedVoice(): Voice? = runCatching { voice }.getOrNull()
 
     /** Runs one speech request and waits for its end. An engine that never answers must not leave Ultron "speaking" for ever. */
-    private suspend fun utter(tts: TextToSpeech, letters: Int, request: (String) -> Int): Boolean {
-        val id = UUID.randomUUID().toString()
+    private suspend fun utter(tts: TextToSpeech, letters: Int, id: String = UUID.randomUUID().toString(), request: (String) -> Int): Boolean {
         val end = CompletableDeferred<Boolean>()
         finished[id] = end
         try {
@@ -254,11 +281,13 @@ class AndroidSpeaker @Inject constructor(
         tts.setAudioAttributes(attributes)
         tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             private var rate = 0
-            override fun onBeginSynthesis(id: String, sampleRateInHz: Int, audioFormat: Int, channelCount: Int) { rate = if (audioFormat == AudioFormat.ENCODING_PCM_16BIT && channelCount == 1) sampleRateInHz else 0 }
+            override fun onBeginSynthesis(id: String, sampleRateInHz: Int, audioFormat: Int, channelCount: Int) { rate = if (audioFormat == AudioFormat.ENCODING_PCM_16BIT && channelCount == 1) sampleRateInHz else 0; changing[id]?.rate = rate }
             override fun onAudioAvailable(id: String, audio: ByteArray) {
-                if (rate > 0) VoiceLevel.add(ShortArray(audio.size / 2) { i -> ((audio[i * 2 + 1].toInt() shl 8) or (audio[i * 2].toInt() and 0xFF)).toShort() }, rate)
+                if (rate <= 0) return
+                val sound = ShortArray(audio.size / 2) { i -> ((audio[i * 2 + 1].toInt() shl 8) or (audio[i * 2].toInt() and 0xFF)).toShort() }
+                changing[id]?.sound?.trySend(sound) ?: VoiceLevel.add(sound, rate)
             }
-            override fun onStart(id: String) = VoiceLevel.begin()
+            override fun onStart(id: String) { if (!changing.containsKey(id)) VoiceLevel.begin() }
             override fun onDone(id: String) { finished[id]?.complete(true) }
             override fun onStop(id: String, interrupted: Boolean) { finished[id]?.complete(false) }
             @Deprecated("Required by Android")
@@ -268,6 +297,7 @@ class AndroidSpeaker @Inject constructor(
     }
 
     private companion object {
+        const val DEEP = 0.78f
         const val START_MILLIS = 12_000L
         /** Slow speech is about 8 letters in a second. */
         const val LETTER_MILLIS = 250L

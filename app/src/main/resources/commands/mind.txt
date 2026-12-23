@@ -4,3 +4,30 @@ en ask me [later|afterwards] how [the|my] {event:text} went [afterwards|later]
 en ask me [later|afterwards] how [the|my] {event:text} was [afterwards|later]
 he (תשאל|תשאלי) אותי [אחר כך] איך (היה|הייתה|היו) [ה]{event:text}
 he (תשאל|תשאלי) אותי אחרי [ה]{event:text} איך היה
+
+# How he sounds, and the small core over other apps.
+[voice_effect]
+-> name=echo, on=true
+en (speak|talk) with [an] echo
+en (turn on|enable) [the|your] [voice] echo
+he (תדבר|תדברי) עם הד
+he (תפעיל|תפעילי|תדליק|תדליקי) [את] (הד|ההד) [בקול]
+-> name=echo, on=false
+en (turn off|disable|stop) [the|your] [voice] echo
+en (speak|talk) without [an|the] echo
+he (תדבר|תדברי) בלי הד
+he (תכבה|תכבי) [את] (הד|ההד) [בקול]
+-> name=deep, on=true
+en (speak|talk) (deeper|in a deep voice|with a deep voice)
+he (תדבר|תדברי) (בקול עמוק|עמוק יותר|בקול יותר עמוק)
+-> name=deep, on=false
+en (speak|talk) (higher|less deep)
+he (תדבר|תדברי) (פחות עמוק|גבוה יותר)
+
+[floating_core]
+-> on=true
+en (turn on|show|enable) [the|your] floating (core|button|circle)
+he (תפעיל|תפעילי|תראה|תראי|תדליק|תדליקי) [את] (הליבה הצפה|העיגול הצף|הכפתור הצף)
+-> on=false
+en (turn off|hide|disable) [the|your] floating (core|button|circle)
+he (תכבה|תכבי|תסתיר|תסתירי) [את] (הליבה הצפה|העיגול הצף|הכפתור הצף)

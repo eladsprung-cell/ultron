@@ -1,5 +1,7 @@
 package app.ultron.assistant.ui.wake
 
+import kotlinx.coroutines.launch
+import androidx.lifecycle.lifecycleScope
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -26,6 +28,9 @@ class WakeActivity : AppCompatActivity() {
     @Inject lateinit var wakeWindow: WakeWindow
 
     private var typing by mutableStateOf(false)
+    /** The boot-up show, over a window that already listens. */
+    private var show by mutableStateOf(false)
+    @Inject lateinit var settings: app.ultron.assistant.core.settings.SettingsStore
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -42,11 +47,12 @@ class WakeActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) begin(intent)
+        if (savedInstanceState == null) { begin(intent); if (intent.getBooleanExtra(SHOW, false)) lifecycleScope.launch { show = settings.current().bootShow } }
         enableEdgeToEdge()
         setContent {
             UltronTheme {
                 Box(Modifier.fillMaxSize().safeDrawingPadding(), Alignment.Center) {
+                    if (show) return@Box app.ultron.assistant.ui.core.BootShow { show = false }
                     if (typing) TypeCard({ typing = false; engine.send(it) }) { finish() } else WakeCard(engine) {
                         wakeWindow.close()
                         finish()
@@ -58,6 +64,7 @@ class WakeActivity : AppCompatActivity() {
 
     companion object {
         private const val START = "start"
+        const val SHOW = "show"
         const val LISTEN = "listen"
         const val TYPE = "type"
         fun intent(context: Context, start: String) = Intent(context, WakeActivity::class.java).setAction(start).putExtra(START, start).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
