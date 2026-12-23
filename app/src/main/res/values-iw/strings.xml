@@ -1041,4 +1041,8 @@
     <string name="offline_phone_never">הזיהוי של הטלפון לא יכול לשמוע %1$s בלי אינטרנט. הקובץ של אולטרון למעלה יכול.</string>
     <string name="hear_hebrew">עברית</string>
     <string name="hear_english">אנגלית</string>
+    <string name="wake_note_title">ההתראה הקבועה</string>
+    <string name="wake_note_how">אנדרואיד מציג התראה כל עוד אולטרון מאזין, ואפליקציה לא יכולה להסיר אותה בעצמה. היא אף פעם לא מופיעה במסך הנעילה. כדי להסתיר אותה לגמרי, לוחצים על הכפתור ומכבים אותה שם. \"היי אולטרון\" ממשיך לעבוד.</string>
+    <string name="wake_note_hidden">ההתראה מוסתרת, ו\"היי אולטרון\" ממשיך לעבוד. כדי להשהות, משתמשים במתג שבראש הדף.</string>
+    <string name="wake_note_open">להסתיר את ההתראה</string>
 </resources>

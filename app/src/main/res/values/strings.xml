@@ -1044,4 +1044,8 @@
     <string name="offline_phone_never">The phone\'s recognizer cannot hear %1$s without internet. Ultron\'s own file above can.</string>
     <string name="hear_hebrew">Hebrew</string>
     <string name="hear_english">English</string>
+    <string name="wake_note_title">The permanent notification</string>
+    <string name="wake_note_how">Android shows a notification while Ultron listens, and an app cannot remove it by itself. It never appears on the lock screen. To hide it completely, tap the button and turn it off there. \"Hey Ultron\" keeps working.</string>
+    <string name="wake_note_hidden">The notification is hidden, and \"Hey Ultron\" keeps working. To pause it, use the switch at the top of this page.</string>
+    <string name="wake_note_open">Hide the notification</string>
 </resources>

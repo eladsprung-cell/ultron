@@ -109,7 +109,7 @@ class Wake @Inject constructor(@param:ApplicationContext private val context: Co
     fun askToStart(@StringRes reason: Int) {
         val words = context.inAppLanguage()
         val start = PendingIntent.getForegroundService(context, 0, Intent(context, WakeService::class.java), PendingIntent.FLAG_IMMUTABLE)
-        val notification = NotificationCompat.Builder(words, channel(context, words))
+        val notification = NotificationCompat.Builder(words, askChannel(context, words))
             .setSmallIcon(R.drawable.ic_mic)
             .setContentTitle(words.getString(R.string.wake_tap))
             .setContentText(words.getString(reason))
@@ -127,8 +127,23 @@ class Wake @Inject constructor(@param:ApplicationContext private val context: Co
         const val ASK_ID = 11
         fun channel(context: Context, words: Context): String {
             context.getSystemService(NotificationManager::class.java)
-                .createNotificationChannel(NotificationChannel("wake", words.getString(R.string.channel_wake), NotificationManager.IMPORTANCE_LOW))
-            return "wake"
+                .createNotificationChannel(NotificationChannel(CHANNEL, words.getString(R.string.channel_wake), NotificationManager.IMPORTANCE_LOW))
+            return CHANNEL
+        }
+
+        const val CHANNEL = "wake"
+
+        /** Its own channel, so it still comes when the user hid the permanent notification. */
+        private fun askChannel(context: Context, words: Context): String {
+            context.getSystemService(NotificationManager::class.java)
+                .createNotificationChannel(NotificationChannel("wake_ask", words.getString(R.string.wake_tap), NotificationManager.IMPORTANCE_LOW))
+            return "wake_ask"
+        }
+
+        /** Only the user can hide the permanent notification, in Android's settings. The listening goes on without it. */
+        fun isNotificationHidden(context: Context): Boolean {
+            val manager = context.getSystemService(NotificationManager::class.java)
+            return !manager.areNotificationsEnabled() || manager.getNotificationChannel(CHANNEL)?.importance == NotificationManager.IMPORTANCE_NONE
         }
     }
 }
@@ -275,6 +290,7 @@ class WakeService : Service() {
             .setContentIntent(openApp(this))
             .setOngoing(true)
             .setSilent(true)
+            .setVisibility(NotificationCompat.VISIBILITY_SECRET) // Never on the lock screen.
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .addAction(0, words.getString(if (paused == PauseReason.USER) R.string.timer_resume else R.string.timer_pause), button(PAUSE))
             .addAction(0, words.getString(R.string.ring_stop), button(STOP))

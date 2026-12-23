@@ -84,6 +84,7 @@ Answers the user gave after Prompt 0:
 - `RealAndroidTest` runs commands and opens every screen inside Android. GitHub runs it before every release (job `android`). Locally: build with `-PtestAbi=x86_64`, then `adb shell am instrument`. That APK is only for the emulator and is never released.
 - Before the first unlock after a restart, only alarms may run. Nothing in `UltronApplication` may touch settings or the main database before `begin()`.
 - To release: raise `appVersion` in `app/build.gradle.kts`, add `release/notes/<version>.md` (Hebrew and English), merge to `main`.
+- The `ultron` repository is public (the user decided this on 2026-12-23, for free builds). Never commit anything private.
 - The signing key and token exist only as GitHub secrets. Setup: `docs/RELEASE_SETUP.md`. Never ask the user to paste them in chat.
 - Kotlin stays on 2.4 until Hilt can read Kotlin 2.5 metadata.
 - Tests replace `ServicesModule` with the fakes in `Fakes.kt`. Put anything that touches the network, microphone or phone hardware there.

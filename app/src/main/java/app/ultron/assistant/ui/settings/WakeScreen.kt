@@ -1,5 +1,6 @@
 package app.ultron.assistant.ui.settings
 
+import app.ultron.assistant.core.wake.Wake
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -80,6 +81,7 @@ fun WakeScreen(onBack: () -> Unit, openPermissions: () -> Unit, viewModel: WakeV
             }
         }
         AlwaysOn(assistant)
+        PermanentNotification()
         Phrases(viewModel)
         TestPanel(viewModel, microphone)
         Panel {
@@ -118,6 +120,22 @@ internal fun AlwaysOn(assistant: Boolean) = Panel {
         Hint(stringResource(R.string.wake_assistant_note))
         BigButton(R.string.wake_assistant_open) { if (!context.launch(assistantSettings())) context.openSettings(android.content.Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) }
     }
+}
+
+/** Android demands this notification while Ultron listens, and only the user can switch it off. */
+@Composable
+private fun PermanentNotification() = Panel {
+    val context = LocalContext.current
+    var hidden by remember { mutableStateOf(Wake.isNotificationHidden(context)) }
+    LifecycleResumeEffect(Unit) { hidden = Wake.isNotificationHidden(context); onPauseOrDispose { } }
+    SectionTitle(R.string.wake_note_title)
+    Text(stringResource(if (hidden) R.string.wake_note_hidden else R.string.wake_note_how))
+    OutlinedButton({
+        // The channel exists only after the first time that Ultron listened.
+        Wake.channel(context, context)
+        context.openSettings(android.content.Intent(android.provider.Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+            .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName).putExtra(android.provider.Settings.EXTRA_CHANNEL_ID, Wake.CHANNEL))
+    }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.wake_note_open)) }
 }
 
 @Composable

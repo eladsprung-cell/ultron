@@ -4,11 +4,7 @@ A running list. Finished items are removed.
 
 ## Decisions
 
-- **GitHub builds are blocked** ("recent account payments have failed or your spending limit needs to be increased"). Versions 1.3.0 to 1.6.0 are written but cannot be published until this is solved. You agreed to make the `ultron` repository public, because builds of public repositories are free. Claude is not allowed to change that setting, so it is your click: GitHub > ultron > Settings > General > Danger Zone > Change visibility > Public. The history and the build logs were checked and have no keys or passwords. Do not add a card.
-
-## To look up
-
-- The Actions minutes, the storage and the reset date on https://github.com/settings/billing.
+- Nothing right now. The `ultron` repository is public since 2026-12-23, so its builds are free.
 
 ## Tests on your phone
 
@@ -36,6 +32,7 @@ Version 1.5.0 (not published yet):
 
 Version 1.6.0 (not published yet), alone:
 
+- Settings > Wake word > The permanent notification: hide it, lock the phone, and check that "Hey Ultron" still works.
 - In airplane mode, type and say everyday commands. If one does not work, write down the exact words.
 
 Version 1.6.0, together with one friend who installs it too:
