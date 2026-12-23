@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.getOrNull
 import app.ultron.assistant.ui.wake.WakeContent
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -115,12 +116,29 @@ class WakeCardTest {
         assertEquals(true, undone)
     }
 
+    private val planned = TaskState(plan = listOf("לפתוח את הגלריה", "לפתוח את התפריט", "לבחור מיון לפי תאריך"), at = 1, running = true, steps = 4)
+    @Test @Config(qualifiers = "iw-w360dp-h640dp-xhdpi") fun `a task shows its plan and offers to keep it`() {
+        show("he-task-plan") { TaskBar(planned, 3, {}, {}, {}, {}) }
+        compose.onNodeWithText("לפתוח את התפריט", substring = true).assertExists()
+    }
+    @Test @Config(qualifiers = "en-w360dp-h640dp-xhdpi") fun `a finished task can become an ability`() {
+        var saved = false
+        show("en-task-offer") { TaskBar(TaskState(plan = listOf("Open the gallery", "Choose the order"), at = 2, result = LocalizedText("x", "Your gallery now starts with the oldest."), worked = true), 3, {}, {}, {}, {}, offer = "sort my gallery") { saved = true } }
+        compose.onNodeWithText("Save").performClick()
+        assertTrue(saved)
+    }
+    @Test @Config(qualifiers = "iw-w360dp-h900dp-xhdpi") fun `an ability shows its steps`() {
+        val steps = app.ultron.assistant.core.general.PlannedSteps.write(listOf("תפעיל נא לא להפריע", "תפעיל טיימר ל-50 דקות").map { app.ultron.assistant.core.general.PlannedStep("x", said = it) })
+        show("he-ability") { app.ultron.assistant.ui.general.AbilityPanel(app.ultron.assistant.core.general.Ability(name = "מצב לימודים", steps = steps), { LocalizedText(it.said, it.said) }, {}, {}, {}) }
+        compose.onNodeWithText("2. תפעיל טיימר ל-50 דקות").assertExists()
+    }
+
     @Test @Config(qualifiers = "iw-w360dp-h640dp-xhdpi") fun `a task asks before it sends`() {
         var yes: Boolean? = null
         show("he-task") {
             androidx.compose.foundation.layout.Box {
                 NumberLabels(ScreenView("a", "A", List(6) { ScreenItem(it + 1, "x", clickable = true, left = 100 * it, top = 500 + 100 * it) }))
-                TaskBar(TaskState(running = true, steps = 3, question = LocalizedText("לגעת ב\"שליחה\" ב-WhatsApp?", "?")), 12, {}, {}, { yes = it }) {}
+                TaskBar(TaskState(running = true, steps = 3, question = LocalizedText("לגעת ב\"שליחה\" ב-WhatsApp?", "?")), 12, {}, {}, { yes = it }, {})
             }
         }
         compose.onNodeWithText("לא").performClick()

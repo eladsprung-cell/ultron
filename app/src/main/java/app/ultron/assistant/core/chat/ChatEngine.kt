@@ -25,6 +25,9 @@ import app.ultron.assistant.core.brain.BrainTurn
 import app.ultron.assistant.core.command.ActionPicker
 import app.ultron.assistant.core.command.CommandEngine
 import app.ultron.assistant.core.game.GameHost
+import app.ultron.assistant.core.general.PlannedStep
+import app.ultron.assistant.core.general.Plans
+import app.ultron.assistant.core.general.Prepared
 import app.ultron.assistant.core.memory.MemoryRepository
 import app.ultron.assistant.core.names.NameMatcher
 import app.ultron.assistant.core.permission.AppPermission
@@ -123,6 +126,7 @@ class ChatEngine @Inject constructor(
     private val persona: PersonaTexts = PersonaTexts(),
     private val game: GameHost? = null,
     private val models: ModelStore? = null,
+    private val plans: Plans? = null,
 ) {
     /** What the last command was about, for "and tomorrow?". */
     private var topic: ActionCall? = null
@@ -379,6 +383,17 @@ class ChatEngine @Inject constructor(
         suspend fun meant(it: CommandEngine.Guess) = ask(Question(LocalizedText("התכוונת ל\"${it.text}\"?", "Did you mean \"${it.text}\"?")), language, speak) != null
         /** It was no command after all. */
         suspend fun chat() = if (actions.kids && !canAsk()) tell(OnlyCommands.inLanguage(language)) else askBrain(conversation, text, speak, spoken)
+        if (plans != null && !actions.kids && guess == null && settings.current().general) {
+            // One yes for everything, but only when something in it needs a yes. "Flashlight on and volume up" just happens.
+            if (calls.size > 1 && calls.all { plans.allowed(it.id) } && calls.any { actions.find(it.id)?.needsConfirmation == true || it.id == "app_task" }) return tell(together(calls.map(plans::step), language, speak))
+            // "Turn on the light and then do that" can end up as one device with a very long name.
+            suspend fun swallowed() = calls.size == 1 && (actions.preview(calls[0].id, calls[0].arguments) as? app.ultron.assistant.core.action.Preview.Not)?.result.let { it is ActionResult.NotUnderstood || it is ActionResult.Failed && calls[0].id.startsWith("home_") }
+            if (calls.size < 2 && brain.cloudReady && actions.isOnline() && commands.think { looksCombined(text) } && (calls.isEmpty() || swallowed())) {
+                mutableState.update { it.copy(thinking = true) }
+                val steps = try { plans.think(text) } catch (_: BrainException) { emptyList() } finally { mutableState.update { it.copy(thinking = false) } }
+                if (steps.size > 1) return tell(together(steps, language, speak))
+            }
+        }
         if (calls.isEmpty()) return chat()
         if (guess?.sure == false && !meant(guess)) return tell(Cancelled.inLanguage(language))
         var quiet = true
@@ -438,6 +453,20 @@ class ChatEngine @Inject constructor(
         mutableState.update { it.copy(reply = reply) }
         if (speak) say(reply)
         if (game?.active == true) continueTalk(spoken)
+    }
+
+    /** Shows the whole list, asks once, and does the steps in order. */
+    private suspend fun together(steps: List<PlannedStep>, language: Language, speak: Boolean): String {
+        val ready = when (val prepared = checkNotNull(plans).prepare(steps) { question, options -> ask(Question(question, options), language, speak) }) {
+            is Prepared.Problem -> return LocalizedText("לא התחלתי, כי צעד אחד לא יכול לעבוד. ${prepared.why.hebrew}", "I did not start, because one step cannot work. ${prepared.why.english}").inLanguage(language)
+            Prepared.Cancelled -> return Cancelled.inLanguage(language)
+            is Prepared.Ready -> prepared.plan
+        }
+        val question = LocalizedText("זו התוכנית:\n${ready.list.hebrew}\nלהתחיל?", "This is the plan:\n${ready.list.english}\nStart?")
+        if (ask(Question(question), language, speak) == null) return Cancelled.inLanguage(language)
+        val result = plans.run(ready)
+        mutableState.update { it.copy(replyIsPrivate = result !is ActionResult.Done || result.isPrivate) }
+        return texts.result(result, language)
     }
 
     /** Null means the user said no. */

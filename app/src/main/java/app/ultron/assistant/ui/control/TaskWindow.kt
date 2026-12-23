@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -62,6 +64,8 @@ class TaskWindow @Inject constructor(
     private val numbers: ScreenNumbers,
     private val counter: RequestCounter,
     private val wakeWindow: WakeWindow,
+    private val abilities: app.ultron.assistant.core.general.Abilities,
+    private val settings: app.ultron.assistant.core.settings.SettingsStore,
     @param:MainScope private val scope: CoroutineScope,
 ) {
     private var bar: Overlay? = null
@@ -79,7 +83,12 @@ class TaskWindow @Inject constructor(
                         Overlay(service, type, Gravity.TOP or Gravity.CENTER_HORIZONTAL, onOutsideTouch = tasks::touched) {
                             val state by tasks.state.collectAsStateWithLifecycle()
                             val requests by counter.today.collectAsStateWithLifecycle()
-                            TaskBar(state, requests, tasks::stop, tasks::resume, tasks::answer, tasks::close)
+                            // Once for each task, and only when it is not saved yet.
+                            val offer by androidx.compose.runtime.produceState<Pair<String, String>?>(null, state.offer) { value = state.offer?.takeIf { settings.current().general && abilities.mayOffer(it.second) } }
+                            TaskBar(state, requests, tasks::stop, tasks::resume, tasks::answer, tasks::close, offer?.first) {
+                                offer?.let { (name, goal) -> scope.launch { abilities.save(name, listOf(app.ultron.assistant.core.general.PlannedStep("app_task", mapOf("task" to goal)))) } }
+                                tasks.close()
+                            }
                         }.also { it.move(48) }
                     }
                 }
@@ -121,7 +130,7 @@ internal fun NumberLabels(view: ScreenView) = Box(Modifier.fillMaxSize()) {
 }
 
 @Composable
-internal fun TaskBar(state: TaskState, requests: Int, stop: () -> Unit, resume: () -> Unit, answer: (Boolean) -> Unit, close: () -> Unit) = Surface(
+internal fun TaskBar(state: TaskState, requests: Int, stop: () -> Unit, resume: () -> Unit, answer: (Boolean) -> Unit, close: () -> Unit, offer: String? = null, save: () -> Unit = {}) = Surface(
     Modifier.padding(8.dp).width(344.dp), shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surface,
     contentColor = MaterialTheme.colorScheme.onSurface, shadowElevation = 6.dp,
 ) {
@@ -142,6 +151,15 @@ internal fun TaskBar(state: TaskState, requests: Int, stop: () -> Unit, resume: 
                 stop, Modifier.heightIn(min = 52.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError),
             ) { Text(stringResource(R.string.task_stop)) }
         }
+        if (state.running && state.plan.isNotEmpty()) Column(Modifier.heightIn(max = 150.dp).verticalScroll(rememberScrollState())) {
+            state.plan.forEachIndexed { i, step ->
+                Text(
+                    "${if (i < state.at) "✓" else "${i + 1}."} $step", style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = if (i == state.at) FontWeight.Bold else FontWeight.Normal,
+                    color = if (i == state.at) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         when {
             state.question != null -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button({ answer(true) }, Modifier.weight(1f).heightIn(min = 52.dp)) { Text(stringResource(R.string.yes)) }
@@ -149,7 +167,11 @@ internal fun TaskBar(state: TaskState, requests: Int, stop: () -> Unit, resume: 
             }
             state.paused -> OutlinedButton(resume, Modifier.heightIn(min = 52.dp)) { Text(stringResource(R.string.task_resume)) }
             !state.running -> {
-                LaunchedEffect(state.result) { delay(if (state.worked) 4_000 else 12_000); close() }
+                LaunchedEffect(state.result, offer) { delay(if (state.worked && offer == null) 4_000 else 12_000); close() }
+                offer?.let {
+                    Text(stringResource(R.string.abilities_offer, it))
+                    Button(save, Modifier.heightIn(min = 52.dp)) { Text(stringResource(R.string.save)) }
+                }
                 OutlinedButton(close, Modifier.heightIn(min = 52.dp)) { Text(stringResource(R.string.close)) }
             }
         }

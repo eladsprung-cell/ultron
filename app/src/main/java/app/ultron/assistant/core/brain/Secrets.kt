@@ -15,6 +15,9 @@ object Secrets {
     private val NAMED = Regex("""($NAMES)((?:\s+[^\s:=]+){0,4}?\s*(?:[:=]|\s(?:is|was|הוא|היא|זה|זו)\s)\s*)([^\s,]+)""", RegexOption.IGNORE_CASE)
     /** "Password X1234", without "is". Only when it has a digit, because "password manager" is not a secret. */
     private val NEXT = Regex("""($NAMES)(\s+)(?=[^\s,]*\d)([^\s,]+)""", RegexOption.IGNORE_CASE)
+    /** "Your code is 482913", "482913 is your WhatsApp code", "הקוד שלך: 482913". On a screen these are one-time codes. */
+    private val CODE = Regex("""((?:\bcode|(?<![א-ת])(?:ה|וה)?קוד)(?:\s+(?:is|הוא|שלך|שלך הוא))?\s*:?\s+)(\d{3}[- ]?\d{3}|\d{4,8})(?!\d)""", RegexOption.IGNORE_CASE)
+    private val CODE_FIRST = Regex("""(?<!\d)(\d{3}[- ]?\d{3}|\d{4,8})((?:\s+is|\s+הוא)?\s+(?:your|the|הקוד)\b[^.\n]{0,40}?(?:code|שלך))""", RegexOption.IGNORE_CASE)
     private val HARMLESS = setOf("not", "wrong", "incorrect", "the", "a", "an", "too", "very", "secure", "safe", "weak", "strong", "required", "expired", "לא", "חלשה", "חזקה", "שגויה", "נכונה")
 
     fun hide(text: String): String = text
@@ -22,6 +25,8 @@ object Secrets {
         .replace(CARD) { if (isCard(it.value)) HIDDEN else it.value }
         .replace(IBAN, HIDDEN)
         .replace(NAMED) { if (it.groupValues[3].lowercase().trim('.', '?', '!') in HARMLESS) it.value else it.groupValues[1] + it.groupValues[2] + HIDDEN }
+        .replace(CODE) { it.groupValues[1] + HIDDEN }
+        .replace(CODE_FIRST) { HIDDEN + it.groupValues[2] }
         .replace(NEXT) { it.groupValues[1] + it.groupValues[2] + HIDDEN }
 
     /** Every card number has a check digit, which phone and order numbers rarely match. */

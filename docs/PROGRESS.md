@@ -438,3 +438,21 @@ Line by line: `docs/V2_CHECK.md`. Version 2.0.0 waits for the user's phone repor
 | A second bug check, by reading all the code | working | Another app can no longer make Ultron suggest a command, a pick from a list repeats every safety check, a backup is checked before anything is deleted, alarms ring also without the exact alarm permission, and "Hey Ultron" survives a microphone error. Not tried on the phone yet |
 | The "Listening" notification is gone from the lock screen | limited | Android demands a notification while the microphone listens in the background. Only the user can hide it completely, with the new button in the wake word settings. Not tried on the phone yet |
 | Alerts notice a meeting that was just added | working | Before, up to an hour late. With all alerts off the phone is no longer woken for them |
+
+## Stage 21 - General abilities (2.1.0, not released)
+
+Built while the phone test of 1.6.0 is open. Nothing here was tried on a phone, and no answer of the real Gemini was seen. How it works and what was measured: `docs/GENERAL.md`. Switch: Settings > Smart extras.
+
+| Feature | Status | Notes |
+|---|---|---|
+| Free tasks in any app, with a plan that is shown and checked step by step | limited | Needs Gemini and the permission to see screens. Tested only with pretend apps (`AppTasksTest`). Never presses anything that costs money |
+| Another way when stuck, then a request for help | working | One new plan, then the user does the step or stops |
+| Fewer requests to Gemini's text models | working | One for the plan. The steps use Gemini Decision 2, free up to 10,000 a day by Google's page |
+| Abilities from a description, in both languages | working | Whole app tested in `GeneralTest`. Rename, reorder and delete steps in Settings > Abilities. New steps: describe it again |
+| "Save this as an ability?" after a task that worked | working | Offered once per task |
+| Several things in one request, one list, one yes | working | When nothing in it needs a yes, there is no question, as before |
+| Stops at a failure and says what was done and what was not | working | |
+| Says why something is impossible, with the closest thing | limited | Gemini writes the reason, so it can be wrong |
+| Settings > Things I can't do yet | working | On the phone only |
+| Codes on the screen are hidden before Gemini | working | "Your code is 482913" was not hidden before |
+| The brain tab | not built | Stage 23. Until then the task window shows the plan |

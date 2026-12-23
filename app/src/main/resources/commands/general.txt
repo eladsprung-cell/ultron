@@ -1,0 +1,29 @@
+# Abilities that the user described. New ones are understood by AbilityParser.
+let open = (תפתח|תפתחי|פתח|פתחי|תראה|תראי|הצג|הציגי)
+let delete = (תמחק|תמחקי|מחק|מחקי)
+let run = (תפעיל|תפעילי|הפעל|הפעילי|תריץ|תריצי|הרץ|הריצי)
+
+[ability_create]
+en (create|make|add) (an ability|a new ability) called {name:text} (that|which|to) {commands:text}
+he (תיצור|תיצרי|צור|צרי|תוסיף|תוסיפי) [לי] יכולת [חדשה] בשם {name:text} (ש|שעושה |שתעשה ){commands:text}
+
+[ability_run]
+en (run|start|use) [the|my] ability {name:name}
+he <run> [את] היכולת {name:name}
+
+[ability_open]
+en (open|show) [me] my abilities
+en what are my abilities
+he <open> [לי] [את] היכולות [שלי]
+he (מה|אילו|איזה) היכולות שלי
+
+[ability_delete]
+en (delete|remove) [the|my] ability {name:name}
+he <delete> [את] היכולת {name:name}
+
+[unable_open]
+en (open|show) [me] [the] [list of] things you (cant|cannot|can't) do [yet]
+en what (cant|can't) you do [yet]
+en what can you not do [yet]
+he מה (אתה|את) [עוד|עדיין] לא (יודע|יודעת|יכול|יכולה) [לעשות]
+he <open> [לי] [את] מה (שאתה|שאת) [עוד|עדיין] לא (יודע|יודעת) [לעשות]

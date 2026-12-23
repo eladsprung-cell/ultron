@@ -4,7 +4,9 @@ A running list. Finished items are removed.
 
 ## Decisions
 
-- Nothing right now. The `ultron` repository is public since 2026-12-23, so its builds are free.
+- Nothing blocks the work. For later stages: the brand and model of your TV (stage 23), your Galaxy Watch model, if you have one (stage 25), and recordings of your voice, if you want Ultron to speak with it (stage 31. You will get a text to read).
+- The report from Settings > Phone test on 1.6.0. Without it 2.0.0 is not released.
+- The `ultron` repository is public since 2026-12-23, so its builds are free.
 
 ## Tests on your phone
 

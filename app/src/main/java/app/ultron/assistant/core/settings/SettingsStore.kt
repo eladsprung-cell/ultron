@@ -106,6 +106,8 @@ data class UltronSettings(
     val askPictures: Boolean = true,
     /** Learning tasks by watching, and repeating them. */
     val teachTasks: Boolean = true,
+    /** Abilities from a description, one plan for several requests, and the list of what did not work. */
+    val general: Boolean = true,
     /** Messages from Ultron to Ultron. Nothing connects before the user adds a friend. */
     val friends: Boolean = true,
     val friendsName: String = "",
@@ -208,6 +210,7 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[ownText(MY_NAME)] = new.myName
             saved[ASK_PICTURES] = new.askPictures
             saved[TEACH_TASKS] = new.teachTasks
+            saved[GENERAL] = new.general
             saved[FRIENDS] = new.friends
             saved[FRIENDS_NAME] = new.friendsName
             saved[FRIENDS_FAST] = new.friendsFast
@@ -283,6 +286,7 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             myName = saved[ownText(MY_NAME)] ?: defaults.myName,
             askPictures = saved[ASK_PICTURES] ?: defaults.askPictures,
             teachTasks = saved[TEACH_TASKS] ?: defaults.teachTasks,
+            general = saved[GENERAL] ?: defaults.general,
             friends = saved[FRIENDS] ?: defaults.friends,
             friendsName = saved[FRIENDS_NAME] ?: defaults.friendsName,
             friendsFast = saved[FRIENDS_FAST] ?: defaults.friendsFast,
@@ -319,6 +323,7 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val HELPER_SKIPPED = stringSetPreferencesKey("helper_skipped")
         val ASK_PICTURES = booleanPreferencesKey("ask_pictures")
         val TEACH_TASKS = booleanPreferencesKey("teach_tasks")
+        val GENERAL = booleanPreferencesKey("general")
         val FRIENDS = booleanPreferencesKey("friends")
         val FRIENDS_NAME = stringPreferencesKey("friends_name")
         val FRIENDS_FAST = booleanPreferencesKey("friends_fast")

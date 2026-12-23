@@ -67,6 +67,30 @@ class ActionRegistry @Inject constructor(
         }
     }
 
+    /**
+     * What [run] would do with these values, without doing anything. For a list of several steps that gets one question.
+     * The result still has to go through [confirm], after a yes when it [Preview.Ready.asks].
+     */
+    suspend fun preview(id: String, arguments: Map<String, Any>): Preview {
+        val action = byId[id] ?: return Preview.Not(ActionResult.UnknownAction(id))
+        val invalid = invalidArguments(action.definition, arguments)
+        if (invalid.isNotEmpty()) return Preview.Not(ActionResult.InvalidArguments(invalid))
+        blockedBy(action.definition)?.let { return Preview.Not(it) }
+        val asks = action.definition.needsConfirmation
+        return when (val prepared = safely(id, { return Preview.Not(it) }) { action.prepare(arguments) }) {
+            is Preparation.Rejected -> Preview.Not(ActionResult.Failed(prepared.reason))
+            is Preparation.NotUnderstood -> Preview.Not(ActionResult.NotUnderstood(prepared.reason))
+            is Preparation.Choose -> Preview.Choose(PendingChoice(action, prepared.question, prepared.options), asks)
+            is Preparation.Ready -> Preview.Ready(PendingAction(action, prepared.arguments, prepared.question ?: action.definition.description), asks && !prepared.harmless)
+        }
+    }
+
+    /** The option the user picked, still waiting for [confirm]. */
+    fun picked(pending: PendingChoice, choice: Choice): PendingAction {
+        require(choice in pending.options)
+        return PendingAction(pending.action, choice.arguments, choice.label)
+    }
+
     private suspend fun UltronAction.runSafely(arguments: Map<String, Any>): ActionResult = safely(definition.id, { it }) { execute(arguments) }
 
     /** One action that breaks, for example because a phone does something unusual, must not close the whole app. */

@@ -38,6 +38,13 @@ class TaughtTasks @Inject constructor(private val dao: TaughtDao, private val co
         private val JOIN = Regex("""^(?:(?:to|for|with|in|at|on|של|אל|עם|את)\s+|ל(?=[א-תA-Za-z])|-)""", RegexOption.IGNORE_CASE)
         private fun plain(text: String) = text.lowercase().replace(Regex("""[.,!?"'׳״]"""), "").replace(Regex("\\s+"), " ").trim()
 
+        /** Which of [names] the user said, also as "do my name". */
+        fun named(text: String, names: List<String>): String? {
+            val whole = text.trim().trimEnd('.', '!', '?')
+            val said = listOf(whole, whole.replace(START, "")).map(::plain)
+            return names.firstOrNull { plain(it).ifEmpty { null } in said }
+        }
+
         /** The command that already does this. It breaks less than touching buttons. */
         fun shortcut(steps: List<TaughtStep>): LocalizedText? {
             val apps = steps.map { it.app }.filter { it.isNotEmpty() }.distinct()

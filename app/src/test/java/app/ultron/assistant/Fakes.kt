@@ -134,6 +134,22 @@ class FakeBrain : Brain {
     }
 }
 
+/** Answers with what a test wants to be chosen: the text of the option, or null to say that it cannot be asked. */
+class FakeDecider : app.ultron.assistant.core.brain.Decider {
+    val inputs = mutableListOf<String>()
+    val offered = mutableListOf<List<String>>()
+    var sure = 0.95
+    var pick: (List<String>) -> String? = { null }
+    override suspend fun decide(input: String, questions: Map<String, app.ultron.assistant.core.brain.Decision>, picture: ByteArray?): Map<String, app.ultron.assistant.core.brain.Decided>? {
+        inputs += input
+        val options = questions.getValue("next").options
+        offered += options.values.toList()
+        val wanted = pick(options.values.toList()) ?: return null
+        if (wanted == "finished") return mapOf("next" to app.ultron.assistant.core.brain.Decided("wait", sure = sure), "finished" to app.ultron.assistant.core.brain.Decided(yes = 0.97, sure = 0.97))
+        return mapOf("next" to app.ultron.assistant.core.brain.Decided(options.entries.first { it.value == wanted }.key, sure = sure), "finished" to app.ultron.assistant.core.brain.Decided(yes = 0.02, sure = 0.98))
+    }
+}
+
 class FakeEars : SpeechToText {
     var next: Flow<SpeechEvent> = emptyFlow()
     var asked = 0

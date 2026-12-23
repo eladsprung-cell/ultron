@@ -34,7 +34,8 @@ data class Capability(val name: LocalizedText, val examples: Map<Language, List<
 @HiltViewModel
 class CapabilitiesViewModel @Inject constructor(private val registry: ActionRegistry, private val engine: CommandEngine) : ViewModel() {
     suspend fun all(): List<Capability> = withContext(Dispatchers.Default) {
-        registry.definitions.map { action ->
+        // Only the AI calls this one, to say why something is impossible.
+        registry.definitions.filter { it.id != "cannot_do" }.map { action ->
             Capability(action.description, Language.entries.associateWith { engine.examples(action.id, it) })
         }
     }

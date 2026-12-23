@@ -170,6 +170,7 @@ interface ActionsModule {
     @Binds @IntoSet fun ultron(group: UltronActions): ActionGroup
     @Binds @IntoSet fun saved(group: SavedActions): ActionGroup
     @Binds @IntoSet fun extras(group: ExtraActions): ActionGroup
+    @Binds @IntoSet fun general(group: app.ultron.assistant.actions.GeneralActions): ActionGroup
     @Binds @IntoSet fun teach(group: TeachActions): ActionGroup
     @Binds @IntoSet fun transit(group: app.ultron.assistant.actions.TransitActions): ActionGroup
     @Binds @IntoSet fun games(group: app.ultron.assistant.actions.GameActions): ActionGroup
@@ -207,6 +208,7 @@ interface AppModule {
 interface ServicesModule {
     @Binds fun releaseSource(impl: GitHubReleaseSource): ReleaseSource
     @Binds fun brain(impl: SwitchingBrain): Brain
+    @Binds fun decider(impl: app.ultron.assistant.core.brain.GeminiDecider): app.ultron.assistant.core.brain.Decider
     @Binds fun secretBox(impl: KeystoreSecretBox): SecretBox
     @Binds fun speechToText(impl: SwitchingSpeech): SpeechToText
     @Binds @Named("phone") fun phoneEars(impl: app.ultron.assistant.core.speech.AndroidSpeechToText): SpeechToText
@@ -261,6 +263,8 @@ object StorageModule {
     @Provides fun routines(database: UltronDatabase) = database.routines()
     @Provides fun saved(database: UltronDatabase) = database.saved()
     @Provides fun taught(database: UltronDatabase): app.ultron.assistant.core.teach.TaughtDao = database.taught()
+    @Provides fun abilities(database: UltronDatabase) = database.abilities()
+    @Provides fun unable(database: UltronDatabase) = database.unable()
     @Provides fun chatMessages(database: UltronDatabase) = database.chatMessages()
 
     @Provides @Singleton

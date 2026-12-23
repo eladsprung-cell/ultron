@@ -8,6 +8,9 @@ class SecretsTest {
         mapOf(
             "My wifi password is Blue-horse" to "My wifi password is •••",
             "the password: abc123, thanks" to "the password: •••, thanks",
+            "Your code is 482913" to "Your code is •••",
+            "482913 is your WhatsApp code" to "••• is your WhatsApp code",
+            "הקוד שלך: 482-913" to "הקוד שלך: •••",
             "my pin code is 4821" to "my pin code is •••",
             "The verification code 339-221 came" to "The verification code ••• came",
             "הסיסמה שלי היא כלבלב7" to "הסיסמה שלי היא •••",

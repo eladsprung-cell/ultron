@@ -29,6 +29,8 @@ class CommandEngine @Inject constructor() {
     }
     /** Names of tasks that the user taught. They win, because the user chose them. */
     @Volatile internal var taught: (String) -> ActionCall? = { null }
+    /** Names of abilities that the user described. */
+    @Volatile internal var abilities: (String) -> ActionCall? = { null }
     private val grammar by lazy { Grammar(phrases) }
     private val loose by lazy { Grammar(loosePhrases) }
     private val speller by lazy { Speller(grammar.wordsOf.values) }
@@ -48,6 +50,7 @@ class CommandEngine @Inject constructor() {
         if (text.length > MOST_LETTERS || text.count { it == ' ' } > MOST_WORDS) return emptyList()
         Sums.parse(text)?.let { return listOf(it) }
         if (SUM.matches(text)) return listOf(ActionCall("calculate", mapOf("expression" to text.trim())).also { it.said = text })
+        app.ultron.assistant.core.general.AbilityParser.parse(text) { commands(it, now) }?.let { return listOf(it) }
         RoutineParser.parse(text) { commands(it, now) }?.let { return listOf(it) }
         return commands(text, now)
     }
@@ -78,10 +81,17 @@ class CommandEngine @Inject constructor() {
         return split ?: listOfNotNull(whole?.call)
     }
 
+    /** Several requests in one sentence, of which the phone understands at least one. Then it is worth asking the AI for all of them. */
+    fun looksCombined(text: String, now: LocalDateTime = LocalDateTime.now()): Boolean {
+        if (text.length > MOST_LETTERS || text.count { it == ' ' } > MOST_WORDS) return false
+        val parts = JOINT.split(text).filter { it.isNotBlank() }
+        return parts.size > 1 && parts.any { commands(it, now).isNotEmpty() }
+    }
+
     private class Found(val call: ActionCall, val splittable: Boolean)
 
     private fun one(text: String, now: LocalDateTime): Found? {
-        taught(text)?.let { return Found(it, splittable = false) }
+        (taught(text) ?: abilities(text))?.let { return Found(it, splittable = false) }
         // "Remember where I parked" saves the place itself. Any other "remember" is a memory.
         if (PARKED.containsMatchIn(text)) match(text, now, emptySet())?.takeIf { it.call.id == "parking_save" }?.let { return Found(it.call.also { call -> call.said = text }, splittable = false) }
         MemoryCommandParser.parse(text)?.let { return Found(it, splittable = false) }
@@ -129,7 +139,7 @@ class CommandEngine @Inject constructor() {
     private companion object {
         const val MOST_LETTERS = 1_500; const val MOST_WORDS = 150; const val MOST_LOOSE = 7
         val WORD_FOR_WORD = setOf("message_send", "friend_send", "message_reply", "voice_note_send", "email_write", "screen_type", "say_text", "translate", "share_text", "send_text", "spell_word", "web_search", "youtube_search", "music_search", "own_app_play", "own_app_search", "calendar_add")
-        val FILES = listOf("phone", "sound", "time", "lists", "messages", "control", "saved", "helper", "teach", "transit", "games", "info", "home", "offline", "routines", "handy", "ownapps", "friends")
+        val FILES = listOf("phone", "sound", "time", "general", "lists", "messages", "control", "saved", "helper", "teach", "transit", "games", "info", "home", "offline", "routines", "handy", "ownapps", "friends")
 
         /** Between two commands: "and", "then", a comma, or a Hebrew ו at the start of a word. */
         val JOINT = Regex("""\s*(?:,|;|\.)\s+(?:and |then |and then |ואז |אחר כך )?|\s+(?:and then|and|then|ואז|ואחר כך)\s+|\s+ו(?=[א-ת]{3})""", RegexOption.IGNORE_CASE)

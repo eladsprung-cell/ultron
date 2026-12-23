@@ -44,6 +44,10 @@ fun ExtrasScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: Assistan
             BigButton(R.string.taught_title, enabled = settings.teachTasks) { open("taught") }
         }
         Panel {
+            SwitchRow(R.string.extras_general, R.string.extras_general_note, settings.general) { on -> viewModel.change { it.copy(general = on) } }
+            BigButton(R.string.abilities_title, enabled = settings.general) { open("abilities") }
+        }
+        Panel {
             SwitchRow(R.string.extras_transit, R.string.extras_transit_note, settings.transit) { on -> viewModel.change { it.copy(transit = on) } }
             BigButton(R.string.transit_title, enabled = settings.transit) { open("transit") }
         }

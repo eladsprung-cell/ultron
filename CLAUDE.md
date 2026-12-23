@@ -5,7 +5,7 @@ Bilingual Hebrew + English voice assistant for Android, built in stages 0-12 (ve
 - `docs/SPEC.md`: the full original spec.
 - `docs/PROMPTS.md`: one prompt per stage. Where it differs from the spec, **PROMPTS.md wins**.
 - `docs/PROMPTS_V2.md`: the prompts for stages 13-20. It is newer, so for version 2 features it wins over both.
-- `docs/PROMPTS_V3.md`: the prompts for stages 21-37, versions 2.1.0 to 2.17.0. Start only after 2.0.0 is released and the user's phone test passed.
+- `docs/PROMPTS_V3.md`: the prompts for stages 21-37, versions 2.1.0 to 2.17.0. The user asked on 2026-12-23 to build them while the phone test is still open. Nothing after 1.6.x is published before 2.0.0.
 - Do not change these files unless the user asks.
 - `docs/PROGRESS.md`: status of every feature. Update it at the end of every stage.
 - Work on one stage at a time. Do not build features from later stages early.
@@ -73,6 +73,7 @@ Answers the user gave after Prompt 0:
 - Stage 17: a taught task touches the screen only through `AppTasks` and the registry. Nothing that costs money is ever pressed. A task from a file does nothing, also by its name, until its steps are approved.
 - Stage 18: the timetable is a small file that `timetable.yml` publishes every night as a prerelease in `ultron-releases`. Every time says "live estimate" or "from the timetable". Sources and limits: `docs/TRANSPORT.md`.
 - Stage 19: friends use ntfy.sh with Google Tink (`docs/FRIENDS.md`). A friend's message is only shown and read aloud, and `FriendLink` must never be linked to commands, chat or the AI. Own apps: `docs/MY_APPS.md`. The Vault is only opened.
+- Stage 21: free tasks are planned once by a text model and stepped by Gemini Decision 2. Several actions together, and abilities, go through `core/general/Plans` (`docs/GENERAL.md`). Stages 21-37 stay on the work branch, not on `main`, until 2.0.0 is released, so that a 1.6.x fix does not carry them along.
 - A permanent notification is used only while a charging or battery routine, the screen helper, a followed ride or "receive at once" from a connected friend is on.
 - Reading notifications on a locked phone is off until the user chooses otherwise.
 - Only `ActionRegistry` creates confirmations, and only the user's own yes completes them. The AI cannot.

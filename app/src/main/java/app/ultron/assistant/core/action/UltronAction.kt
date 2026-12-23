@@ -69,6 +69,13 @@ class PendingChoice internal constructor(
     val options: List<Choice>,
 )
 
+/** What would happen, before anything does. */
+sealed interface Preview {
+    data class Ready(val pending: PendingAction, val asks: Boolean) : Preview
+    data class Choose(val pending: PendingChoice, val asks: Boolean) : Preview
+    data class Not(val result: ActionResult) : Preview
+}
+
 sealed interface ActionResult {
     /** [isPrivate] results are shown on the phone and never sent to the cloud AI. */
     data class Done(val message: LocalizedText? = null, val isPrivate: Boolean = false) : ActionResult

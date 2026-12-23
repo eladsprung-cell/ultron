@@ -129,7 +129,7 @@ internal val ALL_SCREENS = listOf(
     CHAT_MAIN, CHAT_HISTORY, CHAT_CAPABILITIES, Tab.MESSAGES.route, HUB_MAIN, HUB_CONNECT, HUB_SCENES, Tab.LISTS.route, SettingsRoute.MAIN, SettingsRoute.BRAIN, SettingsRoute.OFFLINE,
     SettingsRoute.HEARING_TEST, SettingsRoute.VOICE, SettingsRoute.PERSONALITY, SettingsRoute.ROUTINES, SettingsRoute.PROACTIVE, SettingsRoute.PROFILES, SettingsRoute.BACKUP, SettingsRoute.FEEDBACK, SettingsRoute.PHONE_TEST, SettingsRoute.WAKE,
     SettingsRoute.DICTATION, SettingsRoute.LOCK, SettingsRoute.INFO, SettingsRoute.TRANSLATE, SettingsRoute.CONTROL, SettingsRoute.CONTROL_TESTS, SettingsRoute.ALERTS, SettingsRoute.MEMORY,
-    SettingsRoute.PRIVACY, SettingsRoute.PERMISSIONS, SettingsRoute.GUIDE, SettingsRoute.UPDATES, SettingsRoute.CORE, SettingsRoute.EXTRAS, SettingsRoute.HELPER, "taught", "transit", "games", "friends", SAVED, LOOK, CATCH_UP,
+    SettingsRoute.PRIVACY, SettingsRoute.PERMISSIONS, SettingsRoute.GUIDE, SettingsRoute.UPDATES, SettingsRoute.CORE, SettingsRoute.EXTRAS, SettingsRoute.HELPER, "taught", "abilities", "unable", "transit", "games", "friends", SAVED, LOOK, CATCH_UP,
 )
 
 @Composable
@@ -222,6 +222,8 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
                 composable("friends") { app.ultron.assistant.ui.friends.FriendsScreen(back) }
                 composable("games") { app.ultron.assistant.ui.game.GamesScreen(back) }
                 composable("transit") { app.ultron.assistant.ui.transit.TransitScreen(back) }
+                composable("abilities") { app.ultron.assistant.ui.general.AbilitiesScreen(back, openChat = { nav.navigate(CHAT_MAIN) { launchSingleTop = true } }) }
+                composable("unable") { app.ultron.assistant.ui.general.UnableScreen(back) }
                 composable("taught") { app.ultron.assistant.ui.teach.TaughtScreen(back) }
                 composable(SettingsRoute.HELPER) { app.ultron.assistant.ui.settings.HelperScreen(back, open = { nav.navigate(it) { launchSingleTop = true } }) }
                 composable(SettingsRoute.EXTRAS) { app.ultron.assistant.ui.settings.ExtrasScreen(back, open = { nav.navigate(it) { launchSingleTop = true } }) }

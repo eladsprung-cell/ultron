@@ -1,0 +1,291 @@
+package app.ultron.assistant
+
+import app.ultron.assistant.FakeAlarmClock
+import app.ultron.assistant.FakeBrain
+import app.ultron.assistant.FakeContacts
+import app.ultron.assistant.FakeField
+import app.ultron.assistant.FakeAlerts
+import app.ultron.assistant.FakeMessageSender
+import app.ultron.assistant.FakeSecretBox
+import app.ultron.assistant.FakeSmsBox
+import app.ultron.assistant.NoRecorder
+import app.ultron.assistant.NoScreen
+import app.ultron.assistant.core.control.LinkOpener
+import app.ultron.assistant.core.control.Screen
+import app.ultron.assistant.FakeSender
+import app.ultron.assistant.FakeSpeaker
+import app.ultron.assistant.core.brain.Brain
+import app.ultron.assistant.core.dictation.Sender
+import app.ultron.assistant.core.dictation.TextFields
+import app.ultron.assistant.core.lists.Lists
+import app.ultron.assistant.core.messages.Alerts
+import app.ultron.assistant.core.messages.ChatApp
+import app.ultron.assistant.core.messages.ChatMessage
+import app.ultron.assistant.core.messages.MessageSender
+import app.ultron.assistant.core.messages.RecorderScreen
+import app.ultron.assistant.core.messages.SmsBox
+import app.ultron.assistant.core.phone.Contacts
+import app.ultron.assistant.core.schedule.AlarmClock
+import app.ultron.assistant.core.schedule.Scheduler
+import app.ultron.assistant.core.security.SecretBox
+import app.ultron.assistant.core.speech.Speaker
+import app.ultron.assistant.core.speech.SpeechToText
+import app.ultron.assistant.core.speech.VoiceInterrupt
+import app.ultron.assistant.core.update.AppVersion
+import app.ultron.assistant.core.update.Release
+import app.ultron.assistant.core.update.ReleaseSource
+import app.ultron.assistant.di.ServicesModule
+import dagger.hilt.android.testing.BindValue
+import dagger.hilt.android.testing.HiltAndroidRule
+import dagger.hilt.android.testing.HiltAndroidTest
+import dagger.hilt.android.testing.UninstallModules
+import java.io.File
+import javax.inject.Inject
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraManager
+import android.media.AudioManager
+import android.net.ConnectivityManager
+import android.os.Looper
+import app.ultron.assistant.core.action.DeviceState
+import app.ultron.assistant.core.chat.ChatEngine
+import app.ultron.assistant.core.general.Abilities
+import app.ultron.assistant.core.general.UnableList
+import app.ultron.assistant.core.profile.Profiles
+import app.ultron.assistant.core.offline.LocalSpeech
+import app.ultron.assistant.core.offline.OfflineEar
+import app.ultron.assistant.core.offline.PhoneLanguages
+import app.ultron.assistant.core.offline.SwitchingSpeech
+import app.ultron.assistant.core.schedule.Kind
+import app.ultron.assistant.core.settings.SettingsStore
+import app.ultron.assistant.core.speech.BothLanguages
+import app.ultron.assistant.core.speech.Language
+import app.ultron.assistant.core.speech.ListenOptions
+import app.ultron.assistant.core.speech.SpeechError
+import app.ultron.assistant.core.speech.SpeechEvent
+import kotlinx.coroutines.flow.first
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.robolectric.shadows.ShadowAlarmManager
+import org.robolectric.shadows.ShadowCameraCharacteristics
+
+/** Several requests at once, abilities, and what cannot be done, in the whole app. The AI is a script here. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [32], application = dagger.hilt.android.testing.HiltTestApplication::class)
+@HiltAndroidTest
+@UninstallModules(ServicesModule::class)
+class GeneralTest {
+    @get:Rule val hilt = HiltAndroidRule(this)
+
+    @BindValue val source: ReleaseSource = object : ReleaseSource {
+        override suspend fun latest() = Release(AppVersion(99, 0, 0), "https://github.com/x", 12_000_000, "ab")
+        override suspend fun download(release: Release, target: File, onProgress: (Float) -> Unit) = Unit
+    }
+
+    private fun message(text: String, minute: Int, incoming: Boolean) =
+        ChatMessage(minute.toLong(), ChatApp.SMS, "אמא", if (incoming) "אמא" else "", text, 1_800_000_000_000 + minute * 60_000, incoming, true)
+
+    private val fakeBrain = FakeBrain()
+    @BindValue val brain: Brain = fakeBrain
+    @BindValue val decider: app.ultron.assistant.core.brain.Decider = FakeDecider()
+    @BindValue val secrets: SecretBox = FakeSecretBox()
+    @BindValue val ears: SpeechToText = object : SpeechToText { override fun listen(options: app.ultron.assistant.core.speech.ListenOptions) = kotlinx.coroutines.flow.flow<SpeechEvent> { emit(SpeechEvent.Failed(SpeechError.FAILED)) } }
+    @BindValue val speaker: Speaker = FakeSpeaker()
+    @BindValue val contacts: Contacts = FakeContacts(app.ultron.assistant.core.phone.ContactNumber("Mom", "0501234567", "", true), app.ultron.assistant.core.phone.ContactNumber("אמא", "0501234567", "", true))
+    @BindValue val clock: AlarmClock = FakeAlarmClock()
+    @BindValue val fields: TextFields = FakeField()
+    @BindValue val sender: Sender = FakeSender()
+    @BindValue val alerts: Alerts = FakeAlerts()
+    @BindValue val smsBox: SmsBox = FakeSmsBox(
+        mapOf("אמא" to listOf(message("מתי מגיעים?", 1, true), message("עוד עשר דקות", 2, false), message("Great, see you soon", 3, true))),
+    )
+    private val messages = FakeMessageSender()
+    @BindValue val messageSender: MessageSender = messages
+    @BindValue val screen: Screen = NoScreen()
+    @BindValue val links: LinkOpener = LinkOpener { _, _ -> false }
+    @BindValue val web: app.ultron.assistant.core.info.Web = app.ultron.assistant.FakeWeb()
+    private val sherpa = app.ultron.assistant.FakeHearing()
+    @BindValue @JvmField val hearing: app.ultron.assistant.core.offline.HearingEngine = sherpa
+    @BindValue @JvmField val microphone: app.ultron.assistant.core.offline.Microphone = object : app.ultron.assistant.core.offline.Microphone { override fun sound() = kotlinx.coroutines.flow.flow { while (true) { emit(ShortArray(1_600)); kotlinx.coroutines.yield() } } }
+    private val phone = app.ultron.assistant.FakePhoneHearing(app.ultron.assistant.core.offline.PhoneLanguages(emptyMap(), emptyMap()))
+    @BindValue val phoneHearing: app.ultron.assistant.core.offline.PhoneHearing = phone
+    @BindValue @JvmField val phoneModel: app.ultron.assistant.core.offline.PhoneModel = app.ultron.assistant.FakePhoneModel()
+    @BindValue @JvmField val routineHardware: app.ultron.assistant.core.routine.RoutineHardware = app.ultron.assistant.FakeRoutineHardware()
+    @BindValue @JvmField val alertBox: app.ultron.assistant.core.routine.AlertBox = app.ultron.assistant.FakeAlertBox()
+    @BindValue @JvmField val ownerCheck: app.ultron.assistant.core.profile.OwnerCheck = app.ultron.assistant.FakeOwnerCheck()
+    @BindValue @JvmField val voicePrints: app.ultron.assistant.core.profile.VoicePrints = app.ultron.assistant.FakeVoicePrints(ready = false)
+    @BindValue @JvmField val earbuds: app.ultron.assistant.core.phone.Earbuds = app.ultron.assistant.FakeEarbuds()
+    @BindValue @JvmField val homeNet: app.ultron.assistant.core.hub.HomeNet = app.ultron.assistant.FakeHomeNet()
+    @BindValue val placeFinder: app.ultron.assistant.core.info.PlaceFinder = app.ultron.assistant.core.info.PlaceFinder { null }
+    @BindValue val calendar: app.ultron.assistant.core.calendar.CalendarBox = app.ultron.assistant.FakeCalendar()
+    @BindValue val players: app.ultron.assistant.core.music.Players = app.ultron.assistant.FakePlayers()
+    @BindValue val surroundings: app.ultron.assistant.core.helper.Surroundings = app.ultron.assistant.FakeSurroundings()
+    @BindValue val smallModel: app.ultron.assistant.core.helper.SmallModel = app.ultron.assistant.core.helper.SmallModel { null }
+    @BindValue val pictureReader: app.ultron.assistant.core.look.PictureReader = app.ultron.assistant.FakePictureReader("Open daily 9-17\nPlease ring the bell")
+    @BindValue val transitHardware: app.ultron.assistant.core.transit.TransitHardware = app.ultron.assistant.FakeTransitHardware()
+    @BindValue val friendNet: app.ultron.assistant.core.friends.FriendNet = app.ultron.assistant.FakeFriendNet()
+    @BindValue val friendHardware: app.ultron.assistant.core.friends.FriendHardware = app.ultron.assistant.FakeFriendHardware()
+    @BindValue val addressFinder: app.ultron.assistant.core.transit.AddressFinder = app.ultron.assistant.core.transit.AddressFinder { null }
+    @BindValue val liveBuses: app.ultron.assistant.core.transit.LiveBuses = app.ultron.assistant.core.transit.LiveBuses { null }
+    @BindValue val translator: app.ultron.assistant.core.translate.Translator = app.ultron.assistant.FakeTranslator()
+    @BindValue val recorder: RecorderScreen = NoRecorder()
+    @BindValue val interrupt: VoiceInterrupt = object : VoiceInterrupt { override suspend fun awaitVoice() = false }
+    @Inject lateinit var scheduler: Scheduler
+    @Inject lateinit var lists: Lists
+    @Inject lateinit var engine: ChatEngine
+    @Inject lateinit var device: DeviceState
+    @Inject lateinit var settings: SettingsStore
+
+    private val context get() = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>()
+    private val sound get() = context.getSystemService(AudioManager::class.java)
+    private val cameras get() = context.getSystemService(CameraManager::class.java)
+
+    @Inject lateinit var abilities: Abilities
+    @Inject lateinit var unable: UnableList
+    @Inject lateinit var profiles: Profiles
+
+    @Before fun start() {
+        val camera = ShadowCameraCharacteristics.newCameraCharacteristics()
+        shadowOf(camera).set(CameraCharacteristics.FLASH_INFO_AVAILABLE, true)
+        shadowOf(camera).set(CameraCharacteristics.LENS_FACING, CameraCharacteristics.LENS_FACING_BACK)
+        shadowOf(cameras).addCamera("0", camera)
+        context.getSystemService(ConnectivityManager::class.java).let { net ->
+            shadowOf(net).setNetworkCapabilities(net.activeNetwork, org.robolectric.shadows.ShadowNetworkCapabilities.newInstance().also { shadowOf(it).addCapability(12); shadowOf(it).addCapability(16) })
+        }
+        ShadowAlarmManager.setCanScheduleExactAlarms(true)
+        shadowOf(context).grantPermissions(android.Manifest.permission.RECORD_AUDIO, android.Manifest.permission.POST_NOTIFICATIONS, android.Manifest.permission.READ_CONTACTS, android.Manifest.permission.CALL_PHONE, android.Manifest.permission.SEND_SMS, android.Manifest.permission.READ_SMS)
+        install("com.whatsapp", "WhatsApp")
+        hilt.inject()
+        assertTrue(device.isOnline())
+        runBlocking { settings.update { it.copy(followUpSeconds = 0) } }
+        abilities.begin()
+        fakeBrain.script = { throw AssertionError("The AI was asked") }
+    }
+
+    private fun install(id: String, name: String) {
+        val packages = shadowOf(context.packageManager)
+        val main = android.content.ComponentName(id, "$id.Main")
+        packages.installPackage(android.content.pm.PackageInfo().apply { packageName = id; applicationInfo = android.content.pm.ApplicationInfo().apply { packageName = id; this.name = name; nonLocalizedLabel = name } })
+        packages.addActivityIfNotPresent(main).nonLocalizedLabel = name
+        packages.addIntentFilterForActivity(main, IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) })
+    }
+
+    private fun settle() {
+        val end = System.currentTimeMillis() + 20_000
+        do { shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(50)); Thread.sleep(5) } while (engine.state.value.run { working || listening || thinking } && System.currentTimeMillis() < end)
+        repeat(3) { shadowOf(Looper.getMainLooper()).idle(); Thread.sleep(5) }
+        assertFalse("still busy", engine.state.value.working)
+    }
+
+    private fun type(text: String): String { engine.send(text); settle(); return engine.state.value.reply.orEmpty() }
+
+    /** Sends it and waits for a question or for the end. */
+    private fun ask(text: String): String? {
+        engine.send(text)
+        val end = System.currentTimeMillis() + 20_000
+        do { shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(50)); Thread.sleep(5) } while (engine.state.value.run { question == null && (working || thinking) } && System.currentTimeMillis() < end)
+        return engine.state.value.question?.text?.english
+    }
+    private fun yes(): String { engine.answerQuestion(0); settle(); return engine.state.value.reply.orEmpty() }
+    private fun no(): String { engine.answerQuestion(null); settle(); return engine.state.value.reply.orEmpty() }
+    private fun torch() = runCatching { shadowOf(cameras).getTorchMode("0") }.getOrDefault(false)
+    private fun timers() = runBlocking { scheduler.items.first().count { it.kind == Kind.TIMER } }
+    private fun items() = runBlocking { lists.items.first().map { it.text } }
+
+    @Test fun `harmless things together just happen`() {
+        assertEquals(null, ask("turn on the flashlight and add milk to the shopping list"))
+        assertTrue(torch()); assertEquals(listOf("milk"), items())
+    }
+
+    @Test fun `one yes for the whole list, and nothing before it`() {
+        val asked = ask("tell mom that I am late and turn on the flashlight").orEmpty()
+        assertTrue("question: $asked", "1. " in asked && "2. " in asked && "late" in asked)
+        assertFalse(torch()); assertTrue(messages.sent.isEmpty())
+        no(); assertFalse(torch()); assertTrue(messages.sent.isEmpty())
+        ask("tell mom that I am late and turn on the flashlight")
+        val reply = yes()
+        assertTrue(reply, torch()); assertEquals(reply, 1, messages.sent.size)
+    }
+
+    @Test fun `it stops at a failure and says what was done and what was not`() {
+        messages.result = app.ultron.assistant.core.messages.SendResult.FAILED
+        ask("add milk to the shopping list and tell mom that I am late and turn on the flashlight")
+        val reply = yes()
+        assertTrue(reply, "step 2" in reply && "Done:" in reply && "Not done:" in reply)
+        assertEquals(listOf("milk"), items()); assertFalse(torch())
+    }
+
+    @Test fun `the AI plans what the phone does not understand, and nothing runs meanwhile`() {
+        fakeBrain.script = { act ->
+            act("list_add", mapOf("item" to "milk", "list" to "shopping")); act("timer_start", mapOf("seconds" to 600.0))
+            assertTrue(items().isEmpty())
+            emit(app.ultron.assistant.core.brain.BrainEvent.Text("OK"))
+        }
+        val asked = ask("turn on the flashlight and then do that thing with the milk for the oven").orEmpty()
+        assertTrue("question: $asked / ${engine.state.value.reply}", "1. " in asked && "2. " in asked)
+        assertTrue(items().isEmpty())
+        yes(); assertEquals(listOf("milk"), items()); assertEquals(1, timers())
+    }
+
+    @Test fun `an ability is described, saved, run and deleted, in both languages`() {
+        for ((describe, name, delete) in listOf(
+            Triple("From now on, when I say 'movie time', turn on the flashlight and add popcorn to the shopping list", "movie time", "delete the ability movie time"),
+            Triple("מעכשיו, כשאני אומר 'ערב סרט', תדליק את הפנס ותוסיף פופקורן לרשימת הקניות", "ערב סרט", "תמחק את היכולת ערב סרט"),
+        )) {
+            val before = items().size
+            val asked = ask(describe).orEmpty()
+            assertTrue("$describe: $asked / ${engine.state.value.reply}", "1. " in asked && "2. " in asked)
+            assertEquals("nothing runs while it is saved", before, items().size)
+            yes()
+            assertEquals(null, ask(name))
+            assertTrue(torch()); assertEquals(before + 1, items().size)
+            ask(delete); yes()
+            assertTrue(runBlocking { abilities.now() }.isEmpty())
+        }
+    }
+
+    @Test fun `an ability never skips a yes`() {
+        ask("when I say late again, tell mom that I am late"); yes()
+        assertTrue(messages.sent.isEmpty())
+        assertTrue(ask("late again").orEmpty(), "late" in engine.state.value.question!!.text.english)
+        assertTrue(messages.sent.isEmpty())
+        no(); assertTrue(messages.sent.isEmpty())
+        ask("late again"); yes(); assertEquals(1, messages.sent.size)
+    }
+
+    @Test fun `a known command cannot be taken over, and passwords are not saved`() {
+        ask("when I say 'turn on the flashlight', add milk to the shopping list")
+        assertTrue(engine.state.value.reply.orEmpty(), "already a command" in engine.state.value.reply.orEmpty())
+        ask("when I say 'my secret', write my password is hunter2 in notes")
+        assertTrue(runBlocking { abilities.now() }.isEmpty())
+    }
+
+    @Test fun `each person has other abilities, and switched off they are off`() {
+        ask("when I say 'movie time', turn on the flashlight"); yes()
+        runBlocking { profiles.choose(profiles.add("Dana").id) }
+        assertTrue(runBlocking { abilities.now() }.isEmpty())
+        runBlocking { profiles.choose(app.ultron.assistant.core.profile.OWNER); settings.update { it.copy(general = false) } }
+        ask("movie time")
+        assertFalse(torch())
+    }
+
+    @Test fun `what cannot be done is said and kept on the phone only`() {
+        fakeBrain.script = { act -> emit(app.ultron.assistant.core.brain.BrainEvent.Text(act("cannot_do", mapOf("request" to "make the battery bigger", "reason" to "Software cannot change a battery.", "closest" to "I can turn on battery saver."))) ) }
+        ask("make the battery bigger")
+        assertTrue(engine.state.value.reply.orEmpty(), "Software cannot change a battery. I can turn on battery saver." in engine.state.value.reply.orEmpty())
+        val one = runBlocking { unable.all.first() }.single()
+        assertEquals("make the battery bigger", one.text)
+        runBlocking { unable.note("my password is hunter2", app.ultron.assistant.core.action.LocalizedText("x", "x")); assertEquals(1, unable.all.first().size); unable.delete(one.id); assertTrue(unable.all.first().isEmpty()) }
+    }
+}

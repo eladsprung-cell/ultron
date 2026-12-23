@@ -98,6 +98,7 @@ class OfflineCommandsTest {
 
     private val fakeBrain = FakeBrain()
     @BindValue val brain: Brain = fakeBrain
+    @BindValue val decider: app.ultron.assistant.core.brain.Decider = FakeDecider()
     @BindValue val secrets: SecretBox = FakeSecretBox()
     private lateinit var realEars: SpeechToText
     @BindValue val ears: SpeechToText = object : SpeechToText { override fun listen(options: app.ultron.assistant.core.speech.ListenOptions) = realEars.listen(options) }

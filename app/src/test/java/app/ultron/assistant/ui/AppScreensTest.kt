@@ -23,6 +23,7 @@ import app.ultron.assistant.MainActivity
 import app.ultron.assistant.R
 import app.ultron.assistant.FakeAlarmClock
 import app.ultron.assistant.FakeBrain
+import app.ultron.assistant.FakeDecider
 import app.ultron.assistant.FakeContacts
 import app.ultron.assistant.FakeEars
 import app.ultron.assistant.FakeField
@@ -103,6 +104,7 @@ class AppScreensTest {
 
     private val fakeBrain = FakeBrain()
     @BindValue val brain: Brain = fakeBrain
+    @BindValue val decider: app.ultron.assistant.core.brain.Decider = FakeDecider()
     @BindValue val secrets: SecretBox = FakeSecretBox()
     @BindValue val ears: SpeechToText = FakeEars()
     @BindValue val speaker: Speaker = FakeSpeaker()
@@ -271,7 +273,7 @@ class AppScreensTest {
         compose.onNodeWithContentDescription(text(R.string.chat_send)).performClick()
         compose.waitUntil(10_000) {
             compose.mainClock.advanceTimeByFrame()
-            compose.onAllNodesWithText(text(R.string.capabilities_count, registry.definitions.size)).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithText(text(R.string.capabilities_count, registry.definitions.size - 1)).fetchSemanticsNodes().isNotEmpty()
         }
         compose.mainClock.advanceTimeBy(1_000)
         picture("$prefix-capabilities")
@@ -382,6 +384,8 @@ class AppScreensTest {
             Triple(R.string.settings_brain, R.string.key_open_studio, "brain"),
             Triple(R.string.settings_offline, R.string.offline_works_title, "offline"),
             Triple(R.string.taught_title, R.string.taught_what, "taught"),
+            Triple(R.string.abilities_title, R.string.abilities_what, "abilities"),
+            Triple(R.string.unable_title, R.string.unable_what, "unable"),
             Triple(R.string.transit_title, R.string.transit_what, "transit"),
             Triple(R.string.friends_title, R.string.friends_what, "friends"),
             Triple(R.string.games_title, R.string.games_what, "games"),
@@ -605,7 +609,7 @@ class AppScreensTest {
 
     @Test fun `every phrase has a real action, and every action has phrases`() {
         val memory = setOf("memory_remember", "memory_list", "memory_forget")
-        assertEquals(commands.phrases.map { it.action }.toSet(), registry.definitions.map { it.id }.toSet() - memory)
+        assertEquals(commands.phrases.map { it.action }.toSet(), registry.definitions.map { it.id }.toSet() - memory - "cannot_do")
     }
 
     @Test fun `every value in the phrase files is one the action accepts`() {

@@ -1048,4 +1048,21 @@
     <string name="wake_note_how">Android shows a notification while Ultron listens, and an app cannot remove it by itself. It never appears on the lock screen. To hide it completely, tap the button and turn it off there. \"Hey Ultron\" keeps working.</string>
     <string name="wake_note_hidden">The notification is hidden, and \"Hey Ultron\" keeps working. To pause it, use the switch at the top of this page.</string>
     <string name="wake_note_open">Hide the notification</string>
+    <string name="abilities_title">Abilities</string>
+    <string name="abilities_hint">One name for several things</string>
+    <string name="abilities_what">Say for example: \"From now on, when I say study mode, turn on Do Not Disturb and start a 50-minute timer\".</string>
+    <string name="abilities_safe">An ability only does what Ultron can already do. Anything that sends, calls or deletes still asks first.</string>
+    <string name="abilities_none">No abilities yet.</string>
+    <string name="abilities_name">Name of the ability</string>
+    <string name="abilities_edit">Edit</string>
+    <string name="abilities_change">Here you can rename it and move or delete steps. For new steps, describe the ability again with the same name.</string>
+    <string name="abilities_offer">Save this as an ability called \"%1$s\"?</string>
+    <string name="unable_title">Things I can\'t do yet</string>
+    <string name="unable_hint">What you asked for and did not work, and why</string>
+    <string name="unable_what">This list stays on this phone and is not in the backup. It shows what is worth building next.</string>
+    <string name="unable_none">Nothing here yet.</string>
+    <string name="unable_clear">Delete everything</string>
+    <string name="extras_general">Abilities and combined requests</string>
+    <string name="extras_general_note">Your own abilities, one plan for several requests, and the list of what did not work.</string>
+    <string name="privacy_general">• Abilities stay on the phone and in the backup, for each person separately.\n• When the phone does not understand a combined request alone, its words go to Gemini. The screen does not.\n• In a task inside an app, the text on the screen goes to Gemini at each step, only if you allowed it. Codes are hidden.\n• The list of things that did not work never leaves the phone.</string>
 </resources>
