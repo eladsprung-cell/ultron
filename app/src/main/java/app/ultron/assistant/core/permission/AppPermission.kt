@@ -22,6 +22,7 @@ enum class AppPermission(
     BATTERY(2, R.string.perm_battery_title, R.string.perm_battery_reason),
     ACCESSIBILITY(2, R.string.perm_accessibility_title, R.string.perm_accessibility_reason),
     CONTACTS(2, R.string.perm_contacts_title, R.string.perm_contacts_reason, listOf(Manifest.permission.READ_CONTACTS)),
+    CONTACTS_WRITE(12, R.string.perm_contacts_write_title, R.string.perm_contacts_write_reason, listOf(Manifest.permission.WRITE_CONTACTS)),
     PHONE(2, R.string.perm_phone_title, R.string.perm_phone_reason, listOf(Manifest.permission.CALL_PHONE)),
     CALLS(2, R.string.perm_calls_title, R.string.perm_calls_reason, listOf(Manifest.permission.ANSWER_PHONE_CALLS)),
     CALL_LOG(12, R.string.perm_calllog_title, R.string.perm_calllog_reason, listOf(Manifest.permission.READ_CALL_LOG)),

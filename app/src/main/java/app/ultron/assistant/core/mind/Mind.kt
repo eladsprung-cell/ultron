@@ -54,7 +54,8 @@ interface DeedDao {
     @Insert suspend fun add(deed: Deed): Long
     @Query("SELECT * FROM Deed WHERE profile = :profile ORDER BY id DESC") fun all(profile: Int): Flow<List<Deed>>
     @Query("SELECT * FROM Deed WHERE profile = :profile ORDER BY id DESC") suspend fun allNow(profile: Int): List<Deed>
-    @Query("SELECT * FROM Deed WHERE profile = :profile ORDER BY id DESC LIMIT 1") suspend fun last(profile: Int): Deed?
+    @Query("SELECT * FROM Deed WHERE profile = :profile AND action NOT LIKE 'answer%' ORDER BY id DESC LIMIT 1") suspend fun last(profile: Int): Deed?
+    @Query("SELECT * FROM Deed WHERE profile = :profile AND ok = 1 AND byItself = 0 AND action NOT LIKE 'source%' ORDER BY id DESC LIMIT 1") suspend fun lastAnswer(profile: Int): Deed?
     @Query("DELETE FROM Deed WHERE id = :id") suspend fun delete(id: Long)
     @Query("DELETE FROM Deed WHERE profile = :profile") suspend fun deleteProfile(profile: Int)
     @Query("DELETE FROM Deed WHERE at < :before") suspend fun forgetBefore(before: Long)
@@ -117,6 +118,14 @@ class Mind @Inject constructor(private val dao: DeedDao, private val profile: Cu
         choice != null -> add(ThoughtKind.ANSWER, "בחרת: ${safe(choice.hebrew)}", "You chose: ${safe(choice.english)}")
         else -> add(ThoughtKind.ANSWER, "ענית: כן.", "You said yes.")
     }
+    /** Only that there was an answer and who gave it, never the answer itself. */
+    suspend fun source(onPhone: Boolean) {
+        val action = if (onPhone) Sources.ANSWER_PHONE else Sources.ANSWER
+        val from = Sources.of(action).name
+        dao.add(Deed(at = System.currentTimeMillis(), profile = profile.id.value, action = action, hebrew = "תשובה בצ'אט", english = "An answer in the chat", details = "", ok = true, resultHebrew = from.hebrew, resultEnglish = from.english, asked = false, byItself = false))
+    }
+    /** What answered last, without the questions about the answers themselves. */
+    suspend fun lastAnswer() = dao.lastAnswer(profile.id.value)
     fun replied() = add(ThoughtKind.RESULT, "עניתי בצ'אט.", "I answered in the chat.")
     fun failed(why: LocalizedText) = add(ThoughtKind.PROBLEM, why.hebrew, why.english)
     fun lost() = add(ThoughtKind.PROBLEM, "זה לא התאים. מנסה להבין אחרת.", "That did not fit. Trying another meaning.")

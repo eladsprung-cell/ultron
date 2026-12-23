@@ -184,6 +184,11 @@ interface ActionsModule {
     @Binds @IntoSet fun media(group: app.ultron.assistant.actions.MediaActions): ActionGroup
     @Binds @IntoSet fun dayPlan(group: app.ultron.assistant.actions.DayActions): ActionGroup
     @Binds @IntoSet fun screenRecordActions(group: app.ultron.assistant.actions.ScreenRecordActions): ActionGroup
+    @Binds @IntoSet fun countdownActions(group: app.ultron.assistant.actions.CountdownActions): ActionGroup
+    @Binds @IntoSet fun sourceActions(group: app.ultron.assistant.actions.SourceActions): ActionGroup
+    @Binds @IntoSet fun qrActions(group: app.ultron.assistant.actions.QrActions): ActionGroup
+    @Binds @IntoSet fun contactActions(group: app.ultron.assistant.actions.ContactActions): ActionGroup
+    @Binds fun qrReader(impl: app.ultron.assistant.core.qr.PhoneQrReader): app.ultron.assistant.core.qr.QrReader
     @Binds @IntoSet fun noteActions(group: app.ultron.assistant.actions.NoteActions): ActionGroup
     @Binds @IntoSet fun whoActions(group: app.ultron.assistant.actions.WhoActions): ActionGroup
     @Binds @IntoSet fun closeActions(group: app.ultron.assistant.actions.CloseActions): ActionGroup

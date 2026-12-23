@@ -1411,4 +1411,26 @@
     <string name="screen_recording">Recording the screen</string>
     <string name="privacy_dance">Ultron asks Android only how loud the phone\'s sound is right now. It is one number, used at once. No sound is recorded, kept or sent.</string>
     <string name="privacy_record">The video is saved only on this phone, in Movies. Ultron does not look at it and does not send it.</string>
+    <string name="count_title">Countdowns</string>
+    <string name="count_note">\"Count down to January 20\", \"how many days until the trip?\". Also from the calendar, and on the core widget.</string>
+    <string name="sources_title">Remember sources</string>
+    <string name="sources_note">Ask \"where did you get that?\" after an answer. \"Open the source\" works when there is a page. Gemini does not give pages.</string>
+    <string name="qr_title">QR codes</string>
+    <string name="qr_note">\"Scan the QR code\". Ultron shows where it leads and warns about suspicious addresses before anything opens.</string>
+    <string name="qr_how">Take a picture of the code, or choose a picture that has one. You will see where it leads, and nothing opens until you tap.</string>
+    <string name="qr_take">Take a picture</string>
+    <string name="qr_pick">Choose a picture</string>
+    <string name="qr_none">There is no QR code in this picture.</string>
+    <string name="qr_open">Open the address</string>
+    <string name="qr_wifi">Open Wi-Fi settings</string>
+    <string name="qr_form">Open a filled-in form</string>
+    <string name="qr_no_app">No app on this phone can open this.</string>
+    <string name="contacts_title">Save contacts by voice</string>
+    <string name="contacts_note">\"Save this number as Dani\", from the last call, a message, the screen or what you say. Always asks first. Without the permission, the phone\'s form opens.</string>
+    <string name="perm_contacts_write_title">Saving contacts</string>
+    <string name="perm_contacts_write_reason">To save a new number or email after you say yes. Ultron only adds, and never deletes or merges contacts. Without it, the phone\'s own form opens.</string>
+    <string name="privacy_count">Kept on the phone, for each person separately. Never sent.</string>
+    <string name="privacy_sources">For 30 days, on the phone only, Ultron keeps which source answered. The answer itself is not copied there.</string>
+    <string name="privacy_qr">The picture is read on the phone and deleted. Ultron does not keep Wi-Fi passwords, pay or sign in because of a code.</string>
+    <string name="privacy_contacts">The number is saved only in the phone\'s contacts, after your yes.</string>
 </resources>

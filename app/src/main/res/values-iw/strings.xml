@@ -1408,4 +1408,26 @@
     <string name="screen_recording">המסך מוקלט</string>
     <string name="privacy_dance">אולטרון שואל את אנדרואיד רק כמה חזק הצליל של הטלפון ברגע זה. זה מספר אחד, שמשתמשים בו מיד. שום צליל לא מוקלט, נשמר או נשלח.</string>
     <string name="privacy_record">הסרטון נשמר רק בטלפון, בתיקייה Movies. אולטרון לא צופה בו ולא שולח אותו.</string>
+    <string name="count_title">ספירות לאחור</string>
+    <string name="count_note">״תספור לאחור עד 20 בינואר״, ״כמה ימים נשארו לטיול?״. גם מהיומן, ובווידג\'ט של הליבה.</string>
+    <string name="sources_title">לזכור מקורות</string>
+    <string name="sources_note">שואלים ״מאיפה זה?״ אחרי תשובה. ״תפתח את המקור״ עובד כשיש דף. Gemini לא מוסר דפים.</string>
+    <string name="qr_title">קודי QR</string>
+    <string name="qr_note">״תסרוק את ה-QR״. אולטרון מראה לאן הקוד מוביל ומזהיר מכתובות חשודות לפני שמשהו נפתח.</string>
+    <string name="qr_how">מצלמים את הקוד, או בוחרים תמונה שיש בה קוד. רואים לאן הוא מוביל, ושום דבר לא נפתח עד שלוחצים.</string>
+    <string name="qr_take">לצלם</string>
+    <string name="qr_pick">לבחור תמונה</string>
+    <string name="qr_none">אין בתמונה הזאת קוד QR.</string>
+    <string name="qr_open">לפתוח את הכתובת</string>
+    <string name="qr_wifi">לפתוח את הגדרות ה-Wi-Fi</string>
+    <string name="qr_form">לפתוח טופס מלא</string>
+    <string name="qr_no_app">אין בטלפון אפליקציה שפותחת את זה.</string>
+    <string name="contacts_title">שמירת אנשי קשר בקול</string>
+    <string name="contacts_note">״תשמור את המספר הזה בתור דני״, מהשיחה האחרונה, מהודעה, מהמסך או ממה שאומרים. תמיד שואל קודם. בלי ההרשאה נפתח הטופס של הטלפון.</string>
+    <string name="perm_contacts_write_title">שמירת אנשי קשר</string>
+    <string name="perm_contacts_write_reason">כדי לשמור מספר או אימייל חדש אחרי שאומרים כן. אולטרון רק מוסיף, ואף פעם לא מוחק או ממזג אנשי קשר. בלי זה נפתח הטופס של הטלפון.</string>
+    <string name="privacy_count">נשמרות בטלפון, לכל אדם בנפרד. לא נשלחות.</string>
+    <string name="privacy_sources">במשך 30 יום, רק בטלפון, אולטרון שומר איזה מקור ענה. התשובה עצמה לא מועתקת לשם.</string>
+    <string name="privacy_qr">התמונה נקראת בטלפון ונמחקת. אולטרון לא שומר סיסמאות Wi-Fi, לא משלם ולא מתחבר בגלל קוד.</string>
+    <string name="privacy_contacts">המספר נשמר רק באנשי הקשר של הטלפון, אחרי אישור.</string>
 </resources>

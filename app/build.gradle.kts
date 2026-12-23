@@ -118,6 +118,7 @@ dependencies {
     implementation(libs.zxing)
     implementation(libs.mlkit.translate)
     implementation(libs.mlkit.text)
+    implementation(libs.mlkit.barcode)
     implementation(libs.okhttp)
     implementation(libs.onnxruntime.android)
     // With its own ONNX runtime inside, so it cannot clash with the one of the wake word.

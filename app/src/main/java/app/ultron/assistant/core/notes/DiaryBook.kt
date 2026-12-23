@@ -43,6 +43,7 @@ class DiaryBook @Inject constructor(private val notes: Notes, private val deeds:
         private fun <T> List<T>.of(day: LocalDate) = this[day.toEpochDay().mod(size)]
 
         fun page(today: List<Deed>, who: Personality, day: LocalDate): LocalizedText {
+            @Suppress("NAME_SHADOWING") val today = today.filterNot { it.action.startsWith("answer") }
             val good = today.count { it.ok }; val bad = today.filterNot { it.ok }
             val most = today.filter { it.ok }.groupBy { it.action }.values.maxByOrNull { it.size }
             val lines = mutableListOf<LocalizedText>()

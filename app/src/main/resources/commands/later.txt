@@ -1,0 +1,82 @@
+# Countdowns, sources, QR codes and new contacts. After everything else.
+
+[countdown_add]
+en (count down|countdown) (to|until|till) {date:text}
+en (add|start|create|make) a countdown (to|until|till|for) {date:text}
+en (add|start|create|make) a countdown (called|named|for) {name:text} (on|to|until) {date:when}
+he (תספור|תספרי|ספור|ספרי) לאחור (עד|לקראת) {date:text}
+he (תספור|תספרי|ספור|ספרי) לאחור ל{date:text}
+he (תוסיף|תוסיפי|הוסף|הוסיפי|תתחיל|תתחילי|תפתח|תפתחי) ספירה לאחור (עד|לקראת) {date:text}
+he (תוסיף|תוסיפי|הוסף|הוסיפי|תתחיל|תתחילי|תפתח|תפתחי) ספירה לאחור ל{date:text}
+he (תוסיף|תוסיפי|הוסף|הוסיפי) ספירה לאחור (בשם|של) {name:text} עד {date:when}
+he (תוסיף|תוסיפי|הוסף|הוסיפי) ספירה לאחור (בשם|של) {name:text} (ב|ל){date:when}
+
+[countdown_read]
+en (what are|show|read|tell me) [me] my countdowns
+en how (many days|long) [is|are] [left] (until|till|to) {name:text}
+en how (much time|many days) (is|are) left (until|till|to) {name:text}
+he (מה הספירות לאחור|תקריא את הספירות לאחור|תקריאי את הספירות לאחור|הספירות שלי|הספירות לאחור שלי)
+he (כמה ימים|כמה זמן) (נשארו|נשאר|יש|נותר|נותרו) (עד|עוד עד) {name:text}
+he (כמה ימים|כמה זמן) (נשארו|נשאר|יש|נותר|נותרו) ל{name:text}
+he (כמה ימים|כמה זמן) עד {name:text}
+he כמה ימים ל{name:text}
+
+[countdown_remove]
+en (remove|delete|cancel|stop) the countdown (to|until|for|called) {name:text}
+he (תמחק|תמחקי|תבטל|תבטלי|תוריד|תורידי|בטל|בטלי) את הספירה [לאחור] (עד|של|בשם) {name:text}
+he (תמחק|תמחקי|תבטל|תבטלי|תוריד|תורידי|בטל|בטלי) את הספירה [לאחור] ל{name:text}
+
+[source_tell]
+en where (did you get|did you find|do you get) (that|this|it) [from]
+en where (is|was) (that|this) from
+en (what is|whats) (your|the) source
+en how do you know (that|this)
+he מאיפה (זה|זאת|המידע|לקחת את זה|הבאת את זה|המידע הזה)
+he (מה|מהו) המקור [שלך|של זה]
+he מאיפה (אתה|את) (יודע|יודעת) [את זה]
+
+[source_open]
+en (open|show me) (the|that|your) source
+en open (that|the) page of the source
+he (תפתח|תפתחי|פתח|פתחי|תראה לי|תראי לי) את (המקור|הדף של המקור)
+
+[qr_scan]
+en (scan|read) (a|the|this) qr [code]
+en scan qr [code]
+he (תסרוק|תסרקי|סרוק|סרקי) [לי] [את] (qr|ה-qr|הqr|הברקוד|קוד qr|קוד ה-qr|הקוד)
+
+[qr_read]
+-> from=screen
+en (scan|read) the qr [code] on [the|my] screen
+he (תסרוק|תסרקי|תקרא|תקראי) את (ה-qr|הqr|הקוד) (שעל המסך|מהמסך|על המסך)
+
+-> from=screenshot
+en (scan|read) the qr [code] (in|from) the [last] screenshot
+he (תסרוק|תסרקי|תקרא|תקראי) את (ה-qr|הqr|הקוד) (מצילום המסך|בצילום המסך|מצילום המסך האחרון)
+
+-> from=photo
+en (scan|read) the qr [code] (in|from) the [last] (photo|picture)
+he (תסרוק|תסרקי|תקרא|תקראי) את (ה-qr|הqr|הקוד) (מהתמונה|בתמונה|מהתמונה האחרונה)
+
+[contact_save]
+en (save|add) this number (as|under|for) {name:name}
+en (save|add) the number {number:number} (as|under|for) {name:name}
+en (add|save) {name:name} email {email:text}
+en (add|save) {email:text} as the email of {name:name}
+he (תשמור|תשמרי|שמור|שמרי) את המספר [הזה] (בתור|בשם|על שם) {name:name}
+he (תשמור|תשמרי|שמור|שמרי) את המספר [הזה] כ{name:name}
+he (תשמור|תשמרי|שמור|שמרי) את המספר {number:number} (בתור|בשם|על שם) {name:name}
+he (תוסיף|תוסיפי|תשמור|תשמרי) [את] האימייל של {name:name} {email:text}
+
+-> from=call
+en (save|add) the number (of|from) the last call (as|under) {name:name}
+en (save|add) the last caller (as|under) {name:name}
+he (תשמור|תשמרי|שמור|שמרי) את (המספר מהשיחה האחרונה|המספר של השיחה האחרונה|מי שהתקשר) (בתור|בשם) {name:name}
+
+-> from=message
+en (save|add) the number (of|from) the [last] message (as|under) {name:name}
+he (תשמור|תשמרי|שמור|שמרי) את המספר (מההודעה|מההודעה האחרונה) (בתור|בשם) {name:name}
+
+-> from=screen
+en (save|add) the number on [the|my] screen (as|under) {name:name}
+he (תשמור|תשמרי|שמור|שמרי) את המספר (שעל המסך|מהמסך) (בתור|בשם) {name:name}

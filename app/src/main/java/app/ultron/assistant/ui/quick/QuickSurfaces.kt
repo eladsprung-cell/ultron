@@ -89,6 +89,7 @@ class QuickSurfaces @Inject constructor(
     suspend fun draw() = draw(settings.current())
 
     private fun draw(now: UltronSettings) {
+        countdowns = if (now.countdownsOn) now.countdowns else ""
         // Some phones, such as those with a work policy, have no widgets at all.
         if (widgets != null) {
             show(MicWidget::class.java) { mic(R.layout.widget_mic) }
@@ -116,6 +117,9 @@ class QuickSurfaces @Inject constructor(
 
     private var core = CoreState.IDLE
     private var next: Scheduled? = null
+    private var countdowns = ""
+    /** Worked out at every drawing, because the days pass without anyone touching the phone. */
+    private val waiting get() = app.ultron.assistant.core.handy.Countdowns.run { coming(read(countdowns), java.time.LocalDateTime.now()) }.firstOrNull()
 
     private fun coreOf(state: ChatState, speaking: Boolean) = when {
         state.listening -> CoreState.LISTENING
@@ -131,22 +135,24 @@ class QuickSurfaces @Inject constructor(
         for (id in widgets.getAppWidgetIds(ComponentName(context, CoreWidget::class.java))) {
             // A lock screen that says it is one never gets the reminder, also while the phone is open.
             val onLock = widgets.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_HOST_CATEGORY, -1) == AppWidgetProviderInfo.WIDGET_CATEGORY_KEYGUARD
-            widgets.updateAppWidget(id, core(core, next.takeIf { !locked && !onLock }))
+            widgets.updateAppWidget(id, core(core, next.takeIf { !locked && !onLock }, waiting.takeIf { !locked && !onLock }))
         }
     }
 
     /** The living core: its state, and the next reminder when that may be seen. */
-    internal fun core(state: CoreState, next: Scheduled?) = mic(R.layout.widget_core).apply {
+    internal fun core(state: CoreState, next: Scheduled?, waiting: app.ultron.assistant.core.handy.Countdown? = null) = mic(R.layout.widget_core).apply {
         val words = context.inAppLanguage()
         mapOf(R.id.ring_idle to setOf(CoreState.IDLE, CoreState.ERROR), R.id.ring_listening to setOf(CoreState.LISTENING), R.id.ring_thinking to setOf(CoreState.THINKING), R.id.ring_speaking to setOf(CoreState.SPEAKING))
             .forEach { (ring, states) -> setViewVisibility(ring, if (state in states) View.VISIBLE else View.GONE) }
         setTextViewText(R.id.state, words.getString(state.label))
         setTextColor(R.id.state, if (state == CoreState.ERROR) 0xFFFFB454.toInt() else 0xFFE8E8EA.toInt())
         setContentDescription(R.id.mic, words.getString(state.label) + ". " + words.getString(R.string.tile_talk))
-        setViewVisibility(R.id.next, if (next == null) View.GONE else View.VISIBLE)
+        setViewVisibility(R.id.next, if (next == null && waiting == null) View.GONE else View.VISIBLE)
+        val left = waiting?.let { "${it.name} · " + app.ultron.assistant.core.handy.Countdowns.left(it.at, java.time.LocalDateTime.now()).inLanguage(texts.screenLanguage) }
+        if (next == null && left != null) setTextViewText(R.id.next, left)
         if (next != null) {
             val at = java.time.LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(next.at), java.time.ZoneId.systemDefault())
-            setTextViewText(R.id.next, Say.moment(at, java.time.LocalDate.now()).inLanguage(texts.screenLanguage) + " · " + next.label)
+            setTextViewText(R.id.next, Say.moment(at, java.time.LocalDate.now()).inLanguage(texts.screenLanguage) + " · " + next.label + left?.let { "\n$it" }.orEmpty())
         }
     }
 

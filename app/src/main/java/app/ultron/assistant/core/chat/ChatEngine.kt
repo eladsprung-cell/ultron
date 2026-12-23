@@ -616,7 +616,7 @@ class ChatEngine @Inject constructor(
                 if (answer.isNotBlank()) chats.add(conversation, fromUser = false, text = fit(plainText(answer.toString()).trim()), onPhone = onPhone)
                 rescued?.let { chats.add(conversation, fromUser = false, text = it, localOnly = true) }
                 error?.let { chats.add(conversation, fromUser = false, text = "", error = it.name); mind?.failed(LocalizedText(texts.error(it, Language.HEBREW), texts.error(it, Language.ENGLISH))) }
-                if (error == null && rescued == null && answer.isNotBlank()) mind?.replied()
+                if (error == null && rescued == null && answer.isNotBlank()) { mind?.replied(); if (settings.current().sources && !acted) mind?.source(onPhone == true) }
                 val reply = rescued ?: error?.let { texts.error(it, language) } ?: fit(plainText(answer.toString()).trim())
                 mutableState.update { it.copy(thinking = false, answer = null, reply = reply, replyIsPrivate = false, failed = error != null) }
             }

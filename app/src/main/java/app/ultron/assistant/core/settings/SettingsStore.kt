@@ -171,6 +171,12 @@ data class UltronSettings(
     val corePlay: Boolean = false,
     val coreDance: Boolean = false,
     val screenRecord: Boolean = false,
+    val countdownsOn: Boolean = false,
+    val sources: Boolean = false,
+    val qrCodes: Boolean = false,
+    val saveContacts: Boolean = false,
+    /** Of the person who uses the phone now. */
+    val countdowns: String = "",
     val filesVoice: Boolean = false,
     /** Month and day, such as "03-05". */
     val birthday: String? = null,
@@ -340,6 +346,11 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[CORE_PLAY] = new.corePlay
             saved[CORE_DANCE] = new.coreDance
             saved[SCREEN_RECORD] = new.screenRecord
+            saved[COUNTDOWNS_ON] = new.countdownsOn
+            saved[SOURCES] = new.sources
+            saved[QR_CODES] = new.qrCodes
+            saved[SAVE_CONTACTS] = new.saveContacts
+            saved[ownText(COUNTDOWNS)] = new.countdowns
             saved[FILES_VOICE] = new.filesVoice
             put(ownText(BIRTHDAY), new.birthday)
             saved[SOUNDS] = new.sounds
@@ -482,6 +493,11 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             corePlay = saved[CORE_PLAY] ?: defaults.corePlay,
             coreDance = saved[CORE_DANCE] ?: defaults.coreDance,
             screenRecord = saved[SCREEN_RECORD] ?: defaults.screenRecord,
+            countdownsOn = saved[COUNTDOWNS_ON] ?: defaults.countdownsOn,
+            sources = saved[SOURCES] ?: defaults.sources,
+            qrCodes = saved[QR_CODES] ?: defaults.qrCodes,
+            saveContacts = saved[SAVE_CONTACTS] ?: defaults.saveContacts,
+            countdowns = saved[ownText(COUNTDOWNS)] ?: defaults.countdowns,
             filesVoice = saved[FILES_VOICE] ?: defaults.filesVoice,
             celebrations = saved[CELEBRATIONS] ?: defaults.celebrations,
             birthday = saved[ownText(BIRTHDAY)],
@@ -577,6 +593,11 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val CORE_PLAY = booleanPreferencesKey("core_play")
         val CORE_DANCE = booleanPreferencesKey("core_dance")
         val SCREEN_RECORD = booleanPreferencesKey("screen_record")
+        val COUNTDOWNS_ON = booleanPreferencesKey("countdowns_on")
+        val SOURCES = booleanPreferencesKey("sources")
+        val QR_CODES = booleanPreferencesKey("qr_codes")
+        val SAVE_CONTACTS = booleanPreferencesKey("save_contacts")
+        val COUNTDOWNS = stringPreferencesKey("countdowns")
         val FILES_VOICE = booleanPreferencesKey("files_voice")
         val CELEBRATIONS = booleanPreferencesKey("celebrations")
         val BIRTHDAY = stringPreferencesKey("birthday")
