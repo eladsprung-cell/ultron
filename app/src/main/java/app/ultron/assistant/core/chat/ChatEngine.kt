@@ -51,6 +51,7 @@ import app.ultron.assistant.core.speech.plainText
 import app.ultron.assistant.core.wake.AudioFeed
 import app.ultron.assistant.core.wake.withoutWakeWord
 import app.ultron.assistant.di.MainScope
+import dagger.Lazy
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
@@ -130,6 +131,8 @@ class ChatEngine @Inject constructor(
     private val phrases: app.ultron.assistant.core.command.Phrases? = null,
     private val driving: app.ultron.assistant.core.drive.DrivingState = app.ultron.assistant.core.drive.DrivingState(),
     private val mind: app.ultron.assistant.core.mind.Mind? = null,
+    private val habits: Lazy<app.ultron.assistant.core.mind.Habits>? = null,
+    private val happenings: app.ultron.assistant.core.mind.Happenings? = null,
 ) {
     /** What the last command was about, for "and tomorrow?". */
     private var topic: ActionCall? = null
@@ -293,6 +296,7 @@ class ChatEngine @Inject constructor(
 
     fun open(conversationId: Long?) {
         stop()
+        event = null
         mutableState.value = ChatState(conversationId = conversationId)
     }
 
@@ -355,6 +359,8 @@ class ChatEngine @Inject constructor(
             chats.deleteAfter(question.conversationId, question.id)
             return askBrain(question.conversationId, question.text, speak, spoken)
         }
+        if (aboutEvent(text, speak, spoken)) return
+        happenings?.heard(text)
         val pointed = FollowUps.read(text, liveTopic())
         val clear = pointed?.takeIf { it.isNotEmpty() } ?: commands.think { parse(FollowUps.withName(text, liveTopic())) }
         // Gemini understands almost any wording. When it cannot be asked, the phone takes its best guess.
@@ -443,6 +449,8 @@ class ChatEngine @Inject constructor(
             // Only actions that ran at once. A question waits for a person, which says nothing about speed.
             if (result is ActionResult.Done && confirmation == null && actions.find(call.id)?.needsConfirmation == false) Speed.note(Speed.Kind.COMMAND, System.nanoTime() / 1_000_000 - began)
             if (result is ActionResult.Done) remember(call)
+            // After the answer, and never in its way.
+            if (result is ActionResult.Done && pointed == null) scope.launch { habits?.get()?.did(call.said.ifBlank { text }) }
             if (result is ActionResult.NotUnderstood) phrases?.miss(text)
             val plain = result?.let { texts.result(it, language) } ?: Cancelled.inLanguage(language)
             // Only a small thing that went well gets a remark. After a question, an error or something private, the plain words stay alone.
@@ -467,6 +475,42 @@ class ChatEngine @Inject constructor(
         mutableState.update { it.copy(reply = reply) }
         if (speak) say(reply)
         if (game?.active == true) continueTalk(spoken)
+    }
+
+    private var event: app.ultron.assistant.core.mind.Happening? = null
+
+    /** The user tapped "How did the test go?". The question stands in the chat, and the next message can be the answer. */
+    fun askHow(id: Long) { stop(); scope.launch {
+        val asked = happenings?.find(id) ?: return@launch
+        val question = asked.question.inLanguage(texts.screenLanguage)
+        val conversation = chats.start(question)
+        chats.add(conversation, fromUser = false, text = question, localOnly = true)
+        mutableState.value = ChatState(conversationId = conversation, reply = question)
+        event = asked
+    } }
+
+    /** True when this was the answer about an event. It becomes a memory only after a yes. */
+    private suspend fun aboutEvent(text: String, speak: Boolean, spoken: Boolean): Boolean {
+        val asked = event ?: return false
+        event = null
+        val language = languageOf(text)
+        val stop = DONT_ASK.containsMatchIn(text)
+        // A command or a question is what it is, also right after "How did it go?".
+        if (!stop && (text.trimEnd().endsWith("?") || commands.think { parse(text) }.isNotEmpty() || QUESTION.containsMatchIn(text))) return false
+        val conversation = state.value.conversationId ?: return false
+        chats.add(conversation, fromUser = true, text = text, localOnly = true)
+        val note = "${asked.name}: ${text.trim().take(200)}"
+        val reply = when {
+            stop -> { happenings?.stop(asked); LocalizedText("בסדר, לא אשאל על זה שוב.", "All right, I will not ask about it again.") }
+            MemoryRepository.looksSecret(text) -> LocalizedText("תודה על השיתוף.", "Thanks for telling me.")
+            ask(Question(LocalizedText("תודה על השיתוף. לזכור את זה?\n\"$note\"", "Thanks for telling me. Should I remember it?\n\"$note\"")), language, speak) != null -> { memories.remember(note); LocalizedText("אזכור את זה.", "I will remember it.") }
+            else -> LocalizedText("בסדר, לא שמרתי את זה.", "All right, I did not save it.")
+        }.inLanguage(language)
+        chats.add(conversation, fromUser = false, text = reply, localOnly = true)
+        mutableState.update { it.copy(reply = reply) }
+        if (speak) say(reply)
+        continueTalk(spoken)
+        return true
     }
 
     /** Shows the whole list, asks once, and does the steps in order. */
@@ -654,6 +698,8 @@ class ChatEngine @Inject constructor(
 
     companion object {
         private const val HIDDEN = "•••"
+        private val DONT_ASK = Regex("""\b(?:don'?t|do not|stop) ask(?:ing)?\b|(?:אל תשאל|אל תשאלי|לא לשאול|תפסיק לשאול|תפסיקי לשאול)""", RegexOption.IGNORE_CASE)
+        private val QUESTION = Regex("""^(?:what|who|when|where|why|how|which|is|are|can|could|do|does|did|מה|מי|מתי|איפה|למה|איך|כמה|האם|איזה|איזו)(?![\p{L}'])""", RegexOption.IGNORE_CASE)
         private const val MAX_CONTEXT_MESSAGES = 20
         private const val MAX_CONTEXT_LETTERS = 12_000
         private const val REVEAL_MILLIS = 400L

@@ -1159,4 +1159,18 @@
     <string name="mind_delete_title">Delete the history?</string>
     <string name="mind_delete_body">This cannot be undone. Your chats stay.</string>
     <string name="privacy_mind">The brain tab shows the last request, which is only in memory, and 30 days of history, which stays on this phone, separately for each profile. Passwords, codes and private answers are not kept. You can delete one line or all of it.</string>
+    <string name="habits_title">Notice my habits</string>
+    <string name="habits_note">When you do the same thing three times at about the same time or place, Ultron offers once to make it easier. He never does it by himself.</string>
+    <string name="habits_off">Turned off.</string>
+    <string name="habits_none">Nothing repeated enough yet. It takes three different days.</string>
+    <string name="habits_what">What repeats. You decide what to do with it.</string>
+    <string name="habits_done">You made something of this.</string>
+    <string name="habits_routine">Make a routine</string>
+    <string name="habits_reminder">Remind me daily</string>
+    <string name="habits_never">Never offer this</string>
+    <string name="privacy_habits">While it is on, the phone keeps which commands worked and which apps you opened, with the time and the name of a saved place. Private, banking and login screens are never noticed. What does not repeat is deleted after three weeks. Nothing goes to the cloud or to a backup.</string>
+    <string name="how_title">Ask how things went</string>
+    <string name="how_note">After an event you told Ultron about, such as \"I have a test tomorrow\", he asks once how it went. At most once a day.</string>
+    <string name="how_none">No events yet. You can also say: \"ask me how the dentist went\".</string>
+    <string name="privacy_how">The name and time of an event are kept on this phone for 30 days. Your answer becomes a memory only if you say yes. The question itself is not sent to the cloud.</string>
 </resources>

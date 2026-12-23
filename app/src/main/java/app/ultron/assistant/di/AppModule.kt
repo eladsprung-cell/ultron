@@ -174,6 +174,7 @@ interface ActionsModule {
     @Binds @IntoSet fun shabbat(group: app.ultron.assistant.actions.ShabbatActions): ActionGroup
     @Binds @IntoSet fun drive(group: app.ultron.assistant.actions.DriveActions): ActionGroup
     @Binds @IntoSet fun phoneSettings(group: app.ultron.assistant.actions.SettingActions): ActionGroup
+    @Binds @IntoSet fun mindActions(group: app.ultron.assistant.actions.MindActions): ActionGroup
     @Binds @IntoSet fun teach(group: TeachActions): ActionGroup
     @Binds @IntoSet fun transit(group: app.ultron.assistant.actions.TransitActions): ActionGroup
     @Binds @IntoSet fun games(group: app.ultron.assistant.actions.GameActions): ActionGroup
@@ -270,6 +271,8 @@ object StorageModule {
     @Provides fun taught(database: UltronDatabase): app.ultron.assistant.core.teach.TaughtDao = database.taught()
     @Provides fun abilities(database: UltronDatabase) = database.abilities()
     @Provides fun phrases(database: UltronDatabase) = database.phrases()
+    @Provides fun habits(database: UltronDatabase) = database.habits()
+    @Provides fun happenings(database: UltronDatabase) = database.happenings()
     @Provides fun deeds(database: UltronDatabase) = database.deeds()
     @Provides fun unable(database: UltronDatabase) = database.unable()
     @Provides fun chatMessages(database: UltronDatabase) = database.chatMessages()

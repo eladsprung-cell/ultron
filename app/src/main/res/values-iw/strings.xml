@@ -1156,4 +1156,18 @@
     <string name="mind_delete_title">למחוק את ההיסטוריה?</string>
     <string name="mind_delete_body">אי אפשר לבטל את זה. הצ\'אטים נשארים.</string>
     <string name="privacy_mind">לשונית המוח מראה את הבקשה האחרונה, שנמצאת רק בזיכרון הזמני, והיסטוריה של 30 יום, שנשארת בטלפון ונפרדת לכל פרופיל. סיסמאות, קודים ותשובות פרטיות לא נשמרים. אפשר למחוק שורה אחת או הכול.</string>
+    <string name="habits_title">לשים לב להרגלים שלי</string>
+    <string name="habits_note">כשעושים אותו דבר שלוש פעמים בערך באותה שעה או באותו מקום, אולטרון מציע פעם אחת להקל על זה. הוא אף פעם לא עושה את זה לבד.</string>
+    <string name="habits_off">כבוי.</string>
+    <string name="habits_none">עוד לא היה משהו שחזר מספיק. צריך שלושה ימים שונים.</string>
+    <string name="habits_what">מה שחוזר על עצמו. ההחלטה מה לעשות עם זה היא שלך.</string>
+    <string name="habits_done">כבר עשית מזה משהו.</string>
+    <string name="habits_routine">ליצור שגרה</string>
+    <string name="habits_reminder">להזכיר לי כל יום</string>
+    <string name="habits_never">לא להציע את זה שוב</string>
+    <string name="privacy_habits">כשזה פועל, הטלפון שומר אילו פקודות הצליחו ואילו אפליקציות נפתחו, עם השעה ושם של מקום שמור. מסכים פרטיים, של בנקים ושל כניסה לחשבון לא נרשמים אף פעם. מה שלא חוזר על עצמו נמחק אחרי שלושה שבועות. שום דבר לא נשלח לענן או לגיבוי.</string>
+    <string name="how_title">לשאול איך היה</string>
+    <string name="how_note">אחרי אירוע שסיפרת עליו לאולטרון, כמו \"יש לי מבחן מחר\", הוא שואל פעם אחת איך היה. לכל היותר פעם ביום.</string>
+    <string name="how_none">אין עדיין אירועים. אפשר גם לומר: \"תשאל אותי איך היה הרופא\".</string>
+    <string name="privacy_how">השם והשעה של אירוע נשמרים בטלפון למשך 30 יום. התשובה שלך הופכת לזיכרון רק אם מאשרים. השאלה עצמה לא נשלחת לענן.</string>
 </resources>

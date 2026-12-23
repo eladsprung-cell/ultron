@@ -53,7 +53,11 @@ interface AlertBox {
     /** Percent, or null while charging. */
     fun batteryLeft(): Int?
     fun doNotDisturb(): Boolean
-    fun show(id: String, text: String, sound: Boolean)
+    /** [open] is a screen of Ultron for the tap. */
+    fun show(id: String, text: String, sound: Boolean, open: String? = null)
+    /** The last place the phone knew anyway. Nothing is measured for it. Null without the permission. */
+    fun lastPlace(): Pair<Double, Double>?
+    fun inCall(): Boolean
     /** Looks again at this time. Up to an hour ahead, so it need not be exact unless [exact]. */
     fun lookAgain(at: Long, exact: Boolean)
     fun stopLooking()
@@ -71,10 +75,17 @@ class AndroidAlertBox @Inject constructor(@param:ApplicationContext private val 
 
     override fun doNotDisturb() = notifications.currentInterruptionFilter > NotificationManager.INTERRUPTION_FILTER_ALL
 
-    override fun show(id: String, text: String, sound: Boolean) {
+    override fun inCall() = context.getSystemService(android.media.AudioManager::class.java).mode != android.media.AudioManager.MODE_NORMAL
+
+    override fun lastPlace(): Pair<Double, Double>? = try {
+        val manager = context.getSystemService(android.location.LocationManager::class.java)
+        manager.getProviders(true).mapNotNull(manager::getLastKnownLocation).filter { System.currentTimeMillis() - it.time < 15 * 60_000 }.maxByOrNull { it.time }?.let { it.latitude to it.longitude }
+    } catch (_: SecurityException) { null }
+
+    override fun show(id: String, text: String, sound: Boolean, open: String?) {
         val channel = if (sound) "proactive" else "proactive_quiet"
         notifications.createNotificationChannel(NotificationChannel(channel, context.inAppLanguage().getString(if (sound) R.string.proactive else R.string.proactive_quiet), if (sound) NotificationManager.IMPORTANCE_HIGH else NotificationManager.IMPORTANCE_LOW))
-        notifications.notify("proactive-$id", 0, NotificationCompat.Builder(context, channel).setSmallIcon(R.drawable.ic_lists).setContentTitle(text).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setContentIntent(openApp(context)).setAutoCancel(true).build())
+        notifications.notify("proactive-$id", 0, NotificationCompat.Builder(context, channel).setSmallIcon(R.drawable.ic_lists).setContentTitle(text).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setContentIntent(if (open == null) openApp(context) else PendingIntent.getActivity(context, id.hashCode(), Intent(context, app.ultron.assistant.MainActivity::class.java).putExtra(app.ultron.assistant.MainActivity.EXTRA_OPEN, open), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)).setAutoCancel(true).build())
     }
 
     private val alarms = context.getSystemService(AlarmManager::class.java)
@@ -113,6 +124,8 @@ class Proactive @Inject constructor(
     private val gate: Gate,
     private val now: Now,
     private val shabbat: ShabbatMode? = null,
+    private val happenings: app.ultron.assistant.core.mind.Happenings? = null,
+    private val driving: app.ultron.assistant.core.drive.DrivingState? = null,
 ) {
     /** What was already said, with the time. */
     private val said = context.getSharedPreferences("proactive", Context.MODE_PRIVATE)
@@ -120,14 +133,14 @@ class Proactive @Inject constructor(
 
     /** Looks when an alert is turned on or changed, and when a meeting is added. Otherwise a meeting in half an hour could be missed. */
     @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
-    suspend fun keepWatch() = settings.settings.map { listOf(it.alertMeetings, it.alertBattery, it.alertFlights, it.meetingMinutes, it.batteryLevel, it.shabbatMode) }.distinctUntilChanged()
+    suspend fun keepWatch() = settings.settings.map { listOf(it.alertMeetings, it.alertBattery, it.alertFlights, it.meetingMinutes, it.batteryLevel, it.shabbatMode, it.askHow) }.distinctUntilChanged()
         .flatMapLatest { wanted -> if (wanted[0] == true && device.isGranted(AppPermission.CALENDAR)) box.calendarChanges().debounce(3_000).onStart { emit(Unit) } else flowOf(Unit) }
         .collect { look() }
 
     suspend fun look() = lock.withLock {
         val set = settings.current()
         // With all alerts off, the phone need not wake up for them.
-        if (!set.alertMeetings && !set.alertBattery && !set.alertFlights && !set.shabbatMode) return@withLock box.stopLooking()
+        if (!set.alertMeetings && !set.alertBattery && !set.alertFlights && !set.shabbatMode && !set.askHow) return@withLock box.stopLooking()
         val time = LocalDateTime.ofInstant(Instant.ofEpochMilli(now.millis()), ZoneId.systemDefault())
         var next = time.plusHours(1)
         var exact = false
@@ -162,6 +175,10 @@ class Proactive @Inject constructor(
             if (left == null || left > set.batteryLevel + 10) said.edit { remove("battery") }
             else if (set.alertBattery && left <= set.batteryLevel) say("battery", LocalizedText("נשארו $left אחוז סוללה. כדאי לטעון.", "$left percent battery left. Time to charge."), time)
         }
+        happenings?.due()?.let { event ->
+            if (goodMoment()) { happenings.asked(event); offer("how-${event.id}", event.question, "how/${event.id}") }
+        }
+        happenings?.next()?.let { at -> LocalDateTime.ofInstant(Instant.ofEpochMilli(at), ZoneId.systemDefault()).let { if (it < next) next = it } }
         val old = now.millis() - 7 * 86_400_000L
         said.edit { said.all.forEach { (key, at) -> if (key != "battery" && (at as Long) < old) remove(key) } }
         box.lookAgain(next.toMillis(), exact)
@@ -177,6 +194,16 @@ class Proactive @Inject constructor(
         // Titles of meetings are private, so nothing is said next to a locked phone.
         if (aloud && !quiet || set.alertsAloud && !quiet && !device.isLocked()) speaker.say(words)
     }
+
+    /** Not at night, in Do Not Disturb, on Shabbat, in a call, while driving or for a child. */
+    suspend fun goodMoment(): Boolean {
+        val set = settings.current()
+        val hour = Instant.ofEpochMilli(now.millis()).atZone(ZoneId.systemDefault()).hour
+        return !gate.kids && !box.doNotDisturb() && !inQuietHours(hour, set.quietFrom, set.quietTo) && !box.inCall() && driving?.on?.value != true && shabbat?.active() != true
+    }
+
+    /** A quiet notification that opens a screen. */
+    fun offer(id: String, text: LocalizedText, open: String) = box.show(id, text.inLanguage(texts.screenLanguage), sound = false, open = open)
 
     private fun inQuietHours(hour: Int, from: Int, to: Int) = if (from <= to) hour in from until to else hour >= from || hour < to
 

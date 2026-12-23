@@ -65,6 +65,8 @@ class Profiles @Inject constructor(
     private val unable: Lazy<app.ultron.assistant.core.general.UnableDao>? = null,
     private val phrases: Lazy<app.ultron.assistant.core.command.PhraseDao>? = null,
     private val deeds: Lazy<app.ultron.assistant.core.mind.DeedDao>? = null,
+    private val habits: Lazy<app.ultron.assistant.core.mind.HabitDao>? = null,
+    private val happenings: Lazy<app.ultron.assistant.core.mind.HappeningDao>? = null,
 ) : Gate {
     private val file = context.getSharedPreferences("profiles", Context.MODE_PRIVATE)
     /** Voice profiles are kept encrypted. */
@@ -136,6 +138,8 @@ class Profiles @Inject constructor(
         unable?.get()?.deleteProfile(id)
         phrases?.get()?.let { it.deleteShortcuts(id); it.deleteAllMissed(id) }
         deeds?.get()?.deleteProfile(id)
+        habits?.get()?.deleteProfile(id)
+        happenings?.get()?.deleteProfile(id)
         settings.get().forget(id)
     }
 

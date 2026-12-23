@@ -122,7 +122,8 @@ class GeneralTest {
     @BindValue val phoneHearing: app.ultron.assistant.core.offline.PhoneHearing = phone
     @BindValue @JvmField val phoneModel: app.ultron.assistant.core.offline.PhoneModel = app.ultron.assistant.FakePhoneModel()
     @BindValue @JvmField val routineHardware: app.ultron.assistant.core.routine.RoutineHardware = app.ultron.assistant.FakeRoutineHardware()
-    @BindValue @JvmField val alertBox: app.ultron.assistant.core.routine.AlertBox = app.ultron.assistant.FakeAlertBox()
+    @BindValue @JvmField val alertBoxBound: app.ultron.assistant.core.routine.AlertBox = app.ultron.assistant.FakeAlertBox()
+    private val alertBox get() = alertBoxBound as app.ultron.assistant.FakeAlertBox
     @BindValue @JvmField val ownerCheck: app.ultron.assistant.core.profile.OwnerCheck = app.ultron.assistant.FakeOwnerCheck()
     @BindValue @JvmField val voicePrints: app.ultron.assistant.core.profile.VoicePrints = app.ultron.assistant.FakeVoicePrints(ready = false)
     @BindValue @JvmField val earbuds: app.ultron.assistant.core.phone.Earbuds = app.ultron.assistant.FakeEarbuds()
@@ -154,6 +155,13 @@ class GeneralTest {
 
     @Inject lateinit var abilities: Abilities
     @Inject lateinit var unable: UnableList
+    @Inject lateinit var habits: app.ultron.assistant.core.mind.Habits
+    @Inject lateinit var habitDao: app.ultron.assistant.core.mind.HabitDao
+    @Inject lateinit var happenings: app.ultron.assistant.core.mind.Happenings
+    @Inject lateinit var happeningDao: app.ultron.assistant.core.mind.HappeningDao
+    @Inject lateinit var proactive: app.ultron.assistant.core.routine.Proactive
+    @Inject lateinit var routines: app.ultron.assistant.core.routine.Routines
+    @Inject lateinit var memories: app.ultron.assistant.core.memory.MemoryRepository
     @Inject lateinit var mind: app.ultron.assistant.core.mind.Mind
     @Inject lateinit var map: app.ultron.assistant.core.mind.MindMap
     @Inject lateinit var profiles: Profiles
@@ -184,6 +192,13 @@ class GeneralTest {
         packages.installPackage(android.content.pm.PackageInfo().apply { packageName = id; applicationInfo = android.content.pm.ApplicationInfo().apply { packageName = id; this.name = name; nonLocalizedLabel = name } })
         packages.addActivityIfNotPresent(main).nonLocalizedLabel = name
         packages.addIntentFilterForActivity(main, IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) })
+    }
+
+    /** For work that goes on after the answer. */
+    private fun until(what: String, done: () -> Boolean) {
+        val end = System.currentTimeMillis() + 10_000
+        while (!done() && System.currentTimeMillis() < end) { shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(50)); Thread.sleep(5) }
+        assertTrue(what, done())
     }
 
     private fun settle() {
@@ -231,6 +246,44 @@ class GeneralTest {
         val kid = profiles.add("", app.ultron.assistant.core.profile.ProfileKind.KID); runBlocking { profiles.choose(kid.id) }
         assertEquals(1, runBlocking { map.dots() }.size)
         runBlocking { profiles.choose(app.ultron.assistant.core.profile.OWNER); mind.delete(history()[0].id); mind.deleteAll() }; assertTrue(history().isEmpty())
+    }
+
+    @Test fun `a habit is offered once, and becomes a routine only after a yes`() {
+        runBlocking { settings.update { it.copy(quietFrom = 0, quietTo = 0) } }
+        fun noticed() = runBlocking { habits.noticed.first() }
+        fun threeDays() = runBlocking { // The first two days are written into the past.
+            habitDao.allNow(1).single().let { one -> val at = one.at.last(); habitDao.update(one.copy(times = "${at - 2 * 86_400_000L},${at - 86_400_000L}", places = "\n")) }
+        }
+        ask("turn on the flashlight"); assertTrue("off by default", runBlocking { habitDao.allNow(1) }.isEmpty())
+        runBlocking { settings.update { it.copy(habits = true) } }
+        ask("turn on the flashlight"); until("noticed") { runBlocking { habitDao.allNow(1) }.size == 1 }; threeDays()
+        ask("turn on the flashlight"); until("offered") { alertBox.opens.isNotEmpty() }
+        assertEquals(1, noticed().size); assertEquals(alertBox.shown.toString(), 1, alertBox.opens.count { it == "mind" })
+        ask("turn on the flashlight"); settle(); assertEquals("only once", 1, alertBox.opens.count { it == "mind" })
+        assertTrue(runBlocking { routines.allNow() }.isEmpty())
+        runBlocking { habits.never(noticed().single().first) }; assertTrue(noticed().isEmpty())
+        ask("turn on the flashlight"); settle(); assertTrue(noticed().isEmpty())
+        // Secrets, and what a routine may not do, are never noticed.
+        ask("remember that my wifi password is hunter2"); settle(); assertEquals(1, runBlocking { habitDao.allNow(1) }.size)
+    }
+
+    @Test fun `he asks once how it went, and remembers only after a yes`() {
+        ask("I have a test tomorrow"); assertTrue(runBlocking { happenings.all.first() }.isEmpty())
+        runBlocking { settings.update { it.copy(askHow = true, quietFrom = 0, quietTo = 0) } }
+        ask("I have a test tomorrow"); ask("I have a test tomorrow")
+        val event = runBlocking { happenings.all.first() }.single()
+        assertEquals("How did the test go?", event.question.english); assertEquals("איך היה המבחן?", event.question.hebrew)
+        runBlocking { proactive.look() }; assertTrue("not yet", alertBox.opens.none { it?.startsWith("how/") == true })
+        runBlocking { happeningDao.update(event.copy(at = System.currentTimeMillis() - 60_000)); alertBox.call = true; proactive.look() }
+        assertTrue("not in a call", alertBox.opens.none { it?.startsWith("how/") == true })
+        runBlocking { alertBox.call = false; proactive.look(); proactive.look() }
+        assertEquals(1, alertBox.opens.count { it == "how/${event.id}" })
+        engine.askHow(event.id); until("asked") { engine.state.value.reply == "How did the test go?" }; assertEquals("How did the test go?", engine.state.value.reply)
+        assertTrue(ask("it went really well").orEmpty(), "test: it went really well" in engine.state.value.question!!.text.english)
+        assertTrue(runBlocking { memories.allNow() }.isEmpty()); yes(); assertEquals("test: it went really well", runBlocking { memories.allNow() }.single().text)
+        // A command right after the question is still a command.
+        engine.askHow(event.id); until("asked") { engine.state.value.reply == "How did the test go?" }; assertEquals(null, ask("turn on the flashlight")); assertTrue(torch())
+        engine.askHow(event.id); until("asked") { engine.state.value.reply == "How did the test go?" }; ask("don't ask about this"); assertEquals("STOPPED", runBlocking { happenings.all.first() }.single().state)
     }
 
     @Test fun `harmless things together just happen`() {

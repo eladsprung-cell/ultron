@@ -112,6 +112,8 @@ data class UltronSettings(
     val shabbatMode: Boolean = false,
     /** The user's own words for commands, and the list of what was not understood. */
     val phrases: Boolean = false,
+    val habits: Boolean = false,
+    val askHow: Boolean = false,
     /** Whether Ultron says who is calling. In driving mode it always does. */
     val callerMode: app.ultron.assistant.core.calls.CallerMode = app.ultron.assistant.core.calls.CallerMode.OFF,
     val callerLocked: Boolean = false,
@@ -227,6 +229,8 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[GENERAL] = new.general
             saved[SHABBAT] = new.shabbatMode
             saved[PHRASES] = new.phrases
+            saved[HABITS] = new.habits
+            saved[ASK_HOW] = new.askHow
             saved[CALLER] = new.callerMode.name
             saved[CALLER_LOCKED] = new.callerLocked
             saved[CALLER_NUMBERS] = new.callerNumbers
@@ -312,6 +316,8 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             general = saved[GENERAL] ?: defaults.general,
             shabbatMode = saved[SHABBAT] ?: defaults.shabbatMode,
             phrases = saved[PHRASES] ?: defaults.phrases,
+            habits = saved[HABITS] ?: defaults.habits,
+            askHow = saved[ASK_HOW] ?: defaults.askHow,
             callerMode = app.ultron.assistant.core.calls.CallerMode.entries.find { it.name == saved[CALLER] } ?: defaults.callerMode,
             callerLocked = saved[CALLER_LOCKED] ?: defaults.callerLocked,
             callerNumbers = saved[CALLER_NUMBERS] ?: defaults.callerNumbers,
@@ -357,6 +363,8 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val TEACH_TASKS = booleanPreferencesKey("teach_tasks")
         val GENERAL = booleanPreferencesKey("general")
         val SHABBAT = booleanPreferencesKey("shabbat_mode")
+        val HABITS = booleanPreferencesKey("habits")
+        val ASK_HOW = booleanPreferencesKey("ask_how")
         val PHRASES = booleanPreferencesKey("phrases")
         val CALLER = stringPreferencesKey("caller_mode")
         val CALLER_LOCKED = booleanPreferencesKey("caller_locked")

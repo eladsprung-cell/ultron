@@ -61,6 +61,18 @@ import app.ultron.assistant.core.memory.MemoryRepository
 import app.ultron.assistant.core.mind.Deed
 import app.ultron.assistant.core.mind.Dot
 import app.ultron.assistant.core.mind.DotKind
+import app.ultron.assistant.core.mind.Habit
+import app.ultron.assistant.core.mind.HabitState
+import app.ultron.assistant.core.mind.Habits
+import app.ultron.assistant.core.mind.Happening
+import app.ultron.assistant.core.mind.Happenings
+import app.ultron.assistant.core.mind.Pattern
+import app.ultron.assistant.core.action.ActionRegistry
+import app.ultron.assistant.core.action.ActionResult
+import app.ultron.assistant.core.action.PendingAction
+import app.ultron.assistant.core.speech.Language
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import app.ultron.assistant.core.mind.Mind
 import app.ultron.assistant.core.mind.MindMap
 import app.ultron.assistant.core.mind.Thinking
@@ -104,6 +116,7 @@ data class Known(@param:StringRes val title: Int, val examples: List<String>, va
 class MindViewModel @Inject constructor(
     private val mind: Mind, private val map: MindMap, private val profiles: Profiles, private val memories: MemoryRepository, private val saved: SavedItems, private val taught: TaughtTasks,
     private val phrases: Phrases, private val places: PlaceBook, private val routines: Routines, private val abilities: Abilities, private val settings: SettingsStore, engine: ChatEngine,
+    private val habits: Habits, private val happenings: Happenings, private val registry: ActionRegistry, private val texts: app.ultron.assistant.core.chat.SpokenTexts,
 ) : ViewModel() {
     val now = mind.now
     val deeds = mind.deeds.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -132,6 +145,37 @@ class MindViewModel @Inject constructor(
         answers.value = now
     }
     val answers = MutableStateFlow<app.ultron.assistant.core.settings.UltronSettings?>(null)
+    val noticed = habits.noticed.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val events = happenings.all.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val question = MutableStateFlow<Pair<Habit, PendingAction>?>(null)
+    val message = MutableStateFlow<String?>(null)
+
+    /** The routine and the reminder are made by the usual actions, with their usual question. */
+    fun make(habit: Habit, pattern: Pattern, reminder: Boolean) = viewModelScope.launch {
+        val time = pattern.time
+        val hebrew = Language.dominant(habit.command) == Language.HEBREW
+        val asked = if (reminder && time != null) {
+            val first = java.time.LocalDateTime.now().with(time).withSecond(0).withNano(0).let { if (it > java.time.LocalDateTime.now()) it else it.plusDays(1) }
+            registry.run("reminder_set", mapOf("text" to habit.command, "time" to first.toString(), "days" to java.time.DayOfWeek.entries.joinToString(",")), byUser = true)
+        } else registry.run("routine_create", mapOf("when" to if (time != null) (if (hebrew) "כל יום ב-$time" else "every day at $time") else if (hebrew) "כשאני מגיע ל${pattern.place}" else "when I arrive at ${pattern.place}", "commands" to habit.command), byUser = true)
+        when (asked) {
+            is ActionResult.ConfirmationRequired -> question.value = habit to asked.pending
+            is ActionResult.Done -> { habits.accept(habit); message.value = texts.result(asked, texts.screenLanguage) }
+            else -> message.value = texts.result(asked, texts.screenLanguage)
+        }
+    }
+    fun answer(yes: Boolean) = viewModelScope.launch {
+        val (habit, pending) = question.value ?: return@launch
+        question.value = null
+        if (!yes) return@launch
+        val result = registry.confirm(pending)
+        if (result is ActionResult.Done) habits.accept(habit)
+        message.value = texts.result(result, texts.screenLanguage)
+    }
+    fun never(habit: Habit) = viewModelScope.launch { habits.never(habit) }
+    fun forget(habit: Habit) = viewModelScope.launch { habits.delete(habit) }
+    fun forget(event: Happening) = viewModelScope.launch { happenings.delete(event) }
+
     private fun known(@StringRes title: Int, all: List<String>, route: String) = Known(title, all.take(3), all.size, route)
 
     fun delete(deed: Deed) = viewModelScope.launch { mind.delete(deed.id) }
@@ -200,6 +244,7 @@ private fun Knows(viewModel: MindViewModel, open: (String) -> Unit) {
             if (one.route.isNotEmpty()) OutlinedButton({ open(one.route) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.mind_change)) }
         }
     }
+    if (!viewModel.kids) answers?.let { now -> Noticed(viewModel, now.habits, now.askHow, open) }
     if (!viewModel.kids) answers?.let { now ->
         Panel {
             Text(stringResource(R.string.mind_answers), style = MaterialTheme.typography.titleMedium)
@@ -209,6 +254,51 @@ private fun Knows(viewModel: MindViewModel, open: (String) -> Unit) {
                 OutlinedButton({ open(SettingsRoute.PERSONALITY) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.personality)) }
                 OutlinedButton({ open(SettingsRoute.PRIVACY) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.settings_privacy)) }
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Noticed(viewModel: MindViewModel, habitsOn: Boolean, howOn: Boolean, open: (String) -> Unit) {
+    val noticed by viewModel.noticed.collectAsStateWithLifecycle()
+    val events by viewModel.events.collectAsStateWithLifecycle()
+    val question by viewModel.question.collectAsStateWithLifecycle()
+    val message by viewModel.message.collectAsStateWithLifecycle()
+    val language = screenLanguage()
+    question?.let { (_, asked) ->
+        AlertDialog(
+            onDismissRequest = { viewModel.answer(false) }, text = { Text(asked.question.inLanguage(language)) },
+            confirmButton = { TextButton({ viewModel.answer(true) }) { Text(stringResource(R.string.save)) } }, dismissButton = { TextButton({ viewModel.answer(false) }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+    Panel {
+        Text(stringResource(R.string.habits_title), style = MaterialTheme.typography.titleMedium)
+        Hint(stringResource(if (!habitsOn) R.string.habits_off else if (noticed.isEmpty()) R.string.habits_none else R.string.habits_what))
+        message?.let { Text(it) }
+        if (!habitsOn) OutlinedButton({ open("settings/extras") }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.extras)) }
+    }
+    noticed.forEach { (habit, pattern) ->
+        Panel {
+            Text("\"${habit.command}\" ${pattern.words().inLanguage(language)}", style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content))
+            if (habit.state == HabitState.ACCEPTED.name) Hint(stringResource(R.string.habits_done))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (habit.state != HabitState.ACCEPTED.name) {
+                    OutlinedButton({ viewModel.make(habit, pattern, false) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.habits_routine)) }
+                    if (pattern.time != null) OutlinedButton({ viewModel.make(habit, pattern, true) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.habits_reminder)) }
+                    OutlinedButton({ viewModel.never(habit) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.habits_never)) }
+                }
+                OutlinedButton({ viewModel.forget(habit) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.delete)) }
+            }
+        }
+    }
+    if (howOn || events.isNotEmpty()) Panel {
+        Text(stringResource(R.string.how_title), style = MaterialTheme.typography.titleMedium)
+        if (events.isEmpty()) Hint(stringResource(R.string.how_none))
+        events.forEach { one ->
+            Text(one.question.inLanguage(language), style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content))
+            Hint(DateUtils.formatDateTime(androidx.compose.ui.platform.LocalContext.current, one.at, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME))
+            OutlinedButton({ viewModel.forget(one) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.delete)) }
         }
     }
 }

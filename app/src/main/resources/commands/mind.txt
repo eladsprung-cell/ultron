@@ -1,0 +1,6 @@
+# The brain: what Ultron noticed, and asking how something went.
+[event_follow]
+en ask me [later|afterwards] how [the|my] {event:text} went [afterwards|later]
+en ask me [later|afterwards] how [the|my] {event:text} was [afterwards|later]
+he (תשאל|תשאלי) אותי [אחר כך] איך (היה|הייתה|היו) [ה]{event:text}
+he (תשאל|תשאלי) אותי אחרי [ה]{event:text} איך היה

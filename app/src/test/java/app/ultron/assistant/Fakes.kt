@@ -408,7 +408,12 @@ class FakeAlertBox(var battery: Int? = 80, var quiet: Boolean = false) : app.ult
     var exact = false
     override fun batteryLeft() = battery
     override fun doNotDisturb() = quiet
-    override fun show(id: String, text: String, sound: Boolean) { shown += text to sound }
+    val opens = mutableListOf<String?>()
+    var place: Pair<Double, Double>? = null
+    var call = false
+    override fun lastPlace() = place
+    override fun inCall() = call
+    override fun show(id: String, text: String, sound: Boolean, open: String?) { shown += text to sound; opens += open }
     override fun lookAgain(at: Long, exact: Boolean) { next = at; this.exact = exact }
     override fun stopLooking() { next = 0 }
     val changes = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 5)
