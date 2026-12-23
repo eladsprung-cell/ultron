@@ -167,10 +167,11 @@ class ChatEngine @Inject constructor(
     fun propose(text: String) = startAnswer {
         val language = languageOf(text)
         commands.think { parse(text) }.forEach { call ->
-            // Always asked here: the registry skips its own question when prepare() calls an action harmless.
+            // An action that needs a yes asks its own question, also when prepare() calls the case harmless (alwaysConfirm).
+            val asks = actions.find(call.id)?.needsConfirmation == true
             val said = call.said.ifBlank { text }
-            if (ask(Question(LocalizedText("לבצע? \"$said\"", "Do this? \"$said\"")), language, speak = false) == null) return@forEach
-            val reply = runWithQuestions(call.id, call.arguments, language, speak = false)?.let { texts.result(it, language) } ?: Cancelled.inLanguage(language)
+            if (!asks && ask(Question(LocalizedText("לבצע? \"$said\"", "Do this? \"$said\"")), language, speak = false) == null) return@forEach
+            val reply = runWithQuestions(call.id, call.arguments, language, speak = false, alwaysConfirm = true)?.let { texts.result(it, language) } ?: Cancelled.inLanguage(language)
             mutableState.update { it.copy(reply = reply, replyIsPrivate = true) }
             chats.add(state.value.conversationId ?: chats.start(call.said).also { id -> mutableState.update { it.copy(conversationId = id) } }, fromUser = false, text = reply, localOnly = true)
         }
@@ -366,7 +367,8 @@ class ChatEngine @Inject constructor(
         language: Language,
         speak: Boolean,
         byUser: Boolean = false,
-    ): ActionResult? = when (val result = actions.run(id, arguments, byUser)) {
+        alwaysConfirm: Boolean = false,
+    ): ActionResult? = when (val result = actions.run(id, arguments, byUser, alwaysConfirm = alwaysConfirm)) {
         is ActionResult.ConfirmationRequired ->
             ask(Question(result.pending.question), language, speak)?.let { actions.confirm(result.pending) }
         is ActionResult.ChoiceRequired -> {

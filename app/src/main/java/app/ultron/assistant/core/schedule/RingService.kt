@@ -138,7 +138,8 @@ class RingService : Service() {
         val mixed = items.map { it.kind == Kind.TIMER }.distinct().size > 1
         scope.launch {
             items.forEach { item ->
-                val wait = if (!mixed) minutes else if (item.kind == Kind.TIMER) 1L else SNOOZE_MINUTES.toLong()
+                // A length the user said is kept. Only the button's default changes by kind.
+                val wait = if (!mixed || (minutes != 1L && minutes != SNOOZE_MINUTES)) minutes else if (item.kind == Kind.TIMER) 1L else SNOOZE_MINUTES
                 if (item.kind == Kind.TIMER) scheduler.startTimer(wait * 60, item.label)
                 else scheduler.find(item.id)?.let { scheduler.snooze(it, wait) }
             }

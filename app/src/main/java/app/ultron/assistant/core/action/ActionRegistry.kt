@@ -44,9 +44,10 @@ class ActionRegistry @Inject constructor(
     /**
      * [byUser] is true only when the user's own words or finger chose this action. [unattended] is a
      * routine: nobody is there to unlock the phone, so it is never asked for. A grown-up made the
-     * routine, so it also runs in Kids Mode.
+     * routine, so it also runs in Kids Mode. [alwaysConfirm] asks even when prepare calls the case
+     * harmless, for a command that the user did not say themselves, such as a routine's suggestion.
      */
-    suspend fun run(id: String, arguments: Map<String, Any> = emptyMap(), byUser: Boolean = false, unattended: Boolean = false): ActionResult {
+    suspend fun run(id: String, arguments: Map<String, Any> = emptyMap(), byUser: Boolean = false, unattended: Boolean = false, alwaysConfirm: Boolean = false): ActionResult {
         val action = byId[id] ?: return ActionResult.UnknownAction(id)
         val invalid = invalidArguments(action.definition, arguments)
         if (invalid.isNotEmpty()) return ActionResult.InvalidArguments(invalid)
@@ -57,7 +58,7 @@ class ActionRegistry @Inject constructor(
             is Preparation.Rejected -> ActionResult.Failed(prepared.reason)
             is Preparation.NotUnderstood -> ActionResult.NotUnderstood(prepared.reason)
             is Preparation.Choose -> ActionResult.ChoiceRequired(PendingChoice(action, prepared.question, prepared.options))
-            is Preparation.Ready -> if (action.definition.needsConfirmation && !prepared.harmless && !(byUser && prepared.clear)) {
+            is Preparation.Ready -> if (action.definition.needsConfirmation && (alwaysConfirm || !prepared.harmless) && !(byUser && prepared.clear)) {
                 val question = prepared.question ?: action.definition.description
                 ActionResult.ConfirmationRequired(PendingAction(action, prepared.arguments, question))
             } else {

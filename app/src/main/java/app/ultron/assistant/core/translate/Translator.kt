@@ -30,7 +30,7 @@ class PhoneTranslator @Inject constructor() : Translator {
 
     override suspend fun translate(text: String, from: Language, to: Language): Translated {
         if (from == to) return Translated.Text(text)
-        val engine = ready.getOrPut(from to to) { Translation.getClient(TranslatorOptions.Builder().setSourceLanguage(from.code()).setTargetLanguage(to.code()).build()) }
+        val engine = ready.computeIfAbsent(from to to) { Translation.getClient(TranslatorOptions.Builder().setSourceLanguage(from.code()).setTargetLanguage(to.code()).build()) }
         withTimeoutOrNull(120_000) { engine.downloadModelIfNeeded(DownloadConditions.Builder().build()).result() }?.getOrNull() ?: return Translated.NoModel
         return withTimeoutOrNull(20_000) { engine.translate(text).result() }?.getOrNull()?.let { Translated.Text(it as String) } ?: Translated.Failed
     }

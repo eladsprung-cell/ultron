@@ -47,6 +47,7 @@ class AndroidAlarmClock @Inject constructor(@param:ApplicationContext private va
 }
 
 const val EXTRA_ID = "id"
+private const val RINGING = "ringing_quiet"
 
 internal fun openApp(context: Context): PendingIntent = PendingIntent.getActivity(
     context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
@@ -138,7 +139,11 @@ class AndroidScheduleNotifier @Inject constructor(@ApplicationContext context: C
 
     /** The notification that belongs to a ringing alarm or timer. */
     fun ringing(context: Context, item: Scheduled?, findPhone: Boolean, fullScreen: PendingIntent, stop: PendingIntent, more: PendingIntent?): Notification {
-        val builder = NotificationCompat.Builder(context, channel("ringing", R.string.channel_ringing, NotificationManager.IMPORTANCE_HIGH))
+        // A channel's sound can only be set when it is created, and the old "ringing" channel was created with the default sound,
+        // which played a notification ding over the alarm. So a new channel without sound replaces it.
+        manager.createNotificationChannel(NotificationChannel(RINGING, app.inAppLanguage().getString(R.string.channel_ringing), NotificationManager.IMPORTANCE_HIGH).apply { setSound(null, null) })
+        manager.deleteNotificationChannel("ringing")
+        val builder = NotificationCompat.Builder(context, RINGING)
             .setSmallIcon(R.drawable.ic_timer)
             .setContentTitle(if (findPhone) context.getString(R.string.ring_find) else item?.title(context))
             .setCategory(NotificationCompat.CATEGORY_ALARM)
@@ -154,8 +159,7 @@ class AndroidScheduleNotifier @Inject constructor(@ApplicationContext context: C
             builder.addAction(0, context.getString(if (item?.kind == Kind.TIMER) R.string.ring_minute else R.string.ring_snooze), more)
         }
         // "Silent" also hides the pop-up, so the channel itself has no sound instead.
-        manager.getNotificationChannel("ringing")?.setSound(null, null)
-        return builder.setSilent(false).build()
+        return builder.setSilent(false).setOnlyAlertOnce(true).build()
     }
 
     private fun tag(id: Long) = "schedule-$id"
