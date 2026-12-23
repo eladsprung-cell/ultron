@@ -26,7 +26,7 @@ class ActionPicker @Inject constructor(private val engine: CommandEngine, privat
         // Only the user's own sentence can teach words. The AI may have read a message or a screen.
         val all = registry.definitions.filter { it.id != "shortcut_create" && it.id != "if_then_create" && it.id != "later_add" && it.id != "message_schedule" && it.id != "promise_remind" && it.id != "robot_amount" }
         val scores = HashMap<String, Double>()
-        messages.flatMap(::words).toSet().forEach { word ->
+        messages.flatMap(::words).flatMap { listOf(it, it.removeSuffix("s")) }.filter { it.length > 1 }.toSet().forEach { word ->
             // A word that fits few actions says more than "the" or "on".
             val fitting = actionsByWord[word] ?: return@forEach
             val weight = ln(1.0 + all.size.toDouble() / fitting.size)

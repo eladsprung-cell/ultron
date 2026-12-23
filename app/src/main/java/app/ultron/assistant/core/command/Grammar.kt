@@ -225,7 +225,7 @@ class Grammar(phrases: List<Phrase>) {
         /** [nodes] are all the places where the words so far may lead. Null is the beginning. */
         fun visit(nodes: Collection<Node>?, position: Int, values: Map<String, Any>, exact: Int, hasName: Boolean, textWords: Int, fixedEnd: Boolean = false) {
             if (position == tokens.size) {
-                val phrase = nodes.orEmpty().filter { it.end }.minByOrNull { it.order }?.phrase?.takeIf { it.action !in skip } ?: return
+                val phrase = nodes.orEmpty().filter { it.end && it.phrase.action !in skip }.minByOrNull { it.order }?.phrase ?: return
                 val found = best
                 if (found == null || exact > found.exactWords || exact == found.exactWords && textWords < found.textWords) {
                     best = Match(ActionCall(phrase.action, phrase.constants.mapValues { if (it.value == "*") text.trim() else it.value } + values.filterKeys { !it.startsWith('_') }), exact, hasName || textWords > 0 && fixedEnd, textWords)

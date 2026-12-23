@@ -56,10 +56,10 @@ class ToneActions @Inject constructor(
     private suspend fun prepare(arguments: Arguments): Preparation {
         if (!settings.current().tonesOn) return rejected("החלפת צלצולים כבויה. מפעילים אותה בהגדרות > תוספות חכמות.", "Changing ringtones is off. Turn it on in Settings > Smart extras.")
         val kind = ToneKind.entries.find { it.name.equals(arguments.textOrNull("kind"), true) } ?: ToneKind.RINGTONE
-        val asked = arguments.textOrNull("contact")
+        val asked = arguments.textOrNull("contact")?.replace(OWNER, "")
         if (asked != null && !tones.mayWriteContacts()) return rejected("בשביל צלצול לאיש קשר צריך הרשאה לשמור אנשי קשר: הגדרות > הרשאות.", "A ringtone for a contact needs the permission to save contacts: Settings > Permissions.")
         if (asked == null && !tones.mayWrite()) return rejected("כדי להחליף צליל צריך הרשאה לשנות הגדרות: הגדרות > הרשאות.", "To change a sound I need the permission to change settings: Settings > Permissions.")
-        val people = if (asked == null) listOf(null) else contacts.find(asked).map { it.name }.distinct().take(4).ifEmpty { return rejected("לא מצאתי את $asked באנשי הקשר.", "I could not find $asked in your contacts.") }
+        val people = if (asked == null) listOf(null) else contacts.find(asked).ifEmpty { contacts.find(asked.removeSuffix("s")) }.map { it.name }.distinct().take(4).ifEmpty { return rejected("לא מצאתי את $asked באנשי הקשר.", "I could not find $asked in your contacts.") }
         val said = arguments.textOrNull("song")
         val own = tones.own(kind)
         val songs = tones.songs()
@@ -77,6 +77,9 @@ class ToneActions @Inject constructor(
         return if (options.size == 1) Preparation.Ready(options[0].arguments, options[0].question!!)
         else Preparation.Choose(LocalizedText("איזה צליל? בחירה מחליפה את ${names(kind).hebrew}${asked?.let { " של $it" }.orEmpty()}.", "Which sound? Choosing one changes the ${names(kind).english}${asked?.let { " for $it" }.orEmpty()}."), options.take(6))
     }
+
+    /** "Dani's ringtone" is for Dani. */
+    private val OWNER = Regex("['’]s?$")
 
     private fun option(kind: ToneKind, tone: Tone, person: String?): Choice {
         val title = listOf(tone.title, tone.artist).filter(String::isNotBlank).joinToString(" - ")

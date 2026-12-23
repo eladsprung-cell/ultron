@@ -65,8 +65,8 @@ class CallsAndDrivingTest {
     private fun TestScope.caller(): Caller {
         val answer = action("call_answer", "מענה", "Answers", confirm = true, prepare = { Preparation.Ready(emptyMap(), clear = true) }) { phone.answer(); done("עניתי.", "Answered.") }
         val tap = action("screen_tap", "לחיצה", "Taps") { done("כן", "Yes") }
-        registry = ActionRegistry(setOf(answer, tap) + DriveActions({ driving }, phone, settings, Navigator()).actions, device, driving = state)
-        return Caller(phone, speaker, ears, settings, { registry }, device, state, shabbat, box, AndroidSpokenTexts(testContext()), now, backgroundScope)
+        registry = ActionRegistry(setOf(answer, tap) + DriveActions({ driving }, phone, settings, Navigator(), { error("no caller here") }).actions, device, driving = state)
+        return Caller(phone, speaker, ears, settings, { registry }, device, state, shabbat, box, AndroidSpokenTexts(testContext()), now, { error("no chat here") }, backgroundScope)
     }
     private fun ring(caller: Caller, scope: TestScope, who: String = "Mom", key: String = "a") { phone.done.clear(); phone.rings = true; speaker.said.clear(); caller.seen(Ring(key, "com.samsung.android.incallui", who)); scope.advanceTimeBy(40_000); caller.seen(null); phone.rings = false; scope.advanceTimeBy(100_000) }
 

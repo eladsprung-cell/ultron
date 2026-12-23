@@ -9,7 +9,11 @@ object RoutineParser {
     /** These have repeating days of their own. "Remind me every day" is a reminder and not a routine. */
     private val OWN_DAYS = setOf("alarm_set", "reminder_set", "calendar_add", "timer_start")
 
-    fun parse(text: String, understand: (String) -> List<ActionCall>): ActionCall? {
+    /** "At 7 turn on the flashlight" is a command for once. In a routine the time belongs to its beginning. */
+    private val ONCE = setOf("later_add", "message_schedule")
+
+    fun parse(text: String, read: (String) -> List<ActionCall>): ActionCall? {
+        fun understand(part: String) = read(part).takeIf { calls -> calls.none { it.id in ONCE } }.orEmpty()
         val tokens = tokenize(text)
         if (tokens.size < 3 || understand(text).singleOrNull()?.id in OWN_DAYS) return null
         fun words(from: Int, to: Int) = tokens.subList(from, to).map { it.word }

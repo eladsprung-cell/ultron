@@ -33,8 +33,8 @@ class EveningActions @Inject constructor(
 ) : ActionGroup {
     private val touch = setOf(AppPermission.ACCESSIBILITY)
     private val SleepOff = off("טיימר שינה", "Sleep timer")
-    private val PairOff = off("שתי אפליקציות זו לצד זו", "Two apps side by side")
-    private val NoSplit = failed("המסך לא מפוצל עכשיו.", "The screen is not split now.")
+    private val PairOff: ActionResult.Failed = off("שתי אפליקציות זו לצד זו", "Two apps side by side")
+    private val NoSplit = ActionResult.Failed(LocalizedText("המסך לא מפוצל עכשיו.", "The screen is not split now."))
 
     override val actions: List<UltronAction> = listOf(
         action("answer_length", "אורך התשובות", "How long Ultron's answers are from now on", text("length", "short, long, only או normal", "short, long, only (just the answer) or normal")) {
@@ -97,7 +97,7 @@ class EveningActions @Inject constructor(
             else failed("הטלפון לא נתן לי לפצל את המסך עם שתיהן. יש אפליקציות שלא תומכות בזה.", "The phone did not let me split the screen with these two. Some apps do not support it.")
         },
         action("pair_close", "סגירת המסך המפוצל", "Ends split screen", permissions = touch, unlock = true) {
-            if (!settings.current().sideBySide) PairOff else if (!pair.on) NoSplit else if (pair.close()) done("סגרתי את הפיצול.", "Split screen is closed.") else failed("הטלפון לא סגר את הפיצול. אפשר לגרור את הקו שבאמצע לקצה.", "The phone did not close it. You can drag the line in the middle to the edge.")
+            if (!settings.current().sideBySide) ActionResult.NotUnderstood(PairOff.reason) else if (!pair.on) ActionResult.NotUnderstood(NoSplit.reason) else if (pair.close()) done("סגרתי את הפיצול.", "Split screen is closed.") else failed("הטלפון לא סגר את הפיצול. אפשר לגרור את הקו שבאמצע לקצה.", "The phone did not close it. You can drag the line in the middle to the edge.")
         },
         action("pair_swap", "החלפה בין שני החצאים", "Swaps the two apps of a split screen", permissions = touch, unlock = true) {
             if (!settings.current().sideBySide) PairOff else if (!pair.on) NoSplit else if (pair.swap()) done("החלפתי ביניהן.", "Swapped.") else failed("זה לא הצליח. נגיעה כפולה בקו שבאמצע מחליפה ביניהן.", "That did not work. Tap the line in the middle twice to swap them.")

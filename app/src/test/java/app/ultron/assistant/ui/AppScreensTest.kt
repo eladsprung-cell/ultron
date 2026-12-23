@@ -162,6 +162,7 @@ class AppScreensTest {
     @Inject lateinit var registry: ActionRegistry
     @Inject lateinit var commands: CommandEngine
     @BindValue val interrupt: VoiceInterrupt = object : VoiceInterrupt { override suspend fun awaitVoice() = false }
+    @BindValue val closer: app.ultron.assistant.core.control.AppCloser = app.ultron.assistant.FakeCloser()
 
     @Inject lateinit var setup: app.ultron.assistant.core.settings.Setup
     @Inject lateinit var deviceState: app.ultron.assistant.core.action.DeviceState
@@ -670,7 +671,7 @@ class AppScreensTest {
 
     @Test fun `every phrase has a real action, and every action has phrases`() {
         val memory = setOf("memory_remember", "memory_list", "memory_forget")
-        assertEquals(commands.phrases.map { it.action }.toSet(), registry.definitions.map { it.id }.toSet() - memory - "cannot_do" - "if_then_create")
+        assertEquals(commands.phrases.map { it.action }.toSet(), registry.definitions.map { it.id }.toSet() - memory - "cannot_do" - "if_then_create" - "later_add" - "promise_remind" - "did_you_mean" - "message_schedule")
     }
 
     @Test fun `every value in the phrase files is one the action accepts`() {

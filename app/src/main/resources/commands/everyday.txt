@@ -6,7 +6,7 @@ en (add|write|put) to my (notes|notes app) {text:text}
 en (make|create|write|add) [a] [new] note (called|named) {title:text} (that says|saying|with|with the text|with the words) {text:text}
 en (add|write) to [the|my] note {note:name} {text:text}
 en (make|create|write|add) [a] [new] note in {app:name} (that says|saying) {text:text}
-he (תוסיף|תוסיפי|הוסף|הוסיפי|תכתוב|תכתבי|כתוב|כתבי|תרשום|תרשמי) [לי] (לפתקים|בפתקים) [שלי] [ש] {text:text}
+he (תוסיף|תוסיפי|הוסף|הוסיפי|תכתוב|תכתבי|כתוב|כתבי|תרשום|תרשמי) [לי] (לפתקים|בפתקים) [שלי] {text:text}
 he (תיצור|תיצרי|צור|צרי|תעשה|תעשי|תפתח|תפתחי) [לי] פתק [חדש] בשם {title:text} (עם הטקסט|שאומר|שכתוב בו|עם המילים) {text:text}
 he (תוסיף|תוסיפי|הוסף|הוסיפי|תכתוב|תכתבי) לפתק {note:name} [את] {text:text}
 
@@ -34,7 +34,7 @@ he {seconds:duration} אחורה
 [music_speed]
 en speed {times:number}
 en [set] [the] speed to {times:number}
-he [תשנה|תשני|שנה|שני] [את] [ה]מהירות [ל] {times:number}
+he [תשנה|תשני|שנה|שני] [את] [ה]מהירות [ל]{times:number}
 
 [episode_next]
 en [play|skip to|go to] [the] next episode
@@ -88,7 +88,8 @@ he (איזו|איזה) אפליקציה (צרכה|בזבזה|השתמשה) הכ�
 en translate the (last|latest|new) message
 en translate the (last|latest) message from {contact:name}
 he (תתרגם|תתרגמי|תרגם|תרגמי) [לי] [את] ההודעה האחרונה
-he (תתרגם|תתרגמי|תרגם|תרגמי) [לי] [את] ההודעה האחרונה (מ|של) {contact:name}
+he (תתרגם|תתרגמי|תרגם|תרגמי) [לי] [את] ההודעה האחרונה מ{contact:name}
+he (תתרגם|תתרגמי|תרגם|תרגמי) [לי] [את] ההודעה האחרונה של {contact:name}
 
 [sleep_hours_open]
 en when do i [usually] (sleep|go to sleep)

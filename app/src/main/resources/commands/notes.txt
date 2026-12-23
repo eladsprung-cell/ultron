@@ -5,7 +5,7 @@ let write = (תרשום|תרשמי|רשום|רשמי|תכתוב|תכתבי|כת�
 en (note|write down|save) (an|this|the|my) (idea|thought) (for|about) {topic:name} (that|saying) {text:text}
 en (note|write down|save) (an|this|the|my) (idea|thought) {text:text}
 en new idea {text:text}
-he <write> [לי] רעיון (על|בנושא|בשביל) {topic:name} (ש|שאומר) {text:text}
+he <write> [לי] רעיון (על|בנושא|בשביל) {topic:name} (ש|שאומר ){text:text}
 he <write> [לי] רעיון {text:text}
 he רעיון חדש {text:text}
 
@@ -57,7 +57,7 @@ en (start|begin|make) a screen recording
 en (record|start recording) [the|my] screen for {seconds:duration}
 he (תקליט|תקליטי|הקלט|הקליטי|להקליט) [לי] את המסך
 he (תתחיל|תתחילי|התחל|התחילי) (הקלטת מסך|להקליט את המסך)
-he (תקליט|תקליטי|הקלט|הקליטי|להקליט) את המסך (למשך|במשך|ל) {seconds:duration}
+he (תקליט|תקליטי|הקלט|הקליטי|להקליט) את המסך (למשך |במשך |ל){seconds:duration}
 
 [apps_close_all]
 en (close|quit|kill) (all|all the|all my|every) (apps|app|applications)

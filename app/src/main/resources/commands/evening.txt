@@ -18,9 +18,9 @@ he תשובות [יותר] ארוכות [יותר]
 en [give me|say] (just|only) the answer
 he [תגיד|תגידי|תן לי|תני לי] רק [את] התשובה
 -> length=normal
-en (speak|talk|answer) (normally|as usual)
+en answer (normally|as usual)
 en (normal|usual) [length] answers
-he (תדבר|תדברי|תענה|תעני) (רגיל|כרגיל|באורך רגיל)
+he (תענה|תעני) (רגיל|כרגיל|באורך רגיל)
 he תשובות (רגילות|באורך רגיל)
 
 [sleep_timer_set]

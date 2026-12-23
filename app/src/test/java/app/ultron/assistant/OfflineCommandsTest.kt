@@ -147,6 +147,7 @@ class OfflineCommandsTest {
     @BindValue val translator: app.ultron.assistant.core.translate.Translator = app.ultron.assistant.FakeTranslator()
     @BindValue val recorder: RecorderScreen = NoRecorder()
     @BindValue val interrupt: VoiceInterrupt = object : VoiceInterrupt { override suspend fun awaitVoice() = false }
+    @BindValue val closer: app.ultron.assistant.core.control.AppCloser = app.ultron.assistant.FakeCloser()
     @Inject lateinit var scheduler: Scheduler
     @Inject lateinit var lists: Lists
     @Inject lateinit var engine: ChatEngine

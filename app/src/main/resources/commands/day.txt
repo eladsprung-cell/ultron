@@ -100,6 +100,14 @@ en (pronounce|say) the name {name:name} like this {said:text}
 en (pronounce|say) the name {name:name} as {said:text}
 he (תגיד|תגידי|תבטא|תבטאי) את השם [של] {name:name} (ככה|כך) {said:text}
 
+[store_search]
+en (find|search for|look for) [the|an] app (called|for) {query:text}
+en (search|look in|check) (the play store|play store|google play|the app store) for {query:text}
+en (find|search for|look for) {query:text} (in the play store|on google play|in the app store)
+he (תחפש|תחפשי|חפש|חפשי) [לי] [את] {query:text} (בחנות|בחנות האפליקציות|בגוגל פליי)
+he (תחפש|תחפשי|חפש|חפשי) (בחנות|בחנות האפליקציות|בגוגל פליי) [את] {query:text}
+he (תחפש|תחפשי|חפש|חפשי) [לי] אפליקציה (של |ל|בשם ){query:text}
+
 [app_search]
 -> app=wolt
 en search wolt for {query:text}
@@ -116,11 +124,6 @@ en search (ten bis|10bis) for {query:text}
 en (find|search|search for|look for) {query:text} (on|in) (ten bis|10bis)
 he (תחפש|תחפשי|חפש|חפשי|תמצא|תמצאי) [לי] בתן ביס [את] {query:text}
 he (תחפש|תחפשי|חפש|חפשי|תמצא|תמצאי) [לי] [את] {query:text} בתן ביס
--> app=play store
-en search (the play store|play store|google play) for {query:text}
-en (find|search|search for|look for) {query:text} (on|in) (the play store|play store|google play)
-he (תחפש|תחפשי|חפש|חפשי|תמצא|תמצאי) [לי] ב(חנות האפליקציות|גוגל פליי) [את] {query:text}
-he (תחפש|תחפשי|חפש|חפשי|תמצא|תמצאי) [לי] [את] {query:text} ב(חנות האפליקציות|גוגל פליי)
 -> app=instagram
 en search instagram for {query:text}
 en (find|search|search for|look for) {query:text} (on|in) instagram

@@ -138,8 +138,9 @@ class CloseActions @Inject constructor(private val closer: AppCloser, private va
         action(
             "app_close", "סגירת אפליקציה", "Closes one recent app", text("app", "אפליקציה", "The app's name"), permissions = needed, unlock = true, confirm = true,
             prepare = prepare@{ said ->
-                stop()?.let { return@prepare Preparation.Rejected(it) }
+                // "Close the blinds" is no app.
                 val app = finder.find(said.text("app")).firstOrNull() ?: return@prepare Preparation.NotUnderstood(LocalizedText("לא מצאתי אפליקציה כזאת.", "I found no such app."))
+                stop()?.let { return@prepare Preparation.Rejected(it) }
                 if (app.packageName == context.packageName) return@prepare Preparation.Rejected(LocalizedText("את עצמי אני לא סוגר. אפשר לומר \"תפסיק להקשיב\".", "I do not close myself. You can say \"stop listening\"."))
                 val busy = box.busy(app.packageName)
                 Preparation.Ready(mapOf("app" to app.packageName, "name" to app.name), LocalizedText("${app.name} באמצע משהו, כמו הורדה. לסגור בכל זאת?", "${app.name} is in the middle of something, such as a download. Close it anyway?"), harmless = !busy)

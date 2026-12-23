@@ -10,19 +10,23 @@ data class SaidLater(val time: LocalDateTime, val command: String)
 
 object LaterParser {
     /** These have a time of their own. */
-    private val TIMED = Regex("^(timer_|alarm_|reminder_|calendar_|event|sleep_|music_stop_in|silence_|later_|if_then_|routine_|date_|birthday_|countdown|day_|birthday|memory_|jewish_|bus|ride|transit)")
+    private val TIMED = Regex("^(camera_shoot|timer_|alarm_|reminder_|calendar_|event|sleep_|music_stop_in|silence_|later_|if_then_|routine_|date_|birthday_|countdown|day_|birthday|memory_|jewish_|bus|ride|transit)")
     /** The end of a free text belongs to the text: "write to Dani that I am coming at 8". */
     private val OPEN = setOf("text", "message", "query", "item", "what", "topic", "rule", "song", "saying", "word")
-    private val STARTS = Regex("^(?:in|at|on|tomorrow|tonight|today|this|next|after|midnight|noon|ב|מחר|היום|הלילה|הערב|עוד|אחרי)", RegexOption.IGNORE_CASE)
+    private val STARTS = Regex("^(?:(?:in|at|on|tomorrow|tonight|today|this|next|after|midnight|noon)\\b|ב|מחר|היום|הלילה|הערב|עוד|אחרי)", RegexOption.IGNORE_CASE)
     private val TIED = Regex("^(?:[,:]? *(?:then |please |and |אז |בבקשה )?)", RegexOption.IGNORE_CASE)
     private val CLOCK = Regex("""\d|minute|hour|second|noon|midnight|o'?clock|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|half|quarter|דק|שע|שני|חצות|צהריים|אחת|שתיים|שלוש|ארבע|חמש|שש|שבע|שמונה|תשע|עשר|חצי|רבע""", RegexOption.IGNORE_CASE)
 
     /** An exact time that is still ahead, or null. "Today" alone says no hour, and "at home" is no time. */
     internal fun time(part: String, now: LocalDateTime): LocalDateTime? {
         val clean = part.trim(' ', ',')
+        if (NO_CLOCK.containsMatchIn(clean)) return null
         if (!STARTS.containsMatchIn(clean) || !CLOCK.containsMatchIn(clean)) return null
         return saidTime(clean, now)?.takeIf { !it.onlyDay && it.time > now }?.time
     }
+
+    /** "Set the volume at half", "tap on the last one". */
+    private val NO_CLOCK = Regex("^(?:at|on|in) (?:a )?(?:half|(?:(?:the|this|that)(?: \\w+)?|last|next|other|\\w+(?:st|nd|rd|th)) one)$", RegexOption.IGNORE_CASE)
 
     fun isTimed(id: String) = TIMED.containsMatchIn(id)
 

@@ -6,7 +6,7 @@ en (mute|silence) [the] {chat:name} (chat|group)
 en (mute|silence) [the] (chat|group) {chat:name} for {seconds:duration}
 en (mute|silence) [the] (chat|group) {chat:name}
 en (mute|silence) {chat:name} for {seconds:duration}
-en (mute|silence) {chat:name}
+en mute {chat:name}
 he (תשתיק|תשתיקי|השתק|השתיקי) [את] (הקבוצה|הצ'אט|הצאט|השיחה) [של|עם] {chat:name} ל{seconds:duration}
 he (תשתיק|תשתיקי|השתק|השתיקי) [את] (הקבוצה|הצ'אט|הצאט|השיחה) [של|עם] {chat:name}
 he (תשתיק|תשתיקי|השתק|השתיקי) [את] קבוצת {chat:name} ל{seconds:duration}

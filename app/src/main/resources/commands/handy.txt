@@ -317,14 +317,6 @@ he (<search>|<show>|תמצא|תמצאי) [לי] תמונות של {query:text}
 he חיפוש תמונות [של] {query:text}
 he איך (נראה|נראית|נראים|נראות) {query:text}
 
-[store_search]
-en (find|search for|look for) [the|an] app (called|for) {query:text}
-en (search|look in|check) (the play store|google play|the app store) for {query:text}
-en (find|search for|look for) {query:text} (in the play store|on google play|in the app store)
-he <search> [לי] [את] {query:text} (בחנות|בחנות האפליקציות|בגוגל פליי)
-he <search> (בחנות|בחנות האפליקציות|בגוגל פליי) [את] {query:text}
-he <search> [לי] אפליקציה (של |ל|בשם ){query:text}
-
 [emergency_dial]
 -> service=police
 en (call|dial|i need) the police

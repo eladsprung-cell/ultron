@@ -80,6 +80,7 @@ class FakeChatDao : ChatDao {
     override suspend fun touch(id: Long, now: Long) = Unit
     override fun messages(id: Long): Flow<List<Message>> = saved.map { all -> all.filter { it.conversationId == id } }
     override suspend fun messagesNow(id: Long) = saved.value.filter { it.conversationId == id }
+    override suspend fun lastSaid(profile: Int) = saved.value.lastOrNull { one -> one.fromUser && conversations.value.any { it.id == one.conversationId && it.profile == profile } }?.text
     override suspend fun shareWithCloud(id: Long) {
         saved.value = saved.value.map { if (it.id == id) it.copy(localOnly = false) else it }
     }
@@ -522,4 +523,10 @@ class FakeTones(var own: List<app.ultron.assistant.core.phone.Tone> = emptyList(
 
 class FakeCallHistory(var calls: List<app.ultron.assistant.core.calls.PastCall> = emptyList()) : app.ultron.assistant.core.calls.CallHistory {
     override suspend fun since(millis: Long) = calls.filter { it.at >= millis }.sortedByDescending { it.at }
+}
+
+class FakeCloser(var answer: app.ultron.assistant.core.control.Closed = app.ultron.assistant.core.control.Closed.DONE) : app.ultron.assistant.core.control.AppCloser {
+    val closed = mutableListOf<String>()
+    override suspend fun all() = answer.also { closed += "all" }
+    override suspend fun one(names: List<String>) = answer.also { closed += names.first() }
 }

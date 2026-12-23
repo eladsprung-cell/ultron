@@ -131,9 +131,11 @@ class CommandEngine @Inject constructor() {
         // "Remember where I parked" saves the place itself. Any other "remember" is a memory.
         if (PARKED.containsMatchIn(text)) match(text, now, emptySet())?.takeIf { it.call.id == "parking_save" }?.let { return Found(it.call.also { call -> call.said = text }, splittable = false) }
         if (BIRTHDAY.containsMatchIn(text)) match(text, now, emptySet())?.takeIf { it.call.id.startsWith("birthday_") }?.let { return Found(it.call.also { call -> call.said = text }, splittable = false) }
+        // "Forget the saved answers" and "forget who my brother is" are no memories.
+        if (NOT_MEMORY.containsMatchIn(text)) match(text, now, emptySet())?.takeIf { it.call.id == "answers_forget" || it.call.id == "who_forget" }?.let { return Found(it.call.also { call -> call.said = text }, splittable = false) }
         MemoryCommandParser.parse(text)?.let { memory ->
             // "Remember that mom's birthday is May 14" is a date that comes back every year. Without that feature it stays a memory: see [other].
-            if (YEARLY.containsMatchIn(text)) (if (memory.id == "memory_remember") memory.arguments["text"] as? String else text)?.let { said -> match(said, now, emptySet())?.takeIf { it.call.id == "date_keep" || it.call.id == "date_forget" } }
+            if (YEARLY.containsMatchIn(text)) listOfNotNull(memory.arguments["text"] as? String, text).firstNotNullOfOrNull { said -> match(said, now, emptySet())?.takeIf { it.call.id == "date_keep" || it.call.id == "date_forget" } }
                 ?.let { return Found(it.call.also { call -> call.said = text }, splittable = false) }
             return Found(memory, splittable = false)
         }
@@ -182,7 +184,7 @@ class CommandEngine @Inject constructor() {
         const val MOST_LETTERS = 1_500; const val MOST_WORDS = 150; const val MOST_LOOSE = 7
         val WORD_FOR_WORD = setOf("contact_save", "message_send", "message_invite", "friend_send", "message_reply", "voice_note_send", "email_write", "screen_type", "say_text", "translate", "share_text", "send_text", "spell_word", "web_search", "youtube_search", "day_plan", "name_say", "note_add", "app_search", "music_search", "own_app_play", "own_app_search", "calendar_add")
         private val NEXT = Regex("""(?:next|go on|the next one|הבא|הבאה|הלאה|תמשיך|תמשיכי)[.!]?""", RegexOption.IGNORE_CASE)
-        private val YEARLY = Regex("birthday|anniversary|יום ה?הולדת|יום ה?(?:שנה|נישואים|נישואין)", RegexOption.IGNORE_CASE)
+        private val YEARLY = Regex("birthday|anniversary|the date of|התאריך של|יום ה?הולדת|יום ה?(?:שנה|נישואים|נישואין)", RegexOption.IGNORE_CASE)
         val FILES = listOf("tones", "page", "everyday", "moment", "evening", "day", "phone", "sound", "time", "general", "shabbat", "drive", "switches", "mind", "lists", "messages", "control", "saved", "helper", "teach", "transit", "games", "info", "home", "offline", "routines", "handy", "ownapps", "friends", "notes", "chats", "later", "ask")
 
         /** Between two commands: "and", "then", a comma, or a Hebrew ו at the start of a word. */
@@ -191,6 +193,7 @@ class CommandEngine @Inject constructor() {
         /** "7*8". A minus or a slash alone is also a phone number or a date. */
         val SUM = Regex("""\s*\d[\d.,]*(?:\s*[+*×]\s*\d[\d.,]*)+\s*""")
 
+        private val NOT_MEMORY = Regex("""\banswers\b|\bwho my\b|התשובות|מי ז""", RegexOption.IGNORE_CASE)
         val PARKED = Regex("park|חני|חונה", RegexOption.IGNORE_CASE)
         val BIRTHDAY = Regex("my birthday|הולדת שלי", RegexOption.IGNORE_CASE)
 

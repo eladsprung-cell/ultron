@@ -26,6 +26,9 @@ class PhraseTest {
         }
     }
 
+    /** These say "not understood" when they do not fit, or while their feature is off. Then the next meaning is taken. */
+    private val NEXT = setOf("open_app", "app_back", "app_close", "stay_awake_on", "pair_close", "silence_end", "text_fix")
+
     @Test fun `every phrase reaches its own action`() {
         val wrong = mutableListOf<String>()
         val distinct = mutableSetOf<String>()
@@ -36,7 +39,7 @@ class PhraseTest {
                 val said = example(sentence, phrase.language)
                 val found = engine.parse(said, now)
                 // "Open X" is an app first, and a blind when there is no such app. The engine then asks for the next meaning.
-                val right = found.map { it.id } == listOf(phrase.action) || found.singleOrNull()?.id == "open_app" && engine.other(found.single(), setOf("open_app"), now)?.id == phrase.action
+                val right = found.map { it.id } == listOf(phrase.action) || found.singleOrNull()?.id in NEXT && engine.other(found.single(), setOf(found.single().id), now)?.id == phrase.action
                 if (!right) wrong += "$said -> ${found.map { it.id }}, expected ${phrase.action}"
             }
             distinct += phrase.sentences.map { words(example(it, phrase.language)).joinToString(" ") }

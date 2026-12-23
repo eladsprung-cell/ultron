@@ -20,12 +20,12 @@ he (תחליף|תחליפי|תשנה|תשני|החלף|החליפי|שנה|שנ�
 he (תחליף|תחליפי|תשנה|תשני|החלף|החליפי|שנה|שני) את (צליל ההתראות|צליל ההתראה|הצליל של ההתראות) ל{song:text}
 -> kind=ringtone, song=this
 en (set|use|make) this [song] [as] [a|the] ringtone for {contact:name}
-en (set|use|make) this [song] [as] {contact:name}s ringtone
+en (set|use|make) this [song] [as] {contact:name} ringtone
 he (תשים|תשימי|שים|שימי|תגדיר|תגדירי) את השיר הזה (כרינגטון|כצלצול|בתור צלצול|בתור רינגטון) (של|עבור|בשביל) {contact:name}
 he (תשים|תשימי|שים|שימי|תגדיר|תגדירי) את השיר הזה (כרינגטון|כצלצול|בתור צלצול|בתור רינגטון) ל{contact:name}
 -> kind=ringtone
 en (set|choose|pick|change) [a|the] ringtone for {contact:name}
-en (set|choose|pick|change) {contact:name}s ringtone
+en (set|choose|pick|change) {contact:name} ringtone
 en (set|use|make) {song:text} as [a|the] ringtone for {contact:name}
 en (set|change) [a|the] ringtone for {contact:name} to {song:text}
 he (תגדיר|תגדירי|תשים|תשימי|תבחר|תבחרי|שים|שימי|הגדר|הגדירי) (צלצול|רינגטון) ל{contact:name}
@@ -77,7 +77,7 @@ he מה (לקנות|להביא|לתת) ל{person:name} במתנה
 en (what is|whats|what's) scheduled [for] [today|later|me]
 en (what|which) commands are (waiting|scheduled)
 en (show|list) [me] [the|my] (scheduled|waiting) commands
-he מה (מתוזמן|מחכה|מתוכנן לביצוע) [אצלך]
+he מה (מתוזמן|מתוכנן לביצוע) [אצלך]
 he (אילו|איזה|אלו) פקודות (מחכות|מתוזמנות)
 
 [later_cancel]

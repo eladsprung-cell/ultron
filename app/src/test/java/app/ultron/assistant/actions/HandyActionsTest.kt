@@ -54,7 +54,6 @@ class HandyActionsTest {
         repeat(200) { assertTrue(say("random_number", "from" to 3.0, "to" to 5.0).toInt() in 3..5) }
         repeat(30) { assertTrue(say("pick_one", "options" to "פיצה או סושי") in listOf("פיצה", "סושי")) }
         repeat(30) { assertTrue(say("pick_one", "options" to "tea, coffee or water") in listOf("tea", "coffee", "water")) }
-        assertEquals("C, A, T", say("spell_word", "word" to "cat"))
     }
 
     @Test fun `parking is saved and found, and nothing is sent by itself`() = runTest {

@@ -329,12 +329,12 @@ class ChatEngineTest {
 
     @Test fun `stop keeps the part that arrived`() = test {
         brain.script = { emit(BrainEvent.Text("Once upon")); awaitCancellation() }
-        engine.send("Tell a story")
+        engine.send("Write a poem")
         testScheduler.advanceTimeBy(1_000)
         assertEquals("Once upon", engine.state.value.answer)
         engine.stop()
         advanceUntilIdle()
-        said("Tell a story", "Once upon")
+        said("Write a poem", "Once upon")
         assertNull(engine.state.value.answer)
     }
 
@@ -453,9 +453,9 @@ class ChatEngineTest {
     }
 
     @Test fun `a sentence that only looks like a command goes to the cloud when there is one`() = test {
-        engine.send("call me a poet")
+        engine.send("call the whole thing art")
         advanceUntilIdle()
-        assertEquals("call me a poet", brain.requests.single().turns.last().text)
+        assertEquals("call the whole thing art", brain.requests.single().turns.last().text)
         brain.ready = false
         engine.send("call Zorba")
         advanceUntilIdle()
@@ -486,9 +486,9 @@ class ChatEngineTest {
         engine.send("My plan for the summer is a secret trip", spoken = false)
         advanceUntilIdle()
         device.locked = true
-        engine.send("What did we talk about?", spoken = false)
+        engine.send("Where will I be in July?", spoken = false)
         advanceUntilIdle()
-        assertEquals(listOf("What did we talk about?"), brain.requests.last().turns.map { it.text })
+        assertEquals(listOf("Where will I be in July?"), brain.requests.last().turns.map { it.text })
     }
 
     @Test fun `the wake word is not part of the command, and the sound is closed`() = test {

@@ -78,18 +78,18 @@ class MomentActions @Inject constructor(
             "text_fix", "תיקון הטקסט הפתוח", "Rewrites the text in the open text field: fix, short, nice, funny, english or hebrew. Shows the old and the new text and replaces it only after a yes. Never sends",
             text("how", "איך", "One of: fix, short, nice, funny, english, hebrew"), permissions = setOf(AppPermission.ACCESSIBILITY), unlock = true, confirm = true,
             prepare = prepare@{ said ->
-                if (!settings.current().fixWriting) return@prepare Preparation.Rejected(off("תיקון הכתיבה", "Fix my writing").reason)
+                if (!settings.current().fixWriting) return@prepare Preparation.NotUnderstood(off("תיקון הכתיבה", "Fix my writing").reason)
                 val how = Rewrite.entries.find { one -> one.name.equals(said.text("how"), ignoreCase = true) } ?: return@prepare Preparation.NotUnderstood(LocalizedText("לתקן, לקצר, לנסח יפה יותר, מצחיק יותר או לתרגם?", "Fix it, shorten it, make it nicer or funnier, or translate it?"))
                 when (val made = fix.make(how)) {
-                    is Rewritten.No -> Preparation.Rejected(made.why)
+                    is Rewritten.No -> if (how == Rewrite.SHORT) Preparation.NotUnderstood(made.why) else Preparation.Rejected(made.why) // "Make it shorter" can be about the answers.
                     is Rewritten.Text -> Preparation.Ready(mapOf("how" to how.name, "old" to made.old, "new" to made.new), LocalizedText("עכשיו: \"${made.old}\"\nחדש: \"${made.new}\"\nלהחליף?", "Now: \"${made.old}\"\nNew: \"${made.new}\"\nReplace it?"))
                 }
             },
         ) { if (fix.put(it.text("old"), it.text("new"))) done("החלפתי. עוד לא נשלח דבר.", "Replaced. Nothing is sent yet.") else failed("הטקסט השתנה בינתיים או שהאפליקציה לא נותנת, אז לא החלפתי.", "The text changed in the meantime or the app does not allow it, so I did not replace it.") },
-        action("silence_end", "סיום השקט", "Ends the silence before its time", unlock = true) { if (quiet.stop()) done("השקט נגמר. הטלפון חזר למצב הקודם.", "The silence is over. The phone is as it was before.") else done("לא היה שקט זמני.", "There was no timed silence.") },
-        action("stay_awake_on", "להשאיר את המסך דולק", "Keeps the screen on while the user reads", number("minutes", "לכמה דקות", "For how many minutes", required = false), unlock = true) {
+        action("silence_end", "סיום השקט", "Ends the silence before its time", unlock = true) { if (quiet.stop()) done("השקט נגמר. הטלפון חזר למצב הקודם.", "The silence is over. The phone is as it was before.") else ActionResult.NotUnderstood(LocalizedText("לא היה שקט זמני.", "There was no timed silence.")) },
+        action("stay_awake_on", "להשאיר את המסך דולק", "Keeps the screen on while the user reads", number("minutes", "לכמה דקות", "For how many minutes", required = false), number("seconds", "לכמה שניות", "Used by the phone for \"for 10 minutes\"", required = false), unlock = true) {
             val set = settings.current()
-            if (!set.stayAwake) return@action off("מסך דולק בזמן קריאה", "Keep the screen on")
+            if (!set.stayAwake) return@action ActionResult.NotUnderstood(off("מסך דולק בזמן קריאה", "Keep the screen on").reason)
             val minutes = (it.numberOrNull("minutes")?.toInt() ?: it.numberOrNull("seconds")?.let { seconds -> (seconds / 60).toInt() } ?: set.awakeMinutes).coerceIn(1, 180)
             if (!awake.start(minutes)) return@action failed("בשביל זה צריך את הרשאת הנגישות או הצגה מעל אפליקציות: הגדרות > הרשאות.", "This needs the accessibility permission or showing above other apps: Settings > Permissions.")
             val time = Say.duration(minutes * 60L)
