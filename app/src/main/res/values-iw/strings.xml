@@ -1113,4 +1113,7 @@
     <string name="driving_hint">מסך גדול והקראת הודעות</string>
     <string name="caller_hint">אולטרון אומר את השם, ועונים בקול</string>
     <string name="side_hint">לדבר אחרי לחיצה כפולה</string>
+    <string name="settings_voice_title">הגדרות הטלפון בקול</string>
+    <string name="settings_voice_note">מוגבל: אנדרואיד שומר לעצמו מתגים כמו Bluetooth ו-Wi-Fi. עם הרשאת הנגישות אולטרון פותח את הדף ולוחץ על המתג. כשזה כבוי הוא רק פותח את הדף.</string>
+    <string name="privacy_settings_voice">אולטרון לא נוגע בנעילת המסך, בסיסמאות, בטביעות אצבע, באפשרויות למפתחים, בנגישות, בהרשאות, בחשבונות או באיפוס. לפני כל דבר שיכול לנתק אותך הוא שואל.</string>
 </resources>

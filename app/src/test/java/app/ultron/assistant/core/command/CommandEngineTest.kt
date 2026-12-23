@@ -26,8 +26,8 @@ class CommandEngineTest {
         check("תפתחי YouTube Music", call("open_app", "app" to "YouTube Music"))
         check("תתקשר לדני כהן", call("call_contact", "contact" to "דני כהן"))
         check("תפתח את ההגדרות", call("open_settings", "page" to "main"))
-        check("Turn off the Wi-Fi", call("open_connection", "kind" to "wifi"))
-        check("תכבה את ה-WiFi", call("open_connection", "kind" to "wifi"))
+        check("Turn off the Wi-Fi", call("phone_switch", "kind" to "wifi", "on" to false))
+        check("תכבה את ה-WiFi", call("phone_switch", "kind" to "wifi", "on" to false))
         check("איפה הטלפון שלי?", call("find_phone"))
         check("מה את יודעת לעשות?", call("capabilities"))
     }

@@ -48,6 +48,15 @@ Before version 2.0.0:
 
 - Settings > Phone test > "Everything together": one full day with everything on, then copy the report. It has the battery, memory, speed and Gemini use.
 
+Version 2.2.0, when it is published:
+
+- Compare the Shabbat time with a calendar.
+- Teach one phrase and use it.
+- Get a call from a contact with headphones on.
+- Try the double press of the side key.
+- Take a short drive in driving mode.
+- Change brightness and Bluetooth by voice.
+
 ## Work in your other repositories
 
 - Paste the prompts from `docs/MY_APPS.md` into שירינוש, FreeMusicPlayer and the two runner games.

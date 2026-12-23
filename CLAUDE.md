@@ -74,6 +74,7 @@ Answers the user gave after Prompt 0:
 - Stage 18: the timetable is a small file that `timetable.yml` publishes every night as a prerelease in `ultron-releases`. Every time says "live estimate" or "from the timetable". Sources and limits: `docs/TRANSPORT.md`.
 - Stage 19: friends use ntfy.sh with Google Tink (`docs/FRIENDS.md`). A friend's message is only shown and read aloud, and `FriendLink` must never be linked to commands, chat or the AI. Own apps: `docs/MY_APPS.md`. The Vault is only opened.
 - Stage 21: free tasks are planned once by a text model and stepped by Gemini Decision 2. Several actions together, and abilities, go through `core/general/Plans` (`docs/GENERAL.md`). Stages 21-37 stay on the work branch, not on `main`, until 2.0.0 is released, so that a 1.6.x fix does not carry them along.
+- Stage 22: Shabbat and holidays are computed on the phone (`docs/JEWISH_CALENDAR.md`). Shabbat mode silences what Ultron starts by itself, never alarms. A taught phrase only replaces words (`Phrases.kt`) and is never offered to the AI. Security pages of the phone's settings are blocked in `Safety`.
 - A permanent notification is used only while a charging or battery routine, the screen helper, a followed ride or "receive at once" from a connected friend is on.
 - Reading notifications on a locked phone is off until the user chooses otherwise.
 - Only `ActionRegistry` creates confirmations, and only the user's own yes completes them. The AI cannot.

@@ -456,3 +456,18 @@ Built while the phone test of 1.6.0 is open. Nothing here was tried on a phone, 
 | Settings > Things I can't do yet | working | On the phone only |
 | Codes on the screen are hidden before Gemini | working | "Your code is 482913" was not hidden before |
 | The brain tab | not built | Stage 23. Until then the task window shows the plan |
+
+## Stage 22 - Everyday help (2.2.0, not released)
+
+Built while the phone test of 1.6.0 is open. Nothing here was tried on a phone. Everything that acts by itself is off by default: Settings > Smart extras.
+
+| Feature | Status | Notes |
+|---|---|---|
+| Shabbat, holidays, fasts and Rosh Chodesh, computed on the phone | working | Compared with another library for every day of 40 years, and 280 times in four cities. Rules and customs: `docs/JEWISH_CALENDAR.md` |
+| Shabbat mode | working | One notice 20 minutes before, then no alerts, offers or talking by itself. Routines still run, silently. Alarms ring |
+| Own words for commands, and the last 30 that were not understood | working | Whole app tested in both languages. A command that asks still asks. The AI is never offered this action |
+| Who is calling, then "answer", "decline" or "silence" | limited | Reads the call notification. Nobody promises that every phone gives the microphone to an app while it rings. `endCall` is deprecated, but Android has no newer way for an app that is not the dialer |
+| Side key | limited | A second icon that listens at once, off until turned on. Samsung has no link to its page, so the steps are written. The steps come from Samsung's support pages, and none of them is about the S22 or S24 Ultra exactly |
+| Driving mode | working | Starts by voice or with the car's Bluetooth. Reads messages of chosen people without codes and links. Nothing that taps or types runs. WhatsApp messages can be answered, new ones cannot be sent, because that needs the screen |
+| Phone settings by voice | limited | Brightness, rotation, screen time, sound and Do Not Disturb change directly. For nine other switches Ultron presses the switch on the settings page, and says "done" only when it moved. Tested with a pretend settings app: Samsung's real names may differ |
+| Security settings are never touched | working | In code, by the name of the row and of the page |

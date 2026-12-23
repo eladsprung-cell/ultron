@@ -120,6 +120,56 @@ class AppTasks @Inject constructor(
         }
     }
 
+    /** The page is already open. Presses its switch only when needed, and says "done" only when the switch really moved. */
+    fun runSwitch(kind: PhoneSwitch, on: Boolean) = start {
+        show("מחפש את המתג של ${kind.hebrew}.", "Looking for the ${kind.english} switch.")
+        val name = kind.said
+        suspend fun look(most: Long): Pair<ScreenView, ScreenItem>? = withTimeoutOrNull(most) {
+            var found: Pair<ScreenView, ScreenItem>? = null
+            while (found == null) {
+                val view = screen.read()
+                if (view != null && Safety.isSettings(view.app)) {
+                    Safety.screen(view, "")?.let { throw Stop(LocalizedText(it.hebrew, it.english)) }
+                    found = kind.find(view)?.let { view to it }
+                }
+                if (found == null) delay(300)
+            }
+            found
+        }
+        val (view, item) = look(6_000) ?: throw Stop(LocalizedText("לא מצאתי את המתג של ${name.hebrew}. הדף הנכון פתוח, אפשר לגעת בו.", "I did not find the ${name.english} switch. The right page is open, so you can tap it."))
+        val state = if (on) LocalizedText("פועל", "on") else LocalizedText("כבוי", "off")
+        if (item.checked == on) return@start LocalizedText("${name.hebrew} כבר ${state.hebrew}.", "${name.english} is already ${state.english}.")
+        perform("screen_tap", mapOf("number" to item.number, "name" to item.label))?.let { throw Stop(LocalizedText("לא הצלחתי לגעת במתג. הדף פתוח.", "I could not tap the switch. The page is open.")) }
+        settle(view, 2_000)
+        // Bluetooth and Wi-Fi need a moment.
+        val moved = withTimeoutOrNull(6_000) { while (look(3_000)?.second?.checked != on) delay(400); true } == true
+        if (!moved) throw Stop(LocalizedText("נגעתי במתג, אבל אני לא רואה ש${name.hebrew} ${state.hebrew}. כדאי להסתכל.", "I tapped the switch, but I cannot see that ${name.english} is ${state.english}. Please look."))
+        LocalizedText("${name.hebrew} ${state.hebrew}.", "${name.english} is ${state.english}.")
+    }
+
+    /** Uses the search of the phone's settings, and opens the best result. It never changes anything there. */
+    fun runSettingSearch(query: String) = start {
+        val lost = LocalizedText("לא מצאתי את זה בהגדרות. ההגדרות פתוחות.", "I did not find it in the settings. They are open.")
+        show("מחפש בהגדרות.", "Looking in the settings.")
+        val first = withTimeoutOrNull(6_000) { while (screen.read()?.let { Safety.isSettings(it.app) } != true) delay(250); screen.read() } ?: throw Stop(lost)
+        val app = listOf(first.app)
+        if (first.items.none { it.field }) {
+            val search = waitFor(SEARCH_NAMES, app, most = 4_000)?.second ?: throw Stop(lost)
+            perform("screen_tap", mapOf("number" to search.number, "name" to search.label))?.let { throw Stop(lost) }
+        }
+        val field = withTimeoutOrNull(5_000) { while (screen.read()?.items?.any { it.field } != true) delay(250); screen.read()?.items?.firstOrNull { it.field } } ?: throw Stop(lost)
+        val before = screen.read()
+        perform("screen_type", mapOf("number" to field.number, "text" to query))?.let { throw Stop(lost) }
+        settle(before, 4_000)
+        val words = query.lowercase().split(Regex("[^\\p{L}\\d]+")).filter { it.length > 1 }
+        val result = screen.read()?.items.orEmpty().filter { !it.field && it.label.isNotBlank() && !Safety.isSecurity(it.label) }
+            .map { item -> item to words.count { word -> word in item.label.lowercase() } }.filter { it.second > 0 }.maxWithOrNull(compareBy({ it.second }, { -it.first.label.length }))?.first ?: throw Stop(lost)
+        val page = screen.read()
+        perform("screen_tap", mapOf("number" to result.number, "name" to result.label))?.let { throw Stop(lost) }
+        settle(page, 3_000)
+        LocalizedText("זה המקום: ${result.label.substringBefore(',').take(60)}.", "Here it is: ${result.label.substringBefore(',').take(60)}.")
+    }
+
     /** While several requests are done together, nothing is offered in the middle. */
     var quiet = false
 
@@ -490,6 +540,7 @@ class AppTasks @Inject constructor(
     }
 
     companion object {
+        val SEARCH_NAMES = listOf("#search_button", "#menu_search", "Search settings", "Search", "חיפוש בהגדרות", "חיפוש", "חפש")
         private const val OWN = "app.ultron.assistant"
         const val MOST_STEPS = 40
         private const val MOST_MILLIS = 6 * 60_000L

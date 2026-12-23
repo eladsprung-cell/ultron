@@ -70,7 +70,7 @@ class PhraseParser {
                     action = line.trim('[', ']')
                     constants = emptyMap()
                 }
-                line.startsWith("->") -> constants = line.removePrefix("->").split(',').filter { it.isNotBlank() }
+                line.startsWith("->") -> constants = line.removePrefix("->").split(',').filter { it.isNotBlank() }.onEach { require(it.count { sign -> sign == '=' } == 1) { "A comma is missing: $line" } }
                     .associate { it.substringBefore('=').trim() to constant(it.substringAfter('=').trim()) }
                 else -> {
                     val language = Language.of(line.take(2)) ?: error("Bad line: $line")

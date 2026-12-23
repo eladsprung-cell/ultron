@@ -51,6 +51,7 @@ fun ExtrasScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: Assistan
             SwitchRow(R.string.phrases_title, R.string.phrases_note, settings.phrases) { on -> viewModel.change { it.copy(phrases = on) } }
             BigButton(R.string.phrases_title, enabled = settings.phrases) { open("phrases") }
         }
+        Panel { SwitchRow(R.string.settings_voice_title, R.string.settings_voice_note, settings.settingsByVoice) { on -> viewModel.change { it.copy(settingsByVoice = on) } } }
         Panel {
             BigButton(R.string.driving_title) { open("drive_settings") }
             BigButton(R.string.caller_title) { open("caller") }

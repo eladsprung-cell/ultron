@@ -25,15 +25,21 @@ music_next: next | next song | skip | skip this song | שיר הבא | הבא | 
 music_play: play | play music | resume | continue the music | תנגן מוזיקה | תמשיך מוזיקה | נגן | תפעיל מוזיקה
 do_not_disturb: do not disturb | turn on do not disturb | dnd on | נא לא להפריע | תפעיל נא לא להפריע
 ringer_mode: silent mode | put the phone on silent | vibrate mode | תעביר לשקט | מצב שקט | מצב רטט | תעביר לרטט | שים על שקט
-open_connection: turn on wifi | wifi off | open wifi | תפעיל ויפי | תכבה ויי פיי | תפתח וויפי
-open_connection: turn on bluetooth | bluetooth off | תפעיל בלוטוס | תכבה בלוטוס | בלוטוס
+phone_switch: turn on wifi | wifi off | תפעיל ויפי | תכבה ויי פיי
+open_connection: open wifi | תפתח וויפי
+phone_switch: turn on bluetooth | bluetooth off | תפעיל בלוטוס | תכבה בלוטוס
+open_connection: בלוטוס
+phone_switch: turn on dark mode | turn off my hotspot | airplane mode on | תפעיל מצב כהה | תכבה את המיקום | תדליקי נקודה חמה
+driving_on: driving mode | מצב נהיגה
+shabbat_times: when does shabbat start | מתי נכנסת שבת
 go_home/go_back: go home | home screen | go back | מסך הבית | תחזור אחורה | חזור
 lock_phone: lock the phone | lock screen | lock my phone | תנעל את הטלפון | נעל מסך
 take_screenshot: take a screenshot | screenshot | צלם מסך | תצלם מסך | צילום מסך
 open_camera: take a picture | take a photo | take a selfie | open camera | תצלם תמונה | תפתח מצלמה | סלפי
 call_contact: call mom | call dani | phone dad | ring mom | תתקשר לאמא | תתקשרי לדני | חייג לאבא
 calculate/percent_of: 5 plus 3 | what's 12 times 7 | how much is 15 percent of 200 | כמה זה 5 ועוד 3 | כמה זה 12 כפול 7 | 7*8
-open_settings: settings | dark mode | turn on dark mode | turn on battery saver | power saving mode | הגדרות | מצב כהה | תפעיל מצב כהה | חיסכון בסוללה | תפעיל חיסכון בסוללה | תכבה מיקום
+open_settings: settings | dark mode | power saving mode | הגדרות | מצב כהה | חיסכון בסוללה
+phone_switch: turn on dark mode | turn on battery saver | תפעיל מצב כהה | תפעיל חיסכון בסוללה | תכבה מיקום
 auto_rotate: rotate the screen | auto rotate off | סיבוב מסך | תסובב את המסך
 go_home: close this app | תסגור את האפליקציה
 alarm_list: what alarms do i have | איזה שעונים יש לי

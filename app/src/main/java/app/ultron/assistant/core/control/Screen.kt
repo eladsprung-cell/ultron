@@ -52,6 +52,7 @@ enum class Block(val hebrew: String, val english: String) {
     MONEY("אני לא מפעיל אפליקציות של בנקים ותשלומים.", "I do not control banking or payment apps."),
     PERMISSION("זה חלון של הרשאות. רק אתם מחליטים על הרשאות.", "This is a permission window. Only you decide about permissions."),
     MYSELF("אני לא משנה את ההגדרות וההרשאות של עצמי.", "I do not change my own settings or permissions."),
+    SECURITY("בהגדרות אבטחה, סיסמאות, הרשאות וחשבונות אני לא נוגע.", "I do not touch security, passwords, permissions or accounts."),
     LOCKED("הטלפון נעול.", "The phone is locked."),
 }
 
@@ -62,6 +63,16 @@ enum class Block(val hebrew: String, val english: String) {
 object Safety {
     private val PERMISSION_APPS = Regex("""permissioncontroller|packageinstaller|\.credentialmanager|\.vpndialogs""")
     private val SETTINGS_APPS = Regex("""^com\.android\.settings|^com\.samsung\.(?:android\.settings|accessibility|android\.sm|android\.lool)""")
+    private val SECURITY = Regex(
+        """\b(?:lock screen|screen lock|security|biometrics?|fingerprints?|face recognition|face unlock|passwords?|passkeys?|pin|developer (?:options|mode)|usb debugging|accessibility|permissions?|permission manager|device admin|admin apps|factory (?:data )?reset|reset|erase all|accounts?|find my (?:mobile|device|phone)|unknown apps|credentials?|certificates?|vpn|sim (?:lock|pin))\b|""" +
+            """מסך (?:ה)?נעילה|נעילת מסך|אבטחה|ביומטרי|טביע(?:ת|ות) (?:ה)?אצבע|זיהוי פנים|סיסמ|מפתחות גישה|קוד גישה|אפשרויות (?:ה|ל)?מפתח|ניפוי|נגישות|הרשא|מנהל(?:י)? (?:ה)?(?:מכשיר|התקן)|איפוס|חשבונ|מצא את הטלפון|אישורים""",
+        RegexOption.IGNORE_CASE,
+    )
+    /** Settings that decide who can use the phone. Ultron never changes them, not even when asked. */
+    fun isSecurity(name: String) = SECURITY.containsMatchIn(name)
+    /** The name of the page, which stands at its top and cannot be tapped. */
+    private fun ScreenView.title() = items.filter { !it.clickable && !it.field && it.label.isNotBlank() }.minByOrNull { it.top }?.label.orEmpty()
+
     private val LOGIN = Regex("""\b(?:log ?in|sign ?in|password|passcode|passkey|verification code|enter (?:the )?code|pin code)\b|סיסמ|התחברות|כניסה לחשבון|קוד אימות|הזינו? את הקוד""", RegexOption.IGNORE_CASE)
     private val MONEY_SCREEN = Regex("""\b(?:cvv|cvc|card number|credit card number|expiry date|iban)\b|מספר כרטיס|תוקף הכרטיס|מספר האשראי""", RegexOption.IGNORE_CASE)
 
@@ -90,6 +101,8 @@ object Safety {
     /** Spends money. Only the user's own finger presses this. */
     fun isPurchase(item: ScreenItem): Boolean = item.label.length < 60 && BUY.containsMatchIn(item.label) || item.label.length < 40 && BUY_IDS.containsMatchIn(item.id)
 
+    fun isSettings(app: String) = SETTINGS_APPS.containsMatchIn(app)
+
     fun isRisky(item: ScreenItem): Boolean = RISKY.any { it.containsMatchIn(item.label) } || item.label.length < 40 && RISKY_IDS.containsMatchIn(item.id)
 
     /** Whether Ultron may read or touch this screen at all. */
@@ -100,6 +113,7 @@ object Safety {
         PERMISSION_APPS.containsMatchIn(view.app) -> Block.PERMISSION
         view.app == ownPackage -> Block.MYSELF
         SETTINGS_APPS.containsMatchIn(view.app) && view.items.any { it.label.contains("U.L.T.R.O.N", true) || it.label.contains("ultron", true) } -> Block.MYSELF
+        SETTINGS_APPS.containsMatchIn(view.app) && view.title().let { it.length < 60 && isSecurity(it) } -> Block.SECURITY
         // A field on a screen that talks about signing in. The words alone may be in any article.
         view.items.any { it.field && LOGIN.containsMatchIn(it.name) } || view.items.count { it.field } in 1..3 && view.items.any { it.clickable && LOGIN.containsMatchIn(it.label) && it.label.length < 40 } -> Block.SECRET
         else -> null
@@ -107,6 +121,7 @@ object Safety {
 
     fun tap(view: ScreenView, item: ScreenItem, ownPackage: String): Verdict {
         screen(view, ownPackage)?.let { return Verdict.Blocked(it) }
+        if (SETTINGS_APPS.containsMatchIn(view.app) && isSecurity(item.label.substringBefore(','))) return Verdict.Blocked(Block.SECURITY)
         if (isRisky(item)) return Verdict.Ask(item.name)
         if (item.label.trim().lowercase() in PLAIN) {
             val about = view.items.firstOrNull { it.number != item.number && it.label.length < 200 && isRisky(it.copy(id = "")) }

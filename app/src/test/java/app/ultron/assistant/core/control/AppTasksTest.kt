@@ -42,7 +42,7 @@ private class PretendPhone(private val screens: Map<String, ScreenView>, private
     override suspend fun picture(): ByteArray? = null
 }
 
-private object NoTaught : app.ultron.assistant.core.teach.TaughtDao {
+internal object NoTaught : app.ultron.assistant.core.teach.TaughtDao {
     override suspend fun add(task: app.ultron.assistant.core.teach.TaughtTask) = 1L
     override suspend fun update(task: app.ultron.assistant.core.teach.TaughtTask) = Unit
     override fun all() = kotlinx.coroutines.flow.flowOf(emptyList<app.ultron.assistant.core.teach.TaughtTask>())

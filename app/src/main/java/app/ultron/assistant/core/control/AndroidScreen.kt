@@ -44,12 +44,23 @@ class AndroidScreen @Inject constructor(@param:ApplicationContext private val co
             if (box.isEmpty) return@forEach
             found += ScreenItem(
                 found.size + 1, label, node.viewIdResourceName?.substringAfter('/').orEmpty(), node.isClickable || node.isCheckable, field,
-                if (node.isCheckable) @Suppress("DEPRECATION") node.isChecked else null, box.left, box.top, box.right, box.bottom,
+                state(node), box.left, box.top, box.right, box.bottom,
             ) to node
         }
         val name = runCatching { context.packageManager.run { getApplicationLabel(getApplicationInfo(app, 0)).toString() } }.getOrDefault(app)
         val rtl = android.content.res.Resources.getSystem().configuration.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL
         return ScreenView(app, name, found.map { it.first }, all.any { it.isSecretField() }, rtl = rtl) to found.associate { it.first.number to it.second }
+    }
+
+    /** On or off. A row of settings has its switch inside it. */
+    @Suppress("DEPRECATION")
+    private fun state(node: AccessibilityNodeInfo): Boolean? {
+        if (node.isCheckable) return node.isChecked
+        if (!node.isClickable) return null
+        val inside = mutableListOf<AccessibilityNodeInfo>()
+        fun visit(one: AccessibilityNodeInfo) { for (i in 0 until one.childCount) { val child = one.getChild(i) ?: continue; if (child.isClickable) continue; if (child.isCheckable) inside += child; visit(child) } }
+        visit(node)
+        return inside.singleOrNull()?.isChecked
     }
 
     /** The texts below a row, up to the next thing that can be tapped by itself. */

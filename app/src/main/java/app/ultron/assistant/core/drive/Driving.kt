@@ -37,7 +37,7 @@ class DrivingState @Inject constructor() {
     fun blocks(id: String) = on.value && LOOKING.matches(id)
 
     private companion object {
-        val LOOKING = Regex("app_task|screen_.*|scroll|numbers_show|taught_run|teach_start|voice_note_send|send_text|dictation_start|own_app_(?:start|play|search)|game_.*|games_open|look_open|helper_(?:open|resume)|ability_create|shortcut_create")
+        val LOOKING = Regex("app_task|phone_switch|setting_find|screen_.*|scroll|numbers_show|taught_run|teach_start|voice_note_send|send_text|dictation_start|own_app_(?:start|play|search)|game_.*|games_open|look_open|helper_(?:open|resume)|ability_create|shortcut_create")
     }
 }
 

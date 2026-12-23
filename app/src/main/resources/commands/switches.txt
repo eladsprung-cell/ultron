@@ -1,0 +1,113 @@
+# The phone's own switches, that Android does not let an app change directly.
+let on = (תדליק|תדליקי|תפעיל|תפעילי|הדלק|הדליקי|הפעל|הפעילי|תחזיר|תחזירי)
+let off = (תכבה|תכבי|כבה|כבי|תנתק|תנתקי|נתק|נתקי|תבטל|תבטלי|בטל|בטלי)
+let turnon = (turn on|switch on|enable|activate)
+let turnoff = (turn off|switch off|disable|deactivate)
+
+[phone_switch]
+-> kind=wifi, on=true
+en <turnon> [the|my] (wifi|wi-fi|wireless)
+en (wifi|wi-fi|wireless) on
+en turn [the|my] (wifi|wi-fi|wireless) on
+he <on> [את] (הוויפי|הוואיפי|הויפי|הואיפי|הווייפיי|הwifi|הwi-fi|וויפי|ויפי|וואיפי|ווייפיי|ואי פי|wifi|wi-fi|האינטרנט האלחוטי|וויי פיי|ויי פיי|ווי פי|וי פי|הוויי פיי|הווי פי)
+-> kind=wifi, on=false
+en <turnoff> [the|my] (wifi|wi-fi|wireless)
+en (wifi|wi-fi|wireless) off
+en turn [the|my] (wifi|wi-fi|wireless) off
+he <off> [את] (הוויפי|הוואיפי|הויפי|הואיפי|הווייפיי|הwifi|הwi-fi|וויפי|ויפי|וואיפי|ווייפיי|ואי פי|wifi|wi-fi|האינטרנט האלחוטי|וויי פיי|ויי פיי|ווי פי|וי פי|הוויי פיי|הווי פי)
+-> kind=mobile_data, on=true
+en <turnon> [the|my] (mobile data|cellular|cellular data|data)
+en (mobile data|cellular|cellular data|data) on
+en turn [the|my] (mobile data|cellular|cellular data|data) on
+he <on> [את] (הנתונים הסלולריים|הנתונים הסלולאריים|נתונים סלולריים|הגלישה הסלולרית|הנתונים הניידים|נתונים ניידים|הגלישה|הסלולרי)
+-> kind=mobile_data, on=false
+en <turnoff> [the|my] (mobile data|cellular|cellular data|data)
+en (mobile data|cellular|cellular data|data) off
+en turn [the|my] (mobile data|cellular|cellular data|data) off
+he <off> [את] (הנתונים הסלולריים|הנתונים הסלולאריים|נתונים סלולריים|הגלישה הסלולרית|הנתונים הניידים|נתונים ניידים|הגלישה|הסלולרי)
+-> kind=airplane, on=true
+en <turnon> [the|my] (airplane|flight|aeroplane) mode
+en (airplane|flight|aeroplane) mode on
+en turn [the|my] (airplane|flight|aeroplane) mode on
+he <on> [את] (מצב טיסה|מצב הטיסה)
+en (go into|put the phone in|put my phone in) (airplane|flight) mode
+he (תעבור ל|תעברי ל) מצב טיסה
+he (תעביר|תעבירי) [את הטלפון] למצב טיסה
+he מצב טיסה
+-> kind=airplane, on=false
+en <turnoff> [the|my] (airplane|flight|aeroplane) mode
+en (airplane|flight|aeroplane) mode off
+en turn [the|my] (airplane|flight|aeroplane) mode off
+he <off> [את] (מצב טיסה|מצב הטיסה)
+he (תצא מ|תצאי מ) [ה]מצב [ה]טיסה
+-> kind=bluetooth, on=true
+en <turnon> [the|my] bluetooth
+en bluetooth on
+en turn [the|my] bluetooth on
+he <on> [את] (הבלוטות|הבלוטוס|בלוטות|בלוטוס|הbluetooth|bluetooth|שן כחולה)
+-> kind=bluetooth, on=false
+en <turnoff> [the|my] bluetooth
+en bluetooth off
+en turn [the|my] bluetooth off
+he <off> [את] (הבלוטות|הבלוטוס|בלוטות|בלוטוס|הbluetooth|bluetooth|שן כחולה)
+-> kind=hotspot, on=true
+en <turnon> [the|my] (hotspot|mobile hotspot|tethering)
+en (hotspot|mobile hotspot|tethering) on
+en turn [the|my] (hotspot|mobile hotspot|tethering) on
+he <on> [את] (הנקודה החמה|נקודה חמה|נקודת הגישה|ההוטספוט|הוטספוט|שיתוף האינטרנט)
+-> kind=hotspot, on=false
+en <turnoff> [the|my] (hotspot|mobile hotspot|tethering)
+en (hotspot|mobile hotspot|tethering) off
+en turn [the|my] (hotspot|mobile hotspot|tethering) off
+he <off> [את] (הנקודה החמה|נקודה חמה|נקודת הגישה|ההוטספוט|הוטספוט|שיתוף האינטרנט)
+-> kind=nfc, on=true
+en <turnon> [the|my] nfc
+en nfc on
+en turn [the|my] nfc on
+he <on> [את] (הnfc|nfc)
+-> kind=nfc, on=false
+en <turnoff> [the|my] nfc
+en nfc off
+en turn [the|my] nfc off
+he <off> [את] (הnfc|nfc)
+-> kind=dark_mode, on=true
+en <turnon> [the|my] (dark mode|dark theme)
+en (dark mode|dark theme) on
+en turn [the|my] (dark mode|dark theme) on
+he <on> [את] (מצב כהה|המצב הכהה|מצב לילה|מצב חשוך)
+he (תעבור ל|תעברי ל) (מצב כהה|מצב לילה)
+-> kind=dark_mode, on=false
+en <turnoff> [the|my] (dark mode|dark theme)
+en (dark mode|dark theme) off
+en turn [the|my] (dark mode|dark theme) off
+he <off> [את] (מצב כהה|המצב הכהה|מצב לילה|מצב חשוך)
+en (turn on|switch to|enable) [the] light mode
+he (תעבור ל|תעברי ל|תפעיל|תפעילי) [את] (מצב בהיר|המצב הבהיר)
+-> kind=power_saving, on=true
+en <turnon> [the|my] (battery saver|power saving|power saving mode|power saver)
+en (battery saver|power saving|power saving mode|power saver) on
+en turn [the|my] (battery saver|power saving|power saving mode|power saver) on
+he <on> [את] (חיסכון בסוללה|מצב חיסכון|מצב חיסכון בסוללה|החיסכון בסוללה)
+-> kind=power_saving, on=false
+en <turnoff> [the|my] (battery saver|power saving|power saving mode|power saver)
+en (battery saver|power saving|power saving mode|power saver) off
+en turn [the|my] (battery saver|power saving|power saving mode|power saver) off
+he <off> [את] (חיסכון בסוללה|מצב חיסכון|מצב חיסכון בסוללה|החיסכון בסוללה)
+-> kind=location, on=true
+en <turnon> [the|my] (location|gps|location services)
+en (location|gps|location services) on
+en turn [the|my] (location|gps|location services) on
+he <on> [את] (המיקום|מיקום|gps|הgps|הגיפיאס|שירותי המיקום)
+-> kind=location, on=false
+en <turnoff> [the|my] (location|gps|location services)
+en (location|gps|location services) off
+en turn [the|my] (location|gps|location services) off
+he <off> [את] (המיקום|מיקום|gps|הgps|הגיפיאס|שירותי המיקום)
+
+[setting_find]
+en (search|look in) [the|my] [phone] settings for {query:text}
+en (find|open|show) [me] [the] {query:text} in [the|my] [phone] settings
+en (find|open) [the] setting (for|called) {query:text}
+he (תחפש|תחפשי|חפש|חפשי) בהגדרות [הטלפון] [את] {query:text}
+he (תפתח|תפתחי|תמצא|תמצאי) [לי] [את] {query:text} בהגדרות [הטלפון]
+he (תפתח|תפתחי|תמצא|תמצאי) [לי] [את] ההגדרה של {query:text}

@@ -173,6 +173,7 @@ interface ActionsModule {
     @Binds @IntoSet fun general(group: app.ultron.assistant.actions.GeneralActions): ActionGroup
     @Binds @IntoSet fun shabbat(group: app.ultron.assistant.actions.ShabbatActions): ActionGroup
     @Binds @IntoSet fun drive(group: app.ultron.assistant.actions.DriveActions): ActionGroup
+    @Binds @IntoSet fun phoneSettings(group: app.ultron.assistant.actions.SettingActions): ActionGroup
     @Binds @IntoSet fun teach(group: TeachActions): ActionGroup
     @Binds @IntoSet fun transit(group: app.ultron.assistant.actions.TransitActions): ActionGroup
     @Binds @IntoSet fun games(group: app.ultron.assistant.actions.GameActions): ActionGroup

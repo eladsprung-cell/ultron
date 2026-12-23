@@ -1116,4 +1116,7 @@
     <string name="driving_hint">A large screen and messages read aloud</string>
     <string name="caller_hint">Ultron says the name, and you answer by voice</string>
     <string name="side_hint">Talk after a double press</string>
+    <string name="settings_voice_title">Phone settings by voice</string>
+    <string name="settings_voice_note">Limited: Android keeps switches such as Bluetooth and Wi-Fi for itself. With accessibility, Ultron opens the page and presses the switch for you. When this is off, it only opens the page.</string>
+    <string name="privacy_settings_voice">Ultron never touches the screen lock, passwords, fingerprints, developer options, accessibility, permissions, accounts or a factory reset. It asks before anything that can cut you off.</string>
 </resources>
