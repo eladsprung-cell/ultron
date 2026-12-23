@@ -510,3 +510,21 @@ Nothing here was tried on a phone. Everything is off by default: Settings > Smar
 | Save to a playlist | limited | Only inside the app, with Gemini and the accessibility service |
 
 A bug from before was fixed: a "?" or an emoji at the end of a typed message was cut off.
+
+## Stage 25 - Quiet, talks, standby and looks (2.5.0, not released)
+
+Nothing here was tried on a phone. Everything is off by default: Settings > Smart extras.
+
+**Built but not tested yet** means that it compiles, and that its tests were put off because the user asked for code first (2026-12-23). The full tests, lint and the signed APK are still open for this stage. They must pass before 2.0.0 or anything later is released.
+
+| Feature | Status | Notes |
+|---|---|---|
+| Smart quiet | limited | Android's own snooze holds unimportant notifications, so none is lost. The first sound of one cannot be stopped |
+| Reply ideas | working | By rules on the phone. Gemini only when asked, and when messages may go to the cloud. Never sent without a yes |
+| Continue yesterday's talk | working | Only chats saved on the phone, per person. Gemini gets one short summary |
+| Notifications by voice | working | Read, open, answer, clear |
+| Clipboard by voice | limited | Android lets Ultron read it only while it is open on the screen |
+| Display while charging | limited | Built but not tested yet. Android's screen saver: the user chooses Ultron in the phone's settings, and it starts when the screen times out. It is not known how One UI treats it. Lying flat has no "side", so then the way the screen is turned decides |
+| Core designer | working | Built but not tested yet. Shape, colors, glow, particles, speed and every state. Files have only names, colors and numbers. Not in Kids Mode |
+| Holiday looks | working | Built but not tested yet. Six looks and one short line a day. The holiday wins over the user's own look for that day. Not in Kids Mode |
+| Galaxy Watch | not started | Checked and written in `docs/WATCH.md`. Split into its own part: it is a second app, it needs ADB to install, and the model of the watch is not known |

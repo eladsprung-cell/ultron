@@ -1,5 +1,9 @@
 package app.ultron.assistant.ui.theme
 
+import app.ultron.assistant.core.action.Gate
+import app.ultron.assistant.core.looks.CoreTheme
+import app.ultron.assistant.core.looks.Festive
+import app.ultron.assistant.core.looks.Readable
 import android.content.Context
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
@@ -20,8 +24,12 @@ val Personality.palette get() = when (this) {
     Personality.VILLAIN -> Palette(Color(0xFFD0104C), Color(0xFF3E0A3A), Color(0xFFFFA9C6), Color(0xFF5A0F3C))
 }
 
+/** A designed look. Its colors are made readable here, so no file can break the screens. */
+fun paletteOf(color: Int) = Palette(rgb(Readable.bright(color)), rgb(Readable.deep(color)), rgb(Readable.soft(color)), rgb(Readable.deep(color)))
+fun rgb(color: Int) = Color(0xFF000000.toInt() or color)
+
 /** What the person who uses the phone chose. */
-data class Look(val personality: Personality = Personality.SERIOUS, val living: Boolean = true)
+data class Look(val personality: Personality = Personality.SERIOUS, val living: Boolean = true, /** A look that the user designed or opened. */ val theme: CoreTheme? = null, val festive: Festive? = null)
 val LocalLook = staticCompositionLocalOf { Look() }
 
 /** The windows above other apps have no Hilt of their own. */
@@ -30,6 +38,11 @@ val LocalLook = staticCompositionLocalOf { Look() }
 interface LookParts {
     fun settings(): SettingsStore
     fun players(): Players
+    fun gate(): Gate
 }
 /** Null in a preview or a test without the real application. */
 fun Context.lookParts(): LookParts? = runCatching { EntryPointAccessors.fromApplication(applicationContext, LookParts::class.java) }.getOrNull()
+
+/** The holiday wins for its day, then the user's own look, then the personality. */
+val Look.dressed: CoreTheme? get() = festive?.holiday?.theme ?: theme
+val Look.palette: Palette get() = dressed?.let { paletteOf(it.color) } ?: personality.palette

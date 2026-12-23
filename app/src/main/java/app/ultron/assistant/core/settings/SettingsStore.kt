@@ -136,6 +136,14 @@ data class UltronSettings(
     val replyPeople: Set<String> = emptySet(),
     /** "Let's continue yesterday's talk". */
     val pastTalks: Boolean = false,
+    /** The look of the core that is used now, as in CoreTheme. */
+    val coreLook: String? = null,
+    /** The saved looks. */
+    val coreLooks: Set<String> = emptySet(),
+    val holidayLooks: Boolean = false,
+    /** The screen saver while charging. */
+    val standby: Boolean = false,
+    val standbySide: Boolean = true,
     val filesVoice: Boolean = false,
     /** Month and day, such as "03-05". */
     val birthday: String? = null,
@@ -277,6 +285,11 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[REPLY_APPS] = new.replyApps
             saved[REPLY_PEOPLE] = new.replyPeople
             saved[ownFlag(PAST_TALKS)] = new.pastTalks
+            put(CORE_LOOK, new.coreLook)
+            saved[CORE_LOOKS] = new.coreLooks
+            saved[HOLIDAY_LOOKS] = new.holidayLooks
+            saved[STANDBY] = new.standby
+            saved[STANDBY_SIDE] = new.standbySide
             saved[FILES_VOICE] = new.filesVoice
             put(ownText(BIRTHDAY), new.birthday)
             saved[SOUNDS] = new.sounds
@@ -391,6 +404,11 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             replyApps = saved[REPLY_APPS] ?: defaults.replyApps,
             replyPeople = saved[REPLY_PEOPLE] ?: defaults.replyPeople,
             pastTalks = saved[ownFlag(PAST_TALKS)] ?: defaults.pastTalks,
+            coreLook = saved[CORE_LOOK],
+            coreLooks = saved[CORE_LOOKS] ?: defaults.coreLooks,
+            holidayLooks = saved[HOLIDAY_LOOKS] ?: defaults.holidayLooks,
+            standby = saved[STANDBY] ?: defaults.standby,
+            standbySide = saved[STANDBY_SIDE] ?: defaults.standbySide,
             filesVoice = saved[FILES_VOICE] ?: defaults.filesVoice,
             celebrations = saved[CELEBRATIONS] ?: defaults.celebrations,
             birthday = saved[ownText(BIRTHDAY)],
@@ -458,6 +476,11 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val REPLY_APPS = stringSetPreferencesKey("reply_apps")
         val REPLY_PEOPLE = stringSetPreferencesKey("reply_people")
         val PAST_TALKS = booleanPreferencesKey("past_talks")
+        val CORE_LOOK = stringPreferencesKey("core_look")
+        val CORE_LOOKS = stringSetPreferencesKey("core_looks")
+        val HOLIDAY_LOOKS = booleanPreferencesKey("holiday_looks")
+        val STANDBY = booleanPreferencesKey("standby")
+        val STANDBY_SIDE = booleanPreferencesKey("standby_side")
         val FILES_VOICE = booleanPreferencesKey("files_voice")
         val CELEBRATIONS = booleanPreferencesKey("celebrations")
         val BIRTHDAY = stringPreferencesKey("birthday")

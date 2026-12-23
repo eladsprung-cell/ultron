@@ -74,6 +74,13 @@ Version 2.4.0, when it is published:
 - Send the last photo to yourself.
 - Skip a song in Spotify, and like one.
 
+Version 2.5.0, when it is published:
+
+- Turn on smart quiet for an hour, use a reply idea, and continue a talk from yesterday.
+- Choose Ultron as the screen saver, and charge the phone on its side.
+- Design a look and share it with yourself.
+- Clear the Instagram notifications by voice.
+
 ## Work in your other repositories
 
 - Paste the prompts from `docs/MY_APPS.md` into שירינוש, FreeMusicPlayer and the two runner games.

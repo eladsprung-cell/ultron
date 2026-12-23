@@ -130,7 +130,7 @@ internal val ALL_SCREENS = listOf(
     CHAT_MAIN, CHAT_HISTORY, CHAT_CAPABILITIES, Tab.MESSAGES.route, HUB_MAIN, HUB_CONNECT, HUB_SCENES, Tab.LISTS.route, Tab.MIND.route, SettingsRoute.MAIN, SettingsRoute.BRAIN, SettingsRoute.OFFLINE,
     SettingsRoute.HEARING_TEST, SettingsRoute.VOICE, SettingsRoute.PERSONALITY, SettingsRoute.ROUTINES, SettingsRoute.PROACTIVE, SettingsRoute.PROFILES, SettingsRoute.BACKUP, SettingsRoute.FEEDBACK, SettingsRoute.PHONE_TEST, SettingsRoute.WAKE,
     SettingsRoute.DICTATION, SettingsRoute.LOCK, SettingsRoute.INFO, SettingsRoute.TRANSLATE, SettingsRoute.CONTROL, SettingsRoute.CONTROL_TESTS, SettingsRoute.ALERTS, SettingsRoute.MEMORY,
-    SettingsRoute.PRIVACY, SettingsRoute.PERMISSIONS, SettingsRoute.GUIDE, SettingsRoute.UPDATES, SettingsRoute.CORE, SettingsRoute.EXTRAS, SettingsRoute.HELPER, "taught", "abilities", "unable", "phrases", "driving", "drive_settings", "caller", "side_key", "transit", "games", "friends", "files", "held", "quiet", "replies", SAVED, LOOK, CATCH_UP,
+    SettingsRoute.PRIVACY, SettingsRoute.PERMISSIONS, SettingsRoute.GUIDE, SettingsRoute.UPDATES, SettingsRoute.CORE, SettingsRoute.EXTRAS, SettingsRoute.HELPER, "taught", "abilities", "unable", "phrases", "driving", "drive_settings", "caller", "side_key", "transit", "games", "friends", "files", "held", "quiet", "replies", "looks", SAVED, LOOK, CATCH_UP,
 )
 
 @Composable
@@ -180,6 +180,7 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
                 composable(CHAT_HISTORY) { HistoryScreen(onBack = { nav.popBackStack() }) }
             }
             composable("held") { app.ultron.assistant.ui.messages.HeldScreen({ nav.popBackStack() }) }
+            composable("looks") { app.ultron.assistant.ui.looks.ThemeStudioScreen({ nav.popBackStack() }) }
             composable("quiet") { app.ultron.assistant.ui.messages.QuietScreen({ nav.popBackStack() }) }
             composable("replies") { app.ultron.assistant.ui.messages.RepliesScreen({ nav.popBackStack() }) }
             composable("files") { app.ultron.assistant.ui.files.FilesScreen({ nav.popBackStack() }) }

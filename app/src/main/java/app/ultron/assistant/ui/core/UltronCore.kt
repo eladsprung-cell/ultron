@@ -1,5 +1,10 @@
 package app.ultron.assistant.ui.core
 
+import app.ultron.assistant.core.looks.LookState
+import app.ultron.assistant.core.looks.Readable
+import app.ultron.assistant.ui.theme.dressed
+import app.ultron.assistant.ui.theme.paletteOf
+import app.ultron.assistant.ui.theme.rgb
 import app.ultron.assistant.core.handy.Party
 import kotlinx.coroutines.flow.drop
 import androidx.annotation.StringRes
@@ -49,8 +54,10 @@ enum class CoreState(@param:StringRes val label: Int, internal val turnMillis: I
 fun UltronCore(state: CoreState, modifier: Modifier = Modifier, size: Dp = 220.dp, moving: Boolean = true) {
     val label = stringResource(state.label)
     val look = LocalLook.current
+    val theme = look.dressed
+    val own = theme?.state(LookState.valueOf(state.name))
     val around = rememberAround(look.living && moving)
-    val speed = when (look.personality) { Personality.SERIOUS -> 1f; Personality.SARCASTIC -> 1.25f; Personality.VILLAIN -> 0.8f } * if (look.living && around.night && state == CoreState.IDLE) 0.6f else 1f
+    val speed = when (look.personality) { Personality.SERIOUS -> 1f; Personality.SARCASTIC -> 1.25f; Personality.VILLAIN -> 0.8f } * (theme?.speed ?: 1f) * (own?.speed ?: 1f) * if (look.living && around.night && state == CoreState.IDLE) 0.6f else 1f
     val motion = rememberMotion(state, moving, speed) {
         if (!look.living) 0f else when (state) { CoreState.LISTENING -> VoiceLevel.user(); CoreState.SPEAKING -> VoiceLevel.ultron(); else -> 0f }
     }
@@ -60,17 +67,22 @@ fun UltronCore(state: CoreState, modifier: Modifier = Modifier, size: Dp = 220.d
         if (around.playing && song != null && song != around.song) motion.flare = 1f
         song = around.song.takeIf { around.playing }.orEmpty()
     }
-    val palette = look.personality.palette
+    val palette = remember(look, state) { own?.color?.let(::paletteOf) ?: look.palette }
+    val metal = theme?.let { rgb(Readable.bright(it.metal)) } ?: UltronColors.Silver
     Canvas(modifier.size(size).semantics { contentDescription = label }) {
         motion.frame // Draws again after every step.
         val radius = this.size.minDimension / 2
-        val color = if (state == CoreState.ERROR) UltronColors.Amber else palette.bright
+        val color = if (state == CoreState.ERROR && own?.color == null) UltronColors.Amber else palette.bright
         val idle = state == CoreState.IDLE
         // A low battery and the night make a resting core dimmer. It never goes dark.
         val light = if (idle) (0.65f + 0.35f * around.battery) * (if (around.night) 0.8f else 1f) else 1f
-        glow(radius, color, (0.25f + 0.2f * motion.pulse + 0.35f * motion.level + 0.3f * motion.flare).coerceAtMost(0.85f) * light)
+        glow(radius, color, (0.25f + 0.2f * motion.pulse + 0.35f * motion.level + 0.3f * motion.flare).coerceAtMost(0.85f) * light * ((theme?.glow ?: 1f) * (own?.glow ?: 1f)).coerceAtMost(1.15f))
         ticks(state, look.personality, radius, color.copy(alpha = light), motion, idle && around.playing)
-        arcs(state, look.personality, radius, motion)
+        if (theme == null) arcs(state, look.personality, radius, motion) else {
+            shape(theme.shape, radius, metal, motion.turn * 360f, state == CoreState.ERROR)
+            particles(theme.particles, radius, motion.beat, palette.soft)
+            look.festive?.let { ornaments(it, radius, motion.beat, color, metal) }
+        }
         if (state == CoreState.SPEAKING) ripples(radius, motion.beat, palette.soft)
         if (idle && around.charging) charge(radius, motion.beat, palette.soft)
         if (motion.flare > 0) drawCircle(palette.soft.copy(alpha = 0.6f * motion.flare), radius * (0.4f + 0.55f * (1 - motion.flare)), style = Stroke(radius * 0.02f))

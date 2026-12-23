@@ -136,6 +136,7 @@ class ChatEngine @Inject constructor(
     private val character: app.ultron.assistant.core.mind.Character? = null,
     private val style: app.ultron.assistant.core.mind.WritingStyle? = null,
     private val celebrations: app.ultron.assistant.core.handy.Celebrations? = null,
+    private val festivals: app.ultron.assistant.core.looks.Festivals? = null,
 ) {
     /** What the last command was about, for "and tomorrow?". */
     private var topic: ActionCall? = null
@@ -461,7 +462,7 @@ class ChatEngine @Inject constructor(
             val plain = result?.let { texts.result(it, language) } ?: Cancelled.inLanguage(language)
             // Only a small thing that went well gets a remark. After a question, an error or something private, the plain words stay alone.
             val reply = run { if (result is ActionResult.Done && !result.isPrivate && actions.find(call.id)?.needsConfirmation == false && call.id != "personality_set" && !call.id.startsWith("game")) character?.around(plain, language, mood) ?: persona.done(call.id, plain, language, mood) else plain
-            }.let { said -> if (result is ActionResult.Done) celebrations?.after(call.id, call.arguments, mood)?.let { "$said ${it.inLanguage(language)}" } ?: said else said }
+            }.let { said -> if (result is ActionResult.Done) (celebrations?.after(call.id, call.arguments, mood) ?: festivals?.line(mood))?.let { "$said ${it.inLanguage(language)}" } ?: said else said }
             val shared = (result as? ActionResult.Done)?.shared == true && !actions.isLocked()
             if (shared) chats.shareWithCloud(message)
             chats.add(conversation, fromUser = false, text = reply, localOnly = !shared)

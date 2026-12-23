@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
     <cache-path name="updates" path="updates/" />
+    <cache-path name="looks" path="looks/" />
     <cache-path name="camera" path="camera/" />
     <files-path name="saved" path="saved/" />
 </paths>

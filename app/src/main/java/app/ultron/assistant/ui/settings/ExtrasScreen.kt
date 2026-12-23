@@ -93,6 +93,23 @@ fun ExtrasScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: Assistan
             SwitchRow(R.string.talks_title, R.string.talks_note, settings.pastTalks) { on -> viewModel.change { it.copy(pastTalks = on) } }
         }
         Panel {
+            val context = androidx.compose.ui.platform.LocalContext.current
+            androidx.compose.runtime.LaunchedEffect(settings.standby) { app.ultron.assistant.ui.standby.StandbyDream.allow(context, settings.standby) }
+            SwitchRow(R.string.standby_title, R.string.standby_note, settings.standby) { on -> viewModel.change { it.copy(standby = on) } }
+            if (settings.standby) {
+                SwitchRow(R.string.standby_side, R.string.standby_side_note, settings.standbySide) { on -> viewModel.change { it.copy(standbySide = on) } }
+                Hint(stringResource(R.string.standby_how))
+                BigButton(R.string.standby_open) {
+                    listOf(android.provider.Settings.ACTION_DREAM_SETTINGS, android.provider.Settings.ACTION_DISPLAY_SETTINGS).any { page -> runCatching { context.startActivity(android.content.Intent(page)) }.isSuccess }
+                }
+            }
+        }
+        Panel {
+            BigButton(R.string.looks_title) { open("looks") }
+            Hint(stringResource(R.string.looks_hint))
+            SwitchRow(R.string.festive_title, R.string.festive_note, settings.holidayLooks) { on -> viewModel.change { it.copy(holidayLooks = on) } }
+        }
+        Panel {
             SwitchRow(R.string.party_title, R.string.party_note, settings.celebrations) { on -> viewModel.change { it.copy(celebrations = on) } }
         }
         Panel {

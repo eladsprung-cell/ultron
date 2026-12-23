@@ -1,5 +1,8 @@
 package app.ultron.assistant.ui.theme
 
+import app.ultron.assistant.core.looks.CoreTheme
+import app.ultron.assistant.core.looks.Festivals
+import java.time.LocalDate
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
@@ -53,12 +56,14 @@ private val Scheme = darkColorScheme(
 fun UltronTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
     val settings = remember { context.lookParts()?.settings()?.settings ?: emptyFlow() }
-    val look by remember { settings.map { Look(it.personality, it.livingCore) } }.collectAsState(Look())
+    val look by remember { settings.map { val kids = context.lookParts()?.gate()?.kids == true; Look(it.personality, it.livingCore, if (kids) null else CoreTheme.read(it.coreLook), if (kids) null else Festivals.today(it, LocalDate.now())) } }.collectAsState(Look())
     UltronTheme(look, content)
 }
 
 @Composable
 fun UltronTheme(look: Look, content: @Composable () -> Unit) {
-    val scheme = remember(look.personality) { look.personality.palette.let { Scheme.copy(primary = it.soft, primaryContainer = it.container, secondaryContainer = it.container) } }
+    val scheme = remember(look) {
+        look.palette.let { val plain = Scheme.copy(primary = it.soft, primaryContainer = it.container, secondaryContainer = it.container); if (look.dressed == null) plain else plain.copy(onPrimary = UltronColors.NearBlack) }
+    }
     CompositionLocalProvider(LocalLook provides look) { MaterialTheme(colorScheme = scheme, content = content) }
 }

@@ -198,6 +198,19 @@
                 android:resource="@xml/accessibility_service" />
         </service>
 
+        <!-- The display while charging. Off until the user turns it on, and then chosen in the phone's own settings. -->
+        <service
+            android:name=".ui.standby.StandbyDream"
+            android:enabled="false"
+            android:exported="true"
+            android:label="@string/standby_name"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+
         <!-- The wake word. The window above the lock screen shows only what was just said. -->
         <activity
             android:name=".ui.wake.WakeActivity"

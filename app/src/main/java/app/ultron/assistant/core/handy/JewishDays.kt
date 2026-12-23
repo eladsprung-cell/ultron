@@ -3,6 +3,8 @@ package app.ultron.assistant.core.handy
 import android.icu.util.HebrewCalendar
 import android.icu.util.TimeZone
 import app.ultron.assistant.core.action.LocalizedText
+import app.ultron.assistant.core.looks.Festive
+import app.ultron.assistant.core.looks.Holiday
 import app.ultron.assistant.core.names.NameMatcher
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -85,6 +87,20 @@ object JewishDays {
         national(day)?.let(::add)
         if (isRoshChodesh(day)) add(monthOf(day).let { t("ראש חודש ${it.hebrew}", "Rosh Chodesh ${it.english}") })
         if (day.dayOfWeek == DayOfWeek.SATURDAY) add(t("שבת", "Shabbat"))
+    }
+
+    /** The holidays for which the core has a look. Hanukkah also says which candle it is. */
+    fun festive(day: LocalDate): Festive? {
+        (0L..7L).firstOrNull { back -> hebrew(day.minusDays(back)).let { it.month == HebrewCalendar.KISLEV && it.day == 25 } }?.let { return Festive(Holiday.HANUKKAH, it.toInt() + 1) }
+        if (national(day)?.english == "Independence Day") return Festive(Holiday.INDEPENDENCE)
+        return with(hebrew(day)) {
+            when (month) {
+                HebrewCalendar.TISHRI -> Holiday.NEW_YEAR.takeIf { this.day <= 2 }
+                HebrewCalendar.ADAR -> Holiday.PURIM.takeIf { this.day == 14 }
+                HebrewCalendar.NISAN -> Holiday.PASSOVER.takeIf { this.day in 15..21 }
+                else -> null
+            }?.let { Festive(it) }
+        }
     }
 
     private fun isHanukkah(day: LocalDate) = (0L..7L).any { back -> hebrew(day.minusDays(back)).let { it.month == HebrewCalendar.KISLEV && it.day == 25 } }
