@@ -95,7 +95,7 @@ fun DataUseScreen(onBack: () -> Unit, viewModel: EverydayViewModel = hiltViewMod
         if (now == null) { if (asked) Text(stringResource(R.string.datause_none)) }
         else Panel {
             Text(DataUse.size(now.total), style = MaterialTheme.typography.headlineMedium)
-            now.apps.take(12).forEach { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Text(it.name, Modifier.weight(1f)); Text(DataUse.size(it.bytes)) } }
+            now.apps.take(12).forEach { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Text(if (app.ultron.assistant.core.language.AppLanguage.isHebrew()) it.hebrew else it.name, Modifier.weight(1f)); Text(DataUse.size(it.bytes)) } }
         }
         Hint(stringResource(R.string.datause_company))
     }

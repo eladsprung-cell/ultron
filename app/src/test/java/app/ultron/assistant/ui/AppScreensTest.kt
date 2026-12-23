@@ -553,6 +553,23 @@ class AppScreensTest {
         assertEquals("", cut.filterNot { "instagram.com" in it }.joinToString("\n"))
     }
 
+    /** Every screen since stage 25, empty and switched off as after an update, and again in big text mode. */
+    private fun newScreens(language: AppLanguage, prefix: String) {
+        switchTo(language)
+        for (big in listOf(false, true)) {
+            runBlocking { helperSettings.update { it.copy(bigText = big) } }
+            for (screen in NEWER) {
+                compose.runOnUiThread { navigator.open("chat") }; compose.mainClock.advanceTimeBy(600)
+                compose.runOnUiThread { navigator.open(screen) }; repeat(4) { compose.mainClock.advanceTimeBy(400); org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle(); Thread.sleep(10) }
+                picture("$prefix-${if (big) "big-" else ""}new-${screen.substringAfter('/')}")
+            }
+        }
+        runBlocking { helperSettings.update { it.copy(bigText = false) } }
+        assertEquals("", cut.joinToString("\n"))
+    }
+    @Test fun `the newer screens open in English, also in big text`() = newScreens(AppLanguage.ENGLISH, "en")
+    @Test fun `the newer screens open in Hebrew, also in big text`() = newScreens(AppLanguage.HEBREW, "he")
+
     @Test fun `large text fits in English`() = largeText(AppLanguage.ENGLISH, "en-large")
     @Test fun `large text fits in Hebrew`() = largeText(AppLanguage.HEBREW, "he-large")
 
@@ -717,5 +734,9 @@ class AppScreensTest {
         runBlocking { assertEquals(null, quick.pressed("something_else")) }
         // A button never holds something that needs a question first.
         assertEquals(emptyList<String>(), app.ultron.assistant.ui.quick.QuickSurfaces.fitting(registry).filter { it.needsConfirmation }.map { it.id })
+    }
+
+    private companion object {
+        val NEWER = listOf("chat", "levels", "habits", "notes", "own_voice", "sleep_times", "data_use", "translate_from", "scheduled", "snippets", "usual_apps", "stickers", "dates", "own_wake", "events", "qr", "diary", "relatives", "persona", "saidnames", "looks", "driving", "settings/main", "settings/extras", "settings/privacy")
     }
 }

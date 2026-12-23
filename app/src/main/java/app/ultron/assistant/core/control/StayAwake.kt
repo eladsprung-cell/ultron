@@ -31,6 +31,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** Keeps the screen on while the user reads. It ends by a word, a tap on its small eye, another app, the screen going off, or the time. */
@@ -38,26 +40,28 @@ import kotlinx.coroutines.withTimeoutOrNull
 class StayAwake @Inject constructor(@param:ApplicationContext private val context: Context, private val control: ScreenControl, private val device: DeviceState, @param:MainScope private val scope: CoroutineScope) {
     private var window: Overlay? = null
     private var job: Job? = null
-    private val off = object : BroadcastReceiver() { override fun onReceive(context: Context, intent: Intent) { stop() } }
+    private val off = object : BroadcastReceiver() { override fun onReceive(context: Context, intent: Intent) { close() } }
     val on get() = window != null
 
-    /** False when Ultron may not show anything above other apps. */
-    fun start(minutes: Int): Boolean {
-        stop()
-        if (device.isLocked()) return false
+    /** False when Ultron may not show anything above other apps. A command can come from any thread, and windows belong to the main one. */
+    suspend fun start(minutes: Int): Boolean = withContext(Dispatchers.Main.immediate) {
+        close()
+        if (device.isLocked()) return@withContext false
         val service = control.service
         val (host, type) = when {
             service != null -> service to WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY
             Settings.canDrawOverlays(context) -> context to WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-            else -> return false
+            else -> return@withContext false
         }
-        window = Overlay(host, type, Gravity.TOP or Gravity.START) { Eye(::stop) }
+        window = Overlay(host, type, Gravity.TOP or Gravity.START) { Eye { close() } }
         context.registerReceiver(off, IntentFilter(Intent.ACTION_SCREEN_OFF), Context.RECEIVER_NOT_EXPORTED)
-        job = scope.launch { withTimeoutOrNull(minutes * 60_000L) { otherApp() }; stop() }
-        return true
+        job = scope.launch { withTimeoutOrNull(minutes * 60_000L) { otherApp() }; close() }
+        true
     }
 
-    fun stop(): Boolean {
+    suspend fun stop(): Boolean = withContext(Dispatchers.Main.immediate) { close() }
+
+    private fun close(): Boolean {
         val was = window ?: return false
         window = null
         was.close(); job?.cancel(); job = null

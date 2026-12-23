@@ -79,6 +79,7 @@ import app.ultron.assistant.core.speech.ListenOptions
 import app.ultron.assistant.core.speech.SpeechError
 import app.ultron.assistant.core.speech.SpeechEvent
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -187,6 +188,9 @@ class GeneralTest {
     @Inject lateinit var profiles: Profiles
     @Inject lateinit var phrases: app.ultron.assistant.core.command.Phrases
     @Inject lateinit var registry: app.ultron.assistant.core.action.ActionRegistry
+
+    /** The language of the app outlives a test. */
+    @org.junit.After fun resetLanguage() = androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(androidx.core.os.LocaleListCompat.getEmptyLocaleList())
 
     @Before fun start() {
         val camera = ShadowCameraCharacteristics.newCameraCharacteristics()
@@ -802,4 +806,41 @@ class GeneralTest {
         assertTrue(question, "Dentist" in question && "17:30" in question); assertEquals(1, box.all.size)
         no(); assertEquals(at.minusMinutes(20), box.all.single().start)
     }
+
+    /** Everything is allowed and every switch is on, and each question gets a yes. Nothing may break, whatever it says. */
+    private fun everythingOn(language: Language) {
+        val asked = context.packageManager.getPackageInfo(context.packageName, android.content.pm.PackageManager.GET_PERMISSIONS).requestedPermissions.orEmpty()
+        shadowOf(context).grantPermissions(*asked); seesNotifications(); org.robolectric.shadows.ShadowSettings.setCanDrawOverlays(true)
+        android.provider.Settings.Secure.putString(context.contentResolver, android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, "${context.packageName}/app.ultron.assistant.core.phone.UltronAccessibilityService")
+        runBlocking { settings.update { set -> set.copy().also { copy -> copy.javaClass.declaredFields.filter { it.type == Boolean::class.javaPrimitiveType }.forEach { it.isAccessible = true; it.setBoolean(copy, true) } } } }
+        val log = java.io.File(context.cacheDir, "errors").apply { deleteRecursively(); mkdirs() }; app.ultron.assistant.core.ErrorLog.start(log)
+        fakeBrain.script = { emit(app.ultron.assistant.core.brain.BrainEvent.Answering(false)); emit(app.ultron.assistant.core.brain.BrainEvent.Text("Fine.")) }
+        val bad = java.util.concurrent.ConcurrentLinkedQueue<String>(); val count = java.util.concurrent.atomic.AtomicInteger()
+        val values = mapOf("number" to "40", "duration" to if (language == Language.HEBREW) "5 דקות" else "5 minutes", "time" to "7:30", "when" to if (language == Language.HEBREW) "מחר" else "tomorrow", "days" to if (language == Language.HEBREW) "כל יום" else "every day", "name" to if (language == Language.HEBREW) "אמא" else "mom")
+        val all = commands.phrases.filter { it.action !in setOf("kids_on", "profile_switch") && it.language == language }.distinctBy { it.action }.map { phrase -> phrase.action to Regex("""\{\w+:(\w+)}""").replace(phrase.sentences.last()) { values[it.groupValues[1]] ?: if (language == Language.HEBREW) "משהו" else "something" } }
+        val job = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
+            for ((id, sentence) in all) for (call in commands.parse(sentence, scheduler.localNow())) {
+                count.incrementAndGet()
+                val result = kotlinx.coroutines.withTimeoutOrNull(4_000) {
+                    var now = registry.run(call.id, call.arguments, byUser = true)
+                    repeat(4) { now = when (val it = now) {
+                        is app.ultron.assistant.core.action.ActionResult.ConfirmationRequired -> registry.confirm(it.pending)
+                        is app.ultron.assistant.core.action.ActionResult.ChoiceRequired -> registry.choose(it.pending, it.pending.options.first())
+                        else -> it
+                    } }
+                    now
+                }
+                if (result == null) println("SLOW $id: $sentence")
+                if (result is app.ultron.assistant.core.action.ActionResult.InvalidArguments || result is app.ultron.assistant.core.action.ActionResult.UnknownAction) bad += "$id ($sentence): $result"
+                if (result is app.ultron.assistant.core.action.ActionResult.Failed && result.reason.english.startsWith("Something went wrong")) bad += "$id ($sentence): broke"
+            }
+        }
+        val end = System.currentTimeMillis() + 150_000
+        while (job.isActive && System.currentTimeMillis() < end) { shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(100)); Thread.sleep(2) }
+        assertFalse("still working after $count", job.isActive)
+        println("ALLON $count"); app.ultron.assistant.core.ErrorLog.read().forEach { println("ALLON $it") }
+        assertEquals("", bad.joinToString("\n"))
+    }
+    @Test fun `with everything on, no English command breaks`() = everythingOn(Language.ENGLISH)
+    @Test fun `with everything on, no Hebrew command breaks`() = everythingOn(Language.HEBREW)
 }

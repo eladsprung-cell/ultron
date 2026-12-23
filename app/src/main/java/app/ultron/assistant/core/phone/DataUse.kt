@@ -18,7 +18,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 enum class DataPeriod { TODAY, YESTERDAY, WEEK, MONTH, LAST_MONTH }
-data class AppData(val name: String, val pack: String?, val bytes: Long)
+data class AppData(val name: String, val pack: String?, val bytes: Long) {
+    val hebrew get() = when (name) { HOTSPOT -> "נקודה חמה"; DELETED -> "אפליקציות שנמחקו"; else -> name }
+    internal companion object { const val HOTSPOT = "Hotspot"; const val DELETED = "Deleted apps" }
+}
 /** What the phone counted. A mobile company counts by its own days and rounding. */
 data class DataSum(val total: Long, val apps: List<AppData>)
 
@@ -26,7 +29,7 @@ data class DataSum(val total: Long, val apps: List<AppData>)
 @Singleton
 class DataUse @Inject constructor(@param:ApplicationContext private val context: Context, private val now: Now) {
     suspend fun sum(period: DataPeriod, wifi: Boolean): DataSum? = withContext(Dispatchers.IO) {
-        val stats = context.getSystemService(NetworkStatsManager::class.java)
+        val stats = context.getSystemService(NetworkStatsManager::class.java) ?: return@withContext null
         @Suppress("DEPRECATION") val kind = if (wifi) ConnectivityManager.TYPE_WIFI else ConnectivityManager.TYPE_MOBILE
         val (from, to) = range(period, LocalDateTime.ofInstant(Instant.ofEpochMilli(now.millis()), ZoneId.systemDefault())).let { (a, b) -> a.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli() to b.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli() }
         try {
@@ -44,8 +47,8 @@ class DataUse @Inject constructor(@param:ApplicationContext private val context:
         val manager = context.packageManager
         val pack = manager.getPackagesForUid(uid)?.firstOrNull()
         val name = when {
-            uid == NetworkStats.Bucket.UID_TETHERING -> "Hotspot"
-            uid == NetworkStats.Bucket.UID_REMOVED -> "Deleted apps"
+            uid == NetworkStats.Bucket.UID_TETHERING -> AppData.HOTSPOT
+            uid == NetworkStats.Bucket.UID_REMOVED -> AppData.DELETED
             uid < 10_000 -> "Android"
             else -> pack?.let { runCatching { manager.getApplicationLabel(manager.getApplicationInfo(it, 0)).toString() }.getOrDefault(it) } ?: "Android"
         }

@@ -13,7 +13,7 @@ Recordings: [WISDM 2011](https://huggingface.co/datasets/imics-lab-txst/wisdm-20
 
 Simulated shakes found: 100% at 50 readings a second, which is what the app asks for, and 90% at the 20 a second of the recordings.
 
-What made the difference: the hand must be calm for half a second before the shake. Without that rule jogging gave 271 false shakes an hour.
+What made the difference: the hand must be calm for half a second before the shake. Without that rule the same jogging gave 445 false shakes, about 92 an hour, instead of 18.
 
 - The recordings stop at 2 g, so very hard steps look softer in them than they are. No real shake and no real phone was tried.
 - On the phone a covered sensor above the screen (a pocket, a bag) and a dark screen also block it. That was not in the measurement.

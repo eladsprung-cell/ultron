@@ -111,8 +111,9 @@ class EverydayActions @Inject constructor(
             val time = when (period) { DataPeriod.TODAY -> "היום" to "today"; DataPeriod.YESTERDAY -> "אתמול" to "yesterday"; DataPeriod.WEEK -> "השבוע" to "this week"; DataPeriod.MONTH -> "החודש" to "this month"; DataPeriod.LAST_MONTH -> "בחודש שעבר" to "last month" }
             val network = if (wifi) "ב-Wi-Fi" to "on Wi-Fi" else "בסלולר" to "on mobile data"
             val apps = sum.apps.take(3).joinToString(", ") { "${it.name} ${DataUse.size(it.bytes)}" }
+            val hebrew = sum.apps.take(3).joinToString(", ") { "${it.hebrew} ${DataUse.size(it.bytes)}" }
             ActionResult.Done(
-                if (asked.values["top"] == true && sum.apps.isNotEmpty()) LocalizedText("הכי הרבה ${time.first} ${network.first}: $apps.", "The most ${time.second} ${network.second}: $apps.")
+                if (asked.values["top"] == true && sum.apps.isNotEmpty()) LocalizedText("הכי הרבה ${time.first} ${network.first}: $hebrew.", "The most ${time.second} ${network.second}: $apps.")
                 else LocalizedText("${time.first} ${network.first}: ${DataUse.size(sum.total)}.", "${time.second.replaceFirstChar(Char::uppercase)} ${network.second}: ${DataUse.size(sum.total)}."),
                 isPrivate = true,
             )
