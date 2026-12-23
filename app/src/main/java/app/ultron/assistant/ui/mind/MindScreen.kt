@@ -123,6 +123,7 @@ data class Known(@param:StringRes val title: Int, val examples: List<String>, va
 class MindViewModel @Inject constructor(
     private val mind: Mind, private val map: MindMap, private val profiles: Profiles, private val memories: MemoryRepository, private val saved: SavedItems, private val taught: TaughtTasks,
     private val phrases: Phrases, private val places: PlaceBook, private val routines: Routines, private val abilities: Abilities, private val settings: SettingsStore, engine: ChatEngine,
+    private val notes: app.ultron.assistant.core.notes.Notes, private val relatives: app.ultron.assistant.core.names.Relatives,
     private val habits: Habits, private val happenings: Happenings, private val character: Character, private val writing: app.ultron.assistant.core.mind.WritingStyle, private val rules: app.ultron.assistant.core.routine.IfThens, private val registry: ActionRegistry, private val texts: app.ultron.assistant.core.chat.SpokenTexts,
 ) : ViewModel() {
     val now = mind.now
@@ -141,6 +142,9 @@ class MindViewModel @Inject constructor(
         known.value = if (person.kind == app.ultron.assistant.core.profile.ProfileKind.KID) listOf(known(R.string.settings_memory, memories.allNow().map { it.text }, "")) else listOf(
             known(R.string.profiles, listOf(person.name).filter { it.isNotEmpty() }, SettingsRoute.PROFILES),
             known(R.string.settings_memory, memories.allNow().map { it.text }, SettingsRoute.MEMORY),
+            known(R.string.notes_title, notes.allNow().map { it.text }, "notes"),
+            known(R.string.who_title, relatives.all.first().map { "${if (screenHebrew()) it.key.hebrew else it.key.english} = ${it.value}" }, "relatives"),
+            known(R.string.diary_title, notes.pages().map { it.text.lineSequence().first() }, "diary"),
             known(R.string.saved_title, saved.allNow().map { it.title }, "saved"),
             known(R.string.taught_title, taught.all.first { it != null }.orEmpty().map { it.name }, "taught"),
             known(R.string.abilities_title, abilities.all.value.map { it.name }, "abilities"),
@@ -190,6 +194,7 @@ class MindViewModel @Inject constructor(
     fun forget(habit: Habit) = viewModelScope.launch { habits.delete(habit) }
     fun forget(event: Happening) = viewModelScope.launch { happenings.delete(event) }
 
+    private fun screenHebrew() = texts.screenLanguage == Language.HEBREW
     private fun known(@StringRes title: Int, all: List<String>, route: String) = Known(title, all.take(3), all.size, route)
 
     fun delete(deed: Deed) = viewModelScope.launch { mind.delete(deed.id) }

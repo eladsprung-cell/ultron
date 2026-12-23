@@ -60,6 +60,8 @@ interface AlertBox {
     /** The last place the phone knew anyway. Nothing is measured for it. Null without the permission. */
     fun lastPlace(): Pair<Double, Double>?
     fun inCall(): Boolean
+    /** The app shows that something is going on, such as a download. */
+    fun busy(app: String): Boolean = false
     /** Looks again at this time. Up to an hour ahead, so it need not be exact unless [exact]. */
     fun lookAgain(at: Long, exact: Boolean)
     fun stopLooking()
@@ -67,7 +69,8 @@ interface AlertBox {
     fun calendarChanges(): Flow<Unit>
 }
 
-class AndroidAlertBox @Inject constructor(@param:ApplicationContext private val context: Context) : AlertBox {
+class AndroidAlertBox @Inject constructor(@param:ApplicationContext private val context: Context, private val alerts: app.ultron.assistant.core.messages.AndroidAlerts) : AlertBox {
+    override fun busy(app: String) = alerts.busy(app)
     private val notifications = context.getSystemService(NotificationManager::class.java)
 
     override fun batteryLeft(): Int? {
@@ -140,6 +143,7 @@ class Proactive @Inject constructor(
     private val happenings: app.ultron.assistant.core.mind.Happenings? = null,
     private val driving: app.ultron.assistant.core.drive.DrivingState? = null,
     private val quiet: dagger.Lazy<app.ultron.assistant.core.messages.SmartQuiet>? = null,
+    private val diary: dagger.Lazy<app.ultron.assistant.core.notes.DiaryBook>? = null,
 ) {
     /** What was already said, with the time. */
     private val said = context.getSharedPreferences("proactive", Context.MODE_PRIVATE)
@@ -147,17 +151,18 @@ class Proactive @Inject constructor(
 
     /** Looks when an alert is turned on or changed, and when a meeting is added. Otherwise a meeting in half an hour could be missed. */
     @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
-    suspend fun keepWatch() = settings.settings.map { listOf(it.alertMeetings, it.alertBattery, it.alertFlights, it.meetingMinutes, it.batteryLevel, it.shabbatMode, it.askHow, it.smartQuiet) }.distinctUntilChanged()
+    suspend fun keepWatch() = settings.settings.map { listOf(it.alertMeetings, it.alertBattery, it.alertFlights, it.meetingMinutes, it.batteryLevel, it.shabbatMode, it.askHow, it.smartQuiet, it.diary) }.distinctUntilChanged()
         .flatMapLatest { wanted -> if (wanted[0] == true && device.isGranted(AppPermission.CALENDAR)) box.calendarChanges().debounce(3_000).onStart { emit(Unit) } else flowOf(Unit) }
         .collect { look() }
 
     suspend fun look() = lock.withLock {
         val set = settings.current()
         // With all alerts off, the phone need not wake up for them.
-        if (!set.alertMeetings && !set.alertBattery && !set.alertFlights && !set.shabbatMode && !set.askHow && (quiet?.get()?.next ?: 0L) == 0L) return@withLock box.stopLooking()
+        if (!set.alertMeetings && !set.alertBattery && !set.alertFlights && !set.shabbatMode && !set.askHow && !set.diary && (quiet?.get()?.next ?: 0L) == 0L) return@withLock box.stopLooking()
         val time = LocalDateTime.ofInstant(Instant.ofEpochMilli(now.millis()), ZoneId.systemDefault())
         var next = time.plusHours(1)
         var exact = false
+        diary?.get()?.write(texts.screenLanguage)
         quiet?.get()?.let {
             it.due()?.let { said ->
                 box.show("held", said.inLanguage(texts.screenLanguage), sound = goodMoment(), open = "held")

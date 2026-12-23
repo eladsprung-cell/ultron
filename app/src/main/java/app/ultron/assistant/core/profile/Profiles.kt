@@ -67,6 +67,7 @@ class Profiles @Inject constructor(
     private val deeds: Lazy<app.ultron.assistant.core.mind.DeedDao>? = null,
     private val habits: Lazy<app.ultron.assistant.core.mind.HabitDao>? = null,
     private val styles: Lazy<app.ultron.assistant.core.mind.StyleDao>? = null,
+    private val notes: Lazy<app.ultron.assistant.core.notes.NoteDao>? = null,
     private val ifThens: Lazy<app.ultron.assistant.core.routine.IfThenDao>? = null,
     private val traits: Lazy<app.ultron.assistant.core.mind.TraitDao>? = null,
     private val happenings: Lazy<app.ultron.assistant.core.mind.HappeningDao>? = null,
@@ -127,7 +128,7 @@ class Profiles @Inject constructor(
     }
 
     /** A guest leaves nothing behind. */
-    private suspend fun forgetGuest() { chats.deleteProfile(GUEST); memories.deleteProfile(GUEST); saved.get().deleteProfile(GUEST); abilities?.get()?.deleteProfile(GUEST); unable?.get()?.deleteProfile(GUEST); phrases?.get()?.let { it.deleteShortcuts(GUEST); it.deleteAllMissed(GUEST) }; deeds?.get()?.deleteProfile(GUEST) }
+    private suspend fun forgetGuest() { chats.deleteProfile(GUEST); memories.deleteProfile(GUEST); saved.get().deleteProfile(GUEST); abilities?.get()?.deleteProfile(GUEST); unable?.get()?.deleteProfile(GUEST); phrases?.get()?.let { it.deleteShortcuts(GUEST); it.deleteAllMissed(GUEST) }; deeds?.get()?.deleteProfile(GUEST); notes?.get()?.deleteProfile(GUEST) }
 
     suspend fun delete(id: Int) {
         if (id == OWNER || id == GUEST) return
@@ -146,6 +147,7 @@ class Profiles @Inject constructor(
         traits?.get()?.deleteProfile(id)
         ifThens?.get()?.deleteProfile(id)
         styles?.get()?.deleteProfile(id)
+        notes?.get()?.deleteProfile(id)
         settings.get().forget(id)
     }
 

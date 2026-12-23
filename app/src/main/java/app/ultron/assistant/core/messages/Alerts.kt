@@ -59,6 +59,12 @@ class AndroidAlerts @Inject constructor(@param:ApplicationContext private val co
     internal var service: NotificationListenerService? = null
     private var replies = emptyMap<String, Notification.Action>()
 
+    /** Without the permission for notifications nobody knows, so it is asked about. */
+    fun busy(app: String): Boolean {
+        val all = try { service?.activeNotifications } catch (_: SecurityException) { null } ?: return true
+        return all.any { it.packageName == app && (it.isOngoing || it.notification.extras.getInt(Notification.EXTRA_PROGRESS_MAX) > 0) }
+    }
+
     internal fun refresh(all: Array<StatusBarNotification>) {
         val useful = all.filter { !it.isOngoing && it.notification.flags and Notification.FLAG_GROUP_SUMMARY == 0 && it.packageName != context.packageName }
         replies = useful.mapNotNull { item -> item.notification.replyAction()?.let { item.key to it } }.toMap()

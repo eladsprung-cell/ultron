@@ -75,7 +75,7 @@ data class BackupContents(val date: String, val memories: Int, val lists: Int, v
 /** Memory, saved things without their pictures, lists, routines, places, people and settings. Never keys, smart home tokens, voices, messages or chats. */
 class Backup @Inject constructor(
     private val memories: MemoryDao, private val lists: ListDao, private val routineDao: RoutineDao, private val routines: Routines,
-    private val places: PlaceBook, private val profiles: Profiles, private val settings: DataStore<Preferences>, private val saved: SavedDao, private val taught: app.ultron.assistant.core.teach.TaughtDao, private val abilities: app.ultron.assistant.core.general.AbilityDao, private val phrases: app.ultron.assistant.core.command.PhraseDao,
+    private val places: PlaceBook, private val profiles: Profiles, private val settings: DataStore<Preferences>, private val saved: SavedDao, private val taught: app.ultron.assistant.core.teach.TaughtDao, private val abilities: app.ultron.assistant.core.general.AbilityDao, private val phrases: app.ultron.assistant.core.command.PhraseDao, private val notes: app.ultron.assistant.core.notes.NoteDao? = null,
 ) {
     suspend fun create(password: String): ByteArray = withContext(Dispatchers.Default) { BackupFile.seal(json().toString(), password) }
 
@@ -90,6 +90,7 @@ class Backup @Inject constructor(
             .put("taught", array(taught.allNow()) { JSONObject().put("name", it.name).put("steps", it.steps).put("approved", it.approved) })
             .put("abilities", array(abilities.everyone().filter { it.profile != GUEST }) { JSONObject().put("name", it.name).put("steps", it.steps).put("profile", it.profile) })
             .put("shortcuts", array(phrases.everyone().filter { it.profile != GUEST }) { JSONObject().put("said", it.said).put("means", it.means).put("profile", it.profile) })
+            .put("notes", array(notes?.everyone().orEmpty().filter { it.profile != GUEST }) { JSONObject().put("topic", it.topic).put("text", it.text).put("at", it.at).put("diary", it.diary).put("profile", it.profile) })
             .put("lists", JSONArray(lists.listsNow().map { it.name }))
             .put("items", array(lists.items().first()) { JSONObject().put("list", it.list).put("text", it.text).put("done", it.done) })
             .put("routines", array(routineDao.allNow()) { JSONObject().put("name", it.name).put("trigger", it.trigger).put("steps", it.steps).put("on", it.enabled) })
@@ -131,6 +132,7 @@ class Backup @Inject constructor(
         if (json.has("taught")) all("taught").forEach { it.getString("name"); it.getString("steps"); it.getBoolean("approved") }
         if (json.has("shortcuts")) all("shortcuts").forEach { it.getString("said"); it.getString("means"); it.getInt("profile") }
         if (json.has("abilities")) all("abilities").forEach { it.getString("name"); it.getString("steps"); it.getInt("profile") }
+        if (json.has("notes")) all("notes").forEach { it.getString("topic"); it.getString("text"); it.getLong("at"); it.getBoolean("diary"); it.getInt("profile") }
         json.getJSONArray("lists").let { names -> repeat(names.length()) { names.getString(it) } }
         all("items").forEach { it.getString("list"); it.getString("text"); it.getBoolean("done") }
         all("routines").forEach { it.getString("name"); it.getString("trigger"); it.getString("steps"); it.getBoolean("on") }
@@ -149,6 +151,7 @@ class Backup @Inject constructor(
             taught.allNow().forEach { taught.delete(it.id) }
             phrases.everyone().forEach { phrases.deleteShortcut(it.id) }
             abilities.everyone().forEach { abilities.delete(it.id) }
+            notes?.everyone()?.forEach { notes.delete(it.id) }
             lists.items().first().forEach { lists.delete(it.id) }
             lists.listsNow().forEach { lists.deleteList(it.name) }
             routineDao.allNow().forEach { routines.delete(it.id) }
@@ -184,6 +187,11 @@ class Backup @Inject constructor(
         if (json.has("shortcuts")) all("shortcuts").forEach { one ->
             val shortcut = app.ultron.assistant.core.command.Shortcut(said = one.getString("said"), means = one.getString("means"), profile = people[one.getInt("profile")] ?: return@forEach)
             if (taughtWords.add(shortcut.profile to shortcut.said)) phrases.add(shortcut)
+        }
+        val noted = notes?.everyone().orEmpty().map { Triple(it.profile, it.at, it.text) }.toMutableSet()
+        if (json.has("notes")) all("notes").forEach { one ->
+            val note = app.ultron.assistant.core.notes.Note(profile = people[one.getInt("profile")] ?: return@forEach, topic = one.getString("topic"), text = one.getString("text"), at = one.getLong("at"), diary = one.getBoolean("diary"))
+            if (noted.add(Triple(note.profile, note.at, note.text))) notes?.add(note)
         }
         // Backups made before version 2.1 have no abilities.
         val able = abilities.everyone().map { it.profile to it.name }.toMutableSet()

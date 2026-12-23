@@ -159,6 +159,15 @@ data class UltronSettings(
     val ownPersona: String? = null,
     val subtitles: Boolean = false,
     val subtitleSize: Float = 1f,
+    val notebook: Boolean = false,
+    val notesToCloud: Boolean = false,
+    val followReminders: Boolean = false,
+    val followMinutes: Int = 60,
+    val whosWho: Boolean = false,
+    val relatives: String = "",
+    val diary: Boolean = false,
+    val diaryToCloud: Boolean = false,
+    val closeApps: Boolean = false,
     val filesVoice: Boolean = false,
     /** Month and day, such as "03-05". */
     val birthday: String? = null,
@@ -316,6 +325,15 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             put(ownText(OWN_PERSONA), new.ownPersona)
             saved[SUBTITLES] = new.subtitles
             saved[SUBTITLE_SIZE] = new.subtitleSize
+            saved[NOTEBOOK] = new.notebook
+            saved[NOTES_TO_CLOUD] = new.notesToCloud
+            saved[FOLLOW_REMINDERS] = new.followReminders
+            saved[FOLLOW_MINUTES] = new.followMinutes
+            saved[WHOS_WHO] = new.whosWho
+            saved[ownText(RELATIVES)] = new.relatives
+            saved[DIARY] = new.diary
+            saved[DIARY_TO_CLOUD] = new.diaryToCloud
+            saved[CLOSE_APPS] = new.closeApps
             saved[FILES_VOICE] = new.filesVoice
             put(ownText(BIRTHDAY), new.birthday)
             saved[SOUNDS] = new.sounds
@@ -446,6 +464,15 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             ownPersona = saved[ownText(OWN_PERSONA)],
             subtitles = saved[SUBTITLES] ?: defaults.subtitles,
             subtitleSize = saved[SUBTITLE_SIZE] ?: defaults.subtitleSize,
+            notebook = saved[NOTEBOOK] ?: defaults.notebook,
+            notesToCloud = saved[NOTES_TO_CLOUD] ?: defaults.notesToCloud,
+            followReminders = saved[FOLLOW_REMINDERS] ?: defaults.followReminders,
+            followMinutes = saved[FOLLOW_MINUTES] ?: defaults.followMinutes,
+            whosWho = saved[WHOS_WHO] ?: defaults.whosWho,
+            relatives = saved[ownText(RELATIVES)] ?: defaults.relatives,
+            diary = saved[DIARY] ?: defaults.diary,
+            diaryToCloud = saved[DIARY_TO_CLOUD] ?: defaults.diaryToCloud,
+            closeApps = saved[CLOSE_APPS] ?: defaults.closeApps,
             filesVoice = saved[FILES_VOICE] ?: defaults.filesVoice,
             celebrations = saved[CELEBRATIONS] ?: defaults.celebrations,
             birthday = saved[ownText(BIRTHDAY)],
@@ -529,6 +556,15 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val OWN_PERSONA = stringPreferencesKey("own_persona")
         val SUBTITLES = booleanPreferencesKey("subtitles")
         val SUBTITLE_SIZE = floatPreferencesKey("subtitle_size")
+        val NOTEBOOK = booleanPreferencesKey("notebook")
+        val NOTES_TO_CLOUD = booleanPreferencesKey("notes_to_cloud")
+        val FOLLOW_REMINDERS = booleanPreferencesKey("follow_reminders")
+        val FOLLOW_MINUTES = intPreferencesKey("follow_minutes")
+        val WHOS_WHO = booleanPreferencesKey("whos_who")
+        val RELATIVES = stringPreferencesKey("relatives")
+        val DIARY = booleanPreferencesKey("diary")
+        val DIARY_TO_CLOUD = booleanPreferencesKey("diary_to_cloud")
+        val CLOSE_APPS = booleanPreferencesKey("close_apps")
         val FILES_VOICE = booleanPreferencesKey("files_voice")
         val CELEBRATIONS = booleanPreferencesKey("celebrations")
         val BIRTHDAY = stringPreferencesKey("birthday")

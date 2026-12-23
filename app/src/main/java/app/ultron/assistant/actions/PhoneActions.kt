@@ -189,7 +189,12 @@ class ScreenActions @Inject constructor(
         button("open_quick_settings", "פתיחת ההגדרות המהירות", "Opens the quick settings panel", AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS, LocalizedText("הלוח המהיר פתוח.", "The quick panel is open."), unlock = false),
         button("close_shade", "סגירת חלונית ההתראות", "Closes the notification panel", AccessibilityService.GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE, LocalizedText("סגרתי.", "Closed."), unlock = false),
         button("lock_phone", "נעילת הטלפון", "Locks the phone and turns the screen off", AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN, LocalizedText("נועל.", "Locking."), unlock = false),
-        button("take_screenshot", "צילום מסך", "Takes a screenshot", AccessibilityService.GLOBAL_ACTION_TAKE_SCREENSHOT, LocalizedText("צילמתי את המסך.", "Screenshot taken.")),
+        action("take_screenshot", "צילום מסך", "Takes a screenshot", permissions = needed, unlock = true) {
+            val view = app.ultron.assistant.core.control.AndroidScreen(context, screen).glance()
+            val no = view?.let { app.ultron.assistant.core.control.Safety.screen(it, context.packageName) }
+            if (no == app.ultron.assistant.core.control.Block.SECRET || no == app.ultron.assistant.core.control.Block.MONEY) failed("את המסך הזה אני לא מצלם: יש בו סיסמה, כניסה או תשלום.", "I do not take a picture of this screen: it has a password, a login or a payment.")
+            else if (screen.global(AccessibilityService.GLOBAL_ACTION_TAKE_SCREENSHOT)) done("צילמתי את המסך.", "Screenshot taken.") else Refused
+        },
         button("power_menu", "תפריט הכיבוי", "Opens the menu with power off and restart. The user chooses there", AccessibilityService.GLOBAL_ACTION_POWER_DIALOG, LocalizedText("פתחתי את תפריט הכיבוי. אפליקציות לא יכולות לכבות לבד.", "I opened the power menu. Apps cannot switch the phone off by themselves."), unlock = false),
         button("split_screen", "מסך מפוצל", "Starts or ends split screen", AccessibilityService.GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN, LocalizedText("החלפתי את המסך המפוצל.", "Split screen switched.")),
         action(

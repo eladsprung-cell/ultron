@@ -1,0 +1,266 @@
+# The notebook, who is who, reminders that come back, and closing apps.
+let write = (תרשום|תרשמי|רשום|רשמי|תכתוב|תכתבי|כתוב|כתבי)
+
+[note_add]
+en (note|write down|save) (an|this|the|my) (idea|thought) (for|about) {topic:name} (that|saying) {text:text}
+en (note|write down|save) (an|this|the|my) (idea|thought) {text:text}
+en new idea {text:text}
+he <write> [לי] רעיון (על|בנושא|בשביל) {topic:name} (ש|שאומר) {text:text}
+he <write> [לי] רעיון {text:text}
+he רעיון חדש {text:text}
+
+[note_read]
+en (what are|what were|read|read me|show|show me) my (ideas|notes)
+en (what are|what were|read|read me|show|show me) my (ideas|notes) (for|about|on) [the] {topic:name}
+en (what are|what were|read|read me|show|show me) my {topic:name} ideas
+he (מה|מה היו|תקריא לי את|תקריאי לי את|תקריא את|תראה לי את|תראי לי את) הרעיונות שלי
+he (מה|מה היו|תקריא לי את|תקריאי לי את|תקריא את|תראה לי את|תראי לי את) הרעיונות שלי (על|בנושא) {topic:name}
+he (מה|מה היו|תקריא לי את|תקריאי לי את|תקריא את|תראה לי את|תראי לי את) הרעיונות שלי ל{topic:name}
+he איזה רעיונות היו לי (על|בנושא) {topic:name}
+he איזה רעיונות היו לי ל{topic:name}
+
+[note_topic_rename]
+en rename [the] topic {topic:name} to {to:text}
+en merge [the] topic {topic:name} (into|with) {to:text}
+he (תשנה|תשני|שנה|שני) את (הנושא|שם הנושא) {topic:name} ל{to:text}
+he (תאחד|תאחדי|אחד|אחדי|תמזג|תמזגי) את הנושא {topic:name} עם {to:text}
+
+[note_share]
+en (send|share) my {topic:name} (ideas|notes) [to myself]
+he (תשלח|תשלחי|שלח|שלחי|תשתף|תשתפי) [לי|לעצמי] את הרעיונות (על|בנושא) {topic:name} [לעצמי]
+he (תשלח|תשלחי|שלח|שלחי|תשתף|תשתפי) [לי|לעצמי] את הרעיונות ל{topic:name} [לעצמי]
+
+[diary_read]
+en (read|read me|show me) your diary
+en what did you write in your diary
+he (תקריא|תקריאי|תקריא לי|תקריאי לי) (מהיומן שלך|את היומן שלך)
+he מה כתבת ביומן שלך
+
+[reminder_done]
+en (i did it|already did it|mark it done|mark it as done|mark the reminder as done|stop asking|stop asking about it|stop reminding me)
+he (עשיתי|עשיתי את זה|כבר עשיתי|סיימתי עם זה|סמן שבוצע|תסמן שבוצע|תסמני שבוצע|תפסיק לשאול|תפסיקי לשאול|תפסיק להזכיר לי|תפסיקי להזכיר לי)
+
+[reminder_evening]
+en (move|postpone|push) it to (the|this) evening
+en remind me (again|) (in the|this) evening
+he (תדחה|תדחי|לדחות|תעביר|תעבירי) [את זה] לערב
+
+[apps_close_all]
+en (close|quit|kill) (all|all the|all my|every) (apps|app|applications)
+he (תסגור|תסגרי|סגור|סגרי|לסגור) את כל האפליקציות
+he (תסגור|תסגרי|סגור|סגרי) את כל מה שפתוח
+
+[app_close]
+en (close|quit|kill|exit) [the app] {app:name}
+he (תסגור|תסגרי|סגור|סגרי) את [האפליקציה] {app:name}
+
+[who_forget]
+-> relation=brother
+en forget who my (brother|bro) is
+he (תשכח|תשכחי) מי זה (אח|האח) שלי
+-> relation=sister
+en forget who my (sister|sis) is
+he (תשכח|תשכחי) מי זה (אחות|האחות) שלי
+-> relation=mother
+en forget who my (mother|mom|mum) is
+he (תשכח|תשכחי) מי זה (אמא|אימא) שלי
+-> relation=father
+en forget who my (father|dad) is
+he (תשכח|תשכחי) מי זה אבא שלי
+-> relation=wife
+en forget who my wife is
+he (תשכח|תשכחי) מי זה (אישה|האישה) שלי
+-> relation=husband
+en forget who my husband is
+he (תשכח|תשכחי) מי זה (בעל|הבעל) שלי
+-> relation=girlfriend
+en forget who my girlfriend is
+he (תשכח|תשכחי) מי זה (חברה|החברה) שלי
+-> relation=boyfriend
+en forget who my boyfriend is
+he (תשכח|תשכחי) מי זה (בן זוג|בן הזוג) שלי
+-> relation=partner
+en forget who my partner is
+he (תשכח|תשכחי) מי זה (בת זוג|בת הזוג) שלי
+-> relation=son
+en forget who my son is
+he (תשכח|תשכחי) מי זה (בן|הבן) שלי
+-> relation=daughter
+en forget who my daughter is
+he (תשכח|תשכחי) מי זה (בת|הבת) שלי
+-> relation=grandmother
+en forget who my (grandmother|grandma) is
+he (תשכח|תשכחי) מי זה סבתא שלי
+-> relation=grandfather
+en forget who my (grandfather|grandpa) is
+he (תשכח|תשכחי) מי זה סבא שלי
+-> relation=aunt
+en forget who my aunt is
+he (תשכח|תשכחי) מי זה (דודה|הדודה) שלי
+-> relation=uncle
+en forget who my uncle is
+he (תשכח|תשכחי) מי זה (דוד|הדוד) שלי
+-> relation=cousin
+en forget who my cousin is
+he (תשכח|תשכחי) מי זה (בן דוד|בת דודה|בן הדוד|בת הדודה) שלי
+-> relation=boss
+en forget who my (boss|manager) is
+he (תשכח|תשכחי) מי זה (בוס|הבוס|בוסית|הבוסית|מנהל|המנהל|מנהלת|המנהלת) שלי
+-> relation=teacher
+en forget who my teacher is
+he (תשכח|תשכחי) מי זה (מורה|המורה) שלי
+-> relation=doctor
+en forget who my doctor is
+he (תשכח|תשכחי) מי זה (רופא|הרופא|רופאה|הרופאה) שלי
+-> relation=best friend
+en forget who my best friend is
+he (תשכח|תשכחי) מי זה (החבר הכי טוב|החברה הכי טובה) שלי
+-> relation=neighbor
+en forget who my (neighbor|neighbour) is
+he (תשכח|תשכחי) מי זה (שכן|השכן|שכנה|השכנה) שלי
+-> relation=roommate
+en forget who my (roommate|flatmate) is
+he (תשכח|תשכחי) מי זה (שותף|השותף|שותפה|השותפה) שלי
+-> relation=landlord
+en forget who my (landlord|landlady) is
+he (תשכח|תשכחי) מי זה (בעל הבית|בעל הדירה|בעלת הדירה) שלי
+
+[who_is]
+-> relation=brother
+en my (brother|bro) is [called|named] {contact:name}
+en {contact:name} is my (brother|bro)
+he ((אח|האח) שלי|אחי) (זה|זאת|זו|הוא|היא|נקרא|נקראת) {contact:name}
+he {contact:name} (זה|זאת|זו|הוא|היא) ((אח|האח) שלי|אחי)
+
+-> relation=sister
+en my (sister|sis) is [called|named] {contact:name}
+en {contact:name} is my (sister|sis)
+he ((אחות|האחות) שלי|אחותי) (זה|זאת|זו|הוא|היא|נקרא|נקראת) {contact:name}
+he {contact:name} (זה|זאת|זו|הוא|היא) ((אחות|האחות) שלי|אחותי)
+
+-> relation=mother
+en my (mother|mom|mum) is [called|named] {contact:name}
+en {contact:name} is my (mother|mom|mum)
+he (אמא|אימא) שלי (זה|זאת|זו|הוא|היא|נקרא|נקראת) {contact:name}
+he {contact:name} (זה|זאת|זו|הוא|היא) (אמא|אימא) שלי
+
+-> relation=father
+en my (father|dad) is [called|named] {contact:name}
+en {contact:name} is my (father|dad)
+he אבא שלי (זה|זאת|זו|הוא|היא|נקרא|נקראת) {contact:name}
+he {contact:name} (זה|זאת|זו|הוא|היא) אבא שלי
+
+-> relation=wife
+en my wife is [called|named] {contact:name}
+en {contact:name} is my wife
+he ((אישה|האישה) שלי|אשתי) (זה|זאת|זו|הוא|היא|נקרא|נקראת) {contact:name}
+he {contact:name} (זה|זאת|זו|הוא|היא) ((אישה|האישה) שלי|אשתי)
+
+-> relation=husband
+en my husband is [called|named] {contact:name}
+en {contact:name} is my husband
+he ((בעל|הבעל) שלי|בעלי) (זה|זאת|זו|הוא|היא|נקרא|נקראת) {contact:name}
+he {contact:name} (זה|זאת|זו|הוא|היא) ((בעל|הבעל) שלי|בעלי)
+
+-> relation=girlfriend
+en my girlfriend is [called|named] {contact:name}
+en {contact:name} is my girlfriend
+he (חברה|החברה) שלי (זה|זאת|זו|הוא|היא|נקרא|נקראת) {contact:name}
+he {contact:name} (זה|זאת|זו|הוא|היא) (חברה|החברה) שלי
+
+-> relation=boyfriend
+en my boyfriend is [called|named] {contact:name}
+en {contact:name} is my boyfriend
+he (בן זוג|בן הזוג) שלי (זה|זאת|זו|הוא|היא|נקרא|נקראת) {contact:name}
+he {contact:name} (זה|זאת|זו|הוא|היא) (בן זוג|בן הזוג) שלי
+
+-> relation=partner
+en my partner is [called|named] {contact:name}
+en {contact:name} is my partner
+he (בת זוג|בת הזוג) שלי (זה|זאת|זו|הוא|היא|נקרא|נקראת) {contact:name}
+he {contact:name} (זה|זאת|זו|הוא|היא) (בת זוג|בת הזוג) שלי
+
+-> relation=son
+en my son is [called|named] {contact:name}
+en {contact:name} is my son
+he (בן|הבן) שלי (זה|זאת|זו|הוא|היא|נקרא|נקראת) {contact:name}
+he {contact:name} (זה|זאת|זו|הוא|היא) (בן|הבן) שלי
+
+-> relation=daughter
+en my daughter is [called|named] {contact:name}
+en {contact:name} is my daughter
+he (בת|הבת) שלי (זה|זאת|זו|הוא|היא|נקרא|נקראת) {contact:name}
+he {contact:name} (זה|זאת|זו|הוא|היא) (בת|הבת) שלי
+
+-> relation=grandmother
+en my (grandmother|grandma) is [called|named] {contact:name}
+en {contact:name} is my (grandmother|grandma)
+he סבתא שלי (זה|זאת|זו|הוא|היא|נקרא|נקראת) {contact:name}
+he {contact:name} (זה|זאת|זו|הוא|היא) סבתא שלי
+
+-> relation=grandfather
+en my (grandfather|grandpa) is [called|named] {contact:name}
+en {contact:name} is my (grandfather|grandpa)
+he סבא שלי (זה|זאת|זו|הוא|היא|נקרא|נקראת) {contact:name}
+he {contact:name} (זה|זאת|זו|הוא|היא) סבא שלי
+
+-> relation=aunt
+en my aunt is [called|named] {contact:name}
+en {contact:name} is my aunt
+he (דודה|הדודה) שלי (זה|זאת|זו|הוא|היא|נקרא|נקראת) {contact:name}
+he {contact:name} (זה|זאת|זו|הוא|היא) (דודה|הדודה) שלי
+
+-> relation=uncle
+en my uncle is [called|named] {contact:name}
+en {contact:name} is my uncle
+he (דוד|הדוד) שלי (זה|זאת|זו|הוא|היא|נקרא|נקראת) {contact:name}
+he {contact:name} (זה|זאת|זו|הוא|היא) (דוד|הדוד) שלי
+
+-> relation=cousin
+en my cousin is [called|named] {contact:name}
+en {contact:name} is my cousin
+he (בן דוד|בת דודה|בן הדוד|בת הדודה) שלי (זה|זאת|זו|הוא|היא|נקרא|נקראת) {contact:name}
+he {contact:name} (זה|זאת|זו|הוא|היא) (בן דוד|בת דודה|בן הדוד|בת הדודה) שלי
+
+-> relation=boss
+en my (boss|manager) is [called|named] {contact:name}
+en {contact:name} is my (boss|manager)
+he (בוס|הבוס|בוסית|הבוסית|מנהל|המנהל|מנהלת|המנהלת) שלי (זה|זאת|זו|הוא|היא|נקרא|נקראת) {contact:name}
+he {contact:name} (זה|זאת|זו|הוא|היא) (בוס|הבוס|בוסית|הבוסית|מנהל|המנהל|מנהלת|המנהלת) שלי
+
+-> relation=teacher
+en my teacher is [called|named] {contact:name}
+en {contact:name} is my teacher
+he (מורה|המורה) שלי (זה|זאת|זו|הוא|היא|נקרא|נקראת) {contact:name}
+he {contact:name} (זה|זאת|זו|הוא|היא) (מורה|המורה) שלי
+
+-> relation=doctor
+en my doctor is [called|named] {contact:name}
+en {contact:name} is my doctor
+he (רופא|הרופא|רופאה|הרופאה) שלי (זה|זאת|זו|הוא|היא|נקרא|נקראת) {contact:name}
+he {contact:name} (זה|זאת|זו|הוא|היא) (רופא|הרופא|רופאה|הרופאה) שלי
+
+-> relation=best friend
+en my best friend is [called|named] {contact:name}
+en {contact:name} is my best friend
+he (החבר הכי טוב|החברה הכי טובה) שלי (זה|זאת|זו|הוא|היא|נקרא|נקראת) {contact:name}
+he {contact:name} (זה|זאת|זו|הוא|היא) (החבר הכי טוב|החברה הכי טובה) שלי
+
+-> relation=neighbor
+en my (neighbor|neighbour) is [called|named] {contact:name}
+en {contact:name} is my (neighbor|neighbour)
+he (שכן|השכן|שכנה|השכנה) שלי (זה|זאת|זו|הוא|היא|נקרא|נקראת) {contact:name}
+he {contact:name} (זה|זאת|זו|הוא|היא) (שכן|השכן|שכנה|השכנה) שלי
+
+-> relation=roommate
+en my (roommate|flatmate) is [called|named] {contact:name}
+en {contact:name} is my (roommate|flatmate)
+he (שותף|השותף|שותפה|השותפה) שלי (זה|זאת|זו|הוא|היא|נקרא|נקראת) {contact:name}
+he {contact:name} (זה|זאת|זו|הוא|היא) (שותף|השותף|שותפה|השותפה) שלי
+
+-> relation=landlord
+en my (landlord|landlady) is [called|named] {contact:name}
+en {contact:name} is my (landlord|landlady)
+he (בעל הבית|בעל הדירה|בעלת הדירה) שלי (זה|זאת|זו|הוא|היא|נקרא|נקראת) {contact:name}
+he {contact:name} (זה|זאת|זו|הוא|היא) (בעל הבית|בעל הדירה|בעלת הדירה) שלי
+

@@ -50,6 +50,13 @@ class Scheduler @Inject constructor(
         return save(Scheduled(kind = kind, label = label, local = next.toString(), at = next.toMillis(), days = days.sorted().joinToString(",") { it.name }))
     }
 
+    /** A reminder without an answer comes back. [times] counts how often it did. */
+    suspend fun follow(label: String, times: Int, minutes: Long): Scheduled {
+        val time = localNow().plusMinutes(minutes)
+        return save(Scheduled(kind = Kind.REMINDER, label = label, local = time.toString(), at = time.toMillis(), followed = times))
+    }
+    suspend fun stopFollowing(label: String) = dao.allNow().filter { it.followed > 0 && it.label == label }.forEach { delete(it.id) }
+
     suspend fun pause(timer: Scheduled) = change(timer.copy(pausedMillis = timer.remaining(now.millis())))
     suspend fun resume(timer: Scheduled) = change(timer.copy(at = now.millis() + timer.remaining(now.millis()), pausedMillis = null))
     suspend fun addTime(timer: Scheduled, seconds: Long) = change(

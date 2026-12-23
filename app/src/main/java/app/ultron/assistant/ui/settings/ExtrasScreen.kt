@@ -108,6 +108,23 @@ fun ExtrasScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: Assistan
             }
         }
         Panel {
+            SwitchRow(R.string.notes_title, R.string.notes_note, settings.notebook) { on -> viewModel.change { it.copy(notebook = on) } }
+            BigButton(R.string.notes_open, enabled = settings.notebook) { open("notes") }
+            SwitchRow(R.string.who_title, R.string.who_note, settings.whosWho) { on -> viewModel.change { it.copy(whosWho = on) } }
+            BigButton(R.string.who_open, enabled = settings.whosWho) { open("relatives") }
+            SwitchRow(R.string.diary_title, R.string.diary_note, settings.diary) { on -> viewModel.change { it.copy(diary = on) } }
+            BigButton(R.string.diary_open, enabled = settings.diary) { open("diary") }
+        }
+        Panel {
+            SwitchRow(R.string.follow_title, R.string.follow_note, settings.followReminders) { on -> viewModel.change { it.copy(followReminders = on) } }
+            if (settings.followReminders) androidx.compose.foundation.layout.FlowRow(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                listOf(15 to R.string.follow_15, 60 to R.string.follow_60, 180 to R.string.follow_180).forEach { (minutes, name) ->
+                    androidx.compose.material3.FilterChip(settings.followMinutes == minutes, { viewModel.change { it.copy(followMinutes = minutes) } }, { androidx.compose.material3.Text(stringResource(name)) }, Modifier.heightIn(min = 48.dp))
+                }
+            }
+            SwitchRow(R.string.close_title, R.string.close_note, settings.closeApps) { on -> viewModel.change { it.copy(closeApps = on) } }
+        }
+        Panel {
             SwitchRow(R.string.talks_title, R.string.talks_note, settings.pastTalks) { on -> viewModel.change { it.copy(pastTalks = on) } }
         }
         Panel {

@@ -183,6 +183,10 @@ interface ActionsModule {
     @Binds @IntoSet fun mindActions(group: app.ultron.assistant.actions.MindActions): ActionGroup
     @Binds @IntoSet fun media(group: app.ultron.assistant.actions.MediaActions): ActionGroup
     @Binds @IntoSet fun dayPlan(group: app.ultron.assistant.actions.DayActions): ActionGroup
+    @Binds @IntoSet fun noteActions(group: app.ultron.assistant.actions.NoteActions): ActionGroup
+    @Binds @IntoSet fun whoActions(group: app.ultron.assistant.actions.WhoActions): ActionGroup
+    @Binds @IntoSet fun closeActions(group: app.ultron.assistant.actions.CloseActions): ActionGroup
+    @Binds @IntoSet fun followUpActions(group: app.ultron.assistant.actions.FollowUpActions): ActionGroup
     @Binds @IntoSet fun pastCalls(group: app.ultron.assistant.actions.PastActions): ActionGroup
     @Binds @IntoSet fun inCall(group: app.ultron.assistant.actions.InCallActions): ActionGroup
     @Binds @IntoSet fun talks(group: app.ultron.assistant.actions.TalkActions): ActionGroup
@@ -227,6 +231,7 @@ interface ServicesModule {
     @Binds fun phoneHearing(impl: app.ultron.assistant.core.offline.AndroidPhoneHearing): app.ultron.assistant.core.offline.PhoneHearing
     @Binds fun speaker(impl: AndroidSpeaker): Speaker
     @Binds fun contacts(impl: AndroidContacts): Contacts
+    @Binds fun closer(impl: app.ultron.assistant.core.control.AndroidAppCloser): app.ultron.assistant.core.control.AppCloser
     @Binds fun alarmClock(impl: AndroidAlarmClock): AlarmClock
     @Binds @Singleton fun textFields(impl: AndroidTextFields): TextFields
     @Binds fun sender(impl: AndroidSender): Sender
@@ -281,6 +286,7 @@ object StorageModule {
     @Provides fun saved(database: UltronDatabase) = database.saved()
     @Provides fun taught(database: UltronDatabase): app.ultron.assistant.core.teach.TaughtDao = database.taught()
     @Provides fun abilities(database: UltronDatabase) = database.abilities()
+    @Provides fun notes(database: UltronDatabase) = database.notes()
     @Provides fun phrases(database: UltronDatabase) = database.phrases()
     @Provides fun habits(database: UltronDatabase) = database.habits()
     @Provides fun styles(database: UltronDatabase) = database.styles()

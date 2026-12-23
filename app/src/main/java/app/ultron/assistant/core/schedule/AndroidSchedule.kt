@@ -110,13 +110,15 @@ class AndroidScheduleNotifier @Inject constructor(@ApplicationContext context: C
     }
 
     /** A reminder is a notification with a sound. Unlike an alarm, it does not keep ringing. */
-    fun remind(item: Scheduled) {
+    fun remind(item: Scheduled, follow: Boolean = false) {
         val context = app.inAppLanguage()
         manager.notify(
             tag(item.id) + "reminder", 0,
             builder(context).setContentTitle(item.title(context)).setContentText(context.getString(R.string.ring_reminder))
                 .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+                .apply { if (follow) addAction(0, context.getString(R.string.follow_done), action(item, RingReceiver.DONE)) }
                 .addAction(0, context.getString(R.string.ring_snooze), action(item, RingReceiver.SNOOZE))
+                .apply { if (follow) addAction(0, context.getString(R.string.follow_evening), action(item, RingReceiver.EVENING)) }
                 .build(),
         )
     }
@@ -181,6 +183,8 @@ fun clockText(millis: Long): String {
 class RingReceiver : BroadcastReceiver() {
     @Inject lateinit var scheduler: Scheduler
     @Inject lateinit var notifier: AndroidScheduleNotifier
+    @Inject lateinit var settings: dagger.Lazy<app.ultron.assistant.core.settings.SettingsStore>
+    @Inject lateinit var proactive: dagger.Lazy<app.ultron.assistant.core.routine.Proactive>
     @Inject @MainScope lateinit var scope: CoroutineScope
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -188,14 +192,35 @@ class RingReceiver : BroadcastReceiver() {
         val result = goAsync()
         scope.launch {
             try {
+                if (intent.action == DONE || intent.action == EVENING) {
+                    val label = intent.getStringExtra(AndroidScheduleNotifier.EXTRA_LABEL).orEmpty()
+                    notifier.hideReminder(id)
+                    scheduler.stopFollowing(label)
+                    if (intent.action == EVENING) {
+                        val now = scheduler.localNow()
+                        scheduler.plan(Kind.REMINDER, now.toLocalDate().atTime(19, 0).let { if (it > now) it else it.plusDays(1) }, label = label)
+                    }
+                    return@launch
+                }
                 if (intent.action == SNOOZE) {
                     notifier.hideReminder(id)
+                    scheduler.stopFollowing(intent.getStringExtra(AndroidScheduleNotifier.EXTRA_LABEL).orEmpty())
                     val later = scheduler.localNow().plusMinutes(10)
                     scheduler.plan(Kind.REMINDER, later, label = intent.getStringExtra(AndroidScheduleNotifier.EXTRA_LABEL).orEmpty())
                     return@launch
                 }
                 val item = scheduler.find(id)?.takeIf { it.enabled && it.pausedMillis == null } ?: return@launch
-                if (item.kind == Kind.REMINDER) notifier.remind(item)
+                if (item.kind == Kind.REMINDER) {
+                    // The settings can be read only after the first unlock. Before it, a reminder simply comes once.
+                    val open = context.getSystemService(UserManager::class.java).isUserUnlocked
+                    val now = if (open) settings.get().current() else null
+                    val follow = now?.followReminders == true && item.label.isNotBlank()
+                    if (item.followed > 0 && follow && !proactive.get().goodMoment()) scheduler.follow(item.label, item.followed, WAIT_MINUTES)
+                    else {
+                        notifier.remind(item, follow)
+                        if (follow && item.followed < MOST_FOLLOWED) scheduler.follow(item.label, item.followed + 1, now.followMinutes.toLong())
+                    }
+                }
                 else ContextCompat.startForegroundService(context, RingService.intent(context, item))
                 scheduler.fired(item)
             } finally {
@@ -204,7 +229,14 @@ class RingReceiver : BroadcastReceiver() {
         }
     }
 
-    companion object { const val SNOOZE = "app.ultron.assistant.SNOOZE_REMINDER" }
+    companion object {
+        const val SNOOZE = "app.ultron.assistant.SNOOZE_REMINDER"
+        const val DONE = "app.ultron.assistant.DONE_REMINDER"
+        const val EVENING = "app.ultron.assistant.EVENING_REMINDER"
+        private const val MOST_FOLLOWED = 2
+        /** At night, on Shabbat, in a call or while driving it waits, and that does not count. */
+        private const val WAIT_MINUTES = 60L
+    }
 }
 
 /** Sets everything again after a restart, an app update, or a change of time or time zone. */

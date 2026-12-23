@@ -33,6 +33,8 @@ data class Scheduled(
     val pausedMillis: Long? = null,
     val enabled: Boolean = true,
     val snoozed: Boolean = false,
+    /** How many times this reminder already came back without an answer. */
+    @androidx.room3.ColumnInfo(defaultValue = "0") val followed: Int = 0,
 ) {
     val repeatDays: Set<DayOfWeek>
         get() = days.split(',').filter { it.isNotBlank() }.map(DayOfWeek::valueOf).toSet()
@@ -73,7 +75,7 @@ interface ScheduleDao {
  * Kept apart from the main database, in storage that Android opens before the first unlock after a
  * restart. Otherwise an alarm could not ring until someone enters the PIN.
  */
-@Database(entities = [Scheduled::class], version = 1)
+@Database(entities = [Scheduled::class], version = 2, autoMigrations = [androidx.room3.AutoMigration(1, 2)])
 abstract class ScheduleDatabase : RoomDatabase() {
     abstract fun items(): ScheduleDao
 }

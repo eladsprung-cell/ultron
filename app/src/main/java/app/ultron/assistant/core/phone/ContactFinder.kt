@@ -14,9 +14,13 @@ data class ContactNumber(val name: String, val number: String, val type: String,
 /** Looks up phone numbers. Tests replace this with their own people. */
 interface Contacts {
     suspend fun all(): List<ContactNumber>
+    /** The contact that the user calls "my brother". */
+    suspend fun known(said: String): String? = null
 }
 
-class AndroidContacts @Inject constructor(@param:ApplicationContext private val context: Context) : Contacts {
+class AndroidContacts @Inject constructor(@param:ApplicationContext private val context: Context, private val relatives: app.ultron.assistant.core.names.Relatives) : Contacts {
+    override suspend fun known(said: String) = relatives.name(said)
+
     override suspend fun all(): List<ContactNumber> = withContext(Dispatchers.IO) {
         val columns = arrayOf(Phone.DISPLAY_NAME, Phone.NUMBER, Phone.TYPE, Phone.LABEL, Phone.IS_SUPER_PRIMARY)
         val found = mutableListOf<ContactNumber>()
@@ -41,7 +45,9 @@ fun asPhoneNumber(text: String): String? {
 /** The numbers that fit [wanted]. One entry per number, and only the default one of a person who has a default. */
 suspend fun Contacts.find(wanted: String): List<ContactNumber> {
     val people = all().groupBy { it.name }
-    return NameMatcher.find(wanted, people.keys.toList()) { listOf(it) }.flatMap { name ->
+    val known = known(wanted)
+    // The exact contact that was chosen, also when others have a similar name.
+    return (listOfNotNull(known?.takeIf(people::containsKey)).ifEmpty { NameMatcher.find(known ?: wanted, people.keys.toList()) { listOf(it) } }).flatMap { name ->
         val numbers = people.getValue(name).distinctBy { PhoneNumberUtils.stripSeparators(it.number).takeLast(9) }
         numbers.filter { it.isDefault }.take(1).ifEmpty { numbers }
     }
