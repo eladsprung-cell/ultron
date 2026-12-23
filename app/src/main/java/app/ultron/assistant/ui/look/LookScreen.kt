@@ -69,6 +69,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
+private val CALENDAR = Regex("""\b(?:to|in) (?:my|the) calendar\b|ליומן|ביומן""", RegexOption.IGNORE_CASE)
+
 data class LookHearing(val listening: Boolean = false, val heard: String = "", val error: SpeechError? = null)
 
 @HiltViewModel
@@ -81,7 +83,11 @@ class LookViewModel @Inject constructor(
     private val settings: SettingsStore,
     private val texts: SpokenTexts,
     private val saved: SavedItems,
+    private val events: app.ultron.assistant.core.look.PictureEvents,
 ) : ViewModel() {
+    /** True once the events of the picture are ready to be looked at. */
+    val calendar = MutableStateFlow(false)
+
     val state = talk.state
     val hearing = MutableStateFlow(LookHearing())
     val unreadable = MutableStateFlow(false)
@@ -104,6 +110,12 @@ class LookViewModel @Inject constructor(
     fun ask(question: String, aloud: Boolean) {
         asking?.cancel()
         asking = viewModelScope.launch {
+            val picture = talk.state.value.picture
+            if (picture != null && CALENDAR.containsMatchIn(question) && settings.current().pictureEvents) {
+                events.fromPicture(picture)
+                calendar.value = true
+                return@launch
+            }
             val language = Language.dominant(question) ?: texts.screenLanguage
             talk.ask(question, language)?.let { if (aloud || settings.current().speakTypedReplies) speaker.say(it) }
         }
@@ -148,10 +160,12 @@ class LookViewModel @Inject constructor(
 }
 
 @Composable
-fun LookScreen(onBack: () -> Unit, viewModel: LookViewModel = hiltViewModel()) {
+fun LookScreen(onBack: () -> Unit, openEvents: () -> Unit = {}, viewModel: LookViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val hearing by viewModel.hearing.collectAsStateWithLifecycle()
     val unreadable by viewModel.unreadable.collectAsStateWithLifecycle()
+    val calendar by viewModel.calendar.collectAsStateWithLifecycle()
+    LaunchedEffect(calendar) { if (calendar) { viewModel.calendar.value = false; openEvents() } }
     var noCamera by remember { mutableStateOf(false) }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { if (it) viewModel.taken() }
     val shoot = { noCamera = runCatching { camera.launch(viewModel.target()) }.isFailure }

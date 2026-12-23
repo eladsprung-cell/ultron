@@ -139,6 +139,12 @@ fun ExtrasScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: Assistan
             SwitchRow(R.string.sleep_title, R.string.sleep_note, settings.sleepTimer) { on -> viewModel.change { it.copy(sleepTimer = on) } }
             SwitchRow(R.string.myplace_title, R.string.myplace_note, settings.sendPlace) { on -> viewModel.change { it.copy(sendPlace = on) } }
             SwitchRow(R.string.pair_title, R.string.pair_note, settings.sideBySide) { on -> viewModel.change { it.copy(sideBySide = on) } }
+            SwitchRow(R.string.events_title, R.string.events_note, settings.pictureEvents) { on -> viewModel.change { it.copy(pictureEvents = on) } }
+            BigButton(R.string.events_title, enabled = settings.pictureEvents) { open("events") }
+            SwitchRow(R.string.whisper_title, R.string.whisper_note, settings.whisperMode) { on -> viewModel.change { it.copy(whisperMode = on) } }
+            if (settings.whisperMode) SwitchRow(R.string.whisper_night, R.string.whisper_night_note, settings.whisperNights) { on -> viewModel.change { it.copy(whisperNights = on) } }
+            SwitchRow(R.string.tilt_title, R.string.tilt_note, settings.coreTilt) { on -> viewModel.change { it.copy(coreTilt = on) } }
+            SwitchRow(R.string.cinema_title, R.string.cinema_note, settings.cinema) { on -> viewModel.change { it.copy(cinema = on) } }
             SwitchRow(R.string.count_title, R.string.count_note, settings.countdownsOn) { on -> viewModel.change { it.copy(countdownsOn = on) } }
             SwitchRow(R.string.sources_title, R.string.sources_note, settings.sources) { on -> viewModel.change { it.copy(sources = on) } }
             SwitchRow(R.string.qr_title, R.string.qr_note, settings.qrCodes) { on -> viewModel.change { it.copy(qrCodes = on) } }

@@ -74,3 +74,11 @@ he (סגור|סגרי|תסגור|תסגרי|בטל|בטלי|תבטל|תבטלי)
 en swap (them|the apps|the two apps|the sides|sides)
 en (switch|swap) [the] split screen [sides]
 he (החלף|החליפי|תחליף|תחליפי) (ביניהם|ביניהן|בין האפליקציות|בין החצאים|צדדים)
+
+[events_add]
+-> from=screen
+en (add|put|save) (this|these|it|the event|the events|the ticket|the schedule) (to|in) (my|the) calendar
+he (תוסיף|תוסיפי|הוסף|הוסיפי|תכניס|תכניסי|תשים|תשימי) [את] (זה|אותו|אותם|האירוע|האירועים|הכרטיס|ההזמנה|הלוז|המערכת) (ליומן|ביומן)
+-> from=screenshot
+en (add|put) [the events (from|of)] (the|my) [last|latest] screenshot (to|in) (my|the) calendar
+he (תוסיף|תוסיפי|הוסף|הוסיפי|תכניס|תכניסי) [את] (האירועים מצילום המסך|האירועים מצילום המסך האחרון|צילום המסך|צילום המסך האחרון) ליומן

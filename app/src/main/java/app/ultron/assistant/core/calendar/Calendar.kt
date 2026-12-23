@@ -23,6 +23,7 @@ data class CalendarEvent(val id: Long, val title: String, val start: LocalDateTi
 interface CalendarBox {
     suspend fun between(from: LocalDateTime, to: LocalDateTime): List<CalendarEvent>
     suspend fun add(title: String, start: LocalDateTime, minutes: Int, allDay: Boolean): Boolean
+    suspend fun add(title: String, start: LocalDateTime, minutes: Int, allDay: Boolean, place: String): Boolean = add(title, start, minutes, allDay)
     suspend fun move(event: CalendarEvent, start: LocalDateTime): Boolean
     suspend fun rename(event: CalendarEvent, title: String): Boolean
     suspend fun delete(event: CalendarEvent): Boolean
@@ -52,7 +53,8 @@ class AndroidCalendarBox @Inject constructor(@param:ApplicationContext private v
         }.orEmpty().distinctBy { it.id to it.start }
     }
 
-    override suspend fun add(title: String, start: LocalDateTime, minutes: Int, allDay: Boolean): Boolean = withContext(Dispatchers.IO) {
+    override suspend fun add(title: String, start: LocalDateTime, minutes: Int, allDay: Boolean) = add(title, start, minutes, allDay, "")
+    override suspend fun add(title: String, start: LocalDateTime, minutes: Int, allDay: Boolean, place: String): Boolean = withContext(Dispatchers.IO) {
         val calendar = resolver.query(
             Calendars.CONTENT_URI, arrayOf(Calendars._ID), "${Calendars.VISIBLE} = 1 AND ${Calendars.CALENDAR_ACCESS_LEVEL} >= ${Calendars.CAL_ACCESS_CONTRIBUTOR}", null,
             "${Calendars.IS_PRIMARY} DESC, ${Calendars._ID} ASC",
@@ -60,6 +62,7 @@ class AndroidCalendarBox @Inject constructor(@param:ApplicationContext private v
         val values = times(start, minutes.toLong(), allDay).apply {
             put(Events.CALENDAR_ID, calendar)
             put(Events.TITLE, title)
+            if (place.isNotBlank()) put(Events.EVENT_LOCATION, place)
         }
         resolver.insert(Events.CONTENT_URI, values) != null
     }

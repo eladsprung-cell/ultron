@@ -591,3 +591,19 @@ Nothing here was tried on a phone. All of it is **built but not tested yet**: it
 | Slow scrolling | working | Built but not tested yet. A slow finger movement. It stops at the end, on a call, on a touch and in another app |
 | Finding a setting | working | Built but not tested yet. New wordings for the search from stage 22 |
 | Finding an app | limited | Built but not tested yet. Knows about 17 kinds, such as PDF, email and games, by what Android says of each app |
+
+## Stage 30 - Interrupting, answer length, picture to calendar, 3D core, transitions, whispering, sleep timer, location, side by side (2.10.0, not released)
+
+Nothing here was tried on a phone. All of it is **built but not tested yet**: it compiles, and the tests, lint, the pictures of the screens and the signed APK are still open. Two quick checks ran on the computer: all 2,728 phrases of all command files load, and the event reader gave the right day and hour for 12 sample texts.
+
+| Feature | Status | Notes |
+|---|---|---|
+| Interrupting by talking | limited | Built but not tested yet. In headphones it needs no echo cancellation. On the loudspeaker it is a separate switch, off, because false stops can only be measured on the phone. A loud sound without a pitch, such as a door, no longer stops him |
+| Shorter or longer answers | working | Built but not tested yet. Per person, in the voice settings and the brain tab. Only for answers of the AI |
+| Picture to calendar | working | Built but not tested yet. From the screen, a picture or the last screenshot. Latin letters are read on the phone. Hebrew in a picture goes to Gemini, which only copies: every date is worked out in code |
+| 3D core | working | Built but not tested yet. How smooth it is on the S22 is not measured |
+| Cinematic transitions | working | Built but not tested yet. At most 360 ms. Off with TalkBack or without animations |
+| Whisper mode | limited | Built but not tested yet. Measured with `tools/whisper/measure.py`: 0 of 240 normal recordings were called a whisper, and 2 to 3 of 172 whispers made by a computer were missed. No real whisper was measured. It cannot work when the phone's own recognizer opens the microphone itself (one fixed language, without the wake word) |
+| Sleep timer | working | Built but not tested yet. On a locked phone an app is silenced and not closed. An app in the middle of a download is left open |
+| Send my location | working | Built but not tested yet. Approximate, unless the precise location was allowed for places. Not possible in a routine |
+| Side by side | limited | Built but not tested yet. Android and the apps decide. The result is checked on the screen before Ultron says that it worked |

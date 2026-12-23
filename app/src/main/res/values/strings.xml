@@ -1511,4 +1511,23 @@
     <string name="privacy_interrupt">While Ultron speaks, the microphone only measures loudness and pitch. Nothing is recorded or sent. Off until you turn it on.</string>
     <string name="privacy_sleep">Only the time and the app of the sleep timer are kept, on the phone, until it ends.</string>
     <string name="privacy_myplace">Your location is read once, when you ask, and Android\'s address service turns it into a street. It goes only to the person you approved. The sent link stays in Ultron\'s message history on the phone.</string>
+    <string name="events_title">Picture to calendar</string>
+    <string name="events_note">\"Add this to the calendar\" on a ticket, a schedule or an invitation. You see every event first, can fix it, and it is added only after your yes.</string>
+    <string name="events_how">Choose a picture, or say \"add this to the calendar\" when it is on the screen. Check the day and the hour: a picture can be read wrong.</string>
+    <string name="events_keep">Add this one</string>
+    <string name="events_name">Name</string>
+    <string name="events_day">Date</string>
+    <string name="events_hours">Hours (empty: all day)</string>
+    <string name="events_place">Place</string>
+    <string name="events_add">Add to the calendar</string>
+    <string name="whisper_title">Whisper mode</string>
+    <string name="whisper_note">When you whisper, he answers quietly and briefly. Works with \"Hey Ultron\", automatic language and offline listening. Limited: checked only with whispers made by a computer.</string>
+    <string name="whisper_night">Always quiet at night</string>
+    <string name="whisper_night_note">In your quiet hours. Alarms are never quieter.</string>
+    <string name="tilt_title">3D core</string>
+    <string name="tilt_note">The core leans with the phone, with depth and light. The motion sensor works only while the core is on the screen.</string>
+    <string name="cinema_title">Cinematic transitions</string>
+    <string name="cinema_note">Short moves between screens, with the core\'s light leading. Off by itself with TalkBack or when animations are removed on the phone.</string>
+    <string name="privacy_events">The text is read on the phone. If that fails, as with Hebrew in pictures, the picture goes to Gemini, only when you asked for its events. Nothing is kept until you add it.</string>
+    <string name="privacy_whisper">The last seconds of what you said are checked for a pitch, in memory, and forgotten at once. Only \"whisper\" or \"not\" is used.</string>
 </resources>

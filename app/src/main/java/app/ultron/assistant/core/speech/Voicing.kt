@@ -5,6 +5,8 @@ import kotlin.math.sqrt
 /** How much a short piece of sound repeats itself like a voice with a pitch, from 0 to 1. Noise and a whisper stay low. */
 object Voicing {
     private const val RATE = 16_000
+    /** Above this it is a voice. Chosen with tools/whisper/measure.py. */
+    const val PITCH = 0.7
     fun of(sound: ShortArray, count: Int = sound.size, from: Int = 0): Double {
         val low = RATE / 350; val high = minOf(RATE / 80, count / 2)
         if (high <= low) return 0.0

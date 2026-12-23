@@ -27,6 +27,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -74,17 +76,19 @@ fun UltronCore(state: CoreState, modifier: Modifier = Modifier, size: Dp = 220.d
         if (around.playing && song != null && song != around.song) motion.flare = 1f
         song = around.song.takeIf { around.playing }.orEmpty()
     }
+    val tilt = rememberTilt(look.tilt && moving)
     val palette = remember(look, state) { own?.color?.let(::paletteOf) ?: look.palette }
     val metal = theme?.let { rgb(Readable.bright(it.metal)) } ?: UltronColors.Silver
     androidx.compose.foundation.layout.Box(modifier) {
-    Canvas(Modifier.size(size).semantics { contentDescription = label }) {
+    Canvas(Modifier.size(size).graphicsLayer { if (look.tilt) { rotationY = tilt.x * 26f; rotationX = -tilt.y * 26f; cameraDistance = 9f * density } }.semantics { contentDescription = label }) {
         motion.frame // Draws again after every step.
         val radius = this.size.minDimension / 2
         val color = if (state == CoreState.ERROR && own?.color == null) UltronColors.Amber else palette.bright
         val idle = state == CoreState.IDLE
         // A low battery and the night make a resting core dimmer. It never goes dark.
         val light = if (idle) (0.65f + 0.35f * around.battery) * (if (around.night) 0.8f else 1f) else 1f
-        glow(radius, color, (0.25f + 0.2f * motion.pulse + 0.35f * motion.level + 0.3f * motion.flare).coerceAtMost(0.85f) * light * ((theme?.glow ?: 1f) * (own?.glow ?: 1f)).coerceAtMost(1.15f))
+        // Far things move against the lean and near things with it. That is what gives depth.
+        translate(-tilt.x * radius * 0.10f, -tilt.y * radius * 0.10f) { glow(radius, color, (0.25f + 0.2f * motion.pulse + 0.35f * motion.level + 0.3f * motion.flare).coerceAtMost(0.85f) * light * ((theme?.glow ?: 1f) * (own?.glow ?: 1f)).coerceAtMost(1.15f)) }
         val form = theme?.shape?.isForm == true
         if (form) form(theme!!.shape, state, radius, color.copy(alpha = light), palette, metal, motion) else ticks(state, look.personality, radius, color.copy(alpha = light), motion, idle && around.playing)
         if (theme == null) arcs(state, look.personality, radius, motion) else {
@@ -95,7 +99,12 @@ fun UltronCore(state: CoreState, modifier: Modifier = Modifier, size: Dp = 220.d
         if (state == CoreState.SPEAKING && !form) ripples(radius, motion.beat, palette.soft)
         if (idle && around.charging) charge(radius, motion.beat, palette.soft)
         if (motion.flare > 0) drawCircle(palette.soft.copy(alpha = 0.6f * motion.flare), radius * (0.4f + 0.55f * (1 - motion.flare)), style = Stroke(radius * 0.02f))
-        if (!form) ember(state, radius, color, palette.deep, motion)
+        if (!form) translate(tilt.x * radius * 0.12f, tilt.y * radius * 0.12f) { ember(state, radius, color, palette.deep, motion) }
+        if (look.tilt) {
+            // The light stands still while the core turns under it.
+            val shine = center + Offset(-tilt.x * radius * 0.45f, -tilt.y * radius * 0.45f - radius * 0.15f)
+            drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.16f * light), Color.Transparent), shine, radius * 0.5f), radius * 0.5f, shine)
+        }
         if (motion.party > 0) sparks(radius, 1 - motion.party, palette.bright, palette.soft)
     }
     ChargeFill(Modifier.size(size))

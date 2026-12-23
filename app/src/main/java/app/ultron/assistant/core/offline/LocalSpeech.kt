@@ -289,6 +289,7 @@ internal class Listening(private val hearing: Hearing, private val options: List
 
     fun add(piece: ShortArray): List<SpeechEvent> {
         VoiceLevel.heard(piece)
+        if (options.feed == null) app.ultron.assistant.core.speech.Whisper.heard(piece)
         hearing.add(FloatArray(piece.size) { piece[it] / 32_768f })
         quiet += piece.size
         val text = hearing.text

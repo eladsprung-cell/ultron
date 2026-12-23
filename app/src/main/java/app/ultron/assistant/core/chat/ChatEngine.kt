@@ -146,6 +146,16 @@ class ChatEngine @Inject constructor(
     private fun remember(call: ActionCall) { topic = call; topicAt = System.nanoTime() }
 
     private var calmUntil = 0L
+    /** The last spoken sentence was a whisper. */
+    @Volatile private var whispered = false
+    private suspend fun quietly(): Boolean {
+        val now = settings.current()
+        if (!now.whisperMode) return false
+        val hour = java.time.LocalTime.now().hour
+        // Without quiet hours the night is from 22 to 6.
+        val night = if (now.quietFrom == now.quietTo) hour >= 22 || hour < 6 else app.ultron.assistant.core.handy.QuietTimes.within(hour, now.quietFrom, now.quietTo)
+        return whispered || now.whisperNights && night
+    }
 
     /** Children, guests and the lock screen never get curses. */
     private suspend fun mood(text: String): Mood {
@@ -153,6 +163,7 @@ class ChatEngine @Inject constructor(
         if (Distress.seen(text)) calmUntil = now + CALM_NANOS
         val calm = calmUntil != 0L && now < calmUntil
         speaker.calm = calm || actions.kids
+        speaker.whisper = !actions.kids && quietly()
         if (actions.kids) return Mood(calm = calm)
         val current = settings.current()
         val own = current.ownPersona?.takeUnless { calm }?.let { name -> app.ultron.assistant.core.persona.OwnPersona.all(current.ownPersonas).find { it.name == name } }
@@ -175,6 +186,7 @@ class ChatEngine @Inject constructor(
     fun send(input: String, spoken: Boolean = false) {
         val text = input.trim()
         if (text.isEmpty()) return
+        if (!spoken) whispered = false
         confirmation?.let { waiting ->
             val question = state.value.question ?: return@let
             if (parseYesNo(text) == false) return answerQuestion(null)
@@ -235,6 +247,7 @@ class ChatEngine @Inject constructor(
             val current = settings.current()
             val options = ListenOptions(current.speechLanguage, texts.screenLanguage, current.silenceSeconds, feed, waitSeconds = (if (game?.listens == true) maxOf(current.followUpSeconds, GAME_SECONDS) else current.followUpSeconds).takeIf { followUp })
             try {
+                app.ultron.assistant.core.speech.Whisper.begin()
                 ears.listen(options).collect { event ->
                     when (event) {
                         SpeechEvent.Ready -> if (feed != null) Speed.listeningStarted()
@@ -243,6 +256,7 @@ class ChatEngine @Inject constructor(
                         is SpeechEvent.Failed -> if (!followUp) mutableState.update { it.copy(speechError = event.error, missingHearing = if (models == null) emptyList() else event.missing) }
                         is SpeechEvent.Final -> if (!followUp || !isGoodbye(event.text) && isForUltron(event.text)) {
                             if (feed != null) who?.listenTo(feed.heard())
+                            whispered = current.whisperMode && withContext(kotlinx.coroutines.Dispatchers.Default) { app.ultron.assistant.core.speech.Whisper.end() }
                             send(if (feed == null) event.text else withoutWakeWord(event.text), spoken = true)
                         }
                     }
@@ -691,7 +705,7 @@ class ChatEngine @Inject constructor(
             .map { BrainTurn(it.fromUser, it.text) }
         val facts = if (settings.current().shareMemories && !locked) memories.allNow().map { it.text } else emptyList()
         if (actions.kids) return BrainRequest(kidsInstructions(), turns, emptyList(), onlyPhone = true)
-        val manner = manner(mood) + character?.manner(mood).orEmpty() + style?.manner().orEmpty() + settings.current().answerLength.manner + if (driving.on.value) " The user is driving and cannot look at the phone. Answer in one or two short spoken sentences, without lists or links, and offer nothing that needs looking at a screen." else ""
+        val manner = manner(mood) + character?.manner(mood).orEmpty() + style?.manner().orEmpty() + settings.current().answerLength.manner + (if (quietly()) app.ultron.assistant.core.settings.AnswerLength.SHORT.manner.replace("The user asked for shorter answers", "The user whispers") else "") + if (driving.on.value) " The user is driving and cannot look at the phone. Answer in one or two short spoken sentences, without lists or links, and offer nothing that needs looking at a screen." else ""
         return BrainRequest(instructions(facts, manner), turns, commands.think { picker.pick(turns.filter { it.fromUser }.takeLast(2).map { it.text }) }, manner = manner)
     }
 

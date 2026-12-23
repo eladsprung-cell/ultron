@@ -1,5 +1,8 @@
 package app.ultron.assistant.ui.nav
 
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.core.tween
 import app.ultron.assistant.ui.routine.RoutinesScreen
 import app.ultron.assistant.ui.routine.ProactiveScreen
 import app.ultron.assistant.ui.profile.ProfilesScreen
@@ -8,6 +11,7 @@ import app.ultron.assistant.ui.profile.FeedbackScreen
 import app.ultron.assistant.ui.profile.BackupScreen
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.TextAutoSize
@@ -130,7 +134,7 @@ internal val ALL_SCREENS = listOf(
     CHAT_MAIN, CHAT_HISTORY, CHAT_CAPABILITIES, Tab.MESSAGES.route, HUB_MAIN, HUB_CONNECT, HUB_SCENES, Tab.LISTS.route, Tab.MIND.route, SettingsRoute.MAIN, SettingsRoute.BRAIN, SettingsRoute.OFFLINE,
     SettingsRoute.HEARING_TEST, SettingsRoute.VOICE, SettingsRoute.PERSONALITY, SettingsRoute.ROUTINES, SettingsRoute.PROACTIVE, SettingsRoute.PROFILES, SettingsRoute.BACKUP, SettingsRoute.FEEDBACK, SettingsRoute.PHONE_TEST, SettingsRoute.WAKE,
     SettingsRoute.DICTATION, SettingsRoute.LOCK, SettingsRoute.INFO, SettingsRoute.TRANSLATE, SettingsRoute.CONTROL, SettingsRoute.CONTROL_TESTS, SettingsRoute.ALERTS, SettingsRoute.MEMORY,
-    SettingsRoute.PRIVACY, SettingsRoute.PERMISSIONS, SettingsRoute.GUIDE, SettingsRoute.UPDATES, SettingsRoute.CORE, SettingsRoute.EXTRAS, SettingsRoute.HELPER, "taught", "abilities", "unable", "phrases", "driving", "drive_settings", "caller", "side_key", "transit", "games", "friends", "files", "held", "quiet", "replies", "looks", "persona", "saidnames", "notes", "qr", "own_wake", "habits", "levels", "diary", "relatives", SAVED, LOOK, CATCH_UP,
+    SettingsRoute.PRIVACY, SettingsRoute.PERMISSIONS, SettingsRoute.GUIDE, SettingsRoute.UPDATES, SettingsRoute.CORE, SettingsRoute.EXTRAS, SettingsRoute.HELPER, "taught", "abilities", "unable", "phrases", "driving", "drive_settings", "caller", "side_key", "transit", "games", "friends", "files", "held", "quiet", "replies", "looks", "persona", "saidnames", "notes", "qr", "events", "own_wake", "habits", "levels", "diary", "relatives", SAVED, LOOK, CATCH_UP,
 )
 
 @Composable
@@ -167,7 +171,14 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
             }
         },
     ) { padding ->
-        NavHost(nav, Tab.CHAT.route, Modifier.padding(padding).consumeWindowInsets(padding)) {
+        val context = androidx.compose.ui.platform.LocalContext.current
+        val cinema = app.ultron.assistant.ui.theme.LocalLook.current.cinema && Cinema.allowed(context)
+        val usual = 700
+        NavHost(
+            nav, Tab.CHAT.route, Modifier.padding(padding).consumeWindowInsets(padding),
+            enterTransition = { if (cinema) Cinema.enter(true) else fadeIn(tween(usual)) }, exitTransition = { if (cinema) Cinema.exit(true) else fadeOut(tween(usual)) },
+            popEnterTransition = { if (cinema) Cinema.enter(false) else fadeIn(tween(usual)) }, popExitTransition = { if (cinema) Cinema.exit(false) else fadeOut(tween(usual)) },
+        ) {
             navigation(startDestination = CHAT_MAIN, route = Tab.CHAT.route) {
                 composable(CHAT_MAIN) {
                     ChatScreen(
@@ -184,6 +195,7 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
             composable("levels") { app.ultron.assistant.ui.levels.LevelsScreen({ nav.popBackStack() }) }
             composable("habits") { app.ultron.assistant.ui.habits.HabitsScreen({ nav.popBackStack() }) }
             composable("own_wake") { app.ultron.assistant.ui.settings.OwnWakeScreen({ nav.popBackStack() }) }
+            composable("events") { app.ultron.assistant.ui.events.EventsScreen({ nav.popBackStack() }) }
             composable("qr") { app.ultron.assistant.ui.qr.QrScreen({ nav.popBackStack() }) }
             composable("diary") { app.ultron.assistant.ui.notes.DiaryScreen({ nav.popBackStack() }) }
             composable("relatives") { app.ultron.assistant.ui.notes.RelativesScreen({ nav.popBackStack() }) }
@@ -194,7 +206,7 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
             composable("replies") { app.ultron.assistant.ui.messages.RepliesScreen({ nav.popBackStack() }) }
             composable("files") { app.ultron.assistant.ui.files.FilesScreen({ nav.popBackStack() }) }
             composable(SAVED) { app.ultron.assistant.ui.saved.SavedScreen({ nav.popBackStack() }) }
-            composable(LOOK) { app.ultron.assistant.ui.look.LookScreen({ nav.popBackStack() }) }
+            composable(LOOK) { app.ultron.assistant.ui.look.LookScreen({ nav.popBackStack() }, { nav.navigate("events") { launchSingleTop = true } }) }
             composable(CATCH_UP) { app.ultron.assistant.ui.messages.CatchUpScreen({ nav.popBackStack() }) }
             composable(Tab.MESSAGES.route) { MessagesScreen(openPermissions = { nav.navigate(SettingsRoute.PERMISSIONS) { launchSingleTop = true } }) }
             navigation(startDestination = HUB_MAIN, route = Tab.SMART_HUB.route) {
@@ -251,5 +263,6 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
                 composable(SettingsRoute.CORE) { CorePreviewScreen(back) }
             }
         }
+        LeadingGlow(entry?.destination?.route, cinema, Modifier.padding(padding).fillMaxSize())
     }
 }

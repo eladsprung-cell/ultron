@@ -37,7 +37,7 @@ class AudioFeed(start: List<ShortArray>) {
 
     init { start.forEach(::keep) }
 
-    fun add(chunk: ShortArray) { if (open) keep(chunk.copyOf()) }
+    fun add(chunk: ShortArray) { if (open) { keep(chunk.copyOf()); app.ultron.assistant.core.speech.Whisper.heard(chunk) } }
     private fun keep(chunk: ShortArray) { queue.offer(chunk); kept += chunk; if (kept.size > 200) kept.pollFirst() }
     fun close() { open = false }
 

@@ -1508,4 +1508,23 @@
     <string name="privacy_interrupt">בזמן שאולטרון מדבר, המיקרופון רק מודד עוצמה וגובה צליל. שום דבר לא מוקלט ולא נשלח. כבוי עד שמפעילים.</string>
     <string name="privacy_sleep">נשמרים רק השעה והאפליקציה של טיימר השינה, בטלפון, עד שהוא נגמר.</string>
     <string name="privacy_myplace">המיקום נקרא פעם אחת, כשמבקשים, ושירות הכתובות של אנדרואיד הופך אותו לרחוב. הוא נשלח רק למי שאישרת. הקישור שנשלח נשאר בהיסטוריית ההודעות של אולטרון בטלפון.</string>
+    <string name="events_title">מתמונה ליומן</string>
+    <string name="events_note">״תוסיף את זה ליומן״ על כרטיס, מערכת שעות או הזמנה. קודם רואים כל אירוע ואפשר לתקן, והוא נוסף רק אחרי כן.</string>
+    <string name="events_how">בוחרים תמונה, או אומרים ״תוסיף את זה ליומן״ כשהיא על המסך. כדאי לבדוק את היום והשעה: אפשר לקרוא תמונה לא נכון.</string>
+    <string name="events_keep">להוסיף את זה</string>
+    <string name="events_name">שם</string>
+    <string name="events_day">תאריך</string>
+    <string name="events_hours">שעות (ריק: כל היום)</string>
+    <string name="events_place">מקום</string>
+    <string name="events_add">להוסיף ליומן</string>
+    <string name="whisper_title">מצב לחישה</string>
+    <string name="whisper_note">כשלוחשים, הוא עונה בשקט ובקיצור. עובד עם ״היי אולטרון״, שפה אוטומטית והקשבה בלי אינטרנט. מוגבל: נבדק רק עם לחישות שמחשב יצר.</string>
+    <string name="whisper_night">תמיד בשקט בלילה</string>
+    <string name="whisper_night_note">בשעות השקט שלך. שעונים מעוררים אף פעם לא נחלשים.</string>
+    <string name="tilt_title">ליבה תלת-ממדית</string>
+    <string name="tilt_note">הליבה נוטה עם הטלפון, עם עומק ואור. חיישן התנועה פועל רק כשהליבה על המסך.</string>
+    <string name="cinema_title">מעברים קולנועיים</string>
+    <string name="cinema_note">מעברים קצרים בין מסכים, שאור הליבה מוביל. כבוי מעצמו עם TalkBack או כשהאנימציות מוסרות בטלפון.</string>
+    <string name="privacy_events">הטקסט נקרא בטלפון. אם זה לא מצליח, כמו עברית בתמונות, התמונה נשלחת ל-Gemini, ורק כשביקשת את האירועים שבה. שום דבר לא נשמר עד שמוסיפים.</string>
+    <string name="privacy_whisper">בשניות האחרונות של מה שנאמר נבדק אם יש גובה צליל, בזיכרון, והן נמחקות מיד. נשאר רק ״לחישה״ או ״לא״.</string>
 </resources>

@@ -110,6 +110,14 @@ Version 2.9.0, when it is published:
 - Pick another form, and watch the edges glow.
 - Connect your earbuds by voice, scroll a recipe slowly, and ask where a setting is.
 
+Version 2.10.0, when it is published:
+
+- Interrupt him during an answer, with headphones and then on the loudspeaker. Count how often he stops by himself.
+- Add a ticket to the calendar from a picture, and check the date.
+- Whisper a question. Then ask one in a normal voice.
+- Set a sleep timer of one minute on music. Send your location to someone close.
+- Open two apps side by side, swap them, and close it. Tilt the phone and watch the core.
+
 ## Work in your other repositories
 
 - Paste the prompts from `docs/MY_APPS.md` into שירינוש, FreeMusicPlayer and the two runner games.

@@ -30,15 +30,18 @@ internal class InterruptDetector(private val framesPerSecond: Int = 50) {
     private var frames = 0
     private var echo = 0.0
     private var loudFrames = 0
+    private var voiceFrames = 0
 
-    fun hears(level: Double): Boolean {
+    /** A door or a car is loud too. Only a voice has a [pitch], though not in every sound of a word. */
+    fun hears(level: Double, pitch: Boolean = true): Boolean {
         frames++
         if (frames <= framesPerSecond / 2) {
             echo = maxOf(echo, level)
             return false
         }
         loudFrames = if (level > maxOf(echo * 2.5, 900.0)) loudFrames + 1 else 0
-        return loudFrames >= framesPerSecond * 3 / 10
+        voiceFrames = if (loudFrames == 0) 0 else if (pitch) voiceFrames + 1 else voiceFrames
+        return loudFrames >= framesPerSecond * 3 / 10 && voiceFrames >= framesPerSecond / 10
     }
 }
 
@@ -68,8 +71,7 @@ class MicrophoneInterrupt @Inject constructor(@param:ApplicationContext private 
                 val count = recorder.read(frame, 0, FRAME)
                 if (count <= 0) return@withContext false
                 val level = sqrt((0 until count).sumOf { frame[it].toDouble() * frame[it] } / count)
-                // A door or a car is loud too. Only a voice has a pitch.
-                if (detector.hears(if (Voicing.of(frame, count) > 0.45) level else 0.0)) return@withContext true
+                if (detector.hears(level, Voicing.of(frame, count) > Voicing.PITCH)) return@withContext true
             }
             false
         } finally {

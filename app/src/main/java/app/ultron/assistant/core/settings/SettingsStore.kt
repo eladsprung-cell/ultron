@@ -203,6 +203,11 @@ data class UltronSettings(
     val sendPlace: Boolean = false,
     val sideBySide: Boolean = false,
     val answerLength: AnswerLength = AnswerLength.NORMAL,
+    val pictureEvents: Boolean = false,
+    val coreTilt: Boolean = false,
+    val cinema: Boolean = false,
+    val whisperMode: Boolean = false,
+    val whisperNights: Boolean = false,
     val filesVoice: Boolean = false,
     /** Month and day, such as "03-05". */
     val birthday: String? = null,
@@ -395,6 +400,11 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[SEND_PLACE] = new.sendPlace
             saved[SIDE_BY_SIDE] = new.sideBySide
             saved[ownText(ANSWER_LENGTH)] = new.answerLength.name
+            saved[PICTURE_EVENTS] = new.pictureEvents
+            saved[CORE_TILT] = new.coreTilt
+            saved[CINEMA] = new.cinema
+            saved[WHISPER_MODE] = new.whisperMode
+            saved[WHISPER_NIGHTS] = new.whisperNights
             saved[FILES_VOICE] = new.filesVoice
             put(ownText(BIRTHDAY), new.birthday)
             saved[SOUNDS] = new.sounds
@@ -560,6 +570,11 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             sendPlace = saved[SEND_PLACE] ?: defaults.sendPlace,
             sideBySide = saved[SIDE_BY_SIDE] ?: defaults.sideBySide,
             answerLength = AnswerLength.entries.find { it.name == saved[ownText(ANSWER_LENGTH)] } ?: defaults.answerLength,
+            pictureEvents = saved[PICTURE_EVENTS] ?: defaults.pictureEvents,
+            coreTilt = saved[CORE_TILT] ?: defaults.coreTilt,
+            cinema = saved[CINEMA] ?: defaults.cinema,
+            whisperMode = saved[WHISPER_MODE] ?: defaults.whisperMode,
+            whisperNights = saved[WHISPER_NIGHTS] ?: defaults.whisperNights,
             filesVoice = saved[FILES_VOICE] ?: defaults.filesVoice,
             celebrations = saved[CELEBRATIONS] ?: defaults.celebrations,
             birthday = saved[ownText(BIRTHDAY)],
@@ -678,6 +693,11 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val SEND_PLACE = booleanPreferencesKey("send_place")
         val SIDE_BY_SIDE = booleanPreferencesKey("side_by_side")
         val ANSWER_LENGTH = stringPreferencesKey("answer_length")
+        val PICTURE_EVENTS = booleanPreferencesKey("picture_events")
+        val CORE_TILT = booleanPreferencesKey("core_tilt")
+        val CINEMA = booleanPreferencesKey("cinema")
+        val WHISPER_MODE = booleanPreferencesKey("whisper_mode")
+        val WHISPER_NIGHTS = booleanPreferencesKey("whisper_nights")
         val FILES_VOICE = booleanPreferencesKey("files_voice")
         val CELEBRATIONS = booleanPreferencesKey("celebrations")
         val BIRTHDAY = stringPreferencesKey("birthday")

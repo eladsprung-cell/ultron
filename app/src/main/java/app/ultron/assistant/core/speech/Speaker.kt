@@ -54,6 +54,10 @@ interface Speaker {
     var calm: Boolean
         get() = false
         set(_) = Unit
+    /** Quiet and soft, because the user whispered or it is night. */
+    var whisper: Boolean
+        get() = false
+        set(_) = Unit
     fun say(text: String)
     fun stop()
     suspend fun voices(language: Language): List<VoiceOption>
@@ -84,6 +88,7 @@ class AndroidSpeaker @Inject constructor(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + ErrorLog.keepRunning("speech"))
     private val mutableSpeaking = MutableStateFlow(false)
     override var calm = false
+    @Volatile override var whisper = false
     override val speaking: StateFlow<Boolean> = mutableSpeaking
 
     private val mutableSpoken = MutableStateFlow<Spoken?>(null)
@@ -186,11 +191,11 @@ class AndroidSpeaker @Inject constructor(
         // Without a voice for this language, silence is better than unreadable noise.
         if (!ready) return
         val character = if (calm) Personality.SERIOUS else settings.personality
-        tts.setSpeechRate(settings.speechRate * character.rate)
-        tts.setPitch((character.pitch * settings.voicePitch * if (settings.voiceDeep) DEEP else 1f).coerceIn(0.4f, 2f))
+        tts.setSpeechRate(settings.speechRate * character.rate * if (whisper) 0.92f else 1f)
+        tts.setPitch((character.pitch * settings.voicePitch * if (settings.voiceDeep) DEEP else 1f * if (whisper) 0.94f else 1f).coerceIn(0.4f, 2f))
         VoiceLevel.prepare()
         if (!settings.robotic && !settings.voiceEcho || !speakChanged(tts, text, settings.robotic, settings.voiceEcho)) {
-            utter(tts, text.length) { id -> tts.speak(text, TextToSpeech.QUEUE_ADD, Bundle(), id) }
+            utter(tts, text.length) { id -> tts.speak(text, TextToSpeech.QUEUE_ADD, Bundle().apply { if (whisper) putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, QUIET) }, id) }
         }
     }
 
@@ -243,6 +248,7 @@ class AndroidSpeaker @Inject constructor(
                     val least = AudioTrack.getMinBufferSize(pieces.rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT).coerceAtLeast(2_048)
                     track = AudioTrack.Builder().setAudioAttributes(attributes).setAudioFormat(format).setTransferMode(AudioTrack.MODE_STREAM).setBufferSizeInBytes(least * 2).build()
                     effect = VoiceEffect(pieces.rate, robotic, echo)
+                    if (whisper) track.setVolume(QUIET)
                     track.play()
                     VoiceLevel.begin()
                 }
@@ -347,6 +353,7 @@ class AndroidSpeaker @Inject constructor(
 
     private companion object {
         const val DEEP = 0.78f
+        const val QUIET = 0.35f
         const val LETTER_USUAL = 72f
         const val START_MILLIS = 12_000L
         /** Slow speech is about 8 letters in a second. */
