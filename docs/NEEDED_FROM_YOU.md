@@ -149,6 +149,13 @@ Version 2.14.0, when it is published:
 - Listen to a question and an answer, and move the robot slider. Say which amount you like.
 - Save a snippet and insert it. Find a word on a web page and say "next". Show the screen on the TV.
 
+Version 2.15.0, when it is published:
+
+- Give the "usage access" permission, for data usage and sleep times.
+- Say "add to my notes: buy milk". Skip and speed up a podcast, and say in which app. Say "what's this song?" and hum.
+- Look at the new titles and touch the screen. Ask how much data you used. Get a message in another language.
+- After a week, answer the question about your sleep.
+
 ## Work in your other repositories
 
 - Paste the prompts from `docs/MY_APPS.md` into שירינוש, FreeMusicPlayer and the two runner games.

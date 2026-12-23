@@ -42,6 +42,7 @@ class PermissionManager @Inject constructor(@param:ApplicationContext private va
         permission == AppPermission.DO_NOT_DISTURB -> notifications.isNotificationPolicyAccessGranted
         permission == AppPermission.SYSTEM_SETTINGS -> Settings.System.canWrite(context)
         permission == AppPermission.NOTIFICATION_ACCESS -> notifications.isNotificationListenerAccessGranted(notificationService(context))
+        permission == AppPermission.USAGE -> context.getSystemService(android.app.AppOpsManager::class.java).unsafeCheckOpNoThrow(android.app.AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), context.packageName) == android.app.AppOpsManager.MODE_ALLOWED
         permission == AppPermission.OVERLAY -> Settings.canDrawOverlays(context)
         permission == AppPermission.FULL_SCREEN ->
             Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE || notifications.canUseFullScreenIntent()
@@ -61,6 +62,7 @@ class PermissionManager @Inject constructor(@param:ApplicationContext private va
         AppPermission.SYSTEM_SETTINGS -> Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, packageUri())
         AppPermission.NOTIFICATION_ACCESS -> Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
             .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, notificationService(context).flattenToString())
+        AppPermission.USAGE -> Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
         AppPermission.OVERLAY -> Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, packageUri())
         AppPermission.FULL_SCREEN -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, packageUri())

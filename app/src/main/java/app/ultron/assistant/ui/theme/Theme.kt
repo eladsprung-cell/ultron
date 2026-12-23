@@ -13,6 +13,13 @@ import app.ultron.assistant.core.looks.Festivals
 import java.time.LocalDate
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
+import app.ultron.assistant.R
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
@@ -59,6 +66,13 @@ private val Scheme = darkColorScheme(
     onError = UltronColors.NearBlack,
 )
 
+/** Handjet, with its own Hebrew letters (docs/FONT.md). It is narrow and low, so it is drawn bigger. Only titles: everything that is read stays in the phone's font. */
+private val Sci = FontFamily(Font(R.font.ultron_titles))
+private val SciTitles = Typography().run {
+    fun TextStyle.sci() = copy(fontFamily = Sci, fontSize = fontSize * 1.22f, lineHeight = lineHeight * 1.12f, fontWeight = FontWeight.Normal, letterSpacing = 0.5.sp)
+    copy(displayLarge = displayLarge.sci(), displayMedium = displayMedium.sci(), displaySmall = displaySmall.sci(), headlineLarge = headlineLarge.sci(), headlineMedium = headlineMedium.sci(), headlineSmall = headlineSmall.sci(), titleLarge = titleLarge.sci(), titleMedium = titleMedium.sci(), titleSmall = titleSmall.sci())
+}
+
 /** Readable on black, without white light. */
 private val NightText = Color(0xFFE09A92)
 private val NightDim = Color(0xFFB8776F)
@@ -71,7 +85,7 @@ private fun minutes() = flow { while (true) { val now = LocalDateTime.now(); emi
 fun UltronTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
     val settings = remember { context.lookParts()?.settings()?.settings ?: emptyFlow() }
-    val look by remember { combine(settings, minutes()) { it, time -> val kids = context.lookParts()?.gate()?.kids == true; Look(it.personality, it.livingCore, if (kids) null else CoreTheme.read(it.coreLook).let { look -> OwnPersona.all(it.ownPersonas).find { one -> one.name == it.ownPersona }?.color?.let { color -> (look ?: CoreTheme()).copy(color = color) } ?: look }, if (kids) null else Festivals.today(it, LocalDate.now()), it.subtitleSize.takeIf { _ -> it.subtitles }, it.corePlay && !kids, it.coreDance && !kids, glow = it.edgeGlow && !kids, tilt = it.coreTilt && !kids, cinema = it.cinema && !kids, feelings = it.coreFeelings && !kids, sparks = if (it.levels && Levels.read(it.levelScore).level >= Levels.HOLIDAY) 24 else 0).let { look -> if (!kids && NightLook.now(it, time)) look.copy(theme = NightLook.dim(look.theme), festive = null, night = true) else look } }.distinctUntilChanged() }.collectAsState(Look())
+    val look by remember { combine(settings, minutes()) { it, time -> val kids = context.lookParts()?.gate()?.kids == true; Look(it.personality, it.livingCore, if (kids) null else CoreTheme.read(it.coreLook).let { look -> OwnPersona.all(it.ownPersonas).find { one -> one.name == it.ownPersona }?.color?.let { color -> (look ?: CoreTheme()).copy(color = color) } ?: look }, if (kids) null else Festivals.today(it, LocalDate.now()), it.subtitleSize.takeIf { _ -> it.subtitles }, it.corePlay && !kids, it.coreDance && !kids, glow = it.edgeGlow && !kids, tilt = it.coreTilt && !kids, cinema = it.cinema && !kids, feelings = it.coreFeelings && !kids, sciFont = it.sciFont && !kids, touch = it.touchSparks && !kids, sparks = if (it.levels && Levels.read(it.levelScore).level >= Levels.HOLIDAY) 24 else 0).let { look -> if (!kids && NightLook.now(it, time)) look.copy(theme = NightLook.dim(look.theme), festive = null, night = true) else look } }.distinctUntilChanged() }.collectAsState(Look())
     UltronTheme(look, content)
 }
 
@@ -85,5 +99,5 @@ fun UltronTheme(look: Look, content: @Composable () -> Unit) {
             )
         } else look.palette.let { val plain = Scheme.copy(primary = it.soft, primaryContainer = it.container, secondaryContainer = it.container); if (look.dressed == null) plain else plain.copy(onPrimary = UltronColors.NearBlack) }
     }
-    CompositionLocalProvider(LocalLook provides look) { MaterialTheme(colorScheme = scheme, content = content) }
+    CompositionLocalProvider(LocalLook provides look) { MaterialTheme(colorScheme = scheme, typography = if (look.sciFont) SciTitles else Typography(), content = content) }
 }

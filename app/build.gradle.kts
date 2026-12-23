@@ -117,6 +117,7 @@ dependencies {
     implementation(libs.tink)
     implementation(libs.zxing)
     implementation(libs.mlkit.translate)
+    implementation(libs.mlkit.language)
     implementation(libs.mlkit.text)
     implementation(libs.mlkit.barcode)
     implementation(libs.okhttp)

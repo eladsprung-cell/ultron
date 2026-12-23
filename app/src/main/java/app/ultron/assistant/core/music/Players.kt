@@ -30,6 +30,8 @@ interface Players {
     fun speed(times: Float): Boolean = false
     /** Likes what is playing, with the player's own way of doing it. False when the app offers none to Android. */
     fun like(): Boolean = false
+    /** Another episode, from the list that the player shows to Android. False when it shows none, because "next" is often only a jump of 30 seconds in podcasts. */
+    fun episode(next: Boolean): Boolean = false
     /** Brings the player to the front, for its own buttons. */
     fun show(): Boolean = false
 }
@@ -73,6 +75,13 @@ class AndroidPlayers @Inject constructor(@param:ApplicationContext private val c
         if (own != null) { player.transportControls.sendCustomAction(own, own.extras); return true }
         val rating = when (player.ratingType) { Rating.RATING_HEART -> Rating.newHeartRating(true); Rating.RATING_THUMB_UP_DOWN -> Rating.newThumbRating(true); else -> null }
         return if (rating == null) false else can(PlaybackState.ACTION_SET_RATING)?.setRating(rating) != null
+    }
+
+    override fun episode(next: Boolean): Boolean {
+        val player = controller() ?: return false
+        val list = player.queue.orEmpty(); val at = list.indexOfFirst { it.queueId == player.playbackState?.activeQueueItemId }
+        val item = if (at < 0) null else list.getOrNull(if (next) at + 1 else at - 1)
+        return item != null && can(PlaybackState.ACTION_SKIP_TO_QUEUE_ITEM)?.skipToQueueItem(item.queueId) != null
     }
 
     override fun show(): Boolean {

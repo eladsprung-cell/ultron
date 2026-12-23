@@ -85,7 +85,7 @@ fun HeldScreen(onBack: () -> Unit, viewModel: HeldViewModel = hiltViewModel()) {
 }
 
 @Composable
-private fun People(people: Set<String>, change: (Set<String>) -> Unit) {
+internal fun People(people: Set<String>, change: (Set<String>) -> Unit) {
     var name by rememberSaveable { mutableStateOf("") }
     OutlinedTextField(name, { name = it.take(60) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.driving_person)) }, singleLine = true)
     if (name.isNotBlank()) BigButton(R.string.driving_add) { change(people + name.trim()); name = "" }

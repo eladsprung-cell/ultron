@@ -1,0 +1,97 @@
+# The user's own notes app, podcasts, the name of a song, data usage, translated messages.
+
+[outside_note_add]
+en (add|write|put) [a note] [in|into|to] my (notes|notes app) {text:text}
+en (add|write|put) to my (notes|notes app) {text:text}
+en (make|create|write|add) [a] [new] note (called|named) {title:text} (that says|saying|with|with the text|with the words) {text:text}
+en (add|write) to [the|my] note {note:name} {text:text}
+en (make|create|write|add) [a] [new] note in {app:name} (that says|saying) {text:text}
+he (תוסיף|תוסיפי|הוסף|הוסיפי|תכתוב|תכתבי|כתוב|כתבי|תרשום|תרשמי) [לי] (לפתקים|בפתקים) [שלי] [ש] {text:text}
+he (תיצור|תיצרי|צור|צרי|תעשה|תעשי|תפתח|תפתחי) [לי] פתק [חדש] בשם {title:text} (עם הטקסט|שאומר|שכתוב בו|עם המילים) {text:text}
+he (תוסיף|תוסיפי|הוסף|הוסיפי|תכתוב|תכתבי) לפתק {note:name} [את] {text:text}
+
+[outside_note_read]
+en (read|show) [me] [the|my] note {note:text} (from|in) my (notes|notes app)
+en (read|show) [me] [the|my] note (called|named) {note:text}
+he (תקרא|תקראי|קרא|קראי|תראה|תראי) [לי] [את] הפתק (בשם|שנקרא) {note:text}
+he (תקרא|תקראי|קרא|קראי) [לי] [את] הפתק {note:text} [מהפתקים|בפתקים] [שלי]
+
+[music_seek]
+->
+en skip {seconds:duration}
+en skip {seconds:number}
+he (תדלג|תדלגי|דלג|דלגי) {seconds:number}
+en (go|jump) back {seconds:duration}
+he (תדלג|תדלגי|דלג|דלגי) [קדימה] {seconds:duration} [קדימה]
+-> back=true
+en back {seconds:duration}
+en back {seconds:number}
+en (go|jump) back {seconds:number}
+en (go|jump|skip) back {seconds:duration}
+he (תדלג|תדלגי|דלג|דלגי) [אחורה] {seconds:duration} אחורה
+he {seconds:duration} אחורה
+
+[music_speed]
+en speed {times:number}
+en [set] [the] speed to {times:number}
+he [תשנה|תשני|שנה|שני] [את] [ה]מהירות [ל] {times:number}
+
+[episode_next]
+en [play|skip to|go to] [the] next episode
+he [תעבור|תעברי|עבור|עברי|תנגן|תנגני] [את|ל] (הפרק הבא|פרק הבא|לפרק הבא)
+
+[episode_previous]
+en [play|go to|go back to] [the] (previous|last) episode
+he [תעבור|תעברי|תחזור|תחזרי|תנגן|תנגני] [את|ל] (הפרק הקודם|פרק הקודם|לפרק הקודם)
+
+[music_status]
+en what am i listening to
+he (למה|מה) אני (מקשיב|מקשיבה|שומע|שומעת) [עכשיו]
+
+[song_find]
+en (find|name|identify|recognize) (this|the|a) song
+en (i will|let me|ill) hum [a song|it|you a song]
+en (find|search for) a song (by humming|i hum)
+he (תזהה|תזהי|זהה|זהי|תמצא|תמצאי) [לי] [את] השיר [הזה|שאני מזמזם|שאני מזמזמת]
+he אני (אזמזם|מזמזם|מזמזמת) [לך] [שיר]
+
+[data_usage]
+-> period=month
+en how much (data|internet|mobile data) (did i use|have i used|did i use up) [this month]
+he כמה (גלישה|נתונים|אינטרנט|גיגה|דאטה) (צרכתי|השתמשתי|בזבזתי|ניצלתי) [החודש]
+-> period=today
+en how much (data|internet|mobile data) (did i use|have i used) today
+he כמה (גלישה|נתונים|אינטרנט|גיגה|דאטה) (צרכתי|השתמשתי|בזבזתי|ניצלתי) היום
+-> period=yesterday
+en how much (data|internet|mobile data) did i use yesterday
+he כמה (גלישה|נתונים|אינטרנט|גיגה|דאטה) (צרכתי|השתמשתי|בזבזתי|ניצלתי) אתמול
+-> period=week
+en how much (data|internet|mobile data) (did i use|have i used) this week
+he כמה (גלישה|נתונים|אינטרנט|גיגה|דאטה) (צרכתי|השתמשתי|בזבזתי|ניצלתי) השבוע
+-> period=last_month
+en how much (data|internet|mobile data) did i use last month
+he כמה (גלישה|נתונים|אינטרנט|גיגה|דאטה) (צרכתי|השתמשתי|בזבזתי|ניצלתי) בחודש שעבר
+-> period=today, network=wifi
+en how much [data|internet] [did i use|have i used] on (wifi|wi fi) today
+he כמה [גלישה|נתונים|אינטרנט] [צרכתי|השתמשתי] (בוויפיי|בוואיפיי|ב wi fi|בwifi|ב wifi|בווי פי) היום
+-> period=month, network=wifi
+en how much [data|internet] [did i use|have i used] on (wifi|wi fi) [this month]
+he כמה [גלישה|נתונים|אינטרנט] [צרכתי|השתמשתי] (בוויפיי|בוואיפיי|ב wi fi|בwifi|ב wifi|בווי פי) [החודש]
+-> period=month, top=true
+en (which|what) app (used|uses) the most (data|internet) [this month]
+he (איזו|איזה) אפליקציה (צרכה|בזבזה|צורכת|השתמשה) הכי הרבה (גלישה|נתונים|אינטרנט) [החודש]
+-> period=today, top=true
+en (which|what) app used the most (data|internet) today
+he (איזו|איזה) אפליקציה (צרכה|בזבזה|השתמשה) הכי הרבה (גלישה|נתונים|אינטרנט) היום
+
+[message_translate]
+en translate the (last|latest|new) message
+en translate the (last|latest) message from {contact:name}
+he (תתרגם|תתרגמי|תרגם|תרגמי) [לי] [את] ההודעה האחרונה
+he (תתרגם|תתרגמי|תרגם|תרגמי) [לי] [את] ההודעה האחרונה (מ|של) {contact:name}
+
+[sleep_hours_open]
+en when do i [usually] (sleep|go to sleep)
+en show my sleep (times|hours)
+he מתי אני [בדרך כלל] (ישן|ישנה|הולך לישון|הולכת לישון)
+he (תראה|תראי) [לי] [את] שעות השינה שלי

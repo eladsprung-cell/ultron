@@ -670,3 +670,19 @@ Nothing here was tried on a phone. All of it is **built but not tested yet**: it
 | Screen on the TV | limited | Built but not tested yet. Android lets only the phone's own page start or stop it. The big sign needs the accessibility service |
 
 The robot layer, 60 Hebrew and 60 English recordings of real people, words that a speech recognizer got wrong: Hebrew 16.9% without it, 16.5% at 40% (the default) and 16.5% at 100%. English 10.7%, 10.2% and 10.7%. So it hides no words. It takes 0.8 ms for each second of sound on this computer. This says nothing about how nice it sounds, and it was not tried with the phone's own voices.
+
+## Stage 35 - Notes app, podcasts, sleep times, humming, futuristic titles, sparks, data usage, translated messages (2.15.0, not released)
+
+Nothing here was tried on a phone. All of it is **built but not tested yet**: it compiles, and the tests, lint, the pictures of the screens and the signed APK are still open. Quick checks on the computer: 45 sentences reach the right command, the new font has all 27 Hebrew letters, and the sleep times come out right from made-up nights.
+
+| Feature | Status | Notes |
+|---|---|---|
+| New note in Samsung Notes or Keep | limited | Built but not tested yet. Goes in with Android's official "share". Whether the app keeps it at once or asks is up to the app, and Ultron presses only a button called "save" or "done" |
+| Add to a note that exists, read one note | limited | Built but not tested yet. No official way exists, so it is opened through the accessibility service. With two notes of one name, or when the end of the note is not reached, nothing is written |
+| Podcast controls | limited | Built but not tested yet. Jumping works when the player allows it. Speed and episodes go through the player's own list or its buttons |
+| Learns when I sleep | working | Built but not tested yet. From Android's list of unlocks, after 6 nights. Charging times are not used, because they added nothing the unlocks do not show |
+| Hum to find a song | limited | Built but not tested yet. Google documents no way to start it. Ultron tries a name that may work, and otherwise opens the Google app and says what to touch |
+| Futuristic titles | working | Built but not tested yet. Handjet, `docs/FONT.md` |
+| Touch sparks | working | Built but not tested yet. Nothing runs while no spark is on the screen |
+| Data usage | working | Built but not tested yet. From the 1st of the month. A mobile company may count from another day |
+| Translate incoming messages | working | Built but not tested yet. ML Kit on the phone. Nothing is translated on a locked phone |

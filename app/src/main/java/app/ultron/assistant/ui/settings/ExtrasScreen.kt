@@ -180,6 +180,17 @@ fun ExtrasScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: Assistan
             BigButton(R.string.stickers_open, enabled = settings.stickersOn) { open("stickers") }
             SwitchRow(R.string.pagefind_title, R.string.pagefind_note, settings.findOnPage) { on -> viewModel.change { it.copy(findOnPage = on) } }
             SwitchRow(R.string.mirror_title, R.string.mirror_note, settings.mirrorOn) { on -> viewModel.change { it.copy(mirrorOn = on) } }
+            SwitchRow(R.string.outnotes_title, R.string.outnotes_note, settings.outsideNotes) { on -> viewModel.change { it.copy(outsideNotes = on) } }
+            SwitchRow(R.string.podcasts_title, R.string.podcasts_note, settings.podcastsOn) { on -> viewModel.change { it.copy(podcastsOn = on) } }
+            SwitchRow(R.string.sleeplearn_title, R.string.sleeplearn_note, settings.sleepLearn) { on -> viewModel.change { it.copy(sleepLearn = on) } }
+            BigButton(R.string.sleeplearn_open, enabled = settings.sleepLearn) { open("sleep_times") }
+            SwitchRow(R.string.hum_title, R.string.hum_note, settings.humOn) { on -> viewModel.change { it.copy(humOn = on) } }
+            SwitchRow(R.string.scifont_title, R.string.scifont_note, settings.sciFont) { on -> viewModel.change { it.copy(sciFont = on) } }
+            SwitchRow(R.string.sparks_title, R.string.sparks_note, settings.touchSparks) { on -> viewModel.change { it.copy(touchSparks = on) } }
+            SwitchRow(R.string.datause_title, R.string.datause_note, settings.dataOn) { on -> viewModel.change { it.copy(dataOn = on) } }
+            BigButton(R.string.datause_open, enabled = settings.dataOn) { open("data_use") }
+            SwitchRow(R.string.translatein_title, R.string.translatein_note, settings.translateIn) { on -> viewModel.change { it.copy(translateIn = on) } }
+            BigButton(R.string.translatein_open, enabled = settings.translateIn) { open("translate_from") }
             SwitchRow(R.string.sleep_title, R.string.sleep_note, settings.sleepTimer) { on -> viewModel.change { it.copy(sleepTimer = on) } }
             SwitchRow(R.string.myplace_title, R.string.myplace_note, settings.sendPlace) { on -> viewModel.change { it.copy(sendPlace = on) } }
             SwitchRow(R.string.pair_title, R.string.pair_note, settings.sideBySide) { on -> viewModel.change { it.copy(sideBySide = on) } }

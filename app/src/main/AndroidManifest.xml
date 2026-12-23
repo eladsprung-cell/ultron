@@ -53,6 +53,8 @@
     <!-- To decline a ringing call when the user says so. -->
     <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <!-- For data usage and sleep times. Only the user can give it, in the phone's settings. -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
@@ -77,6 +79,9 @@
             <action android:name="com.whatsapp.intent.action.ENABLE_STICKER_PACK" />
         </intent>
         <package android:name="com.samsung.android.smartmirroring" />
+        <package android:name="com.google.android.googlequicksearchbox" />
+        <package android:name="com.google.android.keep" />
+        <package android:name="com.samsung.android.app.notes" />
         <!-- The user's own apps, see docs/MY_APPS.md. -->
         <intent>
             <action android:name="android.intent.action.VIEW" />

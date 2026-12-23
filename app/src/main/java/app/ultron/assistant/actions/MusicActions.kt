@@ -16,7 +16,7 @@ import app.ultron.assistant.core.permission.AppPermission
 import javax.inject.Inject
 
 /** Any player that shows itself to Android. Reading the players needs notification access: that is Android's rule. */
-class MusicActions @Inject constructor(private val players: Players) : ActionGroup {
+class MusicActions @Inject constructor(private val players: Players, private val buttons: app.ultron.assistant.core.music.PlayerButtons? = null, private val songs: SongFinder? = null, private val settings: app.ultron.assistant.core.settings.SettingsStore? = null) : ActionGroup {
     private val needed = setOf(AppPermission.NOTIFICATION_ACCESS)
     private fun key(id: String, hebrew: String, english: String, key: MusicKey, said: LocalizedText) = action(id, hebrew, english, permissions = needed) {
         if (players.press(key)) ActionResult.Done(said) else failed("אין כרגע נגן פתוח. קודם פותחים אפליקציית מוזיקה.", "No player is open now. Open a music app first.")
@@ -36,13 +36,15 @@ class MusicActions @Inject constructor(private val players: Players) : ActionGro
         },
         action("music_speed", "מהירות הנגינה", "Changes how fast a podcast or video plays, if the app allows it", number("times", "פי כמה", "1 is normal, 1.5 is faster"), permissions = needed) {
             val times = it.number("times").toFloat(); if (times !in 0.25f..3f) return@action failed("המהירות היא בין רבע לפי 3.", "The speed is between a quarter and 3 times.")
-            if (players.speed(times)) done("המהירות: $times.", "Speed: $times.") else cannot
+            if (players.speed(times) || buttons?.speed(it.number("times")) == true) done("המהירות: $times.", "Speed: $times.") else cannot
         },
         action("music_left", "כמה נשאר בשיר", "How much of the song, video or podcast is left", permissions = needed) {
             val (at, length) = players.position() ?: return@action failed("האפליקציה לא מגלה את זה.", "The app does not tell that."); Say.duration((length - at) / 1000).let { said -> done("נשארו ${said.hebrew}.", "${said.english} left.") }
         },
         action("music_status", "מה מתנגן", "Tells which song is playing", permissions = needed) {
             val now = players.now()
+            // Nothing plays on the phone, so "what is this song" is about the room.
+            if (now?.playing != true && settings?.current()?.humOn == true && songs != null) return@action songs.open()
             when {
                 now == null -> done("לא מתנגן כלום.", "Nothing is playing.")
                 now.title.isBlank() -> done("${now.app} פתוח, אבל לא מגלה מה מתנגן.", "${now.app} is open, but does not say what is playing.")

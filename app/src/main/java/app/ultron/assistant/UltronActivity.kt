@@ -22,7 +22,9 @@ import app.ultron.assistant.core.settings.SettingsStore
 import app.ultron.assistant.core.wake.Wake
 import app.ultron.assistant.ui.nav.SettingsRoute
 import app.ultron.assistant.ui.nav.UltronRoot
+import app.ultron.assistant.ui.core.touchSparks
 import app.ultron.assistant.ui.theme.Look
+import app.ultron.assistant.ui.theme.palette
 import app.ultron.assistant.ui.theme.UltronTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -61,7 +63,9 @@ class UltronActivity : AppCompatActivity() {
                 androidx.compose.runtime.LaunchedEffect(night) { dim(night) }
                 val people by profiles.state.collectAsStateWithLifecycle()
                 val setupOpen by setup.open.collectAsStateWithLifecycle()
-                if (people.kids) UltronTheme(Look(living = false)) { KidsScreen() } else if (setupOpen) SetupScreen(setup::finish) else UltronRoot(navigator.wanted, onShown = { navigator.wanted.value = null })
+                val look = app.ultron.assistant.ui.theme.LocalLook.current
+                val palette = app.ultron.assistant.ui.theme.LocalLook.current.palette
+                if (people.kids) UltronTheme(Look(living = false)) { KidsScreen() } else if (setupOpen) SetupScreen(setup::finish) else androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.touchSparks(look.touch && !night, palette.bright, palette.soft)) { UltronRoot(navigator.wanted, onShown = { navigator.wanted.value = null }) }
                 app.ultron.assistant.ui.core.GlowHere(engine)
                 if (show.collectAsStateWithLifecycle().value) app.ultron.assistant.ui.core.BootShow { show.value = false }
             }
