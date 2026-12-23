@@ -93,3 +93,136 @@ he (תראה|תראי) לי את הרמה שלי
 en (no more|stop|turn off) [the] [daily] (tips|tip)
 he (בלי|די עם|תפסיק עם|תפסיקי עם) [עוד] (טיפים|הטיפים)
 he (תכבה|תכבי|כבה|כבי) את (הטיפים|הטיפ היומי)
+
+[practice_add]
+-> per=day
+en i want to {name:text} every day
+en i want to {name:text} {times:number} times (a|per|every) day
+en (add|start|track) [a|the] habit [to|of|called] {name:text}
+he אני רוצה {name:text} כל יום
+he אני רוצה {name:text} {times:number} פעמים ביום
+he (תוסיף|תוסיפי|הוסף|הוסיפי|תעקוב אחרי|תעקבי אחרי) (הרגל|ההרגל) [חדש] {name:text}
+
+-> per=week
+en i want to {name:text} every week
+en i want to {name:text} {times:number} times (a|per|every) week
+he אני רוצה {name:text} כל שבוע
+he אני רוצה {name:text} {times:number} פעמים בשבוע
+
+[practice_done]
+en i drank {name:text}
+en i (did|finished|went to) (the|my) {name:text}
+en mark {name:text} as done today
+he שתיתי {name:text}
+he עשיתי [את] {name:text} היום
+he הייתי ב{name:text} היום
+he (תסמן|תסמני|סמן|סמני) (שעשיתי|שסיימתי) [את] {name:text}
+
+-> name=read
+en i (read) [today|already|now]
+
+-> name=exercise
+en i (exercised|trained|worked out) [today|already|now]
+
+-> name=run
+en i (ran|went running) [today|already|now]
+
+-> name=study
+en i (studied|learned) [today|already|now]
+
+-> name=write
+en i (wrote) [today|already|now]
+
+-> name=meditate
+en i (meditated) [today|already|now]
+
+-> name=walk
+en i (walked|went for a walk) [today|already|now]
+
+-> name=swim
+en i (swam|went swimming) [today|already|now]
+
+-> name=practice
+en i (practiced) [today|already|now]
+
+-> name=קראתי
+he (קראתי) [היום|כבר|עכשיו]
+
+-> name=התאמנתי
+he (התאמנתי) [היום|כבר|עכשיו]
+
+-> name=רצתי
+he (רצתי) [היום|כבר|עכשיו]
+
+-> name=למדתי
+he (למדתי) [היום|כבר|עכשיו]
+
+-> name=כתבתי
+he (כתבתי) [היום|כבר|עכשיו]
+
+-> name=עשיתי מדיטציה
+he (עשיתי מדיטציה|עשיתי מדיטצייה) [היום|כבר|עכשיו]
+
+-> name=הלכתי
+he (הלכתי|יצאתי להליכה) [היום|כבר|עכשיו]
+
+-> name=שחיתי
+he (שחיתי) [היום|כבר|עכשיו]
+
+-> name=התאמנתי בנגינה
+he (התאמנתי בנגינה|ניגנתי) [היום|כבר|עכשיו]
+
+[practice_read]
+en (how are|what are|show|show me|read) my habits [going|doing]
+he (מה עם|מה|איך הולך עם|תראה לי את|תראי לי את|תקריא את|תקריאי את) ההרגלים שלי
+
+[practice_remove]
+en (delete|remove|stop) (the|my) habit [of|called] {name:text}
+he (תמחק|תמחקי|תפסיק|תפסיקי|תוריד|תורידי) את ההרגל {name:text}
+
+[bluetooth_connect]
+en connect [me] to [the|my] {device:name}
+he (תתחבר|תתחברי|התחבר|התחברי|תחבר אותי|תחברי אותי) ל{device:name}
+he (תחבר|תחברי|חבר|חברי) את {device:name}
+
+[bluetooth_disconnect]
+en disconnect [from] [the|my] {device:name}
+he (תתנתק|תתנתקי|התנתק|התנתקי) מ{device:name}
+he (תנתק|תנתקי|נתק|נתקי) את {device:name}
+
+[auto_scroll]
+-> how=start
+en (scroll slowly|auto scroll|autoscroll|start scrolling slowly|scroll by yourself)
+he (תגלול|תגללי|גלול|גללי) (לאט|לאט לאט|לבד|לאיטך)
+-> how=faster
+en scroll (faster|quicker)
+he (תגלול|תגללי|גלול|גללי) (מהר יותר|יותר מהר|מהר)
+-> how=slower
+en scroll slower
+he (תגלול|תגללי|גלול|גללי) (לאט יותר|יותר לאט)
+-> how=back
+en (scroll|go) back up a (bit|little)
+he (תחזור|תחזרי|חזור|חזרי) קצת (למעלה|אחורה)
+-> how=stop
+en stop scrolling
+he (תפסיק|תפסיקי|תעצור|תעצרי) (לגלול|את הגלילה)
+
+[app_that_can]
+en (which|what) (app|apps) [of mine] (can|could|does|do) {what:text}
+en (which|what) of my apps (can|could|does|do) {what:text}
+en (which|what) app opens {what:text}
+he (איזו|איזה|אילו) (אפליקציה|אפליקציות) (יכולה|יכולות|יודעת|יודעות) {what:text}
+he (איזו|איזה|אילו) (אפליקציה|אפליקציות) (שלי|בטלפון) (יכולה|יכולות|יודעת|יודעות) {what:text}
+he (איזו|איזה) אפליקציה (פותחת|עושה|מנגנת|מציגה) {what:text}
+
+[list_pick]
+en (pick|choose) [something|one|an item] from [my|the] {list:name} list
+en (pick|choose) [something|one|an item] from [my|the] list {list:name}
+he (תבחר|תבחרי|בחר|בחרי) [משהו|אחד|אחת] (מהרשימה|מתוך הרשימה|מרשימת) {list:name}
+
+[setting_find]
+en where is the setting (for|of|to) {query:text}
+en where (can|do) i (change|find|set) the {query:text} setting
+he איפה ההגדרה (של|עבור) {query:text}
+he איפה ההגדרה ל{query:text}
+he איפה (משנים|מוצאים) את ההגדרה של {query:text}

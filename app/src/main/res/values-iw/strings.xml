@@ -1450,4 +1450,25 @@
     <string name="charge_title">הנפשת טעינה</string>
     <string name="charge_note">הליבה מתמלאת כשמחברים מטען. מחוץ לאפליקציה צריך הרשאה להופיע מעל אפליקציות אחרות, וזה עובד כשאולטרון פועל.</string>
     <string name="privacy_levels">נשמרים רק מספרים: נקודות וימים. לא מה עשית.</string>
+    <string name="practice_title">מעקב הרגלים</string>
+    <string name="practice_note">״אני רוצה לקרוא כל יום״. הוא שואל בשעה שבחרת, סופר ימים ברצף, ואף פעם לא נוזף. ״קראתי״ מסמן.</string>
+    <string name="practice_name">מה רוצים לעשות</string>
+    <string name="practice_times">כמה פעמים</string>
+    <string name="practice_day">ביום</string>
+    <string name="practice_week">בשבוע</string>
+    <string name="practice_add">להוסיף</string>
+    <string name="practice_none">אין עדיין הרגלים.</string>
+    <string name="practice_did">עשיתי</string>
+    <string name="practice_ask">שואל ב-%1$s</string>
+    <string name="practice_ask_on">לשאול אותי על זה</string>
+    <string name="practice_ask_off">לא לשאול</string>
+    <string name="practice_delete">גם ההיסטוריה שלו נמחקת.</string>
+    <string name="blue_title">חיבור Bluetooth בקול</string>
+    <string name="blue_note">״תתחבר לאוזניות״. רק מכשירים מותאמים. מוגבל: אנדרואיד לא נותן לאולטרון לחבר לבד, אז הוא פותח את העמוד ולוחץ על השם, או מבקש ממך.</string>
+    <string name="slow_title">גלילה איטית</string>
+    <string name="slow_note">״תגלול לאט״, ״תגלול מהר יותר״, ״תפסיק לגלול״. גם נגיעה במסך עוצרת.</string>
+    <string name="findapps_title">מציאת אפליקציה</string>
+    <string name="findapps_note">״איזו אפליקציה פותחת PDF?״ מחפש רק במה שמותקן, ופותח את מה שבחרת.</string>
+    <string name="privacy_practice">נשמר בטלפון, לכל אדם בנפרד, ובגיבוי שלך. לא נשלח.</string>
+    <string name="privacy_slow">אולטרון בודק שהמסך לא פרטי ושיש עוד לאן לגלול. שום דבר ממנו לא נשמר ולא נשלח.</string>
 </resources>

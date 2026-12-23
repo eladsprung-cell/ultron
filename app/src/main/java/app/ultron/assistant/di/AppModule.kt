@@ -190,6 +190,8 @@ interface ActionsModule {
     @Binds @IntoSet fun contactActions(group: app.ultron.assistant.actions.ContactActions): ActionGroup
     @Binds fun qrReader(impl: app.ultron.assistant.core.qr.PhoneQrReader): app.ultron.assistant.core.qr.QrReader
     @Binds @IntoSet fun levelActions(group: app.ultron.assistant.actions.LevelActions): ActionGroup
+    @Binds @IntoSet fun practiceActions(group: app.ultron.assistant.actions.PracticeActions): ActionGroup
+    @Binds @IntoSet fun nearbyActions(group: app.ultron.assistant.actions.NearbyActions): ActionGroup
     @Binds @IntoSet fun noteActions(group: app.ultron.assistant.actions.NoteActions): ActionGroup
     @Binds @IntoSet fun whoActions(group: app.ultron.assistant.actions.WhoActions): ActionGroup
     @Binds @IntoSet fun closeActions(group: app.ultron.assistant.actions.CloseActions): ActionGroup

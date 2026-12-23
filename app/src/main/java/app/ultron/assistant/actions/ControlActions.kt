@@ -49,7 +49,7 @@ class ControlActions @Inject constructor(
     private val device: DeviceState,
     private val texts: SpokenTexts,
     private val players: app.ultron.assistant.core.music.Players? = null,
-    private val appFinder: app.ultron.assistant.core.phone.AppFinder? = null,
+    private val appFinder: app.ultron.assistant.core.phone.AppFinder? = null, private val autoScroll: app.ultron.assistant.core.control.AutoScroll? = null
 ) : ActionGroup {
     private val noMusic = rejected("לא מתנגן כלום, או שאין גישה להתראות.", "Nothing is playing, or notification access is off.")
     private val needed = setOf(AppPermission.ACCESSIBILITY)
@@ -211,7 +211,7 @@ class ControlActions @Inject constructor(
             tasks.runGoal("In ${now.app}, add the song that is playing now to my playlist named \"${chosen.text("playlist").replace("\"", "")}\". Do not make a new playlist when this one is missing. Never buy or subscribe.")
             done("על זה. אפשר לעצור בכל רגע.", "On it. You can stop me at any time.")
         },
-        action("task_stop", "עצירת המשימה", "Stops the task that Ultron is doing on the screen") { numbers.hide(); tasks.stop(); done("עצרתי.", "Stopped.") },
+        action("task_stop", "עצירת המשימה", "Stops the task that Ultron is doing on the screen") { numbers.hide(); tasks.stop(); autoScroll?.stop(); done("עצרתי.", "Stopped.") },
         action(
             "app_task", "משימה בתוך אפליקציה", "Looks at the screen and taps, scrolls or types in the open app, such as: open the second video. Use it when the user wants something done on the screen and no other action fits",
             text("task", "המשימה", "The whole task, in the user's own words"), permissions = needed, internet = true, unlock = true,

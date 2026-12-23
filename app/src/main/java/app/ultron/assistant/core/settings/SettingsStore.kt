@@ -183,6 +183,11 @@ data class UltronSettings(
     val nightBySun: Boolean = false,
     val chargeShow: Boolean = false,
     val levelScore: String = "",
+    val practicesOn: Boolean = false,
+    val bluetoothVoice: Boolean = false,
+    val autoScroll: Boolean = false,
+    val findApps: Boolean = false,
+    val practices: String = "",
     val filesVoice: Boolean = false,
     /** Month and day, such as "03-05". */
     val birthday: String? = null,
@@ -363,6 +368,11 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[NIGHT_BY_SUN] = new.nightBySun
             saved[CHARGE_SHOW] = new.chargeShow
             saved[ownText(LEVEL_SCORE)] = new.levelScore
+            saved[PRACTICES_ON] = new.practicesOn
+            saved[BLUETOOTH_VOICE] = new.bluetoothVoice
+            saved[AUTO_SCROLL] = new.autoScroll
+            saved[FIND_APPS] = new.findApps
+            saved[ownText(PRACTICES)] = new.practices
             saved[FILES_VOICE] = new.filesVoice
             put(ownText(BIRTHDAY), new.birthday)
             saved[SOUNDS] = new.sounds
@@ -516,6 +526,11 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             nightBySun = saved[NIGHT_BY_SUN] ?: defaults.nightBySun,
             chargeShow = saved[CHARGE_SHOW] ?: defaults.chargeShow,
             levelScore = saved[ownText(LEVEL_SCORE)] ?: defaults.levelScore,
+            practicesOn = saved[PRACTICES_ON] ?: defaults.practicesOn,
+            bluetoothVoice = saved[BLUETOOTH_VOICE] ?: defaults.bluetoothVoice,
+            autoScroll = saved[AUTO_SCROLL] ?: defaults.autoScroll,
+            findApps = saved[FIND_APPS] ?: defaults.findApps,
+            practices = saved[ownText(PRACTICES)] ?: defaults.practices,
             filesVoice = saved[FILES_VOICE] ?: defaults.filesVoice,
             celebrations = saved[CELEBRATIONS] ?: defaults.celebrations,
             birthday = saved[ownText(BIRTHDAY)],
@@ -622,6 +637,11 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val NIGHT_BY_SUN = booleanPreferencesKey("night_by_sun")
         val CHARGE_SHOW = booleanPreferencesKey("charge_show")
         val LEVEL_SCORE = stringPreferencesKey("level_score")
+        val PRACTICES_ON = booleanPreferencesKey("practices_on")
+        val BLUETOOTH_VOICE = booleanPreferencesKey("bluetooth_voice")
+        val AUTO_SCROLL = booleanPreferencesKey("auto_scroll")
+        val FIND_APPS = booleanPreferencesKey("find_apps")
+        val PRACTICES = stringPreferencesKey("practices")
         val FILES_VOICE = booleanPreferencesKey("files_voice")
         val CELEBRATIONS = booleanPreferencesKey("celebrations")
         val BIRTHDAY = stringPreferencesKey("birthday")

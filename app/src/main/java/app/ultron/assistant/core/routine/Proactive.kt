@@ -145,6 +145,7 @@ class Proactive @Inject constructor(
     private val quiet: dagger.Lazy<app.ultron.assistant.core.messages.SmartQuiet>? = null,
     private val diary: dagger.Lazy<app.ultron.assistant.core.notes.DiaryBook>? = null,
     private val tip: dagger.Lazy<app.ultron.assistant.core.handy.DailyTip>? = null,
+    private val practices: app.ultron.assistant.core.handy.Practices? = null,
 ) {
     /** What was already said, with the time. */
     private val said = context.getSharedPreferences("proactive", Context.MODE_PRIVATE)
@@ -152,14 +153,14 @@ class Proactive @Inject constructor(
 
     /** Looks when an alert is turned on or changed, and when a meeting is added. Otherwise a meeting in half an hour could be missed. */
     @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
-    suspend fun keepWatch() = settings.settings.map { listOf(it.alertMeetings, it.alertBattery, it.alertFlights, it.meetingMinutes, it.batteryLevel, it.shabbatMode, it.askHow, it.smartQuiet, it.diary, it.dailyTip) }.distinctUntilChanged()
+    suspend fun keepWatch() = settings.settings.map { listOf(it.alertMeetings, it.alertBattery, it.alertFlights, it.meetingMinutes, it.batteryLevel, it.shabbatMode, it.askHow, it.smartQuiet, it.diary, it.dailyTip, it.practicesOn) }.distinctUntilChanged()
         .flatMapLatest { wanted -> if (wanted[0] == true && device.isGranted(AppPermission.CALENDAR)) box.calendarChanges().debounce(3_000).onStart { emit(Unit) } else flowOf(Unit) }
         .collect { look() }
 
     suspend fun look() = lock.withLock {
         val set = settings.current()
         // With all alerts off, the phone need not wake up for them.
-        if (!set.alertMeetings && !set.alertBattery && !set.alertFlights && !set.shabbatMode && !set.askHow && !set.diary && !set.dailyTip && (quiet?.get()?.next ?: 0L) == 0L) return@withLock box.stopLooking()
+        if (!set.alertMeetings && !set.alertBattery && !set.alertFlights && !set.shabbatMode && !set.askHow && !set.diary && !set.dailyTip && !set.practicesOn && (quiet?.get()?.next ?: 0L) == 0L) return@withLock box.stopLooking()
         val time = LocalDateTime.ofInstant(Instant.ofEpochMilli(now.millis()), ZoneId.systemDefault())
         var next = time.plusHours(1)
         var exact = false
@@ -207,6 +208,15 @@ class Proactive @Inject constructor(
         }
         happenings?.next()?.let { at -> LocalDateTime.ofInstant(Instant.ofEpochMilli(at), ZoneId.systemDefault()).let { if (it < next) next = it } }
         if (set.dailyTip && !device.isLocked() && goodMoment()) tip?.get()?.next(time)?.let { said -> box.show("tip", said.inLanguage(texts.screenLanguage), sound = false, open = "capabilities") }
+        if (set.practicesOn && practices != null) {
+            // At a bad moment it is asked later the same day.
+            if (goodMoment()) practices.due(time).forEach { one ->
+                val question = LocalizedText("${one.name}: עשית את זה היום?", "${one.name}: did you do it today?").inLanguage(texts.screenLanguage)
+                box.show("habit-${one.name}", question, sound = true, open = "habits")
+                if (set.alertsAloud && !device.isLocked()) speaker.say(question)
+            }
+            practices.next(time)?.let { if (it < next) { next = it; exact = true } }
+        }
         val old = now.millis() - 7 * 86_400_000L
         said.edit { said.all.forEach { (key, at) -> if (key != "battery" && (at as Long) < old) remove(key) } }
         box.lookAgain(next.toMillis(), exact)

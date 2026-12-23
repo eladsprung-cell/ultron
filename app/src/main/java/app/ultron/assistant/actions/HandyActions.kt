@@ -26,8 +26,11 @@ import java.time.temporal.ChronoUnit
 import java.time.temporal.IsoFields
 import java.util.Locale
 import javax.inject.Inject
-import kotlin.random.Random
+import app.ultron.assistant.core.handy.Party
+import kotlin.random.asKotlinRandom
 
+/** Nobody can guess what comes next. */
+private val Random = java.security.SecureRandom().asKotlinRandom()
 private fun both(text: String) = ActionResult.Done(LocalizedText(text, text))
 
 /** Sums, units and small decisions. All of it works without internet. */
@@ -61,17 +64,18 @@ class MathActions @Inject constructor() : ActionGroup {
             val percent = it.numberOrNull("percent") ?: 12.0; val tip = it.number("amount") * percent / 100
             done("טיפ של ${Sums.show(percent)} אחוז הוא ${money(tip)}, וביחד ${money(tip + it.number("amount"))}.", "A ${Sums.show(percent)} percent tip is ${money(tip)}, and ${money(tip + it.number("amount"))} in all.")
         },
-        action("coin_flip", "הטלת מטבע", "Flips a coin") { if (Random.nextBoolean()) done("עץ.", "Heads.") else done("פלי.", "Tails.") },
+        action("coin_flip", "הטלת מטבע", "Flips a coin") { Party.start(); if (Random.nextBoolean()) done("עץ.", "Heads.") else done("פלי.", "Tails.") },
         action("dice_roll", "הטלת קוביות", "Rolls one or more dice", number("dice", "כמה קוביות", "How many. 1 when left out", required = false)) {
+            Party.start()
             val rolled = List((it.numberOrNull("dice") ?: 1.0).toInt().coerceIn(1, 10)) { Random.nextInt(1, 7) }
             if (rolled.size == 1) both("${rolled[0]}") else done("${rolled.joinToString(", ")}. ביחד ${rolled.sum()}.", "${rolled.joinToString(", ")}. Together ${rolled.sum()}.")
         },
         action("random_number", "מספר אקראי", "Picks a random whole number between two numbers", number("from", "מ", "The lowest"), number("to", "עד", "The highest")) {
-            val a = it.number("from").toLong(); val b = it.number("to").toLong(); both("${Random.nextLong(minOf(a, b), maxOf(a, b) + 1)}")
+            val a = it.number("from").toLong(); val b = it.number("to").toLong(); Party.start(); both("${Random.nextLong(minOf(a, b), maxOf(a, b) + 1)}")
         },
         action("pick_one", "בחירה בין אפשרויות", "Picks one of several options by chance", text("options", "האפשרויות", "The options, separated by commas or 'or'")) {
             val all = it.text("options").split(Regex("""\s*,\s*(?:or |או )?|\s+(?:or|and|או|לבין)\s+|\s+(?=ל?בין )|\s+ו(?=[א-ת]{2})""")).map { one -> one.trim().removePrefix("לבין ") }.filter(String::isNotBlank)
-            if (all.size < 2) failed("בין מה למה?", "Between what and what?") else both(all.random())
+            if (all.size < 2) failed("בין מה למה?", "Between what and what?") else { Party.start(); both(all.random(Random)) }
         },
         action("spell_word", "איות מילה", "Spells a word letter by letter", text("word", "המילה", "The word")) { both(it.text("word").trim().split(' ').joinToString(" · ") { word -> word.uppercase().toList().joinToString(", ") }) },
         action("say_text", "לומר משהו בקול", "Says the user's own words back", text("text", "מה לומר", "The words")) { both(it.text("text")) },

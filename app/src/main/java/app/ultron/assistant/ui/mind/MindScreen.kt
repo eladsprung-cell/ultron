@@ -147,6 +147,7 @@ class MindViewModel @Inject constructor(
             known(R.string.who_title, relatives.all.first().map { "${if (screenHebrew()) it.key.hebrew else it.key.english} = ${it.value}" }, "relatives"),
             known(R.string.diary_title, notes.pages().map { it.text.lineSequence().first() }, "diary"),
             known(R.string.levels_title, app.ultron.assistant.core.handy.Levels.read(now.levelScore).let { if (now.levels) listOf("${it.level} · ${it.points}") else emptyList() }, "levels"),
+            known(R.string.practice_title, app.ultron.assistant.core.handy.Practices.read(now.practices).map { it.name }, "habits"),
             known(R.string.count_title, countdowns.allNow().takeIf { now.countdownsOn }.orEmpty().map { "${it.name} · " + app.ultron.assistant.core.handy.Countdowns.left(it.at, countdowns.moment()).inLanguage(texts.screenLanguage) }, ""),
             known(R.string.saved_title, saved.allNow().map { it.title }, "saved"),
             known(R.string.taught_title, taught.all.first { it != null }.orEmpty().map { it.name }, "taught"),

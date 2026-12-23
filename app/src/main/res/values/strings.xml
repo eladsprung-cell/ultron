@@ -1453,4 +1453,25 @@
     <string name="charge_title">Charging animation</string>
     <string name="charge_note">The core fills up when you connect the charger. Outside the app it needs the permission to appear above other apps, and works while Ultron is running.</string>
     <string name="privacy_levels">Only numbers are kept: points and days. Never what you did.</string>
+    <string name="practice_title">Habit tracker</string>
+    <string name="practice_note">\"I want to read every day\". He asks at the hour you choose, counts days in a row, and never scolds. \"I read\" marks it.</string>
+    <string name="practice_name">What you want to do</string>
+    <string name="practice_times">How many times</string>
+    <string name="practice_day">A day</string>
+    <string name="practice_week">A week</string>
+    <string name="practice_add">Add</string>
+    <string name="practice_none">No habits yet.</string>
+    <string name="practice_did">I did it</string>
+    <string name="practice_ask">Asks at %1$s</string>
+    <string name="practice_ask_on">Ask me about it</string>
+    <string name="practice_ask_off">Do not ask</string>
+    <string name="practice_delete">Its history is deleted too.</string>
+    <string name="blue_title">Connect Bluetooth by voice</string>
+    <string name="blue_note">\"Connect to my buds\". Only paired devices. Limited: Android does not let Ultron connect by itself, so he opens the page and taps the name, or asks you to.</string>
+    <string name="slow_title">Slow auto-scroll</string>
+    <string name="slow_note">\"Scroll slowly\", \"scroll faster\", \"stop scrolling\". A touch on the screen stops it too.</string>
+    <string name="findapps_title">Find an app</string>
+    <string name="findapps_note">\"Which app can open PDF?\" Looks only at what is installed, and opens the one you pick.</string>
+    <string name="privacy_practice">Kept on the phone, for each person separately, and in your backup. Never sent.</string>
+    <string name="privacy_slow">Ultron checks that the screen is not private and that there is more to scroll. Nothing on it is kept or sent.</string>
 </resources>

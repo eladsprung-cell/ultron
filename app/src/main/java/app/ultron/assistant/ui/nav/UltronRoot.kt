@@ -130,7 +130,7 @@ internal val ALL_SCREENS = listOf(
     CHAT_MAIN, CHAT_HISTORY, CHAT_CAPABILITIES, Tab.MESSAGES.route, HUB_MAIN, HUB_CONNECT, HUB_SCENES, Tab.LISTS.route, Tab.MIND.route, SettingsRoute.MAIN, SettingsRoute.BRAIN, SettingsRoute.OFFLINE,
     SettingsRoute.HEARING_TEST, SettingsRoute.VOICE, SettingsRoute.PERSONALITY, SettingsRoute.ROUTINES, SettingsRoute.PROACTIVE, SettingsRoute.PROFILES, SettingsRoute.BACKUP, SettingsRoute.FEEDBACK, SettingsRoute.PHONE_TEST, SettingsRoute.WAKE,
     SettingsRoute.DICTATION, SettingsRoute.LOCK, SettingsRoute.INFO, SettingsRoute.TRANSLATE, SettingsRoute.CONTROL, SettingsRoute.CONTROL_TESTS, SettingsRoute.ALERTS, SettingsRoute.MEMORY,
-    SettingsRoute.PRIVACY, SettingsRoute.PERMISSIONS, SettingsRoute.GUIDE, SettingsRoute.UPDATES, SettingsRoute.CORE, SettingsRoute.EXTRAS, SettingsRoute.HELPER, "taught", "abilities", "unable", "phrases", "driving", "drive_settings", "caller", "side_key", "transit", "games", "friends", "files", "held", "quiet", "replies", "looks", "persona", "saidnames", "notes", "qr", "levels", "diary", "relatives", SAVED, LOOK, CATCH_UP,
+    SettingsRoute.PRIVACY, SettingsRoute.PERMISSIONS, SettingsRoute.GUIDE, SettingsRoute.UPDATES, SettingsRoute.CORE, SettingsRoute.EXTRAS, SettingsRoute.HELPER, "taught", "abilities", "unable", "phrases", "driving", "drive_settings", "caller", "side_key", "transit", "games", "friends", "files", "held", "quiet", "replies", "looks", "persona", "saidnames", "notes", "qr", "habits", "levels", "diary", "relatives", SAVED, LOOK, CATCH_UP,
 )
 
 @Composable
@@ -182,6 +182,7 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
             composable("held") { app.ultron.assistant.ui.messages.HeldScreen({ nav.popBackStack() }) }
             composable("notes") { app.ultron.assistant.ui.notes.NotesScreen({ nav.popBackStack() }) }
             composable("levels") { app.ultron.assistant.ui.levels.LevelsScreen({ nav.popBackStack() }) }
+            composable("habits") { app.ultron.assistant.ui.habits.HabitsScreen({ nav.popBackStack() }) }
             composable("qr") { app.ultron.assistant.ui.qr.QrScreen({ nav.popBackStack() }) }
             composable("diary") { app.ultron.assistant.ui.notes.DiaryScreen({ nav.popBackStack() }) }
             composable("relatives") { app.ultron.assistant.ui.notes.RelativesScreen({ nav.popBackStack() }) }

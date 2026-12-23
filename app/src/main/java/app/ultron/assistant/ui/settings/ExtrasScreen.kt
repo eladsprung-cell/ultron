@@ -129,6 +129,10 @@ fun ExtrasScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: Assistan
             SwitchRow(R.string.night_title, R.string.night_note, settings.nightLook) { on -> viewModel.change { it.copy(nightLook = on) } }
             if (settings.nightLook) SwitchRow(R.string.night_sun, R.string.night_sun_note, settings.nightBySun) { on -> viewModel.change { it.copy(nightBySun = on) } }
             SwitchRow(R.string.charge_title, R.string.charge_note, settings.chargeShow) { on -> viewModel.change { it.copy(chargeShow = on) } }
+            SwitchRow(R.string.practice_title, R.string.practice_note, settings.practicesOn) { on -> viewModel.change { it.copy(practicesOn = on) } }
+            SwitchRow(R.string.blue_title, R.string.blue_note, settings.bluetoothVoice) { on -> viewModel.change { it.copy(bluetoothVoice = on) } }
+            SwitchRow(R.string.slow_title, R.string.slow_note, settings.autoScroll) { on -> viewModel.change { it.copy(autoScroll = on) } }
+            SwitchRow(R.string.findapps_title, R.string.findapps_note, settings.findApps) { on -> viewModel.change { it.copy(findApps = on) } }
             SwitchRow(R.string.count_title, R.string.count_note, settings.countdownsOn) { on -> viewModel.change { it.copy(countdownsOn = on) } }
             SwitchRow(R.string.sources_title, R.string.sources_note, settings.sources) { on -> viewModel.change { it.copy(sources = on) } }
             SwitchRow(R.string.qr_title, R.string.qr_note, settings.qrCodes) { on -> viewModel.change { it.copy(qrCodes = on) } }
