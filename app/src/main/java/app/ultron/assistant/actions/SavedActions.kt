@@ -52,7 +52,7 @@ class SavedActions @Inject constructor(
             ActionParameter("picture", ParameterType.BOOLEAN, LocalizedText("לשמור גם תמונה", "true only when the user asks to keep a picture of the screen"), required = false),
             permissions = setOf(AppPermission.ACCESSIBILITY), unlock = true, prepare = { if (settings.current().saveScreens) Preparation.Ready(it.values) else turnedOff() },
         ) { arguments ->
-            val view = screen.read()
+            val view = screen.whole()
             if (view?.app == context.packageName) return@action failed("קודם פותחים את מה שרוצים לשמור, ואז אומרים: היי אולטרון, תזכור את זה.", "First open what you want to save, then say: Hey Ultron, remember this.")
             when (val facts = view?.let { ScreenReader.read(it, context.packageName, System.currentTimeMillis()) } ?: ScreenFacts.Unreadable) {
                 is ScreenFacts.Refused -> if (facts.why == Block.MONEY) failed("זה מסך של בנק או תשלום, ואני לא שומר מסכים כאלה.", "This is a banking or payment screen, and I never save those.") else failed(facts.why.hebrew, facts.why.english)

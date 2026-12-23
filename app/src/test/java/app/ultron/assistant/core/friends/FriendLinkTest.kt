@@ -153,7 +153,7 @@ class FriendLinkTest {
     @Test fun `disconnect, block, restart and Kids Mode`() = two { a, b ->
         connect(a, b)
         a.link.send(a.friend.id, "kept"); b.link.look()
-        b.link = b.open()
+        advanceUntilIdle(); b.link = b.open().also { it.ready() }
         assertEquals(listOf("kept"), b.received)
         assertEquals("Noa", b.friend.name)
         kids = true

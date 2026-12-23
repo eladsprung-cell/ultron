@@ -171,7 +171,7 @@ class PhoneToolActions @Inject constructor(
             if (control.global(AccessibilityService.GLOBAL_ACTION_ACCESSIBILITY_ALL_APPS)) done("אלה כל האפליקציות.", "Here are all the apps.") else failed("הטלפון לא נתן לעשות את זה כאן.", "The phone did not allow that here.")
         },
         action("screen_read", "הקראת המסך", "Reads the text on the screen aloud, on the phone only. Codes are left out", permissions = setOf(AppPermission.ACCESSIBILITY), unlock = true) {
-            val view = screen.read() ?: return@action failed("אני לא רואה את המסך הזה.", "I cannot see this screen.")
+            val view = screen.whole() ?: return@action failed("אני לא רואה את המסך הזה.", "I cannot see this screen.")
             Safety.screen(view, context.packageName)?.let { block -> return@action failed(block.hebrew, block.english) }
             val text = view.items.map { item -> item.label.trim() }.filter { label -> label.length > 1 && !MessageFilter.hasCode(label) }.distinct().joinToString("\n").take(3_000)
             if (text.isEmpty()) failed("אין על המסך הזה טקסט.", "There is no text on this screen.") else ActionResult.Done(LocalizedText(text, text), isPrivate = true)

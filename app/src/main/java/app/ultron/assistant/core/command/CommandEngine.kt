@@ -37,6 +37,8 @@ class CommandEngine @Inject constructor() {
 
     /** The commands in [text], in order. Empty when the sentence is not clearly a command. */
     fun parse(text: String, now: LocalDateTime = LocalDateTime.now()): List<ActionCall> {
+        // Nobody says this much in one command, and the rules would work on it for minutes. It goes to the chat.
+        if (text.length > MOST_LETTERS || text.count { it == ' ' } > MOST_WORDS) return emptyList()
         Sums.parse(text)?.let { return listOf(it) }
         RoutineParser.parse(text) { commands(it, now) }?.let { return listOf(it) }
         return commands(text, now)
@@ -100,6 +102,7 @@ class CommandEngine @Inject constructor() {
     }
 
     private companion object {
+        const val MOST_LETTERS = 1_500; const val MOST_WORDS = 150
         val WORD_FOR_WORD = setOf("message_send", "friend_send", "message_reply", "voice_note_send", "email_write", "screen_type", "say_text", "translate", "share_text", "send_text", "spell_word", "web_search", "youtube_search", "music_search", "own_app_play", "own_app_search", "calendar_add")
         val FILES = listOf("phone", "sound", "time", "lists", "messages", "control", "saved", "helper", "teach", "transit", "games", "info", "home", "offline", "routines", "handy", "ownapps", "friends")
 

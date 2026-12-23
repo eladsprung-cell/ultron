@@ -32,7 +32,7 @@ data class Bill(val lines: List<BillLine>, val total: BigDecimal?, val currency:
         fun read(text: String): Bill? {
             var total: BigDecimal? = null
             val lines = mutableListOf<BillLine>()
-            text.lines().map(String::trim).forEach { line ->
+            text.lines().map { it.trim() }.filter { it.length < 200 }.forEach { line ->
                 val found = LINE.find(line) ?: return@forEach
                 val amount = number(found.groupValues[2]) ?: return@forEach
                 val name = found.groupValues[1].trim(' ', '.', ':', '-')

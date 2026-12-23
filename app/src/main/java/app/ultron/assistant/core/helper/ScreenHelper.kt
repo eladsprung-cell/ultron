@@ -84,7 +84,7 @@ class ScreenHelper @Inject constructor(
         val now = settings.current()
         if (!allowed(now) || !around.awake || device.isLocked() || around.hot) { offer.value = null; return }
         val start = System.nanoTime()
-        val view = screen.glance() ?: return
+        val view = screen.whole() ?: return
         if (offer.value?.app.let { it != null && it != view.app }) offer.value = null
         if (OfferRules.isPrivate(view, context.packageName, now.helperSkipped)) { offer.value = null; return }
         if (around.busy(view.app) || offer.value != null || panel.value != null) return

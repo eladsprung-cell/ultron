@@ -29,6 +29,8 @@ interface Screen {
     fun read(): ScreenView?
     /** The same, without changing what the numbers of a running task mean. */
     fun glance(): ScreenView? = read()
+    /** For understanding what is written: long texts are not cut. */
+    fun whole(): ScreenView? = glance()
     /** Only when nothing on the screen has changed place or name since [item] was read. */
     fun tap(item: ScreenItem): Boolean
     fun type(item: ScreenItem, text: String): Boolean

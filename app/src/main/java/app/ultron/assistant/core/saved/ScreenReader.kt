@@ -17,7 +17,7 @@ sealed interface ScreenFacts {
 /** Picks what matters out of the text on a screen, with rules on the phone. The text is only data. */
 object ScreenReader {
     private const val MOST_TEXT = 3_000
-    private val LINK = Regex("""(?:https?://|www\.)[^\s"'<>]+|(?<![\w@.])(?:[a-z0-9-]+\.)+(?:com|co\.il|org\.il|gov\.il|org|net|io|app|info|shop|me|tv)(?:/[^\s"'<>]*)?(?![\w@])""", RegexOption.IGNORE_CASE)
+    private val LINK = Regex("""(?:https?://|www\.)[^\s"'<>]+|(?<![\w@.])(?:[a-z0-9-]{1,60}\.){1,5}(?:com|co\.il|org\.il|gov\.il|org|net|io|app|info|shop|me|tv)(?:/[^\s"'<>]*)?(?![\w@])""", RegexOption.IGNORE_CASE)
     private val PHONE = Regex("""(?<![\d.,/])(?:\+\d{1,3}[ -]?\(?\d{1,3}\)?|0\d{1,2}|1[ -]?[78]00)[ -]?\d{3}[ -]?\d{3,4}(?![\d/])""")
     private val PRICE = Regex("""[₪$€£]\s?\d[\d,]*(?:\.\d{1,2})?|(?<![\d.,])\d[\d,]*(?:\.\d{1,2})?\s?(?:₪|€|£|\$|ש["״']?ח(?![א-ת])|(?:NIS|ILS|USD|EUR)\b)""")
     private val ADDRESS_EN = Regex("""\b\d{1,5} (?:[A-Z][\w'.-]* ){1,3}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|Drive|Dr|Square|Sq|Way|Place|Pl)\b\.?(?:, ?[A-Z][\w .'-]{1,30})?""")

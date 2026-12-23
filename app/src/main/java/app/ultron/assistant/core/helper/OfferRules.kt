@@ -114,9 +114,9 @@ object OfferRules {
     }
 
     private val EMAIL = Regex("""[\w.+-]+@[\w-]+\.[\w.-]+""")
-    private val NUMBER = Regex("""(?<![\w₪$€£.,:])\+?\d(?:[ -]?\d){6,}(?!\w)""")
+    private val NUMBER = Regex("""(?<![\w₪$€£.,:])\+?\d[\d -]{5,}\d(?!\w)""")
     /** What goes to Gemini: no secrets, numbers of people, addresses of mail or codes. */
-    fun forCloud(text: String): String = Secrets.hide(text).lines().filterNot(MessageFilter::hasCode).joinToString("\n").replace(EMAIL, "•••").replace(NUMBER, "•••")
+    fun forCloud(text: String): String = Secrets.hide(text).lines().filterNot(MessageFilter::hasCode).joinToString("\n").replace(EMAIL, "•••").replace(NUMBER) { if (it.value.count(Char::isDigit) >= 7) "•••" else it.value }
 
     val OTHER_CHATS = setOf("com.facebook.orca", "com.instagram.android.direct", "org.thoughtcrime.securesms", "com.google.android.apps.messaging", "com.samsung.android.messaging", "com.discord", "com.viber.voip", "com.snapchat.android", "com.microsoft.teams", "com.Slack")
 }

@@ -82,10 +82,20 @@ class FriendLink @Inject constructor(
     private val shout = Mutex()
     val state = MutableStateFlow(FriendState())
 
-    init { runCatching { file.getString("all", null)?.let { load(JSONObject(secrets.open(it))) } }.onFailure { ErrorLog.note("friends", it) } }
+    private val loading = Mutex()
+    private var loaded = false
+    private val saving = Mutex()
 
-    private fun load(json: JSONObject) {
-        keys = json.optString("keys").takeIf { it.isNotEmpty() }?.let(FriendKeys::read)
+    /** Android Keystore is slow, so nothing is opened on the thread that draws the screen. */
+    suspend fun ready() = loading.withLock {
+        if (loaded) return@withLock
+        val json = withContext(slow) { runCatching { file.getString("all", null)?.let { JSONObject(secrets.open(it)) } }.onFailure { ErrorLog.note("friends", it) }.getOrNull() }
+        runCatching { json?.let { load(it) } }.onFailure { ErrorLog.note("friends", it) }
+        loaded = true
+    }
+
+    private suspend fun load(json: JSONObject) {
+        keys = json.optString("keys").takeIf { it.isNotEmpty() }?.let { withContext(slow) { FriendKeys.read(it) } }
         since = json.optLong("since")
         json.optJSONArray("seen")?.let { all -> repeat(all.length()) { seen += all.getString(it) } }
         fun all(name: String) = json.optJSONArray(name)?.let { list -> List(list.length()) { list.getJSONObject(it) } }.orEmpty()
@@ -97,18 +107,19 @@ class FriendLink @Inject constructor(
     }
 
     /** Keys and messages are saved together, encrypted with Android Keystore, and are in no backup. */
-    private fun save(new: FriendState) {
-        state.value = new
-        if (new.friends.isEmpty() && new.notes.isEmpty() && new.blocked.isEmpty()) return file.edit { remove("all") }
+    private suspend fun keep() = saving.withLock {
+        val new = state.value
+        if (new.friends.isEmpty() && new.notes.isEmpty() && new.blocked.isEmpty()) return@withLock file.edit { remove("all") }
         val json = JSONObject().put("keys", keys?.secret().orEmpty()).put("since", since).put("seen", JSONArray(seen))
             .put("friends", JSONArray(new.friends.map { JSONObject().put("name", it.name).put("lock", it.keys.lock).put("sign", it.keys.sign).put("mine", it.myBox).put("theirs", it.theirBox.orEmpty()).put("mode", it.mode.name) }))
             .put("notes", JSONArray(new.notes.map { JSONObject().put("id", it.id).put("friend", it.friend).put("text", it.text).put("at", it.at).put("state", it.state.name) }))
             .put("blocked", JSONArray(new.blocked.map { JSONObject().put("id", it.key).put("name", it.value) }))
-        file.edit { putString("all", secrets.seal(json.toString())) }
+        withContext(slow) { file.edit(commit = true) { putString("all", secrets.seal(json.toString())) } }
     }
+    private fun save(new: FriendState) { state.value = new; scope.launch { keep() } }
     private fun edit(change: (FriendState) -> FriendState) = save(change(state.value))
-    private fun mine() = keys ?: FriendKeys.new().also { keys = it }
-    private suspend fun on() = settings.current().friends && !gate.kids
+    private suspend fun mine() = keys ?: withContext(slow) { FriendKeys.new() }.also { keys = it }
+    private suspend fun on(): Boolean { ready(); return settings.current().friends && !gate.kids }
 
     // --- Connecting ---
 
@@ -144,6 +155,7 @@ class FriendLink @Inject constructor(
 
     /** The user's own yes. Our side of the connection; it works only after the other person agreed too. */
     suspend fun agree(myName: String): Boolean = lock.withLock {
+        ready()
         val meeting = state.value.meeting ?: return@withLock false
         val my = random()
         val word = JSONObject().put("t", if (meeting.byOurCode) "accept" else "join").put("n", tidy(myName)).put("k", mine().public.lock).put("s", mine().public.sign).put("b", my)
@@ -185,7 +197,7 @@ class FriendLink @Inject constructor(
     }
 
     private suspend fun post(to: String, keys: PublicKeys, word: JSONObject) {
-        val sealed = withContext(slow) { mine().seal(word.put("f", mine().public.id).put("at", now.millis()).toString(), keys) }
+        val sealed = mine().let { my -> withContext(slow) { my.seal(word.put("at", now.millis()).toString(), keys) } }
         net.put(to, sealed)
     }
 
@@ -196,6 +208,7 @@ class FriendLink @Inject constructor(
     /** Runs while Ultron is open. The service and the alarm only make sure that it stays open. */
     fun start() {
         scope.launch {
+            ready()
             combine(state, settings.settings, profile.id) { state, set, _ -> Triple(if (set.friends && !gate.kids) boxes(state) else emptyList(), set.friendsFast, state.friends.isNotEmpty()) }.distinctUntilChanged().collectLatest { (boxes, fast, any) ->
                 hardware.keepWatch(connected = boxes.isNotEmpty() && any && fast, look = boxes.isNotEmpty() && any)
                 // A code on the screen needs the connection, also when it is off for messages.
@@ -214,9 +227,10 @@ class FriendLink @Inject constructor(
 
     /** One look, for the times without a connection. */
     suspend fun look() {
-        val boxes = boxes(state.value)
-        if (boxes.isEmpty() || !on()) return
+        if (!on()) return
+        val boxes = boxes(state.value).ifEmpty { return }
         try { net.fetch(boxes, "$since") } catch (_: IOException) { return }.forEach { take(it) }
+        keep() // Android may close Ultron right after this.
     }
 
     internal suspend fun take(parcel: Parcel) {
@@ -251,7 +265,7 @@ class FriendLink @Inject constructor(
         return null
     }
 
-    private fun join(word: JSONObject, opened: FriendKeys.Opened) {
+    private suspend fun join(word: JSONObject, opened: FriendKeys.Opened) {
         val who = PublicKeys(word.getString("k"), word.getString("s"))
         val meeting = state.value.meeting
         // One code is for one person: a second one cannot take the place of the first.

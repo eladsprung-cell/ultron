@@ -14,7 +14,11 @@ object MessageFilter {
         RegexOption.IGNORE_CASE,
     )
 
-    fun hasCode(text: String) = CODE_WORDS.containsMatchIn(text) && CODE.containsMatchIn(text) || text.trim().matches(Regex("""\d{4,8}|\d{3}[- ]\d{3}"""))
+    fun hasCode(text: String): Boolean =
+        // In a long article, a year and the word "pin" can be far apart. A code stands next to its word.
+        if (text.length > 300) text.split(Regex("[.!?\\n]+")).windowed(2, partialWindows = true).any { codeIn(it.joinToString(". ").take(1_000)) } else codeIn(text)
+
+    private fun codeIn(text: String) = CODE_WORDS.containsMatchIn(text) && CODE.containsMatchIn(text) || text.trim().matches(Regex("""\d{4,8}|\d{3}[- ]\d{3}"""))
 
     fun isBank(app: String, sender: String, text: String): Boolean =
         // A friend may write the word "bank". A business sends from a name without a chat, or from a short number.

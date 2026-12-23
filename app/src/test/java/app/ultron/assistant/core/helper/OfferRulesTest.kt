@@ -87,6 +87,12 @@ class OfferRulesTest {
         listOf("NONE", "EVENT|2020-01-01T10:00", "EVENT|soon", "Sure! I sent it", "EVENT|2036-01-01T10:00").forEach { assertNull(it, OfferRules.answer(it, "x", "a", now)) }
     }
 
+    @Test fun `a code is found next to its word, and an article about codes is not a secret`() {
+        assertTrue(app.ultron.assistant.core.messages.MessageFilter.hasCode("word ".repeat(100) + "Your verification code is. 483920. Do not share it."))
+        assertFalse(app.ultron.assistant.core.messages.MessageFilter.hasCode("The PIN was invented long ago. " + "Banks used it slowly. ".repeat(20) + "In 1967 the first machine opened."))
+        assertEquals("call ••• now 1 2 3 4", OfferRules.forCloud("call 052-123 4567 now 1 2 3 4"))
+    }
+
     @Test fun `personal numbers do not go to the cloud`() {
         val sent = OfferRules.forCloud("THEM: call 052-345 6789 or dana@example.com\nID 123456782\nYour code is 482913\nDinner at 19:30 for 4")
         listOf("6789", "dana@", "123456782", "482913").forEach { assertFalse(sent, it in sent) }

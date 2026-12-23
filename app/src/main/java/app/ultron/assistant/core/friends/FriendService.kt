@@ -32,7 +32,6 @@ import kotlinx.coroutines.withTimeoutOrNull
 class AndroidFriendHardware @Inject constructor(@param:ApplicationContext private val context: Context, private val engine: Lazy<ChatEngine>) : FriendHardware {
     private val audio = context.getSystemService(AudioManager::class.java)
     private val alarms = context.getSystemService(AlarmManager::class.java)
-    private var connected = false
 
     override fun mayTalk() = audio.ringerMode == AudioManager.RINGER_MODE_NORMAL && audio.mode == AudioManager.MODE_NORMAL && engine.get().state.value.let { !it.listening && !it.thinking }
 
@@ -40,10 +39,11 @@ class AndroidFriendHardware @Inject constructor(@param:ApplicationContext privat
         val pending = PendingIntent.getBroadcast(context, 0, Intent(context, FriendReceiver::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         if (look) alarms.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + EVERY, pending) else alarms.cancel(pending)
         val service = Intent(context, FriendService::class.java)
-        if (!connected) { if (this.connected) context.stopService(service) }
+        FriendService.wanted = connected
+        // A service that was asked for but has not started yet must first show its notification. It then ends by itself.
+        if (!connected) { if (FriendService.running) context.stopService(service) }
         // Android may refuse this from the background. Then the look every 15 minutes still works.
         else try { ContextCompat.startForegroundService(context, service) } catch (e: IllegalStateException) { ErrorLog.note("friend service", e) }
-        this.connected = connected
     }
 
     private companion object { const val EVERY = 15 * 60_000L }
@@ -79,6 +79,13 @@ class FriendService : Service() {
         try {
             ServiceCompat.startForeground(this, 22, notification, if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0)
         } catch (e: IllegalStateException) { ErrorLog.note("friend service", e); stopSelf(); return START_NOT_STICKY }
+        running = true
+        // Without an intent, Android itself started it again.
+        if (intent != null && !wanted) stopSelf()
         return START_STICKY
     }
+
+    override fun onDestroy() { running = false; super.onDestroy() }
+
+    companion object { @Volatile internal var wanted = false; @Volatile internal var running = false }
 }

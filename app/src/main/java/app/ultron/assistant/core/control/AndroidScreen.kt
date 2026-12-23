@@ -25,8 +25,9 @@ class AndroidScreen @Inject constructor(@param:ApplicationContext private val co
 
     override fun read(): ScreenView? = scan()?.also { (_, found) -> nodes = found }?.first
     override fun glance(): ScreenView? = scan()?.first
+    override fun whole(): ScreenView? = scan(MOST_TEXT)?.first
 
-    private fun scan(): Pair<ScreenView, Map<Int, AccessibilityNodeInfo>>? {
+    private fun scan(most: Int = MOST_LETTERS): Pair<ScreenView, Map<Int, AccessibilityNodeInfo>>? {
         val root = control.root ?: return null
         val app = root.packageName?.toString().orEmpty()
         val all = root.everything()
@@ -37,7 +38,7 @@ class AndroidScreen @Inject constructor(@param:ApplicationContext private val co
             val field = node.isEditable
             val own = (node.contentDescription ?: node.text ?: node.hintText)?.toString()?.trim().orEmpty()
             // A row that can be tapped speaks for the texts inside it.
-            val label = own.ifEmpty { if (node.isClickable) node.texts(inside) else "" }.replace(Regex("\\s+"), " ").take(MOST_LETTERS)
+            val label = own.ifEmpty { if (node.isClickable) node.texts(inside) else "" }.replace(Regex("\\s+"), " ").take(most)
             if (label.isEmpty() && !field && !node.isClickable) return@forEach
             val box = Rect().also(node::getBoundsInScreen)
             if (box.isEmpty) return@forEach
@@ -117,5 +118,5 @@ class AndroidScreen @Inject constructor(@param:ApplicationContext private val co
         }
     }
 
-    private companion object { const val MOST_LETTERS = 160 }
+    private companion object { const val MOST_LETTERS = 160; const val MOST_TEXT = 4_000 }
 }
