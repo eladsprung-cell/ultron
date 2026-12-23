@@ -46,7 +46,7 @@ he [מה|כמה] (שער היורו|שער האירו|היורו עולה|היו
 en (whats|what is|what was) the score of {query:text}
 en (score|scores|results) (of|for) {query:text}
 en (did|how did) {query:text} (win|play|do) [today|yesterday|last night]
-he (מה התוצאה|מה התוצאות|תוצאות|תוצאה) [של|ב] {query:text}
+he (מה התוצאה|מה התוצאות|תוצאות|תוצאה) [של] {query:text}
 he איך {query:text} (שיחקה|שיחקו|סיימה|סיימו)
 
 [web_search]

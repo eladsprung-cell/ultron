@@ -25,8 +25,8 @@ enum class SlotType {
 }
 
 /** A phrase as written in the data files, with all of its variations. */
-class Phrase(val action: String, val language: Language, val pattern: String, val constants: Map<String, Any>, private val expand: () -> List<String>) {
-    /** Made again each time. All of them together would fill megabytes of memory for nothing. */
+class Phrase(val action: String, val language: Language, val pattern: String, val constants: Map<String, Any>, internal val whole: String, private val expand: () -> List<String>) {
+    /** Every variation, written out again each time. Only for examples and tests: there are more than 50,000. */
     val sentences: List<String> get() = expand()
 }
 
@@ -76,7 +76,7 @@ class PhraseParser {
                     val language = Language.of(line.take(2)) ?: error("Bad line: $line")
                     val pattern = line.drop(3)
                     val whole = replaceShortcuts(pattern)
-                    phrases += Phrase(action, language, pattern, constants) { expand(whole) }
+                    phrases += Phrase(action, language, pattern, constants, whole) { expand(whole) }
                 }
             }
         }
@@ -119,44 +119,101 @@ class PhraseParser {
     private fun tidy(text: String) = if ("  " in text) text.split(' ').filter(String::isNotEmpty).joinToString(" ") else text.trim()
 }
 
-/** All phrases in one tree, so a sentence is compared with every phrase at once. */
+/**
+ * All phrases at once. Each phrase is a small net in which its variations share their ends, and a sentence walks
+ * through all the nets together. Writing out the variations made a tree of 80,000 parts at every start of the app.
+ */
 class Grammar(phrases: List<Phrase>) {
-    private class Slot(val prefix: String, val name: String, val type: SlotType, val next: Node = Node())
-    private class Node {
-        val words = HashMap<String, Node>(4)
+    private class Edge(val word: String, val next: Node)
+    private class Slot(val prefix: String, val name: String, val type: SlotType, val next: Node)
+    private class Node(val order: Int, val phrase: Phrase) {
+        var words = emptyList<Edge>()
         var slots = emptyList<Slot>()
-        var phrase: Phrase? = null
+        var end = false
     }
+    /** A place in the net, with the letters of a word that is not finished yet. */
+    private data class At(val node: Node, val letters: String)
 
     data class Match(val call: ActionCall, val exactWords: Int, val splittable: Boolean, val textWords: Int)
 
-    private val root = Node()
-    private var cache: WordCache? = WordCache()
+    /** Where phrases begin. Most begin with a word, so only a few of them are looked at. */
+    private val firstWords = HashMap<String, MutableList<Node>>()
+    private val firstSlots = ArrayList<Slot>()
+    /** The words of each action, for [ActionPicker]. */
+    internal val wordsOf = HashMap<String, MutableSet<String>>()
 
     init {
-        phrases.forEach { phrase -> phrase.sentences.forEach { add(it, phrase) } }
-        cache = null
+        val cache = WordCache()
+        phrases.forEachIndexed { order, phrase ->
+            val start = Net(order, phrase, cache).start
+            start.words.forEach { edge -> firstWords.getOrPut(edge.word) { ArrayList(2) }.let { if (edge.next !in it) it += edge.next } }
+            firstSlots += start.slots
+        }
     }
 
-    private fun add(sentence: String, phrase: Phrase) {
-        var node = root
-        var from = 0
-        while (true) {
-            val open = sentence.indexOf('{', from)
-            val text = sentence.substring(from, if (open < 0) sentence.length else open)
-            // "ל{time:time}": the letter belongs to the first word of the slot.
-            val prefix = if (open >= 0) text.takeLastWhile { it != ' ' } else ""
-            cache!!.of(text.removeSuffix(prefix)).forEach { word -> node = node.words.getOrPut(word) { Node() } }
-            if (open < 0) break
-            val close = sentence.indexOf('}', open)
-            val name = sentence.substring(open + 1, sentence.indexOf(':', open))
-            val type = sentence.substring(open + name.length + 2, close)
-            val found = node.slots.find { it.prefix == prefix && it.name == name && it.type.name.equals(type, true) }
-                ?: Slot(prefix, name, SlotType.valueOf(type.uppercase(java.util.Locale.ROOT))).also { node.slots += it }
-            node = found.next
-            from = close + 1
+    /** Reads one pattern. Different ways to the same place in the pattern meet there again. */
+    private inner class Net(private val order: Int, private val phrase: Phrase, private val cache: WordCache) {
+        private val pattern = phrase.whole
+        private val known = wordsOf.getOrPut(phrase.action) { HashSet() }
+        private var position = 0
+        val start = Node(order, phrase)
+
+        init {
+            val ends = choices(setOf(At(start, "")), null)
+            val last = Node(order, phrase).also { it.end = true }
+            ends.forEach { (node, letters) -> if (letters.isBlank()) node.end = true else connect(node, letters, last) }
         }
-        if (node.phrase == null) node.phrase = phrase
+
+        private fun connect(from: Node, letters: String, to: Node) {
+            val words = cache.of(letters)
+            if (words.isEmpty()) return
+            var node = from
+            words.forEachIndexed { i, word ->
+                known += word
+                val next = if (i == words.lastIndex) to else Node(order, phrase)
+                if (node.words.none { it.word == word && it.next === next }) node.words += Edge(word, next)
+                node = next
+            }
+        }
+
+        private fun choices(from: Set<At>, end: Char?): Set<At> {
+            val done = LinkedHashSet<At>()
+            var current = from
+            while (position < pattern.length) {
+                val letter = pattern[position++]
+                when (letter) {
+                    end -> { done += current; return done }
+                    '|' -> { done += current; current = from }
+                    '(' -> current = choices(current, ')')
+                    '[' -> current = choices(current, ']') + current
+                    '{' -> {
+                        val close = pattern.indexOf('}', position)
+                        val name = pattern.substring(position, pattern.indexOf(':', position))
+                        val type = SlotType.valueOf(pattern.substring(position + name.length + 1, close).uppercase(java.util.Locale.ROOT))
+                        position = close + 1
+                        val next = Node(order, phrase)
+                        // "ל{time:time}": the letter belongs to the first word of the slot.
+                        current.forEach { (node, letters) -> node.slots += Slot(letters, name, type, next) }
+                        current = setOf(At(next, ""))
+                    }
+                    ' ' -> {
+                        val next = Node(order, phrase)
+                        current = current.mapTo(LinkedHashSet()) { at ->
+                            // A Hebrew letter that stands alone is joined to the next word.
+                            if (at.letters.isEmpty() || at.letters.length == 1 && at.letters[0] in PREFIXES) at else { connect(at.node, at.letters, next); At(next, "") }
+                        }
+                    }
+                    else -> {
+                        val from = position - 1
+                        while (position < pattern.length && pattern[position] !in "()[]{| ") position++
+                        val run = pattern.substring(from, position)
+                        current = current.mapTo(LinkedHashSet()) { At(it.node, it.letters + run) }
+                    }
+                }
+            }
+            require(end == null) { "Missing $end in $pattern" }
+            return done + current
+        }
     }
 
     fun match(text: String, now: LocalDateTime, skip: Set<String> = emptySet()): Match? {
@@ -164,33 +221,38 @@ class Grammar(phrases: List<Phrase>) {
         if (tokens.isEmpty() || tokens.size > MAX_WORDS) return null
         var best: Match? = null
 
-        fun visit(node: Node, position: Int, values: Map<String, Any>, exact: Int, hasName: Boolean, textWords: Int, fixedEnd: Boolean = false) {
+        /** [nodes] are all the places where the words so far may lead. Null is the beginning. */
+        fun visit(nodes: Collection<Node>?, position: Int, values: Map<String, Any>, exact: Int, hasName: Boolean, textWords: Int, fixedEnd: Boolean = false) {
             if (position == tokens.size) {
-                val phrase = node.phrase?.takeIf { it.action !in skip } ?: return
+                val phrase = nodes.orEmpty().filter { it.end }.minByOrNull { it.order }?.phrase?.takeIf { it.action !in skip } ?: return
                 val found = best
                 if (found == null || exact > found.exactWords || exact == found.exactWords && textWords < found.textWords) {
                     best = Match(ActionCall(phrase.action, phrase.constants.mapValues { if (it.value == "*") text.trim() else it.value } + values.filterKeys { !it.startsWith('_') }), exact, hasName || textWords > 0 && fixedEnd, textWords)
                 }
                 return
             }
-            node.words[tokens[position].word]?.let { visit(it, position + 1, values, exact + 1, hasName, textWords, fixedEnd = true) }
-            for (slot in node.slots) {
-                val first = tokens[position].word
-                if (!first.startsWith(slot.prefix) || first.length == slot.prefix.length) continue
+            val first = tokens[position].word
+            val after = if (nodes == null) firstWords[first].orEmpty() else nodes.flatMapTo(LinkedHashSet()) { node -> node.words.filter { it.word == first }.map { it.next } }
+            if (after.isNotEmpty()) visit(after, position + 1, values, exact + 1, hasName, textWords, fixedEnd = true)
+            val slots = (if (nodes == null) firstSlots else nodes.sortedBy { it.order }.flatMap { it.slots })
+                .filter { first.startsWith(it.prefix) && first.length > it.prefix.length }
+            for ((_, same) in slots.groupBy { Triple(it.prefix, it.name, it.type) }) {
+                val slot = same.first()
+                val next = same.mapTo(LinkedHashSet()) { it.next }
                 for (end in position + 1..tokens.size) {
                     val words = listOf(first.drop(slot.prefix.length)) + tokens.subList(position + 1, end).map { it.word }
                     val from = tokens[position].start + slot.prefix.length
                     val original = text.substring(from, tokens[end - 1].end).trimStart('-', ' ', '־')
                     val value = slot.type.read(words, original, now) ?: continue
                     visit(
-                        slot.next, end, values + (slot.name to value), exact,
+                        next, end, values + (slot.name to value), exact,
                         hasName || slot.type == SlotType.NAME,
                         textWords + if (slot.type == SlotType.TEXT || slot.type == SlotType.NAME) end - position else 0,
                     )
                 }
             }
         }
-        visit(root, 0, emptyMap(), 0, hasName = false, textWords = 0)
+        visit(null, 0, emptyMap(), 0, hasName = false, textWords = 0)
         return best
     }
 

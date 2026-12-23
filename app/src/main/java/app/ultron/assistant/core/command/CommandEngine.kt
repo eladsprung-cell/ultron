@@ -27,6 +27,8 @@ class CommandEngine @Inject constructor() {
     /** Names of tasks that the user taught. They win, because the user chose them. */
     @Volatile internal var taught: (String) -> ActionCall? = { null }
     private val grammar by lazy { Grammar(phrases) }
+    /** The words of the phrases of each action. */
+    internal val wordsOf: Map<String, Set<String>> get() = grammar.wordsOf
 
     /** Reading all the phrases takes long on a phone, so it never happens on the thread that draws the screen. */
     internal var thinking: CoroutineDispatcher = Dispatchers.Default

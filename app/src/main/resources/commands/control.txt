@@ -9,9 +9,9 @@ let insta = (באינסטגרם|באינסטה|בinstagram)
 [screen_tap]
 en (tap|press|click) [on|the|on the] {name:text}
 en (tap|press|click) [on] [number] {number:number}
-he <touch> [על|ב] {name:text}
+he <touch> [על] {name:text}
 he <touch> על (הכפתור |){name:text}
-he <touch> [על|ב] [מספר] {number:number}
+he <touch> [על |ב][מספר ]{number:number}
 
 [screen_type]
 en type {text:text}

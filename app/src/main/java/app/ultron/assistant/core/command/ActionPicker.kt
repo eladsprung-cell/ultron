@@ -14,10 +14,7 @@ import kotlin.math.ln
 class ActionPicker @Inject constructor(private val engine: CommandEngine, private val registry: ActionRegistry) {
     private val actionsByWord: Map<String, Set<String>> by lazy {
         val found = HashMap<String, MutableSet<String>>()
-        val cache = WordCache()
-        engine.phrases.forEach { phrase ->
-            phrase.sentences.flatMapTo(HashSet()) { it.split(' ') }.filter { '{' !in it }.flatMap(cache::of).forEach { found.getOrPut(it) { mutableSetOf() } += phrase.action }
-        }
+        engine.wordsOf.forEach { (action, words) -> words.forEach { found.getOrPut(it) { mutableSetOf() } += action } }
         registry.definitions.forEach { action ->
             (words(action.description.english) + words(action.description.hebrew)).forEach { found.getOrPut(it) { mutableSetOf() } += action.id }
         }

@@ -5,7 +5,7 @@ data class Token(val word: String, val start: Int, val end: Int)
 
 private val WORD = Regex("""[ap]\.m\b\.?|[\p{L}\p{M}'’‘"״׳]+|\d+(?:[.:,/]\d+)*|%""", RegexOption.IGNORE_CASE)
 private val DROPPED = Regex("""[\p{M}'’‘"״׳]""")
-private const val PREFIXES = "בלהומשכ"
+internal const val PREFIXES = "בלהומשכ"
 
 internal fun String.isHebrew() = isNotEmpty() && this[0] in 'א'..'ת'
 

@@ -430,3 +430,4 @@ Line by line: `docs/V2_CHECK.md`. Version 2.0.0 waits for the user's phone repor
 | Report has memory and Gemini requests | working | |
 | Long test "Everything together" | not tested | Needs a full day on the phone |
 | Bugs fixed in the full check | working | Very long or strange texts could freeze a rule for minutes. Texts on the screen were cut at 160 letters for the helper and "remember this", so long articles were never summarized. "Wake me at the stop" kept the GPS on for hours. A late bus was skipped. Friends' keys were opened on the main thread |
+| Faster start of the commands | working | 53,000 sentences are no longer written out at every start. On the computer: about 6 times faster and 1.7 MB of memory instead of 11.4. `GrammarTest` proves that every sentence is understood as before |
