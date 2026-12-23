@@ -29,6 +29,23 @@ and 5.7 hours of real recorded speech in Hebrew and English (FLEURS) without the
 - French and Arabic computer voices are missed most in English (50% and 100%). English voices: 0-21%.
 - Lower sensitivity gives fewer false wakes and more misses. It can be changed in Settings.
 
+## A phrase of the user's own (stage 29)
+
+The user records a phrase six times. The phone learns it from the same sound numbers as above: it looks for the direction that tells the phrase from 45 minutes of other speech (`own_words.bin`, 2.3 MB), and only that direction is kept. The recordings are deleted.
+
+Measured on 2026-12-23 with `wakeword/own_words.py`: 88 phrases (56 English, 32 Hebrew) by 14 computer speakers. Six recordings to learn from, eight others to test, and 53 minutes of FLEURS that the learning never saw.
+
+| Sensitivity | Missed, normal | Missed, noisy or far | False wakes an hour | Woke to another phrase of the same speaker |
+|---|---|---|---|---|
+| Middle (the default) | 2.0% | 2.4% | 0.06 | 4.7% |
+| A little lower | 3.4% | 4.3% | 0 | 2.7% |
+
+- The worst phrase was missed in 31% of the tests.
+- Two other ways were measured and dropped. Comparing with the recordings one by one missed more in noise (3-6%) and woke by mistake 2.5 times an hour. Without a stricter limit, the way that is used woke 2.4 times an hour.
+- **These numbers are too good for real life.** A computer voice says a phrase almost the same way every time. No real person was measured, so the feature is marked "limited".
+- The numbers come from the Python script. The app's own code follows the same steps, but the two were not compared yet.
+- 53 minutes of speech are few for such a rare event: one false wake more or less changes the number a lot.
+
 ## Not measured
 
 Real people, children, music and TV, a real phone microphone, Bluetooth, battery use and 24 hours of listening.

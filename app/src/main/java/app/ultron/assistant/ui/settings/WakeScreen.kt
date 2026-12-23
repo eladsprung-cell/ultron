@@ -50,7 +50,7 @@ import app.ultron.assistant.ui.components.SwitchRow
 import kotlin.math.roundToInt
 
 @Composable
-fun WakeScreen(onBack: () -> Unit, openPermissions: () -> Unit, viewModel: WakeViewModel = hiltViewModel()) {
+fun WakeScreen(onBack: () -> Unit, openPermissions: () -> Unit, openOwn: () -> Unit = {}, viewModel: WakeViewModel = hiltViewModel()) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val status by viewModel.wake.status.collectAsStateWithLifecycle()
     var missing by remember { mutableStateOf(viewModel.missing()) }
@@ -83,6 +83,7 @@ fun WakeScreen(onBack: () -> Unit, openPermissions: () -> Unit, viewModel: WakeV
         AlwaysOn(assistant)
         PermanentNotification()
         Phrases(viewModel)
+        Panel { SectionTitle(R.string.ownwake_title); app.ultron.assistant.core.wake.OwnWord.name(settings.ownWake)?.let { Text(it) }; BigButton(R.string.ownwake_open, onClick = openOwn) }
         TestPanel(viewModel, microphone)
         Panel {
             SectionTitle(R.string.wake_when)
@@ -182,7 +183,7 @@ internal fun TestPanel(viewModel: WakeViewModel, microphone: Boolean) = Panel {
     BigButton(if (test.running) R.string.wake_test_stop else R.string.wake_test_start, enabled = microphone, onClick = viewModel::toggleTest)
     if (test.noMicrophone) Text(stringResource(R.string.wake_paused_microphone), color = MaterialTheme.colorScheme.error)
     if (test.running) {
-        phrases.filter { it.id in settings.wakePhrases }.forEach { phrase ->
+        (phrases.filter { it.id in settings.wakePhrases } + listOfNotNull(app.ultron.assistant.core.wake.OwnWord.name(settings.ownWake)?.let { app.ultron.assistant.core.wake.WakePhrase(app.ultron.assistant.core.wake.OwnWord.ID, it, false) })).forEach { phrase ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(phrase.name)
                 Text(stringResource(R.string.wake_test_count, test.woke[phrase.id] ?: 0))

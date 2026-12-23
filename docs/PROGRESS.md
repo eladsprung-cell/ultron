@@ -575,3 +575,19 @@ Nothing here was tried on a phone. Everything is off by default: Settings > Smar
 | QR codes | working | Built but not tested yet. ML Kit on the phone. The picture is taken by the phone's camera app. A warning can miss a bad address |
 | Saving contacts | limited | Built but not tested yet. Saves by itself from Android 16, where Android tells which account is used. On older phones, or without the permission, the phone's form opens filled in |
 | Sources | limited | Built but not tested yet. Gemini gives no page, so only the weather, exchange rates and public transport have one. The answer itself is not kept in the history |
+
+## Stage 29 - Decide for me, habits, own wake word, other forms, edge glow, Bluetooth, slow scrolling, finding apps (2.9.0, not released)
+
+Nothing here was tried on a phone. All of it is **built but not tested yet**: it compiles, and the tests, lint, the pictures of the screens and the signed APK are still open.
+
+| Feature | Status | Notes |
+|---|---|---|
+| Decide for me | working | Built but not tested yet. Coin, dice, number, names and "pick from my list". A secure random source. It only says the result. Always on, like before |
+| Habit tracker | working | Built but not tested yet. Asks once a day, not at a bad moment, and never scolds. In the backup and per person |
+| Own wake word | limited | Built but not tested yet. Measured only with computer voices: 2.0% missed, 2.4% in noise, 0.06 false wakes an hour (`docs/WAKE_WORD.md`). One phrase for each person |
+| Other forms | working | Built but not tested yet. Visor, orbits and sound waves, in the look designer. In the widget each state is one still picture, because Android does not let a widget draw |
+| Edge glow | working | Built but not tested yet. Above other apps through the accessibility service, only with the overlay permission |
+| Bluetooth by voice | limited | Built but not tested yet. Android lets only the system connect a device, or from Android 17 an app that is tied to it. Ultron opens the Bluetooth page and taps the name. To disconnect, the user taps |
+| Slow scrolling | working | Built but not tested yet. A slow finger movement. It stops at the end, on a call, on a touch and in another app |
+| Finding a setting | working | Built but not tested yet. New wordings for the search from stage 22 |
+| Finding an app | limited | Built but not tested yet. Knows about 17 kinds, such as PDF, email and games, by what Android says of each app |

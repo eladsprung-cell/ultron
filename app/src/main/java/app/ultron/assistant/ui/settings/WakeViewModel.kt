@@ -101,7 +101,7 @@ class WakeViewModel @Inject constructor(
                         feed.close()
                         test.update { it.copy(woke = it.woke + (phrase.id to (it.woke[phrase.id] ?: 0) + 1)) }
                     }
-                })
+                }, now.ownWake)
                 if (!opened) test.update { it.copy(noMicrophone = true) }
             } finally {
                 wake.testing.value = false

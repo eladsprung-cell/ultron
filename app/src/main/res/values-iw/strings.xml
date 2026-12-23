@@ -1474,4 +1474,21 @@
     <string name="glow_title">זוהר בקצוות</string>
     <string name="glow_note">קצות המסך זוהרים כשאולטרון מקשיב או מדבר. מעל אפליקציות אחרות נדרשות הרשאות הנגישות והתצוגה מעל אפליקציות. אף פעם לא במסכים פרטיים, בסרטונים או במשחקים.</string>
     <string name="privacy_glow">אולטרון בודק רק אם המסך פרטי, סרטון או משחק. שום דבר לא נשמר ולא נשלח.</string>
+    <string name="ownwake_title">מילת הפעלה משלי</string>
+    <string name="ownwake_open">להקליט ביטוי</string>
+    <string name="ownwake_note">אומרים את הביטוי שש פעמים, כמו שמדברים בדרך כלל, בחדר שקט. הכי טוב שלוש הברות או יותר. ״היי אולטרון״ ממשיך לעבוד.</string>
+    <string name="ownwake_name">הביטוי</string>
+    <string name="ownwake_count">הוקלט: %1$d מתוך %2$d</string>
+    <string name="ownwake_record">להקליט פעם אחת</string>
+    <string name="ownwake_say">רגע אחד, ואז לומר פעם אחת.</string>
+    <string name="ownwake_learn">ללמוד את זה</string>
+    <string name="ownwake_learning">לומד. זה לוקח כמה שניות.</string>
+    <string name="ownwake_again">להתחיל מחדש</string>
+    <string name="ownwake_unclear">לא שמעתי ביטוי אחד ברור. לומר רגע אחרי הכפתור, לא קצר מדי ולא ארוך מדי.</string>
+    <string name="ownwake_common">הביטוי הזה דומה מדי לדיבור רגיל, או נאמר אחרת בכל פעם. כדאי לנסות ארוך יותר.</string>
+    <string name="ownwake_done">למדתי. אפשר לנסות עכשיו.</string>
+    <string name="ownwake_microphone">המיקרופון לא זמין.</string>
+    <string name="ownwake_on">אולטרון מתעורר גם לזה.</string>
+    <string name="ownwake_limits">מוגבל: נמדד רק עם קולות מחשב. גם אנשים אחרים שיאמרו את הביטוי יכולים להעיר את אולטרון. הרגישות נמצאת בהגדרות מילת ההפעלה.</string>
+    <string name="privacy_ownwake">ההקלטות נמחקות מיד אחרי הלמידה. נשמרים רק המספרים שנלמדו ושם הביטוי, לכל אדם בנפרד, ובגיבוי שלך.</string>
 </resources>

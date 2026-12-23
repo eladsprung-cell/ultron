@@ -103,6 +103,13 @@ Version 2.8.0, when it is published:
 - Scan a QR code, and save a number by voice.
 - Ask "where did you get that?" after an answer.
 
+Version 2.9.0, when it is published:
+
+- Flip a coin. Add a habit, and mark it.
+- Record your own wake word and use it for a day. Count how often it is missed and how often it wakes by mistake.
+- Pick another form, and watch the edges glow.
+- Connect your earbuds by voice, scroll a recipe slowly, and ask where a setting is.
+
 ## Work in your other repositories
 
 - Paste the prompts from `docs/MY_APPS.md` into שירינוש, FreeMusicPlayer and the two runner games.

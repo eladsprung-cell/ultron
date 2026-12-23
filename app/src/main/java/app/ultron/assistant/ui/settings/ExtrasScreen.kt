@@ -130,6 +130,8 @@ fun ExtrasScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: Assistan
             if (settings.nightLook) SwitchRow(R.string.night_sun, R.string.night_sun_note, settings.nightBySun) { on -> viewModel.change { it.copy(nightBySun = on) } }
             SwitchRow(R.string.charge_title, R.string.charge_note, settings.chargeShow) { on -> viewModel.change { it.copy(chargeShow = on) } }
             SwitchRow(R.string.practice_title, R.string.practice_note, settings.practicesOn) { on -> viewModel.change { it.copy(practicesOn = on) } }
+            BigButton(R.string.practice_title, enabled = settings.practicesOn) { open("habits") }
+            BigButton(R.string.ownwake_title) { open("own_wake") }
             SwitchRow(R.string.blue_title, R.string.blue_note, settings.bluetoothVoice) { on -> viewModel.change { it.copy(bluetoothVoice = on) } }
             SwitchRow(R.string.glow_title, R.string.glow_note, settings.edgeGlow) { on -> viewModel.change { it.copy(edgeGlow = on) } }
             SwitchRow(R.string.slow_title, R.string.slow_note, settings.autoScroll) { on -> viewModel.change { it.copy(autoScroll = on) } }

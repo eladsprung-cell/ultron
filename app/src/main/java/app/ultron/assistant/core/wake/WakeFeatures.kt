@@ -13,7 +13,7 @@ const val SAMPLE_RATE = 16_000
 const val CHUNK = 1_280
 private const val OVERLAP = 480
 private const val BANDS = 32
-private const val EMBEDDING = 96
+internal const val EMBEDDING = 96
 private const val LINES_PER_CHUNK = 8
 private const val LINES = 76
 /** How many embeddings a wake word model looks at: about two seconds. */
@@ -106,9 +106,9 @@ class WakeFeatures(mel: ByteArray, embedding: ByteArray) : AutoCloseable {
 }
 
 /** One phrase that Ultron can wake up to. */
-class WakeModel(val info: WakePhrase, model: ByteArray) : AutoCloseable {
+class WakeModel(override val info: WakePhrase, model: ByteArray) : WakeScorer {
     private val session = session(model)
-    fun score(embeddings: FloatArray): Float = session.run(embeddings, 1, STEPS.toLong(), EMBEDDING.toLong())[0]
+    override fun score(embeddings: FloatArray): Float = session.run(embeddings, 1, STEPS.toLong(), EMBEDDING.toLong())[0]
     override fun close() = session.close()
 
     companion object {

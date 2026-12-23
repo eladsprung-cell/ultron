@@ -1477,4 +1477,21 @@
     <string name="glow_title">Edge glow</string>
     <string name="glow_note">The edges of the screen glow while Ultron listens or speaks. Above other apps it needs the accessibility and overlay permissions. Never on private screens, videos or games.</string>
     <string name="privacy_glow">Ultron checks only whether the screen is private, a video or a game. Nothing is kept or sent.</string>
+    <string name="ownwake_title">My own wake word</string>
+    <string name="ownwake_open">Record a phrase</string>
+    <string name="ownwake_note">Say your phrase six times, the way you normally talk, in a quiet room. Three syllables or more work best. \"Hey Ultron\" keeps working too.</string>
+    <string name="ownwake_name">The phrase</string>
+    <string name="ownwake_count">Recorded: %1$d of %2$d</string>
+    <string name="ownwake_record">Record once</string>
+    <string name="ownwake_say">Wait a moment, then say it once.</string>
+    <string name="ownwake_learn">Learn it</string>
+    <string name="ownwake_learning">Learning. This takes a few seconds.</string>
+    <string name="ownwake_again">Start over</string>
+    <string name="ownwake_unclear">I did not hear one clear phrase. Say it a moment after the button, not too short and not too long.</string>
+    <string name="ownwake_common">This phrase sounds too much like ordinary speech, or was said differently each time. Try a longer one.</string>
+    <string name="ownwake_done">Learned. Try it now.</string>
+    <string name="ownwake_microphone">The microphone is not available.</string>
+    <string name="ownwake_on">Ultron wakes to this too.</string>
+    <string name="ownwake_limits">Limited: measured only with computer voices. Other people saying it can wake Ultron too. The sensitivity is in the wake word settings.</string>
+    <string name="privacy_ownwake">The recordings are deleted right after learning. Only the learned numbers and the name of the phrase are kept, for each person separately, and in your backup.</string>
 </resources>

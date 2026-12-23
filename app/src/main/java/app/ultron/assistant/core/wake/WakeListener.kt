@@ -87,12 +87,12 @@ interface WakeEvents {
 }
 
 /** Listens for wake words, all of it on the phone. Nothing is saved or sent. */
-class WakeListener @Inject constructor(@param:ApplicationContext private val context: Context, private val phrases: WakePhrases) {
+class WakeListener @Inject constructor(@param:ApplicationContext private val context: Context, private val phrases: WakePhrases, private val own: OwnWord) {
 
     /** Goes on until it is cancelled or [keepGoing] says no. Returns false when the microphone cannot be opened. */
     @SuppressLint("MissingPermission") // Whoever starts it checks.
-    suspend fun listen(chosen: Set<String>, sensitivity: Float, events: WakeEvents, keepGoing: () -> Boolean = { true }): Boolean = withContext(Dispatchers.IO) {
-        val models = phrases.all.value.filter { it.id in chosen }.map(phrases::load)
+    suspend fun listen(chosen: Set<String>, sensitivity: Float, events: WakeEvents, /** The phrase that the user recorded, from the settings. */ ownWake: String = "", keepGoing: () -> Boolean = { true }): Boolean = withContext(Dispatchers.IO) {
+        val models = phrases.all.value.filter { it.id in chosen }.map<WakePhrase, WakeScorer>(phrases::load) + listOfNotNull(own.model(ownWake))
         val features = phrases.features()
         var microphone: AudioRecord? = null
         var feed: AudioFeed? = null
@@ -159,7 +159,7 @@ class WakeListener @Inject constructor(@param:ApplicationContext private val con
             feed?.close()
             echo?.release()
             microphone?.release()
-            models.forEach(WakeModel::close)
+            models.forEach(WakeScorer::close)
             features.close()
         }
     }

@@ -216,7 +216,7 @@ class WakeService : Service() {
                 val now = settingsNow ?: settings.current()
                 // A model or microphone error must not end the loop for good while the notification still says "listening".
                 val opened = try {
-                    listener.listen(now.wakePhrases, now.wakeSensitivity, events) {
+                    listener.listen(now.wakePhrases, now.wakeSensitivity, events, now.ownWake) {
                         feed?.open == true || pauseReason() == null && sameModels(now, settingsNow)
                     }
                 } catch (cancelled: kotlin.coroutines.cancellation.CancellationException) {
@@ -235,7 +235,7 @@ class WakeService : Service() {
     }
 
     private fun sameModels(before: UltronSettings, after: UltronSettings?) =
-        after == null || before.wakePhrases == after.wakePhrases && before.wakeSensitivity == after.wakeSensitivity
+        after == null || before.wakePhrases == after.wakePhrases && before.wakeSensitivity == after.wakeSensitivity && before.ownWake == after.ownWake
 
     private var batteryCheckedAt = 0L
     private var charging = false

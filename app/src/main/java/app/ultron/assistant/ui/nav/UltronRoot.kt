@@ -130,7 +130,7 @@ internal val ALL_SCREENS = listOf(
     CHAT_MAIN, CHAT_HISTORY, CHAT_CAPABILITIES, Tab.MESSAGES.route, HUB_MAIN, HUB_CONNECT, HUB_SCENES, Tab.LISTS.route, Tab.MIND.route, SettingsRoute.MAIN, SettingsRoute.BRAIN, SettingsRoute.OFFLINE,
     SettingsRoute.HEARING_TEST, SettingsRoute.VOICE, SettingsRoute.PERSONALITY, SettingsRoute.ROUTINES, SettingsRoute.PROACTIVE, SettingsRoute.PROFILES, SettingsRoute.BACKUP, SettingsRoute.FEEDBACK, SettingsRoute.PHONE_TEST, SettingsRoute.WAKE,
     SettingsRoute.DICTATION, SettingsRoute.LOCK, SettingsRoute.INFO, SettingsRoute.TRANSLATE, SettingsRoute.CONTROL, SettingsRoute.CONTROL_TESTS, SettingsRoute.ALERTS, SettingsRoute.MEMORY,
-    SettingsRoute.PRIVACY, SettingsRoute.PERMISSIONS, SettingsRoute.GUIDE, SettingsRoute.UPDATES, SettingsRoute.CORE, SettingsRoute.EXTRAS, SettingsRoute.HELPER, "taught", "abilities", "unable", "phrases", "driving", "drive_settings", "caller", "side_key", "transit", "games", "friends", "files", "held", "quiet", "replies", "looks", "persona", "saidnames", "notes", "qr", "habits", "levels", "diary", "relatives", SAVED, LOOK, CATCH_UP,
+    SettingsRoute.PRIVACY, SettingsRoute.PERMISSIONS, SettingsRoute.GUIDE, SettingsRoute.UPDATES, SettingsRoute.CORE, SettingsRoute.EXTRAS, SettingsRoute.HELPER, "taught", "abilities", "unable", "phrases", "driving", "drive_settings", "caller", "side_key", "transit", "games", "friends", "files", "held", "quiet", "replies", "looks", "persona", "saidnames", "notes", "qr", "own_wake", "habits", "levels", "diary", "relatives", SAVED, LOOK, CATCH_UP,
 )
 
 @Composable
@@ -183,6 +183,7 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
             composable("notes") { app.ultron.assistant.ui.notes.NotesScreen({ nav.popBackStack() }) }
             composable("levels") { app.ultron.assistant.ui.levels.LevelsScreen({ nav.popBackStack() }) }
             composable("habits") { app.ultron.assistant.ui.habits.HabitsScreen({ nav.popBackStack() }) }
+            composable("own_wake") { app.ultron.assistant.ui.settings.OwnWakeScreen({ nav.popBackStack() }) }
             composable("qr") { app.ultron.assistant.ui.qr.QrScreen({ nav.popBackStack() }) }
             composable("diary") { app.ultron.assistant.ui.notes.DiaryScreen({ nav.popBackStack() }) }
             composable("relatives") { app.ultron.assistant.ui.notes.RelativesScreen({ nav.popBackStack() }) }
@@ -221,7 +222,7 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
                 composable(SettingsRoute.PHONE_TEST) { PhoneTestScreen(back, open = { nav.navigate(it) { launchSingleTop = true } }) }
                 composable(SettingsRoute.VOICE) { VoiceScreen(back) }
                 composable(SettingsRoute.PERSONALITY) { app.ultron.assistant.ui.settings.PersonalityScreen(back, nav::navigate) }
-                composable(SettingsRoute.WAKE) { WakeScreen(back, openPermissions = { nav.navigate(SettingsRoute.PERMISSIONS) }) }
+                composable(SettingsRoute.WAKE) { WakeScreen(back, openPermissions = { nav.navigate(SettingsRoute.PERMISSIONS) }, openOwn = { nav.navigate("own_wake") }) }
                 composable(SettingsRoute.DICTATION) { DictationScreen(back, openPermissions = { nav.navigate(SettingsRoute.PERMISSIONS) }) }
                 composable(SettingsRoute.LOCK) { LockScreen(back) }
                 composable(SettingsRoute.INFO) { InfoScreen(back) }
