@@ -1433,4 +1433,24 @@
     <string name="privacy_sources">For 30 days, on the phone only, Ultron keeps which source answered. The answer itself is not copied there.</string>
     <string name="privacy_qr">The picture is read on the phone and deleted. Ultron does not keep Wi-Fi passwords, pay or sign in because of a code.</string>
     <string name="privacy_contacts">The number is saved only in the phone\'s contacts, after your yes.</string>
+    <string name="tip_title">Daily tip</string>
+    <string name="tip_note">Once a day, one quiet notification about something you have not used. \"No more tips\" turns it off.</string>
+    <string name="levels_title">Levels</string>
+    <string name="levels_note">Points for using Ultron open new looks and lines. Sending, calling and anything that costs money never count.</string>
+    <string name="levels_off">Levels are off. Turn them on in Settings &gt; Smart extras to collect points.</string>
+    <string name="levels_now">Level %1$d</string>
+    <string name="levels_points">%1$d points, %2$d days in a row</string>
+    <string name="levels_next">%1$d points to the next level. Coming: %2$s</string>
+    <string name="levels_rules">A command gives 1 point, a routine 2, a taught task 3, and every day in a row 5. At most 30 a day, and the days in a row on top.</string>
+    <string name="levels_at">Opens at level %1$d</string>
+    <string name="levels_use">Use this look</string>
+    <string name="levels_stop">Back to the usual look</string>
+    <string name="levels_open">Unlocked</string>
+    <string name="night_title">Night look</string>
+    <string name="night_note">Dim red on black during your quiet hours, or from 22 to 6 when you have none. Also darker inside the app.</string>
+    <string name="night_sun">From sunset to sunrise</string>
+    <string name="night_sun_note">Instead of the quiet hours. By your city, or Jerusalem when it is not set.</string>
+    <string name="charge_title">Charging animation</string>
+    <string name="charge_note">The core fills up when you connect the charger. Outside the app it needs the permission to appear above other apps, and works while Ultron is running.</string>
+    <string name="privacy_levels">Only numbers are kept: points and days. Never what you did.</string>
 </resources>

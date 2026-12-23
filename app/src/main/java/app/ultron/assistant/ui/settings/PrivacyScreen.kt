@@ -51,6 +51,7 @@ fun PrivacyScreen(onBack: () -> Unit, viewModel: AssistantViewModel = hiltViewMo
         Section(R.string.follow_title, R.string.privacy_follow)
         Section(R.string.dance_title, R.string.privacy_dance)
         Section(R.string.record_title, R.string.privacy_record)
+        Section(R.string.levels_title, R.string.privacy_levels)
         Section(R.string.count_title, R.string.privacy_count)
         Section(R.string.sources_title, R.string.privacy_sources)
         Section(R.string.qr_title, R.string.privacy_qr)

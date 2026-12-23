@@ -177,6 +177,12 @@ data class UltronSettings(
     val saveContacts: Boolean = false,
     /** Of the person who uses the phone now. */
     val countdowns: String = "",
+    val dailyTip: Boolean = false,
+    val levels: Boolean = false,
+    val nightLook: Boolean = false,
+    val nightBySun: Boolean = false,
+    val chargeShow: Boolean = false,
+    val levelScore: String = "",
     val filesVoice: Boolean = false,
     /** Month and day, such as "03-05". */
     val birthday: String? = null,
@@ -351,6 +357,12 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[QR_CODES] = new.qrCodes
             saved[SAVE_CONTACTS] = new.saveContacts
             saved[ownText(COUNTDOWNS)] = new.countdowns
+            saved[DAILY_TIP] = new.dailyTip
+            saved[LEVELS] = new.levels
+            saved[NIGHT_LOOK] = new.nightLook
+            saved[NIGHT_BY_SUN] = new.nightBySun
+            saved[CHARGE_SHOW] = new.chargeShow
+            saved[ownText(LEVEL_SCORE)] = new.levelScore
             saved[FILES_VOICE] = new.filesVoice
             put(ownText(BIRTHDAY), new.birthday)
             saved[SOUNDS] = new.sounds
@@ -498,6 +510,12 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             qrCodes = saved[QR_CODES] ?: defaults.qrCodes,
             saveContacts = saved[SAVE_CONTACTS] ?: defaults.saveContacts,
             countdowns = saved[ownText(COUNTDOWNS)] ?: defaults.countdowns,
+            dailyTip = saved[DAILY_TIP] ?: defaults.dailyTip,
+            levels = saved[LEVELS] ?: defaults.levels,
+            nightLook = saved[NIGHT_LOOK] ?: defaults.nightLook,
+            nightBySun = saved[NIGHT_BY_SUN] ?: defaults.nightBySun,
+            chargeShow = saved[CHARGE_SHOW] ?: defaults.chargeShow,
+            levelScore = saved[ownText(LEVEL_SCORE)] ?: defaults.levelScore,
             filesVoice = saved[FILES_VOICE] ?: defaults.filesVoice,
             celebrations = saved[CELEBRATIONS] ?: defaults.celebrations,
             birthday = saved[ownText(BIRTHDAY)],
@@ -598,6 +616,12 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val QR_CODES = booleanPreferencesKey("qr_codes")
         val SAVE_CONTACTS = booleanPreferencesKey("save_contacts")
         val COUNTDOWNS = stringPreferencesKey("countdowns")
+        val DAILY_TIP = booleanPreferencesKey("daily_tip")
+        val LEVELS = booleanPreferencesKey("levels")
+        val NIGHT_LOOK = booleanPreferencesKey("night_look")
+        val NIGHT_BY_SUN = booleanPreferencesKey("night_by_sun")
+        val CHARGE_SHOW = booleanPreferencesKey("charge_show")
+        val LEVEL_SCORE = stringPreferencesKey("level_score")
         val FILES_VOICE = booleanPreferencesKey("files_voice")
         val CELEBRATIONS = booleanPreferencesKey("celebrations")
         val BIRTHDAY = stringPreferencesKey("birthday")

@@ -80,3 +80,16 @@ he (תשמור|תשמרי|שמור|שמרי) את המספר (מההודעה|מ�
 -> from=screen
 en (save|add) the number on [the|my] screen (as|under) {name:name}
 he (תשמור|תשמרי|שמור|שמרי) את המספר (שעל המסך|מהמסך) (בתור|בשם) {name:name}
+
+[level_tell]
+en (what is|whats) my level
+en (what|which) level am i [on]
+en show my level
+he (מה|איזו) (הרמה שלי|רמה אני)
+he באיזו רמה אני
+he (תראה|תראי) לי את הרמה שלי
+
+[tips_off]
+en (no more|stop|turn off) [the] [daily] (tips|tip)
+he (בלי|די עם|תפסיק עם|תפסיקי עם) [עוד] (טיפים|הטיפים)
+he (תכבה|תכבי|כבה|כבי) את (הטיפים|הטיפ היומי)

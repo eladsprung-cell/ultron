@@ -1,5 +1,12 @@
 package app.ultron.assistant.ui.theme
 
+import java.time.LocalDateTime
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flow
+import app.ultron.assistant.core.handy.Levels
+import app.ultron.assistant.core.looks.NightLook
 import app.ultron.assistant.core.persona.OwnPersona
 import app.ultron.assistant.core.looks.CoreTheme
 import app.ultron.assistant.core.looks.Festivals
@@ -52,19 +59,31 @@ private val Scheme = darkColorScheme(
     onError = UltronColors.NearBlack,
 )
 
+/** Readable on black, without white light. */
+private val NightText = Color(0xFFE09A92)
+private val NightDim = Color(0xFFB8776F)
+
+/** Now, and again at every minute, so that the night look comes by itself. */
+private fun minutes() = flow { while (true) { val now = LocalDateTime.now(); emit(now); delay(60_000L - now.second * 1_000L) } }
+
 /** Ultron is always dark: near-black, dark red and silver. A personality changes only the accents. */
 @Composable
 fun UltronTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
     val settings = remember { context.lookParts()?.settings()?.settings ?: emptyFlow() }
-    val look by remember { settings.map { val kids = context.lookParts()?.gate()?.kids == true; Look(it.personality, it.livingCore, if (kids) null else CoreTheme.read(it.coreLook).let { look -> OwnPersona.all(it.ownPersonas).find { one -> one.name == it.ownPersona }?.color?.let { color -> (look ?: CoreTheme()).copy(color = color) } ?: look }, if (kids) null else Festivals.today(it, LocalDate.now()), it.subtitleSize.takeIf { _ -> it.subtitles }, it.corePlay && !kids, it.coreDance && !kids) } }.collectAsState(Look())
+    val look by remember { combine(settings, minutes()) { it, time -> val kids = context.lookParts()?.gate()?.kids == true; Look(it.personality, it.livingCore, if (kids) null else CoreTheme.read(it.coreLook).let { look -> OwnPersona.all(it.ownPersonas).find { one -> one.name == it.ownPersona }?.color?.let { color -> (look ?: CoreTheme()).copy(color = color) } ?: look }, if (kids) null else Festivals.today(it, LocalDate.now()), it.subtitleSize.takeIf { _ -> it.subtitles }, it.corePlay && !kids, it.coreDance && !kids, sparks = if (it.levels && Levels.read(it.levelScore).level >= Levels.HOLIDAY) 24 else 0).let { look -> if (!kids && NightLook.now(it, time)) look.copy(theme = NightLook.dim(look.theme), festive = null, night = true) else look } }.distinctUntilChanged() }.collectAsState(Look())
     UltronTheme(look, content)
 }
 
 @Composable
 fun UltronTheme(look: Look, content: @Composable () -> Unit) {
     val scheme = remember(look) {
-        look.palette.let { val plain = Scheme.copy(primary = it.soft, primaryContainer = it.container, secondaryContainer = it.container); if (look.dressed == null) plain else plain.copy(onPrimary = UltronColors.NearBlack) }
+        if (look.night) look.palette.let {
+            Scheme.copy(
+                primary = it.soft, onPrimary = Color.Black, primaryContainer = it.container, secondaryContainer = it.container, background = Color.Black, surface = Color.Black, onBackground = NightText, onSurface = NightText, onSurfaceVariant = NightDim,
+                onPrimaryContainer = NightText, onSecondaryContainer = NightText, surfaceContainer = Color(0xFF150606), surfaceContainerHigh = Color(0xFF1D0909), surfaceContainerHighest = Color(0xFF1D0909), outline = Color(0xFF7A3F3A), outlineVariant = Color(0xFF3A1816),
+            )
+        } else look.palette.let { val plain = Scheme.copy(primary = it.soft, primaryContainer = it.container, secondaryContainer = it.container); if (look.dressed == null) plain else plain.copy(onPrimary = UltronColors.NearBlack) }
     }
     CompositionLocalProvider(LocalLook provides look) { MaterialTheme(colorScheme = scheme, content = content) }
 }

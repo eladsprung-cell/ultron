@@ -57,6 +57,8 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null && intent.hasCategory(Intent.CATEGORY_LAUNCHER)) lifecycleScope.launch { show.value = settings.current().bootShow && !profiles.kids && !setup.open.value }
         setContent {
             UltronTheme {
+                val night = app.ultron.assistant.ui.theme.LocalLook.current.night
+                androidx.compose.runtime.LaunchedEffect(night) { dim(night) }
                 val people by profiles.state.collectAsStateWithLifecycle()
                 val setupOpen by setup.open.collectAsStateWithLifecycle()
                 if (people.kids) UltronTheme(Look(living = false)) { KidsScreen() } else if (setupOpen) SetupScreen(setup::finish) else UltronRoot(navigator.wanted, onShown = { navigator.wanted.value = null })
@@ -67,6 +69,12 @@ class MainActivity : AppCompatActivity() {
             measureStart()
             propose(intent)
         }
+    }
+
+    /** Only inside Ultron, and never brighter than the phone is now. */
+    private fun dim(night: Boolean) {
+        val now = android.provider.Settings.System.getInt(contentResolver, android.provider.Settings.System.SCREEN_BRIGHTNESS, 255) / 255f
+        window.attributes = window.attributes.apply { screenBrightness = if (night && now > NIGHT_LIGHT) NIGHT_LIGHT else android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE }
     }
 
     /** From the moment Android started the app until its first picture. Only when the app was not already running. */
@@ -82,6 +90,7 @@ class MainActivity : AppCompatActivity() {
         const val EXTRA_ALWAYS_ON = "ultron_always_on"
         /** One of Ultron's own screens, from a widget. */
         const val EXTRA_OPEN = "ultron_open"
+        private const val NIGHT_LIGHT = 0.12f
         private var measured = false
     }
 

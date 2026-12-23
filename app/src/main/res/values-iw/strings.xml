@@ -1430,4 +1430,24 @@
     <string name="privacy_sources">במשך 30 יום, רק בטלפון, אולטרון שומר איזה מקור ענה. התשובה עצמה לא מועתקת לשם.</string>
     <string name="privacy_qr">התמונה נקראת בטלפון ונמחקת. אולטרון לא שומר סיסמאות Wi-Fi, לא משלם ולא מתחבר בגלל קוד.</string>
     <string name="privacy_contacts">המספר נשמר רק באנשי הקשר של הטלפון, אחרי אישור.</string>
+    <string name="tip_title">טיפ יומי</string>
+    <string name="tip_note">פעם ביום, התראה שקטה אחת על משהו שעוד לא ניסית. ״בלי טיפים״ מכבה.</string>
+    <string name="levels_title">רמות</string>
+    <string name="levels_note">נקודות על שימוש באולטרון פותחות מראות ומשפטים חדשים. שליחה, שיחות וכל מה שעולה כסף לא נספרים.</string>
+    <string name="levels_off">הרמות כבויות. כדי לצבור נקודות מפעילים אותן בהגדרות &gt; תוספות חכמות.</string>
+    <string name="levels_now">רמה %1$d</string>
+    <string name="levels_points">%1$d נקודות, %2$d ימים ברצף</string>
+    <string name="levels_next">עוד %1$d נקודות לרמה הבאה. בהמשך: %2$s</string>
+    <string name="levels_rules">פקודה נותנת נקודה אחת, שגרה 2, משימה שלימדת 3, וכל יום ברצף 5. לכל היותר 30 ביום, ומעליהן הבונוס על הרצף.</string>
+    <string name="levels_at">נפתח ברמה %1$d</string>
+    <string name="levels_use">להשתמש במראה הזה</string>
+    <string name="levels_stop">לחזור למראה הרגיל</string>
+    <string name="levels_open">פתוח</string>
+    <string name="night_title">מראה לילה</string>
+    <string name="night_note">אדום עמום על שחור בשעות השקט שלך, או מ-22 עד 6 אם לא הגדרת. גם פחות אור בתוך האפליקציה.</string>
+    <string name="night_sun">משקיעה עד זריחה</string>
+    <string name="night_sun_note">במקום שעות השקט. לפי העיר שלך, או ירושלים אם לא הוגדרה עיר.</string>
+    <string name="charge_title">הנפשת טעינה</string>
+    <string name="charge_note">הליבה מתמלאת כשמחברים מטען. מחוץ לאפליקציה צריך הרשאה להופיע מעל אפליקציות אחרות, וזה עובד כשאולטרון פועל.</string>
+    <string name="privacy_levels">נשמרים רק מספרים: נקודות וימים. לא מה עשית.</string>
 </resources>

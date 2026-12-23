@@ -123,6 +123,7 @@ data class Known(@param:StringRes val title: Int, val examples: List<String>, va
 class MindViewModel @Inject constructor(
     private val mind: Mind, private val map: MindMap, private val profiles: Profiles, private val memories: MemoryRepository, private val saved: SavedItems, private val taught: TaughtTasks,
     private val phrases: Phrases, private val places: PlaceBook, private val routines: Routines, private val abilities: Abilities, private val settings: SettingsStore, engine: ChatEngine,
+    private val countdowns: app.ultron.assistant.core.handy.Countdowns,
     private val notes: app.ultron.assistant.core.notes.Notes, private val relatives: app.ultron.assistant.core.names.Relatives,
     private val habits: Habits, private val happenings: Happenings, private val character: Character, private val writing: app.ultron.assistant.core.mind.WritingStyle, private val rules: app.ultron.assistant.core.routine.IfThens, private val registry: ActionRegistry, private val texts: app.ultron.assistant.core.chat.SpokenTexts,
 ) : ViewModel() {
@@ -145,6 +146,8 @@ class MindViewModel @Inject constructor(
             known(R.string.notes_title, notes.allNow().map { it.text }, "notes"),
             known(R.string.who_title, relatives.all.first().map { "${if (screenHebrew()) it.key.hebrew else it.key.english} = ${it.value}" }, "relatives"),
             known(R.string.diary_title, notes.pages().map { it.text.lineSequence().first() }, "diary"),
+            known(R.string.levels_title, app.ultron.assistant.core.handy.Levels.read(now.levelScore).let { if (now.levels) listOf("${it.level} · ${it.points}") else emptyList() }, "levels"),
+            known(R.string.count_title, countdowns.allNow().takeIf { now.countdownsOn }.orEmpty().map { "${it.name} · " + app.ultron.assistant.core.handy.Countdowns.left(it.at, countdowns.moment()).inLanguage(texts.screenLanguage) }, ""),
             known(R.string.saved_title, saved.allNow().map { it.title }, "saved"),
             known(R.string.taught_title, taught.all.first { it != null }.orEmpty().map { it.name }, "taught"),
             known(R.string.abilities_title, abilities.all.value.map { it.name }, "abilities"),

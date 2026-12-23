@@ -57,10 +57,16 @@ class CorePlay @Inject constructor(private val speaker: Speaker, private val set
         val now = SystemClock.uptimeMillis()
         if (speaker.speaking.value || now - last < 6_000 || Random.nextInt(3) != 0) return
         last = now
-        speaker.say(LINES.getValue(touch).getValue(settings.current().personality).random().inLanguage(texts.screenLanguage))
+        val set = settings.current()
+        val level = if (set.levels) app.ultron.assistant.core.handy.Levels.read(set.levelScore).level else 0
+        val more = (if (level >= app.ultron.assistant.core.handy.Levels.LINES) FIRST else emptyList()) + if (level >= app.ultron.assistant.core.handy.Levels.MORE_LINES) SECOND else emptyList()
+        speaker.say((LINES.getValue(touch).getValue(set.personality) + more).random().inLanguage(texts.screenLanguage))
     }
     private companion object {
         fun t(hebrew: String, english: String) = LocalizedText(hebrew, english)
+        /** From the levels. */
+        val FIRST = listOf(t("עוד נגיעה כזאת ואני גובה דמי כניסה.", "One more touch like that and I charge admission."), t("הליבה מכירה אותך כבר.", "The core knows you by now."), t("זה הכפתור הסודי. אל תספרו.", "That is the secret button. Do not tell."))
+        val SECOND = listOf(t("הגענו לשלב שבו אנחנו כבר חברים ותיקים.", "We are old friends at this level."), t("רמה כזאת לא משיגים בלי הרבה פקודות.", "Nobody gets to this level without many commands."), t("בגרסה הבאה אני מבקש כיסא.", "In the next version I am asking for a chair."))
         val LINES = mapOf(
             CoreTouch.TWICE to mapOf(Personality.SERIOUS to listOf(t("פעמיים. הבנתי.", "Twice. Understood.")), Personality.SARCASTIC to listOf(t("פעם אחת הספיקה, תודה.", "Once was enough, thanks."), t("דופקים? אני פתוח.", "Knocking? I am open.")), Personality.VILLAIN to listOf(t("מי מעז להעיר אותי?", "Who dares to wake me?"))),
             CoreTouch.LONG to mapOf(Personality.SERIOUS to listOf(t("אני כאן.", "I am here.")), Personality.SARCASTIC to listOf(t("זה חיבוק או חקירה?", "Is this a hug or an interrogation?")), Personality.VILLAIN to listOf(t("לא לגעת בגרעין הכוח.", "Do not touch the core of power."))),

@@ -76,7 +76,8 @@ fun UltronCore(state: CoreState, modifier: Modifier = Modifier, size: Dp = 220.d
     }
     val palette = remember(look, state) { own?.color?.let(::paletteOf) ?: look.palette }
     val metal = theme?.let { rgb(Readable.bright(it.metal)) } ?: UltronColors.Silver
-    Canvas(modifier.size(size).semantics { contentDescription = label }) {
+    androidx.compose.foundation.layout.Box(modifier) {
+    Canvas(Modifier.size(size).semantics { contentDescription = label }) {
         motion.frame // Draws again after every step.
         val radius = this.size.minDimension / 2
         val color = if (state == CoreState.ERROR && own?.color == null) UltronColors.Amber else palette.bright
@@ -87,7 +88,7 @@ fun UltronCore(state: CoreState, modifier: Modifier = Modifier, size: Dp = 220.d
         ticks(state, look.personality, radius, color.copy(alpha = light), motion, idle && around.playing)
         if (theme == null) arcs(state, look.personality, radius, motion) else {
             shape(theme.shape, radius, metal, motion.turn * 360f, state == CoreState.ERROR)
-            particles(theme.particles, radius, motion.beat, palette.soft)
+            particles(if (look.festive != null) maxOf(theme.particles, look.sparks) else theme.particles, radius, motion.beat, palette.soft)
             look.festive?.let { ornaments(it, radius, motion.beat, color, metal) }
         }
         if (state == CoreState.SPEAKING) ripples(radius, motion.beat, palette.soft)
@@ -95,6 +96,8 @@ fun UltronCore(state: CoreState, modifier: Modifier = Modifier, size: Dp = 220.d
         if (motion.flare > 0) drawCircle(palette.soft.copy(alpha = 0.6f * motion.flare), radius * (0.4f + 0.55f * (1 - motion.flare)), style = Stroke(radius * 0.02f))
         ember(state, radius, color, palette.deep, motion)
         if (motion.party > 0) sparks(radius, 1 - motion.party, palette.bright, palette.soft)
+    }
+    ChargeFill(Modifier.size(size))
     }
 }
 

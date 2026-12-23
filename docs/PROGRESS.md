@@ -560,3 +560,18 @@ Nothing here was tried on a phone. Everything is off by default: Settings > Smar
 | Screenshot | working | Existed. Now it refuses a screen with a password, a login or a payment |
 | Screen recording | limited | Built but not tested yet. Android asks every time. No sound. Stops at a password, a login or a payment, and after ten minutes |
 | Closing apps | limited | Built but not tested yet. Through the list of recent apps. Whether One UI lets one app be closed this way is not known, and Ultron says so when it fails |
+
+## Stage 28 - Daily tip, countdowns, levels, night look, charging, QR codes, contacts, sources (2.8.0, not released)
+
+Nothing here was tried on a phone. Everything is off by default: Settings > Smart extras. All of it is **built but not tested yet**: it compiles, and the tests, lint, the pictures of the screens and the signed APK are still open.
+
+| Feature | Status | Notes |
+|---|---|---|
+| Daily tip | working | Built but not tested yet. One quiet notification between 10 and 21, from a fixed list of features that need nothing from Smart extras. Not on a locked phone |
+| Countdowns | working | Built but not tested yet. From a date, a holiday, the user's birthday or the calendar. Also on the core widget, but never while the phone is locked |
+| Levels | working | Built but not tested yet. Ten levels, at most 30 points a day. Nothing that sends, calls, costs, deletes or needs a yes gives points |
+| Night look | working | Built but not tested yet. By the quiet hours, or from sunset to sunrise in the user's city, or Jerusalem when no known city is set |
+| Charging animation | limited | Built but not tested yet. Android tells only running apps that a charger was connected. "Fast" is a guess from the measured current |
+| QR codes | working | Built but not tested yet. ML Kit on the phone. The picture is taken by the phone's camera app. A warning can miss a bad address |
+| Saving contacts | limited | Built but not tested yet. Saves by itself from Android 16, where Android tells which account is used. On older phones, or without the permission, the phone's form opens filled in |
+| Sources | limited | Built but not tested yet. Gemini gives no page, so only the weather, exchange rates and public transport have one. The answer itself is not kept in the history |

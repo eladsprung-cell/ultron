@@ -124,6 +124,11 @@ fun ExtrasScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: Assistan
                     androidx.compose.material3.FilterChip(settings.followMinutes == minutes, { viewModel.change { it.copy(followMinutes = minutes) } }, { androidx.compose.material3.Text(stringResource(name)) }, Modifier.heightIn(min = 48.dp))
                 }
             }
+            SwitchRow(R.string.tip_title, R.string.tip_note, settings.dailyTip) { on -> viewModel.change { it.copy(dailyTip = on) } }
+            SwitchRow(R.string.levels_title, R.string.levels_note, settings.levels) { on -> viewModel.change { it.copy(levels = on) } }
+            SwitchRow(R.string.night_title, R.string.night_note, settings.nightLook) { on -> viewModel.change { it.copy(nightLook = on) } }
+            if (settings.nightLook) SwitchRow(R.string.night_sun, R.string.night_sun_note, settings.nightBySun) { on -> viewModel.change { it.copy(nightBySun = on) } }
+            SwitchRow(R.string.charge_title, R.string.charge_note, settings.chargeShow) { on -> viewModel.change { it.copy(chargeShow = on) } }
             SwitchRow(R.string.count_title, R.string.count_note, settings.countdownsOn) { on -> viewModel.change { it.copy(countdownsOn = on) } }
             SwitchRow(R.string.sources_title, R.string.sources_note, settings.sources) { on -> viewModel.change { it.copy(sources = on) } }
             SwitchRow(R.string.qr_title, R.string.qr_note, settings.qrCodes) { on -> viewModel.change { it.copy(qrCodes = on) } }

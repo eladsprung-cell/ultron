@@ -72,7 +72,7 @@ data class Thinking(val profile: Int, val steps: List<Thought> = emptyList())
 /** What the brain tab shows: the live view of the last command, and the history. It only watches. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @Singleton
-class Mind @Inject constructor(private val dao: DeedDao, private val profile: CurrentProfile) : Diary {
+class Mind @Inject constructor(private val dao: DeedDao, private val profile: CurrentProfile, private val levels: app.ultron.assistant.core.handy.Levels? = null) : Diary {
     private val mutable = MutableStateFlow(Thinking(OWNER))
     val now: StateFlow<Thinking> = mutable
     /** The command before the current one, for "why did you do that?". */
@@ -134,6 +134,7 @@ class Mind @Inject constructor(private val dao: DeedDao, private val profile: Cu
         if (NOISE.containsMatchIn(definition.id)) return
         val told = told(result)
         val done = result is ActionResult.Done
+        if (done) levels?.did(definition, unattended)
         if (!unattended) add(if (done) ThoughtKind.RESULT else ThoughtKind.PROBLEM, told.hebrew, told.english)
         val time = System.currentTimeMillis()
         val cause = kotlin.coroutines.coroutineContext[Because]

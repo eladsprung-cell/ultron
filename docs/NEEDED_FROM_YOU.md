@@ -96,6 +96,13 @@ Version 2.7.0, when it is published:
 - Read the diary the next day.
 - Take a screenshot, record the screen for ten seconds, and close all apps by voice.
 
+Version 2.8.0, when it is published:
+
+- Wait for tomorrow's tip, add a countdown, and check your level.
+- Look at Ultron at night, and plug in the charger.
+- Scan a QR code, and save a number by voice.
+- Ask "where did you get that?" after an answer.
+
 ## Work in your other repositories
 
 - Paste the prompts from `docs/MY_APPS.md` into שירינוש, FreeMusicPlayer and the two runner games.

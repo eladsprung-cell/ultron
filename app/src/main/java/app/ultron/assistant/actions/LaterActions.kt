@@ -199,3 +199,17 @@ class ContactActions @Inject constructor(private val writer: ContactWriter, priv
     )
     private companion object { val NUMBER = Regex("""\+?\d[\d\s()\-]{7,16}\d""") }
 }
+
+/** The daily tip and the levels. */
+class LevelActions @Inject constructor(private val levels: app.ultron.assistant.core.handy.Levels, private val settings: SettingsStore, private val navigator: Navigator) : ActionGroup {
+    override val actions: List<UltronAction> = listOf(
+        action("level_tell", "הרמה שלי", "Tells the user's level with Ultron and what the next one unlocks") {
+            if (!settings.current().levels) return@action off("רמות", "Levels")
+            val score = levels.current(); val next = app.ultron.assistant.core.handy.Levels.UNLOCKS.firstOrNull { one -> one.level > score.level }
+            navigator.open("levels")
+            if (next == null) done("רמה ${score.level}, הכי גבוהה. הכול פתוח.", "Level ${score.level}, the highest. Everything is unlocked.")
+            else done("רמה ${score.level}, ${score.points} נקודות. עוד ${score.missing} לרמה הבאה. הדבר הבא שנפתח, ברמה ${next.level}: ${next.title.hebrew}.", "Level ${score.level}, ${score.points} points. ${score.missing} more to the next level. The next thing to open, at level ${next.level}: ${next.title.english}.")
+        },
+        action("tips_off", "בלי טיפים", "Turns off the daily tip") { settings.update { all -> all.copy(dailyTip = false) }; done("בלי טיפים. אפשר להחזיר בתוספות חכמות.", "No more tips. You can turn them on again in Smart extras.") },
+    )
+}
