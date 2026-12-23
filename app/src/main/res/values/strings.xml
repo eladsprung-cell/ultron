@@ -1065,4 +1065,8 @@
     <string name="extras_general">Abilities and combined requests</string>
     <string name="extras_general_note">Your own abilities, one plan for several requests, and the list of what did not work.</string>
     <string name="privacy_general">• Abilities stay on the phone and in the backup, for each person separately.\n• When the phone does not understand a combined request alone, its words go to Gemini. The screen does not.\n• In a task inside an app, the text on the screen goes to Gemini at each step, only if you allowed it. Codes are hidden.\n• The list of things that did not work never leaves the phone.</string>
+    <string name="shabbat_title">Shabbat and holidays</string>
+    <string name="shabbat_mode">Shabbat mode</string>
+    <string name="shabbat_mode_note">From candle lighting until Shabbat or a holiday ends, Ultron does not speak or offer anything on its own. It tells you once before it starts. Alarms still ring.</string>
+    <string name="privacy_shabbat">The times are worked out on the phone. If the location is allowed, a rounded place (about one kilometre) is kept on the phone. Only the name of a city that Ultron does not know goes to Open-Meteo.</string>
 </resources>

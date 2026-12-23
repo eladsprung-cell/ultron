@@ -171,6 +171,7 @@ interface ActionsModule {
     @Binds @IntoSet fun saved(group: SavedActions): ActionGroup
     @Binds @IntoSet fun extras(group: ExtraActions): ActionGroup
     @Binds @IntoSet fun general(group: app.ultron.assistant.actions.GeneralActions): ActionGroup
+    @Binds @IntoSet fun shabbat(group: app.ultron.assistant.actions.ShabbatActions): ActionGroup
     @Binds @IntoSet fun teach(group: TeachActions): ActionGroup
     @Binds @IntoSet fun transit(group: app.ultron.assistant.actions.TransitActions): ActionGroup
     @Binds @IntoSet fun games(group: app.ultron.assistant.actions.GameActions): ActionGroup

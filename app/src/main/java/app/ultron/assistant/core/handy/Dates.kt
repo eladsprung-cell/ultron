@@ -22,8 +22,8 @@ import kotlin.math.tan
 
 /** Dates, the sun and the moon, worked out on the phone. */
 object Dates {
-    /** Sunrise and sunset by the method of the US weather service (NOAA). Null where the sun does not rise or set. */
-    fun sun(day: LocalDate, latitude: Double, longitude: Double, zone: ZoneId): Pair<LocalTime, LocalTime>? {
+    /** Sunrise and sunset by the method of the US weather service (NOAA). With [below], when the sun is that many degrees under the horizon. Null where it never is. */
+    fun sun(day: LocalDate, latitude: Double, longitude: Double, zone: ZoneId, below: Double = 0.833): Pair<LocalTime, LocalTime>? {
         fun at(rising: Boolean): LocalTime? {
             var minutes = 720.0
             repeat(3) { // Each round uses the sun's place at the moment that the last round found.
@@ -38,7 +38,7 @@ object Dates {
                 val y = tan(tilt / 2).let { it * it }
                 val equation = 4 * Math.toDegrees(y * sin(2 * mean) - 2 * round * sin(anomaly) + 4 * round * y * sin(anomaly) * cos(2 * mean) - 0.5 * y * y * sin(4 * mean) - 1.25 * round * round * sin(2 * anomaly))
                 val lat = Math.toRadians(latitude)
-                val angle = cos(Math.toRadians(90.833)) / (cos(lat) * cos(height)) - tan(lat) * tan(height)
+                val angle = cos(Math.toRadians(90 + below)) / (cos(lat) * cos(height)) - tan(lat) * tan(height)
                 if (angle !in -1.0..1.0) return null
                 val half = Math.toDegrees(acos(angle))
                 minutes = 720 - 4 * (longitude + if (rising) half else -half) - equation
@@ -76,6 +76,11 @@ object Dates {
         return LocalizedText(write("d בMMMM y", "he@calendar=hebrew;numbers=hebr"), write("d MMMM y", "en@calendar=hebrew"))
     }
 
+    fun hebrewMonth(day: LocalDate): LocalizedText {
+        fun write(locale: String) = SimpleDateFormat("MMMM", ULocale(locale)).apply { timeZone = TimeZone.GMT_ZONE }.format(noon(day))
+        return LocalizedText(write("he@calendar=hebrew"), write("en@calendar=hebrew"))
+    }
+
     private class Holiday(val month: Int, val day: Int, val name: LocalizedText, vararg val words: String)
 
     private val HOLIDAYS = listOf(
@@ -92,16 +97,7 @@ object Dates {
     )
 
     /** The holiday on which buses and trains rest, when [day] is one or its eve. */
-    fun restDay(day: LocalDate): LocalizedText? = listOf(day, day.plusDays(1)).firstNotNullOfOrNull { one ->
-        calendar(one).let { it.get(HebrewCalendar.MONTH) to it.get(HebrewCalendar.DAY_OF_MONTH) }.let { (month, number) ->
-            when (month) {
-                HebrewCalendar.TISHRI -> when (number) { 1, 2 -> "ראש השנה" to "Rosh Hashanah"; 10 -> "יום כיפור" to "Yom Kippur"; 15 -> "סוכות" to "Sukkot"; 22 -> "שמחת תורה" to "Simchat Torah"; else -> null }
-                HebrewCalendar.NISAN -> when (number) { 15 -> "פסח" to "Passover"; 21 -> "שביעי של פסח" to "the last day of Passover"; else -> null }
-                HebrewCalendar.SIVAN -> if (number == 6) "שבועות" to "Shavuot" else null
-                else -> null
-            }
-        }?.let { LocalizedText(it.first, it.second) }
-    }
+    fun restDay(day: LocalDate): LocalizedText? = JewishDays.yomTov(day) ?: JewishDays.yomTov(day.plusDays(1))
 
     /** The next first day of a holiday, counting today. */
     fun holiday(name: String, today: LocalDate): Pair<LocalizedText, LocalDate>? {

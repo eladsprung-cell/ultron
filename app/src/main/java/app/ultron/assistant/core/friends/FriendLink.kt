@@ -74,6 +74,7 @@ interface FriendHardware {
 class FriendLink @Inject constructor(
     @ApplicationContext context: Context, private val secrets: SecretBox, private val net: FriendNet, private val hardware: FriendHardware, private val settings: SettingsStore, private val gate: Gate,
     private val profile: CurrentProfile, private val box: AlertBox, private val device: DeviceState, private val speaker: Speaker, private val texts: SpokenTexts, private val now: Now, @param:MainScope private val scope: CoroutineScope,
+    private val shabbat: app.ultron.assistant.core.handy.ShabbatMode? = null,
 ) {
     private val file = context.getSharedPreferences("friends", Context.MODE_PRIVATE)
     private val lock = Mutex()
@@ -302,7 +303,7 @@ class FriendLink @Inject constructor(
     private suspend fun quiet(): Boolean {
         val set = settings.current()
         val hour = Instant.ofEpochMilli(now.millis()).atZone(ZoneId.systemDefault()).hour
-        return box.doNotDisturb() || if (set.quietFrom <= set.quietTo) hour in set.quietFrom until set.quietTo else hour >= set.quietFrom || hour < set.quietTo
+        return box.doNotDisturb() || shabbat?.active() == true || if (set.quietFrom <= set.quietTo) hour in set.quietFrom until set.quietTo else hour >= set.quietFrom || hour < set.quietTo
     }
     private suspend fun tell(id: String, text: LocalizedText) = box.show(id, text.inLanguage(texts.screenLanguage), sound = !quiet())
 

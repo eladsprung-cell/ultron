@@ -80,6 +80,7 @@ class Routines @Inject constructor(
     private val speaker: Speaker,
     private val texts: SpokenTexts,
     private val now: Now,
+    private val shabbat: app.ultron.assistant.core.handy.ShabbatMode? = null,
 ) {
     val all: Flow<List<Routine>> = dao.all()
     val runs: Flow<List<RoutineRun>> = dao.runs()
@@ -124,6 +125,8 @@ class Routines @Inject constructor(
 
     /** Runs every step, also when one of them fails. What needs a yes is only prepared, and waits for the user. */
     suspend fun run(routine: Routine, speak: Boolean = true): RoutineRun {
+        // On Shabbat it still does what the user asked for, silently.
+        val speak = speak && shabbat?.active() != true
         val lines = mutableListOf<String>()
         var ok = true
         val actions = registry.get()

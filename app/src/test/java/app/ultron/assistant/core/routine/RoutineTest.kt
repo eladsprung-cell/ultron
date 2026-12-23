@@ -194,6 +194,27 @@ class RoutineTest {
         assertTrue("Aloud only when the user turned it on", speaker.said.isEmpty())
     }
 
+    @Test fun `on Shabbat he says so once before, and then nothing until it ends`() = runBlocking {
+        phone.granted = true
+        settings.update { it.copy(shabbatMode = true, alertsAloud = true, city = "Jerusalem") }
+        val shabbat = app.ultron.assistant.core.handy.ShabbatMode(testContext(), settings, { null }, { error("Jerusalem is known") }, phone, now)
+        val candles = app.ultron.assistant.core.handy.JewishDays.rest(LocalDateTime.of(2026, 12, 24, 12, 0), app.ultron.assistant.core.handy.JewishDays.JERUSALEM)!!
+        val israel = java.time.ZoneId.of("Asia/Jerusalem")
+        fun at(time: LocalDateTime) { moment = time.atZone(israel).withZoneSameInstant(java.time.ZoneId.systemDefault()).toLocalDateTime() }
+        at(candles.candles.minusMinutes(20))
+        val it = Proactive(testContext(), settings, FakeCalendar(event(1, "Dentist", moment.plusMinutes(60))), phone, alerts, speaker, texts, profiles, now, shabbat)
+        it.look(); it.look()
+        assertEquals(1, alerts.shown.size); assertEquals(1, speaker.said.size)
+        assertTrue(alerts.shown.single().first, "Shabbat starts at" in alerts.shown.single().first)
+        assertFalse(shabbat.active())
+        at(candles.candles.plusMinutes(35)); alerts.battery = 3
+        it.look()
+        assertTrue(shabbat.active()); assertEquals("quiet on Shabbat", 1, alerts.shown.size)
+        assertEquals(candles.end.plusMinutes(1).atZone(israel).toInstant().toEpochMilli(), alerts.next)
+        at(candles.end.plusMinutes(2)); it.look()
+        assertFalse(shabbat.active()); assertTrue(alerts.shown.any { "battery" in it.first })
+    }
+
     @Test fun `quiet hours, switches and a slowly moving battery`() = runBlocking {
         val it = proactive(event(1, "Flight LY315 to London", moment.toLocalDate().plusDays(1).atTime(6, 30)))
         it.look()

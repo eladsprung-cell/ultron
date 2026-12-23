@@ -1,0 +1,64 @@
+# Shabbat, holidays and fasts.
+let sabbath = (shabbat|shabbos|sabbath|the sabbath)
+let on = (תפעיל|תפעילי|הפעל|הפעילי|תדליק|תדליקי)
+let off = (תכבה|תכבי|כבה|כבי|תבטל|תבטלי|בטל|בטלי|תפסיק|תפסיקי)
+
+[shabbat_times]
+-> part=start
+en (when|what time) (is|does|will) <sabbath> (start|begin|starts|begins|come in) [this week|today]
+en (when is|what time is) (candle lighting|candlelighting) [this week|today]
+en (when|what time) does <sabbath> (start|begin) in {city:name}
+en (when is|what time is) candle lighting in {city:name}
+he (מתי|באיזו שעה|באיזה שעה) (נכנסת|מתחילה) [ה]שבת [השבוע|היום]
+he (מתי|באיזו שעה|באיזה שעה) (כניסת [ה]שבת|הדלקת נרות|הדלקת הנרות|מדליקים נרות|להדליק נרות) [השבוע|היום]
+he (מתי|באיזו שעה|באיזה שעה) (נכנסת השבת|נכנסת שבת|הדלקת נרות|כניסת שבת) ב{city:name}
+-> part=end
+en (when|what time) (is|does|will) <sabbath> (end|over|finish|go out|ends) [this week|today]
+en (when is|what time is) havdalah [this week|today]
+en (when|what time) does <sabbath> end in {city:name}
+he (מתי|באיזו שעה|באיזה שעה) (יוצאת|נגמרת|מסתיימת) [ה]שבת [השבוע|היום]
+he (מתי|באיזו שעה|באיזה שעה) (צאת [ה]שבת|יציאת [ה]שבת|[ה]הבדלה) [השבוע|היום]
+he (מתי|באיזו שעה|באיזה שעה) (יוצאת השבת|יוצאת שבת|צאת השבת) ב{city:name}
+-> part=holiday
+en (when|what time) does the holiday (start|begin|end)
+he (מתי|באיזו שעה|באיזה שעה) (נכנס|מתחיל|יוצא|נגמר) החג
+->
+en <sabbath> times [this week]
+en what are the <sabbath> times [this week]
+en <sabbath> times in {city:name}
+he (מה|מהם) (זמני|שעות) [כניסת] [ה]שבת [השבוע]
+he (זמני|שעות) [ה]שבת [השבוע]
+he זמני [ה]שבת ב{city:name}
+
+[jewish_day]
+en is (today|it) a [jewish] holiday [today]
+en (what|which) [jewish] holiday is (today|it today)
+en is {date:when} a [jewish] holiday
+en is there a [jewish] holiday {date:when}
+he (האם|) היום (יש|זה|) חג
+he (איזה|מה) חג (היום|יש היום)
+he (האם|) {date:when} (יש|זה|הוא|) (חג|יום חג)
+he (האם|) יש חג {date:when}
+
+[rosh_chodesh]
+en when is [the next] rosh (chodesh|hodesh)
+en when does the [next] (hebrew|jewish) month (start|begin)
+he מתי [יהיה|חל] ראש (חודש|החודש) [הבא|הקרוב]
+he מתי מתחיל החודש העברי [הבא]
+
+[fast_times]
+en when (is|does) the [next] [jewish] fast [start|begin|end]
+en when does the fast (start|begin|end) in {city:name}
+en what time does the fast (start|begin|end) [today|tomorrow]
+he (מתי|באיזו שעה|באיזה שעה) (הצום|מתחיל הצום|נכנס הצום|נגמר הצום|יוצא הצום|הצום מתחיל|הצום נגמר|צאת הצום) [הבא|הקרוב|היום|מחר]
+he (מתי|באיזו שעה|באיזה שעה) (מתחיל|נגמר|יוצא) הצום ב{city:name}
+
+[shabbat_mode]
+-> on=true
+en (turn on|start|enable|activate) [the] <sabbath> mode
+en turn <sabbath> mode on
+he <on> [את] מצב [ה]שבת
+-> on=false
+en (turn off|stop|disable|end) [the] <sabbath> mode
+en turn <sabbath> mode off
+he <off> [את] מצב [ה]שבת

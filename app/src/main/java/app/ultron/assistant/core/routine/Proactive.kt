@@ -30,6 +30,7 @@ import app.ultron.assistant.core.action.LocalizedText
 import app.ultron.assistant.core.calendar.CalendarBox
 import app.ultron.assistant.core.calendar.CalendarEvent
 import app.ultron.assistant.core.chat.SpokenTexts
+import app.ultron.assistant.core.handy.ShabbatMode
 import app.ultron.assistant.core.permission.AppPermission
 import app.ultron.assistant.core.schedule.Now
 import app.ultron.assistant.core.schedule.inAppLanguage
@@ -111,6 +112,7 @@ class Proactive @Inject constructor(
     private val texts: SpokenTexts,
     private val gate: Gate,
     private val now: Now,
+    private val shabbat: ShabbatMode? = null,
 ) {
     /** What was already said, with the time. */
     private val said = context.getSharedPreferences("proactive", Context.MODE_PRIVATE)
@@ -118,17 +120,26 @@ class Proactive @Inject constructor(
 
     /** Looks when an alert is turned on or changed, and when a meeting is added. Otherwise a meeting in half an hour could be missed. */
     @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
-    suspend fun keepWatch() = settings.settings.map { listOf(it.alertMeetings, it.alertBattery, it.alertFlights, it.meetingMinutes, it.batteryLevel) }.distinctUntilChanged()
+    suspend fun keepWatch() = settings.settings.map { listOf(it.alertMeetings, it.alertBattery, it.alertFlights, it.meetingMinutes, it.batteryLevel, it.shabbatMode) }.distinctUntilChanged()
         .flatMapLatest { wanted -> if (wanted[0] == true && device.isGranted(AppPermission.CALENDAR)) box.calendarChanges().debounce(3_000).onStart { emit(Unit) } else flowOf(Unit) }
         .collect { look() }
 
     suspend fun look() = lock.withLock {
         val set = settings.current()
         // With all alerts off, the phone need not wake up for them.
-        if (!set.alertMeetings && !set.alertBattery && !set.alertFlights) return@withLock box.stopLooking()
+        if (!set.alertMeetings && !set.alertBattery && !set.alertFlights && !set.shabbatMode) return@withLock box.stopLooking()
         val time = LocalDateTime.ofInstant(Instant.ofEpochMilli(now.millis()), ZoneId.systemDefault())
         var next = time.plusHours(1)
         var exact = false
+        shabbat?.next()?.let { rest ->
+            // Nothing is said until it is over. Meetings and the battery are looked at again right after it.
+            if (rest.candles <= time) return@withLock box.lookAgain(rest.end.plusMinutes(1).toMillis(), exact = false)
+            val moment = rest.candles.minusMinutes(BEFORE_SHABBAT)
+            if (moment <= time) {
+                say("shabbat-${rest.candles}", LocalizedText("${rest.name.hebrew} ב-${Say.time(rest.candles)}. מאז ועד ${Say.time(rest.end)} ביציאה אני לא מדבר מעצמי. שעונים מעוררים ימשיכו לצלצל.", "${rest.name.english} starts at ${Say.time(rest.candles)}. From then until it ends at ${Say.time(rest.end)} I will not speak on my own. Alarms still ring."), time, aloud = true)
+                if (rest.candles < next) { next = rest.candles; exact = true }
+            } else if (moment < next) { next = moment; exact = true }
+        }
         if (set.alertMeetings || set.alertBattery || set.alertFlights) {
             if ((set.alertMeetings || set.alertFlights) && device.isGranted(AppPermission.CALENDAR)) {
                 val events = runCatching { calendar.between(time, time.toLocalDate().plusDays(2).atStartOfDay()) }.onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it }.getOrDefault(emptyList())
@@ -156,7 +167,7 @@ class Proactive @Inject constructor(
         box.lookAgain(next.toMillis(), exact)
     }
 
-    private suspend fun say(id: String, text: LocalizedText, time: LocalDateTime) {
+    private suspend fun say(id: String, text: LocalizedText, time: LocalDateTime, aloud: Boolean = false) {
         if (said.contains(id) || gate.kids) return
         said.edit(commit = true) { putLong(id, now.millis()) }
         val set = settings.current()
@@ -164,10 +175,10 @@ class Proactive @Inject constructor(
         val words = text.inLanguage(texts.screenLanguage)
         box.show(id, words, sound = !quiet)
         // Titles of meetings are private, so nothing is said next to a locked phone.
-        if (set.alertsAloud && !quiet && !device.isLocked()) speaker.say(words)
+        if (aloud && !quiet || set.alertsAloud && !quiet && !device.isLocked()) speaker.say(words)
     }
 
     private fun inQuietHours(hour: Int, from: Int, to: Int) = if (from <= to) hour in from until to else hour >= from || hour < to
 
-    private companion object { const val FLIGHTS_FROM = 18 }
+    private companion object { const val FLIGHTS_FROM = 18; const val BEFORE_SHABBAT = 20L }
 }
