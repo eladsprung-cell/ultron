@@ -10,7 +10,10 @@ class RideWatch(private val lat: Double, private val lon: Double, train: Boolean
     private var lastGood = 0L
     private var nearest = Double.MAX_VALUE
     private val said = mutableSetOf<Warning>()
-    val finished get() = Warning.NOW in said || Warning.PASSED in said
+    /** When the user was told to get off, or null. Not by the timetable alone, because that can be wrong. */
+    private var toldAt: Long? = null
+    /** The user was told and had time to hear it, so the location is not needed any more. */
+    fun finished(now: Long) = toldAt?.let { now - it > 180_000 } == true
     var distance: Double? = null
         private set
 
@@ -25,9 +28,9 @@ class RideWatch(private val lat: Double, private val lon: Double, train: Boolean
         val far = meters(lat, lon, latitude, longitude).also { distance = it }
         nearest = minOf(nearest, far)
         return when {
-            far <= here -> once(Warning.NOW)
+            far <= here -> once(Warning.NOW)?.also { toldAt = now }
             // It was close and is now driving away: the stop was missed between two locations.
-            nearest < soon && far > nearest + 400 && Warning.SOON in said -> once(Warning.PASSED)
+            nearest < soon && far > nearest + 400 && Warning.SOON in said -> once(Warning.PASSED)?.also { toldAt = now }
             // At this speed, less than two minutes are left.
             far <= soon || speed > 3 && far / speed < 110 -> once(Warning.SOON)
             else -> null

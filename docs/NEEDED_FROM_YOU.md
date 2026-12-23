@@ -41,6 +41,10 @@ Version 1.6.0 (not published yet), together with one friend who installs it too:
 - Play trivia with two people.
 - Update שירינוש with its prompt from `docs/MY_APPS.md`, and say "play (a song) in שירינוש".
 
+Before version 2.0.0:
+
+- Settings > Phone test > "Everything together": one full day with everything on, then copy the report. It has the battery, memory, speed and Gemini use.
+
 ## Work in your other repositories
 
 - Paste the prompts from `docs/MY_APPS.md` into שירינוש, FreeMusicPlayer and the two runner games.

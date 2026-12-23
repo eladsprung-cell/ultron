@@ -123,6 +123,19 @@ class TransitDeskTest {
         assertNull(desk.liveOf(departure))
     }
 
+    @Test fun `a late bus that is still on its way is the next one, and only when it was seen`() {
+        val start = at("2026-12-23T08:10").atZone(ISRAEL).toInstant()
+        // It had to come at 08:22.
+        time = at("2026-12-23T08:24"); here = Place("", 32.03, 34.8)
+        val without = said(ask("bus_next", "line" to "5"))
+        assertTrue(without, "(08:52), from the timetable" in without && "live" !in without)
+        seen = listOf(LivePosition(start.plusSeconds(840), 32.015, 34.8, start))
+        val with = said(ask("bus_next", "line" to "5"))
+        assertTrue(with, "(08:30), live estimate" in with && "Then at 08:52" in with)
+        seen = listOf(LivePosition(start.plusSeconds(840), 32.0315, 34.8, start))
+        assertFalse("It has passed", "live" in said(ask("bus_next", "line" to "5")))
+    }
+
     @Test fun `stops with one name in two cities are a question`() {
         val choice = ask("bus_next", "stop" to "City Hall") as ActionResult.ChoiceRequired
         assertEquals(listOf("City Hall, חולון", "City Hall, חיפה"), choice.pending.options.map { it.label.english })

@@ -4,6 +4,7 @@ import java.io.File
 import java.time.LocalDateTime
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -99,7 +100,8 @@ class TransitTest {
         assertEquals(RideWatch.Warning.SOON, watch.fix(32.008, 34.8, 20f, 10f, 2_000))
         assertNull("Only once", watch.fix(32.007, 34.8, 20f, 10f, 3_000))
         assertEquals(RideWatch.Warning.NOW, watch.fix(32.001, 34.8, 20f, 5f, 4_000))
-        assertTrue(watch.finished)
+        assertFalse("Time to hear it", watch.finished(60_000))
+        assertTrue("Then the location is off", watch.finished(200_000))
 
         val tunnel = RideWatch(32.0, 34.8, train = true, planned = 1_000_000)
         tunnel.start(0)

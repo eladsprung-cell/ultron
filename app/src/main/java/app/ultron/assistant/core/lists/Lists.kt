@@ -65,6 +65,8 @@ class Lists @Inject constructor(private val dao: ListDao) {
     suspend fun delete(id: Long) = dao.delete(id)
     suspend fun move(item: ListItem, to: String) { dao.add(item.copy(id = 0, list = to)); dao.delete(item.id) }
     suspend fun rename(list: String, name: String) {
+        // The same name again must not delete the list.
+        if (name.isBlank() || name.trim() == list) return
         create(name)
         dao.itemsNow(list).forEach { move(it, name.trim()) }
         dao.deleteList(list)

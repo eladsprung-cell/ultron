@@ -22,7 +22,7 @@ import javax.inject.Inject
  */
 class Diagnostics @Inject constructor(
     @param:ApplicationContext private val context: Context, private val permissions: PermissionManager, private val settings: SettingsStore,
-    private val models: ModelStore, private val key: ApiKeyStore, private val helper: app.ultron.assistant.core.helper.HelperMemory,
+    private val models: ModelStore, private val key: ApiKeyStore, private val helper: app.ultron.assistant.core.helper.HelperMemory, private val requests: app.ultron.assistant.core.control.RequestCounter,
 ) {
     suspend fun text(): String {
         val now = settings.current()
@@ -35,6 +35,9 @@ class Diagnostics @Inject constructor(
             appendLine("Wake word: ${if (now.wakeOn) "on, sensitivity ${now.wakeSensitivity}" else "off"}, default assistant: ${isDefaultAssistant(context)}")
             AppPermission.entries.groupBy { permissions.status(it) }.forEach { (status, all) -> appendLine("Permissions $status: ${all.joinToString()}") }
             if (now.helperOn) helper.numbers.value.let { appendLine("Screen helper today: ${it.screens} screens, ${it.average} ms each, ${it.shown} offers, ${it.accepted} accepted, ${it.automatic} automatic requests") }
+            appendLine("Requests to Gemini today: ${requests.today.value}")
+            val memory = android.app.ActivityManager.MemoryInfo().also(context.getSystemService(android.app.ActivityManager::class.java)::getMemoryInfo)
+            appendLine("Memory: Ultron uses ${android.os.Debug.getPss() / 1024} MB, ${memory.availMem / 1_048_576} MB free in the phone${if (memory.lowMemory) ", which is low" else ""}")
             Speed.report().forEach(::appendLine)
             appendLine("Recent errors:")
             append(ErrorLog.read().joinToString("\n").ifEmpty { "none" })

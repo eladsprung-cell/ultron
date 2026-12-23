@@ -417,3 +417,16 @@ Nothing here was checked on a phone yet. Tested with two pretend phones (`Friend
 | Disconnect, block, limits, no repeats | working | |
 | Trivia, Truth or Dare, 20 Questions, by voice | working | `core/game/`. Without internet. New trivia questions from Gemini are optional |
 | Links to my own apps | limited | Works after each app was updated with its prompt in `docs/MY_APPS.md`. The Vault is only opened |
+
+## Stage 20 - Version 2.0 (not released)
+
+Line by line: `docs/V2_CHECK.md`. Version 2.0.0 waits for the user's phone report.
+
+| Feature | Status | Notes |
+|---|---|---|
+| Setup shows the personalities, the new features and the screen helper | working | Two new steps, both can be skipped |
+| Updating from every older version keeps all rows | working | `UpgradeTest` |
+| Tricks with hidden instructions fail | working | Screen helper, taught tasks, friends, pictures |
+| Report has memory and Gemini requests | working | |
+| Long test "Everything together" | not tested | Needs a full day on the phone |
+| Bugs fixed in the full check | working | Very long or strange texts could freeze a rule for minutes. Texts on the screen were cut at 160 letters for the helper and "remember this", so long articles were never summarized. "Wake me at the stop" kept the GPS on for hours. A late bus was skipped. Friends' keys were opened on the main thread |

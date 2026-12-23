@@ -126,12 +126,20 @@ class TransitDesk @Inject constructor(
             else -> table.near(origin!!.latitude, origin.longitude, if (line == null) 500.0 else 1_500.0).associate { it.first.index to it.second }
         }
         if (walks.isEmpty()) throw TransitProblem(LocalizedText("לא מצאתי תחנה קרובה.", "I found no stop nearby."))
-        val all = planner.next(walks.keys.map { table.stops[it] }, start, 3_000) { pattern, _ -> (!pattern.isTrain || line == null) && (line == null || pattern.line.replace(" ", "").equals(line, true)) && (towards == null || pattern.towards(table) == towards) }
+        val fits = { pattern: Pattern, _: Int -> (!pattern.isTrain || line == null) && (line == null || pattern.line.replace(" ", "").equals(line, true)) && (towards == null || pattern.towards(table) == towards) }
+        val near = walks.keys.map { table.stops[it] }
+        val all = planner.next(near, start, 3_000, fits)
         // One bus passes several stops nearby. The nearest that the user can still reach counts.
-        val rides = all.filter { ChronoUnit.MINUTES.between(start, it.time) >= minutes(walks.getValue(it.stop.index)) + spare - (if (spare == 0) 1 else 0) }
-            .groupBy { Triple(it.pattern, it.ride, it.day) }.values.map { same -> same.minBy { walks.getValue(it.stop.index) } }.sortedBy { it.time }
-        val first = rides.groupBy { it.pattern.line to direction(table, it.pattern).hebrew }.values.map { it.first() to it.getOrNull(1)?.time }.sortedBy { it.first.time }.take(most)
-        val seen = positions(first.map { it.first })
+        fun reachable(departure: Departure, time: LocalDateTime) = ChronoUnit.MINUTES.between(start, time) >= minutes(walks.getValue(departure.stop.index)) + spare - (if (spare == 0) 1 else 0)
+        fun List<Departure>.nearest() = groupBy { Triple(it.pattern, it.ride, it.day) }.values.map { same -> same.minBy { walks.getValue(it.stop.index) } }.sortedBy { it.time }
+        fun name(one: Departure) = one.pattern.line to direction(table, one.pattern).hebrew
+        val rides = all.filter { reachable(it, it.time) }.nearest()
+        val planned = rides.groupBy(::name).values.map { it.first() to it.getOrNull(1)?.time }.sortedBy { it.first.time }.take(most)
+        // A bus that should have come already may still be on its way. Only its live position can tell.
+        val late = near.flatMap { planner.departures(it, start.minusMinutes(MOST_LATE), start.plusMinutes(30), fits) }.filter { !reachable(it, it.time) }.nearest().filter { one -> planned.isEmpty() || planned.any { name(it.first) == name(one) } }
+        val seen = positions(planned.map { it.first } + late)
+        val coming = late.filter { one -> estimate(table, one, seen)?.let { reachable(one, it.time.atZone(ISRAEL).toLocalDateTime()) } == true }.groupBy(::name).mapValues { it.value.first() }
+        val first = planned.map { (one, then) -> coming[name(one)]?.let { it to one.time } ?: (one to then) }
         return first.map { (departure, then) -> Coming(departure, estimate(table, departure, seen), minutes(walks.getValue(departure.stop.index)), then) }.sortedBy { it.time }
     }
 
@@ -218,6 +226,7 @@ class TransitDesk @Inject constructor(
         val start = time()
         if (first < start.plusHours(3)) return LocalizedText("", "")
         val weekend = start.dayOfWeek.value in 5..6
+        app.ultron.assistant.core.handy.Dates.restDay(start.toLocalDate())?.let { return LocalizedText("אין נסיעה בשעות הקרובות, בגלל ${it.hebrew}. הבאה:\n", "Nothing runs in the next hours, because of ${it.english}. The next one:\n") }
         return LocalizedText("אין נסיעה בשעות הקרובות." + (if (weekend) " בשישי ובשבת רוב הקווים לא נוסעים." else "") + " הבאה:\n", "Nothing runs in the next hours." + (if (weekend) " Most lines do not run on Friday evening and Saturday." else "") + " The next one:\n")
     }
 
@@ -243,7 +252,7 @@ class TransitDesk @Inject constructor(
         )
     }
 
-    private companion object { val NOISE = setOf("תחנת", "תחנה", "התחנה", "בתחנת", "רכבת", "הרכבת", "station", "stop", "train", "the", "bus") }
+    private companion object { const val MOST_LATE = 30L; val NOISE = setOf("תחנת", "תחנה", "התחנה", "בתחנת", "רכבת", "הרכבת", "station", "stop", "train", "the", "bus") }
 }
 
 fun Stop.both() = LocalizedText(name, english.ifBlank { name })

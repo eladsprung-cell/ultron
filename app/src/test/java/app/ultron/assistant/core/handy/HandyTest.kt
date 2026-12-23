@@ -61,6 +61,10 @@ class HandyTest {
         assertEquals(LocalDate.of(2027, 10, 11), day("Yom Kippur", today))
         assertEquals(today, Dates.holiday("Purim", LocalDate.of(2026, 3, 3))!!.second.let { if (it == LocalDate.of(2026, 3, 3)) today else it })
         assertNull(Dates.holiday("zorba", today))
+        assertEquals("Passover", Dates.restDay(LocalDate.of(2027, 4, 21))?.english) // The eve
+        assertEquals("Passover", Dates.restDay(LocalDate.of(2027, 4, 22))?.english)
+        assertEquals("Yom Kippur", Dates.restDay(LocalDate.of(2027, 10, 11))?.english)
+        assertNull(Dates.restDay(LocalDate.of(2026, 12, 23)))
     }
 
     @Test fun `the sun is right to within two minutes`() {

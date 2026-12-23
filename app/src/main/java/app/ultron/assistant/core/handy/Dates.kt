@@ -91,6 +91,18 @@ object Dates {
         Holiday(HebrewCalendar.SIVAN, 6, LocalizedText("שבועות", "Shavuot"), "חג השבועות"),
     )
 
+    /** The holiday on which buses and trains rest, when [day] is one or its eve. */
+    fun restDay(day: LocalDate): LocalizedText? = listOf(day, day.plusDays(1)).firstNotNullOfOrNull { one ->
+        calendar(one).let { it.get(HebrewCalendar.MONTH) to it.get(HebrewCalendar.DAY_OF_MONTH) }.let { (month, number) ->
+            when (month) {
+                HebrewCalendar.TISHRI -> when (number) { 1, 2 -> "ראש השנה" to "Rosh Hashanah"; 10 -> "יום כיפור" to "Yom Kippur"; 15 -> "סוכות" to "Sukkot"; 22 -> "שמחת תורה" to "Simchat Torah"; else -> null }
+                HebrewCalendar.NISAN -> when (number) { 15 -> "פסח" to "Passover"; 21 -> "שביעי של פסח" to "the last day of Passover"; else -> null }
+                HebrewCalendar.SIVAN -> if (number == 6) "שבועות" to "Shavuot" else null
+                else -> null
+            }
+        }?.let { LocalizedText(it.first, it.second) }
+    }
+
     /** The next first day of a holiday, counting today. */
     fun holiday(name: String, today: LocalDate): Pair<LocalizedText, LocalDate>? {
         val found = NameMatcher.find(name, HOLIDAYS) { listOf(it.name.hebrew, it.name.english) + it.words }.firstOrNull() ?: return null

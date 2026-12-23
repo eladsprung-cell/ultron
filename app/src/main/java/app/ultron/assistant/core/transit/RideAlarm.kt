@@ -67,7 +67,8 @@ class AndroidTransitHardware @Inject constructor(@param:ApplicationContext priva
     }
     override fun cancelCheck() = alarms.cancel(check)
     override fun startRide() { ContextCompat.startForegroundService(context, Intent(context, RideService::class.java)) }
-    override fun stopRide() { context.stopService(Intent(context, RideService::class.java)) }
+    // A service that is still starting ends by itself, because there is no ride any more. Android closes the app if it is stopped before its notification.
+    override fun stopRide() { if (RideService.running) context.stopService(Intent(context, RideService::class.java)) }
     override fun locationOn() = context.getSystemService(LocationManager::class.java).isLocationEnabled
 }
 
@@ -107,12 +108,12 @@ class RideService : Service() {
         val ride = alarm.state.value
         if (intent?.action == STOP || ride == null) {
             // Android closes the app if a service that was started this way never shows its notification.
-            if (ride != null && loop == null) show(ride)
+            if (loop == null) runCatching { show(ride ?: RideState(LocalizedText("", ""), 0.0, 0.0, false, null)) }
             alarm.state.value = null
             stopSelf()
             return START_NOT_STICKY
         }
-        try { show(ride); follow(ride) } catch (e: SecurityException) { ErrorLog.note("ride", e); alarm.state.value = null; stopSelf() }
+        try { show(ride); running = true; follow(ride) } catch (e: SecurityException) { ErrorLog.note("ride", e); alarm.state.value = null; stopSelf() }
         return START_NOT_STICKY
     }
 
@@ -124,7 +125,7 @@ class RideService : Service() {
         locations.requestLocationUpdates(LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 5_000).build(), heard, Looper.getMainLooper())
         loop = scope.launch {
             val end = System.currentTimeMillis() + LIMIT
-            while (System.currentTimeMillis() < end) { delay(5_000); act(watch?.clock(System.currentTimeMillis())) }
+            while (System.currentTimeMillis() < end) { delay(5_000); act(watch?.clock(System.currentTimeMillis())); if (watch?.finished(System.currentTimeMillis()) == true) break }
             stopSelf()
         }
     }
@@ -181,6 +182,7 @@ class RideService : Service() {
     private fun quiet() { player?.runCatching { stop(); release() }; player = null }
 
     override fun onDestroy() {
+        running = false
         locations.removeLocationUpdates(heard)
         loop?.cancel(); quiet()
         awake?.takeIf { it.isHeld }?.release()
@@ -188,5 +190,9 @@ class RideService : Service() {
         super.onDestroy()
     }
 
-    private companion object { const val STOP = "stop"; const val LIMIT = 4 * 60 * 60_000L }
+    companion object {
+        private const val STOP = "stop"
+        private const val LIMIT = 4 * 60 * 60_000L
+        @Volatile internal var running = false
+    }
 }
