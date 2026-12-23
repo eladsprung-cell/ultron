@@ -1,5 +1,16 @@
 package app.ultron.assistant.ui.settings
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import app.ultron.assistant.ui.quick.Sounds
+import app.ultron.assistant.ui.quick.UltronSound
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -18,6 +29,16 @@ import app.ultron.assistant.ui.components.Hint
 import app.ultron.assistant.ui.components.Page
 import app.ultron.assistant.ui.components.Panel
 import app.ultron.assistant.ui.components.SwitchRow
+
+@HiltViewModel
+class SoundsViewModel @Inject constructor(private val sounds: Sounds) : ViewModel() { fun play(sound: UltronSound) = sounds.sample(sound) }
+
+@Composable
+private fun SoundRow(name: Int, sound: UltronSound, on: Boolean, sounds: SoundsViewModel = hiltViewModel(), change: (Boolean) -> Unit) = Column {
+    SwitchRow(name, null, on, change)
+    val hear = stringResource(R.string.sound_hear) + ": " + stringResource(name)
+    TextButton({ sounds.play(sound) }, Modifier.heightIn(min = 48.dp).semantics { contentDescription = hear }) { Text(stringResource(R.string.sound_hear)) }
+}
 
 /** The switches of the version 2 features. */
 @Composable
@@ -54,9 +75,28 @@ fun ExtrasScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: Assistan
         Panel {
             SwitchRow(R.string.habits_title, R.string.habits_note, settings.habits) { on -> viewModel.change { it.copy(habits = on) } }
             SwitchRow(R.string.rules_title, R.string.rules_note, settings.ifThen) { on -> viewModel.change { it.copy(ifThen = on) } }
+            SwitchRow(R.string.style_title, R.string.style_note, settings.writeLikeMe) { on -> viewModel.change { it.copy(writeLikeMe = on) } }
             SwitchRow(R.string.grow_title, R.string.grow_note, settings.growing) { on -> viewModel.change { it.copy(growing = on) } }
             SwitchRow(R.string.how_title, R.string.how_note, settings.askHow) { on -> viewModel.change { it.copy(askHow = on) } }
             BigButton(R.string.tab_mind) { open("mind") }
+        }
+        Panel {
+            SwitchRow(R.string.camera_title, R.string.camera_note, settings.cameraVoice) { on -> viewModel.change { it.copy(cameraVoice = on) } }
+            SwitchRow(R.string.files_voice, R.string.files_voice_note, settings.filesVoice) { on -> viewModel.change { it.copy(filesVoice = on) } }
+            BigButton(R.string.files_folders, enabled = settings.filesVoice) { open("files") }
+        }
+        Panel {
+            SwitchRow(R.string.party_title, R.string.party_note, settings.celebrations) { on -> viewModel.change { it.copy(celebrations = on) } }
+        }
+        Panel {
+            SwitchRow(R.string.sounds_title, R.string.sounds_note, settings.sounds) { on -> viewModel.change { it.copy(sounds = on) } }
+            if (settings.sounds) {
+                SoundRow(R.string.sound_wake, UltronSound.WAKE, settings.wakeSound) { on -> viewModel.change { it.copy(wakeSound = on) } }
+                SoundRow(R.string.sound_listen, UltronSound.LISTEN, settings.soundListen) { on -> viewModel.change { it.copy(soundListen = on) } }
+                SoundRow(R.string.sound_think, UltronSound.THINK, settings.soundThink) { on -> viewModel.change { it.copy(soundThink = on) } }
+                SoundRow(R.string.sound_done, UltronSound.DONE, settings.soundDone) { on -> viewModel.change { it.copy(soundDone = on) } }
+                SoundRow(R.string.sound_error, UltronSound.ERROR, settings.soundError) { on -> viewModel.change { it.copy(soundError = on) } }
+            }
         }
         Panel {
             SwitchRow(R.string.float_title, R.string.float_note, settings.floatingCore) { on -> viewModel.change { it.copy(floatingCore = on) } }

@@ -41,7 +41,10 @@ data class Deed(
     val byItself: Boolean,
     /** Who or what it was about, such as "contact=Dana". For the map. */
     @ColumnInfo(defaultValue = "") val about: String = "",
+    /** Which rule or routine did it. */
+    @ColumnInfo(defaultValue = "") val whyHebrew: String = "", @ColumnInfo(defaultValue = "") val whyEnglish: String = "",
 ) {
+    val why get() = if (whyEnglish.isEmpty()) null else LocalizedText(whyHebrew, whyEnglish)
     val what get() = LocalizedText(hebrew, english)
     val result get() = LocalizedText(resultHebrew, resultEnglish)
 }
@@ -51,6 +54,7 @@ interface DeedDao {
     @Insert suspend fun add(deed: Deed): Long
     @Query("SELECT * FROM Deed WHERE profile = :profile ORDER BY id DESC") fun all(profile: Int): Flow<List<Deed>>
     @Query("SELECT * FROM Deed WHERE profile = :profile ORDER BY id DESC") suspend fun allNow(profile: Int): List<Deed>
+    @Query("SELECT * FROM Deed WHERE profile = :profile ORDER BY id DESC LIMIT 1") suspend fun last(profile: Int): Deed?
     @Query("DELETE FROM Deed WHERE id = :id") suspend fun delete(id: Long)
     @Query("DELETE FROM Deed WHERE profile = :profile") suspend fun deleteProfile(profile: Int)
     @Query("DELETE FROM Deed WHERE at < :before") suspend fun forgetBefore(before: Long)
@@ -59,6 +63,9 @@ interface DeedDao {
 enum class ThoughtKind { HEARD, UNDERSTOOD, WHERE, QUESTION, ANSWER, RESULT, PROBLEM }
 data class Thought(val kind: ThoughtKind, val text: LocalizedText, val at: Long = System.currentTimeMillis())
 /** The last command, step by step. In memory only. */
+/** What started an action that nobody asked for just now. Travels with the coroutine, so two at once cannot mix. */
+class Because(val text: LocalizedText, /** It belongs to the person who has the phone now, unlike a routine. */ val personal: Boolean = false) : kotlin.coroutines.AbstractCoroutineContextElement(Because) { companion object Key : kotlin.coroutines.CoroutineContext.Key<Because> }
+
 data class Thinking(val profile: Int, val steps: List<Thought> = emptyList())
 
 /** What the brain tab shows: the live view of the last command, and the history. It only watches. */
@@ -67,6 +74,12 @@ data class Thinking(val profile: Int, val steps: List<Thought> = emptyList())
 class Mind @Inject constructor(private val dao: DeedDao, private val profile: CurrentProfile) : Diary {
     private val mutable = MutableStateFlow(Thinking(OWNER))
     val now: StateFlow<Thinking> = mutable
+    /** The command before the current one, for "why did you do that?". */
+    var before = Thinking(OWNER); private set
+        get() = field.takeIf { it.profile == profile.id.value } ?: Thinking(profile.id.value)
+    var saidBefore = ""; private set
+    private var said = ""
+    suspend fun lastDeed() = dao.last(profile.id.value)
     val deeds: Flow<List<Deed>> = profile.id.flatMapLatest(dao::all)
 
     private fun add(kind: ThoughtKind, hebrew: String, english: String) {
@@ -76,6 +89,8 @@ class Mind @Inject constructor(private val dao: DeedDao, private val profile: Cu
     }
 
     fun heard(text: String, spoken: Boolean, language: Language) {
+        if (mutable.value.steps.any { it.kind == ThoughtKind.RESULT || it.kind == ThoughtKind.PROBLEM }) { before = mutable.value; saidBefore = said }
+        said = safe(text)
         mutable.value = Thinking(profile.id.value)
         val safe = safe(text)
         val hebrew = if (language == Language.HEBREW) "עברית" else "אנגלית"
@@ -112,9 +127,12 @@ class Mind @Inject constructor(private val dao: DeedDao, private val profile: Cu
         val done = result is ActionResult.Done
         if (!unattended) add(if (done) ThoughtKind.RESULT else ThoughtKind.PROBLEM, told.hebrew, told.english)
         val time = System.currentTimeMillis()
+        val cause = kotlin.coroutines.coroutineContext[Because]
+        val because = cause?.text?.let { LocalizedText(safe(it.hebrew), safe(it.english)) }
         dao.forgetBefore(time - KEPT_MILLIS)
         dao.add(Deed(
-            at = time, profile = if (unattended) OWNER else profile.id.value, action = definition.id, hebrew = definition.description.hebrew, english = definition.description.english,
+            at = time, profile = if (unattended && cause?.personal != true) OWNER else profile.id.value, action = definition.id, hebrew = definition.description.hebrew, english = definition.description.english,
+            whyHebrew = because?.hebrew.orEmpty(), whyEnglish = because?.english.orEmpty(),
             details = values(definition, arguments).filter { arguments[it.third] !is Boolean }.joinToString(", ") { it.second.english }, ok = done, resultHebrew = told.hebrew, resultEnglish = told.english, asked = asked, byItself = unattended,
             about = ABOUT.firstNotNullOfOrNull { name -> (arguments[name] as? String)?.takeIf { it.isNotBlank() && it.length < 40 }?.let { "$name=${safe(it)}" } }.orEmpty(),
         ))
@@ -122,7 +140,7 @@ class Mind @Inject constructor(private val dao: DeedDao, private val profile: Cu
 
     suspend fun delete(id: Long) = dao.delete(id)
     suspend fun deleteAll() = dao.deleteProfile(profile.id.value)
-    fun forgetNow() { mutable.value = Thinking(profile.id.value) }
+    fun forgetNow() { before = Thinking(profile.id.value); said = ""; saidBefore = ""; mutable.value = Thinking(profile.id.value) }
 
     companion object {
         const val KEPT_MILLIS = 30 * 24 * 60 * 60_000L

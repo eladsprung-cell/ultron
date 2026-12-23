@@ -198,6 +198,7 @@ class SendActions @Inject constructor(
     private val notes: VoiceNotes,
     private val device: DeviceState,
     private val driving: app.ultron.assistant.core.drive.DrivingState = app.ultron.assistant.core.drive.DrivingState(),
+    private val style: app.ultron.assistant.core.mind.WritingStyle? = null,
 ) : ActionGroup {
     private val contact = text("contact", "למי", "A contact's name, or a number")
     private val appName = text("app", "באיזו אפליקציה", "One of: whatsapp, sms, telegram. WhatsApp when left out", required = false)
@@ -256,6 +257,16 @@ class SendActions @Inject constructor(
             prepare = { arguments ->
                 val message = arguments.text("message")
                 choose(arguments) { name, app -> LocalizedText("לשלוח ל-$name ב-${app.hebrew}: \"$message\"?", "Send to $name with ${app.english}: \"$message\"?") }
+            },
+        ) { chosen -> deliver(chosen) },
+        action(
+            "message_draft", "טיוטה בסגנון שלך", "Writes a message to a person in the user's own style, from what the user wants to say. The user sees it before it is sent",
+            contact, text("about", "מה להגיד", "What the message should say, in the user's words"), appName, knownNumber,
+            unlock = true, confirm = true,
+            prepare = prepare@{ arguments ->
+                val draft = style?.draft(arguments.text("about")) ?: return@prepare rejected("זה לא זמין.", "This is not available.")
+                val hint = if (draft.note) LocalizedText("", "") else LocalizedText("\nעוד לא למדתי את הסגנון שלך: הגדרות > תוספות חכמות.", "\nI do not know your style yet: Settings > Smart extras.")
+                choose(Arguments(arguments + ("message" to draft.text))) { name, app -> LocalizedText("לשלוח ל-$name ב-${app.hebrew}: \"${draft.text}\"?${hint.hebrew}", "Send to $name with ${app.english}: \"${draft.text}\"?${hint.english}") }
             },
         ) { chosen -> deliver(chosen) },
         action(

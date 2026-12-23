@@ -489,3 +489,24 @@ Nothing here was tried on a phone, and no real TV was used.
 | Other TVs through Home Assistant | working | Volume steps, mute, channel and apps were added |
 | A character that grows | working | Names, people, liked words and jokes, only from what the user says to Ultron. Goes to Gemini only when memories may |
 | Several steps in one sentence | working | Built on stage 21. New: who gets which message is in the list also when two people fit, a missing reminder time is asked first, and invitations work without the AI |
+
+## Stage 24 - If-then, his style, sounds, widgets, camera, files and music (2.4.0, not released)
+
+Nothing here was tried on a phone. Everything is off by default: Settings > Smart extras. The widget is there for whoever adds it.
+
+| Feature | Status | Notes |
+|---|---|---|
+| If-then rules | working | "If Dana calls, tell her I'll call back". Only the exact words and person that were approved go out by themselves, once in 10 minutes at most. By SMS unless another app is named, because that also works on a locked phone. Whole app tested |
+| Writes like me | working | Counters only (length, emojis, endings), only from messages sent through Ultron. Needs 5 messages. Gemini gets short notes only when that is turned on in Privacy |
+| "Why did you do that?" | working | Also shown in the history. Tells what was heard, what was understood and how to change it |
+| Celebrations, birthday and hidden answers | working | Never in quiet hours, Shabbat mode, Do Not Disturb, a call or driving |
+| The core on the home screen | working | The launcher turns the ring, so it is simpler than the core in the app. The next reminder is hidden while the phone is locked |
+| The core on the lock screen | limited | Only where the phone allows widgets of other apps on its lock screen. Not known for One UI |
+| Ultron's own sounds | working | Made by `tools/sounds/make.py`, see `docs/SOUNDS.md`. They follow silent, vibrate, Do Not Disturb, quiet hours, Shabbat mode and calls |
+| Selfie, photo and video by voice | limited | Opens the phone's camera app and presses its button by name. When no clear button is found, nothing is pressed. The names in Samsung's camera are not checked. Android has no official way to ask for the front camera |
+| Photos and files by voice | limited | Photos, videos and screenshots by date. Documents only in folders the user picked, because Android does not allow all of them. Search is by name and date, not by what is in the picture |
+| Sending a photo or file | limited | WhatsApp: the chat is asked for in a way that WhatsApp does not document. Send is pressed only when the page shows the right name, and otherwise the user presses it. SMS and Telegram: the user presses Send |
+| Like a song | limited | With the player's own button for Android when it has one, otherwise inside the app with Gemini |
+| Save to a playlist | limited | Only inside the app, with Gemini and the accessibility service |
+
+A bug from before was fixed: a "?" or an emoji at the end of a typed message was cut off.

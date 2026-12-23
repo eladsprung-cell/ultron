@@ -59,6 +59,13 @@ en (send|write) [a] (telegram|telegram message) to {contact:name} (saying|that s
 he <tell> [הודעת] טלגרם ל{contact:name} ש{message:text}
 he <tell> ל{contact:name} בטלגרם ש{message:text}
 
+[message_draft]
+en (draft|write|compose) [a] message to {contact:name} in my style (saying|that says|that|about) {about:text}
+en (draft|compose) [a] message to {contact:name} (saying|that says|that|about) {about:text}
+en write to {contact:name} like (me|i do|i would) (saying|that) {about:text}
+he (תנסח|תנסחי|נסח|נסחי|לנסח) [הודעה] ל{contact:name} [הודעה] ש{about:text}
+he (תכתוב|תכתבי|כתוב|כתבי) ל{contact:name} (בסגנון שלי|כמו שאני כותב|כמו שאני כותבת|כמוני) ש{about:text}
+
 [message_invite]
 en invite {contact:name} (to|for) {event:text}
 he (תזמין|תזמיני|תזמינו|הזמן|הזמיני|להזמין) את {contact:name} ל{event:text}

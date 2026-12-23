@@ -1,5 +1,7 @@
 package app.ultron.assistant.core.music
 
+import android.media.Rating
+import app.ultron.assistant.core.phone.launch
 import android.app.SearchManager
 import android.content.ComponentName
 import android.content.Context
@@ -26,6 +28,17 @@ interface Players {
     fun position(): Pair<Long, Long>? = null
     fun seek(to: Long): Boolean = false
     fun speed(times: Float): Boolean = false
+    /** Likes what is playing, with the player's own way of doing it. False when the app offers none to Android. */
+    fun like(): Boolean = false
+    /** Brings the player to the front, for its own buttons. */
+    fun show(): Boolean = false
+}
+
+/** The names that players give to their own "like" button. Taking a like away is never pressed. */
+internal object LikeNames {
+    private val LIKE = Regex("""\b(?:like|love|heart|favou?rites?|thumbs?[ _]?up|liked songs|save|add to (?:your )?(?:library|liked songs))\b|אהבתי|לייק|מועדפים|לשמור|הוספה ל(?:ספרייה|שירים)""", RegexOption.IGNORE_CASE)
+    private val NOT = Regex("""\b(?:un-?like|dislike|un-?save|un-?favou?rite|remove|delete|thumbs?[ _]?down|liked)\b(?! songs)|הסר|לא אהבתי|ביטול""", RegexOption.IGNORE_CASE)
+    fun fits(name: String): Boolean { val said = name.replace('_', ' '); return LIKE.containsMatchIn(said) && !NOT.containsMatchIn(said) }
 }
 
 class AndroidPlayers @Inject constructor(@param:ApplicationContext private val context: Context) : Players {
@@ -53,6 +66,19 @@ class AndroidPlayers @Inject constructor(@param:ApplicationContext private val c
     private fun can(action: Long) = controller()?.takeIf { (it.playbackState?.actions ?: 0) and action != 0L }?.transportControls
     override fun seek(to: Long) = can(PlaybackState.ACTION_SEEK_TO)?.seekTo(to) != null
     override fun speed(times: Float) = can(PlaybackState.ACTION_SET_PLAYBACK_SPEED)?.setPlaybackSpeed(times) != null
+
+    override fun like(): Boolean {
+        val player = controller() ?: return false
+        val own = player.playbackState?.customActions?.singleOrNull { LikeNames.fits(it.name.toString()) }
+        if (own != null) { player.transportControls.sendCustomAction(own, own.extras); return true }
+        val rating = when (player.ratingType) { Rating.RATING_HEART -> Rating.newHeartRating(true); Rating.RATING_THUMB_UP_DOWN -> Rating.newThumbRating(true); else -> null }
+        return if (rating == null) false else can(PlaybackState.ACTION_SET_RATING)?.setRating(rating) != null
+    }
+
+    override fun show(): Boolean {
+        val name = controller()?.packageName ?: return false
+        return context.packageManager.getLaunchIntentForPackage(name)?.let { context.launch(it) } == true
+    }
 
     override fun press(key: MusicKey): Boolean {
         val controls = controller()?.transportControls ?: return false

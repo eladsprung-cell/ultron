@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 10,
-    "identityHash": "ec6002c386da660f0f3af2e89ce5c73d",
+    "identityHash": "3177b4e5b2e29f1dfe82c15b344c1e23",
     "entities": [
       {
         "tableName": "Conversation",
@@ -707,7 +707,7 @@
       },
       {
         "tableName": "Deed",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `at` INTEGER NOT NULL, `profile` INTEGER NOT NULL DEFAULT 1, `action` TEXT NOT NULL, `hebrew` TEXT NOT NULL, `english` TEXT NOT NULL, `details` TEXT NOT NULL, `ok` INTEGER NOT NULL, `resultHebrew` TEXT NOT NULL, `resultEnglish` TEXT NOT NULL, `asked` INTEGER NOT NULL, `byItself` INTEGER NOT NULL, `about` TEXT NOT NULL DEFAULT '')",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `at` INTEGER NOT NULL, `profile` INTEGER NOT NULL DEFAULT 1, `action` TEXT NOT NULL, `hebrew` TEXT NOT NULL, `english` TEXT NOT NULL, `details` TEXT NOT NULL, `ok` INTEGER NOT NULL, `resultHebrew` TEXT NOT NULL, `resultEnglish` TEXT NOT NULL, `asked` INTEGER NOT NULL, `byItself` INTEGER NOT NULL, `about` TEXT NOT NULL DEFAULT '', `whyHebrew` TEXT NOT NULL DEFAULT '', `whyEnglish` TEXT NOT NULL DEFAULT '')",
         "fields": [
           {
             "fieldPath": "id",
@@ -785,6 +785,20 @@
           {
             "fieldPath": "about",
             "columnName": "about",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "''"
+          },
+          {
+            "fieldPath": "whyHebrew",
+            "columnName": "whyHebrew",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "''"
+          },
+          {
+            "fieldPath": "whyEnglish",
+            "columnName": "whyEnglish",
             "affinity": "TEXT",
             "notNull": true,
             "defaultValue": "''"
@@ -1076,11 +1090,90 @@
             "id"
           ]
         }
+      },
+      {
+        "tableName": "StyleNote",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`profile` INTEGER NOT NULL, `language` TEXT NOT NULL, `messages` INTEGER NOT NULL, `words` INTEGER NOT NULL, `stops` INTEGER NOT NULL, `small` INTEGER NOT NULL, `emojis` TEXT NOT NULL, `greetings` TEXT NOT NULL, `slang` TEXT NOT NULL, `withEmoji` INTEGER NOT NULL, `withGreeting` INTEGER NOT NULL, PRIMARY KEY(`profile`, `language`))",
+        "fields": [
+          {
+            "fieldPath": "profile",
+            "columnName": "profile",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "language",
+            "columnName": "language",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "messages",
+            "columnName": "messages",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "words",
+            "columnName": "words",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "stops",
+            "columnName": "stops",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "small",
+            "columnName": "small",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "emojis",
+            "columnName": "emojis",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "greetings",
+            "columnName": "greetings",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "slang",
+            "columnName": "slang",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "withEmoji",
+            "columnName": "withEmoji",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "withGreeting",
+            "columnName": "withGreeting",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "profile",
+            "language"
+          ]
+        }
       }
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'ec6002c386da660f0f3af2e89ce5c73d')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '3177b4e5b2e29f1dfe82c15b344c1e23')"
     ]
   }
 }

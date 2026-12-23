@@ -121,6 +121,14 @@ data class UltronSettings(
     val askHow: Boolean = false,
     val growing: Boolean = false,
     val ifThen: Boolean = false,
+    val celebrations: Boolean = false,
+    val cameraVoice: Boolean = false,
+    val filesVoice: Boolean = false,
+    /** Month and day, such as "03-05". */
+    val birthday: String? = null,
+    val sounds: Boolean = false, val soundListen: Boolean = true, val soundThink: Boolean = true, val soundDone: Boolean = true, val soundError: Boolean = true,
+    val writeLikeMe: Boolean = false,
+    val styleToCloud: Boolean = false,
     /** Whether Ultron says who is calling. In driving mode it always does. */
     val callerMode: app.ultron.assistant.core.calls.CallerMode = app.ultron.assistant.core.calls.CallerMode.OFF,
     val callerLocked: Boolean = false,
@@ -245,6 +253,17 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[ASK_HOW] = new.askHow
             saved[GROWING] = new.growing
             saved[IF_THEN] = new.ifThen
+            saved[CELEBRATIONS] = new.celebrations
+            saved[CAMERA_VOICE] = new.cameraVoice
+            saved[FILES_VOICE] = new.filesVoice
+            put(ownText(BIRTHDAY), new.birthday)
+            saved[SOUNDS] = new.sounds
+            saved[SOUND_LISTEN] = new.soundListen
+            saved[SOUND_THINK] = new.soundThink
+            saved[SOUND_DONE] = new.soundDone
+            saved[SOUND_ERROR] = new.soundError
+            saved[ownFlag(WRITE_LIKE_ME)] = new.writeLikeMe
+            saved[ownFlag(STYLE_CLOUD)] = new.styleToCloud
             saved[CALLER] = new.callerMode.name
             saved[CALLER_LOCKED] = new.callerLocked
             saved[CALLER_NUMBERS] = new.callerNumbers
@@ -338,6 +357,17 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             habits = saved[HABITS] ?: defaults.habits,
             askHow = saved[ASK_HOW] ?: defaults.askHow,
             growing = saved[GROWING] ?: defaults.growing,
+            writeLikeMe = saved[ownFlag(WRITE_LIKE_ME)] ?: defaults.writeLikeMe,
+            styleToCloud = saved[ownFlag(STYLE_CLOUD)] ?: defaults.styleToCloud,
+            cameraVoice = saved[CAMERA_VOICE] ?: defaults.cameraVoice,
+            filesVoice = saved[FILES_VOICE] ?: defaults.filesVoice,
+            celebrations = saved[CELEBRATIONS] ?: defaults.celebrations,
+            birthday = saved[ownText(BIRTHDAY)],
+            sounds = saved[SOUNDS] ?: defaults.sounds,
+            soundListen = saved[SOUND_LISTEN] ?: defaults.soundListen,
+            soundThink = saved[SOUND_THINK] ?: defaults.soundThink,
+            soundDone = saved[SOUND_DONE] ?: defaults.soundDone,
+            soundError = saved[SOUND_ERROR] ?: defaults.soundError,
             ifThen = saved[IF_THEN] ?: defaults.ifThen,
             callerMode = app.ultron.assistant.core.calls.CallerMode.entries.find { it.name == saved[CALLER] } ?: defaults.callerMode,
             callerLocked = saved[CALLER_LOCKED] ?: defaults.callerLocked,
@@ -385,6 +415,17 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val GENERAL = booleanPreferencesKey("general")
         val SHABBAT = booleanPreferencesKey("shabbat_mode")
         val HABITS = booleanPreferencesKey("habits")
+        val WRITE_LIKE_ME = booleanPreferencesKey("write_like_me")
+        val STYLE_CLOUD = booleanPreferencesKey("style_to_cloud")
+        val CAMERA_VOICE = booleanPreferencesKey("camera_voice")
+        val FILES_VOICE = booleanPreferencesKey("files_voice")
+        val CELEBRATIONS = booleanPreferencesKey("celebrations")
+        val BIRTHDAY = stringPreferencesKey("birthday")
+        val SOUNDS = booleanPreferencesKey("sounds")
+        val SOUND_LISTEN = booleanPreferencesKey("sound_listen")
+        val SOUND_THINK = booleanPreferencesKey("sound_think")
+        val SOUND_DONE = booleanPreferencesKey("sound_done")
+        val SOUND_ERROR = booleanPreferencesKey("sound_error")
         val IF_THEN = booleanPreferencesKey("if_then")
         val GROWING = booleanPreferencesKey("growing")
         val ASK_HOW = booleanPreferencesKey("ask_how")

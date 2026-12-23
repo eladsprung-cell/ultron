@@ -243,7 +243,9 @@ class Grammar(phrases: List<Phrase>) {
                 for (end in position + 1..tokens.size) {
                     val words = listOf(first.drop(slot.prefix.length)) + tokens.subList(position + 1, end).map { it.word }
                     val from = tokens[position].start + slot.prefix.length
-                    val original = text.substring(from, tokens[end - 1].end).trimStart('-', ' ', '־')
+                    // A message goes out as it was written: "are you coming?" keeps its question mark, and an emoji stays.
+                    val stop = if (end == tokens.size && slot.name == "message") maxOf(tokens[end - 1].end, text.trimEnd(' ', '.', '"', '”').length) else tokens[end - 1].end
+                    val original = text.substring(from, stop).trimStart('-', ' ', '־')
                     val value = slot.type.read(words, original, now) ?: continue
                     visit(
                         next, end, values + (slot.name to value), exact,

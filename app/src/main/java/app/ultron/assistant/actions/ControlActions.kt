@@ -46,7 +46,9 @@ class ControlActions @Inject constructor(
     private val summarizer: Summarizer,
     private val device: DeviceState,
     private val texts: SpokenTexts,
+    private val players: app.ultron.assistant.core.music.Players? = null,
 ) : ActionGroup {
+    private val noMusic = rejected("לא מתנגן כלום, או שאין גישה להתראות.", "Nothing is playing, or notification access is off.")
     private val needed = setOf(AppPermission.ACCESSIBILITY)
     private val number = ActionParameter("number", ParameterType.NUMBER, LocalizedText("המספר על המסך", "The number of the item on the screen"), required = false)
     private fun blocked(block: Block) = Preparation.Rejected(LocalizedText(block.hebrew, block.english))
@@ -182,6 +184,30 @@ class ControlActions @Inject constructor(
             }
         },
         action("numbers_hide", "הסתרת המספרים", "Removes the numbers from the screen") { numbers.hide(); done("הסתרתי.", "Hidden.") },
+        action("music_like", "אהבתי את השיר", "Likes the song that is playing now, in the app that plays it", permissions = setOf(AppPermission.NOTIFICATION_ACCESS), unlock = true, prepare = prepare@{ arguments ->
+            players?.now() ?: return@prepare noMusic
+            // The player's own button for Android needs no screen and no Gemini.
+            if (players.like()) return@prepare Preparation.Ready(mapOf("liked" to true))
+            if (!device.isGranted(AppPermission.ACCESSIBILITY)) return@prepare rejected("האפליקציה לא מאפשרת את זה מבחוץ. כדי שאלחץ בתוכה צריך את שירות הנגישות.", "The app does not allow this from outside. For me to press it inside the app, I need the accessibility service.")
+            askedForCloud(arguments.values, "האפליקציה לא מאפשרת את זה מבחוץ. לחפש את הכפתור על המסך שלה? הטקסט שעל המסך נשלח ל-Gemini, וקודים מוסתרים.", "The app does not allow this from outside. Look for its button on the screen? The text on the screen is sent to Gemini, and codes are hidden.")
+        }) { chosen ->
+            val now = players?.now()
+            if (chosen.values["liked"] == true) return@action done("ביקשתי מ-${now?.app} לסמן: ${now?.title}.", "I asked ${now?.app} to like: ${now?.title}.")
+            if (!allowed(chosen)) return@action done("בסדר, לא עשיתי כלום.", "All right, I did nothing.")
+            if (now == null || !players.show()) return@action failed("לא הצלחתי לפתוח את הנגן.", "I could not open the player.")
+            tasks.runGoal("In ${now.app}, press the like or heart button of the song that is playing now, only if it is not liked yet. Never buy or subscribe.")
+            done("מחפש את הכפתור ב-${now.app}.", "Looking for the button in ${now.app}.")
+        },
+        action("music_save", "שמירת השיר בפלייליסט", "Adds the song that is playing now to one of the user's playlists, inside the app that plays it", text("playlist", "שם הפלייליסט", "The name of the playlist"), permissions = needed + AppPermission.NOTIFICATION_ACCESS, internet = true, unlock = true, prepare = prepare@{ arguments ->
+            players?.now() ?: return@prepare noMusic
+            askedForCloud(arguments.values, "כדי לשמור בפלייליסט אני לוחץ בתוך האפליקציה, והטקסט שעל המסך נשלח ל-Gemini. קודים מוסתרים. מותר?", "To save to a playlist I press inside the app, and the text on the screen is sent to Gemini. Codes are hidden. Allow this?")
+        }) { chosen ->
+            if (!allowed(chosen)) return@action done("בסדר, לא עשיתי כלום.", "All right, I did nothing.")
+            val now = players?.now()
+            if (now == null || !players.show()) return@action failed("לא הצלחתי לפתוח את הנגן.", "I could not open the player.")
+            tasks.runGoal("In ${now.app}, add the song that is playing now to my playlist named \"${chosen.text("playlist").replace("\"", "")}\". Do not make a new playlist when this one is missing. Never buy or subscribe.")
+            done("על זה. אפשר לעצור בכל רגע.", "On it. You can stop me at any time.")
+        },
         action("task_stop", "עצירת המשימה", "Stops the task that Ultron is doing on the screen") { numbers.hide(); tasks.stop(); done("עצרתי.", "Stopped.") },
         action(
             "app_task", "משימה בתוך אפליקציה", "Looks at the screen and taps, scrolls or types in the open app, such as: open the second video. Use it when the user wants something done on the screen and no other action fits",

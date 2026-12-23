@@ -34,6 +34,11 @@ enum class AppPermission(
     LOCATION(7, R.string.perm_location_title, R.string.perm_location_reason, listOf(Manifest.permission.ACCESS_COARSE_LOCATION)),
     LOCATION_ALWAYS(11, R.string.perm_place_title, R.string.perm_place_reason),
     CALENDAR(7, R.string.perm_calendar_title, R.string.perm_calendar_reason, listOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)),
+    PHOTOS(
+        12, R.string.perm_photos_title, R.string.perm_photos_reason,
+        if (android.os.Build.VERSION.SDK_INT >= 34) listOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
+        else if (android.os.Build.VERSION.SDK_INT >= 33) listOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO) else listOf(Manifest.permission.READ_EXTERNAL_STORAGE),
+    ),
     LOCAL_NETWORK(9, R.string.perm_network_title, R.string.perm_network_reason, listOf("android.permission.ACCESS_LOCAL_NETWORK")),
 }
 

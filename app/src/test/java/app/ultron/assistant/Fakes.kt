@@ -308,7 +308,39 @@ class FakeCalendar(vararg events: app.ultron.assistant.core.calendar.CalendarEve
     override suspend fun delete(event: app.ultron.assistant.core.calendar.CalendarEvent) = all.remove(event)
 }
 
+/** A camera app with a shutter, a switch button and, while it records, a stop button. */
+class FakeCamera : app.ultron.assistant.core.phone.CameraScreen {
+    override var ready = true
+    var open: Pair<Boolean, Boolean>? = null
+    var recording = false
+    val pressed = mutableListOf<String>()
+    private fun button(name: String, id: String, left: Int) = app.ultron.assistant.core.dictation.Spot(id, name, true, true, left, 1900, left + 100, 2000)
+    override fun open(video: Boolean, front: Boolean): Boolean { open = video to front; return true }
+    override fun spots() = open?.let { (video, _) -> if (recording) listOf(button("Stop recording", "stop", 500)) else listOf(button(if (video) "Record video" else "Take picture", "normal_center_button", 500), button("Switch to front camera", "switch", 800), button("Photo mode", "mode", 100)) }.orEmpty()
+    override fun press(spot: app.ultron.assistant.core.dictation.Spot): Boolean { if (spot !in spots()) return false; pressed += spot.label; if (spot.label == "Record video") recording = true; if (spot.id == "stop") recording = false; return true }
+}
+
+class FakeFiles : app.ultron.assistant.core.files.FileFinder {
+    var all = listOf<app.ultron.assistant.core.files.FoundFile>()
+    val wishes = mutableListOf<app.ultron.assistant.core.files.FileWish>()
+    val picked = mutableListOf<Pair<String, String>>()
+    override suspend fun find(wish: app.ultron.assistant.core.files.FileWish, most: Int): List<app.ultron.assistant.core.files.FoundFile> { wishes += wish; return all.take(most) }
+    override fun folders() = picked
+    override fun addFolder(uri: android.net.Uri) { picked += uri.toString() to "Download" }
+    override fun removeFolder(uri: String) { picked.removeAll { it.first == uri } }
+}
+
+class FakeFileSender : app.ultron.assistant.core.files.FileSender {
+    val sent = mutableListOf<Triple<app.ultron.assistant.core.files.FoundFile, ChatApp?, Recipient?>>()
+    var result = SENT
+    override suspend fun send(file: app.ultron.assistant.core.files.FoundFile, app: ChatApp?, to: Recipient?) = (if (to == null) WAITING else result).also { sent += Triple(file, app, to) }
+    private companion object { val SENT = app.ultron.assistant.core.files.FileSent.SENT; val WAITING = app.ultron.assistant.core.files.FileSent.WAITING }
+}
+
 class FakePlayers(var playing: app.ultron.assistant.core.music.Playing? = null) : app.ultron.assistant.core.music.Players {
+    var likes = 0
+    var canLike = true
+    override fun like(): Boolean { if (playing == null || !canLike) return false; likes++; return true }
     val pressed = mutableListOf<app.ultron.assistant.core.music.MusicKey>()
     override fun now() = playing
     override fun press(key: app.ultron.assistant.core.music.MusicKey) = playing != null && pressed.add(key)

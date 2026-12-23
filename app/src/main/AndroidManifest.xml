@@ -38,6 +38,11 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- "Send Dani the last photo". Asked for only when the user turns files by voice on. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <!-- To decline a ringing call when the user says so. -->
     <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
@@ -254,6 +259,17 @@
             android:taskAffinity=""
             android:theme="@style/Theme.Ultron.Window"
             android:turnScreenOn="true" />
+        <receiver
+            android:name=".ui.quick.CoreWidget"
+            android:exported="false"
+            android:label="@string/widget_core">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_core" />
+        </receiver>
         <receiver
             android:name=".ui.quick.MicWidget"
             android:exported="false"

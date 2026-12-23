@@ -134,6 +134,8 @@ class ChatEngine @Inject constructor(
     private val habits: Lazy<app.ultron.assistant.core.mind.Habits>? = null,
     private val happenings: app.ultron.assistant.core.mind.Happenings? = null,
     private val character: app.ultron.assistant.core.mind.Character? = null,
+    private val style: app.ultron.assistant.core.mind.WritingStyle? = null,
+    private val celebrations: app.ultron.assistant.core.handy.Celebrations? = null,
 ) {
     /** What the last command was about, for "and tomorrow?". */
     private var topic: ActionCall? = null
@@ -354,6 +356,7 @@ class ChatEngine @Inject constructor(
         val mood = mood(text)
         mind?.heard(text, spoken, languageOf(text))
         if (game?.active == true) game.hear(text, mood, actions.kids, commands.think { parse(text) }.isNotEmpty())?.let { said -> return play(text, said, speak, spoken) }
+        if (confirmation == null) celebrations?.surprise(text, mood)?.let { said -> return play(text, said, speak, spoken) }
         FollowUps.instead(text)?.let { wish ->
             val question = unanswered() ?: return@let
             if (wish == FollowUps.Instead.SEARCH) return search(question, languageOf(text), speak)
@@ -451,13 +454,14 @@ class ChatEngine @Inject constructor(
             }
             // Only actions that ran at once. A question waits for a person, which says nothing about speed.
             if (result is ActionResult.Done && confirmation == null && actions.find(call.id)?.needsConfirmation == false) Speed.note(Speed.Kind.COMMAND, System.nanoTime() / 1_000_000 - began)
-            if (result is ActionResult.Done) remember(call)
+            if (result is ActionResult.Done) { remember(call); style?.sent(call.id, call.arguments, text) }
             // After the answer, and never in its way.
             if (result is ActionResult.Done && pointed == null) scope.launch { habits?.get()?.did(call.said.ifBlank { text }) }
             if (result is ActionResult.NotUnderstood) phrases?.miss(text)
             val plain = result?.let { texts.result(it, language) } ?: Cancelled.inLanguage(language)
             // Only a small thing that went well gets a remark. After a question, an error or something private, the plain words stay alone.
-            val reply = if (result is ActionResult.Done && !result.isPrivate && actions.find(call.id)?.needsConfirmation == false && call.id != "personality_set" && !call.id.startsWith("game")) character?.around(plain, language, mood) ?: persona.done(call.id, plain, language, mood) else plain
+            val reply = run { if (result is ActionResult.Done && !result.isPrivate && actions.find(call.id)?.needsConfirmation == false && call.id != "personality_set" && !call.id.startsWith("game")) character?.around(plain, language, mood) ?: persona.done(call.id, plain, language, mood) else plain
+            }.let { said -> if (result is ActionResult.Done) celebrations?.after(call.id, call.arguments, mood)?.let { "$said ${it.inLanguage(language)}" } ?: said else said }
             chats.add(conversation, fromUser = false, text = reply, localOnly = true)
             mutableState.update { it.copy(reply = reply, replyIsPrivate = result !is ActionResult.Done || result.isPrivate) }
             if (speak) say(reply)
@@ -655,7 +659,7 @@ class ChatEngine @Inject constructor(
         val asked = chats.messagesNow(conversation).lastOrNull { it.fromUser }?.text.orEmpty()
         val fitting = if (Curses.has(asked)) arguments else arguments.mapValues { (_, value) -> if (value is String) Curses.clean(value) else value }
         val result = runWithQuestions(id, fitting, language, speak) ?: return "The user said no. Nothing was done."
-        if (result is ActionResult.Done) remember(ActionCall(id, fitting))
+        if (result is ActionResult.Done) { remember(ActionCall(id, fitting)); style?.sent(id, fitting, asked) }
         mutableState.update { it.copy(thinking = true) }
         if (result is ActionResult.Done && result.isPrivate) {
             val message = texts.result(result, language)
@@ -679,7 +683,7 @@ class ChatEngine @Inject constructor(
             .map { BrainTurn(it.fromUser, it.text) }
         val facts = if (settings.current().shareMemories && !locked) memories.allNow().map { it.text } else emptyList()
         if (actions.kids) return BrainRequest(kidsInstructions(), turns, emptyList(), onlyPhone = true)
-        val manner = manner(mood) + character?.manner(mood).orEmpty() + if (driving.on.value) " The user is driving and cannot look at the phone. Answer in one or two short spoken sentences, without lists or links, and offer nothing that needs looking at a screen." else ""
+        val manner = manner(mood) + character?.manner(mood).orEmpty() + style?.manner().orEmpty() + if (driving.on.value) " The user is driving and cannot look at the phone. Answer in one or two short spoken sentences, without lists or links, and offer nothing that needs looking at a screen." else ""
         return BrainRequest(instructions(facts, manner), turns, commands.think { picker.pick(turns.filter { it.fromUser }.takeLast(2).map { it.text }) }, manner = manner)
     }
 

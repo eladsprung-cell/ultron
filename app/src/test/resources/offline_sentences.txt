@@ -35,7 +35,7 @@ shabbat_times: when does shabbat start | מתי נכנסת שבת
 go_home/go_back: go home | home screen | go back | מסך הבית | תחזור אחורה | חזור
 lock_phone: lock the phone | lock screen | lock my phone | תנעל את הטלפון | נעל מסך
 take_screenshot: take a screenshot | screenshot | צלם מסך | תצלם מסך | צילום מסך
-open_camera: take a picture | take a photo | take a selfie | open camera | תצלם תמונה | תפתח מצלמה | סלפי
+open_camera/camera_shoot: take a picture | take a photo | take a selfie | open camera | תצלם תמונה | תפתח מצלמה | סלפי
 call_contact: call mom | call dani | phone dad | ring mom | תתקשר לאמא | תתקשרי לדני | חייג לאבא
 calculate/percent_of: 5 plus 3 | what's 12 times 7 | how much is 15 percent of 200 | כמה זה 5 ועוד 3 | כמה זה 12 כפול 7 | 7*8
 open_settings: settings | dark mode | power saving mode | הגדרות | מצב כהה | חיסכון בסוללה

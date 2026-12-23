@@ -31,3 +31,12 @@ he (תפעיל|תפעילי|תראה|תראי|תדליק|תדליקי) [את] (�
 -> on=false
 en (turn off|hide|disable) [the|your] floating (core|button|circle)
 he (תכבה|תכבי|תסתיר|תסתירי) [את] (הליבה הצפה|העיגול הצף|הכפתור הצף)
+
+[mind_why]
+en why did you (do|say|open|play|send|choose) (that|this|it)
+en why did you do that
+en (explain|tell me) why you did (that|this|it)
+en what made you do (that|this|it)
+he למה עשית (את זה|ככה|את זה ככה)
+he למה (אמרת|פתחת|הפעלת|שלחת|בחרת) את זה
+he (תסביר|תסבירי) למה עשית את זה

@@ -133,7 +133,12 @@ class Routines @Inject constructor(
         return RoutineRun(routine = routine.id, at = now.millis(), ok = true, text = "")
     }
 
-    internal suspend fun perform(routine: Routine, speak: Boolean = true): RoutineRun {
+    internal suspend fun perform(routine: Routine, speak: Boolean = true): RoutineRun = kotlinx.coroutines.withContext(
+        if (routine.id < 0) kotlin.coroutines.EmptyCoroutineContext
+        else app.ultron.assistant.core.mind.Because(LocalizedText("השגרה \"${routine.name}\" עשתה את זה. משנים או מכבים אותה בהגדרות > שגרות.", "The routine \"${routine.name}\" did this. Change it or turn it off in Settings > Routines.")),
+    ) { steps(routine, speak) }
+
+    private suspend fun steps(routine: Routine, speak: Boolean): RoutineRun {
         // On Shabbat it still does what the user asked for, silently.
         val speak = speak && shabbat?.active() != true
         val lines = mutableListOf<String>()

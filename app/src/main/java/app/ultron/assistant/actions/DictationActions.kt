@@ -20,6 +20,8 @@ class DictationActions @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val dictation: DictationStarter,
     private val sender: Sender,
+    private val session: app.ultron.assistant.core.dictation.Dictation? = null,
+    private val style: app.ultron.assistant.core.mind.WritingStyle? = null,
 ) : ActionGroup {
     private val needed = setOf(AppPermission.ACCESSIBILITY, AppPermission.MICROPHONE)
 
@@ -36,7 +38,8 @@ class DictationActions @Inject constructor(
             "send_text", "שליחת הטקסט שכתוב", "Presses the send button of the app on the screen. Sends the text that is already written there",
             permissions = setOf(AppPermission.ACCESSIBILITY), unlock = true, confirm = true, prepare = { prepare() },
         ) {
-            if (sender.press()) done("שלחתי.", "Sent.") else failed("לא הצלחתי ללחוץ על כפתור השליחה. לא נשלח דבר.", "I could not press the send button. Nothing was sent.")
+            val dictated = session?.takeSent()
+            if (sender.press()) done("שלחתי.", "Sent.").also { if (dictated != null) style?.wrote(dictated) } else failed("לא הצלחתי ללחוץ על כפתור השליחה. לא נשלח דבר.", "I could not press the send button. Nothing was sent.")
         },
     )
 

@@ -106,6 +106,7 @@ class CommandEngine @Inject constructor() {
         IfThenParser.read(text, now, all = ifThen) { commands(it, now).isNotEmpty() }?.let { return Found(ActionCall("if_then_create", mapOf("rule" to text)).also { call -> call.said = text }, splittable = false) }
         // "Remember where I parked" saves the place itself. Any other "remember" is a memory.
         if (PARKED.containsMatchIn(text)) match(text, now, emptySet())?.takeIf { it.call.id == "parking_save" }?.let { return Found(it.call.also { call -> call.said = text }, splittable = false) }
+        if (BIRTHDAY.containsMatchIn(text)) match(text, now, emptySet())?.takeIf { it.call.id.startsWith("birthday_") }?.let { return Found(it.call.also { call -> call.said = text }, splittable = false) }
         MemoryCommandParser.parse(text)?.let { return Found(it, splittable = false) }
         val match = match(text, now, emptySet()) ?: return null
         // "Open my game and start it" is one request: "it" is no app.
@@ -160,6 +161,7 @@ class CommandEngine @Inject constructor() {
         val SUM = Regex("""\s*\d[\d.,]*(?:\s*[+*×]\s*\d[\d.,]*)+\s*""")
 
         val PARKED = Regex("park|חני|חונה", RegexOption.IGNORE_CASE)
+        val BIRTHDAY = Regex("my birthday|הולדת שלי", RegexOption.IGNORE_CASE)
 
         val POLITE_START = Regex(
             """^(?:(?:hey|hi|ok|okay|ultron|please|(?:can|could|would|will) you(?: please)?|i want you to|i need you to|go ahead and|just|""" +

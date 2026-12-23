@@ -1,5 +1,7 @@
 package app.ultron.assistant.ui.core
 
+import app.ultron.assistant.core.handy.Party
+import kotlinx.coroutines.flow.drop
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
@@ -52,6 +54,7 @@ fun UltronCore(state: CoreState, modifier: Modifier = Modifier, size: Dp = 220.d
     val motion = rememberMotion(state, moving, speed) {
         if (!look.living) 0f else when (state) { CoreState.LISTENING -> VoiceLevel.user(); CoreState.SPEAKING -> VoiceLevel.ultron(); else -> 0f }
     }
+    LaunchedEffect(Unit) { Party.count.drop(1).collect { if (moving) { motion.party = 1f; motion.flare = 1f } } }
     var song by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(around.song, around.playing) {
         if (around.playing && song != null && song != around.song) motion.flare = 1f
@@ -72,6 +75,7 @@ fun UltronCore(state: CoreState, modifier: Modifier = Modifier, size: Dp = 220.d
         if (idle && around.charging) charge(radius, motion.beat, palette.soft)
         if (motion.flare > 0) drawCircle(palette.soft.copy(alpha = 0.6f * motion.flare), radius * (0.4f + 0.55f * (1 - motion.flare)), style = Stroke(radius * 0.02f))
         ember(state, radius, color, palette.deep, motion)
+        if (motion.party > 0) sparks(radius, 1 - motion.party, palette.bright, palette.soft)
     }
 }
 
@@ -134,6 +138,16 @@ private fun DrawScope.ring(ring: Float, width: Float, sweep: Float, angle: Float
             style = Stroke(width, cap = StrokeCap.Round),
         )
     }
+}
+
+/** A celebration: silver and red sparks fly out of the core, slow down and fade. */
+internal fun DrawScope.sparks(radius: Float, progress: Float, red: Color, soft: Color) = repeat(42) { i ->
+    val angle = 2 * PI * (i * 0.618034)
+    val far = 0.35f + 0.6f * ((i * 37) % 100) / 100f
+    val way = 1 - (1 - progress) * (1 - progress)
+    val at = center + Offset(cos(angle).toFloat(), sin(angle).toFloat()) * (radius * far * way) + Offset(0f, radius * 0.12f * progress * progress)
+    val color = when (i % 3) { 0 -> UltronColors.Silver; 1 -> red; else -> soft }
+    drawCircle(color.copy(alpha = (1 - progress).coerceIn(0f, 1f)), radius * (0.012f + 0.012f * (i % 3)), at)
 }
 
 private fun DrawScope.ripples(radius: Float, turn: Float, color: Color) = repeat(3) { i ->

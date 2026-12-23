@@ -123,7 +123,7 @@ data class Known(@param:StringRes val title: Int, val examples: List<String>, va
 class MindViewModel @Inject constructor(
     private val mind: Mind, private val map: MindMap, private val profiles: Profiles, private val memories: MemoryRepository, private val saved: SavedItems, private val taught: TaughtTasks,
     private val phrases: Phrases, private val places: PlaceBook, private val routines: Routines, private val abilities: Abilities, private val settings: SettingsStore, engine: ChatEngine,
-    private val habits: Habits, private val happenings: Happenings, private val character: Character, private val rules: app.ultron.assistant.core.routine.IfThens, private val registry: ActionRegistry, private val texts: app.ultron.assistant.core.chat.SpokenTexts,
+    private val habits: Habits, private val happenings: Happenings, private val character: Character, private val writing: app.ultron.assistant.core.mind.WritingStyle, private val rules: app.ultron.assistant.core.routine.IfThens, private val registry: ActionRegistry, private val texts: app.ultron.assistant.core.chat.SpokenTexts,
 ) : ViewModel() {
     val now = mind.now
     val deeds = mind.deeds.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -180,6 +180,8 @@ class MindViewModel @Inject constructor(
         message.value = texts.result(result, texts.screenLanguage)
     }
     val ifThens = rules.all.map { all -> all.filter(rules::live) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val styles = writing.notes.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    fun forgetStyle() = viewModelScope.launch { writing.reset() }
     fun cancel(rule: app.ultron.assistant.core.routine.IfThen) = viewModelScope.launch { rules.cancel(rule) }
     val traits = character.known.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     fun forget(trait: Trait) = viewModelScope.launch { character.delete(trait) }
@@ -256,7 +258,7 @@ private fun Knows(viewModel: MindViewModel, open: (String) -> Unit) {
             if (one.route.isNotEmpty()) OutlinedButton({ open(one.route) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.mind_change)) }
         }
     }
-    if (!viewModel.kids) answers?.let { now -> Rules(viewModel, now.ifThen, open); PickedUp(viewModel, now.growing, open); Noticed(viewModel, now.habits, now.askHow, open) }
+    if (!viewModel.kids) answers?.let { now -> Rules(viewModel, now.ifThen, open); Writes(viewModel, now.writeLikeMe, open); PickedUp(viewModel, now.growing, open); Noticed(viewModel, now.habits, now.askHow, open) }
     if (!viewModel.kids) answers?.let { now ->
         Panel {
             Text(stringResource(R.string.mind_answers), style = MaterialTheme.typography.titleMedium)
@@ -283,6 +285,23 @@ private fun Rules(viewModel: MindViewModel, on: Boolean, open: (String) -> Unit)
             Text(rule.words().inLanguage(language), style = MaterialTheme.typography.bodyLarge)
             OutlinedButton({ viewModel.cancel(rule) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.rules_cancel)) }
         }
+    }
+}
+
+/** How the user writes: short notes, never a message. */
+@Composable
+private fun Writes(viewModel: MindViewModel, on: Boolean, open: (String) -> Unit) {
+    val notes by viewModel.styles.collectAsStateWithLifecycle()
+    val language = screenLanguage()
+    Panel {
+        Text(stringResource(R.string.style_title), style = MaterialTheme.typography.titleMedium)
+        if (!on || notes.isEmpty()) Hint(stringResource(if (on) R.string.style_none else R.string.style_off))
+        if (!on) OutlinedButton({ open("settings/extras") }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.extras)) }
+        notes.forEach { note ->
+            Text(stringResource(if (note.language == app.ultron.assistant.core.speech.Language.HEBREW.name) R.string.style_hebrew else R.string.style_english, note.messages), style = MaterialTheme.typography.titleSmall)
+            if (note.ready) Text(note.words().inLanguage(language), style = MaterialTheme.typography.bodyLarge) else Hint(stringResource(R.string.style_more, app.ultron.assistant.core.mind.WritingStyle.ENOUGH))
+        }
+        if (notes.isNotEmpty()) OutlinedButton({ viewModel.forgetStyle() }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.style_forget)) }
     }
 }
 
@@ -484,7 +503,7 @@ internal fun History(all: List<Deed>, about: String?, clear: () -> Unit, delete:
                 if (deed.details.isNotEmpty()) Text(deed.details, style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content))
                 Text(deed.result.inLanguage(language), color = if (deed.ok) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content))
                 if (deed.asked) Hint(stringResource(R.string.mind_asked))
-                if (deed.byItself) Hint(stringResource(R.string.mind_by_routine))
+                if (deed.byItself) Hint(deed.why?.inLanguage(language) ?: stringResource(R.string.mind_by_routine))
                 Hint(DateUtils.getRelativeDateTimeString(androidx.compose.ui.platform.LocalContext.current, deed.at, DateUtils.MINUTE_IN_MILLIS, DateUtils.WEEK_IN_MILLIS, 0).toString())
                 OutlinedButton({ delete(deed) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.delete)) }
             }

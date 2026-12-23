@@ -43,6 +43,7 @@ data class OpenChat(val app: ChatApp, val person: String, val number: String?)
 @HiltViewModel
 class MessagesViewModel @Inject constructor(
     private val saved: ChatMessageDao,
+    private val style: app.ultron.assistant.core.mind.WritingStyle,
     private val sms: SmsBox,
     private val contacts: Contacts,
     private val registry: ActionRegistry,
@@ -116,7 +117,7 @@ class MessagesViewModel @Inject constructor(
         val chat = open.value ?: return
         val text = draft.value.trim()
         if (text.isEmpty() || busy.value) return
-        run(ActionCall("message_send", values(chat) + ("message" to text))) { draft.value = "" }
+        run(ActionCall("message_send", values(chat) + ("message" to text))) { draft.value = ""; viewModelScope.launch { style.wrote(text) } }
     }
 
     fun record() { open.value?.let { run(ActionCall("voice_note_send", values(it))) {} } }

@@ -29,6 +29,8 @@ class PermissionManager @Inject constructor(@param:ApplicationContext private va
     fun isGranted(permission: AppPermission): Boolean = when {
         // Before Android 17 every app may use the home network.
         permission == AppPermission.LOCAL_NETWORK && Build.VERSION.SDK_INT < 37 -> true
+        // "Only these photos" also counts. Then only those are found.
+        permission == AppPermission.PHOTOS -> permission.runtime.any { context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
         permission.runtime.isNotEmpty() ->
             permission.runtime.all { context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
         permission == AppPermission.INSTALL_UPDATES -> context.packageManager.canRequestPackageInstalls()

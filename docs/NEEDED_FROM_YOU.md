@@ -65,6 +65,15 @@ Version 2.3.0, when it is published:
 - Change the voice.
 - Connect the TV, and turn it on and off.
 
+Version 2.4.0, when it is published:
+
+- Set one if-then rule and trigger it.
+- Ask "why did you do that?" after a command.
+- Add the widget "Ultron: the core", also on the lock screen if your phone allows it.
+- Take a selfie by voice. If nothing is pressed, tell me which camera app and language.
+- Send the last photo to yourself.
+- Skip a song in Spotify, and like one.
+
 ## Work in your other repositories
 
 - Paste the prompts from `docs/MY_APPS.md` into שירינוש, FreeMusicPlayer and the two runner games.

@@ -71,7 +71,12 @@ class Dictation @Inject constructor(
         }
     }
 
+    /** What was dictated and is now being sent. Given once. */
+    fun takeSent(): String? = ready.also { ready = null }
+    private var ready: String? = null
+
     fun start() {
+        ready = null
         if (gate.kids) return // A child must not write messages with Ultron.
         dictated.forget()
         shown = ""
@@ -167,7 +172,7 @@ class Dictation @Inject constructor(
         if (!write(dictated.text)) return false
         when (edit) {
             Edit.Done -> close()
-            Edit.Send -> { pause(); onSend() }
+            Edit.Send -> { ready = dictated.text; pause(); onSend() }
             else -> return true
         }
         return false

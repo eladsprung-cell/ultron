@@ -21,18 +21,34 @@ he (תסיר|תסירי|הסר|הסירי) התקנה של {app:name}
 
 [open_camera]
 -> mode=photo
-en take (a|) selfie
-he (סלפי|תצלם סלפי|תצלמי סלפי|צלם סלפי|צלמי סלפי)
 en (open|start|launch) [the] camera
-en take (a|) (photo|picture)
 he (תפתח|תפתחי|פתח|פתחי|תפעיל|תפעילי) [לי] [את] (המצלמה)
 he (תפתח|תפתחי|פתח|פתחי) מצלמה
-he (תצלם|תצלמי|צלם|צלמי) תמונה
 -> mode=video
 en (open|start) [the] video camera
-en (record|take|shoot|film) (a|) video
-he (תצלם|תצלמי|צלם|צלמי|תקליט|תקליטי) (סרטון|וידאו|וידיאו|סרט)
 he (תפתח|תפתחי|פתח|פתחי) מצלמת (וידאו|וידיאו)
+
+[camera_shoot]
+-> mode=photo, side=front
+en [take] (a|) selfie
+en [take] (a|) selfie in {seconds:duration}
+he (סלפי|תצלם סלפי|תצלמי סלפי|צלם סלפי|צלמי סלפי)
+he (סלפי|תצלם סלפי|תצלמי סלפי|צלם סלפי|צלמי סלפי) (בעוד|עוד) {seconds:duration}
+-> mode=photo, side=back
+en take (a|) (photo|picture)
+en take (a|) (photo|picture) in {seconds:duration}
+he (תצלם|תצלמי|צלם|צלמי) תמונה
+he (תצלם|תצלמי|צלם|צלמי) תמונה (בעוד|עוד) {seconds:duration}
+-> mode=video, side=back
+en (record|take|shoot|film|start) (a|) video
+en start [the|a] video recording
+he (תצלם|תצלמי|צלם|צלמי|תקליט|תקליטי) (סרטון|וידאו|וידיאו|סרט)
+he (תתחיל|תתחילי|התחל|התחילי) (סרטון|לצלם סרטון|לצלם וידאו|וידאו)
+
+[camera_stop]
+en (stop|end|finish) [the] (video|filming|video recording)
+en stop filming
+he (תעצור|תעצרי|עצור|עצרי|תפסיק|תפסיקי|תסיים|תסיימי) (את הסרטון|את הווידאו|את הוידאו|את הצילום|לצלם)
 
 [open_settings]
 -> page=main

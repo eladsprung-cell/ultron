@@ -5,8 +5,6 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.media.AudioAttributes
-import android.media.SoundPool
 import android.os.PowerManager
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -33,24 +31,18 @@ class WakeWindow @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val engine: ChatEngine,
     private val settings: SettingsStore,
+    private val sounds: app.ultron.assistant.ui.quick.Sounds,
     @param:MainScope private val scope: CoroutineScope,
 ) {
     private var overlay: Overlay? = null
-    private val sounds by lazy {
-        SoundPool.Builder().setMaxStreams(1).setAudioAttributes(
-            AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build(),
-        ).build()
-    }
-    private val beep by lazy { sounds.load(context, R.raw.wake, 1) }
-
     /** Loads the sound early, so the first beep is not late. */
-    fun prepare() { beep }
+    fun prepare() = sounds.prepare()
 
     /** [open] starts an activity in the way the caller is allowed to. */
     fun wake(feed: AudioFeed?, open: (Intent) -> Unit = ::openByNotification) {
+        sounds.wake()
         scope.launch {
             val now = settings.current()
-            if (now.wakeSound) sounds.play(beep, 0.6f, 0.6f, 1, 0, 1f)
             if (now.wakeVibration) context.getSystemService(Vibrator::class.java).vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK))
         }
         show(open)

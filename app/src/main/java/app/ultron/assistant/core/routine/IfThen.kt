@@ -30,6 +30,7 @@ import app.ultron.assistant.core.messages.IncomingMessages
 import app.ultron.assistant.core.messages.MessageSender
 import app.ultron.assistant.core.messages.Recipient
 import app.ultron.assistant.core.messages.SendResult
+import app.ultron.assistant.core.mind.Because
 import app.ultron.assistant.core.profile.CurrentProfile
 import app.ultron.assistant.core.profile.OWNER
 import app.ultron.assistant.core.schedule.Now
@@ -52,6 +53,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 enum class WhenKind { CALL, MESSAGE, DRIVING, TIME, OTHER }
 
@@ -303,6 +305,10 @@ class IfThens @Inject constructor(
             // Written before it is done, so that it can never be done twice.
             fresh.copy(last = time, done = fresh.once).also { dao.update(it) }
         }
+        withContext(Because(rule.words().let { LocalizedText("זה הכלל שאישרת: ${it.hebrew} מבטלים כללים בלשונית המוח.", "This is the rule you approved: ${it.english} Rules are cancelled in the Brain tab.") }, personal = true)) { act(rule, alert) }
+    }
+
+    private suspend fun act(rule: IfThen, alert: Alert?) {
         if (rule.command.isNotEmpty()) { routines.get().perform(routine(rule)); return }
         val app = ChatApp.valueOf(rule.app)
         // In the chat where the message came from. This works on a locked phone too.

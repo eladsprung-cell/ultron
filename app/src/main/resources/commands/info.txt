@@ -152,6 +152,20 @@ en (previous|last) (song|track)
 en (play|go back to) the previous (song|track)
 he (השיר הקודם|שיר קודם|תחזור לשיר הקודם|תחזרי לשיר הקודם|חזור לשיר הקודם)
 
+[music_like]
+en (like|love|heart|favorite) (this|the) (song|track)
+en (add|save) this (song|track) to [my] (favorites|liked songs|library)
+en i (like|love) this song
+he (תעשה|תעשי) לייק (לשיר|לשיר הזה)
+he (תסמן|תסמני) (שאהבתי|לייק|שאהבתי את השיר)
+he (תוסיף|תוסיפי) את השיר [הזה] (למועדפים|לשירים שאהבתי)
+he אהבתי את השיר [הזה]
+
+[music_save]
+en (add|save) this (song|track) to [my] playlist {playlist:text}
+en (add|save) this (song|track) to [my|the] {playlist:text} playlist
+he (תשמור|תשמרי|תוסיף|תוסיפי|שמור|שמרי) את השיר [הזה] (לפלייליסט|בפלייליסט|לרשימת ההשמעה) {playlist:text}
+
 [music_status]
 en (whats|what is) (playing|this song|the song)
 en (what|which) song is (this|playing)

@@ -75,3 +75,79 @@ he (תסתכל|תסתכלי|הסתכל|הסתכלי|תביט|תביטי) על (�
 he (תראה|תראי) מה יש (פה|כאן) [מולי]
 he [אני רוצה] לשאול על תמונה
 he מה זה [הדבר הזה] שמולי
+
+# Photos and files. Ultron looks on the phone only, and asks before anything is sent.
+[file_send]
+-> kind=photo
+en send {contact:name} (the|my) (last|latest|newest) (photo|picture)
+en send (the|my) (last|latest|newest) (photo|picture) to {contact:name}
+en send (the|my) (last|latest|newest) (photo|picture) to {contact:name} (on|in|with|by) {app:name}
+en send {contact:name} the (photo|picture) from {which:text}
+he (תשלח|תשלחי|שלח|שלחי|לשלוח) ל{contact:name} את התמונה האחרונה
+he (תשלח|תשלחי|שלח|שלחי|לשלוח) את התמונה האחרונה ל{contact:name}
+he (תשלח|תשלחי|שלח|שלחי|לשלוח) ל{contact:name} ב{app:name} את התמונה האחרונה
+he (תשלח|תשלחי|שלח|שלחי|לשלוח) ל{contact:name} את התמונה מ{which:text}
+-> kind=video
+en send {contact:name} (the|my) (last|latest|newest) (video|clip)
+en send (the|my) (last|latest|newest) (video|clip) to {contact:name}
+en send (the|my) (last|latest|newest) (video|clip) to {contact:name} (on|in|with|by) {app:name}
+en send {contact:name} the (video|clip) from {which:text}
+he (תשלח|תשלחי|שלח|שלחי|לשלוח) ל{contact:name} את הסרטון האחרון
+he (תשלח|תשלחי|שלח|שלחי|לשלוח) את הסרטון האחרון ל{contact:name}
+he (תשלח|תשלחי|שלח|שלחי|לשלוח) ל{contact:name} ב{app:name} את הסרטון האחרון
+he (תשלח|תשלחי|שלח|שלחי|לשלוח) ל{contact:name} את הסרטון מ{which:text}
+-> kind=screenshot
+en send {contact:name} (the|my) (last|latest|newest) screenshot
+en send (the|my) (last|latest|newest) screenshot to {contact:name}
+en send (the|my) (last|latest|newest) screenshot to {contact:name} (on|in|with|by) {app:name}
+en send {contact:name} the screenshot from {which:text}
+he (תשלח|תשלחי|שלח|שלחי|לשלוח) ל{contact:name} את צילום המסך האחרון
+he (תשלח|תשלחי|שלח|שלחי|לשלוח) את צילום המסך האחרון ל{contact:name}
+he (תשלח|תשלחי|שלח|שלחי|לשלוח) ל{contact:name} ב{app:name} את צילום המסך האחרון
+he (תשלח|תשלחי|שלח|שלחי|לשלוח) ל{contact:name} את צילום המסך מ{which:text}
+-> kind=pdf
+en send {contact:name} the (last|latest) pdf
+en send {contact:name} the pdf (from|about|named|called) {which:text}
+he (תשלח|תשלחי|שלח|שלחי|לשלוח) ל{contact:name} את ה(pdf|פי די אף) האחרון
+he (תשלח|תשלחי|שלח|שלחי|לשלוח) ל{contact:name} את ה(pdf|פי די אף) (מ|של |בשם |על ){which:text}
+-> kind=file
+en send {contact:name} the (file|document) (from|about|named|called) {which:text}
+he (תשלח|תשלחי|שלח|שלחי|לשלוח) ל{contact:name} את (הקובץ|המסמך) (מ|של |בשם |על ){which:text}
+
+[file_find]
+-> kind=photo
+en (show|find) [me] (the|my|) (photos|pictures) from {which:text}
+en (show|find) [me] (photos|pictures) (i took|from) {which:text}
+en (show|find) [me] (the|my) (last|latest|newest) (photos|pictures)
+he (תראה|תראי|תמצא|תמצאי|מצא|מצאי|חפש|חפשי|תחפש|תחפשי) [לי] [את] (תמונות|התמונות) מ{which:text}
+he (תראה|תראי|תמצא|תמצאי|חפש|חפשי) [לי] [את] (תמונות|התמונות) האחרונות
+-> kind=video
+en (show|find) [me] (the|my|) (videos|clips) from {which:text}
+en (show|find) [me] (videos|clips) (i took|from) {which:text}
+en (show|find) [me] (the|my) (last|latest|newest) (videos|clips)
+he (תראה|תראי|תמצא|תמצאי|מצא|מצאי|חפש|חפשי|תחפש|תחפשי) [לי] [את] (סרטונים|הסרטונים) מ{which:text}
+he (תראה|תראי|תמצא|תמצאי|חפש|חפשי) [לי] [את] (סרטונים|הסרטונים) האחרונים
+-> kind=screenshot
+en (show|find) [me] (the|my|) screenshots from {which:text}
+en (show|find) [me] screenshots (i took|from) {which:text}
+en (show|find) [me] (the|my) (last|latest|newest) screenshots
+he (תראה|תראי|תמצא|תמצאי|מצא|מצאי|חפש|חפשי|תחפש|תחפשי) [לי] [את] (צילומי מסך|צילומי המסך) מ{which:text}
+he (תראה|תראי|תמצא|תמצאי|חפש|חפשי) [לי] [את] (צילומי מסך|צילומי המסך) האחרונים
+-> kind=pdf
+en (find|show) [me] (the|a|my) pdf (from|about|named|called) {which:text}
+en (find|show) [me] my pdfs
+he (תמצא|תמצאי|מצא|מצאי|חפש|חפשי|תחפש|תחפשי|תראה|תראי) [לי] [את] (ה|)(pdf|פי די אף) (מ|של |בשם |על ){which:text}
+he (תמצא|תמצאי|חפש|חפשי|תראה|תראי) [לי] את קובצי הpdf
+-> kind=file
+en (find|show) [me] (the|a|my) (file|document) (from|about|named|called) {which:text}
+he (תמצא|תמצאי|מצא|מצאי|חפש|חפשי|תחפש|תחפשי) [לי] [את] (הקובץ|קובץ|המסמך|מסמך) (מ|של |בשם |על ){which:text}
+
+[birthday_set]
+en my birthday is [on] {day:when}
+en i was born on {day:when}
+he (יום ההולדת שלי|היום הולדת שלי|יש לי יום הולדת) ב{day:when}
+he נולדתי ב{day:when}
+
+[birthday_forget]
+en forget my birthday
+he (תשכח|תשכחי|שכח|שכחי|תמחק|תמחקי) את יום ההולדת שלי

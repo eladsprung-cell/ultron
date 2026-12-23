@@ -130,6 +130,9 @@ class OfflineCommandsTest {
     @BindValue val placeFinder: app.ultron.assistant.core.info.PlaceFinder = app.ultron.assistant.core.info.PlaceFinder { null }
     @BindValue val calendar: app.ultron.assistant.core.calendar.CalendarBox = app.ultron.assistant.FakeCalendar()
     @BindValue val players: app.ultron.assistant.core.music.Players = app.ultron.assistant.FakePlayers()
+    @BindValue val camera: app.ultron.assistant.core.phone.CameraScreen = app.ultron.assistant.FakeCamera()
+    @BindValue val fileFinder: app.ultron.assistant.core.files.FileFinder = app.ultron.assistant.FakeFiles()
+    @BindValue val fileSender: app.ultron.assistant.core.files.FileSender = app.ultron.assistant.FakeFileSender()
     @BindValue val surroundings: app.ultron.assistant.core.helper.Surroundings = app.ultron.assistant.FakeSurroundings()
     @BindValue val smallModel: app.ultron.assistant.core.helper.SmallModel = app.ultron.assistant.core.helper.SmallModel { null }
     @BindValue val pictureReader: app.ultron.assistant.core.look.PictureReader = app.ultron.assistant.FakePictureReader("Open daily 9-17\nPlease ring the bell")

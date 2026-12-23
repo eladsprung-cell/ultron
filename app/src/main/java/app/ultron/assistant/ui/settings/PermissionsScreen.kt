@@ -60,7 +60,7 @@ internal fun AskPermission(permission: AppPermission, status: PermissionStatus, 
     val ask = rememberLauncherForActivityResult(RequestMultiplePermissions()) { results ->
         viewModel.refreshPermissions()
         // Android stops showing its dialog after two refusals. Then only settings help.
-        if (results.values.any { !it }) openSettings()
+        if (results.values.any { !it } && !(permission == AppPermission.PHOTOS && results.values.any { it })) openSettings()
     }
     if (status == PermissionStatus.OFF && permission.runtime.isNotEmpty()) {
         BigButton(R.string.allow) { ask.launch(permission.runtime.toTypedArray()) }

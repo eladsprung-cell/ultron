@@ -174,12 +174,14 @@ interface ActionsModule {
     @Binds @IntoSet fun shabbat(group: app.ultron.assistant.actions.ShabbatActions): ActionGroup
     @Binds @IntoSet fun drive(group: app.ultron.assistant.actions.DriveActions): ActionGroup
     @Binds @IntoSet fun phoneSettings(group: app.ultron.assistant.actions.SettingActions): ActionGroup
-    @Binds @IntoSet fun mindActions(group: app.ultron.assistant.actions.MindActions): ActionGroup
+    @Binds @IntoSet fun explains(group: app.ultron.assistant.actions.WhyActions): ActionGroup
     @Binds @IntoSet fun teach(group: TeachActions): ActionGroup
     @Binds @IntoSet fun transit(group: app.ultron.assistant.actions.TransitActions): ActionGroup
     @Binds @IntoSet fun games(group: app.ultron.assistant.actions.GameActions): ActionGroup
     @Binds @IntoSet fun friends(group: app.ultron.assistant.actions.FriendActions): ActionGroup
     @Binds @IntoSet fun ownApps(group: app.ultron.assistant.actions.OwnAppActions): ActionGroup
+    @Binds @IntoSet fun mindActions(group: app.ultron.assistant.actions.MindActions): ActionGroup
+    @Binds @IntoSet fun media(group: app.ultron.assistant.actions.MediaActions): ActionGroup
     @Binds @IntoSet fun ifThen(group: app.ultron.assistant.actions.IfThenActions): ActionGroup
     @Binds @IntoSet fun helper(group: HelperActions): ActionGroup
     @Binds @IntoSet fun people(group: PeopleActions): ActionGroup
@@ -246,6 +248,9 @@ interface ServicesModule {
     @Binds fun placeFinder(impl: AndroidPlaceFinder): PlaceFinder
     @Binds fun calendarBox(impl: AndroidCalendarBox): CalendarBox
     @Binds fun players(impl: AndroidPlayers): Players
+    @Binds fun camera(impl: app.ultron.assistant.core.phone.AndroidCameraScreen): app.ultron.assistant.core.phone.CameraScreen
+    @Binds fun fileFinder(impl: app.ultron.assistant.core.files.AndroidFileFinder): app.ultron.assistant.core.files.FileFinder
+    @Binds fun fileSender(impl: app.ultron.assistant.core.files.AndroidFileSender): app.ultron.assistant.core.files.FileSender
     @Binds fun surroundings(impl: app.ultron.assistant.core.helper.AndroidSurroundings): app.ultron.assistant.core.helper.Surroundings
     @Binds fun smallModel(impl: app.ultron.assistant.core.helper.PhoneSmallModel): app.ultron.assistant.core.helper.SmallModel
     @Binds fun pictureReader(impl: PhonePictureReader): PictureReader
@@ -273,6 +278,7 @@ object StorageModule {
     @Provides fun abilities(database: UltronDatabase) = database.abilities()
     @Provides fun phrases(database: UltronDatabase) = database.phrases()
     @Provides fun habits(database: UltronDatabase) = database.habits()
+    @Provides fun styles(database: UltronDatabase) = database.styles()
     @Provides fun ifThens(database: UltronDatabase) = database.ifThens()
     @Provides fun traits(database: UltronDatabase) = database.traits()
     @Provides fun happenings(database: UltronDatabase) = database.happenings()

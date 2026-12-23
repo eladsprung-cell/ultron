@@ -134,6 +134,9 @@ class AppScreensTest {
     @BindValue val placeFinder: app.ultron.assistant.core.info.PlaceFinder = app.ultron.assistant.core.info.PlaceFinder { null }
     @BindValue val calendar: app.ultron.assistant.core.calendar.CalendarBox = app.ultron.assistant.FakeCalendar()
     @BindValue val players: app.ultron.assistant.core.music.Players = app.ultron.assistant.FakePlayers()
+    @BindValue val camera: app.ultron.assistant.core.phone.CameraScreen = app.ultron.assistant.FakeCamera()
+    @BindValue val fileFinder: app.ultron.assistant.core.files.FileFinder = app.ultron.assistant.FakeFiles()
+    @BindValue val fileSender: app.ultron.assistant.core.files.FileSender = app.ultron.assistant.FakeFileSender()
     @BindValue val surroundings: app.ultron.assistant.core.helper.Surroundings = app.ultron.assistant.FakeSurroundings()
     @BindValue val smallModel: app.ultron.assistant.core.helper.SmallModel = app.ultron.assistant.core.helper.SmallModel { null }
     @BindValue val pictureReader: app.ultron.assistant.core.look.PictureReader = app.ultron.assistant.FakePictureReader("Open daily 9-17\nPlease ring the bell")
@@ -325,6 +328,8 @@ class AppScreensTest {
     }
 
     private fun see(words: String) {
+        // A list from the database can come a moment after its page.
+        runCatching { waitFor(words) }
         val node = compose.onNodeWithText(words)
         if (runCatching { node.assertIsDisplayed() }.isFailure) {
             compose.mainClock.autoAdvance = true
@@ -416,7 +421,7 @@ class AppScreensTest {
             Triple(R.string.games_title, R.string.games_what, "games"),
             Triple(R.string.helper_title, R.string.helper_what, "helper"),
             Triple(R.string.extras, R.string.extras_name_note, "extras"),
-            Triple(R.string.routines, R.string.routines_none, "routines"),
+            Triple(R.string.routines, R.string.routines_how, "routines"),
             Triple(R.string.proactive, R.string.proactive_how, "proactive"),
             Triple(R.string.profiles, R.string.profiles_how, "profiles"),
             Triple(R.string.backup, R.string.backup_what, "backup"),
@@ -455,6 +460,7 @@ class AppScreensTest {
                     picture("$prefix-personality-${who.name.lowercase()}")
                 }
             }
+            if (link == R.string.extras) for ((words, part) in listOf(R.string.files_folders to "files", R.string.sounds_title to "sounds")) { see(text(words)); picture("$prefix-extras-$part") }
             if (link == R.string.settings_core) {
                 CoreState.entries.forEach { tap(it.label); picture("$prefix-core-${it.name.lowercase()}") }
             }
@@ -482,6 +488,7 @@ class AppScreensTest {
     @Inject lateinit var navigator: app.ultron.assistant.core.Navigator
     @Inject lateinit var helperSettings: app.ultron.assistant.core.settings.SettingsStore
     @Inject lateinit var savedItems: app.ultron.assistant.core.saved.SavedItems
+    @Inject lateinit var shelf: app.ultron.assistant.core.files.FileShelf
     @Inject lateinit var catchUp: app.ultron.assistant.core.messages.CatchUp
     @Inject lateinit var pictures: app.ultron.assistant.core.look.PictureTalk
 
@@ -500,6 +507,16 @@ class AppScreensTest {
             compose.runOnUiThread { navigator.open("catch_up") }
             waitFor(text(R.string.catch_up_remind))
             picture("$prefix-catch-up")
+            shelf.found.value = app.ultron.assistant.core.files.FileKind.PDF to listOf(app.ultron.assistant.core.files.FoundFile("content://x/1", if (prefix == "he") "חשבונית דצמבר.pdf" else "Invoice December.pdf", "application/pdf", now))
+            (fileFinder as app.ultron.assistant.FakeFiles).picked.apply { clear(); add("content://tree" to "Download") }
+            compose.runOnUiThread { navigator.open("files") }
+            waitFor(text(R.string.files_folders))
+            picture("$prefix-files")
+            helperSettings.update { it.copy(sounds = true) }
+            compose.runOnUiThread { navigator.open("settings/extras") }
+            waitFor(text(R.string.extras))
+            see(text(R.string.sound_think)); picture("$prefix-extras-sounds-on")
+            helperSettings.update { it.copy(sounds = false) }
             helperSettings.update { it.copy(helperOn = true) }
             compose.runOnUiThread { navigator.open("settings/helper") }
             waitFor(text(R.string.helper_today))
@@ -634,7 +651,7 @@ class AppScreensTest {
 
     @Test fun `every phrase has a real action, and every action has phrases`() {
         val memory = setOf("memory_remember", "memory_list", "memory_forget")
-        assertEquals(commands.phrases.map { it.action }.toSet(), registry.definitions.map { it.id }.toSet() - memory - "cannot_do")
+        assertEquals(commands.phrases.map { it.action }.toSet(), registry.definitions.map { it.id }.toSet() - memory - "cannot_do" - "if_then_create")
     }
 
     @Test fun `every value in the phrase files is one the action accepts`() {

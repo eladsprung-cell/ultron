@@ -1,5 +1,13 @@
 package app.ultron.assistant.ui.quick
 
+import android.appwidget.AppWidgetProviderInfo
+import android.content.IntentFilter
+import androidx.core.content.ContextCompat
+import app.ultron.assistant.core.chat.ChatState
+import app.ultron.assistant.core.schedule.Kind
+import app.ultron.assistant.core.schedule.Scheduled
+import app.ultron.assistant.core.speech.Say
+import app.ultron.assistant.ui.core.CoreState
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -49,6 +57,9 @@ class QuickSurfaces @Inject constructor(
     private val taught: TaughtTasks,
     private val abilities: app.ultron.assistant.core.general.Abilities,
     private val phrases: app.ultron.assistant.core.command.Phrases,
+    private val speaker: Speaker,
+    private val schedule: app.ultron.assistant.core.schedule.Scheduler,
+    private val now: app.ultron.assistant.core.schedule.Now,
 ) {
     private val widgets = AppWidgetManager.getInstance(context)
     private val manager = context.getSystemService(NotificationManager::class.java)
@@ -58,6 +69,13 @@ class QuickSurfaces @Inject constructor(
         taught.begin()
         abilities.begin()
         phrases.begin()
+        scope.launch {
+            // Only when the word under the core changes, never for every animation step.
+            combine(engine.state, speaker.speaking) { state, speaking -> coreOf(state, speaking) }.distinctUntilChanged().collect { core = it; drawCore() }
+        }
+        scope.launch { schedule.items.collect { all -> next = all.filter { it.kind == Kind.REMINDER && it.enabled && it.at > now.millis() }.minByOrNull { it.at }; drawCore() } }
+        // The reminder leaves the widget as soon as the phone is locked.
+        runCatching { ContextCompat.registerReceiver(context, object : BroadcastReceiver() { override fun onReceive(context: Context, intent: Intent) = drawCore() }, IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_USER_PRESENT); addAction(Intent.ACTION_SCREEN_ON) }, ContextCompat.RECEIVER_NOT_EXPORTED) }
         scope.launch { taught.all.collect { if (it != null) draw() } }
         scope.launch {
             combine(settings.settings, engine.state.map { it.reply to it.replyIsPrivate }.distinctUntilChanged()) { now, (reply, private) -> now to if (private) null else reply }
@@ -75,6 +93,7 @@ class QuickSurfaces @Inject constructor(
         if (widgets != null) {
             show(MicWidget::class.java) { mic(R.layout.widget_mic) }
             show(ButtonsWidget::class.java) { buttons(now) }
+            drawCore()
             show(ChatWidget::class.java) { chat(if (now.widgetAnswer) answer else "") }
         }
         if (now.lockButtons) manager.notify(NOTIFICATION, notification(now)) else manager.cancel(NOTIFICATION)
@@ -93,6 +112,42 @@ class QuickSurfaces @Inject constructor(
     private fun mic(layout: Int) = RemoteViews(context.packageName, layout).apply {
         setOnClickPendingIntent(R.id.mic, start(WakeActivity.LISTEN))
         setContentDescription(R.id.mic, context.inAppLanguage().getString(R.string.tile_talk))
+    }
+
+    private var core = CoreState.IDLE
+    private var next: Scheduled? = null
+
+    private fun coreOf(state: ChatState, speaking: Boolean) = when {
+        state.listening -> CoreState.LISTENING
+        speaking -> CoreState.SPEAKING
+        state.thinking || state.answer != null -> CoreState.THINKING
+        state.failed || state.speechError != null -> CoreState.ERROR
+        else -> CoreState.IDLE
+    }
+
+    private fun drawCore() {
+        if (widgets == null) return
+        val locked = context.getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked
+        for (id in widgets.getAppWidgetIds(ComponentName(context, CoreWidget::class.java))) {
+            // A lock screen that says it is one never gets the reminder, also while the phone is open.
+            val onLock = widgets.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_HOST_CATEGORY, -1) == AppWidgetProviderInfo.WIDGET_CATEGORY_KEYGUARD
+            widgets.updateAppWidget(id, core(core, next.takeIf { !locked && !onLock }))
+        }
+    }
+
+    /** The living core: its state, and the next reminder when that may be seen. */
+    internal fun core(state: CoreState, next: Scheduled?) = mic(R.layout.widget_core).apply {
+        val words = context.inAppLanguage()
+        mapOf(R.id.ring_idle to setOf(CoreState.IDLE, CoreState.ERROR), R.id.ring_listening to setOf(CoreState.LISTENING), R.id.ring_thinking to setOf(CoreState.THINKING), R.id.ring_speaking to setOf(CoreState.SPEAKING))
+            .forEach { (ring, states) -> setViewVisibility(ring, if (state in states) View.VISIBLE else View.GONE) }
+        setTextViewText(R.id.state, words.getString(state.label))
+        setTextColor(R.id.state, if (state == CoreState.ERROR) 0xFFFFB454.toInt() else 0xFFE8E8EA.toInt())
+        setContentDescription(R.id.mic, words.getString(state.label) + ". " + words.getString(R.string.tile_talk))
+        setViewVisibility(R.id.next, if (next == null) View.GONE else View.VISIBLE)
+        if (next != null) {
+            val at = java.time.LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(next.at), java.time.ZoneId.systemDefault())
+            setTextViewText(R.id.next, Say.moment(at, java.time.LocalDate.now()).inLanguage(texts.screenLanguage) + " · " + next.label)
+        }
     }
 
     internal fun buttons(now: UltronSettings) = mic(R.layout.widget_buttons).apply {
@@ -189,6 +244,10 @@ abstract class UltronWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) { scope.launch { quick.draw() } }
 }
 
+@AndroidEntryPoint class CoreWidget : UltronWidget() {
+    // The launcher tells here where the widget stands: on the home screen or on the lock screen.
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: android.os.Bundle) { super.onAppWidgetOptionsChanged(context, manager, id, options); scope.launch { quick.draw() } }
+}
 @AndroidEntryPoint class MicWidget : UltronWidget()
 @AndroidEntryPoint class ButtonsWidget : UltronWidget()
 @AndroidEntryPoint class ChatWidget : UltronWidget()

@@ -1,5 +1,9 @@
 package app.ultron.assistant
 
+import java.time.LocalTime
+import app.ultron.assistant.core.routine.TriggerKind
+import app.ultron.assistant.core.routine.Trigger
+import app.ultron.assistant.core.routine.Routine
 import app.ultron.assistant.FakeAlarmClock
 import app.ultron.assistant.FakeBrain
 import app.ultron.assistant.FakeContacts
@@ -76,6 +80,7 @@ import app.ultron.assistant.core.speech.SpeechError
 import app.ultron.assistant.core.speech.SpeechEvent
 import kotlinx.coroutines.flow.first
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.robolectric.shadows.ShadowAlarmManager
 import org.robolectric.shadows.ShadowCameraCharacteristics
@@ -131,6 +136,9 @@ class GeneralTest {
     @BindValue val placeFinder: app.ultron.assistant.core.info.PlaceFinder = app.ultron.assistant.core.info.PlaceFinder { null }
     @BindValue val calendar: app.ultron.assistant.core.calendar.CalendarBox = app.ultron.assistant.FakeCalendar()
     @BindValue val players: app.ultron.assistant.core.music.Players = app.ultron.assistant.FakePlayers()
+    @BindValue val camera: app.ultron.assistant.core.phone.CameraScreen = app.ultron.assistant.FakeCamera()
+    @BindValue val fileFinder: app.ultron.assistant.core.files.FileFinder = app.ultron.assistant.FakeFiles()
+    @BindValue val fileSender: app.ultron.assistant.core.files.FileSender = app.ultron.assistant.FakeFileSender()
     @BindValue val surroundings: app.ultron.assistant.core.helper.Surroundings = app.ultron.assistant.FakeSurroundings()
     @BindValue val smallModel: app.ultron.assistant.core.helper.SmallModel = app.ultron.assistant.core.helper.SmallModel { null }
     @BindValue val pictureReader: app.ultron.assistant.core.look.PictureReader = app.ultron.assistant.FakePictureReader("Open daily 9-17\nPlease ring the bell")
@@ -156,6 +164,8 @@ class GeneralTest {
     @Inject lateinit var rules: app.ultron.assistant.core.routine.IfThens
     @Inject lateinit var driving: app.ultron.assistant.core.drive.DrivingState
     @Inject lateinit var commands: app.ultron.assistant.core.command.CommandEngine
+    @Inject lateinit var styles: app.ultron.assistant.core.mind.StyleDao
+    @Inject lateinit var writing: app.ultron.assistant.core.mind.WritingStyle
     @Inject lateinit var plans: app.ultron.assistant.core.general.Plans
     @Inject lateinit var abilities: Abilities
     @Inject lateinit var unable: UnableList
@@ -228,6 +238,127 @@ class GeneralTest {
     private fun torch() = runCatching { shadowOf(cameras).getTorchMode("0") }.getOrDefault(false)
     private fun timers() = runBlocking { scheduler.items.first().count { it.kind == Kind.TIMER } }
     private fun items() = runBlocking { lists.items.first().map { it.text } }
+
+    private val cameraApp get() = camera as app.ultron.assistant.FakeCamera
+    private val gallery get() = fileFinder as app.ultron.assistant.FakeFiles
+    private val outbox get() = fileSender as app.ultron.assistant.FakeFileSender
+
+    @Test fun `a selfie by voice counts down, and nothing is sent`() {
+        // Off: only the camera opens, as before.
+        type("take a selfie"); assertEquals(false to true, cameraApp.open); assertEquals(emptyList<String>(), cameraApp.pressed)
+        runBlocking { settings.update { it.copy(cameraVoice = true) } }
+        type("selfie in 3 seconds"); until("the shutter") { "Take picture" in cameraApp.pressed }
+        assertEquals(listOf("Switch to front camera", "Take picture"), cameraApp.pressed)
+        val said = (speaker as FakeSpeaker).said.map { it.toString() }
+        assertTrue(said.toString(), listOf("3", "2", "1").all { n -> said.any { it == n || n in it } })
+        until("he says that it was taken") { alertBox.shown.any { "gallery" in it.first } }
+        cameraApp.pressed.clear()
+        type("תצלם סרטון"); until("the video") { cameraApp.recording }
+        android.provider.Settings.Secure.putString(context.contentResolver, android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, "${context.packageName}/app.ultron.assistant.core.phone.UltronAccessibilityService")
+        type("stop the video"); assertFalse(cameraApp.recording); assertEquals(listOf("Record video", "Stop recording"), cameraApp.pressed)
+        assertTrue(outbox.sent.isEmpty() && messages.sent.isEmpty())
+    }
+
+    @Test fun `without a clear button, or on a locked phone, the shutter is not touched`() {
+        runBlocking { settings.update { it.copy(cameraVoice = true) } }
+        cameraApp.recording = true // Shows only a stop button.
+        type("take a photo"); until("he says so") { alertBox.shown.any { "no clear shutter" in it.first } }
+        assertEquals(emptyList<String>(), cameraApp.pressed)
+        cameraApp.recording = false; cameraApp.open = null; alertBox.shown.clear()
+        type("selfie in 5 seconds"); until("it opened") { cameraApp.open != null }
+        shadowOf(context.getSystemService(android.app.KeyguardManager::class.java)).let { it.setKeyguardLocked(true); it.setIsDeviceLocked(true) }
+        until("he stops") { alertBox.shown.any { "no clear shutter" in it.first } }
+        assertFalse("Take picture" in cameraApp.pressed)
+    }
+
+    private fun photo(name: String, type: String = "image/jpeg") = app.ultron.assistant.core.files.FoundFile("content://media/$name", name, type, System.currentTimeMillis())
+
+    @Test fun `the last photo is sent only after a yes to this file, person and app`() {
+        assertTrue(type("send dani cohen the last photo").contains("off"))
+        runBlocking { settings.update { it.copy(filesVoice = true) } }
+        assertTrue(type("send dani cohen the last photo").contains("permission")); assertTrue(outbox.sent.isEmpty())
+        shadowOf(context).grantPermissions(android.Manifest.permission.READ_EXTERNAL_STORAGE)
+        gallery.all = listOf(photo("IMG_7.jpg"), photo("IMG_6.jpg"))
+        val question = ask("send dani cohen the last photo")
+        assertTrue(question.orEmpty(), listOf("Dani Cohen", "IMG_7.jpg", "WhatsApp").all { it in question.orEmpty() }); assertTrue(outbox.sent.isEmpty())
+        no(); assertTrue(outbox.sent.isEmpty())
+        ask("send dani cohen the last photo"); assertEquals("Sent to Dani Cohen.", yes())
+        assertEquals(listOf("IMG_7.jpg"), outbox.sent.map { it.first.name })
+        // To oneself, or to someone the user picks: Android's share window.
+        ask("send the last photo to myself"); assertTrue(yes().contains("Choose who")); assertNull(outbox.sent.last().third)
+        outbox.result = app.ultron.assistant.core.files.FileSent.WAITING
+        ask("תשלח לאמא את התמונה האחרונה"); assertTrue(yes().let { "לא לחצתי" in it || "did not press" in it })
+        // The AI cannot send a file by itself either.
+        assertTrue(runBlocking { registry.run("file_send", mapOf("kind" to "photo", "contact" to "dani cohen")) } is app.ultron.assistant.core.action.ActionResult.ConfirmationRequired)
+    }
+
+    @Test fun `documents are found only in folders the user picked`() {
+        runBlocking { settings.update { it.copy(filesVoice = true) } }
+        assertTrue(type("find the pdf from yesterday").contains("pick a folder"))
+        gallery.picked += "content://tree" to "Download"; gallery.all = listOf(photo("invoice.pdf", "application/pdf"))
+        assertTrue(type("find the pdf from yesterday").contains("Found 1"))
+        val wish = gallery.wishes.last(); assertEquals(app.ultron.assistant.core.files.FileKind.PDF, wish.kind); assertEquals(java.time.LocalDate.now().minusDays(1), wish.from!!.toLocalDate()); assertEquals("", wish.name)
+        type("תמצא את הקובץ בשם חשבונית"); assertEquals("חשבונית", gallery.wishes.last().name)
+    }
+
+    @Test fun `small celebrations wait for the right moment, and the birthday stays on the phone`() {
+        type("add milk to the shopping list"); type("add bread to the shopping list"); type("check off milk on the shopping list")
+        val parties = app.ultron.assistant.core.handy.Party.count.value
+        val today = java.time.LocalDate.now()
+        type("my birthday is on ${today.month.name.lowercase()} ${today.dayOfMonth}")
+        assertEquals("%02d-%02d".format(today.monthValue, today.dayOfMonth), runBlocking { settings.current() }.birthday)
+        assertEquals("nothing while it is off", parties, app.ultron.assistant.core.handy.Party.count.value)
+        runBlocking { settings.update { it.copy(celebrations = true, quietFrom = 0, quietTo = 0) } }
+        assertTrue(type("check off bread on the shopping list").contains("whole list is done")); assertEquals(parties + 1, app.ultron.assistant.core.handy.Party.count.value)
+        assertTrue(type("good morning").contains("Happy birthday"))
+        assertTrue(type("do a trick").contains("circle"))
+        // Do Not Disturb, a call, quiet hours and driving: no celebration.
+        fakeBrain.script = { emit(app.ultron.assistant.core.brain.BrainEvent.Answering(false)); emit(app.ultron.assistant.core.brain.BrainEvent.Text("Fine.")) }
+        val before = app.ultron.assistant.core.handy.Party.count.value
+        alertBox.quiet = true; type("do a trick"); alertBox.quiet = false
+        alertBox.call = true; type("do a trick"); alertBox.call = false
+        runBlocking { settings.update { it.copy(quietFrom = 0, quietTo = 24) } }; type("do a trick")
+        assertEquals(before, app.ultron.assistant.core.handy.Party.count.value)
+        type("forget my birthday"); assertNull(runBlocking { settings.current() }.birthday)
+    }
+
+    @Inject lateinit var sounds: app.ultron.assistant.ui.quick.Sounds
+    @Inject lateinit var surfaces: app.ultron.assistant.ui.quick.QuickSurfaces
+
+    @Test fun `sounds follow silent, Do Not Disturb, quiet hours and their own switches`() {
+        val heard = mutableListOf<app.ultron.assistant.ui.quick.UltronSound>(); sounds.heard = { heard += it }
+        val done = app.ultron.assistant.ui.quick.UltronSound.DONE
+        fun plays(): Boolean { heard.clear(); runBlocking { sounds.play(done) }; return heard.isNotEmpty() }
+        runBlocking { settings.update { it.copy(quietFrom = 0, quietTo = 0) } }
+        assertFalse(plays())
+        runBlocking { settings.update { it.copy(sounds = true) } }; assertTrue(plays())
+        sound.ringerMode = AudioManager.RINGER_MODE_VIBRATE; assertFalse(plays()); sound.ringerMode = AudioManager.RINGER_MODE_NORMAL
+        alertBox.quiet = true; assertFalse(plays()); alertBox.quiet = false
+        alertBox.call = true; assertFalse(plays()); alertBox.call = false
+        runBlocking { settings.update { it.copy(quietFrom = 0, quietTo = 24) } }; assertFalse(plays())
+        runBlocking { settings.update { it.copy(quietTo = 0, soundDone = false) } }; assertFalse(plays())
+    }
+
+    @Test fun `the core widget shows the state and the reminder only when it may`() {
+        val next = app.ultron.assistant.core.schedule.Scheduled(kind = Kind.REMINDER, label = "Dentist", at = System.currentTimeMillis() + 3_600_000)
+        fun texts(state: app.ultron.assistant.ui.core.CoreState, shown: app.ultron.assistant.core.schedule.Scheduled?): String {
+            val view = surfaces.core(state, shown).apply(context, android.widget.FrameLayout(context))
+            fun all(v: android.view.View): List<String> = if (v.visibility != android.view.View.VISIBLE) emptyList() else if (v is android.view.ViewGroup) (0 until v.childCount).flatMap { all(v.getChildAt(it)) } else listOfNotNull((v as? android.widget.TextView)?.text?.toString())
+            return all(view).joinToString("|")
+        }
+        assertTrue(texts(app.ultron.assistant.ui.core.CoreState.IDLE, next).contains("Dentist"))
+        assertFalse(texts(app.ultron.assistant.ui.core.CoreState.IDLE, null).contains("Dentist"))
+        assertTrue(texts(app.ultron.assistant.ui.core.CoreState.LISTENING, null) != texts(app.ultron.assistant.ui.core.CoreState.THINKING, null))
+    }
+
+    @Test fun `liking a song uses the player first, and says when it cannot`() {
+        assertTrue(type("like this song").let { "Nothing is playing" in it || "notification" in it.lowercase() })
+        seesNotifications()
+        (players as app.ultron.assistant.FakePlayers).playing = app.ultron.assistant.core.music.Playing("Spotify", "Song", "Band", true)
+        assertTrue(type("like this song").contains("Song")); assertEquals(1, (players as app.ultron.assistant.FakePlayers).likes)
+        (players as app.ultron.assistant.FakePlayers).canLike = false
+        assertTrue(type("אהבתי את השיר").let { "accessibility" in it || "נגישות" in it }); assertEquals(1, (players as app.ultron.assistant.FakePlayers).likes)
+    }
 
     @Test fun `the brain shows every step, hides secrets and keeps a history for each person`() {
         fun steps() = mind.now.value.steps.joinToString("\n") { "${it.kind}: ${it.text.english}" }
@@ -358,6 +489,35 @@ class GeneralTest {
         val routine = runBlocking { routines.find(id) }!!
         runBlocking { routines.run(routine) }; assertEquals("I'm leaving", messages.sent.single().third)
         runBlocking { routines.run(routine) }; assertEquals("not twice", 1, messages.sent.size)
+    }
+
+    @Test fun `explains why, from what was heard, understood and approved`() {
+        type("why did you do that?"); until("nothing yet") { "not done anything" in engine.state.value.reply.orEmpty() }
+        type("add milk to the shopping list"); until("added") { items() == listOf("milk") }
+        type("why did you do that?"); until("explained") { "I understood" in engine.state.value.reply.orEmpty() }
+        engine.state.value.reply.orEmpty().let { assertTrue(it, "You wrote (English): add milk to the shopping list" in it && "does not need a yes" in it && "not what I meant" in it) }
+        type("why did you do that?"); until("again") { !engine.state.value.working }; assertTrue(engine.state.value.reply.orEmpty(), "add milk" in engine.state.value.reply.orEmpty())
+        val routine = Routine(name = "Night", trigger = Trigger(TriggerKind.TIME, time = LocalTime.of(23, 0)).toJson(), steps = "add bread to the shopping list")
+        runBlocking { routines.run(routine) }
+        type("why did you do that?"); until("the routine") { "The routine \"Night\"" in engine.state.value.reply.orEmpty() }
+    }
+
+    @Test fun `learns the style from the user's own messages only, and a draft waits for a yes`() {
+        runBlocking { settings.update { it.copy(writeLikeMe = true) } }
+        repeat(6) { ask("send an sms to mom saying hey, on my way bro 😂"); yes() }
+        val note = runBlocking { styles.allNow(app.ultron.assistant.core.profile.OWNER) }.single()
+        assertEquals(6, note.messages); assertEquals(listOf("hey"), app.ultron.assistant.core.mind.StyleNote.top(note.greetings)); assertTrue("no words are kept", "way" !in note.toString())
+        val before = messages.sent.size
+        val question = ask("draft a message to mom that I will be late").orEmpty()
+        assertTrue(question, "\"hey, I will be late 😂\"" in question)
+        no(); assertEquals(before, messages.sent.size)
+        ask("draft a message to mom that I will be late"); yes(); assertEquals("hey, I will be late 😂", messages.sent.last().third)
+        assertEquals("a draft teaches nothing", 6, runBlocking { styles.allNow(app.ultron.assistant.core.profile.OWNER) }.single().messages)
+        assertEquals("nothing for the cloud without a yes in Privacy", "", runBlocking { writing.manner() })
+        runBlocking { settings.update { it.copy(styleToCloud = true) } }
+        runBlocking { writing.manner() }.let { assertTrue(it, "about 5 words" in it || "about 6 words" in it); assertTrue("never an old message", "way" !in it) }
+        runBlocking { writing.sent("message_send", mapOf("message" to "Greetings, dear mother"), "tell mom something nice") }
+        assertEquals("words of the AI do not count", 6, runBlocking { styles.allNow(app.ultron.assistant.core.profile.OWNER) }.single().messages)
     }
 
     @Test fun `harmless things together just happen`() {

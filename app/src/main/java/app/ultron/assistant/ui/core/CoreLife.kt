@@ -66,6 +66,8 @@ internal class Motion {
     var level = 0f
     /** Goes from 1 to 0 after a new song starts. */
     var flare = 0f
+    /** Goes from 1 to 0 during a celebration. */
+    var party = 0f
     private var phase = 0f
 
     fun step(millis: Long, state: CoreState, speed: Float, loud: Float) {
@@ -76,6 +78,7 @@ internal class Motion {
         // Up at once, down slowly, so that it looks like a voice and not like noise.
         level = if (loud > level) level + (loud - level) * 0.6f else level + (loud - level) * (millis / 140f).coerceAtMost(1f)
         flare = (flare - millis / 1_600f).coerceAtLeast(0f)
+        party = (party - millis / 3_200f).coerceAtLeast(0f)
         frame++
     }
 }
@@ -98,7 +101,7 @@ internal fun rememberMotion(state: CoreState, moving: Boolean, speed: Float, lou
                     motion.step(if (last == 0L) 0 else (time - last).coerceAtMost(100), now, fast, level())
                     last = time
                 }
-                if (now == CoreState.IDLE || now == CoreState.ERROR) delay(CALM_MILLIS)
+                if (motion.party == 0f && (now == CoreState.IDLE || now == CoreState.ERROR)) delay(CALM_MILLIS)
             }
         }
     }
