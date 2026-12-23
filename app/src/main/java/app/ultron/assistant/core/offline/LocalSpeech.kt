@@ -20,6 +20,10 @@ import app.ultron.assistant.core.speech.SpeechEvent
 import app.ultron.assistant.core.speech.SpeechToText
 import app.ultron.assistant.core.speech.isStopWord
 import app.ultron.assistant.core.wake.SAMPLE_RATE
+import com.k2fsa.sherpa.onnx.OfflineModelConfig
+import com.k2fsa.sherpa.onnx.OfflineNemoEncDecCtcModelConfig
+import com.k2fsa.sherpa.onnx.OfflineRecognizer
+import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig
 import com.k2fsa.sherpa.onnx.OnlineModelConfig
 import com.k2fsa.sherpa.onnx.OnlineRecognizer
 import com.k2fsa.sherpa.onnx.OnlineRecognizerConfig
@@ -90,7 +94,7 @@ class AndroidMicrophone @Inject constructor(@param:ApplicationContext private va
 class SherpaHearing @Inject constructor(private val models: ModelStore) : HearingEngine {
     private val lock = Mutex()
     private val scope = CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.Default + app.ultron.assistant.core.ErrorLog.keepRunning("offline"))
-    private var loaded: Pair<Language, OnlineRecognizer>? = null
+    private var loaded: Pair<String, Ear>? = null
     private var release: Job? = null
 
     private fun model(language: Language) = models.ready(if (language == Language.HEBREW) ModelUse.HEAR_HEBREW else ModelUse.HEAR_ENGLISH)
@@ -99,13 +103,12 @@ class SherpaHearing @Inject constructor(private val models: ModelStore) : Hearin
     override suspend fun <T> use(language: Language, block: suspend (Hearing) -> T): T? = lock.withLock {
         val model = model(language) ?: return null
         release?.cancel()
-        if (loaded?.first != language) {
+        if (loaded?.first != model.id) {
             loaded?.second?.release()
             loaded = null
-            loaded = language to OnlineRecognizer(config = config(models.folder(model), language))
+            loaded = model.id to ear(models.folder(model), language)
         }
-        val recognizer = loaded!!.second
-        val hearing = SherpaStream(recognizer)
+        val hearing = loaded!!.second.start()
         try {
             block(hearing)
         } finally {
@@ -117,7 +120,34 @@ class SherpaHearing @Inject constructor(private val models: ModelStore) : Hearin
         }
     }
 
-    private class SherpaStream(private val recognizer: OnlineRecognizer) : Hearing {
+    /** A loaded model. */
+    internal interface Ear {
+        fun start(): OpenHearing
+        fun release()
+    }
+
+    internal interface OpenHearing : Hearing { fun close() }
+
+    private class Streaming(private val recognizer: OnlineRecognizer) : Ear {
+        override fun start() = SherpaStream(recognizer)
+        override fun release() = recognizer.release()
+    }
+
+    private class Whole(private val recognizer: OfflineRecognizer) : Ear {
+        override fun start() = WholeHearing { sound ->
+            val stream = recognizer.createStream()
+            try {
+                stream.acceptWaveform(sound, SAMPLE_RATE)
+                recognizer.decode(stream)
+                recognizer.getResult(stream).text
+            } finally {
+                stream.release()
+            }
+        }
+        override fun release() = recognizer.release()
+    }
+
+    private class SherpaStream(private val recognizer: OnlineRecognizer) : OpenHearing {
         private var stream: OnlineStream = recognizer.createStream()
         override fun add(sound: FloatArray) { stream.acceptWaveform(sound, SAMPLE_RATE); decode() }
         private fun decode() { while (recognizer.isReady(stream)) recognizer.decode(stream) }
@@ -132,20 +162,76 @@ class SherpaHearing @Inject constructor(private val models: ModelStore) : Hearin
             stream = recognizer.createStream()
             return all
         }
-        fun close() = stream.release()
+        override fun close() = stream.release()
     }
 
     companion object {
         private const val KEEP_MILLIS = 60_000L
-        internal fun stream(recognizer: OnlineRecognizer): Hearing = SherpaStream(recognizer)
 
-        fun config(folder: File, language: Language) = OnlineRecognizerConfig(
+        /** The folder tells which kind of model is in it. */
+        internal fun ear(folder: File, language: Language): Ear =
+            if (File(folder, "model.int8.onnx").exists()) Whole(OfflineRecognizer(config = OfflineRecognizerConfig(
+                modelConfig = OfflineModelConfig(nemo = OfflineNemoEncDecCtcModelConfig("$folder/model.int8.onnx"), tokens = "$folder/tokens.txt", numThreads = 2),
+            )))
+            else Streaming(OnlineRecognizer(config = config(folder, language)))
+
+        private fun config(folder: File, language: Language) = OnlineRecognizerConfig(
             modelConfig = OnlineModelConfig(
                 transducer = OnlineTransducerModelConfig("$folder/encoder.int8.onnx", "$folder/decoder.int8.onnx", "$folder/joiner.int8.onnx"),
                 tokens = "$folder/tokens.txt", numThreads = 2, modelType = if (language == Language.HEBREW) "zipformer2" else "",
             ),
             enableEndpoint = false,
         )
+    }
+}
+
+/**
+ * For a model that hears only whole recordings: it hears everything again while the user talks.
+ * The longer the recording, the rarer that is, so the phone does not fall behind.
+ */
+internal class WholeHearing(private val hear: (FloatArray) -> String) : SherpaHearing.OpenHearing {
+    private var sound = FloatArray(SAMPLE_RATE * 4)
+    private var size = 0
+    private var heardTo = 0
+    private var before = ""
+    private var now = ""
+
+    override fun add(sound: FloatArray) {
+        if (size + sound.size > this.sound.size) this.sound = this.sound.copyOf((size + sound.size) * 2)
+        sound.copyInto(this.sound, size)
+        size += sound.size
+        if (size - heardTo >= maxOf(STEP, size / 12)) look()
+        if (size > LONG) cut()
+    }
+
+    private fun look() { heardTo = size; now = hear(sound.copyOf(size)).trim() }
+
+    /** Keeps the text of the first part, up to the quietest moment near its end, so no word is cut. */
+    private fun cut() {
+        val window = SAMPLE_RATE / 10
+        val at = (size - 5 * SAMPLE_RATE..size - window step window).minBy { from -> (from until from + window).sumOf { (sound[it] * sound[it]).toDouble() } } + window / 2
+        before = join(before, hear(sound.copyOf(at)).trim())
+        sound.copyInto(sound, 0, at, size)
+        size -= at
+        look()
+    }
+
+    private fun join(a: String, b: String) = listOf(a, b).filter { it.isNotEmpty() }.joinToString(" ")
+    override val text get() = join(before, now)
+
+    override fun finish(): String {
+        if (size >= SHORTEST) { add(FloatArray(SAMPLE_RATE / 2)); look() }
+        val all = text
+        size = 0; heardTo = 0; before = ""; now = ""
+        return all
+    }
+
+    override fun close() { sound = FloatArray(0); size = 0 }
+
+    private companion object {
+        const val STEP = SAMPLE_RATE * 2 / 5
+        const val LONG = SAMPLE_RATE * 20
+        const val SHORTEST = SAMPLE_RATE / 10
     }
 }
 

@@ -1,0 +1,36 @@
+name: Hearing files
+
+# The two small files that let Ultron hear without internet. They change only when tools/hearing changes.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/hearing/**', '.github/workflows/hearing.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hearing
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      RELEASES_REPO: ${{ github.repository_owner }}/ultron-releases
+      GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and check the files
+        run: |
+          pip install --quiet onnx==1.24.0 onnxruntime==1.32.0 onnx-ir
+          mkdir "$RUNNER_TEMP/hearing"
+          python3 tools/hearing/build.py "$RUNNER_TEMP/hearing"
+      - name: Publish them
+        if: env.GH_TOKEN != ''
+        run: |
+          # A prerelease never becomes "latest", so the app does not take it for an update.
+          gh release view hearing --repo "$RELEASES_REPO" >/dev/null 2>&1 || gh release create hearing --repo "$RELEASES_REPO" --prerelease --title "Hearing files" \
+            --notes "Files that Ultron downloads to understand speech without internet. Nothing to install here. Hebrew: zipformer2-66m-streaming-he, Yakov Kolani, ivrit.ai, CC BY 4.0, changed to 4 bits. English: stt_en_conformer_ctc_small, NVIDIA, CC BY 4.0, converted by k2-fsa."
+          gh release upload hearing "$RUNNER_TEMP"/hearing/* --clobber --repo "$RELEASES_REPO"

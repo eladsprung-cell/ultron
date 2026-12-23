@@ -92,6 +92,41 @@ class OfflineTest {
         assertEquals(ModelState.Ready, store.state.value["m"])
     }
 
+    @Test fun `a compressed file is unpacked, and a damaged one is not used`() = runBlocking {
+        val packed = java.io.ByteArrayOutputStream().also { out -> java.util.zip.GZIPOutputStream(out).use { it.write(content) } }.toByteArray()
+        val model = model().let { it.copy(files = listOf(it.files.single().copy(size = packed.size.toLong(), whole = content.size.toLong()))) }.also { store.models = listOf(it) }
+        for (bad in listOf("no gzip at all".toByteArray(), packed.copyOf(packed.size / 2))) {
+            server.enqueue(MockResponse.Builder().body(Buffer().write(bad)).build())
+            store.fetch("m")
+            assertEquals(ModelState.Failed(ModelProblem.DAMAGED), store.state.value["m"])
+        }
+        server.enqueue(MockResponse.Builder().body(Buffer().write(packed)).build())
+        store.fetch("m")
+        assertEquals(ModelState.Ready, store.state.value["m"])
+        assertEquals(listOf("model.litertlm"), store.folder(model).list()!!.toList())
+        assertTrue(File(store.folder(model), "model.litertlm").readBytes().contentEquals(content))
+    }
+
+    @Test fun `only small files are offered`() {
+        assertEquals("hear_he_4", hearingModel(Language.HEBREW).id)
+        assertEquals("hear_en_small", hearingModel(Language.ENGLISH).id)
+        assertTrue(Language.entries.all { hearingModel(it).size < 50_000_000 })
+    }
+
+    @Test fun `long speech is heard in parts, and nothing is lost`() {
+        // Each second is one loud number and a quiet tenth. The pretend model writes down the loud numbers.
+        val rate = 16_000
+        var most = 0
+        val hearing = WholeHearing { sound ->
+            most = maxOf(most, sound.size)
+            sound.toList().chunked(100).map { (it.max() * 1000 + 0.5f).toInt() }.fold(listOf<Int>()) { all, now -> if (all.lastOrNull() == now) all else all + now }.filter { it > 0 }.joinToString(" ")
+        }
+        repeat(60) { second -> repeat(10) { tenth -> hearing.add(FloatArray(rate / 10) { if (tenth == 9) 0f else (second + 1) / 1000f }) } }
+        assertEquals((1..60).joinToString(" "), hearing.finish())
+        assertTrue(most <= 21 * rate)
+        assertEquals("", hearing.finish())
+    }
+
     // ---- listening
 
     private val hearing = FakeHearing().apply { languages += Language.HEBREW }

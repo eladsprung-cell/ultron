@@ -6,13 +6,20 @@ Measured on 120 recordings of real people for each language (Google's FLEURS, de
 
 | Model | Language | Wrong words | Size | Licence | Used |
 |---|---|---|---|---|---|
-| ivrit.ai Zipformer2 66M | Hebrew | 20.8% | 73 MB | CC BY 4.0 | Yes |
-| NVIDIA FastConformer 1040 ms | English | 9.9% | 137 MB | CC BY 4.0 | Yes |
+| **ivrit.ai Zipformer2 66M, 4 bits** | Hebrew | 20.1% | 44 MB download, 48 MB on the phone | CC BY 4.0 | Yes |
+| ivrit.ai Zipformer2 66M, 8 bits | Hebrew | 20.8% | 73 MB | CC BY 4.0 | Until 1.5.0 |
+| **NVIDIA Conformer small** | English | 11.4% | 18 MB download, 46 MB on the phone | CC BY 4.0 | Yes |
+| NVIDIA FastConformer 1040 ms | English | 9.9% | 137 MB | CC BY 4.0 | Optional, "more exactly" |
+| NVIDIA FastConformer 1040 ms, 4 bits | English | 14.9% | 101 MB | CC BY 4.0 | No, less exact |
+| Moonshine tiny | English | 11.3% | 44 MB | MIT | No, larger download and weaker on single words |
 | NVIDIA FastConformer 80 ms | English | 11.3% | 137 MB | CC BY 4.0 | No, less exact |
 | NVIDIA FastConformer 480 ms | English | 39.4% | 137 MB | CC BY 4.0 | No, fails on quiet sound |
 | Kroko 2025-08 | English | 11.0% | 71 MB | Own licence with limits | No, because of the licence |
 | LibriSpeech Zipformer, small and large | English | 71% | 44 and 71 MB | Apache 2.0 | No |
 
+- Single words (320 recordings of "on", "stop", "yes" and so on): the large English file had 73% right, Conformer small 67%, Moonshine tiny 62%.
+- No smaller Hebrew model was found. The others are Whisper large or several GB.
+- The small files are made by `tools/hearing/build.py` and published by the workflow "Hearing files" in `ultron-releases` (prerelease `hearing`). The app accepts only the exact files that were measured.
 - There is no good small model for Hebrew and English together. Ultron uses one language at a time: the chosen one, or the language of the app.
 - `LocalSpeechRealTest` runs the app's own code with these models. See its comment for how to start it.
 - The library is the build with its own ONNX runtime inside, so it does not clash with the wake word.
@@ -21,7 +28,7 @@ Measured on 120 recordings of real people for each language (Google's FLEURS, de
 
 1. Ultron's own file is used when it was downloaded, also in "Automatic".
 2. Otherwise Android is asked which languages its recognizer has on the phone (`checkRecognitionSupport`, since Android 13), and a language that is there is heard with `EXTRA_PREFER_OFFLINE`.
-3. Otherwise nothing can hear that language. The chat and the wake window say so and offer only its file: Hebrew 72 MB, English 136 MB. A tap also works without internet, because the download waits for Wi-Fi.
+3. Otherwise nothing can hear that language. The chat and the wake window say so and offer only its file: Hebrew 44 MB, English 18 MB. A tap also works without internet, because the download waits for Wi-Fi.
 
 `createOnDeviceSpeechRecognizer` is marked as deprecated in the documentation of the next Android. It is used only when Android says that the language is there and not in the usual recognizer.
 

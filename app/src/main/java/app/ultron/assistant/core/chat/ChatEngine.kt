@@ -482,11 +482,13 @@ class ChatEngine @Inject constructor(
         val answer = StringBuilder()
         val sentences = SentenceSplitter()
         var error: BrainError? = null
+        var rescued: String? = null
+        var acted = false
         var onPhone: Boolean? = null
         val began = System.nanoTime() / 1_000_000
         mutableState.update { it.copy(thinking = true, answer = null) }
         try {
-            brain.reply(request(conversation, mood)) { id, arguments -> act(conversation, id, arguments, language, spoken) }
+            brain.reply(request(conversation, mood)) { id, arguments -> acted = true; act(conversation, id, arguments, language, spoken) }
                 .collect { event ->
                     when (event) {
                         is BrainEvent.Answering -> onPhone = event.onPhone
@@ -500,19 +502,30 @@ class ChatEngine @Inject constructor(
                 }
             if (spoken) sentences.finish()?.let { say(fit(it)) }
         } catch (e: BrainException) {
-            error = e.error
+            // "Add milk" needs no AI. When the free limit is used up, the phone does what it understands.
+            if (e.error in PASSING && !acted && answer.isEmpty() && !actions.kids) rescued = byPhone(text, language, spoken)
+            if (rescued == null) error = e.error
         } finally {
             withContext(NonCancellable) {
                 if (answer.isNotBlank()) chats.add(conversation, fromUser = false, text = fit(plainText(answer.toString()).trim()), onPhone = onPhone)
+                rescued?.let { chats.add(conversation, fromUser = false, text = it, localOnly = true) }
                 error?.let { chats.add(conversation, fromUser = false, text = "", error = it.name) }
-                val reply = error?.let { texts.error(it, language) } ?: fit(plainText(answer.toString()).trim())
+                val reply = rescued ?: error?.let { texts.error(it, language) } ?: fit(plainText(answer.toString()).trim())
                 mutableState.update { it.copy(thinking = false, answer = null, reply = reply, replyIsPrivate = false, failed = error != null) }
             }
         }
-        if (spoken) error?.let { say(texts.error(it, language)) }
+        if (spoken) (rescued ?: error?.let { texts.error(it, language) })?.let(::say)
         if (spoken) listenForInterruption()
         // After an error the user can say "search it" or "try again".
         if (asked) continueTalk(true)
+    }
+
+    /** Null when it was no command that the phone can do alone. */
+    private suspend fun byPhone(text: String, language: Language, speak: Boolean): String? {
+        val guess = commands.think { guess(text) }?.takeIf { it.sure } ?: return null
+        val result = runWithQuestions(guess.call.id, guess.call.arguments, language, speak, byUser = true) as? ActionResult.Done ?: return null
+        remember(guess.call)
+        return texts.result(result, language)
     }
 
     /** Listens once more without the wake word. Not for children. */
@@ -601,6 +614,7 @@ class ChatEngine @Inject constructor(
         private const val CALM_NANOS = 15 * 60_000_000_000L
         /** After these, the microphone disturbs nothing. After a call, music or another app it could. */
         private val TALK_ON = listOf("game_start", "timer_", "alarm_", "reminder_", "weather", "calendar_", "list_", "current_", "battery_", "flashlight_", "brightness_", "calculate", "percent_of", "unit_convert", "currency", "news", "personality_", "world_time", "days_until")
+        val PASSING = setOf(BrainError.LIMIT, BrainError.SERVER, BrainError.OFFLINE)
         val NothingToCancel = LocalizedText("אין משהו אחרון שאני יכול לבטל.", "There is nothing recent that I can take back.")
         val OnlyCommands = LocalizedText("במצב ילדים אני עוזר עם טיימר, פנס, שעה, מזג אוויר ועוד קצת.", "In Kids Mode I help with timers, the flashlight, the time, the weather and a few more things.")
         val Cancelled = LocalizedText("בסדר, לא עשיתי כלום.", "All right, I did nothing.")

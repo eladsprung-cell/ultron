@@ -66,8 +66,8 @@ class WakeCardTest {
         compose.onNodeWithText(button).performClick()
         assertEquals(languages.first(), fetched)
     }
-    @Test @Config(qualifiers = "en-w360dp-h640dp-xhdpi") fun `the missing file is offered in English`() = missing("en", "Download Hebrew hearing: \u206672\u00A0MB\u2069")
-    @Test @Config(qualifiers = "iw-w360dp-h640dp-xhdpi") fun `the missing file is offered in Hebrew`() = missing("he", "להוריד הבנת עברית: \u206672\u00A0MB\u2069")
+    @Test @Config(qualifiers = "en-w360dp-h640dp-xhdpi") fun `the missing file is offered in English`() = missing("en", "Download Hebrew hearing: \u206644\u00A0MB\u2069")
+    @Test @Config(qualifiers = "iw-w360dp-h640dp-xhdpi") fun `the missing file is offered in Hebrew`() = missing("he", "להוריד הבנת עברית: \u206644\u00A0MB\u2069")
 
     @Test @Config(qualifiers = "iw-w360dp-h640dp-xhdpi") fun `a voice message waits for an answer`() {
         var said: NoteAnswer? = null

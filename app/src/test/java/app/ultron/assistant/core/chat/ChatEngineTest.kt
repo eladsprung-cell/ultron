@@ -114,6 +114,22 @@ class ChatEngineTest {
         assertFalse(engine.state.value.thinking)
     }
 
+    @Test fun `a phone command still works when the free limit is used up`() = test {
+        brain.script = { throw BrainException(BrainError.LIMIT) }
+        engine.send("add milk")
+        advanceUntilIdle()
+        assertEquals("Added to the shopping list: milk.", dao.saved.value.last().text)
+        assertFalse(engine.state.value.failed)
+        // A question is no command, and the AI may already have done something.
+        engine.send("who was Newton")
+        advanceUntilIdle()
+        assertEquals("LIMIT", dao.saved.value.last().error)
+        brain.script = { act -> act("list_add", mapOf("item" to "eggs", "list" to "shopping")); throw BrainException(BrainError.LIMIT) }
+        engine.send("add eggs")
+        advanceUntilIdle()
+        assertEquals("LIMIT", dao.saved.value.last().error)
+    }
+
     @Test fun `a follow-up needs no wake word, and ends quietly`() = test {
         settings.update { it.copy(followUpSeconds = 8) }
         val said = ArrayDeque(listOf(SpeechEvent.Final("Who was Newton"), SpeechEvent.Final("And Einstein"), SpeechEvent.Failed(app.ultron.assistant.core.speech.SpeechError.NOTHING_HEARD)))

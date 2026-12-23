@@ -124,7 +124,7 @@ fun OfflineScreen(onBack: () -> Unit, openTest: () -> Unit, viewModel: OfflineVi
     var deleting by remember { mutableStateOf<OfflineModel?>(null) }
     Page(R.string.settings_offline, onBack) {
         Panel { SectionTitle(R.string.offline_works_title); Text(stringResource(R.string.offline_works)) }
-        OFFLINE_MODELS.forEach { model -> ModelPanel(model, states[model.id] ?: ModelState.None, viewModel) { deleting = model } }
+        OFFLINE_MODELS.filter { !it.old || states[it.id] == ModelState.Ready }.forEach { model -> ModelPanel(model, states[model.id] ?: ModelState.None, viewModel) { deleting = model } }
         Panel { SwitchRow(R.string.offline_mobile, R.string.offline_mobile_note, settings.modelsOnMobile) { on -> viewModel.change { it.copy(modelsOnMobile = on) } } }
         Panel {
             SectionTitle(R.string.offline_hear)
@@ -155,7 +155,7 @@ fun OfflineScreen(onBack: () -> Unit, openTest: () -> Unit, viewModel: OfflineVi
         }
         Panel {
             SectionTitle(R.string.offline_credits)
-            OFFLINE_MODELS.forEach { Hint("${it.credit}\n${it.source}") }
+            OFFLINE_MODELS.filter { !it.old }.forEach { Hint("${it.credit}\n${it.source}") }
             Hint("sherpa-onnx, k2-fsa. Apache 2.0\nLiteRT-LM, Google. Apache 2.0\naioswitcher, Tomer Figenblat. Apache 2.0")
         }
     }

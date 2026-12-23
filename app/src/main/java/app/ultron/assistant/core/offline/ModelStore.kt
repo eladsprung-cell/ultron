@@ -38,33 +38,58 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
-/** [sha256] is null only when the publisher's server tells it with the download. */
-data class ModelFile(val name: String, val urls: List<String>, val size: Long, val sha256: String?)
+/**
+ * [size] is what is downloaded. A file with [whole] arrives compressed with gzip, and takes that much on the phone.
+ * [sha256] is of the file on the phone. It is null only when the publisher's server tells it with the download.
+ */
+data class ModelFile(val name: String, val urls: List<String>, val size: Long, val sha256: String?, val whole: Long? = null)
 
 enum class ModelUse { HEAR_HEBREW, HEAR_ENGLISH, CHAT, WHO }
 
-/** A model that is downloaded only when the user asks. [memory] is what the phone should have, in GB. */
-data class OfflineModel(val id: String, val use: ModelUse, val name: String, val note: LocalizedText, val credit: String, val source: String, val files: List<ModelFile>, val memory: Int = 0) {
+/** A model that is downloaded only when the user asks. [memory] is what the phone should have, in GB. An [old] one is not offered any more, but works where it is. */
+data class OfflineModel(val id: String, val use: ModelUse, val name: String, val note: LocalizedText, val credit: String, val source: String, val files: List<ModelFile>, val memory: Int = 0, val old: Boolean = false) {
     val size get() = files.sumOf { it.size }
+    /** What it takes while it is unpacked. */
+    val room get() = files.sumOf { it.size + (it.whole ?: 0) }
 }
 
 private const val HUB = "https://huggingface.co"
 private const val HE = "$HUB/ivrit-ai/zipformer2-66m-streaming-he/resolve/ee769a2a13b887f91572eec349458bfb0fe79e7a/sherpa-onnx"
+/** Made smaller by tools/hearing and published by the workflow "Hearing files". */
+private const val OWN = "https://github.com/eladsprung-cell/ultron-releases/releases/download/hearing"
 private const val EN = "$HUB/csukuangfj/sherpa-onnx-nemo-streaming-fast-conformer-transducer-en-1040ms-int8/resolve/8fa6b38d75fcaff6ecbf94f52f2e0e0b7395da22"
 
 val OFFLINE_MODELS = listOf(
     OfflineModel(
-        "hear_he", ModelUse.HEAR_HEBREW, "Zipformer2 66M Hebrew", LocalizedText("הבנת עברית בלי אינטרנט", "Understands Hebrew without internet"),
-        "zipformer2-66m-streaming-he, Yakov Kolani, ivrit.ai. CC BY 4.0", "$HUB/ivrit-ai/zipformer2-66m-streaming-he",
+        "hear_he_4", ModelUse.HEAR_HEBREW, "Zipformer2 66M Hebrew", LocalizedText("הבנת עברית בלי אינטרנט", "Understands Hebrew without internet"),
+        "zipformer2-66m-streaming-he, Yakov Kolani, ivrit.ai. CC BY 4.0. Made smaller (4 bits) for Ultron", "$HUB/ivrit-ai/zipformer2-66m-streaming-he",
         listOf(
-            ModelFile("encoder.int8.onnx", listOf("$HE/encoder.int8.onnx"), 70_478_964, "6c6febcb74a09435315a1d872a6539f6e7fc2c333533f14c74edc0e85c49ffcd"),
+            ModelFile("encoder.int8.onnx", listOf("$OWN/hebrew-encoder.gz"), 42_539_707, "2679e1440ea5f51444eee1d7630f3edb181c9609362dd13bab79a7ed82fa2821", whole = 46_435_802),
             ModelFile("decoder.int8.onnx", listOf("$HE/decoder.int8.onnx"), 1_049_105, "feb03e7c8aa761593a9284a6fa1e91259be3702de75f630062256c1a59c5a906"),
             ModelFile("joiner.int8.onnx", listOf("$HE/joiner.int8.onnx"), 771805, "1d2c6d8e6dabc5eb52de52e95718e9bdfbffbfe7ead3808fb5ffd74e83bd9cae"),
             ModelFile("tokens.txt", listOf("$HE/tokens.txt"), 17086, "e4ebb5e72a6aeef47437a55fa2308ebbedb7c51c557de7a89bf965c23ea9af4a"),
         ),
     ),
     OfflineModel(
-        "hear_en", ModelUse.HEAR_ENGLISH, "NeMo FastConformer English", LocalizedText("הבנת אנגלית בלי אינטרנט", "Understands English without internet"),
+        "hear_he", ModelUse.HEAR_HEBREW, "Zipformer2 66M Hebrew, 8 bits", LocalizedText("הבנת עברית בלי אינטרנט, הקובץ הישן", "Understands Hebrew without internet, the old file"),
+        "zipformer2-66m-streaming-he, Yakov Kolani, ivrit.ai. CC BY 4.0", "$HUB/ivrit-ai/zipformer2-66m-streaming-he",
+        listOf(
+            ModelFile("encoder.int8.onnx", listOf("$HE/encoder.int8.onnx"), 70_478_964, "6c6febcb74a09435315a1d872a6539f6e7fc2c333533f14c74edc0e85c49ffcd"),
+            ModelFile("decoder.int8.onnx", listOf("$HE/decoder.int8.onnx"), 1_049_105, "feb03e7c8aa761593a9284a6fa1e91259be3702de75f630062256c1a59c5a906"),
+            ModelFile("joiner.int8.onnx", listOf("$HE/joiner.int8.onnx"), 771805, "1d2c6d8e6dabc5eb52de52e95718e9bdfbffbfe7ead3808fb5ffd74e83bd9cae"),
+            ModelFile("tokens.txt", listOf("$HE/tokens.txt"), 17086, "e4ebb5e72a6aeef47437a55fa2308ebbedb7c51c557de7a89bf965c23ea9af4a"),
+        ), old = true,
+    ),
+    OfflineModel(
+        "hear_en_small", ModelUse.HEAR_ENGLISH, "NeMo Conformer small English", LocalizedText("הבנת אנגלית בלי אינטרנט", "Understands English without internet"),
+        "stt_en_conformer_ctc_small, NVIDIA. CC BY 4.0. Converted by k2-fsa", "$HUB/csukuangfj/sherpa-onnx-nemo-ctc-en-conformer-small",
+        listOf(
+            ModelFile("model.int8.onnx", listOf("$OWN/english.gz"), 18_961_576, "66cfde4ce0b6da9e1a4352e58f0c968f87da23070cf229c81ae0d520cddad2a2", whole = 46_419_854),
+            ModelFile("tokens.txt", listOf("$OWN/english-tokens.txt"), 11_611, "1adce7866285e6a4aac6208b120d5b8e4302b7cae5f2ae541c343097773fd988"),
+        ),
+    ),
+    OfflineModel(
+        "hear_en", ModelUse.HEAR_ENGLISH, "NeMo FastConformer English", LocalizedText("הבנת אנגלית מדויקת יותר, קובץ גדול. לא חובה", "Understands English more exactly, a large file. Optional"),
         "stt_en_fastconformer_hybrid_large_streaming_1040ms, NVIDIA. CC BY 4.0. Converted by k2-fsa", "$HUB/csukuangfj/sherpa-onnx-nemo-streaming-fast-conformer-transducer-en-1040ms-int8",
         listOf(
             ModelFile("encoder.int8.onnx", listOf("$EN/encoder.int8.onnx"), 131_507_616, "d6e9d453b71556ef03bf80def322a403e406625be3f648f5ff6743a40a071686"),
@@ -90,8 +115,8 @@ val OFFLINE_MODELS = listOf(
     ),
 )
 
-/** The small file that hears [language] without internet. */
-fun hearingModel(language: Language) = OFFLINE_MODELS.first { it.use == if (language == Language.HEBREW) ModelUse.HEAR_HEBREW else ModelUse.HEAR_ENGLISH }
+/** The smallest file that hears [language] without internet. */
+fun hearingModel(language: Language) = OFFLINE_MODELS.filter { it.use == if (language == Language.HEBREW) ModelUse.HEAR_HEBREW else ModelUse.HEAR_ENGLISH }.minBy { it.size }
 
 /** "72 MB" on one line, and in this order inside Hebrew too. */
 fun megabytes(bytes: Long) = "\u2066" + (if (bytes >= 1_000_000_000) "%.1f\u00A0GB".format(java.util.Locale.US, bytes / 1e9) else "${bytes / 1_000_000}\u00A0MB") + "\u2069"
@@ -133,7 +158,7 @@ class ModelStore @Inject constructor(@param:ApplicationContext private val conte
         return if (done > 0) ModelState.Waiting(done) else ModelState.None
     }
 
-    private fun arrived(model: OfflineModel) = model.files.sumOf { maxOf(File(folder(model), it.name).length(), File(folder(model), it.name + PART).length()) }
+    private fun arrived(model: OfflineModel) = model.files.sumOf { if (File(folder(model), it.name).exists()) it.size else File(folder(model), it.name + PART).length() }
     private fun set(id: String, state: ModelState) = mutable.update { it + (id to state) }
 
     fun start(model: OfflineModel, mobileData: Boolean) {
@@ -160,7 +185,7 @@ class ModelStore @Inject constructor(@param:ApplicationContext private val conte
         val model = models.first { it.id == id }
         val folder = folder(model).apply { mkdirs() }
         try {
-            if (folder.usableSpace < model.size - arrived(model) + SPARE) return@withContext set(id, ModelState.Failed(ModelProblem.NO_ROOM))
+            if (folder.usableSpace < model.room - arrived(model) + SPARE) return@withContext set(id, ModelState.Failed(ModelProblem.NO_ROOM))
             for (file in model.files) {
                 val target = File(folder, file.name)
                 if (target.exists()) continue
@@ -168,10 +193,13 @@ class ModelStore @Inject constructor(@param:ApplicationContext private val conte
                 val hash = file.sha256 ?: load(file, part) { set(id, ModelState.Loading(arrived(model))) }
                 if (file.sha256 != null && part.length() != file.size) load(file, part) { set(id, ModelState.Loading(arrived(model))) }
                 set(id, ModelState.Checking)
-                if (hash == null || hash(part) != hash || !part.renameTo(target)) {
+                val whole = if (file.whole == null) part else unpacked(part)
+                if (hash == null || whole == null || hash(whole) != hash || !whole.renameTo(target)) {
                     part.delete()
+                    whole?.delete()
                     return@withContext set(id, ModelState.Failed(ModelProblem.DAMAGED))
                 }
+                part.delete()
             }
             set(id, ModelState.Ready)
         } catch (gone: MissingModel) {
@@ -185,6 +213,15 @@ class ModelStore @Inject constructor(@param:ApplicationContext private val conte
     }
 
     private class MissingModel : IOException()
+
+    /** Null when the compressed file is damaged. */
+    private fun unpacked(part: File): File? {
+        val whole = File(part.path + OPEN)
+        return try {
+            java.util.zip.GZIPInputStream(part.inputStream().buffered()).use { input -> whole.outputStream().use { input.copyTo(it, 1 shl 16) } }
+            whole
+        } catch (_: java.util.zip.ZipException) { whole.delete(); null } catch (_: java.io.EOFException) { whole.delete(); null }
+    }
 
     /** Returns the hash that the publisher's server gives for the file, if it does. */
     private suspend fun load(file: ModelFile, part: File, progress: () -> Unit): String? {
@@ -232,6 +269,7 @@ class ModelStore @Inject constructor(@param:ApplicationContext private val conte
 
     private companion object {
         const val PART = ".part"
+        const val OPEN = ".open"
         const val WORK = "model_"
         const val SPARE = 300_000_000L
     }

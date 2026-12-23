@@ -242,7 +242,7 @@ class OfflineCommandsTest {
         assertEquals(SpeechError.OFFLINE, state.speechError)
         assertEquals(setOf(Language.HEBREW, Language.ENGLISH), state.missingHearing.toSet())
         assertTrue("a recognizer that cannot work was asked", androidAsked.isEmpty())
-        state.missingHearing.forEach { assertTrue(app.ultron.assistant.core.offline.hearingModel(it).size < 150_000_000) }
+        state.missingHearing.forEach { assertTrue(app.ultron.assistant.core.offline.hearingModel(it).size < 50_000_000) }
         // Typing still works right after it, and closes the message.
         type("turn on the flashlight")
         assertTrue(engine.state.value.missingHearing.isEmpty() && engine.state.value.speechError == null)
