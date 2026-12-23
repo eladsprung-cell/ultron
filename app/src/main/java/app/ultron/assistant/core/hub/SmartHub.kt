@@ -34,10 +34,10 @@ data class SceneReport(val done: List<String>, val failed: List<Pair<String, Hub
 /** One place for all smart devices, whatever the brand. */
 @Singleton
 class SmartHub @Inject constructor(
-    private val store: HubStore, private val homeAssistant: HomeAssistant, private val switcher: Switcher, private val shelly: Shelly, private val wled: Wled, private val demo: DemoHome, private val net: HomeNet,
+    private val store: HubStore, private val homeAssistant: HomeAssistant, private val switcher: Switcher, private val shelly: Shelly, private val wled: Wled, private val tvs: TvRoute, private val demo: DemoHome, private val net: HomeNet,
     @param:MainScope private val scope: CoroutineScope,
 ) {
-    private val routes: List<HubRoute> = listOf(homeAssistant, switcher, shelly, wled, demo)
+    private val routes: List<HubRoute> = listOf(homeAssistant, switcher, shelly, wled, tvs, demo)
     private val mutable = MutableStateFlow(HubState())
     val state: StateFlow<HubState> = mutable
     val config get() = store.config
@@ -84,6 +84,8 @@ class SmartHub @Inject constructor(
         if (order.feature !in device.features) throw HubException(HubProblem.UNSUPPORTED)
         val route = routes.first { it.source == device.source }
         route.run(device, order)
+        // Nobody reports these, so there is nothing to wait for.
+        if (order.feature in SILENT || order.feature == Feature.MUTE && Feature.MUTE !in device.values) return Outcome.SENT
         repeat(3) { round ->
             delay(if (round == 0) 400 else 1_000)
             read(route)
@@ -137,7 +139,14 @@ class SmartHub @Inject constructor(
         return listOf(said, said.removePrefix("ב"), said.removePrefix("של ")).any { it == name || NameMatcher.similarity(it, name) > 0.85 }
     }
 
-    suspend fun search(): List<Found> = net.find()
+    /** TVs answer to two different questions, so both are asked at once. */
+    suspend fun search(): List<Found> = coroutineScope {
+        val others = async { net.find().map { if (it.source == HubSource.TV) it.copy(address = "${TvBrand.GOOGLE.name}|${it.address.substringAfter("://").substringBefore(':')}") else it } }
+        (tvs.find() + others.await()).distinctBy { it.source to it.address }
+    }
+
+    suspend fun addTv(brand: TvBrand, host: String, name: String?, waits: (TvWait) -> Unit, code: suspend () -> String) { tvs.pair(brand, host, name, waits, code); refresh() }
+    suspend fun forgetTv(tv: Tv) { tvs.forget(tv); refresh() }
 
     /** Returns false when nothing of this brand answers at the address. */
     suspend fun addLocal(source: HubSource, typed: String): Boolean {
@@ -171,7 +180,7 @@ class SmartHub @Inject constructor(
             val wanted = order.value.toDoubleOrNull()
             now != null && wanted != null && abs(now - wanted) <= 1.5
         }
-        Feature.MODE, Feature.OPTION -> values[order.feature] == order.value
+        Feature.MODE, Feature.OPTION, Feature.MUTE -> values[order.feature] == order.value
         Feature.LOCK -> status.english == if (order.value == "lock") "Locked" else "Unlocked"
         Feature.ARM -> if (order.value == "arm") status.english.startsWith("Armed") else status.english == "Disarmed"
         Feature.OPEN -> order.value != "stop" && (status.english == if (order.value == "open") "Open" else "Closed")
@@ -182,6 +191,7 @@ class SmartHub @Inject constructor(
         .filter { it !in SKIP }.joinToString(" ") { word -> if (word.length > 3 && word[0] == 'ה') word.drop(1) else word }
 
     private companion object {
+        val SILENT = setOf(Feature.STEP, Feature.CHANNEL, Feature.APP)
         val SKIP = setOf("the", "my", "את", "please", "בבקשה", "a", "an")
         val FILL = setOf("in", "at", "of", "all", "every", "כל", "של", "on")
     }

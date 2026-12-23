@@ -44,7 +44,7 @@ class HubTest {
         testContext().getSharedPreferences("secrets", 0).edit().clear().commit()
     }
 
-    private fun CoroutineScope.hub() = SmartHub(store, assistant, Switcher(net, store), Shelly(net, store), Wled(net, store), DemoHome(store), net, this)
+    private fun CoroutineScope.hub() = SmartHub(store, assistant, Switcher(net, store), Shelly(net, store), Wled(net, store), TvRoute(store, TvWire(TvPorts()), TvPorts()), DemoHome(store), net, this)
     private fun registry(hub: SmartHub) = ActionRegistry(HomeActions(hub, phone, Navigator()).actions.toSet(), phone)
     private fun text(result: ActionResult) = when (result) { is ActionResult.Done -> result.message!!.english; is ActionResult.Failed -> result.reason.english; else -> result.toString() }
     private fun packet(name: String) = checkNotNull(javaClass.getResourceAsStream("/hub/$name.txt")).bufferedReader().readText().trim().chunked(2).map { it.toInt(16).toByte() }.toByteArray()
@@ -250,5 +250,15 @@ class HubTest {
         assertEquals("home_power", engine.parse("Turn off living room lights").single().id)
         assertEquals("home_scene", engine.parse("Movie mode").single().id)
         assertEquals("home_temperature", engine.parse("תשים את המזגן על 23 מעלות").single().id)
+    }
+
+    @Test fun `the TV by voice, in both languages`() {
+        val engine = app.ultron.assistant.core.command.CommandEngine()
+        for ((text, wanted) in listOf(
+            "turn off the TV" to "home_power", "תדליק את הטלוויזיה" to "home_power", "mute the TV" to "home_tv_mute", "תשתיקי את הטלוויזיה" to "home_tv_mute", "turn up the TV" to "home_tv_step", "תנמיך את הטלוויזיה" to "home_tv_step",
+            "switch to channel 12" to "home_tv_channel", "תעביר לערוץ 12" to "home_tv_channel", "next channel" to "home_tv_channel", "open YouTube on the TV" to "home_tv_app", "תפתח נטפליקס בטלוויזיה" to "home_tv_app", "set the TV volume to 30" to "home_tv_volume",
+            "turn up the volume" to "volume_up", "תגביר את הווליום" to "volume_up",
+        )) assertEquals(text, wanted, engine.parse(text).singleOrNull()?.id)
+        assertEquals(listOf(TvApp.NETFLIX, TvApp.DISNEY, null), listOf("נטפליקס", "Disney Plus", "maps").map(TvApp::of))
     }
 }

@@ -1,5 +1,9 @@
 package app.ultron.assistant.ui.hub
 
+import kotlinx.coroutines.CompletableDeferred
+import app.ultron.assistant.core.hub.TvWait
+import app.ultron.assistant.core.hub.TvBrand
+import app.ultron.assistant.core.hub.Tv
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.ultron.assistant.core.action.DeviceState
@@ -28,6 +32,8 @@ data class HubUi(
     val busy: Set<String> = emptySet(), val outcome: Map<String, Outcome> = emptyMap(), val problems: Map<String, LocalizedText> = emptyMap(),
     val searching: Boolean = false, val found: List<Found>? = null, val connecting: HubSource? = null, val connectProblem: Pair<HubSource, LocalizedText?>? = null,
     val picture: ByteArray? = null, val pictureFailed: Boolean = false, val scene: SceneReport? = null, val missingApp: Boolean = false,
+    /** While a TV is being connected: what it waits for. */
+    val tvWait: TvWait? = null,
 )
 
 @HiltViewModel
@@ -83,6 +89,25 @@ class HubViewModel @Inject constructor(private val hub: SmartHub, private val si
             }
         }
     }
+
+    private var code: CompletableDeferred<String>? = null
+    fun typed(value: String) { code?.complete(value) }
+
+    fun connectTv(brand: TvBrand, host: String, name: String? = null) {
+        connecting?.cancel()
+        connecting = viewModelScope.launch {
+            ui.update { it.copy(connecting = HubSource.TV, connectProblem = null, tvWait = null) }
+            try {
+                hub.addTv(brand, host, name, { wait -> ui.update { it.copy(tvWait = wait) } }) { CompletableDeferred<String>().also { code = it }.await() }
+            } catch (problem: HubException) {
+                ui.update { it.copy(connectProblem = HubSource.TV to problem.problem.text) }
+            } finally {
+                ui.update { it.copy(connecting = null, tvWait = null) }
+            }
+        }
+    }
+
+    fun forget(tv: Tv) = viewModelScope.launch { hub.forgetTv(tv) }
 
     fun switch(source: HubSource, on: Boolean) = viewModelScope.launch {
         if (!on) return@launch hub.disconnect(source)

@@ -1189,4 +1189,14 @@
     <string name="voice_echo">Echo</string>
     <string name="voice_deep">Deep</string>
     <string name="voice_try">Hear it</string>
+    <string name="hub_quieter">Quieter</string>
+    <string name="hub_louder">Louder</string>
+    <string name="hub_mute">Mute</string>
+    <string name="hub_unmute">Sound on</string>
+    <string name="hub_channel_down">Channel down</string>
+    <string name="hub_channel_up">Channel up</string>
+    <string name="hub_tv">TV</string>
+    <string name="hub_tv_note">Samsung (2016 and later), LG with webOS, and Google TV or Android TV. Turn the TV on first. It works only on your home Wi-Fi, for free, and nothing leaves the house. Other TVs work through Home Assistant.</string>
+    <string name="hub_tv_yes">Now look at the TV and press Allow with its remote.</string>
+    <string name="hub_tv_code">The 6 characters on the TV</string>
 </resources>

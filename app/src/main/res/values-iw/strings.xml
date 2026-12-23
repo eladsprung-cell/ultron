@@ -1186,4 +1186,14 @@
     <string name="voice_echo">הד</string>
     <string name="voice_deep">עמוק</string>
     <string name="voice_try">להשמיע</string>
+    <string name="hub_quieter">להנמיך</string>
+    <string name="hub_louder">להגביר</string>
+    <string name="hub_mute">להשתיק</string>
+    <string name="hub_unmute">להחזיר קול</string>
+    <string name="hub_channel_down">ערוץ קודם</string>
+    <string name="hub_channel_up">ערוץ הבא</string>
+    <string name="hub_tv">טלוויזיה</string>
+    <string name="hub_tv_note">Samsung (מ-2016), LG עם webOS, ו-Google TV או Android TV. קודם מדליקים את הטלוויזיה. זה עובד רק ב-Wi-Fi הביתי, בחינם, ושום דבר לא יוצא מהבית. טלוויזיות אחרות עובדות דרך Home Assistant.</string>
+    <string name="hub_tv_yes">עכשיו מסתכלים על הטלוויזיה ולוחצים על אישור בשלט שלה.</string>
+    <string name="hub_tv_code">6 התווים שמופיעים בטלוויזיה</string>
 </resources>

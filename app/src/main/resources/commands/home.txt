@@ -86,6 +86,52 @@ he (תנטרל|תנטרלי|נטרל|נטרלי) את האזעקה
 en set [the] {device:name} volume to {percent:number} [percent|%]
 he <set> [את] (הווליום|הוליום|עוצמת הקול) (של |ב){device:name} (על |ל){percent:number} [אחוז|אחוזים|%]
 
+[home_tv_step]
+-> how=up, device=tv
+en (turn up|raise) the (tv|television) [volume]
+en turn the (tv|television) [volume] up
+en make the (tv|television) louder
+en (volume|sound) up on the (tv|television)
+he (תגביר|תגבירי|הגבר|הגבירי) [את] [הווליום של] (הטלוויזיה|הטלויזיה|בטלוויזיה)
+he (תגביר|תגבירי|הגבר|הגבירי) את (הווליום|הקול|הסאונד) בטלוויזיה
+-> how=down, device=tv
+en (turn down|lower) the (tv|television) [volume]
+en turn the (tv|television) [volume] down
+en make the (tv|television) quieter
+en (volume|sound) down on the (tv|television)
+he (תנמיך|תנמיכי|הנמך|הנמיכי|תחליש|תחלישי) [את] [הווליום של] (הטלוויזיה|הטלויזיה|בטלוויזיה)
+he (תנמיך|תנמיכי|הנמך|הנמיכי|תחליש|תחלישי) את (הווליום|הקול|הסאונד) בטלוויזיה
+
+[home_tv_mute]
+-> on=true, device=tv
+en mute the (tv|television)
+he (תשתיק|תשתיקי|השתק|השתיקי) את (הטלוויזיה|הטלויזיה)
+-> on=false, device=tv
+en unmute the (tv|television)
+en (turn the sound|sound) [back] on on the (tv|television)
+he (תבטל|תבטלי) את ההשתקה (של ה|ב)טלוויזיה
+he (תחזיר|תחזירי) את (הקול|הסאונד) (של ה|ב)טלוויזיה
+
+[home_tv_channel]
+-> device=tv
+en (switch|change|put|turn) [the] (tv|television) [on] [to] channel {channel:number}
+en (switch|change|go) to channel {channel:number} [on the (tv|television)]
+en channel {channel:number} on the (tv|television)
+he (תעבור|תעברי|עבור|עברי|תעביר|תעבירי|תשים|תשימי|שים|שימי) [את הטלוויזיה] [ל]ערוץ {channel:number} [בטלוויזיה]
+-> channel=up, device=tv
+en next channel [on the (tv|television)]
+en channel up
+he (תעבור|תעברי|תעביר|תעבירי) [את הטלוויזיה] לערוץ הבא
+-> channel=down, device=tv
+en previous channel [on the (tv|television)]
+en channel down
+he (תעבור|תעברי|תעביר|תעבירי) [את הטלוויזיה] לערוץ הקודם
+
+[home_tv_app]
+-> device=tv
+en (open|start|launch|put on|put) {app:text} on the (tv|television)
+he (תפתח|תפתחי|פתח|פתחי|תשים|תשימי|שים|שימי|תפעיל|תפעילי) [את] {app:text} בטלוויזיה
+
 [home_play]
 -> what=play
 en play on [the] {device:name}

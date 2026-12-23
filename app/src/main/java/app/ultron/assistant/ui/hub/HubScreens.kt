@@ -1,5 +1,11 @@
 package app.ultron.assistant.ui.hub
 
+import app.ultron.assistant.ui.components.ChoiceRow
+import androidx.compose.foundation.selection.selectableGroup
+import app.ultron.assistant.core.hub.TvWait
+import app.ultron.assistant.core.hub.TvBrand
+import app.ultron.assistant.core.hub.TvApp
+import app.ultron.assistant.core.hub.Tv
 import androidx.activity.compose.BackHandler
 import android.graphics.BitmapFactory
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -163,6 +169,10 @@ fun HubDeviceScreen(key: String, onBack: () -> Unit, viewModel: HubViewModel = h
                         Feature.LOCK -> { press(R.string.hub_lock, feature, "lock"); press(R.string.hub_unlock, feature, "unlock") }
                         Feature.ARM -> { press(R.string.hub_arm, feature, "arm"); press(R.string.hub_disarm, feature, "disarm") }
                         Feature.PRESS -> press(R.string.hub_run, feature, "on")
+                        Feature.STEP -> { press(R.string.hub_quieter, feature, "down"); press(R.string.hub_louder, feature, "up") }
+                        Feature.MUTE -> if (device.values[Feature.MUTE] == "on") press(R.string.hub_unmute, feature, "off") else press(R.string.hub_mute, feature, "on")
+                        Feature.CHANNEL -> { press(R.string.hub_channel_down, feature, "down"); press(R.string.hub_channel_up, feature, "up") }
+                        Feature.APP -> TvApp.entries.forEach { app -> OutlinedButton({ run(feature, app.name) }, Modifier.heightIn(min = 52.dp), enabled = key !in ui.busy) { Text(app.names.first().replaceFirstChar(Char::titlecase)) } }
                         Feature.PLAY -> { press(R.string.hub_play, feature, "play"); press(R.string.hub_pause, feature, "pause"); press(R.string.hub_next, feature, "next") }
                         Feature.CLEAN -> { press(R.string.hub_clean, feature, "start"); press(R.string.hub_pause, feature, "pause"); press(R.string.hub_dock, feature, "dock") }
                         else -> Unit
@@ -237,7 +247,7 @@ fun HubConnectScreen(onBack: () -> Unit, viewModel: HubViewModel = hiltViewModel
             if (!viewModel.allowed()) Hint(stringResource(AppPermission.LOCAL_NETWORK.reason))
             ui.found?.let { found ->
                 if (found.isEmpty()) Text(stringResource(R.string.hub_found_none))
-                found.forEach { one -> OutlinedButton({ viewModel.connect(one.source, one.address) }, WIDE) { Text("${one.source.label.inLanguage(language)}: ${one.name}") } }
+                found.forEach { one -> OutlinedButton({ if (one.source == HubSource.TV) one.address.split('|').let { (brand, host) -> viewModel.connectTv(TvBrand.valueOf(brand), host, one.name) } else viewModel.connect(one.source, one.address) }, WIDE) { Text("${one.source.label.inLanguage(language)}: ${one.name}") } }
             }
         }
         Panel {
@@ -246,6 +256,7 @@ fun HubConnectScreen(onBack: () -> Unit, viewModel: HubViewModel = hiltViewModel
             Connect(HubSource.HOME_ASSISTANT, config.homeAssistant, ui, viewModel)
             if (ui.connecting == HubSource.HOME_ASSISTANT) Text(stringResource(R.string.hub_ha_wait))
         }
+        Panel { Tvs(config.tvs, ui, viewModel) }
         Panel { SwitchRow(R.string.hub_switcher, R.string.hub_switcher_note, config.switcher) { viewModel.switch(HubSource.SWITCHER, it) } }
         listOf(HubSource.SHELLY to R.string.hub_shelly_note, HubSource.WLED to R.string.hub_wled_note).forEach { (source, note) ->
             Panel {
@@ -264,6 +275,34 @@ fun HubConnectScreen(onBack: () -> Unit, viewModel: HubViewModel = hiltViewModel
         }
         Panel { SwitchRow(R.string.hub_demo, R.string.hub_demo_note, config.demo) { viewModel.switch(HubSource.DEMO, it) } }
     }
+}
+
+/** A TV is connected once: with a yes on its own remote, or with the code it shows. */
+@Composable
+private fun Tvs(tvs: List<Tv>, ui: HubUi, viewModel: HubViewModel) {
+    val language = screenLanguage()
+    Text(stringResource(R.string.hub_tv), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium)
+    Hint(stringResource(R.string.hub_tv_note))
+    tvs.forEach { tv ->
+        Text("${stringResource(R.string.hub_connected)}: ${tv.name} (${tv.host})")
+        TextButton({ viewModel.forget(tv) }) { Text(stringResource(R.string.hub_disconnect)) }
+    }
+    when (ui.tvWait) {
+        TvWait.YES_ON_TV -> Text(stringResource(R.string.hub_tv_yes))
+        TvWait.CODE -> {
+            var code by remember { mutableStateOf("") }
+            OutlinedTextField(code, { code = it.take(6) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.hub_tv_code)) }, singleLine = true)
+            BigButton(R.string.hub_connect, enabled = code.length == 6) { viewModel.typed(code) }
+        }
+        null -> {
+            var brand by rememberSaveable { mutableStateOf(TvBrand.SAMSUNG) }
+            var host by rememberSaveable { mutableStateOf("") }
+            Column(Modifier.selectableGroup()) { TvBrand.entries.forEach { one -> ChoiceRow(one.label.inLanguage(language), brand == one) { brand = one } } }
+            OutlinedTextField(host, { host = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.hub_address)) }, singleLine = true)
+            OutlinedButton({ viewModel.connectTv(brand, host) }, WIDE, enabled = host.isNotBlank() && ui.connecting == null) { Text(stringResource(R.string.hub_connect)) }
+        }
+    }
+    ui.connectProblem?.takeIf { it.first == HubSource.TV }?.second?.let { Text(it.inLanguage(language), color = MaterialTheme.colorScheme.error) }
 }
 
 @Composable

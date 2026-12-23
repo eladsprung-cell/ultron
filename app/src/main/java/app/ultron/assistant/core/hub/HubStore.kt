@@ -20,12 +20,14 @@ data class HubConfig(
     val local: List<LocalDevice> = emptyList(),
     val switcher: Boolean = false,
     val demo: Boolean = false,
+    val tvs: List<Tv> = emptyList(),
     val nicknames: Map<String, String> = emptyMap(),
     val favourites: Set<String> = emptySet(),
     val scenes: List<HubScene> = emptyList(),
 ) {
     fun toJson(): JSONObject = JSONObject().put("homeAssistant", homeAssistant).put("switcher", switcher).put("demo", demo)
         .put("local", JSONArray(local.map { JSONObject().put("source", it.source.name).put("address", it.address) }))
+        .put("tvs", JSONArray(tvs.map { JSONObject().put("brand", it.brand.name).put("host", it.host).put("name", it.name).put("mac", it.mac) }))
         .put("nicknames", JSONObject(nicknames)).put("favourites", JSONArray(favourites))
         .put("scenes", JSONArray(scenes.map { scene ->
             JSONObject().put("name", scene.name).put("steps", JSONArray(scene.steps.map { JSONObject().put("device", it.device).put("feature", it.order.feature.name).put("value", it.order.value) }))
@@ -36,6 +38,7 @@ data class HubConfig(
             json.optString("homeAssistant").takeIf { it.isNotEmpty() && it != "null" },
             json.optJSONArray("local").items().mapNotNull { one -> source(one.optString("source"))?.let { LocalDevice(it, one.getString("address")) } },
             json.optBoolean("switcher"), json.optBoolean("demo"),
+            json.optJSONArray("tvs").items().mapNotNull { one -> TvBrand.entries.find { it.name == one.optString("brand") }?.let { Tv(it, one.getString("host"), one.getString("name"), one.optString("mac").takeIf(String::isNotEmpty)) } },
             json.optJSONObject("nicknames")?.let { names -> names.keys().asSequence().associateWith(names::getString) }.orEmpty(),
             json.optJSONArray("favourites")?.let { all -> (0 until all.length()).map(all::getString).toSet() }.orEmpty(),
             json.optJSONArray("scenes").items().map { scene ->

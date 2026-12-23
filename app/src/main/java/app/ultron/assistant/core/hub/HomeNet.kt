@@ -196,7 +196,7 @@ class AndroidHomeNet @Inject constructor(@param:ApplicationContext private val c
     }
 
     private companion object {
-        val SERVICES = listOf("_home-assistant._tcp" to HubSource.HOME_ASSISTANT, "_shelly._tcp" to HubSource.SHELLY, "_wled._tcp" to HubSource.WLED)
+        val SERVICES = listOf("_home-assistant._tcp" to HubSource.HOME_ASSISTANT, "_shelly._tcp" to HubSource.SHELLY, "_wled._tcp" to HubSource.WLED, "_androidtvremote2._tcp" to HubSource.TV)
         const val SWITCHER_GROUP = "239.145.145.145"
     }
 }

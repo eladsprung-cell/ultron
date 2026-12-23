@@ -8,6 +8,7 @@ enum class HubSource(val label: LocalizedText) {
     SWITCHER(LocalizedText("סוויצ'ר", "Switcher")),
     SHELLY(LocalizedText("Shelly", "Shelly")),
     WLED(LocalizedText("WLED", "WLED")),
+    TV(LocalizedText("טלוויזיה", "TV")),
     DEMO(LocalizedText("הדגמה", "Demo")),
 }
 
@@ -31,7 +32,7 @@ enum class DeviceKind(val label: LocalizedText, val one: List<String>, val many:
 }
 
 /** What can be done with a device. The value of an [Order] depends on the feature. */
-enum class Feature { POWER, BRIGHTNESS, COLOR, TEMPERATURE, MODE, OPEN, POSITION, LOCK, ARM, PRESS, VOLUME, PLAY, CLEAN, OPTION, PICTURE }
+enum class Feature { POWER, BRIGHTNESS, COLOR, TEMPERATURE, MODE, OPEN, POSITION, LOCK, ARM, PRESS, VOLUME, STEP, MUTE, CHANNEL, APP, PLAY, CLEAN, OPTION, PICTURE }
 
 data class Order(val feature: Feature, val value: String)
 
@@ -84,6 +85,12 @@ enum class HubProblem(val text: LocalizedText) {
     SIGN_IN(LocalizedText("צריך להתחבר מחדש.", "You need to connect again.")),
     REFUSED(LocalizedText("המכשיר סירב לפקודה.", "The device refused.")),
     PASSWORD(LocalizedText("המכשיר מוגן בסיסמה, ואולטרון לא מטפל בסיסמאות. אפשר לחבר אותו דרך Home Assistant.", "The device has a password, and Ultron does not handle passwords. Connect it through Home Assistant.")),
+    PAIR_AGAIN(LocalizedText("צריך לחבר את הטלוויזיה מחדש, בלשונית בית חכם.", "The TV has to be connected again, in the Smart Hub tab.")),
+    NO_YES(LocalizedText("הטלוויזיה לא קיבלה אישור. צריך ללחוץ על אישור בשלט כשהשאלה מופיעה במסך.", "The TV got no approval. Press Allow on its remote when the question appears on the screen.")),
+    WRONG_CODE(LocalizedText("הקוד לא נכון. אפשר להתחיל שוב ולקבל קוד חדש.", "The code is not right. Start again to get a new one.")),
+    NO_WAKE(LocalizedText("אני לא יכול להדליק את הטלוויזיה הזו דרך הרשת. צריך להדליק אותה בשלט.", "I cannot turn this TV on over the network. Use its remote.")),
+    NO_APP(LocalizedText("האפליקציה הזו לא נמצאת בטלוויזיה.", "This app is not on the TV.")),
+    NO_CHANNEL(LocalizedText("אין ערוץ כזה בטלוויזיה.", "The TV has no such channel.")),
     UNSUPPORTED(LocalizedText("המכשיר לא יודע לעשות את זה.", "The device cannot do that.")),
 }
 

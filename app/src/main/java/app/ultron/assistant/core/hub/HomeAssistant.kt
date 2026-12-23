@@ -107,6 +107,11 @@ class HomeAssistant @Inject constructor(private val net: HomeNet, private val st
             Feature.ARM -> if (order.value == "disarm") "alarm_disarm" else "alarm_arm_away"
             Feature.PRESS -> if (domain == "button" || domain == "input_button") "press" else "turn_on"
             Feature.VOLUME -> "volume_set".also { data.put("volume_level", (number ?: 0.0) / 100) }
+            Feature.STEP -> "volume_${order.value}"
+            Feature.MUTE -> "volume_mute".also { data.put("is_volume_muted", order.value == "on") }
+            Feature.CHANNEL -> "play_media".also { data.put("media_content_type", "channel").put("media_content_id", order.value) }
+            // Home Assistant lists the TV's apps as sources, with the names the TV gives them.
+            Feature.APP -> "select_source".also { data.put("source", device.options.find { it.lowercase().startsWith(TvApp.valueOf(order.value).lg) } ?: throw HubException(HubProblem.NO_APP)) }
             Feature.PLAY -> when (order.value) { "next" -> "media_next_track"; "pause" -> "media_pause"; else -> "media_play" }
             Feature.CLEAN -> when (order.value) { "dock" -> "return_to_base"; "pause" -> "pause"; else -> "start" }
             Feature.OPTION -> "select_option".also { data.put("option", order.value) }
@@ -207,6 +212,10 @@ class HomeAssistant @Inject constructor(private val net: HomeNet, private val st
                 "media_player" -> {
                     if (can and (128 or 256) != 0) features += Feature.POWER
                     if (can and 4 != 0) features += Feature.VOLUME
+                    if (can and (4 or 1024) != 0) features += Feature.STEP
+                    if (can and 8 != 0) { features += Feature.MUTE; if (more.has("is_volume_muted")) values[Feature.MUTE] = if (more.optBoolean("is_volume_muted")) "on" else "off" }
+                    if (can and 512 != 0 && sort == "tv") features += Feature.CHANNEL
+                    if (can and 2048 != 0) { options = list("source_list"); features += Feature.APP }
                     if (can and (1 or 16384) != 0) features += Feature.PLAY
                     more.optDouble("volume_level").takeIf { !it.isNaN() }?.let { values[Feature.VOLUME] = (it * 100).roundToInt().toString() }
                     DeviceKind.TV

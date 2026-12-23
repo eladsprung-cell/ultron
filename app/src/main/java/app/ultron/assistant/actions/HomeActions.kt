@@ -26,6 +26,7 @@ import app.ultron.assistant.core.hub.HubSource
 import app.ultron.assistant.core.hub.Order
 import app.ultron.assistant.core.hub.Outcome
 import app.ultron.assistant.core.hub.SmartHub
+import app.ultron.assistant.core.hub.TvApp
 import app.ultron.assistant.core.names.NameMatcher
 import app.ultron.assistant.core.permission.AppPermission
 import javax.inject.Inject
@@ -50,7 +51,11 @@ class HomeActions @Inject constructor(private val hub: SmartHub, private val pho
             val order = make(arguments)
             if (!hub.anyConnected()) Preparation.NotUnderstood(NotConnected)
             else if (order == null) rejected("לא הבנתי את הערך.", "I did not understand the value.")
-            else choose(arguments, hub.find(arguments.text("device"), feature), order)
+            else hub.find(arguments.text("device"), feature).let { found ->
+                // The device is there, but it cannot do this. That is not the same as "no such device".
+                val other = if (found.devices.isEmpty() && feature in TV_ONLY) hub.find(arguments.text("device"), null).devices.firstOrNull() else null
+                if (other == null) choose(arguments, found, order) else rejected("${hub.nameOf(other)}: ${(other.limit ?: HubProblem.UNSUPPORTED.text).hebrew}", "${hub.nameOf(other)}: ${(other.limit ?: HubProblem.UNSUPPORTED.text).english}")
+            }
         },
     ) { chosen -> execute(chosen.text("keys").split('\n'), Order(Feature.valueOf(chosen.text("feature")), chosen.text("value"))) }
 
@@ -88,12 +93,13 @@ class HomeActions @Inject constructor(private val hub: SmartHub, private val pho
         val sent = names(Outcome.SENT)
         val bad = results.mapNotNull { (one, result) -> (result as? HubProblem)?.let { hub.nameOf(one) to it.text } }
         val demo = devices.any { it.source == HubSource.DEMO }
+        val quiet = order.feature in TV_ONLY && order.feature != Feature.VOLUME
         val hebrew = listOfNotNull(
-            good.takeIf { it.isNotEmpty() }?.let { "בוצע: $it." }, sent.takeIf { it.isNotEmpty() }?.let { "הפקודה נשלחה, אבל המכשיר עוד לא אישר: $it." },
+            good.takeIf { it.isNotEmpty() }?.let { "בוצע: $it." }, sent.takeIf { it.isNotEmpty() }?.let { if (quiet) "נשלח: $it." else "הפקודה נשלחה, אבל המכשיר עוד לא אישר: $it." },
             bad.takeIf { it.isNotEmpty() }?.joinToString(" ") { "לא הצליח: ${it.first}. ${it.second.hebrew}" }, if (demo) "(הדגמה)" else null,
         ).joinToString(" ")
         val english = listOfNotNull(
-            good.takeIf { it.isNotEmpty() }?.let { "Done: $it." }, sent.takeIf { it.isNotEmpty() }?.let { "The command was sent, but the device has not confirmed it: $it." },
+            good.takeIf { it.isNotEmpty() }?.let { "Done: $it." }, sent.takeIf { it.isNotEmpty() }?.let { if (quiet) "Sent: $it." else "The command was sent, but the device has not confirmed it: $it." },
             bad.takeIf { it.isNotEmpty() }?.joinToString(" ") { "Failed: ${it.first}. ${it.second.english}" }, if (demo) "(Demo)" else null,
         ).joinToString(" ")
         if (good.isEmpty() && sent.isEmpty()) failed(hebrew.ifEmpty { nothing.hebrew }, english.ifEmpty { nothing.english }) else done(hebrew, english)
@@ -127,6 +133,10 @@ class HomeActions @Inject constructor(private val hub: SmartHub, private val pho
         order("home_arm", "הפעלת האזעקה", "Arms the alarm system", Feature.ARM) { Order(Feature.ARM, "arm") },
         order("home_disarm", "כיבוי האזעקה", "Turns the alarm system off. Always asks the user", Feature.ARM, alwaysAsk = true) { Order(Feature.ARM, "disarm") },
         order("home_tv_volume", "עוצמת קול של טלוויזיה או רמקול", "Sets the volume of a TV or a speaker at home", Feature.VOLUME, percent) { Order(Feature.VOLUME, it.number("percent").roundToInt().coerceIn(0, 100).toString()) },
+        order("home_tv_step", "הגברה והנמכה של הטלוויזיה", "Makes a TV or a speaker at home a bit louder or quieter. Not the phone's own volume", Feature.STEP, text("how", "up או down", "up or down")) { arguments -> arguments.text("how").takeIf { it in setOf("up", "down") }?.let { Order(Feature.STEP, it) } },
+        order("home_tv_mute", "השתקת הטלוויזיה", "Mutes a TV at home, or brings the sound back", Feature.MUTE, flag("on", "להשתיק", "true to mute")) { Order(Feature.MUTE, if (it.flag("on")) "on" else "off") },
+        order("home_tv_channel", "ערוץ בטלוויזיה", "Changes the channel of a TV at home", Feature.CHANNEL, text("channel", "מספר הערוץ, או up או down", "The channel number, or up or down")) { arguments -> arguments.text("channel").trim().takeIf { it in setOf("up", "down") || it.matches(Regex("""\d{1,4}""")) }?.let { Order(Feature.CHANNEL, it) } },
+        order("home_tv_app", "פתיחת אפליקציה בטלוויזיה", "Opens YouTube, Netflix, Disney+, Prime Video or Spotify on a TV at home. Not on the phone", Feature.APP, text("app", "האפליקציה", "youtube, netflix, disney, prime video or spotify")) { arguments -> TvApp.of(arguments.text("app"))?.let { Order(Feature.APP, it.name) } },
         order("home_play", "ניגון, השהיה או הבא במכשיר בבית", "Plays, pauses or skips on a TV or speaker at home", Feature.PLAY, text("what", "play, pause או next", "play, pause or next")) { arguments -> arguments.text("what").takeIf { it in setOf("play", "pause", "next") }?.let { Order(Feature.PLAY, it) } },
         order("home_vacuum", "שואב אבק", "Starts, pauses or docks a robot vacuum", Feature.CLEAN, text("what", "start, pause או dock", "start, pause or dock")) { arguments -> arguments.text("what").takeIf { it in setOf("start", "pause", "dock") }?.let { Order(Feature.CLEAN, it) } },
         order("home_press", "הפעלת סצנה, תסריט או כפתור", "Runs a scene, script or button of Home Assistant", Feature.PRESS) { Order(Feature.PRESS, "on") },
@@ -191,6 +201,7 @@ class HomeActions @Inject constructor(private val hub: SmartHub, private val pho
     )
 
     companion object {
+        private val TV_ONLY = setOf(Feature.VOLUME, Feature.STEP, Feature.MUTE, Feature.CHANNEL, Feature.APP)
         private val NotConnected = LocalizedText("עוד לא חיברת מכשירים. עושים את זה בלשונית בית חכם.", "No devices are connected yet. You do that in the Smart Hub tab.")
         val COLORS = mapOf(
             setOf("red", "אדום") to "#FF0000", setOf("green", "ירוק") to "#00FF00", setOf("blue", "כחול") to "#0000FF", setOf("yellow", "צהוב") to "#FFD000", setOf("orange", "כתום") to "#FF7000",
