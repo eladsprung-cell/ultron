@@ -31,6 +31,8 @@ class CommandEngine @Inject constructor() {
     @Volatile internal var taught: (String) -> ActionCall? = { null }
     /** Names of abilities that the user described. */
     @Volatile internal var abilities: (String) -> ActionCall? = { null }
+    /** The user's own words for a whole command. They only replace words, so every check and question stays. */
+    @Volatile internal var shortcuts: (String) -> String? = { null }
     private val grammar by lazy { Grammar(phrases) }
     private val loose by lazy { Grammar(loosePhrases) }
     private val speller by lazy { Speller(grammar.wordsOf.values) }
@@ -45,7 +47,10 @@ class CommandEngine @Inject constructor() {
     suspend fun warm() = think { grammar; Unit }
 
     /** The commands in [text], in order. Empty when the sentence is not clearly a command. */
-    fun parse(text: String, now: LocalDateTime = LocalDateTime.now()): List<ActionCall> {
+    fun parse(text: String, now: LocalDateTime = LocalDateTime.now()): List<ActionCall> = understand(shortcuts(text) ?: text, now)
+
+    /** Without the user's own words, so that one of them never leads to another. */
+    fun understand(text: String, now: LocalDateTime = LocalDateTime.now()): List<ActionCall> {
         // Nobody says this much in one command, and the rules would work on it for minutes. It goes to the chat.
         if (text.length > MOST_LETTERS || text.count { it == ' ' } > MOST_WORDS) return emptyList()
         Sums.parse(text)?.let { return listOf(it) }

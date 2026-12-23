@@ -265,6 +265,7 @@ object StorageModule {
     @Provides fun saved(database: UltronDatabase) = database.saved()
     @Provides fun taught(database: UltronDatabase): app.ultron.assistant.core.teach.TaughtDao = database.taught()
     @Provides fun abilities(database: UltronDatabase) = database.abilities()
+    @Provides fun phrases(database: UltronDatabase) = database.phrases()
     @Provides fun unable(database: UltronDatabase) = database.unable()
     @Provides fun chatMessages(database: UltronDatabase) = database.chatMessages()
 

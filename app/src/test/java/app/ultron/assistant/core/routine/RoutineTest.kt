@@ -339,7 +339,7 @@ class RoutineTest {
     }
 
     @Test fun `everything comes back, by merging or replacing, and without secrets`() = runBlocking {
-        val backup = Backup(people, database.lists(), database.routines(), routines, places, profiles, preferences, database.saved(), database.taught(), database.abilities())
+        val backup = Backup(people, database.lists(), database.routines(), routines, places, profiles, preferences, database.saved(), database.taught(), database.abilities(), database.phrases())
         val dana = profiles.add("Dana")
         profiles.keepVoice(dana.id, floatArrayOf(0.123f, 0.456f))
         people.add(Memory(text = "mine", updatedAt = 1)); people.add(Memory(text = "Dana's", updatedAt = 2, profile = dana.id))
@@ -347,6 +347,7 @@ class RoutineTest {
         routines.save(Routine(name = "r", trigger = Trigger(TriggerKind.TIME, LocalTime.NOON).toJson(), steps = "read the news", enabled = false))
         places.save(Place("home", 1.5, 2.5))
         settings.update { it.copy(city = "Haifa", speechRate = 1.25f, wakePhrases = setOf("x"), silenceSeconds = 5) }
+        database.phrases().add(app.ultron.assistant.core.command.Shortcut(said = "dark", means = "turn off the flashlight", profile = dana.id))
         database.abilities().add(app.ultron.assistant.core.general.Ability(name = "movie", steps = "[]", profile = dana.id))
         testContext().getSharedPreferences("secrets", 0).edit().putString("gemini", "SECRETKEY").putString("hub_ha", "HUBTOKEN").commit()
 
@@ -374,6 +375,7 @@ class RoutineTest {
         assertEquals(setOf("mine", "Dana's"), people.everyone().map { it.text }.toSet())
         assertEquals(listOf("Dana"), profiles.state.value.people.filter { it.kind == ProfileKind.PERSON }.map { it.name })
         assertEquals(profiles.find("Dana")!!.id, people.everyone().first { it.text == "Dana's" }.profile)
+        assertEquals(listOf("dark" to profiles.find("Dana")!!.id), database.phrases().everyone().map { it.said to it.profile })
         assertEquals(listOf("movie" to profiles.find("Dana")!!.id), database.abilities().everyone().map { it.name to it.profile })
         assertEquals(listOf(false), routines.allNow().map { it.enabled })
         settings.current().let { assertEquals(listOf<Any?>("Haifa", 1.25f, setOf("x"), 5), listOf(it.city, it.speechRate, it.wakePhrases, it.silenceSeconds)) }

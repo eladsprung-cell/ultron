@@ -177,7 +177,7 @@ class Plans @Inject constructor(
 
     companion object {
         /** These need the user in front of them, change who uses the phone, or are plans themselves. */
-        private val NOT_IN_PLANS = Regex("^(kids_|profile_|backup_|feedback|screen_tap$|screen_type$|numbers_|dictation_|send_text$|ability_|cannot_do$|unable_|teach_|task_stop$|game_)")
+        private val NOT_IN_PLANS = Regex("^(kids_|profile_|backup_|feedback|screen_tap$|screen_type$|numbers_|dictation_|send_text$|ability_|cannot_do$|unable_|shortcut_|not_meant$|teach_|task_stop$|game_)")
         private val NotHere = LocalizedText("את זה אי אפשר לשלב עם דברים אחרים.", "This cannot be combined with other things.")
         private val Several = LocalizedText("יש כמה אפשרויות. צריך להגיד את השם המלא.", "Several fit. Say the full name.")
         private val INSTRUCTIONS = """

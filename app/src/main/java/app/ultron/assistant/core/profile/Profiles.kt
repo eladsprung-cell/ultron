@@ -63,6 +63,7 @@ class Profiles @Inject constructor(
     private val saved: Lazy<SavedItems>,
     private val abilities: Lazy<app.ultron.assistant.core.general.AbilityDao>? = null,
     private val unable: Lazy<app.ultron.assistant.core.general.UnableDao>? = null,
+    private val phrases: Lazy<app.ultron.assistant.core.command.PhraseDao>? = null,
 ) : Gate {
     private val file = context.getSharedPreferences("profiles", Context.MODE_PRIVATE)
     /** Voice profiles are kept encrypted. */
@@ -120,7 +121,7 @@ class Profiles @Inject constructor(
     }
 
     /** A guest leaves nothing behind. */
-    private suspend fun forgetGuest() { chats.deleteProfile(GUEST); memories.deleteProfile(GUEST); saved.get().deleteProfile(GUEST); abilities?.get()?.deleteProfile(GUEST); unable?.get()?.deleteProfile(GUEST) }
+    private suspend fun forgetGuest() { chats.deleteProfile(GUEST); memories.deleteProfile(GUEST); saved.get().deleteProfile(GUEST); abilities?.get()?.deleteProfile(GUEST); unable?.get()?.deleteProfile(GUEST); phrases?.get()?.let { it.deleteShortcuts(GUEST); it.deleteAllMissed(GUEST) } }
 
     suspend fun delete(id: Int) {
         if (id == OWNER || id == GUEST) return
@@ -132,6 +133,7 @@ class Profiles @Inject constructor(
         saved.get().deleteProfile(id)
         abilities?.get()?.deleteProfile(id)
         unable?.get()?.deleteProfile(id)
+        phrases?.get()?.let { it.deleteShortcuts(id); it.deleteAllMissed(id) }
         settings.get().forget(id)
     }
 

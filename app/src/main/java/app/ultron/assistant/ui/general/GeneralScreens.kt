@@ -5,10 +5,12 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,8 +24,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import app.ultron.assistant.R
+import app.ultron.assistant.core.action.ActionRegistry
+import app.ultron.assistant.core.action.ActionResult
 import app.ultron.assistant.core.action.LocalizedText
+import app.ultron.assistant.core.action.PendingAction
 import app.ultron.assistant.core.chat.ChatEngine
+import app.ultron.assistant.core.chat.SpokenTexts
+import app.ultron.assistant.core.command.Phrases
+import app.ultron.assistant.core.command.Shortcut
 import app.ultron.assistant.core.general.Abilities
 import app.ultron.assistant.core.general.Ability
 import app.ultron.assistant.core.general.PlannedStep
@@ -33,10 +41,12 @@ import app.ultron.assistant.ui.components.BigButton
 import app.ultron.assistant.ui.components.Hint
 import app.ultron.assistant.ui.components.Page
 import app.ultron.assistant.ui.components.Panel
+import app.ultron.assistant.ui.components.SectionTitle
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.text.DateFormat
 import java.util.Date
 import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -124,5 +134,78 @@ fun UnableScreen(onBack: () -> Unit, viewModel: UnableViewModel = hiltViewModel(
                 OutlinedButton({ viewModel.delete(one.id) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.delete)) }
             }
         }
+    }
+}
+
+@HiltViewModel
+class PhrasesViewModel @Inject constructor(private val phrases: Phrases, private val registry: ActionRegistry, private val texts: SpokenTexts) : ViewModel() {
+    init { phrases.begin() }
+    val shortcuts = phrases.shortcuts.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val missed = phrases.missed.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val question = MutableStateFlow<PendingAction?>(null)
+    val message = MutableStateFlow<String?>(null)
+    /** An edited one is asked about again, like a new one. */
+    private var editing: Shortcut? = null
+
+    fun teach(said: String, means: String, old: Shortcut? = null) = viewModelScope.launch {
+        editing = old
+        when (val result = registry.run("shortcut_create", mapOf("said" to said, "means" to means), byUser = true)) {
+            is ActionResult.ConfirmationRequired -> { message.value = null; question.value = result.pending }
+            else -> message.value = texts.result(result, texts.screenLanguage)
+        }
+    }
+    fun answer(yes: Boolean) = viewModelScope.launch {
+        val asked = question.value ?: return@launch
+        question.value = null
+        if (!yes) return@launch
+        val result = registry.confirm(asked)
+        message.value = texts.result(result, texts.screenLanguage)
+        // Other words for the same thing: the old ones stop working.
+        if (result is ActionResult.Done) editing?.let { old -> if (Phrases.plain(old.said) != Phrases.plain(asked.arguments["said"].toString())) phrases.delete(old.id) }
+    }
+    fun delete(id: Long) = viewModelScope.launch { phrases.delete(id) }
+    fun forget(id: Long) = viewModelScope.launch { phrases.forget(id) }
+    fun forgetAll() = viewModelScope.launch { phrases.forgetAll() }
+}
+
+@Composable
+fun PhrasesScreen(onBack: () -> Unit, viewModel: PhrasesViewModel = hiltViewModel()) {
+    val shortcuts by viewModel.shortcuts.collectAsStateWithLifecycle()
+    val missed by viewModel.missed.collectAsStateWithLifecycle()
+    val question by viewModel.question.collectAsStateWithLifecycle()
+    val message by viewModel.message.collectAsStateWithLifecycle()
+    val language = app.ultron.assistant.ui.lists.screenLanguage()
+    question?.let { asked ->
+        AlertDialog(
+            onDismissRequest = { viewModel.answer(false) }, text = { Text(asked.question.inLanguage(language)) },
+            confirmButton = { TextButton({ viewModel.answer(true) }) { Text(stringResource(R.string.save)) } }, dismissButton = { TextButton({ viewModel.answer(false) }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+    Page(R.string.phrases_title, onBack) {
+        Panel { Text(stringResource(R.string.phrases_what)); Hint(stringResource(R.string.phrases_safe)) }
+        Panel { Teach("", "") { said, means -> viewModel.teach(said, means) } }
+        message?.let { Text(it) }
+        shortcuts.forEach { one -> Panel { androidx.compose.runtime.key(one.id, one.said, one.means) { Teach(one.said, one.means, { viewModel.delete(one.id) }) { said, means -> viewModel.teach(said, means, one) } } } }
+        SectionTitle(R.string.phrases_missed)
+        if (missed.isEmpty()) Hint(stringResource(R.string.phrases_missed_none)) else OutlinedButton(viewModel::forgetAll, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.unable_clear)) }
+        missed.forEach { one ->
+            Panel {
+                Hint(DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(one.at)))
+                androidx.compose.runtime.key(one.id) { Teach(one.text, "", { viewModel.forget(one.id) }) { said, means -> viewModel.teach(said, means) } }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Teach(before: String, meant: String, delete: (() -> Unit)? = null, save: (String, String) -> Unit) {
+    var said by rememberSaveable { mutableStateOf(before) }
+    var means by rememberSaveable { mutableStateOf(meant) }
+    OutlinedTextField(said, { said = it.take(80) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.phrases_said)) }, singleLine = true)
+    OutlinedTextField(means, { means = it.take(200) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.phrases_means)) }, singleLine = true)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (said.isNotBlank() && means.isNotBlank() && (said != before || means != meant)) OutlinedButton({ save(said, means) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.save)) }
+        delete?.let { OutlinedButton(it, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.delete)) } }
     }
 }

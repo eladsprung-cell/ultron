@@ -22,7 +22,8 @@ class ActionPicker @Inject constructor(private val engine: CommandEngine, privat
     }
 
     fun pick(messages: List<String>): List<ActionDefinition> {
-        val all = registry.definitions
+        // Only the user's own sentence can teach words. The AI may have read a message or a screen.
+        val all = registry.definitions.filter { it.id != "shortcut_create" }
         val scores = HashMap<String, Double>()
         messages.flatMap(::words).toSet().forEach { word ->
             // A word that fits few actions says more than "the" or "on".

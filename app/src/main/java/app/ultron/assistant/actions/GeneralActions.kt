@@ -14,8 +14,10 @@ import app.ultron.assistant.core.action.text
 import app.ultron.assistant.core.brain.BrainException
 import app.ultron.assistant.core.chat.SpokenTexts
 import app.ultron.assistant.core.command.CommandEngine
+import app.ultron.assistant.core.command.Phrases
 import app.ultron.assistant.core.general.Abilities
 import app.ultron.assistant.core.general.Ability
+import app.ultron.assistant.core.general.PlannedStep
 import app.ultron.assistant.core.general.PlannedSteps
 import app.ultron.assistant.core.general.Plans
 import app.ultron.assistant.core.general.Prepared
@@ -29,8 +31,28 @@ import javax.inject.Inject
 /** Abilities that the user describes, and the list of what Ultron could not do. */
 class GeneralActions @Inject constructor(
     private val plans: Plans, private val abilities: Abilities, private val unable: UnableList, private val commands: CommandEngine,
-    private val settings: SettingsStore, private val texts: SpokenTexts, private val navigator: Navigator,
+    private val settings: SettingsStore, private val texts: SpokenTexts, private val navigator: Navigator, private val phrases: Phrases,
 ) : ActionGroup {
+    private suspend fun prepareShortcut(arguments: Arguments): Preparation {
+        if (!settings.current().phrases) return rejected("לימוד מילים כבוי: הגדרות > תוספות חכמות.", "Teaching words is off: Settings > Smart extras.")
+        val said = arguments.text("said").trim(); var means = arguments.text("means").trim()
+        if (said.length !in 2..80) return rejected("המילים שלך צריכות להיות בין 2 ל-80 אותיות.", "Your words need 2 to 80 letters.")
+        if (MemoryRepository.looksSecret(said) || MemoryRepository.looksSecret(means)) return rejected("אני לא שומר סיסמאות וקודים.", "I do not save passwords or codes.")
+        var calls = commands.think { understand(means) }
+        if (calls.isEmpty() && means.startsWith("ל")) {
+            // "אני מתכוון ל-תדליק את הפנס"
+            means = means.drop(1).trim(' ', '-', '"', '\''); calls = commands.think { understand(means) }
+        }
+        if (calls.isEmpty()) return rejected("אני לא מכיר את הפקודה \"$means\", אז אין למה לקשר.", "I do not know the command \"$means\", so there is nothing to link to.")
+        // These have to work at once, always and for everyone.
+        if (commands.think { understand(said) }.any { it.id == "ring_stop" || it.id == "task_stop" }) return rejected("את המילים האלה אני צריך כדי לעצור דברים.", "I need those words to stop things.")
+        val does = calls.map { plans.words(PlannedStep(it.id, it.arguments)) }
+        return Preparation.Ready(
+            mapOf("said" to said, "means" to means),
+            LocalizedText("כשאומרים \"$said\" אעשה את זה:\n${does.joinToString("\n") { it.hebrew }}\nלשמור?", "When you say \"$said\" I will do this:\n${does.joinToString("\n") { it.english }}\nSave this?"),
+        )
+    }
+
     private val name = text("name", "שם היכולת", "The name the user gave the ability")
     private val off = rejected("היכולות כבויות: הגדרות > תוספות חכמות.", "Abilities are off: Settings > Smart extras.")
     private fun missing(name: String) = Preparation.NotUnderstood(LocalizedText("אין יכולת בשם \"$name\".", "There is no ability called \"$name\"."))
@@ -106,6 +128,20 @@ class GeneralActions @Inject constructor(
         action("ability_delete", "מחיקת יכולת", "Deletes an ability that the user made", name, unlock = true, confirm = true, prepare = { one(it) { found -> LocalizedText("למחוק את היכולת \"${found.name}\"?", "Delete the ability \"${found.name}\"?") } }) { chosen ->
             abilities.find(chosen.text("name"))?.let { abilities.delete(it.id) }
             done("מחקתי.", "Deleted.")
+        },
+        action(
+            "shortcut_create", "מילים משלך", "Teaches the user's own words for a command that already exists. Only from the user's own sentence",
+            text("said", "המילים שלך", "What the user will say"), text("means", "הפקודה", "The command it stands for"), unlock = true, confirm = true, prepare = ::prepareShortcut,
+        ) { chosen ->
+            phrases.save(chosen.text("said"), chosen.text("means"))
+            done("שמרתי. \"${chosen.text("said")}\" זה \"${chosen.text("means")}\".", "Saved. \"${chosen.text("said")}\" means \"${chosen.text("means")}\".")
+        },
+        action("shortcut_open", "המילים שלי", "Opens the user's own words for commands, and what was not understood", unlock = true) { navigator.open("phrases"); done("אלה המילים.", "Here are the words.") },
+        action("not_meant", "לא לזה התכוונתי", "The user says that the last command was understood wrongly") {
+            val last = phrases.last ?: return@action done("אז מה כן?", "Then what did you mean?")
+            phrases.miss(last)
+            if (!settings.current().phrases) done("סליחה. אפשר להגיד את זה במילים אחרות. כדי ללמד אותי: הגדרות > תוספות חכמות.", "Sorry. Please say it in other words. To teach me: Settings > Smart extras.")
+            else done("סליחה. אפשר ללמד אותי: \"כשאני אומר $last אני מתכוון ל...\".", "Sorry. You can teach me: \"When I say $last, I mean ...\".")
         },
         action("unable_open", "מה אני עוד לא יודע", "Opens the list of things that Ultron could not do", unlock = true) { navigator.open("unable"); done("זה מה שעוד לא הצלחתי.", "This is what I could not do yet.") },
         action(

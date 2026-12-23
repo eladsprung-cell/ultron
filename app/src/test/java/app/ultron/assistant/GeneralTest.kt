@@ -154,6 +154,8 @@ class GeneralTest {
     @Inject lateinit var abilities: Abilities
     @Inject lateinit var unable: UnableList
     @Inject lateinit var profiles: Profiles
+    @Inject lateinit var phrases: app.ultron.assistant.core.command.Phrases
+    @Inject lateinit var registry: app.ultron.assistant.core.action.ActionRegistry
 
     @Before fun start() {
         val camera = ShadowCameraCharacteristics.newCameraCharacteristics()
@@ -287,5 +289,32 @@ class GeneralTest {
         val one = runBlocking { unable.all.first() }.single()
         assertEquals("make the battery bigger", one.text)
         runBlocking { unable.note("my password is hunter2", app.ultron.assistant.core.action.LocalizedText("x", "x")); assertEquals(1, unable.all.first().size); unable.delete(one.id); assertTrue(unable.all.first().isEmpty()) }
+    }
+
+    @Test fun `own words only replace words, and every question stays`() {
+        phrases.begin()
+        ask("when I say lights please, I mean turn on the flashlight")
+        assertTrue(engine.state.value.reply.orEmpty(), "Smart extras" in engine.state.value.reply.orEmpty())
+        runBlocking { settings.update { it.copy(phrases = true) } }
+        for ((teach, say) in listOf("when I say lights please, I mean turn on the flashlight" to "Lights, please!", "כשאני אומר יאללה אור אני מתכוון לתדליק את הפנס" to "יאללה אור")) {
+            ask("turn off the flashlight")
+            assertTrue(teach + engine.state.value.reply, ask(teach).orEmpty().isNotEmpty())
+            yes(); assertFalse(torch())
+            assertEquals(null, ask(say)); assertTrue(say, torch())
+        }
+        ask("when I say mum late, I mean tell mom that I am late"); yes()
+        assertTrue(ask("mum late").orEmpty().isNotEmpty()); assertTrue(messages.sent.isEmpty()); no(); assertTrue(messages.sent.isEmpty())
+        ask("when I say pizza, I mean fly me to the moon")
+        assertTrue(engine.state.value.reply.orEmpty(), "do not know the command" in engine.state.value.reply.orEmpty())
+        // The AI, which may have read a message, is never offered this action.
+        assertTrue(app.ultron.assistant.core.command.ActionPicker(app.ultron.assistant.core.command.CommandEngine(), registry).pick(listOf("teach my own words shortcut")).none { it.id == "shortcut_create" })
+    }
+
+    @Test fun `what was done wrong is kept, at most 30`() {
+        runBlocking { settings.update { it.copy(phrases = true) } }
+        ask("turn on the flashlight"); ask("no, that's not what I meant")
+        assertEquals(listOf("turn on the flashlight"), runBlocking { phrases.missed.first() }.map { it.text })
+        runBlocking { repeat(40) { phrases.miss("thing $it") }; phrases.miss("my password is hunter2") }
+        assertEquals((39 downTo 10).map { "thing $it" }, runBlocking { phrases.missed.first() }.map { it.text })
     }
 }

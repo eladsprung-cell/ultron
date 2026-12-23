@@ -127,6 +127,7 @@ class ChatEngine @Inject constructor(
     private val game: GameHost? = null,
     private val models: ModelStore? = null,
     private val plans: Plans? = null,
+    private val phrases: app.ultron.assistant.core.command.Phrases? = null,
 ) {
     /** What the last command was about, for "and tomorrow?". */
     private var topic: ActionCall? = null
@@ -356,6 +357,7 @@ class ChatEngine @Inject constructor(
         // Gemini understands almost any wording. When it cannot be asked, the phone takes its best guess.
         val guess = if (clear.isEmpty() && pointed == null && !Curses.isInsult(text) && !canAsk()) commands.think { guess(text) } else null
         val calls = guess?.let { listOf(it.call) } ?: clear
+        if (calls.none { it.id == "not_meant" || it.id == "shortcut_create" }) phrases?.last = text
         // Something the user asked to remember may be a password. Do not keep it in the history.
         val saved = if (calls.any { it.id == "memory_remember" } && MemoryRepository.looksSecret(text)) HIDDEN else text
         val conversation = state.value.conversationId ?: chats.start(saved).also { id ->
@@ -394,7 +396,11 @@ class ChatEngine @Inject constructor(
                 if (steps.size > 1) return tell(together(steps, language, speak))
             }
         }
-        if (calls.isEmpty()) return chat()
+        if (calls.isEmpty()) {
+            // With the AI there is an answer. Without it, this may be a command that the phone does not know.
+            if (!canAsk()) phrases?.miss(text)
+            return chat()
+        }
         if (guess?.sure == false && !meant(guess)) return tell(Cancelled.inLanguage(language))
         var quiet = true
         for (call in calls) {
@@ -430,6 +436,7 @@ class ChatEngine @Inject constructor(
             // Only actions that ran at once. A question waits for a person, which says nothing about speed.
             if (result is ActionResult.Done && confirmation == null && actions.find(call.id)?.needsConfirmation == false) Speed.note(Speed.Kind.COMMAND, System.nanoTime() / 1_000_000 - began)
             if (result is ActionResult.Done) remember(call)
+            if (result is ActionResult.NotUnderstood) phrases?.miss(text)
             val plain = result?.let { texts.result(it, language) } ?: Cancelled.inLanguage(language)
             // Only a small thing that went well gets a remark. After a question, an error or something private, the plain words stay alone.
             val reply = if (result is ActionResult.Done && !result.isPrivate && actions.find(call.id)?.needsConfirmation == false && call.id != "personality_set" && !call.id.startsWith("game")) persona.done(call.id, plain, language, mood) else plain

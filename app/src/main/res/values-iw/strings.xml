@@ -1066,4 +1066,14 @@
     <string name="shabbat_mode">מצב שבת</string>
     <string name="shabbat_mode_note">מהדלקת נרות ועד צאת השבת או החג אולטרון לא מדבר ולא מציע שום דבר מעצמו. הוא אומר את זה פעם אחת לפני שזה מתחיל. שעונים מעוררים ממשיכים לצלצל.</string>
     <string name="privacy_shabbat">הזמנים מחושבים בטלפון. אם המיקום מותר, נשמר בטלפון מקום מעוגל (בערך קילומטר). רק שם של עיר שאולטרון לא מכיר נשלח ל-Open-Meteo.</string>
+    <string name="phrases_title">המילים שלי</string>
+    <string name="phrases_hint">ללמד את אולטרון איך אומרים דברים</string>
+    <string name="phrases_note">מילים משלך לפקודות, ורשימה של 30 הדברים האחרונים שלא הובנו.</string>
+    <string name="phrases_what">אומרים למשל: \"כשאני אומר חושך, אני מתכוון לתכבה את הפנס\". או כותבים כאן.</string>
+    <string name="phrases_safe">זה רק מחליף מילים. פקודה ששואלת קודם עדיין שואלת.</string>
+    <string name="phrases_said">כשאני אומר</string>
+    <string name="phrases_means">אני מתכוון ל</string>
+    <string name="phrases_missed">לא הובנו</string>
+    <string name="phrases_missed_none">אין כאן כלום. הרשימה מתמלאת רק כשהמתג בתוספות חכמות פועל.</string>
+    <string name="privacy_phrases">• המילים שלך נשמרות בטלפון ובגיבוי, לכל אדם בנפרד.\n• 30 הפקודות האחרונות שלא הובנו נשארות רק בטלפון. סיסמאות וקודים לא נשמרים.\n• רק מי שמדבר או מקליד יכול ללמד מילים. טקסט מהודעות, מהתראות או מהמסך לא יכול.</string>
 </resources>

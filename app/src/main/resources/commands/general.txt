@@ -27,3 +27,19 @@ en what (cant|can't) you do [yet]
 en what can you not do [yet]
 he מה (אתה|את) [עוד|עדיין] לא (יודע|יודעת|יכול|יכולה) [לעשות]
 he <open> [לי] [את] מה (שאתה|שאת) [עוד|עדיין] לא (יודע|יודעת) [לעשות]
+
+[shortcut_create]
+en teach (yourself|you) that {said:text} means {means:text}
+he {said:text} זה אומר {means:text}
+
+[shortcut_open]
+en (open|show) [me] my (own words|phrases|shortcuts)
+he <open> [לי] [את] (המילים שלי|הקיצורים שלי|הביטויים שלי)
+
+[not_meant]
+en [no] (thats|that is|this is) not what i (meant|said|asked|wanted) [for]
+en [no] i (didnt|did not) mean that
+en [no] you (misunderstood|got it wrong|got that wrong)
+he [לא] לא (לזה|לזאת|לכך) התכוונתי
+he [לא] לא (את זה|זה מה ש) (ביקשתי|אמרתי|רציתי)
+he [לא] התכוונתי למשהו אחר

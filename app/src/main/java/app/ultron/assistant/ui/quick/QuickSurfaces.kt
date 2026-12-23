@@ -48,6 +48,7 @@ class QuickSurfaces @Inject constructor(
     @param:MainScope private val scope: CoroutineScope,
     private val taught: TaughtTasks,
     private val abilities: app.ultron.assistant.core.general.Abilities,
+    private val phrases: app.ultron.assistant.core.command.Phrases,
 ) {
     private val widgets = AppWidgetManager.getInstance(context)
     private val manager = context.getSystemService(NotificationManager::class.java)
@@ -56,6 +57,7 @@ class QuickSurfaces @Inject constructor(
     fun keepFresh() {
         taught.begin()
         abilities.begin()
+        phrases.begin()
         scope.launch { taught.all.collect { if (it != null) draw() } }
         scope.launch {
             combine(settings.settings, engine.state.map { it.reply to it.replyIsPrivate }.distinctUntilChanged()) { now, (reply, private) -> now to if (private) null else reply }

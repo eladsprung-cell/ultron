@@ -12,12 +12,15 @@ object AbilityParser {
     private val QUOTED = Regex("""^["'“”„«׳״](.{1,40}?)["'“”»׳״]\s*[,:]?\s*(.+)$""", RegexOption.DOT_MATCHES_ALL)
     private val COMMA = Regex("""^([^,:]{1,40})[,:]\s*(.+)$""", RegexOption.DOT_MATCHES_ALL)
     /** "When I say X, I mean Y" is about words and not about actions. */
-    private val MEANS = Regex("""^(?:i mean|אני מתכוון|אני מתכוונת)""", RegexOption.IGNORE_CASE)
+    private val MEANS = Regex("""^(.{1,80}?)[\s,:]+(?:i mean|אני מתכוונת|אני מתכוון)[\s,:]+(.+)$""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
     private const val MOST_WORDS = 5
+
+    private fun bare(text: String) = text.trim().trim('"', '\'', '“', '”', '„', '«', '»', ' ', ',', '.')
 
     fun parse(text: String, understand: (String) -> List<ActionCall>): ActionCall? {
         val rest = text.substring((START.find(text) ?: return null).range.last + 1).trim()
-        fun ability(name: String, commands: String) = commands.takeIf { !MEANS.containsMatchIn(it.trim()) && name.isNotBlank() }
+        MEANS.find(rest)?.let { return ActionCall("shortcut_create", mapOf("said" to bare(it.groupValues[1]), "means" to bare(it.groupValues[2]))).also { call -> call.said = text } }
+        fun ability(name: String, commands: String) = commands.takeIf { name.isNotBlank() }
             ?.let { ActionCall("ability_create", mapOf("name" to name.trim(' ', ',', '.'), "commands" to it.trim())).also { call -> call.said = text } }
         QUOTED.find(rest)?.let { return ability(it.groupValues[1], it.groupValues[2]) }
         // Speech has no quotes: the shortest name that leaves a real command behind it.

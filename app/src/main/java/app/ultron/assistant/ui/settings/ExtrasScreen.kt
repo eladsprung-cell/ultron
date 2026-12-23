@@ -48,6 +48,10 @@ fun ExtrasScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: Assistan
             BigButton(R.string.abilities_title, enabled = settings.general) { open("abilities") }
         }
         Panel {
+            SwitchRow(R.string.phrases_title, R.string.phrases_note, settings.phrases) { on -> viewModel.change { it.copy(phrases = on) } }
+            BigButton(R.string.phrases_title, enabled = settings.phrases) { open("phrases") }
+        }
+        Panel {
             SwitchRow(R.string.shabbat_mode, R.string.shabbat_mode_note, settings.shabbatMode) { on -> viewModel.change { it.copy(shabbatMode = on) } }
         }
         Panel {

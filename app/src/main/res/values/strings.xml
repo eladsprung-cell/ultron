@@ -1069,4 +1069,14 @@
     <string name="shabbat_mode">Shabbat mode</string>
     <string name="shabbat_mode_note">From candle lighting until Shabbat or a holiday ends, Ultron does not speak or offer anything on its own. It tells you once before it starts. Alarms still ring.</string>
     <string name="privacy_shabbat">The times are worked out on the phone. If the location is allowed, a rounded place (about one kilometre) is kept on the phone. Only the name of a city that Ultron does not know goes to Open-Meteo.</string>
+    <string name="phrases_title">My own words</string>
+    <string name="phrases_hint">Teach Ultron how you say things</string>
+    <string name="phrases_note">Your own words for commands, and a list of the last 30 things that were not understood.</string>
+    <string name="phrases_what">Say for example: \"When I say lights out, I mean turn off the flashlight\". Or write it here.</string>
+    <string name="phrases_safe">It only replaces words. A command that asks first still asks.</string>
+    <string name="phrases_said">When I say</string>
+    <string name="phrases_means">I mean</string>
+    <string name="phrases_missed">Not understood</string>
+    <string name="phrases_missed_none">Nothing here. The list fills only while the switch in Smart extras is on.</string>
+    <string name="privacy_phrases">• Your words are kept on the phone and in the backup, for each person separately.\n• The last 30 commands that were not understood stay only on the phone. Passwords and codes are not kept.\n• Only you can teach words. Text from messages, notifications or the screen cannot.</string>
 </resources>
