@@ -127,8 +127,8 @@ class Grammar(phrases: List<Phrase>) {
     private class Edge(val word: String, val next: Node)
     private class Slot(val prefix: String, val name: String, val type: SlotType, val next: Node)
     private class Node(val order: Int, val phrase: Phrase) {
-        var words = emptyList<Edge>()
-        var slots = emptyList<Slot>()
+        val words = ArrayList<Edge>(2)
+        val slots = ArrayList<Slot>(0)
         var end = false
     }
     /** A place in the net, with the letters of a word that is not finished yet. */
@@ -166,12 +166,12 @@ class Grammar(phrases: List<Phrase>) {
 
         private fun connect(from: Node, letters: String, to: Node) {
             val words = cache.of(letters)
-            if (words.isEmpty()) return
+            if (words.size == 1) { known += words[0]; from.words += Edge(words[0], to); return }
             var node = from
             words.forEachIndexed { i, word ->
                 known += word
                 val next = if (i == words.lastIndex) to else Node(order, phrase)
-                if (node.words.none { it.word == word && it.next === next }) node.words += Edge(word, next)
+                node.words += Edge(word, next)
                 node = next
             }
         }
@@ -207,7 +207,8 @@ class Grammar(phrases: List<Phrase>) {
                         val from = position - 1
                         while (position < pattern.length && pattern[position] !in "()[]{| ") position++
                         val run = pattern.substring(from, position)
-                        current = current.mapTo(LinkedHashSet()) { At(it.node, it.letters + run) }
+                        // Nearly always there is one place to go on from.
+                        current = if (current.size == 1) setOf(current.first().let { At(it.node, it.letters + run) }) else current.mapTo(LinkedHashSet()) { At(it.node, it.letters + run) }
                     }
                 }
             }

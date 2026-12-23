@@ -112,12 +112,12 @@
     <string name="action_unclear">לא הבנתי את הבקשה.</string>
     <string name="brain_err_no_key">כדי לשוחח אני צריך מפתח של Gemini. אפשר להוסיף אותו בחינם בהגדרות &gt; המוח בענן.</string>
     <string name="brain_err_wrong_key">Google לא קיבלה את המפתח. כדאי לבדוק אותו בהגדרות &gt; המוח בענן.</string>
-    <string name="brain_err_limit">הגעת למגבלה החינמית. אפשר לנסות שוב בעוד דקה. אם זה נמשך, נגמרה המכסה היומית והיא תתחדש מחר.</string>
+    <string name="brain_err_limit">הגעת למגבלה החינמית. אפשר לנסות שוב בעוד דקה. אם זה נמשך, נגמרה המכסה היומית והיא תתחדש מחר. אפשר להגיד \"תחפש את זה\".</string>
     <string name="brain_err_offline">אין חיבור לאינטרנט, ולכן אין לי גישה למוח בענן.</string>
     <string name="brain_err_region">Google לא מציעה את השירות החינמי של Gemini במיקום הזה.</string>
     <string name="brain_err_blocked">Gemini בחר לא לענות על זה.</string>
     <string name="brain_err_no_model">אין למפתח הזה מודל שאפשר להשתמש בו בחינם.</string>
-    <string name="brain_err_server">השרתים של Google עמוסים כרגע. כבר ניסיתי שוב. האינטרנט שלך תקין. אפשר לנסות שוב בעוד כמה דקות.</string>
+    <string name="brain_err_server">השרתים של Google עמוסים כרגע. כבר ניסיתי שוב. האינטרנט שלך תקין. אפשר לנסות שוב בעוד כמה דקות, או להגיד \"תחפש את זה\".</string>
     <string name="brain_err_rejected">Google דחתה את מה ששלחתי. זו תקלה אצלי, לא באינטרנט שלך. הסיבה מופיעה בהגדרות &gt; שליחת משוב.</string>
     <string name="brain_err_empty">לא התקבלה תשובה. אפשר לנסות שוב.</string>
     <string name="speech_err_permission">כדי לשמוע אותך אני צריך הרשאה למיקרופון. אפשר גם להקליד.</string>
@@ -1033,4 +1033,5 @@
     <string name="setup_extras_text">כל אלה פועלים ומחכים לבקשה. לכל אחד יש מתג בהגדרות &gt; תוספות חכמות.</string>
     <string name="setup_extras_list">• \"תזכור את זה\" שומר את מה שעל המסך\n• \"מה פספסתי בקבוצה?\"\n• \"תסתכל על זה\" לשאלות על תמונה\n• \"תלמד את זה\" צופה פעם אחת, ואחר כך חוזר על זה\n• \"מתי האוטובוס הבא?\"\n• \"בוא נשחק טריוויה\"\n• הודעות מאולטרון לאולטרון של חבר</string>
     <string name="setup_helper_off">קודם מפעילים נגישות (כמה שלבים אחורה), ואז המתג מופיע כאן. הוא נמצא גם בהגדרות &gt; עוזר המסך.</string>
+    <string name="chat_search_instead">לחפש באינטרנט במקום</string>
 </resources>

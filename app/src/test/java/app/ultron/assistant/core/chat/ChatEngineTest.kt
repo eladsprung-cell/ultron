@@ -85,8 +85,10 @@ class ChatEngineTest {
         },
     ) { called += it.text("contact"); done("מתקשר.", "Calling ${it.text("contact")}.") }
 
+    private val searched = mutableListOf<String>()
+    private val search = action("web_search", "חיפוש", "Search", text("query", "מה", "What")) { searched += it.text("query"); done("חיפשתי.", "Here it is.") }
     private val registry = ActionRegistry(
-        setOf(RememberAction(memories), RecallAction(memories), ForgetAction(memories), call) + ListActions(lists, androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()).actions, device,
+        setOf(search, RememberAction(memories), RecallAction(memories), ForgetAction(memories), call) + ListActions(lists, androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()).actions, device,
     )
     private val commands = CommandEngine().apply { thinking = kotlinx.coroutines.Dispatchers.Unconfined }
     private val ringing = Ringing()
@@ -330,6 +332,29 @@ class ChatEngineTest {
         engine.retry()
         advanceUntilIdle()
         said("Hi", "Back again")
+    }
+
+    @Test fun `a question without an answer can be searched or asked again by voice`() = test {
+        brain.script = { throw BrainException(BrainError.LIMIT) }
+        engine.send("Who was Newton")
+        advanceUntilIdle()
+        engine.send("ok, search it")
+        advanceUntilIdle()
+        assertEquals(listOf("Who was Newton"), searched)
+        // Now nothing waits for an answer, so the same words are an ordinary sentence.
+        brain.script = { emit(BrainEvent.Text("What?")) }
+        engine.send("search it")
+        advanceUntilIdle()
+        assertEquals(1, searched.size)
+        brain.script = { throw BrainException(BrainError.SERVER) }
+        engine.send("מי היה ניוטון")
+        advanceUntilIdle()
+        brain.script = { emit(BrainEvent.Text("פיזיקאי.")) }
+        engine.send("תנסה שוב")
+        advanceUntilIdle()
+        assertEquals(listOf("מי היה ניוטון", "פיזיקאי."), dao.saved.value.takeLast(2).map { it.text })
+        listOf("תחפש את זה", "תחפשי באינטרנט", "חפש בגוגל", "google it", "search online", "look it up").forEach { assertEquals(it, FollowUps.Instead.SEARCH, FollowUps.instead(it)) }
+        listOf("search for a red car", "תחפש מתכון לפיצה", "again and again").forEach { assertNull(it, FollowUps.instead(it)) }
     }
 
     @Test fun `spoken questions get spoken answers, sentence by sentence`() = test {

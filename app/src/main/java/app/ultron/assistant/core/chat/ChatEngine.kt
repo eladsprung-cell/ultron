@@ -17,6 +17,7 @@ import app.ultron.assistant.core.action.ActionResult
 import app.ultron.assistant.core.action.LocalizedText
 import app.ultron.assistant.core.brain.Brain
 import app.ultron.assistant.core.brain.BrainError
+import app.ultron.assistant.core.data.Message
 import app.ultron.assistant.core.brain.BrainEvent
 import app.ultron.assistant.core.brain.BrainException
 import app.ultron.assistant.core.brain.BrainRequest
@@ -226,7 +227,7 @@ class ChatEngine @Inject constructor(
 
     /** Someone else or a television may be talking, so without the wake word only a request counts. */
     private suspend fun isForUltron(text: String) =
-        game?.wants(text) == true || FollowUps.read(text, liveTopic()) != null || Curses.isInsult(text) || FollowUps.isForUltron(text) || commands.think { parse(text) }.isNotEmpty()
+        game?.wants(text) == true || FollowUps.read(text, liveTopic()) != null || Curses.isInsult(text) || FollowUps.isForUltron(text) || FollowUps.instead(text) != null && unanswered() != null || commands.think { parse(text) }.isNotEmpty()
 
     /** Stops listening, thinking and speaking. Text that already arrived is kept. */
     fun stop() {
@@ -249,6 +250,25 @@ class ChatEngine @Inject constructor(
             chats.deleteAfter(conversation, question.id)
             askBrain(conversation, question.text, spoken = false)
         }
+    }
+
+    /** The last question, when it got no answer because of the AI. */
+    private suspend fun unanswered(): Message? {
+        val all = chats.messagesNow(state.value.conversationId ?: return null)
+        return if (all.lastOrNull()?.error == null) null else all.lastOrNull { it.fromUser }
+    }
+
+    /** Children do not search the web. */
+    val canSearch get() = !actions.kids
+
+    /** A web search for the question that the AI could not answer. */
+    fun searchInstead() = startAnswer { unanswered()?.let { search(it, languageOf(it.text), speak = false) } }
+
+    private suspend fun search(question: Message, language: Language, speak: Boolean) {
+        val reply = runWithQuestions("web_search", mapOf("query" to question.text), language, speak, byUser = true)?.let { texts.result(it, language) } ?: return
+        chats.add(question.conversationId, fromUser = false, text = reply, localOnly = true)
+        mutableState.update { it.copy(reply = reply) }
+        if (speak) say(reply)
     }
 
     /** From the next message on. The answer that is being given now still belongs to the old chat. */
@@ -295,6 +315,12 @@ class ChatEngine @Inject constructor(
         val speak = spoken || settings.current().speakTypedReplies
         val mood = mood(text)
         if (game?.active == true) game.hear(text, mood, actions.kids, commands.think { parse(text) }.isNotEmpty())?.let { said -> return play(text, said, speak, spoken) }
+        FollowUps.instead(text)?.let { wish ->
+            val question = unanswered() ?: return@let
+            if (wish == FollowUps.Instead.SEARCH) return search(question, languageOf(text), speak)
+            chats.deleteAfter(question.conversationId, question.id)
+            return askBrain(question.conversationId, question.text, speak, spoken)
+        }
         val pointed = FollowUps.read(text, liveTopic())
         val calls = pointed?.takeIf { it.isNotEmpty() } ?: commands.think { parse(FollowUps.withName(text, liveTopic())) }
         // Something the user asked to remember may be a password. Do not keep it in the history.
@@ -445,7 +471,8 @@ class ChatEngine @Inject constructor(
         }
         if (spoken) error?.let { say(texts.error(it, language)) }
         if (spoken) listenForInterruption()
-        if (asked && error == null) continueTalk(true)
+        // After an error the user can say "search it" or "try again".
+        if (asked) continueTalk(true)
     }
 
     /** Listens once more without the wake word. Not for children. */

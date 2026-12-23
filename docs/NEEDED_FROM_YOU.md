@@ -52,3 +52,7 @@ Before version 2.0.0:
 ## Approvals
 
 - Version 2.0.0 is not released before your phone test report.
+
+## A choice for later: Wikipedia
+
+When Gemini's free limit is used up, Ultron could answer "who was Newton" from Wikipedia, free and without a key. I did not build it, because its pages are blocked here and I must check its rules first. If you want it, allow these addresses in this environment: `www.mediawiki.org`, `foundation.wikimedia.org`, `he.wikipedia.org`, `en.wikipedia.org`.

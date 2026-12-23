@@ -81,6 +81,16 @@ object FollowUps {
         else -> null
     }.let(::listOfNotNull)
 
+    private val SEARCH_IT = Regex(
+        """^(?:(?:ok(?:ay)?|yes|so|please|אוקיי|כן|אז|טוב)[, ]+)*(?:(?:search|google|look)(?: up)?(?: (?:it|that|this))?(?: up)?(?: (?:on|in) (?:the (?:web|internet)|google)| online)?|search (?:the web|the internet|online)|""" +
+            """(?:תחפש|תחפשי|חפש|חפשי|תבדוק|תבדקי)(?: לי)?(?: את זה)?(?: (?:בגוגל|באינטרנט|ברשת))?|תגגל(?:י)?(?: את זה)?)(?:[, ]+(?:please|בבקשה))?$""", RegexOption.IGNORE_CASE,
+    )
+    private val AGAIN = Regex("""^(?:(?:ok(?:ay)?|yes|אוקיי|כן|אז|טוב)[, ]+)*(?:(?:try|ask)(?: it| that)? again|retry|(?:תנסה|תנסי|נסה|נסי) (?:שוב|עוד פעם)|עוד פעם|שוב)(?:[, ]+(?:please|בבקשה))?$""", RegexOption.IGNORE_CASE)
+
+    /** After a question that got no answer: look for it on the web, or ask again. */
+    enum class Instead { SEARCH, AGAIN }
+    fun instead(text: String): Instead? = text.trim().trimEnd('?', '.', '!', ' ').let { said -> if (SEARCH_IT.matches(said)) Instead.SEARCH else if (AGAIN.matches(said)) Instead.AGAIN else null }
+
     private val TO_ULTRON = Regex("""ultron|אולטרון""", RegexOption.IGNORE_CASE)
     private val OPENS = Regex(
         """^(?:(?:and|but|so|ok|okay|no|yes|ו|אז|אבל|לא|כן|רגע)[ ,]+)?(?:what|what's|whats|who|who's|where|when|why|how|which|is|are|can|could|do|does|did|will|would|should|tell|explain|give|show|find|say|write|i want|i need|please|""" +

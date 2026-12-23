@@ -213,6 +213,10 @@ class AppScreensTest {
         }
         see(answer)
         picture("$prefix-chat-answer")
+        fakeBrain.script = { throw app.ultron.assistant.core.brain.BrainException(app.ultron.assistant.core.brain.BrainError.LIMIT) }
+        compose.onNodeWithContentDescription(text(R.string.chat_retry)).performClick()
+        compose.waitUntil(5_000) { compose.mainClock.advanceTimeByFrame(); compose.onAllNodesWithText(text(R.string.chat_search_instead)).fetchSemanticsNodes().isNotEmpty() }
+        picture("$prefix-chat-limit")
         compose.onNodeWithContentDescription(text(R.string.chat_history)).performClick()
         compose.mainClock.advanceTimeBy(1_000) // The chat, with the same text, is gone after this.
         compose.waitUntil(5_000) {

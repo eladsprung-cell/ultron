@@ -44,6 +44,8 @@ class ChatViewModel @Inject constructor(
     fun listen() = engine.listen()
     fun stop() = engine.stop()
     fun retry() = engine.retry()
+    fun search() = engine.searchInstead()
+    val canSearch get() = engine.canSearch
     fun answerQuestion(option: Int?) = engine.answerQuestion(option)
     fun open(conversationId: Long?) = engine.open(conversationId)
     fun clearNotices() = engine.clearNotices()

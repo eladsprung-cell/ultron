@@ -94,7 +94,7 @@ fun ChatScreen(openHistory: () -> Unit, openPermissions: () -> Unit, openCamera:
         if (messages.isEmpty() && state.answer == null) {
             Welcome(state.core(speaking), tapCore)
         } else {
-            Conversation(messages, state.answer, busy, viewModel::retry)
+            Conversation(messages, state.answer, busy, viewModel::retry, viewModel::search.takeIf { viewModel.canSearch })
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Core(state.core(speaking), 96, tapCore)
             }
@@ -151,7 +151,7 @@ private fun ColumnScope.Welcome(core: CoreState, tapCore: () -> Unit) = Column(
 }
 
 @Composable
-private fun ColumnScope.Conversation(messages: List<Message>, answer: String?, busy: Boolean, retry: () -> Unit) {
+private fun ColumnScope.Conversation(messages: List<Message>, answer: String?, busy: Boolean, retry: () -> Unit, search: (() -> Unit)?) {
     val list = rememberLazyListState()
     // Follow new text, unless the user scrolled up to read.
     LaunchedEffect(messages.size, answer) {
@@ -173,6 +173,8 @@ private fun ColumnScope.Conversation(messages: List<Message>, answer: String?, b
                 onPhone = message.onPhone,
                 onRetry = retry.takeIf { isLast && !busy && !message.localOnly && !message.fromUser },
             )
+            // The question can still be answered, just not by the AI.
+            if (search != null && isLast && !busy && message.error != null && message.error != BrainError.OFFLINE.name) OutlinedButton(search) { Text(stringResource(R.string.chat_search_instead)) }
         }
         if (answer != null) item(key = "answer") { Bubble(answer, fromUser = false, showButtons = false) }
     }
