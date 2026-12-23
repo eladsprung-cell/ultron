@@ -13,9 +13,16 @@ import kotlinx.coroutines.withContext
 
 /** Looks and personalities as small text files, to share and to open. */
 object SmallFiles {
+    /** At most [most] bytes. (readNBytes needs Android 13.) */
+    internal fun java.io.InputStream.start(most: Int): String {
+        val all = ByteArray(most); var size = 0
+        while (size < most) { val more = read(all, size, most - size); if (more < 0) break; size += more }
+        return String(all, 0, size)
+    }
+
     /** Only the first letters, because a real one is small. Empty when it cannot be read. */
     suspend fun open(context: Context, from: Uri, most: Int): String = try {
-        withContext(Dispatchers.IO) { (context.contentResolver.openInputStream(from) ?: throw IOException()).use { String(it.readNBytes(most * 2 + 1)) } }
+        withContext(Dispatchers.IO) { (context.contentResolver.openInputStream(from) ?: throw IOException()).use { it.start(most * 2 + 1) } }
     } catch (e: IOException) { ErrorLog.note("file", e); "" } catch (e: SecurityException) { ErrorLog.note("file", e); "" }
 
     /** Null when the phone has no room for it. */

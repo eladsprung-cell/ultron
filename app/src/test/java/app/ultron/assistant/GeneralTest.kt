@@ -731,4 +731,75 @@ class GeneralTest {
         runBlocking { repeat(40) { phrases.miss("thing $it") }; phrases.miss("my password is hunter2") }
         assertEquals((39 downTo 10).map { "thing $it" }, runBlocking { phrases.missed.first() }.map { it.text })
     }
+
+    private fun options() = engine.state.value.question?.options.orEmpty().map { it.english }
+    private fun lock(on: Boolean) = shadowOf(context.getSystemService(android.app.KeyguardManager::class.java)).let { it.setKeyguardLocked(on); it.setIsDeviceLocked(on) }
+    private fun hardware() = routineHardware as app.ultron.assistant.FakeRoutineHardware
+
+    @Test fun `a scheduled message goes once, with exactly the words that were approved`() {
+        runBlocking { settings.update { it.copy(sendLater = true) } }; until("on") { commands.sendLater }
+        val question = ask("at midnight send Dani Levi happy birthday").orEmpty()
+        assertTrue(question, "Dani Levi" in question && "\"happy birthday\"" in question); assertTrue(messages.sent.isEmpty())
+        no(); assertTrue(runBlocking { rules.allNow() }.isEmpty())
+        ask("at midnight send Dani Levi happy birthday"); yes()
+        val rule = runBlocking { rules.allNow() }.single(); assertTrue(rule.scheduled); assertEquals("happy birthday", rule.text)
+        until("planned") { -rule.id in hardware().times }
+        // Never offered to the AI, not even with a yes in the text.
+        assertTrue(runBlocking { registry.run("message_schedule", mapOf("said" to "at midnight send Dani Levi hello")) } !is app.ultron.assistant.core.action.ActionResult.Done)
+        val routine = runBlocking { routines.find(-rule.id) }!!
+        runBlocking { routines.run(routine) }; until("sent") { messages.sent.size == 1 }
+        assertEquals("Dani Levi" to "happy birthday", messages.sent.single().let { it.second.name to it.third })
+        runBlocking { routines.run(routine) }; idle(); assertEquals("not twice", 1, messages.sent.size)
+    }
+
+    @Test fun `when the time may belong to the message, both meanings are shown in full`() {
+        runBlocking { settings.update { it.copy(sendLater = true) } }; until("on") { commands.sendLater }
+        ask("send Dani Levi see you tomorrow at 9 pm")
+        assertEquals(options().toString(), 2, options().size); assertTrue(options().toString(), "\"see you\"" in options()[0] && "\"see you tomorrow at 9 pm\"" in options()[1] && options()[1].startsWith("Now"))
+        assertTrue(messages.sent.isEmpty()); engine.answerQuestion(1); settle()
+        assertEquals("see you tomorrow at 9 pm", messages.sent.single().third); assertTrue(runBlocking { rules.allNow() }.isEmpty())
+        ask("at midnight send Dani Levi my password is hunter22"); assertTrue(engine.state.value.question == null && runBlocking { rules.allNow() }.isEmpty())
+    }
+
+    @Test fun `on a locked phone a scheduled message waits for a tap, and the tap works once`() {
+        runBlocking { settings.update { it.copy(sendLater = true) } }; until("on") { commands.sendLater }
+        ask("at midnight send Dani Levi on whatsapp: happy birthday"); yes()
+        val rule = runBlocking { rules.allNow() }.single(); assertEquals(ChatApp.WHATSAPP.name, rule.app)
+        lock(true); runBlocking { routines.run(routines.find(-rule.id)!!) }; until("it waits") { hardware().told.any { it.second == "send:${rule.id}" } }; assertTrue(messages.sent.isEmpty())
+        rules.sendNow(rule.id); idle(); assertTrue("still locked", messages.sent.isEmpty())
+        lock(false); rules.sendNow(rule.id); until("sent") { messages.sent.size == 1 }; assertEquals("happy birthday", messages.sent.single().third)
+        rules.sendNow(rule.id); idle(); assertEquals("once", 1, messages.sent.size)
+    }
+
+    @Test fun `a command for later runs then, and one that needs a yes only waits for it`() {
+        runBlocking { settings.update { it.copy(laterOn = true) } }
+        ask("in 10 minutes turn on the flashlight").let { if (it != null) yes() }
+        val first = runBlocking { rules.allNow() }.single(); assertTrue(first.later); assertFalse(torch())
+        runBlocking { routines.run(routines.find(-first.id)!!) }; until("light") { torch() }; assertTrue(runBlocking { rules.allNow() }.isEmpty())
+        ask("in 10 minutes call Dani Levi").let { if (it != null) yes() }
+        runBlocking { rules.allNow() }.singleOrNull()?.let { rule -> runBlocking { routines.run(routines.find(-rule.id)!!) }; until("it only asks") { hardware().told.any { it.second != null } } }
+        assertTrue("no call by itself", generateSequence { shadowOf(context).nextStartedActivity }.none { it.action == Intent.ACTION_CALL })
+    }
+
+    @Test fun `a general question is asked once, and its answer is there without internet`() {
+        var asked = 0
+        fakeBrain.script = { asked++; emit(app.ultron.assistant.core.brain.BrainEvent.Answering(false)); emit(app.ultron.assistant.core.brain.BrainEvent.Text("Paris.")) }
+        type("what is the capital of France"); type("what is the capital of France"); assertEquals("off", 2, asked)
+        runBlocking { settings.update { it.copy(keepAnswers = true) } }
+        type("what is the capital of France"); assertEquals(3, asked)
+        type("What is the capital of France?").let { assertTrue(it, "Paris." in it) }; assertEquals("from the phone", 3, asked)
+        type("what is the weather on the moon like today"); type("what is the weather on the moon like today"); assertTrue("never saved", asked >= 3)
+        type("forget the saved answers"); val before = asked; type("what is the capital of France"); assertEquals(before + 1, asked)
+    }
+
+    @Test fun `a clash is said before anything is added, and the other event is never moved`() {
+        val box = calendar as app.ultron.assistant.FakeCalendar; val at = java.time.LocalDate.now().plusDays(1).atTime(17, 0)
+        shadowOf(context).grantPermissions(android.Manifest.permission.READ_CALENDAR, android.Manifest.permission.WRITE_CALENDAR)
+        box.all += app.ultron.assistant.core.calendar.CalendarEvent(1, "Dentist", at.minusMinutes(20), at.plusMinutes(20), false)
+        ask("add gym to my calendar tomorrow at 17:00").let { assertFalse("off: $it", "clashes" in it.orEmpty()) }; box.all.removeAll { it.title == "gym" }
+        runBlocking { settings.update { it.copy(clashWarn = true) } }
+        val question = ask("add gym to my calendar tomorrow at 17:00").orEmpty() + options()
+        assertTrue(question, "Dentist" in question && "17:30" in question); assertEquals(1, box.all.size)
+        no(); assertEquals(at.minusMinutes(20), box.all.single().start)
+    }
 }

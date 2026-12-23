@@ -11,13 +11,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Runs the real models on real sound files. The files are made by wakeword/samples.py. */
+@org.junit.runner.RunWith(org.robolectric.RobolectricTestRunner::class)
+@org.robolectric.annotation.Config(sdk = [34], application = android.app.Application::class)
 class WakeTest {
     private fun model(name: String) = File("src/main/assets/wake/$name.onnx").readBytes()
 
-    private fun sound(name: String): List<ShortArray> {
+    private fun sound(name: String, size: Int = CHUNK): List<ShortArray> {
         val bytes = checkNotNull(javaClass.getResourceAsStream("/wake/$name.wav")).readBytes().drop(44).toByteArray()
         val samples = ShortArray(bytes.size / 2).also { ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(it) }
-        return samples.toList().chunked(CHUNK).filter { it.size == CHUNK }.map { it.toShortArray() }
+        return samples.toList().chunked(size).filter { it.size == size }.map { it.toShortArray() }
     }
 
     private fun scores(phrase: String, chunks: List<ShortArray>): List<Float?> =
@@ -45,6 +47,30 @@ class WakeTest {
         // The first two seconds have no full history yet.
         found.indices.drop(STEPS + 9).forEach { i -> found[i]?.let { assertEquals("piece $i", expected[i], it, 0.02f) } }
         assertTrue(found.any { it != null && it > 0.8f })
+    }
+
+    /** Six recordings of one made voice teach "Okay computer". The seventh was never heard before. */
+    @Test fun `a phrase of the user is learned from six recordings, and wakes`() {
+        val all = sound("own_word", 32_000)
+        val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val settings = app.ultron.assistant.core.settings.SettingsStore(app.ultron.assistant.FakePreferences())
+        val own = OwnWord(context, settings, WakePhrases(context))
+        val words = all.map { checkNotNull(own.cut(it)) }
+        assertNull("silence", own.cut(ShortArray(32_000)))
+        kotlinx.coroutines.runBlocking {
+            assertEquals(Learned.DONE, own.learn("Okay computer", words.take(6)))
+            val saved = settings.current().ownWake
+            val scorer = checkNotNull(own.model(saved)); assertEquals("Okay computer", OwnWord.name(saved))
+            fun wakes(chunks: List<ShortArray>) = WakeFeatures(model("mel"), model("embedding")).use { features ->
+                val decision = WakeDecision(WakeDecision.threshold(0.5f, scorer.info.stricter)); chunks.count { chunk -> features.add(chunk)?.let(scorer::score)?.let(decision::add) == true }
+            }
+            val last = (ShortArray(32_000).toList() + all[6].toList() + ShortArray(8_000).toList()).chunked(CHUNK).filter { it.size == CHUNK }.map { it.toShortArray() }
+            assertEquals("a new recording", 1, wakes(last))
+            for (name in listOf("other", "hey_ultron", "hey_ultron_he")) assertEquals(name, 0, wakes(sound(name)))
+            // Other words cannot be mixed into one phrase.
+            assertTrue(own.learn("x", listOf(words[0], words[1], sound("other", 16_000)[1], sound("hey_ultron", 16_000)[1], sound("hey_ultron_he", 16_000)[1], sound("other", 16_000)[3])) != Learned.DONE)
+            assertNull(own.model("")); assertNull(own.model("""{"name":"x","data":"AAAA"}""")); own.forget(); assertEquals("", settings.current().ownWake)
+        }
     }
 
     @Test fun `silence costs almost nothing`() {

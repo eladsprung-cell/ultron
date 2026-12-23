@@ -44,6 +44,7 @@ internal class OtherSpeech(bytes: ByteArray) {
     val length = steps * small
     val average = floats(length)
     private val strength = floats(directions)
+    @android.annotation.SuppressLint("HalfFloat") // The file really holds half floats.
     private val basis = FloatArray(directions * length) { Half.toFloat(data.short) }
     private val speech = ByteArray(moments * small).also(data::get)
 
