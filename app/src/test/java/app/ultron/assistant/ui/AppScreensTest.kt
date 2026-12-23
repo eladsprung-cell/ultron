@@ -139,6 +139,7 @@ class AppScreensTest {
     @BindValue val pictureReader: app.ultron.assistant.core.look.PictureReader = app.ultron.assistant.FakePictureReader("Open daily 9-17\nPlease ring the bell")
     @BindValue val transitHardware: app.ultron.assistant.core.transit.TransitHardware = app.ultron.assistant.FakeTransitHardware()
     @BindValue val friendNet: app.ultron.assistant.core.friends.FriendNet = app.ultron.assistant.FakeFriendNet()
+    @BindValue val callPhone: app.ultron.assistant.core.calls.CallPhone = app.ultron.assistant.FakeCallPhone()
     @BindValue val friendHardware: app.ultron.assistant.core.friends.FriendHardware = app.ultron.assistant.FakeFriendHardware()
     @BindValue val addressFinder: app.ultron.assistant.core.transit.AddressFinder = app.ultron.assistant.core.transit.AddressFinder { null }
     @BindValue val liveBuses: app.ultron.assistant.core.transit.LiveBuses = app.ultron.assistant.core.transit.LiveBuses { null }
@@ -385,6 +386,10 @@ class AppScreensTest {
             Triple(R.string.settings_offline, R.string.offline_works_title, "offline"),
             Triple(R.string.taught_title, R.string.taught_what, "taught"),
             Triple(R.string.abilities_title, R.string.abilities_what, "abilities"),
+            Triple(R.string.phrases_title, R.string.phrases_what, "phrases"),
+            Triple(R.string.driving_title, R.string.driving_never, "drive-settings"),
+            Triple(R.string.caller_title, R.string.caller_what, "caller"),
+            Triple(R.string.side_title, R.string.side_steps, "side-key"),
             Triple(R.string.unable_title, R.string.unable_what, "unable"),
             Triple(R.string.transit_title, R.string.transit_what, "transit"),
             Triple(R.string.friends_title, R.string.friends_what, "friends"),

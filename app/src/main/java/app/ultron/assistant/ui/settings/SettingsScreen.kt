@@ -49,6 +49,9 @@ fun SettingsScreen(open: (String) -> Unit, viewModel: SettingsViewModel = hiltVi
         LinkRow(R.string.settings_offline, stringResource(R.string.settings_offline_hint)) { open(SettingsRoute.OFFLINE) }
         LinkRow(R.string.taught_title, stringResource(R.string.taught_hint)) { open("taught") }
         LinkRow(R.string.abilities_title, stringResource(R.string.abilities_hint)) { open("abilities") }
+        LinkRow(R.string.driving_title, stringResource(R.string.driving_hint)) { open("drive_settings") }
+        LinkRow(R.string.caller_title, stringResource(R.string.caller_hint)) { open("caller") }
+        LinkRow(R.string.side_title, stringResource(R.string.side_hint)) { open("side_key") }
         LinkRow(R.string.phrases_title, stringResource(R.string.phrases_hint)) { open("phrases") }
         LinkRow(R.string.unable_title, stringResource(R.string.unable_hint)) { open("unable") }
         LinkRow(R.string.friends_title, stringResource(R.string.friends_hint)) { open("friends") }

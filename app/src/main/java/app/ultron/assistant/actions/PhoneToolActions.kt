@@ -51,7 +51,7 @@ import kotlinx.coroutines.withContext
 /** People, places, sharing and facts about the phone. Whatever is sent, the user sends it in the other app. */
 class PhoneToolActions @Inject constructor(
     @param:ApplicationContext private val context: Context, private val contacts: Contacts, private val finder: PlaceFinder, private val places: PlaceBook, private val links: LinkOpener,
-    private val screen: Screen, private val control: ScreenControl,
+    private val screen: Screen, private val control: ScreenControl, private val phone: app.ultron.assistant.core.calls.CallPhone,
 ) : ActionGroup {
     private val noApp = failed("אין בטלפון אפליקציה שיכולה לעשות את זה.", "There is no app on the phone that can do this.")
     private val noPlace = failed("לא הצלחתי למצוא את המיקום. כדאי לבדוק שהמיקום דלוק.", "I could not find the location. Check that location is on.")
@@ -160,8 +160,8 @@ class PhoneToolActions @Inject constructor(
         },
         // The accessibility button that works like the button of a headset. It answers and ends calls.
         action("call_answer", "מענה לשיחה", "Answers the call that is ringing now", permissions = setOf(AppPermission.ACCESSIBILITY), confirm = true, prepare = { Preparation.Ready(emptyMap(), clear = true) }) {
-            if (callMode() != AudioManager.MODE_RINGTONE) return@action failed("אין שיחה נכנסת.", "No call is coming in.")
-            if (control.global(AccessibilityService.GLOBAL_ACTION_KEYCODE_HEADSETHOOK)) done("עניתי.", "Answered.") else failed("הטלפון לא נתן לענות.", "The phone did not let me answer.")
+            if (!phone.ringing()) return@action failed("אין שיחה נכנסת.", "No call is coming in.")
+            if (phone.answer()) done("עניתי.", "Answered.") else failed("הטלפון לא נתן לענות.", "The phone did not let me answer.")
         },
         action("call_end", "ניתוק שיחה", "Hangs up the phone call that is going on now", permissions = setOf(AppPermission.ACCESSIBILITY), confirm = true, prepare = { Preparation.Ready(emptyMap(), clear = true) }) {
             if (callMode() != AudioManager.MODE_IN_CALL) return@action failed("אין עכשיו שיחת טלפון.", "There is no phone call now.")

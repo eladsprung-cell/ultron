@@ -60,7 +60,7 @@ class HandyActionsTest {
     @Test fun `parking is saved and found, and nothing is sent by itself`() = runTest {
         val opened = mutableListOf<String>()
         val people = FakeContacts(ContactNumber("Dani", "050-1111111", "Mobile", false))
-        val tools = registry(PhoneToolActions(testContext(), people, PlaceFinder { Place("", 32.1, 34.8) }, PlaceBook(testContext()), LinkOpener { address, _ -> opened += address; true }, NoScreen(), ScreenControl()))
+        val tools = registry(PhoneToolActions(testContext(), people, PlaceFinder { Place("", 32.1, 34.8) }, PlaceBook(testContext()), LinkOpener { address, _ -> opened += address; true }, NoScreen(), ScreenControl(), app.ultron.assistant.FakeCallPhone()))
         assertTrue(tools.run("parking_find").english().startsWith("I have no parking place saved"))
         tools.run("parking_save")
         tools.run("parking_find")

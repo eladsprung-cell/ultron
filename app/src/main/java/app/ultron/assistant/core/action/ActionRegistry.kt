@@ -24,6 +24,7 @@ class ActionRegistry @Inject constructor(
     actions: Set<@JvmSuppressWildcards UltronAction>,
     private val device: DeviceState,
     private val gate: Gate = OpenGate,
+    private val driving: app.ultron.assistant.core.drive.DrivingState = app.ultron.assistant.core.drive.DrivingState(),
 ) {
     private val byId: Map<String, UltronAction>
 
@@ -124,6 +125,7 @@ class ActionRegistry @Inject constructor(
     /** An action that needs an unlocked phone asks for it here, and then the same action continues. */
     private suspend fun blockedBy(definition: ActionDefinition, unattended: Boolean = false): ActionResult? {
         if (!unattended && gate.blocks(definition.id)) return ActionResult.Failed(NotForKids)
+        if (driving.blocks(definition.id)) return ActionResult.Failed(NotWhileDriving)
         val missing = definition.requiredPermissions.filterNot(device::isGranted).toSet()
         return when {
             missing.isNotEmpty() -> ActionResult.PermissionsMissing(missing)
@@ -166,6 +168,7 @@ class ActionRegistry @Inject constructor(
     }
 
     companion object {
+        private val NotWhileDriving = LocalizedText("לא בזמן נהיגה. אפשר להגיד: תכבה את מצב נהיגה.", "Not while driving. You can say: turn off driving mode.")
         private val NotForKids = LocalizedText("זה לא זמין במצב ילדים.", "This is not available in Kids Mode.")
 
         val Broken = LocalizedText("משהו השתבש, ולא הצלחתי לעשות את זה.", "Something went wrong and I could not do it.")

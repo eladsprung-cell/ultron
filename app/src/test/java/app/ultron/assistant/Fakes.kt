@@ -450,3 +450,13 @@ class FakePhoneHearing(var known: app.ultron.assistant.core.offline.PhoneLanguag
     override suspend fun languages() = known
     override suspend fun download(language: Language) { asked += language }
 }
+
+class FakeCallPhone(@Volatile var rings: Boolean = false, var worn: Boolean = false) : app.ultron.assistant.core.calls.CallPhone {
+    val done = java.util.Collections.synchronizedList(mutableListOf<String>())
+    override fun ringing() = rings
+    override fun headphones() = worn
+    override fun quieter(off: Boolean) { done += if (off) "silent" else "quiet" }
+    override fun loud() { done += "loud" }
+    override fun answer(): Boolean { done += "answer"; rings = false; return true }
+    override fun decline(): Boolean? { done += "decline"; rings = false; return true }
+}

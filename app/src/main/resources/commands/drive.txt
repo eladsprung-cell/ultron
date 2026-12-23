@@ -1,0 +1,36 @@
+# Driving mode and incoming calls.
+let on = (תפעיל|תפעילי|הפעל|הפעילי|תדליק|תדליקי|תתחיל|תתחילי|תעבור ל|תעברי ל)
+let off = (תכבה|תכבי|כבה|כבי|תבטל|תבטלי|בטל|בטלי|תפסיק|תפסיקי|תצא מ|תצאי מ|תסיים|תסיימי)
+
+[driving_on]
+en [turn on|start|enable|activate] [the] (driving|car|drive) mode [on]
+en (i am|im) driving [now]
+he [<on>] [את] מצב (נהיגה|רכב|נסיעה)
+he אני (נוהג|נוהגת) [עכשיו]
+
+[driving_off]
+en (turn off|stop|disable|end|exit|leave) [the] (driving|car|drive) mode
+en (driving|car|drive) mode off
+en (i am|im) (not driving|done driving) [anymore|now]
+he <off> [את] [ה]מצב (נהיגה|רכב|נסיעה)
+he (סיימתי לנהוג|אני לא (נוהג|נוהגת))
+
+[call_decline]
+en (decline|reject) [the|this] [call|phone call]
+en (dont|do not) answer [the|this] call
+he (תדחה|תדחי|דחה|דחי|תסרב ל|תסרבי ל) [את] [ה]שיחה
+he אל (תענה|תעני) [לשיחה]
+
+[caller_mode]
+-> mode=always
+en (always|) (tell me|say|announce) who (is calling|calls|called) [me] [when it rings|always]
+en (turn on|enable) [the] caller announcement[s]
+he (תגיד|תגידי) לי [תמיד] מי מתקשר [תמיד]
+he (תכריז|תכריזי) מי מתקשר
+-> mode=headphones
+en (tell me|say|announce) who is calling only with headphones
+he (תגיד|תגידי) [לי] מי מתקשר רק עם [ה]אוזניות
+-> mode=off
+en (dont|do not|stop) (tell|telling|say|saying|announce|announcing) [me] who is calling
+en (turn off|disable) [the] caller announcement[s]
+he (אל תגיד|אל תגידי|תפסיק להגיד|תפסיקי להגיד) [לי] מי מתקשר

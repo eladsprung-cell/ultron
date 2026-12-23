@@ -129,7 +129,7 @@ internal val ALL_SCREENS = listOf(
     CHAT_MAIN, CHAT_HISTORY, CHAT_CAPABILITIES, Tab.MESSAGES.route, HUB_MAIN, HUB_CONNECT, HUB_SCENES, Tab.LISTS.route, SettingsRoute.MAIN, SettingsRoute.BRAIN, SettingsRoute.OFFLINE,
     SettingsRoute.HEARING_TEST, SettingsRoute.VOICE, SettingsRoute.PERSONALITY, SettingsRoute.ROUTINES, SettingsRoute.PROACTIVE, SettingsRoute.PROFILES, SettingsRoute.BACKUP, SettingsRoute.FEEDBACK, SettingsRoute.PHONE_TEST, SettingsRoute.WAKE,
     SettingsRoute.DICTATION, SettingsRoute.LOCK, SettingsRoute.INFO, SettingsRoute.TRANSLATE, SettingsRoute.CONTROL, SettingsRoute.CONTROL_TESTS, SettingsRoute.ALERTS, SettingsRoute.MEMORY,
-    SettingsRoute.PRIVACY, SettingsRoute.PERMISSIONS, SettingsRoute.GUIDE, SettingsRoute.UPDATES, SettingsRoute.CORE, SettingsRoute.EXTRAS, SettingsRoute.HELPER, "taught", "abilities", "unable", "phrases", "transit", "games", "friends", SAVED, LOOK, CATCH_UP,
+    SettingsRoute.PRIVACY, SettingsRoute.PERMISSIONS, SettingsRoute.GUIDE, SettingsRoute.UPDATES, SettingsRoute.CORE, SettingsRoute.EXTRAS, SettingsRoute.HELPER, "taught", "abilities", "unable", "phrases", "driving", "drive_settings", "caller", "side_key", "transit", "games", "friends", SAVED, LOOK, CATCH_UP,
 )
 
 @Composable
@@ -223,6 +223,10 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
                 composable("games") { app.ultron.assistant.ui.game.GamesScreen(back) }
                 composable("transit") { app.ultron.assistant.ui.transit.TransitScreen(back) }
                 composable("abilities") { app.ultron.assistant.ui.general.AbilitiesScreen(back, openChat = { nav.navigate(CHAT_MAIN) { launchSingleTop = true } }) }
+                composable("driving") { app.ultron.assistant.ui.drive.DrivingScreen(back) }
+                composable("drive_settings") { app.ultron.assistant.ui.drive.DrivingSettingsScreen(back, open = { nav.navigate(it) { launchSingleTop = true } }) }
+                composable("caller") { app.ultron.assistant.ui.drive.CallerScreen(back, open = { nav.navigate(it) { launchSingleTop = true } }) }
+                composable("side_key") { app.ultron.assistant.ui.drive.SideKeyScreen(back) }
                 composable("phrases") { app.ultron.assistant.ui.general.PhrasesScreen(back) }
                 composable("unable") { app.ultron.assistant.ui.general.UnableScreen(back) }
                 composable("taught") { app.ultron.assistant.ui.teach.TaughtScreen(back) }

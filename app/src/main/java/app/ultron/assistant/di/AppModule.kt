@@ -172,6 +172,7 @@ interface ActionsModule {
     @Binds @IntoSet fun extras(group: ExtraActions): ActionGroup
     @Binds @IntoSet fun general(group: app.ultron.assistant.actions.GeneralActions): ActionGroup
     @Binds @IntoSet fun shabbat(group: app.ultron.assistant.actions.ShabbatActions): ActionGroup
+    @Binds @IntoSet fun drive(group: app.ultron.assistant.actions.DriveActions): ActionGroup
     @Binds @IntoSet fun teach(group: TeachActions): ActionGroup
     @Binds @IntoSet fun transit(group: app.ultron.assistant.actions.TransitActions): ActionGroup
     @Binds @IntoSet fun games(group: app.ultron.assistant.actions.GameActions): ActionGroup
@@ -231,6 +232,7 @@ interface ServicesModule {
     @Binds fun routineHardware(impl: AndroidRoutineHardware): RoutineHardware
     @Binds fun transitHardware(impl: app.ultron.assistant.core.transit.AndroidTransitHardware): app.ultron.assistant.core.transit.TransitHardware
     @Binds fun friendNet(impl: app.ultron.assistant.core.friends.NtfyNet): app.ultron.assistant.core.friends.FriendNet
+    @Binds @Singleton fun callPhone(impl: app.ultron.assistant.core.calls.AndroidCallPhone): app.ultron.assistant.core.calls.CallPhone
     @Binds @Singleton fun friendHardware(impl: app.ultron.assistant.core.friends.AndroidFriendHardware): app.ultron.assistant.core.friends.FriendHardware
     @Binds fun addressFinder(impl: app.ultron.assistant.core.transit.AndroidAddressFinder): app.ultron.assistant.core.transit.AddressFinder
     @Binds fun liveBuses(impl: app.ultron.assistant.core.transit.StrideBuses): app.ultron.assistant.core.transit.LiveBuses

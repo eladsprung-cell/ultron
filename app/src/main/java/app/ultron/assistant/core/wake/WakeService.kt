@@ -156,6 +156,7 @@ class WakeService : Service() {
     @Inject lateinit var settings: SettingsStore
     @Inject lateinit var engine: ChatEngine
     @Inject lateinit var window: WakeWindow
+    @Inject lateinit var caller: app.ultron.assistant.core.calls.Caller
     @Inject @MainScope lateinit var scope: CoroutineScope
 
     private var work: Job? = null
@@ -257,7 +258,7 @@ class WakeService : Service() {
             now.wakeOnlyCharging && !charging -> PauseReason.CHARGING
             battery < now.wakeMinBattery && !charging -> PauseReason.BATTERY
             inQuietHours(LocalTime.now(), now.quietFrom, now.quietTo) -> PauseReason.QUIET_HOURS
-            busyOutside -> PauseReason.BUSY
+            busyOutside || caller.listening -> PauseReason.BUSY
             else -> null
         }
     }

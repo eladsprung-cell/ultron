@@ -56,6 +56,7 @@ class ScreenHelper @Inject constructor(
     private val registry: Lazy<ActionRegistry>,
     private val texts: SpokenTexts,
     private val shabbat: app.ultron.assistant.core.handy.ShabbatMode? = null,
+    private val driving: app.ultron.assistant.core.drive.DrivingState = app.ultron.assistant.core.drive.DrivingState(),
 ) {
     val offer = MutableStateFlow<Offer?>(null)
     val panel = MutableStateFlow<HelperPanel?>(null)
@@ -71,7 +72,7 @@ class ScreenHelper @Inject constructor(
     private fun LinkedHashSet<Int>.isNew(value: Int): Boolean = add(value).also { if (size > 500) remove(first()) }
 
     private fun allowed(now: UltronSettings) = now.helperOn && !profiles.kids && profiles.state.value.now.kind != ProfileKind.GUEST && memory.pausedUntil.value <= millis()
-    suspend fun active() = allowed(settings.current()) && around.awake && !device.isLocked() && !around.hot && shabbat?.active() != true
+    suspend fun active() = allowed(settings.current()) && around.awake && !device.isLocked() && !around.hot && !driving.on.value && shabbat?.active() != true
 
     /** How long to wait between two looks. Longer when the phone is weak or the screens are heavy. */
     fun pause(): Long = when {
@@ -83,7 +84,7 @@ class ScreenHelper @Inject constructor(
     /** Called when the screen really changed. */
     suspend fun look() {
         val now = settings.current()
-        if (!allowed(now) || !around.awake || device.isLocked() || around.hot || shabbat?.active() == true) { offer.value = null; return }
+        if (!allowed(now) || !around.awake || device.isLocked() || around.hot || driving.on.value || shabbat?.active() == true) { offer.value = null; return }
         val start = System.nanoTime()
         val view = screen.whole() ?: return
         if (offer.value?.app.let { it != null && it != view.app }) offer.value = null

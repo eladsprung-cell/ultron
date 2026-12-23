@@ -23,6 +23,7 @@ enum class AppPermission(
     ACCESSIBILITY(2, R.string.perm_accessibility_title, R.string.perm_accessibility_reason),
     CONTACTS(2, R.string.perm_contacts_title, R.string.perm_contacts_reason, listOf(Manifest.permission.READ_CONTACTS)),
     PHONE(2, R.string.perm_phone_title, R.string.perm_phone_reason, listOf(Manifest.permission.CALL_PHONE)),
+    CALLS(2, R.string.perm_calls_title, R.string.perm_calls_reason, listOf(Manifest.permission.ANSWER_PHONE_CALLS)),
     DO_NOT_DISTURB(2, R.string.perm_dnd_title, R.string.perm_dnd_reason),
     SYSTEM_SETTINGS(2, R.string.perm_system_title, R.string.perm_system_reason),
     OVERLAY(3, R.string.perm_overlay_title, R.string.perm_overlay_reason),

@@ -112,6 +112,14 @@ data class UltronSettings(
     val shabbatMode: Boolean = false,
     /** The user's own words for commands, and the list of what was not understood. */
     val phrases: Boolean = false,
+    /** Whether Ultron says who is calling. In driving mode it always does. */
+    val callerMode: app.ultron.assistant.core.calls.CallerMode = app.ultron.assistant.core.calls.CallerMode.OFF,
+    val callerLocked: Boolean = false,
+    val callerNumbers: Boolean = false,
+    val driving: Boolean = false,
+    /** Bluetooth names of the user's cars, and the people whose messages are read aloud while driving. */
+    val cars: Set<String> = emptySet(),
+    val drivingPeople: Set<String> = emptySet(),
     /** Messages from Ultron to Ultron. Nothing connects before the user adds a friend. */
     val friends: Boolean = true,
     val friendsName: String = "",
@@ -217,6 +225,12 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[GENERAL] = new.general
             saved[SHABBAT] = new.shabbatMode
             saved[PHRASES] = new.phrases
+            saved[CALLER] = new.callerMode.name
+            saved[CALLER_LOCKED] = new.callerLocked
+            saved[CALLER_NUMBERS] = new.callerNumbers
+            saved[DRIVING] = new.driving
+            saved[CARS] = new.cars
+            saved[DRIVING_PEOPLE] = new.drivingPeople
             saved[FRIENDS] = new.friends
             saved[FRIENDS_NAME] = new.friendsName
             saved[FRIENDS_FAST] = new.friendsFast
@@ -295,6 +309,12 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             general = saved[GENERAL] ?: defaults.general,
             shabbatMode = saved[SHABBAT] ?: defaults.shabbatMode,
             phrases = saved[PHRASES] ?: defaults.phrases,
+            callerMode = app.ultron.assistant.core.calls.CallerMode.entries.find { it.name == saved[CALLER] } ?: defaults.callerMode,
+            callerLocked = saved[CALLER_LOCKED] ?: defaults.callerLocked,
+            callerNumbers = saved[CALLER_NUMBERS] ?: defaults.callerNumbers,
+            driving = saved[DRIVING] ?: defaults.driving,
+            cars = saved[CARS] ?: defaults.cars,
+            drivingPeople = saved[DRIVING_PEOPLE] ?: defaults.drivingPeople,
             friends = saved[FRIENDS] ?: defaults.friends,
             friendsName = saved[FRIENDS_NAME] ?: defaults.friendsName,
             friendsFast = saved[FRIENDS_FAST] ?: defaults.friendsFast,
@@ -334,6 +354,12 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val GENERAL = booleanPreferencesKey("general")
         val SHABBAT = booleanPreferencesKey("shabbat_mode")
         val PHRASES = booleanPreferencesKey("phrases")
+        val CALLER = stringPreferencesKey("caller_mode")
+        val CALLER_LOCKED = booleanPreferencesKey("caller_locked")
+        val CALLER_NUMBERS = booleanPreferencesKey("caller_numbers")
+        val DRIVING = booleanPreferencesKey("driving")
+        val CARS = stringSetPreferencesKey("cars")
+        val DRIVING_PEOPLE = stringSetPreferencesKey("driving_people")
         val FRIENDS = booleanPreferencesKey("friends")
         val FRIENDS_NAME = stringPreferencesKey("friends_name")
         val FRIENDS_FAST = booleanPreferencesKey("friends_fast")

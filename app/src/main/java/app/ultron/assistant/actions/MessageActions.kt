@@ -197,6 +197,7 @@ class SendActions @Inject constructor(
     private val saved: ChatMessageDao,
     private val notes: VoiceNotes,
     private val device: DeviceState,
+    private val driving: app.ultron.assistant.core.drive.DrivingState = app.ultron.assistant.core.drive.DrivingState(),
 ) : ActionGroup {
     private val contact = text("contact", "למי", "A contact's name, or a number")
     private val appName = text("app", "באיזו אפליקציה", "One of: whatsapp, sms, telegram. WhatsApp when left out", required = false)
@@ -248,6 +249,7 @@ class SendActions @Inject constructor(
         ) { chosen ->
             val app = ChatApp.valueOf(chosen.text("app"))
             val to = recipient(chosen)
+            if (driving.on.value && app != ChatApp.SMS) return@action failed("בנהיגה אני לא נוגע במסך. אפשר לענות להודעה שהגיעה, או לשלוח SMS.", "While driving I do not touch the screen. You can answer a message that came, or send an SMS.")
             val result = sender.send(app, to, chosen.text("message"))
             if (result == SendResult.SENT && app != ChatApp.SMS) {
                 saved.add(ChatMessage(app = app, person = to.name, sender = "", text = chosen.text("message"), time = System.currentTimeMillis(), incoming = false, read = true))

@@ -128,6 +128,7 @@ class ChatEngine @Inject constructor(
     private val models: ModelStore? = null,
     private val plans: Plans? = null,
     private val phrases: app.ultron.assistant.core.command.Phrases? = null,
+    private val driving: app.ultron.assistant.core.drive.DrivingState = app.ultron.assistant.core.drive.DrivingState(),
 ) {
     /** What the last command was about, for "and tomorrow?". */
     private var topic: ActionCall? = null
@@ -623,7 +624,8 @@ class ChatEngine @Inject constructor(
             .map { BrainTurn(it.fromUser, it.text) }
         val facts = if (settings.current().shareMemories && !locked) memories.allNow().map { it.text } else emptyList()
         if (actions.kids) return BrainRequest(kidsInstructions(), turns, emptyList(), onlyPhone = true)
-        return BrainRequest(instructions(facts, manner(mood)), turns, commands.think { picker.pick(turns.filter { it.fromUser }.takeLast(2).map { it.text }) }, manner = manner(mood))
+        val manner = manner(mood) + if (driving.on.value) " The user is driving and cannot look at the phone. Answer in one or two short spoken sentences, without lists or links, and offer nothing that needs looking at a screen." else ""
+        return BrainRequest(instructions(facts, manner), turns, commands.think { picker.pick(turns.filter { it.fromUser }.takeLast(2).map { it.text }) }, manner = manner)
     }
 
     private fun say(text: String) = speaker.say(text)

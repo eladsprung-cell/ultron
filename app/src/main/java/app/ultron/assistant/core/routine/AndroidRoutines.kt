@@ -146,6 +146,7 @@ class RoutineReceiver : BroadcastReceiver() {
 class BluetoothReceiver : BroadcastReceiver() {
     @Inject lateinit var routines: Routines
     @Inject lateinit var earbuds: EarbudsMemory
+    @Inject lateinit var driving: app.ultron.assistant.core.drive.Driving
     @Inject @MainScope lateinit var scope: CoroutineScope
 
     @SuppressLint("MissingPermission")
@@ -161,6 +162,7 @@ class BluetoothReceiver : BroadcastReceiver() {
         val result = goAsync()
         scope.launch {
             try {
+                driving.bluetooth(name, kind == TriggerKind.CONNECTED)
                 if (device.bluetoothClass?.majorDeviceClass == BluetoothClass.Device.Major.AUDIO_VIDEO) earbuds.seen(name)
                 val waiting = routines.waitingFor(kind) { NameMatcher.find(it.name, listOf(name)) { one -> listOf(one) }.isNotEmpty() }
                 if (waiting.isNotEmpty()) RoutineService.run(context, waiting.map { it.id }, routines)

@@ -104,10 +104,14 @@ class AndroidAlerts @Inject constructor(@param:ApplicationContext private val co
 class UltronNotificationService : NotificationListenerService() {
     @Inject lateinit var alerts: AndroidAlerts
     @Inject lateinit var incoming: IncomingMessages
+    @Inject lateinit var calls: app.ultron.assistant.core.calls.AndroidCallPhone
+    @Inject lateinit var caller: app.ultron.assistant.core.calls.Caller
+    @Inject lateinit var driving: app.ultron.assistant.core.drive.Driving
     @Inject @MainScope lateinit var scope: CoroutineScope
 
     override fun onListenerConnected() {
         alerts.service = this
+        driving.begin()
         refresh()
     }
 
@@ -119,6 +123,7 @@ class UltronNotificationService : NotificationListenerService() {
         // The system may disconnect the service while this runs.
         val all = try { activeNotifications } catch (_: RuntimeException) { null } ?: return
         alerts.refresh(all)
+        caller.seen(calls.find(all))
         scope.launch { incoming.save(alerts.now.value) }
     }
 }

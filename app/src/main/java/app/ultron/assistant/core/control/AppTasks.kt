@@ -97,6 +97,7 @@ class AppTasks @Inject constructor(
     private val taughtTasks: TaughtDao,
     private val decider: Decider = NoDecider,
     private val unable: app.ultron.assistant.core.general.UnableList? = null,
+    private val driving: app.ultron.assistant.core.drive.DrivingState = app.ultron.assistant.core.drive.DrivingState(),
 ) {
     private val mutable = MutableStateFlow(TaskState())
     val state: StateFlow<TaskState> = mutable
@@ -160,6 +161,7 @@ class AppTasks @Inject constructor(
     private fun show(hebrew: String, english: String) = mutable.update { it.copy(doing = LocalizedText(hebrew, english)) }
 
     private suspend fun checkpoint() {
+        if (driving.on.value) throw Stop(LocalizedText("מצב נהיגה פועל, אז אני לא נוגע במסך.", "Driving mode is on, so I do not touch the screen."))
         mutable.first { !it.paused }
         if (registry.get().isLocked()) throw Stop(LocalizedText("הטלפון ננעל, אז עצרתי.", "The phone was locked, so I stopped."))
     }
