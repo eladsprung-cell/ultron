@@ -77,7 +77,7 @@ class DictationWindow @Inject constructor(
         // Goes through the action registry, which asks first unless this is a message in an open chat.
         dictation.onSend = {
             dictation.close()
-            wakeWindow.ask(if (AppLanguage.current() == AppLanguage.HEBREW) "אולטרון תשלח" else "Ultron send")
+            wakeWindow.ask(if (AppLanguage.isHebrew()) "אולטרון תשלח" else "Ultron send")
         }
         job = scope.launch {
             launch { settings.settings.map { it.dictationButton }.collect { buttonWanted = it; place(service) } }

@@ -132,7 +132,7 @@ class NotificationActions @Inject constructor(
             val cloud = chosen.values["cloud"] == true
             if (chosen.values["answered"] == true) settings.update { it.copy(alertsToCloud = cloud) }
             val (found, hidden) = pick(null)
-            val language = if (AppLanguage.current() == AppLanguage.HEBREW) Language.HEBREW else Language.ENGLISH
+            val language = if (AppLanguage.isHebrew()) Language.HEBREW else Language.ENGLISH
             val short = if (cloud && found.isNotEmpty()) summarizer.summarize("a list of phone notifications", describe(found, language), language, "Say who wrote what, grouped by app and person, most important first, in at most six short sentences.") else null
             if (short != null) ActionResult.Done(LocalizedText(short, short), isPrivate = true) else tell(found, hidden)
         },
@@ -214,7 +214,8 @@ class SendActions @Inject constructor(
         fun values(to: Recipient) = arguments.values - "app" + mapOf("contact" to to.name, "app" to app.name) + (to.number?.let { mapOf("number" to it) } ?: emptyMap())
         // Tapped Send in the open chat of the Messages tab.
         val clear = arguments.values["in_chat"] == true
-        arguments.textOrNull("number")?.let { return Preparation.Ready(values(Recipient(wanted, it)), question(wanted, app), clear) }
+        // Outside the open chat the number may come from the AI, so the question shows where it really goes.
+        arguments.textOrNull("number")?.let { return Preparation.Ready(values(Recipient(wanted, it)), question(if (clear || wanted == it) wanted else "$wanted ($it)", app), clear) }
         asPhoneNumber(wanted)?.let { return Preparation.Ready(values(Recipient(wanted, it)), question(it, app), clear) }
         val mayRead = device.isGranted(AppPermission.CONTACTS)
         val found = findRecipients(wanted, contacts, mayRead, alerts.now.value.filter { it.app in app.packages })

@@ -96,7 +96,7 @@ class Dictation @Inject constructor(
             mutable.update { it.copy(listening = true) }
             try {
                 val now = settings.current()
-                val fallback = if (AppLanguage.current() == AppLanguage.HEBREW) Language.HEBREW else Language.ENGLISH
+                val fallback = if (AppLanguage.isHebrew()) Language.HEBREW else Language.ENGLISH
                 var quiet = 0
                 // A recognizer that cannot go on by itself is started again after every pause.
                 while (state.value.listening) {

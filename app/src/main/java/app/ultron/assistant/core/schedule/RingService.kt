@@ -134,10 +134,13 @@ class RingService : Service() {
     private fun snooze(minutes: Long) {
         val items = ringing.state.value.items
         stopRinging()
+        // The button shows the time of the last item. When a timer and an alarm ring together, each keeps its own kind of snooze.
+        val mixed = items.map { it.kind == Kind.TIMER }.distinct().size > 1
         scope.launch {
             items.forEach { item ->
-                if (item.kind == Kind.TIMER) scheduler.startTimer(minutes * 60, item.label)
-                else scheduler.find(item.id)?.let { scheduler.snooze(it, minutes) }
+                val wait = if (!mixed) minutes else if (item.kind == Kind.TIMER) 1L else SNOOZE_MINUTES.toLong()
+                if (item.kind == Kind.TIMER) scheduler.startTimer(wait * 60, item.label)
+                else scheduler.find(item.id)?.let { scheduler.snooze(it, wait) }
             }
         }
     }

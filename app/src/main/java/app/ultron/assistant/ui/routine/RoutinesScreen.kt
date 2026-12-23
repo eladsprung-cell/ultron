@@ -1,5 +1,6 @@
 package app.ultron.assistant.ui.routine
 
+import androidx.activity.compose.BackHandler
 import android.Manifest
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothManager
@@ -103,7 +104,8 @@ fun RoutinesScreen(onBack: () -> Unit, openPermissions: () -> Unit, viewModel: R
     val runs by viewModel.runs.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf<Routine?>(null) }
     var deleting by remember { mutableStateOf<Routine?>(null) }
-    editing?.let { return Editor(it, viewModel, openPermissions) { editing = null } }
+    // The system Back closes the editor, like its own arrow, instead of leaving the whole screen.
+    editing?.let { BackHandler { editing = null }; return Editor(it, viewModel, openPermissions) { editing = null } }
     Page(R.string.routines, onBack) {
         Hint(stringResource(R.string.routines_how))
         BigButton(R.string.routine_new) { editing = Routine(name = "", trigger = Trigger(TriggerKind.TIME, LocalTime.of(7, 0)).toJson(), steps = "") }

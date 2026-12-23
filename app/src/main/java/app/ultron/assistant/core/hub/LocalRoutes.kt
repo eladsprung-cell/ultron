@@ -196,7 +196,7 @@ class DemoHome @Inject constructor(private val store: HubStore) : HubRoute {
         )
     }
 
-    override suspend fun devices() = start(AppLanguage.current() == AppLanguage.HEBREW).map { fresh -> changed[fresh.address]?.copy(name = fresh.name, room = fresh.room) ?: fresh }
+    override suspend fun devices() = start(AppLanguage.isHebrew()).map { fresh -> changed[fresh.address]?.copy(name = fresh.name, room = fresh.room) ?: fresh }
 
     override suspend fun run(device: HubDevice, order: Order) {
         if (device.address == "broken") throw HubException(HubProblem.UNREACHABLE)

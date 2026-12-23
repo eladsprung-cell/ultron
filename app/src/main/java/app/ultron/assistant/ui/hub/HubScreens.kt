@@ -1,5 +1,6 @@
 package app.ultron.assistant.ui.hub
 
+import androidx.activity.compose.BackHandler
 import android.graphics.BitmapFactory
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -339,6 +340,7 @@ private fun choices(device: HubDevice): List<Pair<Int, Order>> = buildList {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SceneEditor(scene: HubScene, devices: List<HubDevice>, viewModel: HubViewModel, onDone: (HubScene?) -> Unit) = Page(R.string.hub_scenes, { onDone(null) }) {
+    BackHandler { onDone(null) }
     var name by rememberSaveable { mutableStateOf(scene.name) }
     var steps by remember { mutableStateOf(scene.steps.associate { it.device to it.order }) }
     OutlinedTextField(name, { name = it.take(40) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.hub_scene_name)) }, singleLine = true)

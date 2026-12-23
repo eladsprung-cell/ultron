@@ -16,5 +16,12 @@ enum class AppLanguage(private val tag: String) {
             "en" -> ENGLISH
             else -> SYSTEM
         }
+
+        /** Whether the screens are in Hebrew: the app's own choice, or else the phone's language when it is left on "System". */
+        fun isHebrew(): Boolean = when (current()) {
+            HEBREW -> true
+            ENGLISH -> false
+            SYSTEM -> java.util.Locale.getDefault().language.let { it == "he" || it == "iw" }
+        }
     }
 }

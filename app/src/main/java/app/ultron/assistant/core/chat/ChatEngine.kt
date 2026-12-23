@@ -167,8 +167,9 @@ class ChatEngine @Inject constructor(
     fun propose(text: String) = startAnswer {
         val language = languageOf(text)
         commands.think { parse(text) }.forEach { call ->
-            val asks = actions.find(call.id)?.needsConfirmation == true
-            if (!asks && ask(Question(LocalizedText("לבצע? \"${call.said}\"", "Do this? \"${call.said}\"")), language, speak = false) == null) return@forEach
+            // Always asked here: the registry skips its own question when prepare() calls an action harmless.
+            val said = call.said.ifBlank { text }
+            if (ask(Question(LocalizedText("לבצע? \"$said\"", "Do this? \"$said\"")), language, speak = false) == null) return@forEach
             val reply = runWithQuestions(call.id, call.arguments, language, speak = false)?.let { texts.result(it, language) } ?: Cancelled.inLanguage(language)
             mutableState.update { it.copy(reply = reply, replyIsPrivate = true) }
             chats.add(state.value.conversationId ?: chats.start(call.said).also { id -> mutableState.update { it.copy(conversationId = id) } }, fromUser = false, text = reply, localOnly = true)

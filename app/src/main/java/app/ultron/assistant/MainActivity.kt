@@ -90,6 +90,10 @@ class MainActivity : AppCompatActivity() {
         intent.getStringExtra(EXTRA_OPEN)?.let { intent.removeExtra(EXTRA_OPEN); navigator.open(it) }
         val command = intent.getStringExtra(AndroidRoutineHardware.EXTRA_ASK) ?: return
         intent.removeExtra(AndroidRoutineHardware.EXTRA_ASK)
+        // This activity is exported. Only Ultron's own routine notification knows the token.
+        val token = intent.getStringExtra(AndroidRoutineHardware.EXTRA_TOKEN)
+        intent.removeExtra(AndroidRoutineHardware.EXTRA_TOKEN)
+        if (token == null || token != AndroidRoutineHardware.token(this)) return
         engine.open(null)
         navigator.open("chat")
         engine.propose(command)

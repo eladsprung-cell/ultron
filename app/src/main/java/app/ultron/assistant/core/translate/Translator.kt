@@ -24,7 +24,8 @@ interface Translator { suspend fun translate(text: String, from: Language, to: L
 /** Google's ML Kit. It is free and translates on the phone, so what is said does not leave it. Needs the internet once, for the language files. */
 @Singleton
 class PhoneTranslator @Inject constructor() : Translator {
-    private val ready = mutableMapOf<Pair<Language, Language>, com.google.mlkit.nl.translate.Translator>()
+    // Used from several threads at once (offline chat and model downloads).
+    private val ready = java.util.concurrent.ConcurrentHashMap<Pair<Language, Language>, com.google.mlkit.nl.translate.Translator>()
     private fun Language.code() = if (this == Language.HEBREW) TranslateLanguage.HEBREW else TranslateLanguage.ENGLISH
 
     override suspend fun translate(text: String, from: Language, to: Language): Translated {

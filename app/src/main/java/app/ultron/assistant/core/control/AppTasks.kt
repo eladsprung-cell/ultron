@@ -124,6 +124,12 @@ class AppTasks @Inject constructor(
                 stop.text
             } catch (_: TimeoutCancellationException) {
                 LocalizedText("זה לוקח יותר מדי זמן, אז עצרתי.", "This takes too long, so I stopped.")
+            } catch (cancelled: kotlin.coroutines.cancellation.CancellationException) {
+                throw cancelled
+            } catch (e: Exception) {
+                // Anything else would leave the task window saying "working" forever.
+                app.ultron.assistant.core.ErrorLog.note("task", e)
+                LocalizedText("משהו השתבש, אז עצרתי.", "Something went wrong, so I stopped.")
             }
             mutable.value = TaskState(result = result, worked = worked)
             speaker.say(result.inLanguage(texts.screenLanguage))

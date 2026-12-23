@@ -160,7 +160,7 @@ class WakeService : Service() {
             }
             PAUSE -> wake.togglePause()
         }
-        if (work == null && !start()) {
+        if (work?.isActive != true && !start()) {
             stopSelf()
             return START_NOT_STICKY
         }
@@ -197,8 +197,16 @@ class WakeService : Service() {
                     continue
                 }
                 val now = settingsNow ?: settings.current()
-                val opened = listener.listen(now.wakePhrases, now.wakeSensitivity, events) {
-                    feed?.open == true || pauseReason() == null && sameModels(now, settingsNow)
+                // A model or microphone error must not end the loop for good while the notification still says "listening".
+                val opened = try {
+                    listener.listen(now.wakePhrases, now.wakeSensitivity, events) {
+                        feed?.open == true || pauseReason() == null && sameModels(now, settingsNow)
+                    }
+                } catch (cancelled: kotlin.coroutines.cancellation.CancellationException) {
+                    throw cancelled
+                } catch (e: Exception) {
+                    app.ultron.assistant.core.ErrorLog.note("wake", e)
+                    false
                 }
                 if (!opened) {
                     wake.status.value = wake.status.value.copy(paused = PauseReason.MICROPHONE, listening = false)

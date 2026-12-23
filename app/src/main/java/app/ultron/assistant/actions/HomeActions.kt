@@ -61,7 +61,9 @@ class HomeActions @Inject constructor(private val hub: SmartHub, private val pho
         val sensitive = found.any { it.isSensitive(order) }
         if (sensitive && phone.isLocked() && !phone.unlock()) return rejected("הטלפון נשאר נעול, אז לא עשיתי דבר.", "The phone stayed locked, so I did nothing.")
         if (found.size > 1 && !match.group) {
-            return Preparation.Choose(LocalizedText("לאיזה מכשיר התכוונת?", "Which device?"), found.take(8).map { Choice(hub.nameOf(it) + (it.room?.let { room -> " · $room" } ?: ""), values(listOf(it))) })
+            // A pick runs at once, so a sensitive order names what will happen.
+            val question = if (sensitive) LocalizedText("${verb(order).hebrew}: לאיזה מכשיר?", "${verb(order).english}: which device?") else LocalizedText("לאיזה מכשיר התכוונת?", "Which device?")
+            return Preparation.Choose(question, found.take(8).map { Choice(hub.nameOf(it) + (it.room?.let { room -> " · $room" } ?: ""), values(listOf(it))) })
         }
         val names = found.joinToString(", ", transform = hub::nameOf)
         return Preparation.Ready(values(found), LocalizedText("${verb(order).hebrew}: $names. לבצע?", "${verb(order).english}: $names. Do it?"), harmless = !sensitive)

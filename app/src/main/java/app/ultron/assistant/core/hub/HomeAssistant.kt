@@ -52,7 +52,7 @@ class HomeAssistant @Inject constructor(private val net: HomeNet, private val st
         access = null
         store.change { it.copy(homeAssistant = null) }
         // Also tells the server that the token is over. If it is not reachable, the token is at least gone from the phone.
-        if (address != null && token != null) runCatching { net.http("$address/auth/revoke", body = form("token" to token), type = FORM) }
+        if (address != null && token != null) runCatching { net.http("$address/auth/revoke", body = form("token" to token), type = FORM) }.onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it }
     }
 
     private fun remember(json: JSONObject) {

@@ -98,7 +98,7 @@ class Proactive @Inject constructor(
         var exact = false
         if (set.alertMeetings || set.alertBattery || set.alertFlights) {
             if ((set.alertMeetings || set.alertFlights) && device.isGranted(AppPermission.CALENDAR)) {
-                val events = runCatching { calendar.between(time, time.toLocalDate().plusDays(2).atStartOfDay()) }.getOrDefault(emptyList())
+                val events = runCatching { calendar.between(time, time.toLocalDate().plusDays(2).atStartOfDay()) }.onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it }.getOrDefault(emptyList())
                 if (set.alertMeetings) events.filter { !it.allDay && it.start > time }.forEach { event ->
                     val moment = event.start.minusMinutes(set.meetingMinutes.toLong())
                     if (moment <= time) {

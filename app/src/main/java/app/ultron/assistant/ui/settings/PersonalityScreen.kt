@@ -49,7 +49,7 @@ class PersonalityViewModel @Inject constructor(private val store: SettingsStore,
 @Composable
 fun PersonalityScreen(onBack: () -> Unit, viewModel: PersonalityViewModel = hiltViewModel()) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
-    val hebrew = AppLanguage.current() == AppLanguage.HEBREW
+    val hebrew = AppLanguage.isHebrew()
     Page(R.string.personality, onBack) {
         UltronCore(CoreState.IDLE, Modifier.align(Alignment.CenterHorizontally), size = 170.dp)
         Panel {

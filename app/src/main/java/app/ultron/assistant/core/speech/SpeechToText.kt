@@ -106,6 +106,9 @@ class AndroidSpeechToText @Inject constructor(@param:ApplicationContext private 
             close()
         }
 
+        // "Stop" alone cancels on every way the listening can end, not only in onResults.
+        fun ended(text: String) = if (!options.continuous && isStopWord(text)) SpeechEvent.Cancelled else SpeechEvent.Final(text)
+
         // The recognizer decides by itself when speech ended, and may ignore our setting. This timer
         // makes a shorter setting always work.
         fun restartSilenceTimer() {
@@ -115,7 +118,7 @@ class AndroidSpeechToText @Inject constructor(@param:ApplicationContext private 
                 feed?.close()
                 recognizer?.stopListening()
                 delay(RESULT_WAIT_MILLIS)
-                finish(if (heard.isBlank()) SpeechEvent.Failed(SpeechError.NOTHING_HEARD) else SpeechEvent.Final(heard))
+                finish(if (heard.isBlank()) SpeechEvent.Failed(SpeechError.NOTHING_HEARD) else ended(heard))
             }
         }
 
@@ -148,7 +151,11 @@ class AndroidSpeechToText @Inject constructor(@param:ApplicationContext private 
                         if (text.isNotBlank()) trySend(SpeechEvent.Final(text))
                     }
 
-                    override fun onEndOfSegmentedSession() { close() }
+                    override fun onEndOfSegmentedSession() {
+                        // Words still waiting as a partial were already written live into the field. Keep them.
+                        if (heard.isNotBlank()) trySend(SpeechEvent.Final(heard))
+                        close()
+                    }
 
                     override fun onResults(results: Bundle?) {
                         val text = results.bestText().ifBlank { heard }
@@ -165,7 +172,7 @@ class AndroidSpeechToText @Inject constructor(@param:ApplicationContext private 
                         val languageProblem = error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED ||
                             error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE
                         when {
-                            heard.isNotBlank() -> finish(SpeechEvent.Final(heard))
+                            heard.isNotBlank() -> finish(ended(heard))
                             // Not every recognizer accepts sound from an app. The user can still talk to it directly.
                             feed != null && error != SpeechRecognizer.ERROR_NO_MATCH && error != SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> {
                                 feed?.refused = true

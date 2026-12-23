@@ -1,5 +1,6 @@
 package app.ultron.assistant.ui.profile
 
+import androidx.activity.compose.BackHandler
 import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -165,7 +166,7 @@ fun ProfilesScreen(onBack: () -> Unit, openOffline: () -> Unit, viewModel: Profi
     var name by remember { mutableStateOf("") }
     var deleting by remember { mutableStateOf<Profile?>(null) }
     var agreeing by remember { mutableStateOf<Profile?>(null) }
-    learning?.let { now -> return LearnScreen(state.find(now.person) ?: return viewModel.stopLearning(), now, viewModel) }
+    learning?.let { now -> BackHandler { viewModel.stopLearning() }; return LearnScreen(state.find(now.person) ?: return viewModel.stopLearning(), now, viewModel) }
     Page(R.string.profiles, onBack) {
         Hint(stringResource(R.string.profiles_how))
         Panel {
@@ -274,6 +275,9 @@ class BackupViewModel @Inject constructor(@param:ApplicationContext private val 
     private fun work(block: suspend () -> BackupStep) = viewModelScope.launch {
         step.value = BackupStep.WORKING
         step.value = try { block() } catch (e: IOException) { ErrorLog.note("backup", e); BackupStep.FAILED } catch (e: SecurityException) { ErrorLog.note("backup", e); BackupStep.FAILED }
+        // An empty password or a damaged file must show a failure, not close the app.
+        catch (e: java.security.GeneralSecurityException) { ErrorLog.note("backup", e); BackupStep.FAILED } catch (e: IllegalArgumentException) { ErrorLog.note("backup", e); BackupStep.FAILED }
+        catch (e: org.json.JSONException) { ErrorLog.note("backup", e); BackupStep.FAILED } catch (e: NoSuchElementException) { ErrorLog.note("backup", e); BackupStep.FAILED }
     }
 
     fun save(to: Uri, password: String) = work {
@@ -298,8 +302,8 @@ fun BackupScreen(onBack: () -> Unit, viewModel: BackupViewModel = hiltViewModel(
     val contents by viewModel.contents.collectAsStateWithLifecycle()
     var password by remember { mutableStateOf("") }
     var replacing by remember { mutableStateOf(false) }
-    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { it?.let { to -> viewModel.save(to, password) } }
-    val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let { from -> viewModel.open(from, password) } }
+    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { it?.let { to -> if (password.length >= 8) viewModel.save(to, password) } }
+    val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let { from -> if (password.length >= 8) viewModel.open(from, password) } }
     Page(R.string.backup, onBack) {
         Panel { Text(stringResource(R.string.backup_what)); Hint(stringResource(R.string.backup_not)) }
         Panel {

@@ -29,7 +29,12 @@ class AndroidAlarmClock @Inject constructor(@param:ApplicationContext private va
     private val manager = context.getSystemService(AlarmManager::class.java)
 
     override fun set(item: Scheduled) {
-        if (!manager.canScheduleExactAlarms()) return
+        if (!manager.canScheduleExactAlarms()) {
+            // Without the exact alarm permission it may ring a little late, but it must not stay silent or ring at an old time.
+            manager.cancel(pending(item.id))
+            manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, item.at, pending(item.id))
+            return
+        }
         manager.setAlarmClock(AlarmManager.AlarmClockInfo(item.at, openApp(context)), pending(item.id))
     }
 
