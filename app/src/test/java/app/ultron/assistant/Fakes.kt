@@ -410,3 +410,18 @@ class FakeEarbuds(var name: String? = null) : app.ultron.assistant.core.phone.Ea
     override suspend fun ring() = (name != null).also { rang++ }
     override fun lastSeen() = seen
 }
+
+/** A post office in memory. [read] is everything that the real server could see. */
+class FakeFriendNet(var online: Boolean = true) : app.ultron.assistant.core.friends.FriendNet {
+    val read = mutableListOf<app.ultron.assistant.core.friends.Parcel>()
+    var seconds = 1_790_000_000L
+    override suspend fun put(box: String, body: String) { if (!online) throw java.io.IOException("offline"); read += app.ultron.assistant.core.friends.Parcel("p${read.size}", seconds, box, body) }
+    override suspend fun fetch(boxes: List<String>, since: String): List<app.ultron.assistant.core.friends.Parcel> { if (!online) throw java.io.IOException("offline"); return read.filter { it.box in boxes && it.time >= since.toLong() } }
+    override suspend fun listen(boxes: List<String>, since: String, got: suspend (app.ultron.assistant.core.friends.Parcel) -> Unit) = kotlinx.coroutines.awaitCancellation()
+}
+
+class FakeFriendHardware(var talk: Boolean = true) : app.ultron.assistant.core.friends.FriendHardware {
+    var watch: Pair<Boolean, Boolean>? = null
+    override fun mayTalk() = talk
+    override fun keepWatch(connected: Boolean, look: Boolean) { watch = connected to look }
+}

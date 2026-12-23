@@ -106,6 +106,15 @@ data class UltronSettings(
     val askPictures: Boolean = true,
     /** Learning tasks by watching, and repeating them. */
     val teachTasks: Boolean = true,
+    /** Messages from Ultron to Ultron. Nothing connects before the user adds a friend. */
+    val friends: Boolean = true,
+    val friendsName: String = "",
+    /** Stay connected, so that a message arrives at once. */
+    val friendsFast: Boolean = true,
+    /** Read aloud also when the phone is locked. */
+    val friendsLocked: Boolean = false,
+    /** Links to the user's own apps. */
+    val ownApps: Boolean = true,
     /** Trivia, Truth or Dare and 20 Questions. */
     val games: Boolean = true,
     /** New trivia questions from Gemini. */
@@ -199,6 +208,11 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[ownText(MY_NAME)] = new.myName
             saved[ASK_PICTURES] = new.askPictures
             saved[TEACH_TASKS] = new.teachTasks
+            saved[FRIENDS] = new.friends
+            saved[FRIENDS_NAME] = new.friendsName
+            saved[FRIENDS_FAST] = new.friendsFast
+            saved[FRIENDS_LOCKED] = new.friendsLocked
+            saved[OWN_APPS] = new.ownApps
             saved[GAMES] = new.games
             saved[GAME_AI] = new.gameAi
             saved[TRANSIT] = new.transit
@@ -269,6 +283,11 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             myName = saved[ownText(MY_NAME)] ?: defaults.myName,
             askPictures = saved[ASK_PICTURES] ?: defaults.askPictures,
             teachTasks = saved[TEACH_TASKS] ?: defaults.teachTasks,
+            friends = saved[FRIENDS] ?: defaults.friends,
+            friendsName = saved[FRIENDS_NAME] ?: defaults.friendsName,
+            friendsFast = saved[FRIENDS_FAST] ?: defaults.friendsFast,
+            friendsLocked = saved[FRIENDS_LOCKED] ?: defaults.friendsLocked,
+            ownApps = saved[OWN_APPS] ?: defaults.ownApps,
             games = saved[GAMES] ?: defaults.games,
             gameAi = saved[GAME_AI] ?: defaults.gameAi,
             transit = saved[TRANSIT] ?: defaults.transit,
@@ -300,6 +319,11 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val HELPER_SKIPPED = stringSetPreferencesKey("helper_skipped")
         val ASK_PICTURES = booleanPreferencesKey("ask_pictures")
         val TEACH_TASKS = booleanPreferencesKey("teach_tasks")
+        val FRIENDS = booleanPreferencesKey("friends")
+        val FRIENDS_NAME = stringPreferencesKey("friends_name")
+        val FRIENDS_FAST = booleanPreferencesKey("friends_fast")
+        val FRIENDS_LOCKED = booleanPreferencesKey("friends_locked")
+        val OWN_APPS = booleanPreferencesKey("own_apps")
         val GAMES = booleanPreferencesKey("games")
         val GAME_AI = booleanPreferencesKey("game_ai")
         val TRANSIT = booleanPreferencesKey("transit")

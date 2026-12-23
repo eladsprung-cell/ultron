@@ -401,3 +401,19 @@ Nothing here was checked on a phone or a real ride yet. Sources, measurements an
 | Taxis | limited | Gett with the destination, Yango only opened. The user orders |
 | Scooters and parking payment | limited | Only opens Lime, Bird, Pango or Cello if installed |
 | Where I parked, and a reminder to stop paying | working | Existing actions. The reminder is a normal reminder |
+
+## Stage 19 - Friends, games and my apps (1.6.0)
+
+Nothing here was checked on a phone yet. Tested with two pretend phones (`FriendLinkTest`), a pretend server (`NtfyNetTest`), pretend apps (`OwnAppsTest`) and written games (`GameHostTest`). Comparison, encryption and limits: `docs/FRIENDS.md`.
+
+| Feature | Status | Notes |
+|---|---|---|
+| "Tell Dani's Ultron I'm outside", with a question first | working | `core/friends/`, through ntfy.sh. Not tried on the real server |
+| Connect with a QR code or 12 letters, both agree, same number on both phones | working | Google's scanner reads the QR code, so Ultron needs no camera permission |
+| End-to-end encryption | working | Google Tink. The server gets only locked bytes |
+| Read aloud / only show / off, and when to be silent | working | All cases tested |
+| Reaching a sleeping phone | limited | With a small permanent notification. Without it, about every 15 minutes or later |
+| Sent / arrived / read aloud | working | "Read aloud" means that the voice finished, not that a person listened |
+| Disconnect, block, limits, no repeats | working | |
+| Trivia, Truth or Dare, 20 Questions, by voice | working | `core/game/`. Without internet. New trivia questions from Gemini are optional |
+| Links to my own apps | limited | Works after each app was updated with its prompt in `docs/MY_APPS.md`. The Vault is only opened |

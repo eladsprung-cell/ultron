@@ -59,7 +59,8 @@ class CommandEngine @Inject constructor() {
         if (PARKED.containsMatchIn(text)) match(text, now, emptySet())?.takeIf { it.call.id == "parking_save" }?.let { return Found(it.call.also { call -> call.said = text }, splittable = false) }
         MemoryCommandParser.parse(text)?.let { return Found(it, splittable = false) }
         val match = match(text, now, emptySet()) ?: return null
-        return Found(match.call.also { it.said = text }, match.splittable)
+        // "Open my game and start it" is one request: "it" is no app.
+        return Found(match.call.also { it.said = text }, match.splittable && match.call.id != "own_app_start")
     }
 
     private fun match(text: String, now: LocalDateTime, skip: Set<String>): Grammar.Match? {
@@ -99,8 +100,8 @@ class CommandEngine @Inject constructor() {
     }
 
     private companion object {
-        val WORD_FOR_WORD = setOf("message_send", "message_reply", "voice_note_send", "email_write", "screen_type", "say_text", "translate", "share_text", "send_text", "spell_word", "web_search", "youtube_search", "music_search", "calendar_add")
-        val FILES = listOf("phone", "sound", "time", "lists", "messages", "control", "saved", "helper", "teach", "transit", "games", "info", "home", "offline", "routines", "handy")
+        val WORD_FOR_WORD = setOf("message_send", "friend_send", "message_reply", "voice_note_send", "email_write", "screen_type", "say_text", "translate", "share_text", "send_text", "spell_word", "web_search", "youtube_search", "music_search", "own_app_play", "own_app_search", "calendar_add")
+        val FILES = listOf("phone", "sound", "time", "lists", "messages", "control", "saved", "helper", "teach", "transit", "games", "info", "home", "offline", "routines", "handy", "ownapps", "friends")
 
         /** Between two commands: "and", "then", a comma, or a Hebrew ו at the start of a word. */
         val JOINT = Regex("""\s*(?:,|;|\.)\s+(?:and |then |and then |ואז |אחר כך )?|\s+(?:and then|and|then|ואז|ואחר כך)\s+|\s+ו(?=[א-ת]{3})""", RegexOption.IGNORE_CASE)

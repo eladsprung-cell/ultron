@@ -59,6 +59,11 @@
         android:required="false" />
 
     <queries>
+        <!-- The user's own apps, see docs/MY_APPS.md. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="ultron-app" />
+        </intent>
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>
@@ -334,6 +339,17 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Runs the routines that the user made, and waits for the charger or battery level that starts them" />
         </service>
+        <service
+            android:name=".core.friends.FriendService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Waits for encrypted messages from the friends that the user connected" />
+        </service>
+        <receiver
+            android:name=".core.friends.FriendReceiver"
+            android:exported="false" />
         <service
             android:name=".core.transit.RideService"
             android:exported="false"

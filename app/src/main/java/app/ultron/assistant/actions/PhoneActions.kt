@@ -38,7 +38,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.delay
 
-private val NotOpened = failed("הטלפון לא נתן לפתוח את זה.", "The phone did not let me open that.")
+internal val NotOpened = failed("הטלפון לא נתן לפתוח את זה.", "The phone did not let me open that.")
 
 /** Apps, settings pages and Ultron's own screens. */
 class AppActions @Inject constructor(

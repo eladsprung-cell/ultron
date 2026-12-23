@@ -129,7 +129,7 @@ internal val ALL_SCREENS = listOf(
     CHAT_MAIN, CHAT_HISTORY, CHAT_CAPABILITIES, Tab.MESSAGES.route, HUB_MAIN, HUB_CONNECT, HUB_SCENES, Tab.LISTS.route, SettingsRoute.MAIN, SettingsRoute.BRAIN, SettingsRoute.OFFLINE,
     SettingsRoute.HEARING_TEST, SettingsRoute.VOICE, SettingsRoute.PERSONALITY, SettingsRoute.ROUTINES, SettingsRoute.PROACTIVE, SettingsRoute.PROFILES, SettingsRoute.BACKUP, SettingsRoute.FEEDBACK, SettingsRoute.PHONE_TEST, SettingsRoute.WAKE,
     SettingsRoute.DICTATION, SettingsRoute.LOCK, SettingsRoute.INFO, SettingsRoute.TRANSLATE, SettingsRoute.CONTROL, SettingsRoute.CONTROL_TESTS, SettingsRoute.ALERTS, SettingsRoute.MEMORY,
-    SettingsRoute.PRIVACY, SettingsRoute.PERMISSIONS, SettingsRoute.GUIDE, SettingsRoute.UPDATES, SettingsRoute.CORE, SettingsRoute.EXTRAS, SettingsRoute.HELPER, "taught", "transit", "games", SAVED, LOOK, CATCH_UP,
+    SettingsRoute.PRIVACY, SettingsRoute.PERMISSIONS, SettingsRoute.GUIDE, SettingsRoute.UPDATES, SettingsRoute.CORE, SettingsRoute.EXTRAS, SettingsRoute.HELPER, "taught", "transit", "games", "friends", SAVED, LOOK, CATCH_UP,
 )
 
 @Composable
@@ -219,6 +219,7 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
                 composable(SettingsRoute.PERMISSIONS) { PermissionsScreen(back) }
                 composable(SettingsRoute.GUIDE) { GuideScreen(back) }
                 composable(SettingsRoute.UPDATES) { UpdatesScreen(back) }
+                composable("friends") { app.ultron.assistant.ui.friends.FriendsScreen(back) }
                 composable("games") { app.ultron.assistant.ui.game.GamesScreen(back) }
                 composable("transit") { app.ultron.assistant.ui.transit.TransitScreen(back) }
                 composable("taught") { app.ultron.assistant.ui.teach.TaughtScreen(back) }

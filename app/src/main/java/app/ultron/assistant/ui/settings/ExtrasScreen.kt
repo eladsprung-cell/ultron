@@ -48,6 +48,11 @@ fun ExtrasScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: Assistan
             BigButton(R.string.transit_title, enabled = settings.transit) { open("transit") }
         }
         Panel {
+            SwitchRow(R.string.friends_title, R.string.friends_on_note, settings.friends) { on -> viewModel.change { it.copy(friends = on) } }
+            BigButton(R.string.friends_title, enabled = settings.friends) { open("friends") }
+        }
+        Panel { SwitchRow(R.string.extras_own, R.string.extras_own_note, settings.ownApps) { on -> viewModel.change { it.copy(ownApps = on) } } }
+        Panel {
             SwitchRow(R.string.extras_games, R.string.extras_games_note, settings.games) { on -> viewModel.change { it.copy(games = on) } }
             BigButton(R.string.games_title, enabled = settings.games) { open("games") }
         }

@@ -7,7 +7,7 @@ plugins {
 }
 
 // The one place to change the version. 0.<stage + 1>.<fix>; stage 12 becomes 1.0.0.
-val appVersion = "1.5.0"
+val appVersion = "1.6.0"
 val (major, minor, patch) = appVersion.split(".").map(String::toInt)
 
 // The permanent signing key is passed in by GitHub Actions. It is never stored in this repo.
@@ -113,6 +113,9 @@ dependencies {
     implementation(libs.androidx.work)
     implementation(libs.litertlm)
     implementation(libs.play.location)
+    implementation(libs.play.code.scanner)
+    implementation(libs.tink)
+    implementation(libs.zxing)
     implementation(libs.mlkit.translate)
     implementation(libs.mlkit.text)
     implementation(libs.okhttp)

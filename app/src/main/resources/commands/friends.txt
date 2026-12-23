@@ -1,0 +1,16 @@
+# Messages between two Ultrons. The format is explained in Grammar.kt.
+let say2 = (תגיד|תגידי|תאמר|תאמרי|תמסור|תמסרי|תשלח|תשלחי)
+
+[friend_send]
+en tell {friend:name} ultron [that] {message:text}
+en (send|write) [a message] to {friend:name} ultron (saying|that says|that) {message:text}
+en (say|send) to {friend:name} ultron {message:text}
+he <say2> לאולטרון של {friend:name} ש{message:text}
+he <say2> [הודעה] לאולטרון של {friend:name} {message:text}
+
+[friends_open]
+en (open|show) [my] [ultron] friends
+en (connect|add) (a friend|another ultron|a friend's ultron)
+en (show|read) [the] messages from [my] friends' ultrons
+he (תפתח|תפתחי|פתח|פתחי|תראה|תראי|הצג|הציגי) [לי] [את] (החברים|החברים שלי)
+he (תחבר|תחברי|חבר|חברי|תוסיף|תוסיפי) (חבר חדש|אולטרון של חבר|אולטרון אחר)

@@ -4,7 +4,7 @@ A running list. Finished items are removed.
 
 ## Decisions
 
-- **GitHub builds are blocked** ("recent account payments have failed or your spending limit needs to be increased"). Versions 1.3.0, 1.4.0 and 1.5.0 are written but cannot be published until this is solved. Free choices: wait for the monthly reset (recommended), or make the `ultron` repository public after its history is checked. Do not add a card.
+- **GitHub builds are blocked** ("recent account payments have failed or your spending limit needs to be increased"). Versions 1.3.0 to 1.6.0 are written but cannot be published until this is solved. Free choices: wait for the monthly reset (recommended), or make the `ultron` repository public after its history is checked. Do not add a card.
 
 ## To look up
 
@@ -33,6 +33,17 @@ Version 1.5.0 (not published yet):
 
 - Compare the next bus with the sign at the stop.
 - Try "get off here" on a ride you know. Do not rely on it the first time.
+
+Version 1.6.0 (not published yet), together with one friend who installs it too:
+
+- Connect in Settings > Friends, and compare the number on both phones.
+- Send a message each way, also after the screen was off for 10 minutes.
+- Play trivia with two people.
+- Update שירינוש with its prompt from `docs/MY_APPS.md`, and say "play (a song) in שירינוש".
+
+## Work in your other repositories
+
+- Paste the prompts from `docs/MY_APPS.md` into שירינוש, FreeMusicPlayer and the two runner games.
 
 ## Approvals
 

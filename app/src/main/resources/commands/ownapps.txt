@@ -1,0 +1,17 @@
+# The user's own apps. The format is explained in Grammar.kt.
+let oplay = (תנגן|תנגני|נגן|נגני|תשמיע|תשמיעי|השמע|השמיעי|תפעיל|תפעילי)
+let ofind = (חפש|חפשי|תחפש|תחפשי|מצא|מצאי|תמצא|תמצאי)
+
+[own_app_play]
+en (play|put on) {query:text} (in|on|with|using) {app:name}
+he <oplay> [לי] [את] {query:text} ב{app:name}
+
+[own_app_search]
+en (search for|search|find|look for) {query:text} in {app:name}
+he <ofind> [לי] [את] {query:text} ב{app:name}
+
+[own_app_start]
+en (open|start|play|launch) [my] (runner|running) game [and start [it|playing]]
+he (תפתח|תפתחי|פתח|פתחי|תפעיל|תפעילי) [לי] את משחק הריצה [שלי] [ותתחיל|ותתחילי|ותפעיל|ותפעילי]
+en (open|launch) {app:name} and (start|start playing|start the game|start it)
+he (תפתח|תפתחי|פתח|פתחי) [לי] [את] {app:name} (ותתחיל|ותתחילי) [לשחק|את המשחק]

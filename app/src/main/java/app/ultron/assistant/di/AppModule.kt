@@ -173,6 +173,8 @@ interface ActionsModule {
     @Binds @IntoSet fun teach(group: TeachActions): ActionGroup
     @Binds @IntoSet fun transit(group: app.ultron.assistant.actions.TransitActions): ActionGroup
     @Binds @IntoSet fun games(group: app.ultron.assistant.actions.GameActions): ActionGroup
+    @Binds @IntoSet fun friends(group: app.ultron.assistant.actions.FriendActions): ActionGroup
+    @Binds @IntoSet fun ownApps(group: app.ultron.assistant.actions.OwnAppActions): ActionGroup
     @Binds @IntoSet fun helper(group: HelperActions): ActionGroup
     @Binds @IntoSet fun people(group: PeopleActions): ActionGroup
 
@@ -223,6 +225,8 @@ interface ServicesModule {
     @Binds fun ownerCheck(impl: AndroidOwnerCheck): OwnerCheck
     @Binds fun routineHardware(impl: AndroidRoutineHardware): RoutineHardware
     @Binds fun transitHardware(impl: app.ultron.assistant.core.transit.AndroidTransitHardware): app.ultron.assistant.core.transit.TransitHardware
+    @Binds fun friendNet(impl: app.ultron.assistant.core.friends.NtfyNet): app.ultron.assistant.core.friends.FriendNet
+    @Binds @Singleton fun friendHardware(impl: app.ultron.assistant.core.friends.AndroidFriendHardware): app.ultron.assistant.core.friends.FriendHardware
     @Binds fun addressFinder(impl: app.ultron.assistant.core.transit.AndroidAddressFinder): app.ultron.assistant.core.transit.AddressFinder
     @Binds fun liveBuses(impl: app.ultron.assistant.core.transit.StrideBuses): app.ultron.assistant.core.transit.LiveBuses
     @Binds fun alertBox(impl: AndroidAlertBox): AlertBox
@@ -267,5 +271,6 @@ object StorageModule {
     fun settings(@ApplicationContext context: Context): DataStore<Preferences> =
         PreferenceDataStoreFactory.create { context.preferencesDataStoreFile("settings") }
 
+    @Provides @Named("ntfy") fun ntfyUrl(): String = "https://ntfy.sh"
     @Provides @Named("gemini") fun geminiUrl(): String = "https://generativelanguage.googleapis.com"
 }
