@@ -509,6 +509,17 @@ class FakeCallPhone(@Volatile var rings: Boolean = false, var worn: Boolean = fa
     override fun decline(): Boolean? { done += "decline"; rings = false; return true }
 }
 
+class FakeTones(var own: List<app.ultron.assistant.core.phone.Tone> = emptyList(), var music: List<app.ultron.assistant.core.phone.Tone> = emptyList()) : app.ultron.assistant.core.phone.Tones {
+    val done = mutableListOf<String>()
+    override suspend fun own(kind: app.ultron.assistant.core.phone.ToneKind) = own
+    override suspend fun songs() = music
+    override fun mayReadSongs() = true
+    override fun mayWrite() = true
+    override fun mayWriteContacts() = true
+    override suspend fun set(kind: app.ultron.assistant.core.phone.ToneKind, uri: String): Boolean { done += "$kind $uri"; return true }
+    override suspend fun setFor(contact: String, uri: String): Boolean { done += "$contact $uri"; return true }
+}
+
 class FakeCallHistory(var calls: List<app.ultron.assistant.core.calls.PastCall> = emptyList()) : app.ultron.assistant.core.calls.CallHistory {
     override suspend fun since(millis: Long) = calls.filter { it.at >= millis }.sortedByDescending { it.at }
 }

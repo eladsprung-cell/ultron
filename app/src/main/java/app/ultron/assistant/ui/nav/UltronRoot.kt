@@ -185,6 +185,7 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
                         openHistory = { nav.navigate(CHAT_HISTORY) { launchSingleTop = true } },
                         openPermissions = { nav.navigate(SettingsRoute.PERMISSIONS) { launchSingleTop = true } },
                         openCamera = { nav.navigate(LOOK) { launchSingleTop = true } },
+                        open = { route -> nav.navigate(route) { launchSingleTop = true } },
                     )
                 }
                 composable(CHAT_CAPABILITIES) { CapabilitiesScreen(onBack = { nav.popBackStack() }) }

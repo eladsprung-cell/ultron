@@ -41,6 +41,7 @@ enum class AppPermission(
         if (android.os.Build.VERSION.SDK_INT >= 34) listOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
         else if (android.os.Build.VERSION.SDK_INT >= 33) listOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO) else listOf(Manifest.permission.READ_EXTERNAL_STORAGE),
     ),
+    MUSIC(12, R.string.perm_music_title, R.string.perm_music_reason, listOf(if (android.os.Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_AUDIO else Manifest.permission.READ_EXTERNAL_STORAGE)),
     LOCAL_NETWORK(9, R.string.perm_network_title, R.string.perm_network_reason, listOf("android.permission.ACCESS_LOCAL_NETWORK")),
 }
 

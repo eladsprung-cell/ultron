@@ -24,7 +24,7 @@ class ActionPicker @Inject constructor(private val engine: CommandEngine, privat
     /** With [most] a part of a longer request gets its own share, so that its words do not compete with the other parts. */
     fun pick(messages: List<String>, most: Int = MOST): List<ActionDefinition> {
         // Only the user's own sentence can teach words. The AI may have read a message or a screen.
-        val all = registry.definitions.filter { it.id != "shortcut_create" && it.id != "if_then_create" }
+        val all = registry.definitions.filter { it.id != "shortcut_create" && it.id != "if_then_create" && it.id != "later_add" }
         val scores = HashMap<String, Double>()
         messages.flatMap(::words).toSet().forEach { word ->
             // A word that fits few actions says more than "the" or "on".

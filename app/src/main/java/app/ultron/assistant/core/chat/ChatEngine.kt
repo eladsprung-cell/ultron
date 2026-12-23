@@ -605,13 +605,16 @@ class ChatEngine @Inject constructor(
         speak: Boolean,
         byUser: Boolean = false,
         alwaysConfirm: Boolean = false,
-    ): ActionResult? = when (val result = actions.run(id, arguments, byUser, alwaysConfirm = alwaysConfirm)) {
+    ): ActionResult? = settle(actions.run(id, arguments, byUser, alwaysConfirm = alwaysConfirm), language, speak)
+
+    /** An answer can lead to one more question: a chosen idea may be a call, and a call asks first. */
+    private suspend fun settle(result: ActionResult, language: Language, speak: Boolean, depth: Int = 0): ActionResult? = if (depth > 3) result else when (result) {
         is ActionResult.ConfirmationRequired ->
-            ask(Question(result.pending.question), language, speak)?.let { actions.confirm(result.pending) }
+            ask(Question(result.pending.question), language, speak)?.let { settle(actions.confirm(result.pending), language, speak, depth + 1) }
         is ActionResult.ChoiceRequired -> {
             val options = result.pending.options
             ask(Question(result.pending.question, options.map { it.label }), language, speak)
-                ?.let { actions.choose(result.pending, options[it]) }
+                ?.let { settle(actions.choose(result.pending, options[it]), language, speak, depth + 1) }
         }
         else -> result
     }

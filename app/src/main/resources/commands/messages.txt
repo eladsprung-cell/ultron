@@ -82,12 +82,14 @@ he (תנקה|תנקי|נקה|נקי|תמחק|תמחקי|מחק|תסיר|תסיר
 [message_send]
 en (send|write) [a] [text] message to {contact:name} (saying|that says|that) {message:text}
 en (text|message) {contact:name} (saying|that) {message:text}
+en (send|write) {contact:name} a [text] message (saying|that says|that) {message:text}
 en tell {contact:name} that {message:text}
 he <tell> [הודעה] ל{contact:name} ש{message:text}
 he (תגיד|תגידי|תאמר|תאמרי|להגיד) ל{contact:name} ש{message:text}
 -> app=whatsapp
 en (send|write) [a] (whatsapp|whatsapp message|whats app|whats app message) to {contact:name} (saying|that says|that) {message:text}
 en whatsapp {contact:name} (saying|that) {message:text}
+en (send|write) {contact:name} a (whatsapp|whatsapp message|whats app|whats app message) (saying|that says|that) {message:text}
 he <tell> [הודעת|הודעה ב] (וואטסאפ|ווטסאפ|וואצאפ) ל{contact:name} ש{message:text}
 he <tell> ל{contact:name} (בוואטסאפ|בווטסאפ|בוואצאפ) ש{message:text}
 -> app=sms

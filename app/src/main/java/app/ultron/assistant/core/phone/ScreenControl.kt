@@ -145,6 +145,7 @@ class UltronAccessibilityService : AccessibilityService() {
     @Inject lateinit var floating: app.ultron.assistant.ui.core.FloatingCore
     @Inject lateinit var glow: app.ultron.assistant.ui.core.EdgeGlow
     @Inject lateinit var apps: dagger.Lazy<app.ultron.assistant.core.mind.AppWatch>
+    @Inject lateinit var trail: dagger.Lazy<AppTrail>
     @Inject lateinit var notes: NoteWindow
     @Inject lateinit var tasks: TaskWindow
     @Inject lateinit var saved: app.ultron.assistant.ui.saved.SavedWindow
@@ -166,6 +167,7 @@ class UltronAccessibilityService : AccessibilityService() {
         teach.attach(this)
         taught.begin()
         scope.launch { apps.get().watch(control.changes) }
+        scope.launch { trail.get().watch(control.changes) { control.root?.packageName?.toString() } }
         // After a restart, this connection is what lets the wake word come back without a tap.
         scope.launch { if (settings.current().wakeOn) wake.start() }
     }

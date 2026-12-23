@@ -77,11 +77,12 @@ import app.ultron.assistant.ui.core.corePlay
 import app.ultron.assistant.ui.lists.screenLanguage
 
 @Composable
-fun ChatScreen(openHistory: () -> Unit, openPermissions: () -> Unit, openCamera: () -> Unit, viewModel: ChatViewModel = hiltViewModel()) {
+fun ChatScreen(openHistory: () -> Unit, openPermissions: () -> Unit, openCamera: () -> Unit, open: (String) -> Unit = {}, viewModel: ChatViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val speaking by viewModel.speaking.collectAsStateWithLifecycle()
     val messages by viewModel.messages.collectAsStateWithLifecycle()
     val looks by viewModel.looks.collectAsStateWithLifecycle()
+    val hud by viewModel.hud.collectAsStateWithLifecycle()
     val context = LocalContext.current
     // Listening without the permission shows the explanation, so typing always stays possible.
     val askForMicrophone = rememberLauncherForActivityResult(RequestPermission()) { viewModel.listen() }
@@ -96,7 +97,7 @@ fun ChatScreen(openHistory: () -> Unit, openPermissions: () -> Unit, openCamera:
     Column(Modifier.fillMaxSize().imePadding()) {
         TopRow(openHistory) { viewModel.open(null) }
         if (messages.isEmpty() && state.answer == null) {
-            Welcome(state.core(speaking), tapCore)
+            if (hud) Hud(viewModel.desk, viewModel::send, open) { Core(state.core(speaking), 170, tapCore) } else Welcome(state.core(speaking), tapCore)
         } else {
             Conversation(messages, state.answer, busy, viewModel::retry, viewModel::search.takeIf { viewModel.canSearch })
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {

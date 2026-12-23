@@ -72,6 +72,8 @@ data class IfThen(
     val until: Long = 0, val last: Long = 0, val done: Boolean = false,
 ) {
     val samePerson get() = toName.isNotEmpty() && toName == who
+    /** "In 10 minutes turn off the lights." It has a switch of its own. */
+    val later get() = kind == WhenKind.TIME.name && command.isNotEmpty() && text.isEmpty()
     fun live(now: Long) = !done && (until == 0L || now <= until)
 
     /** The exact rule: the trigger, who gets what, the exact words, and when it ends. */
@@ -237,7 +239,7 @@ class IfThens @Inject constructor(
     suspend fun allNow() = dao.allNow().filter { it.profile == profile.id.value && live(it) }
 
     fun begin() {
-        scope.launch { settings.settings.map { it.ifThen }.distinctUntilChanged().collect { on -> commands.ifThen = on; routines.get().arm() } }
+        scope.launch { settings.settings.map { it.ifThen to it.laterOn }.distinctUntilChanged().collect { (on, _) -> commands.ifThen = on; routines.get().arm() } }
         scope.launch { driving.on.collect { on -> if (on) waiting(WhenKind.DRIVING).forEach { fire(it) } } }
     }
 
@@ -254,7 +256,17 @@ class IfThens @Inject constructor(
         return dao.allNow().filter { it.kind == WhenKind.OTHER.name && live(it) }.map(::routine)
     }
     /** When each rule with a time is due. One that the phone slept through is not sent late. */
-    internal suspend fun times(): Map<Long, Long> = if (!settings.current().ifThen) emptyMap() else dao.allNow().filter { it.kind == WhenKind.TIME.name && it.time > now.millis() }.associate { -it.id to it.time }
+    internal suspend fun times(): Map<Long, Long> {
+        val set = settings.current(); val time = now.millis()
+        val all = dao.allNow().filter { it.kind == WhenKind.TIME.name && on(it, set) }
+        // A command that is late by minutes, as after a restart, is still done. A later one is not, and the user hears about it.
+        all.filter { it.later && it.time + LATE < time }.forEach { rule ->
+            dao.update(rule.copy(done = true))
+            if (rule.profile == profile.id.value) hardware.tell(routine(rule), LocalizedText("לא ביצעתי, כי הטלפון היה כבוי או במצב ילדים: ${rule.command}", "Not done, because the phone was off or in Kids Mode: ${rule.command}").inLanguage(texts.screenLanguage), null)
+        }
+        return all.filter { it.time > time || it.later && it.time + LATE >= time }.associate { -it.id to maxOf(it.time, time + 2_000) }
+    }
+    private fun on(rule: IfThen, set: app.ultron.assistant.core.settings.UltronSettings) = if (rule.later) set.laterOn else set.ifThen
     internal suspend fun find(id: Long): Routine? = dao.find(-id)?.takeIf { !it.done }?.let(::routine)
     private fun routine(rule: IfThen) = Routine(-rule.id, (rule.toName.ifEmpty { rule.command }), rule.trigger.ifEmpty { Trigger(TriggerKind.TIME).toJson() }, rule.command)
     internal suspend fun fire(routine: Routine) { dao.find(-routine.id)?.let { fire(it) } }
@@ -296,7 +308,7 @@ class IfThens @Inject constructor(
 
     private suspend fun fire(old: IfThen, drove: Boolean = driving.on.value, alert: Alert? = null) {
         // Kids Mode, or someone else has the phone now.
-        if (gate.kids || !settings.current().ifThen || old.profile != profile.id.value || old.driving && !drove) return
+        if (gate.kids || !on(old, settings.current()) || old.profile != profile.id.value || old.driving && !drove) return
         val rule = lock.withLock {
             val fresh = dao.find(old.id) ?: return
             val time = now.millis()
@@ -332,6 +344,8 @@ class IfThens @Inject constructor(
 
     companion object {
         const val GAP = 10 * 60_000L
+        /** After this it is too late to do a command. */
+        const val LATE = 15 * 60_000L
         /** An old message that is still on the phone is not news. */
         private const val FRESH = 2 * 60_000L
     }

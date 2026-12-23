@@ -65,6 +65,10 @@ fun PrivacyScreen(onBack: () -> Unit, viewModel: AssistantViewModel = hiltViewMo
         Section(R.string.callname_title, R.string.privacy_callname)
         Section(R.string.guesses_title, R.string.privacy_guesses)
         Section(R.string.shake_title, R.string.privacy_shake)
+        Section(R.string.gifts_title, R.string.privacy_gifts) { SwitchRow(R.string.gifts_cloud, R.string.gifts_cloud_note, settings.giftsToCloud) { on -> viewModel.change { it.copy(giftsToCloud = on) } } }
+        Section(R.string.bored_title, R.string.privacy_bored)
+        Section(R.string.later_title, R.string.privacy_later)
+        Section(R.string.trail_title, R.string.privacy_trail)
         Section(R.string.sleep_title, R.string.privacy_sleep)
         Section(R.string.myplace_title, R.string.privacy_myplace)
         Section(R.string.events_title, R.string.privacy_events)

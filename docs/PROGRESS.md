@@ -639,3 +639,17 @@ Nothing here was tried on a phone. All of it is **built but not tested yet**: it
 | What he calls me | working | Built but not tested yet. For each personality. In Kids Mode only a name a parent typed |
 | Shake to talk | limited | Built but not tested yet. Android gives no sensor in the background unless something keeps Ultron running. Jogging with the screen on may start it |
 | Flip to quiet | working | Built but not tested yet. It never touches a call |
+
+## Stage 33 - Ideas, gifts, a dashboard, delayed commands, ringtones, switching apps (2.13.0, not released)
+
+Nothing here was tried on a phone. All of it is **built but not tested yet**: it compiles, and the tests, lint, the pictures of the screens and the signed APK are still open. Quick checks on the computer: the new sentences reach the right command, and the everyday offline sentences did not change.
+
+| Feature | Status | Notes |
+|---|---|---|
+| I'm bored | working | Built but not tested yet. Three ideas from memories, notes, habits, the list of calls and Ultron's games. A call still asks |
+| Gift ideas | working | Built but not tested yet. A small list on the phone, or Gemini when that is allowed in Privacy. Prices are estimates of the AI, and nobody looks in a shop |
+| Dashboard main screen | working | Built but not tested yet. Shown in a new chat. How smooth it is was not measured |
+| Commands with a delay | working | Built but not tested yet. Up to 30 days ahead and 20 at a time. After a restart a command that is up to 15 minutes late is still done, and for a later one the user is told |
+| Ringtones by voice | limited | Built but not tested yet. Only sounds and songs that are files on the phone. A song in Spotify or YouTube is not a file. A Galaxy with two SIM cards may keep a separate ringtone for the second one |
+| Back to an app, previous app | working | Built but not tested yet |
+| Next app | limited | Built but not tested yet. Android has no such button, so Ultron remembers the last ten apps while the switch is on |

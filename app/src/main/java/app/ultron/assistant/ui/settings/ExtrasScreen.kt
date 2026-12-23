@@ -165,6 +165,12 @@ fun ExtrasScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: Assistan
             SwitchRow(R.string.flip_title, R.string.flip_note, settings.flipQuiet) { on -> viewModel.change { it.copy(flipQuiet = on) } }
             SwitchRow(R.string.callname_title, R.string.callname_note, settings.callNames) { on -> viewModel.change { it.copy(callNames = on) } }
             if (settings.callNames) CallNameFields()
+            SwitchRow(R.string.later_title, R.string.later_note, settings.laterOn) { on -> viewModel.change { it.copy(laterOn = on) } }
+            SwitchRow(R.string.hud_title, R.string.hud_note, settings.hudOn) { on -> viewModel.change { it.copy(hudOn = on) } }
+            SwitchRow(R.string.bored_title, R.string.bored_note, settings.boredOn) { on -> viewModel.change { it.copy(boredOn = on) } }
+            SwitchRow(R.string.gifts_title, R.string.gifts_note, settings.giftsOn) { on -> viewModel.change { it.copy(giftsOn = on) } }
+            SwitchRow(R.string.tones_title, R.string.tones_note, settings.tonesOn) { on -> viewModel.change { it.copy(tonesOn = on) } }
+            SwitchRow(R.string.trail_title, R.string.trail_note, settings.trailOn) { on -> viewModel.change { it.copy(trailOn = on) } }
             SwitchRow(R.string.sleep_title, R.string.sleep_note, settings.sleepTimer) { on -> viewModel.change { it.copy(sleepTimer = on) } }
             SwitchRow(R.string.myplace_title, R.string.myplace_note, settings.sendPlace) { on -> viewModel.change { it.copy(sendPlace = on) } }
             SwitchRow(R.string.pair_title, R.string.pair_note, settings.sideBySide) { on -> viewModel.change { it.copy(sideBySide = on) } }

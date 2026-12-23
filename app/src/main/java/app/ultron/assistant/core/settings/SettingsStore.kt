@@ -238,6 +238,13 @@ data class UltronSettings(
     val personaNames: String = "",
     val keptDates: String = "",
     val kidNames: String = "",
+    val boredOn: Boolean = false,
+    val giftsOn: Boolean = false,
+    val giftsToCloud: Boolean = false,
+    val hudOn: Boolean = false,
+    val laterOn: Boolean = false,
+    val tonesOn: Boolean = false,
+    val trailOn: Boolean = false,
     val filesVoice: Boolean = false,
     /** Month and day, such as "03-05". */
     val birthday: String? = null,
@@ -461,6 +468,13 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[ownText(CALL_NAME)] = new.callName
             saved[ownText(PERSONA_NAMES)] = new.personaNames
             saved[ownText(KEPT_DATES)] = new.keptDates
+            saved[BORED_ON] = new.boredOn
+            saved[GIFTS_ON] = new.giftsOn
+            saved[GIFTS_TO_CLOUD] = new.giftsToCloud
+            saved[HUD_ON] = new.hudOn
+            saved[LATER_ON] = new.laterOn
+            saved[TONES_ON] = new.tonesOn
+            saved[TRAIL_ON] = new.trailOn
             saved[FILES_VOICE] = new.filesVoice
             put(ownText(BIRTHDAY), new.birthday)
             saved[SOUNDS] = new.sounds
@@ -657,6 +671,13 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             callName = saved[ownText(CALL_NAME)] ?: defaults.callName,
             personaNames = saved[ownText(PERSONA_NAMES)] ?: defaults.personaNames,
             keptDates = saved[ownText(KEPT_DATES)] ?: defaults.keptDates,
+            boredOn = saved[BORED_ON] ?: defaults.boredOn,
+            giftsOn = saved[GIFTS_ON] ?: defaults.giftsOn,
+            giftsToCloud = saved[GIFTS_TO_CLOUD] ?: defaults.giftsToCloud,
+            hudOn = saved[HUD_ON] ?: defaults.hudOn,
+            laterOn = saved[LATER_ON] ?: defaults.laterOn,
+            tonesOn = saved[TONES_ON] ?: defaults.tonesOn,
+            trailOn = saved[TRAIL_ON] ?: defaults.trailOn,
             filesVoice = saved[FILES_VOICE] ?: defaults.filesVoice,
             celebrations = saved[CELEBRATIONS] ?: defaults.celebrations,
             birthday = saved[ownText(BIRTHDAY)],
@@ -806,6 +827,13 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val PERSONA_NAMES = stringPreferencesKey("persona_names")
         val KEPT_DATES = stringPreferencesKey("kept_dates")
         val KID_NAMES = stringPreferencesKey("kid_names")
+        val BORED_ON = booleanPreferencesKey("bored_on")
+        val GIFTS_ON = booleanPreferencesKey("gifts_on")
+        val GIFTS_TO_CLOUD = booleanPreferencesKey("gifts_to_cloud")
+        val HUD_ON = booleanPreferencesKey("hud_on")
+        val LATER_ON = booleanPreferencesKey("later_on")
+        val TONES_ON = booleanPreferencesKey("tones_on")
+        val TRAIL_ON = booleanPreferencesKey("trail_on")
         val FILES_VOICE = booleanPreferencesKey("files_voice")
         val CELEBRATIONS = booleanPreferencesKey("celebrations")
         val BIRTHDAY = stringPreferencesKey("birthday")

@@ -74,3 +74,8 @@ he איך אני (מחבר|מחברת|מפעיל|מפעילה|מגדיר|מגד�
 he מה (אתה|את) (יכול|יכולה|יודע|יודעת) לעשות עם {what:text}
 he למה (אתה|את) לא {what:text}
 he (תסביר|תסבירי) [לי] על {what:text} שלך
+
+[later_cancel]
+en cancel {about:text}
+en (dont|do not|don't) {about:text} (after all|anymore)
+he (תבטל|תבטלי|בטל|בטלי) את {about:text}

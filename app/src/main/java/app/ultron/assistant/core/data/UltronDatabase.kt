@@ -75,6 +75,10 @@ interface ChatDao {
     @Query("SELECT * FROM Message WHERE conversationId = :id ORDER BY id")
     suspend fun messagesNow(id: Long): List<Message>
 
+    /** The last thing this person said or typed. */
+    @Query("SELECT Message.text FROM Message JOIN Conversation ON Conversation.id = Message.conversationId WHERE Message.fromUser AND Conversation.profile = :profile ORDER BY Message.id DESC LIMIT 1")
+    suspend fun lastSaid(profile: Int): String?
+
     @Query("UPDATE Message SET localOnly = 0 WHERE id = :id")
     suspend fun shareWithCloud(id: Long)
 

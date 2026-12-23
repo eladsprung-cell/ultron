@@ -1,6 +1,7 @@
 package app.ultron.assistant.core.command
 
 import app.ultron.assistant.core.routine.IfThenParser
+import app.ultron.assistant.core.routine.LaterParser
 import app.ultron.assistant.core.handy.Sums
 import app.ultron.assistant.core.routine.RoutineParser
 import app.ultron.assistant.core.action.ActionCall
@@ -116,6 +117,8 @@ class CommandEngine @Inject constructor() {
     private fun one(text: String, now: LocalDateTime): Found? {
         (taught(text) ?: abilities(text))?.let { return Found(it, splittable = false) }
         IfThenParser.read(text, now, all = ifThen) { commands(it, now).isNotEmpty() }?.let { return Found(ActionCall("if_then_create", mapOf("rule" to text)).also { call -> call.said = text }, splittable = false) }
+        // "Set an alarm for tomorrow at 8" and "stop the music in 30 minutes" have commands of their own.
+        if (match(text, now, emptySet())?.call?.let { LaterParser.isTimed(it.id) } != true) LaterParser.read(text, now) { commands(it, now) }?.let { return Found(ActionCall("later_add", mapOf("said" to text)).also { call -> call.said = text }, splittable = false) }
         // "Remember where I parked" saves the place itself. Any other "remember" is a memory.
         if (PARKED.containsMatchIn(text)) match(text, now, emptySet())?.takeIf { it.call.id == "parking_save" }?.let { return Found(it.call.also { call -> call.said = text }, splittable = false) }
         if (BIRTHDAY.containsMatchIn(text)) match(text, now, emptySet())?.takeIf { it.call.id.startsWith("birthday_") }?.let { return Found(it.call.also { call -> call.said = text }, splittable = false) }
@@ -170,7 +173,7 @@ class CommandEngine @Inject constructor() {
         const val MOST_LETTERS = 1_500; const val MOST_WORDS = 150; const val MOST_LOOSE = 7
         val WORD_FOR_WORD = setOf("contact_save", "message_send", "message_invite", "friend_send", "message_reply", "voice_note_send", "email_write", "screen_type", "say_text", "translate", "share_text", "send_text", "spell_word", "web_search", "youtube_search", "day_plan", "name_say", "note_add", "app_search", "music_search", "own_app_play", "own_app_search", "calendar_add")
         private val YEARLY = Regex("birthday|anniversary|יום ה?הולדת|יום ה?(?:שנה|נישואים|נישואין)", RegexOption.IGNORE_CASE)
-        val FILES = listOf("moment", "evening", "day", "phone", "sound", "time", "general", "shabbat", "drive", "switches", "mind", "lists", "messages", "control", "saved", "helper", "teach", "transit", "games", "info", "home", "offline", "routines", "handy", "ownapps", "friends", "notes", "later", "ask")
+        val FILES = listOf("tones", "moment", "evening", "day", "phone", "sound", "time", "general", "shabbat", "drive", "switches", "mind", "lists", "messages", "control", "saved", "helper", "teach", "transit", "games", "info", "home", "offline", "routines", "handy", "ownapps", "friends", "notes", "later", "ask")
 
         /** Between two commands: "and", "then", a comma, or a Hebrew ו at the start of a word. */
         val JOINT = Regex("""\s*(?:,|;|\.)\s+(?:and |then |and then |ואז |אחר כך )?|\s+(?:and then|and|then|ואז|ואחר כך)\s+|\s+ו(?=[א-ת]{3})""", RegexOption.IGNORE_CASE)

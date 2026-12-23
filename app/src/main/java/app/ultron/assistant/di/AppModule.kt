@@ -192,6 +192,9 @@ interface ActionsModule {
     @Binds @IntoSet fun levelActions(group: app.ultron.assistant.actions.LevelActions): ActionGroup
     @Binds @IntoSet fun practiceActions(group: app.ultron.assistant.actions.PracticeActions): ActionGroup
     @Binds @IntoSet fun nearbyActions(group: app.ultron.assistant.actions.NearbyActions): ActionGroup
+    @Binds @IntoSet fun waitingActions(group: app.ultron.assistant.actions.WaitingActions): ActionGroup
+    @Binds @IntoSet fun toneActions(group: app.ultron.assistant.actions.ToneActions): ActionGroup
+    @Binds @IntoSet fun leisureActions(group: app.ultron.assistant.actions.LeisureActions): ActionGroup
     @Binds @IntoSet fun askActions(group: app.ultron.assistant.actions.AskActions): ActionGroup
     @Binds @IntoSet fun momentActions(group: app.ultron.assistant.actions.MomentActions): ActionGroup
     @Binds @IntoSet fun eveningActions(group: app.ultron.assistant.actions.EveningActions): ActionGroup
@@ -260,6 +263,7 @@ interface ServicesModule {
     @Binds fun routineHardware(impl: AndroidRoutineHardware): RoutineHardware
     @Binds fun transitHardware(impl: app.ultron.assistant.core.transit.AndroidTransitHardware): app.ultron.assistant.core.transit.TransitHardware
     @Binds fun friendNet(impl: app.ultron.assistant.core.friends.NtfyNet): app.ultron.assistant.core.friends.FriendNet
+    @Binds fun tones(impl: app.ultron.assistant.core.phone.AndroidTones): app.ultron.assistant.core.phone.Tones
     @Binds fun callHistory(impl: app.ultron.assistant.core.calls.AndroidCallHistory): app.ultron.assistant.core.calls.CallHistory
     @Binds @Singleton fun callPhone(impl: app.ultron.assistant.core.calls.AndroidCallPhone): app.ultron.assistant.core.calls.CallPhone
     @Binds @Singleton fun friendHardware(impl: app.ultron.assistant.core.friends.AndroidFriendHardware): app.ultron.assistant.core.friends.FriendHardware

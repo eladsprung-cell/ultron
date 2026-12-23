@@ -134,6 +134,13 @@ Version 2.12.0, when it is published:
 - Feel the four vibrations in Smart extras. Run two timers and touch a ring.
 - Say "call me boss". Shake the phone twice, then walk with it. Flip it while he talks, and while an alarm rings.
 
+Version 2.13.0, when it is published:
+
+- Say "I'm bored" and pick the second idea. Ask for a gift idea for someone he knows something about.
+- Turn on the dashboard and open a new chat. Touch every tile.
+- Say "in 2 minutes turn off the lights" and lock the phone.
+- Set a ringtone for a contact. Say "previous app" and "next app".
+
 ## Work in your other repositories
 
 - Paste the prompts from `docs/MY_APPS.md` into שירינוש, FreeMusicPlayer and the two runner games.

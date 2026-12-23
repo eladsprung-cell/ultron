@@ -26,12 +26,16 @@ class ChatViewModel @Inject constructor(
     private val engine: ChatEngine,
     private val chats: ChatRepository,
     settings: app.ultron.assistant.core.settings.SettingsStore,
+    val desk: HudDesk,
 ) : ViewModel() {
     val state: StateFlow<ChatState> = engine.state
     val speaking: StateFlow<Boolean> = engine.speaking
     val spoken get() = engine.spoken
     /** Whether the camera button is there. */
     val looks = settings.settings.map { it.askPictures }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    /** The dashboard instead of the greeting. */
+    val hud = settings.settings.map { it.hudOn }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     val messages: StateFlow<List<Message>> = engine.state.map { it.conversationId }.distinctUntilChanged()
         .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else chats.messages(id) }

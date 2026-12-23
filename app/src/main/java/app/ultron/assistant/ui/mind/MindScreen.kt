@@ -270,7 +270,7 @@ private fun Knows(viewModel: MindViewModel, open: (String) -> Unit) {
             if (one.route.isNotEmpty()) OutlinedButton({ open(one.route) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.mind_change)) }
         }
     }
-    if (!viewModel.kids) answers?.let { now -> Rules(viewModel, now.ifThen, open); Writes(viewModel, now.writeLikeMe, open); PickedUp(viewModel, now.growing, open); Noticed(viewModel, now.habits, now.askHow, open) }
+    if (!viewModel.kids) answers?.let { now -> Rules(viewModel, now.ifThen || now.laterOn, open); Writes(viewModel, now.writeLikeMe, open); PickedUp(viewModel, now.growing, open); Noticed(viewModel, now.habits, now.askHow, open) }
     if (!viewModel.kids) answers?.let { now ->
         Panel {
             Text(stringResource(R.string.mind_answers), style = MaterialTheme.typography.titleMedium)

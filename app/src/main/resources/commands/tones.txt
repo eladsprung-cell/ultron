@@ -1,0 +1,85 @@
+# Ringtones, and going from app to app. Read before the smart home and the music, because "set" and "put on" are open there.
+
+[ringtone_set]
+-> kind=ringtone, song=this
+en (set|make|use|put) this [song|track] [as|to] [my|the|a] ringtone
+en (set|make|use) (the song that is playing|the current song) [as|to] [my|the] ringtone
+he (תשים|תשימי|שים|שימי|תגדיר|תגדירי|הגדר|הגדירי|תעשה|תעשי|תהפוך|תהפכי) את השיר הזה (כרינגטון|לרינגטון|כצלצול|לצלצול|בתור צלצול|בתור רינגטון)
+-> kind=ringtone
+en (set|change|make) [my|the] ringtone to {song:text}
+en (set|use|make) {song:text} as [my|the] ringtone
+en (change|set) [my|the] ringtone
+he (תשים|תשימי|שים|שימי|תגדיר|תגדירי|הגדר|הגדירי) את {song:text} (כרינגטון|כצלצול|בתור צלצול|בתור רינגטון)
+he (תחליף|תחליפי|תשנה|תשני|החלף|החליפי|שנה|שני) את (הצלצול|הרינגטון) [שלי]
+he (תחליף|תחליפי|תשנה|תשני|החלף|החליפי|שנה|שני) את (הצלצול|הרינגטון) [שלי] ל{song:text}
+-> kind=notification
+en (set|change|make) [my|the] notification (sound|tone|ringtone) to {song:text}
+en (change|set) [my|the] notification (sound|tone|ringtone)
+en (set|use) {song:text} as [my|the] notification (sound|tone)
+he (תחליף|תחליפי|תשנה|תשני|החלף|החליפי|שנה|שני) את (צליל ההתראות|צליל ההתראה|הצליל של ההתראות)
+he (תחליף|תחליפי|תשנה|תשני|החלף|החליפי|שנה|שני) את (צליל ההתראות|צליל ההתראה|הצליל של ההתראות) ל{song:text}
+-> kind=ringtone, song=this
+en (set|use|make) this [song] [as] [a|the] ringtone for {contact:name}
+en (set|use|make) this [song] [as] {contact:name}s ringtone
+he (תשים|תשימי|שים|שימי|תגדיר|תגדירי) את השיר הזה (כרינגטון|כצלצול|בתור צלצול|בתור רינגטון) (של|עבור|בשביל) {contact:name}
+he (תשים|תשימי|שים|שימי|תגדיר|תגדירי) את השיר הזה (כרינגטון|כצלצול|בתור צלצול|בתור רינגטון) ל{contact:name}
+-> kind=ringtone
+en (set|choose|pick|change) [a|the] ringtone for {contact:name}
+en (set|choose|pick|change) {contact:name}s ringtone
+en (set|use|make) {song:text} as [a|the] ringtone for {contact:name}
+en (set|change) [a|the] ringtone for {contact:name} to {song:text}
+he (תגדיר|תגדירי|תשים|תשימי|תבחר|תבחרי|שים|שימי|הגדר|הגדירי) (צלצול|רינגטון) ל{contact:name}
+he (תגדיר|תגדירי|תשים|תשימי|תבחר|תבחרי|שים|שימי|הגדר|הגדירי) (צלצול|רינגטון) (עבור|בשביל) {contact:name}
+he (תשים|תשימי|שים|שימי|תגדיר|תגדירי) את {song:text} (כרינגטון|כצלצול|בתור צלצול|בתור רינגטון) של {contact:name}
+
+[previous_app]
+en (previous|last) app
+en [go] back to [the] (previous|last) app
+en go one app back
+he (האפליקציה|אפליקציה) (הקודמת|קודמת)
+he (תחזור|תחזרי|חזור|חזרי) אפליקציה [אחת] [אחורה]
+
+[app_next]
+en [go to] [the] next app
+en go one app forward
+he (תעבור|תעברי|עבור|עברי) לאפליקציה הבאה
+he (אפליקציה הבאה|האפליקציה הבאה)
+
+[app_back]
+en [go|take me|bring me] back to {app:name}
+en (return|get back) to {app:name}
+he (תחזור|תחזרי|חזור|חזרי|תחזיר אותי|תחזירי אותי|נחזור|בוא נחזור|בואי נחזור) ל{app:name}
+
+[bored]
+en (i am|im|i'm) [so|really|very] bored
+en what [can|should] i do now
+en (give me|suggest) something [fun] to do
+he [ממש|כל כך|נורא] משעמם לי [ממש|נורא]
+he (אני משועמם|אני משועממת)
+he מה (אפשר|כדאי|אני יכול|אני יכולה) לעשות עכשיו
+he (תציע|תציעי) לי משהו לעשות
+
+[gift_ideas]
+en [give me|suggest] [some|a] (gift|present) (idea|ideas) for {person:name}
+en [give me|suggest] [some|a] (gift|present) (idea|ideas) for {person:name} (up to|under|for up to|below|for) {budget:number} [shekel|shekels|nis|₪]
+en [give me|suggest] [some|a] (gift|present) (idea|ideas) for {person:name}s birthday
+en [give me|suggest] [some|a] (gift|present) (idea|ideas) for {person:name}s birthday (up to|under|for up to|below|for) {budget:number} [shekel|shekels|nis|₪]
+en what (should|can|could|do) i (get|buy|give) {person:name} for (his|her|their|the) birthday
+en what (gift|present) (should|can|could|do) i (get|buy|give) {person:name}
+he [תן לי|תני לי|תציע|תציעי] [לי] (רעיון|רעיונות) למתנה ל{person:name}
+he [תן לי|תני לי|תציע|תציעי] [לי] (רעיון|רעיונות) למתנה ל{person:name} עד {budget:number} [שקל|שקלים|ש"ח|₪]
+he [תן לי|תני לי|תציע|תציעי] [לי] (רעיון|רעיונות) למתנה ליום ההולדת של {person:name}
+he [תן לי|תני לי|תציע|תציעי] [לי] (רעיון|רעיונות) למתנה ליום ההולדת של {person:name} עד {budget:number} [שקל|שקלים|ש"ח|₪]
+he מה (לקנות|להביא|לתת) ל{person:name} ליום ההולדת
+he מה (לקנות|להביא|לתת) ל{person:name} במתנה
+
+[later_list]
+en (what is|whats|what's) scheduled [for] [today|later|me]
+en (what|which) commands are (waiting|scheduled)
+en (show|list) [me] [the|my] (scheduled|waiting) commands
+he מה (מתוזמן|מחכה|מתוכנן לביצוע) [אצלך]
+he (אילו|איזה|אלו) פקודות (מחכות|מתוזמנות)
+
+[later_cancel]
+en (cancel|delete|remove) [all] [the|my] (scheduled|waiting) commands
+he (תבטל|תבטלי|בטל|בטלי|תמחק|תמחקי|מחק|מחקי) את [כל] הפקודות (המתוזמנות|שמחכות)
