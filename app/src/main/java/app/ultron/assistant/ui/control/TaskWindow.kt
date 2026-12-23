@@ -1,5 +1,6 @@
 package app.ultron.assistant.ui.control
 
+import kotlinx.coroutines.flow.collectLatest
 import android.view.Gravity
 import android.view.WindowManager
 import androidx.compose.foundation.background
@@ -84,7 +85,8 @@ class TaskWindow @Inject constructor(
                 }
             }
             launch {
-                numbers.shown.collect { view ->
+                // collectLatest: new numbers within 30 seconds must replace the old ones, not wait and then be hidden.
+                numbers.shown.collectLatest { view ->
                     labels?.close()
                     labels = view?.let { Overlay(service, type, Gravity.TOP or Gravity.LEFT, wholeScreen = true, onOutsideTouch = numbers::hide) { NumberLabels(it) } }
                     // Numbers of an old screen would only confuse.

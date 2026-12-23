@@ -157,6 +157,15 @@ class InfoTest {
         assertTrue(registry.run("calendar_delete", mapOf("event" to "gym"), byUser = true).english().startsWith("This event repeats"))
     }
 
+    @Test fun `a pick from the calendar list never offers a repeating event`() = runTest {
+        // "m" matches Team meeting, Team lunch and the repeating Gym. A pick runs at once, so Gym must not be offered.
+        val choice = registry.run("calendar_delete", mapOf("event" to "m"), byUser = true) as ActionResult.ChoiceRequired
+        assertEquals(listOf(2.0, 3.0), choice.pending.options.map { (it.arguments["id"] as Number).toDouble() })
+        registry.choose(choice.pending, choice.pending.options.first())
+        assertNull(calendar.all.find { it.id == 2L })
+        assertEquals(1, calendar.all.count { it.id == 4L })
+    }
+
     @Test fun `adding needs a yes from the AI, and whole days are recognized`() = runTest {
         assertTrue(registry.run("calendar_add", mapOf("title" to "Party", "time" to "tomorrow at 20:00")) is ActionResult.ConfirmationRequired)
         assertTrue(registry.run("calendar_add", mapOf("title" to "Trip", "time" to "tomorrow"), byUser = true) is ActionResult.Done)

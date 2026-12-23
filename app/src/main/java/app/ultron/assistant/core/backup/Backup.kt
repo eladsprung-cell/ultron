@@ -107,10 +107,31 @@ class Backup @Inject constructor(
             val json = JSONObject(text)
             if (json.getInt("version") != 1) return@withContext null
             fun count(name: String) = json.getJSONArray(name).length()
+            verify(json)
             BackupContents(json.getString("date"), count("memories"), count("lists"), count("items"), count("routines"), count("places"), count("people") - 2, json.getJSONObject("settings").length(), json)
         } catch (_: JSONException) {
             null
+        } catch (_: IllegalArgumentException) {
+            // A profile kind this version does not know, for example from a newer version.
+            null
         }
+    }
+
+    /**
+     * Reads every field that [restore] reads, before anything on the phone is deleted. A file from a newer
+     * version or a damaged one then fails here, and not halfway through a restore that already deleted.
+     */
+    private fun verify(json: JSONObject) {
+        fun all(name: String) = json.getJSONArray(name).let { list -> List(list.length()) { list.getJSONObject(it) } }
+        all("people").forEach { ProfileKind.valueOf(it.getString("kind")); it.getInt("id"); it.getString("name") }
+        all("memories").forEach { it.getString("text"); it.getLong("at"); it.getInt("profile") }
+        if (json.has("saved")) all("saved").forEach { one -> listOf("title", "text", "app", "appName").forEach { one.getString(it) }; one.getLong("at"); one.getInt("profile") }
+        if (json.has("taught")) all("taught").forEach { it.getString("name"); it.getString("steps"); it.getBoolean("approved") }
+        json.getJSONArray("lists").let { names -> repeat(names.length()) { names.getString(it) } }
+        all("items").forEach { it.getString("list"); it.getString("text"); it.getBoolean("done") }
+        all("routines").forEach { it.getString("name"); it.getString("trigger"); it.getString("steps"); it.getBoolean("on") }
+        PlaceBook.read(json.getJSONArray("places").toString())
+        json.getJSONObject("settings").let { settings -> settings.keys().forEach { settings.getJSONObject(it) } }
     }
 
     /** [replace] deletes what is on the phone first. Otherwise only what is missing is added, and settings stay. */
@@ -172,6 +193,7 @@ class Backup @Inject constructor(
     }
 
     private fun put(saved: androidx.datastore.preferences.core.MutablePreferences, name: String, value: JSONObject) {
+        if (!value.keys().hasNext()) return
         when (value.keys().next()) {
             "Boolean" -> saved[booleanPreferencesKey(name)] = value.getBoolean("Boolean")
             "Integer" -> saved[intPreferencesKey(name)] = value.getInt("Integer")

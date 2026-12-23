@@ -5,6 +5,8 @@ let play = (תנגן|תנגני|נגן|נגני|תשמיע|תשמיעי|תפעי
 let go = (נווט|נווטי|תנווט|תנווטי|לנווט|קח אותי|קחי אותי|תיקח אותי|תיקחי אותי)
 
 [weather]
+en is it raining [now|outside]
+he יורד גשם [עכשיו|בחוץ]
 en (give|tell|show) me the weather
 en (whats|what is|how is|hows) the weather [like] [today|now|outside]
 en (whats|what is|how is|hows) the weather [like] in {city:text}
@@ -90,6 +92,9 @@ he (תתחיל|תתחילי|התחל|התחילי|תפתח|תפתחי|פתח|פ�
 he (שיחה מתורגמת|מצב תרגום)
 
 [calendar_read]
+en what do i have [on|for] {day:when}
+en (whats|what is) (on|for) [my] {day:when}
+he מה יש לי {day:when}
 en (whats|what is) (on|in) my (calendar|schedule|agenda) [today]
 en (whats|what is) (on|in) my (calendar|schedule|agenda) [for|on] {day:when}
 en (do i have|what are my) (meetings|events|appointments) [today]

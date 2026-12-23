@@ -33,3 +33,21 @@ take_screenshot: take a screenshot | screenshot | צלם מסך | תצלם מס�
 open_camera: take a picture | take a photo | take a selfie | open camera | תצלם תמונה | תפתח מצלמה | סלפי
 call_contact: call mom | call dani | phone dad | ring mom | תתקשר לאמא | תתקשרי לדני | חייג לאבא
 calculate/percent_of: 5 plus 3 | what's 12 times 7 | how much is 15 percent of 200 | כמה זה 5 ועוד 3 | כמה זה 12 כפול 7 | 7*8
+open_settings: settings | dark mode | turn on dark mode | turn on battery saver | power saving mode | הגדרות | מצב כהה | תפעיל מצב כהה | חיסכון בסוללה | תפעיל חיסכון בסוללה | תכבה מיקום
+auto_rotate: rotate the screen | auto rotate off | סיבוב מסך | תסובב את המסך
+go_home: close this app | תסגור את האפליקציה
+alarm_list: what alarms do i have | איזה שעונים יש לי
+ring_stop: תעצור את השעון
+calendar_read: what do i have today | what do i have tomorrow | מה יש לי היום | מה יש לי מחר
+calendar_next: whats next on my calendar
+list_remove: remove milk from the list | תמחק חלב מהרשימה | תוריד חלב מהרשימה
+list_clear: clear the list | תרוקן את הרשימה
+reminder_list: תראה תזכורות
+open_notifications: תראה התראות
+notifications_dismiss: תנקה התראות
+messages_missed: read notifications | תקריא התראות
+music_previous: go back a song
+volume_down: volume down a bit | music down a bit
+volume_unmute: תבטל השתקה
+ringer_mode: mute the ringer | ringer to vibrate
+random_number: number between 1 and 10 | מספר בין 1 ל-10

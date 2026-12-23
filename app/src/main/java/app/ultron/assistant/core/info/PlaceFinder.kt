@@ -34,6 +34,6 @@ class AndroidPlaceFinder @Inject constructor(@param:ApplicationContext private v
                     manager.getCurrentLocation(provider, stop, context.mainExecutor) { if (waiting.isActive) waiting.resume(it) }
                 }
             }
-        }.getOrNull()?.let { Place("", it.latitude, it.longitude) }
+        }.onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it }.getOrNull()?.let { Place("", it.latitude, it.longitude) }
     }
 }

@@ -68,6 +68,8 @@ he (תטיל|תטילי|הטל|הטילי|תזרוק|תזרקי|זרוק|זרק�
 he (תטיל|תטילי|הטל|הטילי|תזרוק|תזרקי|זרוק|זרקי) [לי] {dice:number} קוביות
 
 [random_number]
+en [random] number between {from:number} and {to:number}
+he מספר (בין |מ){from:number} (ל|עד ){to:number}
 en (pick|choose|give me|say) a [random] number (between|from) {from:number} (and|to) {to:number}
 en random number (between|from) {from:number} (and|to) {to:number}
 he (תבחר|תבחרי|בחר|בחרי|תן לי|תני לי|תגריל|תגרילי) מספר [אקראי] (בין |מ){from:number} (ל|עד |ועד ){to:number}
@@ -622,6 +624,7 @@ en remind me (about|of) {name:name} at {to:time} instead
 he (<change>|תדחה|תדחי|דחה|דחי) [את] (התזכורת|תזכורת) (על |של ){name:name} ל{to:time}
 
 [calendar_next]
+en (whats|what is) next (on|in) my (calendar|schedule|agenda)
 en (whats|what is|when is) my next (event|meeting|appointment)
 en next (event|meeting|appointment)
 en what (do i have|comes) next [in my calendar]

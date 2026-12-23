@@ -36,7 +36,9 @@ class CalendarActions @Inject constructor(private val box: CalendarBox, private 
         val now = scheduler.localNow()
         val wanted = arguments.numberOrNull("id")?.toLong()
         val name = arguments.text("event")
-        val found = box.between(now, now.plusDays(90)).filter { if (wanted != null) it.id == wanted else it.title.contains(name, ignoreCase = true) }.distinctBy { it.id }
+        val matching = box.between(now, now.plusDays(90)).filter { if (wanted != null) it.id == wanted else it.title.contains(name, ignoreCase = true) }.distinctBy { it.id }
+        // A pick from the list runs at once, so only events that may be changed are offered.
+        val found = if (matching.size > 1) matching.filter { !it.repeats && it.canChange }.ifEmpty { listOf(matching.first()) } else matching
         val event = found.singleOrNull() ?: return if (found.isEmpty()) rejected("לא מצאתי ביומן אירוע כזה ב-90 הימים הקרובים.", "I found no such event in the next 90 days.")
         else Preparation.Choose(LocalizedText("איזה אירוע?", "Which event?"), found.take(5).map { one ->
             val at = moment(one.start)
@@ -49,7 +51,7 @@ class CalendarActions @Inject constructor(private val box: CalendarBox, private 
 
     private suspend fun chosen(arguments: Arguments): CalendarEvent? {
         val now = scheduler.localNow()
-        return box.between(now, now.plusDays(90)).find { it.id == arguments.number("id").toLong() }
+        return box.between(now, now.plusDays(90)).find { it.id == arguments.number("id").toLong() && !it.repeats && it.canChange }
     }
 
     private val gone = failed("האירוע כבר לא ביומן.", "The event is no longer in the calendar.")
@@ -104,8 +106,9 @@ class CalendarActions @Inject constructor(private val box: CalendarBox, private 
         action(
             "calendar_move", "הזזת אירוע", "Moves an event to another time", event, text("time", "לאיזו שעה", "The new day and time"), id, permissions = needed, unlock = true, confirm = true,
             prepare = { arguments ->
-                val at = time(arguments.text("time"))
-                if (at == null) rejected("לא הבנתי לאיזו שעה.", "I did not understand the new time.") else find(arguments) { LocalizedText("להזיז את \"${it.title}\" מ${moment(it.start).hebrew} ל${moment(at).hebrew}?", "Move \"${it.title}\" from ${moment(it.start).english} to ${moment(at).english}?") }
+                val at = time(arguments.text("time"))?.withNano(0)
+                // The exact time is kept, so a yes a moment later moves it to the time in the question.
+                if (at == null) rejected("לא הבנתי לאיזו שעה.", "I did not understand the new time.") else find(Arguments(arguments.values + ("time" to at.toString()))) { LocalizedText("להזיז את \"${it.title}\" מ${moment(it.start).hebrew} ל${moment(at).hebrew}?", "Move \"${it.title}\" from ${moment(it.start).english} to ${moment(at).english}?") }
             },
         ) { arguments -> val it = chosen(arguments) ?: return@action gone; if (box.move(it, time(arguments.text("time"))!!)) done("הזזתי.", "Moved.") else refused },
         action(

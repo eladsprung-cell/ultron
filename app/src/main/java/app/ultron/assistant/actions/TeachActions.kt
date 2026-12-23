@@ -75,6 +75,11 @@ class TeachActions @Inject constructor(
             },
         ) { chosen ->
             val task = chosen.task() ?: return@action failed("המשימה כבר לא קיימת.", "The task no longer exists.")
+            // A task picked from a list never went through prepare's checks, so they are repeated here.
+            if (!settings.current().teachTasks) return@action failed("הלימוד כבוי: הגדרות > תוספות חכמות.", "Teaching is off: Settings > Smart extras.")
+            if (!task.approved) return@action failed("המשימה הזאת הגיעה ממישהו אחר. קודם קוראים את הצעדים ומאשרים: הגדרות > משימות שלימדת.", "This task came from someone else. First read its steps and approve it: Settings > Taught tasks.")
+            if (task.parts.size > 1) return@action failed("במשימה הזאת יש כמה חלקים שמשתנים. מפעילים אותה מהמסך שלה.", "This task has several parts that change. Start it from its screen.")
+            if (task.parts.size == 1 && chosen.textOrNull("part") == null) return@action failed("חסר ${task.parts[0]}. אומרים למשל: ${task.name} ל...", "The ${task.parts[0]} is missing. Say for example: ${task.name} to ...")
             tasks.runTaught(task, task.parts.associateWith { chosen.textOrNull("part").orEmpty() })
             ActionResult.Done(LocalizedText("על זה.", "On it."))
         },

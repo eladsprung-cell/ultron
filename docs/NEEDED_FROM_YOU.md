@@ -4,7 +4,7 @@ A running list. Finished items are removed.
 
 ## Decisions
 
-- **GitHub builds are blocked** ("recent account payments have failed or your spending limit needs to be increased"). Versions 1.3.0 to 1.6.0 are written but cannot be published until this is solved. You chose not to wait. Recommended: make the `ultron` repository public, because builds of public repositories are free. Its whole history was checked and has no keys, passwords or personal details. Everyone will be able to read the code. Do not add a card.
+- **GitHub builds are blocked** ("recent account payments have failed or your spending limit needs to be increased"). Versions 1.3.0 to 1.6.0 are written but cannot be published until this is solved. You agreed to make the `ultron` repository public, because builds of public repositories are free. Claude is not allowed to change that setting, so it is your click: GitHub > ultron > Settings > General > Danger Zone > Change visibility > Public. The history and the build logs were checked and have no keys or passwords. Do not add a card.
 
 ## To look up
 

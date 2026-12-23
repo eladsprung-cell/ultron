@@ -28,6 +28,7 @@ en (next|next one)
 he (הבא|הבאה|דלג|דלגי|תדלג|תדלגי)
 
 [music_previous]
+en go back (a|one) song
 en previous
 he (הקודם|הקודמת)
 

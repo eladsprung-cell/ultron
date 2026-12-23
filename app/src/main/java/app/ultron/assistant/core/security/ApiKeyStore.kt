@@ -40,6 +40,9 @@ class KeystoreSecretBox @Inject constructor() : SecretBox {
         String(cipher.doFinal(data))
     } catch (_: GeneralSecurityException) {
         null
+    } catch (_: RuntimeException) {
+        // A damaged value (no ":" or bad Base64) or a Keystore glitch means "no key", as the doc promises.
+        null
     }
 
     private fun key(): SecretKey {

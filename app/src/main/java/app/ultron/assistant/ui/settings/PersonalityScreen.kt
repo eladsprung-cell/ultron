@@ -67,7 +67,7 @@ fun PersonalityScreen(onBack: () -> Unit, viewModel: PersonalityViewModel = hilt
 @Composable
 internal fun Characters(viewModel: PersonalityViewModel = hiltViewModel()) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
-    val hebrew = AppLanguage.current() == AppLanguage.HEBREW
+    val hebrew = AppLanguage.isHebrew()
     Column(Modifier.selectableGroup()) {
         Personality.entries.forEach { who ->
             val (note, line) = when (who) {

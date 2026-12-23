@@ -36,16 +36,22 @@ he (תפתח|תפתחי|פתח|פתחי) מצלמת (וידאו|וידיאו)
 
 [open_settings]
 -> page=main
+en settings
+he [ה]הגדרות
 en (open|show|go to) [the] [phone|system|android] settings
 he (תפתח|תפתחי|תפתחו|פתח|פתחי|לפתוח) [לי] [את] [ה]הגדרות
 he (תפתח|תפתחי|פתח|פתחי) את הגדרות (הטלפון|המכשיר|המערכת)
 -> page=display
+en [turn on|turn off|switch on|switch off|enable|disable] [the] (dark mode|light mode|night light|blue light filter)
+he [תדליק|תדליקי|תפעיל|תפעילי|הפעל|הפעילי|תכבה|תכבי|כבה|כבי|תעבור ל|תעברי ל] [את ](מצב כהה|מצב בהיר|מסנן אור כחול)
 en (open|show|go to) [the] (display|screen) settings
 he (תפתח|תפתחי|פתח|פתחי) [את] הגדרות [ה](תצוגה|מסך)
 -> page=sound
 en (open|show|go to) [the] (sound|volume|audio) settings
 he (תפתח|תפתחי|פתח|פתחי) [את] הגדרות [ה](צליל|סאונד|שמע|צלילים)
 -> page=battery
+en [turn on|turn off|switch on|switch off|enable|disable] [the] (battery saver|power saving|power saving mode|power saver)
+he [תדליק|תדליקי|תפעיל|תפעילי|הפעל|הפעילי|תכבה|תכבי|כבה|כבי] (חיסכון בסוללה|מצב חיסכון|מצב חיסכון בסוללה)
 en (open|show|go to) [the] battery (settings|usage)
 he (תפתח|תפתחי|פתח|פתחי) [את] הגדרות [ה]סוללה
 -> page=storage
@@ -64,6 +70,7 @@ he (תפתח|תפתחי|פתח|פתחי) [את] הגדרות [ה](אבטחה|נ�
 en (open|show|go to) [the] privacy settings
 he (תפתח|תפתחי|פתח|פתחי) [את] הגדרות [ה]פרטיות
 -> page=location
+he (תדליק|תדליקי|תפעיל|תפעילי|הפעל|הפעילי|תכבה|תכבי|כבה|כבי) (מיקום|gps)
 en (open|show|go to) [the] location settings
 en (turn on|turn off|switch on|switch off) [the] (location|gps)
 he (תפתח|תפתחי|פתח|פתחי) [את] הגדרות [ה]מיקום
@@ -136,6 +143,8 @@ en (turn on|turn off|switch on|switch off|enable|disable|open) [the] nfc
 he (תדליק|תדליקי|תפעיל|תפעילי|תכבה|תכבי|תפתח|תפתחי) [את] [ה]nfc
 
 [go_home]
+en (close|exit|leave) (this|the) app
+he (תסגור|תסגרי|סגור|סגרי) את האפליקציה [הזאת|הזו]
 en (go|go to|go to the|return|return to the) home [screen]
 en home screen
 he (תחזור|תחזרי|חזור|חזרי|לחזור|תעבור|תעברי|לך|לכי) (למסך הבית|הביתה למסך|לדף הבית|למסך הראשי)
@@ -162,6 +171,7 @@ he (תחזור|תחזרי|תעבור|תעברי|חזור|חזרי|עבור|עב�
 he (תחליף|תחליפי|החלף|החליפי) אפליקציה
 
 [open_notifications]
+he (תראה|תראי|תפתח|תפתחי) [לי] התראות
 en (open|show|pull down|show me) [the|my] (notifications|notification shade|notification panel|notification bar)
 he (תפתח|תפתחי|פתח|פתחי|תוריד|תורידי|תראה לי|תראי לי|הצג|הציגי) [את] (ההתראות|חלונית ההתראות|מסך ההתראות|שורת ההתראות|לוח ההתראות)
 

@@ -20,7 +20,7 @@ object ErrorLog {
     }
 
     /** For work in the background: what broke is written down, and the rest of Ultron goes on. */
-    fun keepRunning(where: String) = CoroutineExceptionHandler { _, error -> android.util.Log.e("Ultron", where, error); note(where, error) }
+    fun keepRunning(where: String) = CoroutineExceptionHandler { _, error -> android.util.Log.e("Ultron", "$where: ${error.javaClass.simpleName}"); note(where, error) }
 
     fun note(where: String, error: Throwable? = null) {
         val place = error?.let { problem ->

@@ -83,13 +83,20 @@ class AndroidRoutineHardware @Inject constructor(@param:ApplicationContext priva
         val words = context.inAppLanguage()
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel("routines", words.getString(R.string.routines), NotificationManager.IMPORTANCE_DEFAULT))
-        val open = if (ask == null) openApp(context) else PendingIntent.getActivity(context, ask.hashCode(), Intent(context, MainActivity::class.java).putExtra(EXTRA_ASK, ask), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val open = if (ask == null) openApp(context) else PendingIntent.getActivity(context, ask.hashCode(), Intent(context, MainActivity::class.java).putExtra(EXTRA_ASK, ask).putExtra(EXTRA_TOKEN, token(context)), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         manager.notify("routine-${routine.id}-${ask.orEmpty()}", 0, NotificationCompat.Builder(context, "routines").setSmallIcon(R.drawable.ic_lists).setContentTitle(routine.name).setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text)).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setContentIntent(open).setAutoCancel(true).build())
     }
 
     companion object {
         const val EXTRA_ASK = "ultron_ask"
+        const val EXTRA_TOKEN = "ultron_ask_token"
+
+        /** A secret only Ultron's own notifications carry, so another app cannot make Ultron propose a command. */
+        fun token(context: Context): String {
+            val prefs = context.getSharedPreferences("routine_ask", Context.MODE_PRIVATE)
+            return prefs.getString("token", null) ?: java.util.UUID.randomUUID().toString().also { prefs.edit().putString("token", it).apply() }
+        }
         private const val RADIUS = 150f
     }
 }
@@ -206,7 +213,11 @@ class RoutineService : Service() {
         when (intent?.action) {
             REST -> watch(false)
             WATCH, null -> watch(true) // Android started it again after closing it.
-            RUN -> intent.getLongArrayExtra(IDS)?.let { ids -> scope.launch { work(ids.toList().mapNotNull { routines.find(it) }.filter { it.enabled }) } }
+            RUN -> intent.getLongArrayExtra(IDS)?.let { ids ->
+                // Counted before the database is read, so endIfDone below cannot stop the service before the routine starts.
+                running++
+                scope.launch { try { work(ids.toList().mapNotNull { routines.find(it) }.filter { it.enabled }) } finally { running--; endIfDone() } }
+            }
         }
         endIfDone()
         return if (watching) START_STICKY else START_NOT_STICKY
@@ -215,6 +226,8 @@ class RoutineService : Service() {
     private fun watch(on: Boolean) {
         if (on == watching) return
         watching = on
+        // Also after Android restarted the service in a new process, so that REST is not skipped later.
+        if (on) watchedBefore = true
         if (on) {
             ContextCompat.registerReceiver(this, power, IntentFilter().apply { addAction(Intent.ACTION_POWER_CONNECTED); addAction(Intent.ACTION_POWER_DISCONNECTED); addAction(Intent.ACTION_BATTERY_CHANGED) }, ContextCompat.RECEIVER_NOT_EXPORTED)
         } else unregisterReceiver(power)

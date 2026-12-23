@@ -3,6 +3,7 @@ let tell = (תשלח|תשלחי|שלח|שלחי|לשלוח|תכתוב|תכתבי
 let read = (תקריא|תקריאי|הקרא|הקריאי|תקרא|תקראי|קרא|קראי|להקריא)
 
 [messages_missed]
+en read [me] [the] notifications
 en what did i miss
 en (what|any) (new|) (notifications|messages) (do i have|are there|)
 en do i have [any] [new] (notifications|messages)
@@ -31,6 +32,7 @@ he (תענה|תעני|ענה|עני|תשיב|תשיבי|להשיב|לענות) [
 he (תענה|תעני|ענה|עני|תשיב|תשיבי|להשיב|לענות) ל{contact:name} ש{message:text}
 
 [notifications_dismiss]
+he (תנקה|תנקי|נקה|נקי) התראות
 en clear [all] [my|the] notifications
 en (dismiss|remove) all [my|the] notifications
 en (clear|dismiss|remove) [the|my] notifications from {from:name}

@@ -94,6 +94,8 @@ en (cancel|delete|remove|turn off|clear) (all|all the|all my) alarms
 he (תבטל|תבטלי|בטל|בטלי|תמחק|תמחקי|מחק|מחקי|תכבה|תכבי) את כל (השעונים המעוררים|השעונים|ההשכמות|המעוררים)
 
 [alarm_list]
+en what alarms do i have [set]
+he (אילו|איזה) שעונים יש [לי]
 en (show|show me|list|what are|open|check) [the|my] alarms
 en (when is|whats|what time is) my [next] alarm
 en do i have (an alarm|any alarms) [set]
@@ -111,6 +113,7 @@ he נודניק (ל|של ){seconds:duration}
 he עוד (חמש|5) דקות
 
 [ring_stop]
+he (תעצור|תעצרי|עצור|עצרי|תפסיק|תפסיקי) את השעון
 en stop [the] (alarm|ringing|ring|sound|noise)
 en (dismiss|silence|shut off) [the|it] [alarm|timer]
 en (im|i am) (up|awake)
@@ -167,6 +170,7 @@ he (תוסיף|תוסיפי|תשים|תשימי|תקבע|תקבעי|תיצור|�
 he תזכורת {time:time} {text:text}
 
 [reminder_list]
+he (תראה|תראי|הצג|הציגי) [לי] תזכורות
 en (show|show me|list|read|read me|what are|open|check) [the|my] reminders
 en do i have any reminders
 he (תראה|תראי|הצג|הציגי|תקריא|תקריאי|תפתח|תפתחי) [לי] [את] התזכורות [שלי]

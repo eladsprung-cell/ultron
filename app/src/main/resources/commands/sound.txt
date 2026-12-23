@@ -69,7 +69,8 @@ he (תגביר|תגבירי|תגבירו|הגבר|הגבירי|להגביר|תע
 he (תגביר|תגבירי|הגבר|הגבירי|יותר חזק|יותר חזק בבקשה|תעשה יותר חזק|תעשי יותר חזק)
 
 [volume_down]
-en (sound|music) (down|quieter)
+en volume down (a bit|a little)
+en (sound|music) (down|quieter) [a bit|a little]
 en less (volume|sound)
 he (תנמיך|תנמיכי|הנמך|הנמיכי|תוריד|תורידי|הורד|הורידי|תחליש|תחלישי) [קצת] [את] (העוצמה|עוצמה|העצמה|קול)
 he (תנמיך|תנמיכי|הנמך|הנמיכי|תחליש|תחלישי) (קצת|עוד|עוד קצת)
@@ -89,6 +90,7 @@ he (תשתיק|תשתיקי|השתק|השתיקי|להשתיק) [את] [הוול
 he (תכבה|תכבי|כבה|כבי) [את] (הווליום|הוליום|הסאונד|הקול)
 
 [volume_unmute]
+he (תבטל|תבטלי|בטל|בטלי) השתקה
 en unmute [the|my] [volume|sound|music|media|phone]
 en (turn on|turn back on) [the] (sound|volume)
 he (תבטל|תבטלי|בטל|בטלי) [את] ההשתקה
@@ -147,10 +149,15 @@ he (תכבה|תכבי|כבה|כבי|תבטל|תבטלי) [את] (בהירות א
 
 [auto_rotate]
 -> on=true
+en (auto rotate|auto rotation|screen rotation) on
+en rotate [the|my] screen
+he סיבוב [ה]מסך
+he (תסובב|תסובבי) את המסך
 en (turn on|switch on|enable) [the] (auto rotate|auto rotation|screen rotation|rotation)
 en unlock [the] (rotation|screen rotation)
 he (תדליק|תדליקי|תפעיל|תפעילי|הפעל|הפעילי|תאפשר|תאפשרי) [את] (סיבוב מסך|סיבוב המסך|הסיבוב האוטומטי|סיבוב אוטומטי)
 -> on=false
+en (auto rotate|auto rotation|screen rotation) off
 en (turn off|switch off|disable|lock) [the] (auto rotate|auto rotation|screen rotation|rotation)
 he (תכבה|תכבי|כבה|כבי|תבטל|תבטלי|תנעל|תנעלי|נעל|נעלי) [את] (סיבוב מסך|סיבוב המסך|הסיבוב האוטומטי|סיבוב אוטומטי)
 
@@ -162,6 +169,7 @@ he (תשים|תשימי|תשנה|תשני) [את] (זמן כיבוי המסך|כ
 
 [ringer_mode]
 -> mode=silent
+en (mute|silence) the ringer
 en (turn on|switch on|enable|activate|switch to|set to|go to) (silent|silent mode)
 en (put|set|switch) (the|my) (phone|ringer) (on|to|in) (silent|silent mode)
 en (silent mode|silence my phone|silence the phone)
@@ -170,6 +178,7 @@ he (תדליק|תדליקי|תפעיל|תפעילי) מצב שקט
 he (תשתיק|תשתיקי|השתק|השתיקי) את (הטלפון|הפלאפון|המכשיר|הצלצול)
 he מצב שקט
 -> mode=vibrate
+en ringer (to|on) vibrate
 en (turn on|switch on|enable|switch to|set to|go to) (vibrate|vibration|vibrate mode)
 en (put|set|switch) (the|my) (phone|ringer) (on|to|in) (vibrate|vibrate mode|vibration)
 en vibrate (mode|only)

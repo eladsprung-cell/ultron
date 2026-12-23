@@ -119,8 +119,12 @@ class AndroidSpeaker @Inject constructor(
                 Language.split(text).forEach { (language, part) -> speak(tts, language ?: Language.ENGLISH, part, now) }
             }
         } finally {
-            audio.abandonAudioFocusRequest(focus)
-            quiet()
+            // After stop() a new worker may already be speaking. An old, cancelled one must not end its sentence for it.
+            val me = kotlin.coroutines.coroutineContext[kotlinx.coroutines.Job]
+            if (worker == null || worker === me) {
+                audio.abandonAudioFocusRequest(focus)
+                quiet()
+            }
         }
     }
 
@@ -237,6 +241,8 @@ class AndroidSpeaker @Inject constructor(
         engine = started
         var tts: TextToSpeech? = null
         tts = TextToSpeech(context) { status ->
+            // A failed engine is shut down, or every retry would leave one more bound to the TTS service.
+            if (status != TextToSpeech.SUCCESS) tts?.shutdown()
             scope.launch { started.complete(tts.takeIf { status == TextToSpeech.SUCCESS }?.also(::prepare)) }
         }
         started.await()

@@ -73,9 +73,13 @@ class ControlActions @Inject constructor(
             name != null -> {
                 val buttons = view.items.filter { it.clickable && it.name.isNotBlank() }
                 val exact = buttons.filter { it.label.equals(name, true) }
-                val found = exact.ifEmpty { NameMatcher.find(name, buttons) { listOf(it.name) } }.distinctBy { it.left to it.top }
+                val matched = exact.ifEmpty { NameMatcher.find(name, buttons) { listOf(it.name) } }.distinctBy { it.left to it.top }
+                // A pick from a list is tapped at once, so blocked buttons are not offered and risky ones say what they do.
+                val verdicts = matched.associateWith { Safety.tap(view, it, context.packageName) }
+                val found = if (matched.size > 1) matched.filter { verdicts[it] !is Verdict.Blocked } else matched
+                if (found.isEmpty() && matched.isNotEmpty()) return blocked((verdicts.getValue(matched.first()) as Verdict.Blocked).why)
                 if (found.size > 1) {
-                    return Preparation.Choose(LocalizedText("במה לגעת?", "Which one?"), found.take(6).map { Choice(it.name, key(view, it)) })
+                    return Preparation.Choose(LocalizedText("במה לגעת?", "Which one?"), found.take(6).map { one -> Choice((verdicts[one] as? Verdict.Ask)?.what ?: one.name, key(view, one)) })
                 }
                 found.singleOrNull() ?: return Preparation.NotUnderstood(LocalizedText("אני לא רואה כאן \"$name\".", "I do not see \"$name\" here."))
             }

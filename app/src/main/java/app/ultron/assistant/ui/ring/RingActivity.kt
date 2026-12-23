@@ -50,8 +50,10 @@ class RingActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        // Before the first unlock the settings cannot be read, so the theme must not touch them.
+        val unlocked = getSystemService(android.os.UserManager::class.java).isUserUnlocked
         setContent {
-            UltronTheme {
+            val body: @androidx.compose.runtime.Composable () -> Unit = {
                 val state by ringing.state.collectAsStateWithLifecycle()
                 LaunchedEffect(state.active) { if (!state.active) finish() }
                 RingScreen(
@@ -61,6 +63,7 @@ class RingActivity : AppCompatActivity() {
                     more = { minutes -> RingService.snooze(this, minutes) },
                 )
             }
+            if (unlocked) UltronTheme(body) else UltronTheme(app.ultron.assistant.ui.theme.Look(living = false), body)
         }
     }
 }

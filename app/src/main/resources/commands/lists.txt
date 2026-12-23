@@ -63,6 +63,8 @@ he (סיימתי|השלמתי|ביצעתי) את המשימה {item:name}
 
 [list_remove]
 -> list=shopping
+en (remove|delete|take|cross) {item:name} (from|off) (the|my) list
+he (תמחק|תמחקי|מחק|מחקי|תסיר|תסירי|הסר|הסירי|תוריד|תורידי|הורד|הורידי) [את] {item:name} מהרשימה
 en (remove|delete|take|cross) {item:name} (from|off) [the|my] (shopping|grocery) list
 he (תמחק|תמחקי|מחק|מחקי|תסיר|תסירי|הסר|הסירי|תוריד|תורידי|הורד|הורידי) [את] {item:name} (מרשימת הקניות|מהקניות|מרשימת קניות)
 -> list=tasks
@@ -76,6 +78,8 @@ he (תמחק|תמחקי|מחק|מחקי|תסיר|תסירי|הסר|הסירי|ת
 
 [list_clear]
 -> list=shopping
+en (clear|empty|erase) (the|my) list
+he (תנקה|תנקי|נקה|נקי|תרוקן|תרוקני|רוקן) את הרשימה
 en (clear|empty|erase) [the|my] (shopping|grocery) list
 en (delete|remove) everything (from|on) [the|my] shopping list
 he (תנקה|תנקי|נקה|נקי|תרוקן|תרוקני|רוקן|תמחק|תמחקי|מחק|מחקי) את [כל] (רשימת הקניות|הקניות)

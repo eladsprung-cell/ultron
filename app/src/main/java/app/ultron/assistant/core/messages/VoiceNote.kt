@@ -272,7 +272,8 @@ class VoiceNoteFlow(private val screen: RecorderScreen, private val say: suspend
 
     private suspend fun delete(): Boolean {
         if (screen.app() !in packages) return false
-        val button = RecorderButtons.delete(screen.spots()) ?: return !RecorderButtons.isRecording(screen.spots())
+        // Without a delete button, it only counts as gone when the idle microphone is back. A missed lock layout is not "deleted".
+        val button = RecorderButtons.delete(screen.spots()) ?: return RecorderButtons.mic(screen.spots()) != null
         screen.press(button)
         return withTimeoutOrNull(3_000) {
             while (RecorderButtons.isRecording(screen.spots())) delay(200)
