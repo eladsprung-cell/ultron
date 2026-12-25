@@ -22,6 +22,7 @@ A key inside an APK can be taken out by anyone who has the APK. A key for each u
 - It is published as the prerelease `timetable` in `ultron-releases`. A prerelease never becomes "latest", so the app does not take it for an update.
 - The phone downloads it when the user first asks about transport, and again when it is older than 20 hours. The search is on the phone.
 - A file that looks incomplete is not published, and a damaged file is not used. If nothing covers today, Ultron says so.
+- Some of GitHub's computers cannot connect to the ministry's server (seen on 2026-12-24 and 25), so the job starts four times a day and stops when a file from the last 15 hours is there.
 - GitHub can start a scheduled job late. The file covers 24 days, so a few missed nights only miss late changes.
 
 ## Live times

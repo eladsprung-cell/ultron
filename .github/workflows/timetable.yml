@@ -4,7 +4,11 @@ name: Timetable
 on:
   schedule:
     # The ministry's file is ready in the evening and starts the next day, so this runs after midnight in Israel.
+    # Some of GitHub's computers cannot reach the ministry, so there are more tries, each on another computer.
     - cron: '40 22 * * *'
+    - cron: '50 0 * * *'
+    - cron: '50 2 * * *'
+    - cron: '50 8 * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -25,13 +29,20 @@ jobs:
       GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
     steps:
       - uses: actions/checkout@v7
+      - name: Is tonight's file already there?
+        id: fresh
+        if: github.event_name == 'schedule'
+        run: |
+          at=$(gh api "repos/$RELEASES_REPO/releases/tags/timetable" --jq '.assets[] | select(.name=="timetable.gz") | .updated_at' || true)
+          if [ -n "$at" ] && [ $(( $(date +%s) - $(date -d "$at" +%s) )) -lt 54000 ]; then echo "done=yes" >> "$GITHUB_OUTPUT"; fi
       - name: Build the small file
+        if: steps.fresh.outputs.done != 'yes'
         run: |
           pip install --quiet duckdb==2.0.1
-          curl --fail --silent --show-error --retry 5 --retry-all-errors --max-time 600 -o "$RUNNER_TEMP/gtfs.zip" https://gtfs.mot.gov.il/gtfsfiles/israel-public-transportation.zip
+          curl --fail --silent --show-error --retry 2 --retry-all-errors --connect-timeout 30 --max-time 600 -o "$RUNNER_TEMP/gtfs.zip" https://gtfs.mot.gov.il/gtfsfiles/israel-public-transportation.zip
           python3 tools/timetable/build.py "$RUNNER_TEMP/gtfs.zip" "$RUNNER_TEMP/timetable.gz"
       - name: Publish it
-        if: env.GH_TOKEN != ''
+        if: env.GH_TOKEN != '' && steps.fresh.outputs.done != 'yes'
         run: |
           # A prerelease never becomes "latest", so the app does not take it for an update.
           gh release view timetable --repo "$RELEASES_REPO" >/dev/null 2>&1 || gh release create timetable --repo "$RELEASES_REPO" --prerelease --title "Timetable" \
