@@ -157,6 +157,15 @@ class InfoTest {
         assertTrue(registry.run("calendar_delete", mapOf("event" to "gym"), byUser = true).english().startsWith("This event repeats"))
     }
 
+    @Test fun `an hour alone keeps the day of the event`() = runTest {
+        val ask = registry.run("calendar_move", mapOf("event" to "meeting", "time" to "11:00"), byUser = true) as ActionResult.ConfirmationRequired
+        assertEquals("Move \"Team meeting\" from tomorrow at 7:30 to tomorrow at 11:00?", ask.pending.question.english)
+        val pick = registry.run("calendar_move", mapOf("event" to "team", "time" to "11:00"), byUser = true) as ActionResult.ChoiceRequired
+        val days = calendar.all.filter { it.title.startsWith("Team") }.sortedBy { it.start }.map { it.start.toLocalDate().atTime(11, 0).toString() }
+        assertEquals(days, pick.pending.options.map { it.arguments["time"] })
+        assertTrue(pick.pending.options.all { "11:00" in it.label.english })
+    }
+
     @Test fun `a pick from the calendar list never offers a repeating event`() = runTest {
         // "m" matches Team meeting, Team lunch and the repeating Gym. A pick runs at once, so Gym must not be offered.
         val choice = registry.run("calendar_delete", mapOf("event" to "m"), byUser = true) as ActionResult.ChoiceRequired
