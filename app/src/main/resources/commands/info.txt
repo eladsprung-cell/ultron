@@ -7,7 +7,8 @@ let go = (נווט|נווטי|תנווט|תנווטי|לנווט|קח אותי|�
 [weather]
 en is it raining [now|outside]
 he יורד גשם [עכשיו|בחוץ]
-en (give|tell|show) me the weather
+en (give|tell|show|read) me the weather [for today|today]
+he (תקריא|תקריאי|תגיד|תגידי|תספר|תספרי) לי [את|מה] מזג האוויר [היום|של היום]
 en (whats|what is|how is|hows) the weather [like] [today|now|outside]
 en (whats|what is|how is|hows) the weather [like] in {city:text}
 en (whats|what is|how is|hows) the weather [like] (on|for|) {day:when}
@@ -107,7 +108,8 @@ he (אילו|איזה|יש לי) (פגישות|אירועים) [יש לי] {day:
 [calendar_add]
 en (add|put|schedule) {title:text} (to|in|on) my calendar [on|for|at] {time:when}
 en (add|put) (to|in) my calendar {title:text} (on|for|at) {time:when}
-en schedule (a meeting|an event) (called|named) {title:text} [on|for|at] {time:when}
+en schedule (a meeting|an event) (called|named) {title:text} for {time:when}
+en schedule (a meeting|an event) (called|named) {title:text} {time:when}
 he <put> (ביומן|ליומן) [את] {title:text} {time:when}
 he <put> [את] {title:text} (ביומן|ליומן) {time:when}
 

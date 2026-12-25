@@ -1,6 +1,7 @@
 package app.ultron.assistant.core.names
 
 import app.ultron.assistant.core.action.Gate
+import app.ultron.assistant.core.action.LocalizedText
 import app.ultron.assistant.core.settings.SettingsStore
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -21,6 +22,9 @@ enum class Relation(val english: String, val hebrew: String, private val words: 
 
     private val all by lazy { words.split('|').toSet() }
     companion object {
+        /** Instead of "I could not find my brother": how to say who it is. Null when [said] is no relation. */
+        fun unknown(said: String): LocalizedText? = of(said)?.let { LocalizedText("אני עוד לא יודע מי זה. אפשר לומר: \"${it.hebrew} שלי זה\" ואז את השם. צריך להפעיל את \"מי זה מי\" בהגדרות > תוספות חכמות.", "I do not know who that is yet. You can say: \"my ${it.english} is\" and then the name. Who's who has to be on in Settings > Smart extras.") }
+
         fun of(said: String): Relation? {
             val plain = said.lowercase().trim().removePrefix("my ").removePrefix("the ").removeSuffix(" שלי").trim()
             return entries.find { plain in it.all }

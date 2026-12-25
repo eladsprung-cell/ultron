@@ -15,6 +15,7 @@ object MemoryCommandParser {
         Regex(START_EN + """what (?:do|can) you remember(?: (?:about|of) (.+))?$""", RegexOption.IGNORE_CASE),
         Regex(START_EN + """what do you know about me()$""", RegexOption.IGNORE_CASE),
         Regex(START_HE + """מה (?:את |אתה )?(?:זוכר|זוכרת)(?: (?:על|לגבי) (.+)|(?: עלי| עליי))?$"""),
+        Regex(START_HE + """מה (?:את |אתה )?(?:יודע|יודעת) (?:עלי|עליי)()$"""),
     )
     private val forget = listOf(
         Regex(START_EN + """forget (?:that|it|this|about it)()$""", RegexOption.IGNORE_CASE),

@@ -144,7 +144,17 @@ class CommandEngine @Inject constructor() {
         return Found(match.call.also { it.said = text }, match.splittable && match.call.id !in setOf("own_app_start", "pair_open", "call_decline_text"))
     }
 
+    /** "Add a meeting with Dana tomorrow at 10" is for the calendar. Without the word calendar, only what is certainly an event. */
     private fun match(text: String, now: LocalDateTime, skip: Set<String>): Grammar.Match? {
+        val found = matched(text, now, skip) ?: return null
+        val event = found.call.id != "calendar_add" || CALENDAR.containsMatchIn(text) || EVENT.containsMatchIn(found.call.arguments["title"] as? String ?: "")
+        if (!event) return matched(text, now, skip + "calendar_add")
+        // "Tell Mom I am late" is a message. "Tell me a joke" is not.
+        if (found.call.id == "message_send" && (found.call.arguments["contact"] as? String)?.lowercase() in NOBODY) return matched(text, now, skip + "message_send")
+        return WakeHours.fix(found, text, now)
+    }
+
+    private fun matched(text: String, now: LocalDateTime, skip: Set<String>): Grammar.Match? {
         val asSaid = grammar.match(text, now, skip) ?: grammar.match(withoutPoliteness(text), now, skip)
         // What goes to another person or into a text field stays exactly as it was said.
         if (asSaid != null && asSaid.call.id in WORD_FOR_WORD) return asSaid
@@ -193,6 +203,9 @@ class CommandEngine @Inject constructor() {
         /** "7*8". A minus or a slash alone is also a phone number or a date. */
         val SUM = Regex("""\s*\d[\d.,]*(?:\s*[+*×]\s*\d[\d.,]*)+\s*""")
 
+        private val NOBODY = setOf("me", "us", "him", "her", "them", "it", "you", "the", "a", "everyone", "everybody", "someone", "people", "my", "your", "this", "that")
+        private val CALENDAR = Regex("""\b(?:calendar|(?:meeting|event) (?:called|named))\b|יומן|לו"?ז""", RegexOption.IGNORE_CASE)
+        private val EVENT = Regex("""\b(?:meeting|appointment|interview|lunch|dinner|event|checkup|check-up)\b|(?:^|\s)(?:פגישה|פגישת|ישיבה|ישיבת|תור|אירוע|ראיון)(?:\s|$)""", RegexOption.IGNORE_CASE)
         private val NOT_MEMORY = Regex("""\banswers\b|\bwho my\b|התשובות|מי ז""", RegexOption.IGNORE_CASE)
         val PARKED = Regex("park|חני|חונה", RegexOption.IGNORE_CASE)
         val BIRTHDAY = Regex("my birthday|הולדת שלי", RegexOption.IGNORE_CASE)

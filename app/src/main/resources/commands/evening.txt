@@ -7,6 +7,7 @@ en [give me] shorter answers
 en (keep it|make it|keep your answers) (short|shorter)
 he (תדבר|תדברי|דבר|דברי|תענה|תעני|ענה|עני) [יותר] (קצר|בקצרה|בקיצור) [יותר]
 he תשובות [יותר] קצרות [יותר]
+he (תדבר|תדברי|תענה|תעני) לי [יותר] (קצר|בקצרה|בקיצור) [יותר]
 -> length=long
 en (explain|tell me) more [from now on]
 en (speak|talk|answer) (longer|in more detail)
@@ -14,6 +15,7 @@ en [give me] longer answers
 he (תסביר|תסבירי|הסבר|הסבירי) [לי] יותר
 he (תדבר|תדברי|תענה|תעני) [יותר] (ארוך|בהרחבה|בפירוט) [יותר]
 he תשובות [יותר] ארוכות [יותר]
+he (תדבר|תדברי|תענה|תעני) לי [יותר] (ארוך|בהרחבה|בפירוט) [יותר]
 -> length=only
 en [give me|say] (just|only) the answer
 he [תגיד|תגידי|תן לי|תני לי] רק [את] התשובה

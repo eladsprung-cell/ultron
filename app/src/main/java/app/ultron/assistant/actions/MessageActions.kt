@@ -32,6 +32,7 @@ import app.ultron.assistant.core.messages.VoiceNotes
 import app.ultron.assistant.core.messages.findRecipients
 import app.ultron.assistant.core.names.NameMatcher
 import app.ultron.assistant.core.permission.AppPermission
+import app.ultron.assistant.core.names.Relation
 import app.ultron.assistant.core.phone.Contacts
 import app.ultron.assistant.core.phone.asPhoneNumber
 import app.ultron.assistant.core.settings.LockedReading
@@ -229,7 +230,7 @@ class SendActions @Inject constructor(
         val found = findRecipients(wanted, contacts, mayRead, alerts.now.value.filter { it.app in app.packages })
         return when {
             found.isEmpty() && !mayRead -> rejected("כדי למצוא את $wanted אני צריך הרשאה לאנשי הקשר: הגדרות > הרשאות.", "To find $wanted I need the contacts permission: Settings > Permissions.")
-            found.isEmpty() -> Preparation.NotUnderstood(LocalizedText("לא מצאתי את $wanted באנשי הקשר.", "I could not find $wanted in your contacts."))
+            found.isEmpty() -> Relation.unknown(wanted)?.let { Preparation.Rejected(it) } ?: Preparation.NotUnderstood(LocalizedText("לא מצאתי את $wanted באנשי הקשר.", "I could not find $wanted in your contacts."))
             found.size == 1 -> fits(found[0]).let { Preparation.Ready(values(found[0], it), question(found[0].name, it), clear) }
             else -> Preparation.Choose(
                 question(wanted, app), found.take(6).map { val with = fits(it); Choice(listOfNotNull(it.name, it.number, if (with != app) with.english else null).joinToString(" · "), values(it, with), question(listOfNotNull(it.name, it.number?.let { number -> "($number)" }).joinToString(" "), with)) },

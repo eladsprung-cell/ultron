@@ -84,3 +84,11 @@ he (תבטל|תבטלי|בטל|בטלי) את {about:text}
 en (write|type|paste|insert|enter) {name:text} (here|in here|in this field)
 he (תכתוב|תכתבי|כתוב|כתבי|תדביק|תדביקי|הדבק|הדביקי|תכניס|תכניסי|הכנס|הכניסי|תקליד|תקלידי|הקלד|הקלידי) (פה|כאן) [את] {name:text}
 he (תכתוב|תכתבי|כתוב|כתבי|תדביק|תדביקי|הדבק|הדביקי|תכניס|תכניסי|הכנס|הכניסי|תקליד|תקלידי|הקלד|הקלידי) את {name:text} (פה|כאן)
+
+[calendar_add]
+en (add|schedule|set up|create|book) [a|an] {title:text} for {time:when}
+en (add|schedule|set up|create|book) [a|an] {title:text} {time:when}
+he (תוסיף|תוסיפי|הוסף|הוסיפי|תקבע|תקבעי|קבע|קבעי) [לי] {title:text} {time:when}
+
+[message_send]
+en (tell|text) {contact:name} {message:text}

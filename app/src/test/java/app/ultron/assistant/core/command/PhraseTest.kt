@@ -12,10 +12,11 @@ class PhraseTest {
     private val engine = CommandEngine()
     private val now = LocalDateTime.of(2026, 12, 22, 10, 0)
 
-    private fun example(sentence: String, language: Language) = Regex("""\{\w+:(\w+)}""").replace(sentence) {
+    private fun example(sentence: String, language: Language, action: String = "") = Regex("""\{\w+:(\w+)}""").replace(sentence) {
         val hebrew = language == Language.HEBREW
         when (it.groupValues[1]) {
-            "text" -> if (hebrew) "דבר כחול" else "blue thing"
+            // Without the word calendar, only what is certainly an event goes there.
+            "text" -> if (action == "calendar_add") (if (hebrew) "פגישה כחולה" else "blue meeting") else if (hebrew) "דבר כחול" else "blue thing"
             "name" -> if (hebrew) "זורבה" else "zorba"
             "number" -> "40"
             "duration" -> if (hebrew) "5 דקות" else "5 minutes"
@@ -36,13 +37,13 @@ class PhraseTest {
             // A long phrase can have thousands of variations. Those are checked at even distances.
             val step = maxOf(1, phrase.sentences.size / 150)
             phrase.sentences.filterIndexed { i, _ -> i % step == 0 }.forEach { sentence ->
-                val said = example(sentence, phrase.language)
+                val said = example(sentence, phrase.language, phrase.action)
                 val found = engine.parse(said, now)
                 // "Open X" is an app first, and a blind when there is no such app. The engine then asks for the next meaning.
                 val right = found.map { it.id } == listOf(phrase.action) || found.singleOrNull()?.id in NEXT && engine.other(found.single(), setOf(found.single().id), now)?.id == phrase.action
                 if (!right) wrong += "$said -> ${found.map { it.id }}, expected ${phrase.action}"
             }
-            distinct += phrase.sentences.map { words(example(it, phrase.language)).joinToString(" ") }
+            distinct += phrase.sentences.map { words(example(it, phrase.language, phrase.action)).joinToString(" ") }
         }
         val report = """
             Actions with phrases: ${engine.phrases.map { it.action }.toSet().size}

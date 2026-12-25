@@ -182,6 +182,7 @@ he (תמחק|תמחקי|תפסיק|תפסיקי|תוריד|תורידי) את ה
 
 [bluetooth_connect]
 en connect [me] to [the|my] {device:name}
+en connect (my|the) {device:name}
 he (תתחבר|תתחברי|התחבר|התחברי|תחבר אותי|תחברי אותי) ל{device:name}
 he (תחבר|תחברי|חבר|חברי) את {device:name}
 
@@ -211,6 +212,7 @@ he (תפסיק|תפסיקי|תעצור|תעצרי) (לגלול|את הגלילה
 en (which|what) (app|apps) [of mine] (can|could|does|do) {what:text}
 en (which|what) of my apps (can|could|does|do) {what:text}
 en (which|what) app opens {what:text}
+en (open|find) (the|an) app (that|which) (opens|can open|plays|shows) {what:text}
 he (איזו|איזה|אילו) (אפליקציה|אפליקציות) (יכולה|יכולות|יודעת|יודעות) {what:text}
 he (איזו|איזה|אילו) (אפליקציה|אפליקציות) (שלי|בטלפון) (יכולה|יכולות|יודעת|יודעות) {what:text}
 he (איזו|איזה) אפליקציה (פותחת|עושה|מנגנת|מציגה) {what:text}

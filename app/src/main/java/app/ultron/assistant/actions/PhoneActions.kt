@@ -24,6 +24,7 @@ import app.ultron.assistant.core.action.done
 import app.ultron.assistant.core.action.failed
 import app.ultron.assistant.core.action.text
 import app.ultron.assistant.core.permission.AppPermission
+import app.ultron.assistant.core.names.Relation
 import app.ultron.assistant.core.phone.AppEntry
 import app.ultron.assistant.core.phone.AppFinder
 import app.ultron.assistant.core.phone.Contacts
@@ -252,7 +253,7 @@ class CallActions @Inject constructor(
         }
         val found = contacts.find(wanted)
         return when (found.size) {
-            0 -> Preparation.NotUnderstood(LocalizedText("לא מצאתי את $wanted באנשי הקשר.", "I could not find $wanted in your contacts."))
+            0 -> Relation.unknown(wanted)?.let { Preparation.Rejected(it) } ?: Preparation.NotUnderstood(LocalizedText("לא מצאתי את $wanted באנשי הקשר.", "I could not find $wanted in your contacts."))
             1 -> found[0].let { Preparation.Ready(values(it.name, it.number), question(it.name)) }
             else -> Preparation.Choose(
                 LocalizedText("למי להתקשר?", "Who should I call?"),

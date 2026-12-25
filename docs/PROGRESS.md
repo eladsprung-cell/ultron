@@ -515,7 +515,7 @@ A bug from before was fixed: a "?" or an emoji at the end of a typed message was
 
 Nothing here was tried on a phone. Everything is off by default: Settings > Smart extras.
 
-**Built but not tested yet** means that it compiles, and that its tests were put off because the user asked for code first (2026-12-23). The full tests, lint and the signed APK are still open for this stage. They must pass before 2.0.0 or anything later is released.
+Tested on the computer on 2026-12-23: see "Tests of stages 25-37" at the end of this file.
 
 | Feature | Status | Notes |
 |---|---|---|
@@ -524,191 +524,199 @@ Nothing here was tried on a phone. Everything is off by default: Settings > Smar
 | Continue yesterday's talk | working | Only chats saved on the phone, per person. Gemini gets one short summary |
 | Notifications by voice | working | Read, open, answer, clear |
 | Clipboard by voice | limited | Android lets Ultron read it only while it is open on the screen |
-| Display while charging | limited | Built but not tested yet. Android's screen saver: the user chooses Ultron in the phone's settings, and it starts when the screen times out. It is not known how One UI treats it. Lying flat has no "side", so then the way the screen is turned decides |
-| Core designer | working | Built but not tested yet. Shape, colors, glow, particles, speed and every state. Files have only names, colors and numbers. Not in Kids Mode |
-| Holiday looks | working | Built but not tested yet. Six looks and one short line a day. The holiday wins over the user's own look for that day. Not in Kids Mode |
+| Display while charging | limited | Android's screen saver: the user chooses Ultron in the phone's settings, and it starts when the screen times out. It is not known how One UI treats it. Lying flat has no "side", so then the way the screen is turned decides |
+| Core designer | working | Shape, colors, glow, particles, speed and every state. Files have only names, colors and numbers. Not in Kids Mode |
+| Holiday looks | working | Six looks and one short line a day. The holiday wins over the user's own look for that day. Not in Kids Mode |
 | Galaxy Watch | not started | Checked and written in `docs/WATCH.md`. Split into its own part: it is a second app, it needs ADB to install, and the model of the watch is not known |
 
 ## Stage 26 - Day plans, calls, names, own personalities, subtitles (2.6.0, not released)
 
-Nothing here was tried on a phone. Everything is off by default: Settings > Smart extras. All of it is **built but not tested yet**: it compiles, and the tests, lint, the pictures of the screens and the signed APK are still open.
+Nothing here was tried on a phone. Everything is off by default: Settings > Smart extras. Tested on the computer on 2026-12-23: see "Tests of stages 25-37" at the end of this file.
 
 | Feature | Status | Notes |
 |---|---|---|
-| Plan my day | working | Built but not tested yet. Rules on the phone. Events stay in place. One yes sets the reminders, and the calendar needs its own yes |
-| Questions about calls and messages | working | Built but not tested yet. Needs the permission for the list of calls. Answers are private and never go to the AI. Messages are only those that came as notifications. Not in Kids Mode |
-| Names said right | working | Built but not tested yet. Per person in Ultron, in backup. Nothing is saved before a yes |
-| Own personalities | working | Built but not tested yet. Up to five. They only add words around a sentence. Files have only text and a color. Not in Kids Mode |
-| Subtitles | limited | Built but not tested yet. When the voice does not tell which word it says, and always with a changed voice, the time is estimated. Private answers are not shown on a locked phone |
-| Call buttons by voice | limited | Built but not tested yet. Android lets only the phone app switch the speaker, mute and hold, so Ultron presses that app's own buttons. The names of the buttons on a Samsung were not checked. "Off" is pressed only when it is certainly on |
-| Adding someone to a call | limited | Built but not tested yet. Asks first. Joining the two calls is pressed by the user |
-| Wake word in a call | limited | Built but not tested yet. Android gives the microphone during a call only to an app with an accessibility service. It needs Ultron's own hearing file, and Ultron answers only on the screen, so that the other side does not hear him |
-| Search inside apps | limited | Built but not tested yet. A link where the app has an official one. In other apps the words are typed with Gemini. It only opens the results |
+| Plan my day | working | Rules on the phone. Events stay in place. One yes sets the reminders, and the calendar needs its own yes |
+| Questions about calls and messages | working | Needs the permission for the list of calls. Answers are private and never go to the AI. Messages are only those that came as notifications. Not in Kids Mode |
+| Names said right | working | Per person in Ultron, in backup. Nothing is saved before a yes |
+| Own personalities | working | Up to five. They only add words around a sentence. Files have only text and a color. Not in Kids Mode |
+| Subtitles | limited | When the voice does not tell which word it says, and always with a changed voice, the time is estimated. Private answers are not shown on a locked phone |
+| Call buttons by voice | limited | Android lets only the phone app switch the speaker, mute and hold, so Ultron presses that app's own buttons. The names of the buttons on a Samsung were not checked. "Off" is pressed only when it is certainly on |
+| Adding someone to a call | limited | Asks first. Joining the two calls is pressed by the user |
+| Wake word in a call | limited | Android gives the microphone during a call only to an app with an accessibility service. It needs Ultron's own hearing file, and Ultron answers only on the screen, so that the other side does not hear him |
+| Search inside apps | limited | A link where the app has an official one. In other apps the words are typed with Gemini. It only opens the results |
 
 ## Stage 27 - Notebook, reminders that come back, who's who, playing, diary, screen (2.7.0, not released)
 
-Nothing here was tried on a phone. Everything is off by default: Settings > Smart extras. All of it is **built but not tested yet**: it compiles, and the tests, lint, the pictures of the screens and the signed APK are still open.
+Nothing here was tried on a phone. Everything is off by default: Settings > Smart extras. Tested on the computer on 2026-12-23: see "Tests of stages 25-37" at the end of this file.
 
 | Feature | Status | Notes |
 |---|---|---|
-| Voice notebook | working | Built but not tested yet. Per person, in backup and in the brain tab. Topics by rules on the phone. Gemini only after a switch in Privacy |
-| Reminders that come back | working | Built but not tested yet. At most twice, by AlarmManager. Never in quiet hours, Shabbat mode, a call or driving. Before the first unlock after a restart a reminder comes only once |
-| Who's who | working | Built but not tested yet. 23 relations, for one contact each. Works in calls and messages. Needs the contacts permission |
-| Playing with the core | working | Built but not tested yet. On the floating core only tapping twice and pressing long, because a drag moves it |
-| The core dances | limited | Built but not tested yet. Android's Visualizer gives how loud the sound is, without recording. It is not known whether One UI allows it for other apps |
-| Ultron's diary | working | Built but not tested yet. Only kinds of actions and numbers. The page is written after nine, when Ultron looks around, which can be up to an hour later |
+| Voice notebook | working | Per person, in backup and in the brain tab. Topics by rules on the phone. Gemini only after a switch in Privacy |
+| Reminders that come back | working | At most twice, by AlarmManager. Never in quiet hours, Shabbat mode, a call or driving. Before the first unlock after a restart a reminder comes only once |
+| Who's who | working | 23 relations, for one contact each. Works in calls and messages. Needs the contacts permission |
+| Playing with the core | working | On the floating core only tapping twice and pressing long, because a drag moves it |
+| The core dances | limited | Android's Visualizer gives how loud the sound is, without recording. It is not known whether One UI allows it for other apps |
+| Ultron's diary | working | Only kinds of actions and numbers. The page is written after nine, when Ultron looks around, which can be up to an hour later |
 | Screenshot | working | Existed. Now it refuses a screen with a password, a login or a payment |
-| Screen recording | limited | Built but not tested yet. Android asks every time. No sound. Stops at a password, a login or a payment, and after ten minutes |
-| Closing apps | limited | Built but not tested yet. Through the list of recent apps. Whether One UI lets one app be closed this way is not known, and Ultron says so when it fails |
+| Screen recording | limited | Android asks every time. No sound. Stops at a password, a login or a payment, and after ten minutes |
+| Closing apps | limited | Through the list of recent apps. Whether One UI lets one app be closed this way is not known, and Ultron says so when it fails |
 
 ## Stage 28 - Daily tip, countdowns, levels, night look, charging, QR codes, contacts, sources (2.8.0, not released)
 
-Nothing here was tried on a phone. Everything is off by default: Settings > Smart extras. All of it is **built but not tested yet**: it compiles, and the tests, lint, the pictures of the screens and the signed APK are still open.
+Nothing here was tried on a phone. Everything is off by default: Settings > Smart extras. Tested on the computer on 2026-12-23: see "Tests of stages 25-37" at the end of this file.
 
 | Feature | Status | Notes |
 |---|---|---|
-| Daily tip | working | Built but not tested yet. One quiet notification between 10 and 21, from a fixed list of features that need nothing from Smart extras. Not on a locked phone |
-| Countdowns | working | Built but not tested yet. From a date, a holiday, the user's birthday or the calendar. Also on the core widget, but never while the phone is locked |
-| Levels | working | Built but not tested yet. Ten levels, at most 30 points a day. Nothing that sends, calls, costs, deletes or needs a yes gives points |
-| Night look | working | Built but not tested yet. By the quiet hours, or from sunset to sunrise in the user's city, or Jerusalem when no known city is set |
-| Charging animation | limited | Built but not tested yet. Android tells only running apps that a charger was connected. "Fast" is a guess from the measured current |
-| QR codes | working | Built but not tested yet. ML Kit on the phone. The picture is taken by the phone's camera app. A warning can miss a bad address |
-| Saving contacts | limited | Built but not tested yet. Saves by itself from Android 16, where Android tells which account is used. On older phones, or without the permission, the phone's form opens filled in |
-| Sources | limited | Built but not tested yet. Gemini gives no page, so only the weather, exchange rates and public transport have one. The answer itself is not kept in the history |
+| Daily tip | working | One quiet notification between 10 and 21, from a fixed list of features that need nothing from Smart extras. Not on a locked phone |
+| Countdowns | working | From a date, a holiday, the user's birthday or the calendar. Also on the core widget, but never while the phone is locked |
+| Levels | working | Ten levels, at most 30 points a day. Nothing that sends, calls, costs, deletes or needs a yes gives points |
+| Night look | working | By the quiet hours, or from sunset to sunrise in the user's city, or Jerusalem when no known city is set |
+| Charging animation | limited | Android tells only running apps that a charger was connected. "Fast" is a guess from the measured current |
+| QR codes | working | ML Kit on the phone. The picture is taken by the phone's camera app. A warning can miss a bad address |
+| Saving contacts | limited | Saves by itself from Android 16, where Android tells which account is used. On older phones, or without the permission, the phone's form opens filled in |
+| Sources | limited | Gemini gives no page, so only the weather, exchange rates and public transport have one. The answer itself is not kept in the history |
 
 ## Stage 29 - Decide for me, habits, own wake word, other forms, edge glow, Bluetooth, slow scrolling, finding apps (2.9.0, not released)
 
-Nothing here was tried on a phone. All of it is **built but not tested yet**: it compiles, and the tests, lint, the pictures of the screens and the signed APK are still open.
+Nothing here was tried on a phone. Tested on the computer on 2026-12-23: see "Tests of stages 25-37" at the end of this file.
 
 | Feature | Status | Notes |
 |---|---|---|
-| Decide for me | working | Built but not tested yet. Coin, dice, number, names and "pick from my list". A secure random source. It only says the result. Always on, like before |
-| Habit tracker | working | Built but not tested yet. Asks once a day, not at a bad moment, and never scolds. In the backup and per person |
-| Own wake word | limited | Built but not tested yet. Measured only with computer voices: 2.0% missed, 2.4% in noise, 0.06 false wakes an hour (`docs/WAKE_WORD.md`). One phrase for each person |
-| Other forms | working | Built but not tested yet. Visor, orbits and sound waves, in the look designer. In the widget each state is one still picture, because Android does not let a widget draw |
-| Edge glow | working | Built but not tested yet. Above other apps through the accessibility service, only with the overlay permission |
-| Bluetooth by voice | limited | Built but not tested yet. Android lets only the system connect a device, or from Android 17 an app that is tied to it. Ultron opens the Bluetooth page and taps the name. To disconnect, the user taps |
-| Slow scrolling | working | Built but not tested yet. A slow finger movement. It stops at the end, on a call, on a touch and in another app |
-| Finding a setting | working | Built but not tested yet. New wordings for the search from stage 22 |
-| Finding an app | limited | Built but not tested yet. Knows about 17 kinds, such as PDF, email and games, by what Android says of each app |
+| Decide for me | working | Coin, dice, number, names and "pick from my list". A secure random source. It only says the result. Always on, like before |
+| Habit tracker | working | Asks once a day, not at a bad moment, and never scolds. In the backup and per person |
+| Own wake word | limited | Measured only with computer voices: 2.0% missed, 2.4% in noise, 0.06 false wakes an hour (`docs/WAKE_WORD.md`). One phrase for each person |
+| Other forms | working | Visor, orbits and sound waves, in the look designer. In the widget each state is one still picture, because Android does not let a widget draw |
+| Edge glow | working | Above other apps through the accessibility service, only with the overlay permission |
+| Bluetooth by voice | limited | Android lets only the system connect a device, or from Android 17 an app that is tied to it. Ultron opens the Bluetooth page and taps the name. To disconnect, the user taps |
+| Slow scrolling | working | A slow finger movement. It stops at the end, on a call, on a touch and in another app |
+| Finding a setting | working | New wordings for the search from stage 22 |
+| Finding an app | limited | Knows about 17 kinds, such as PDF, email and games, by what Android says of each app |
 
 ## Stage 30 - Interrupting, answer length, picture to calendar, 3D core, transitions, whispering, sleep timer, location, side by side (2.10.0, not released)
 
-Nothing here was tried on a phone. All of it is **built but not tested yet**: it compiles, and the tests, lint, the pictures of the screens and the signed APK are still open. Two quick checks ran on the computer: all 2,728 phrases of all command files load, and the event reader gave the right day and hour for 12 sample texts.
+Nothing here was tried on a phone. Tested on the computer on 2026-12-23: see "Tests of stages 25-37" at the end of this file. Two quick checks ran on the computer: all 2,728 phrases of all command files load, and the event reader gave the right day and hour for 12 sample texts.
 
 | Feature | Status | Notes |
 |---|---|---|
-| Interrupting by talking | limited | Built but not tested yet. In headphones it needs no echo cancellation. On the loudspeaker it is a separate switch, off, because false stops can only be measured on the phone. A loud sound without a pitch, such as a door, no longer stops him |
-| Shorter or longer answers | working | Built but not tested yet. Per person, in the voice settings and the brain tab. Only for answers of the AI |
-| Picture to calendar | working | Built but not tested yet. From the screen, a picture or the last screenshot. Latin letters are read on the phone. Hebrew in a picture goes to Gemini, which only copies: every date is worked out in code |
-| 3D core | working | Built but not tested yet. How smooth it is on the S22 is not measured |
-| Cinematic transitions | working | Built but not tested yet. At most 360 ms. Off with TalkBack or without animations |
-| Whisper mode | limited | Built but not tested yet. Measured with `tools/whisper/measure.py`: 0 of 240 normal recordings were called a whisper, and 2 to 3 of 172 whispers made by a computer were missed. No real whisper was measured. It cannot work when the phone's own recognizer opens the microphone itself (one fixed language, without the wake word) |
-| Sleep timer | working | Built but not tested yet. On a locked phone an app is silenced and not closed. An app in the middle of a download is left open |
-| Send my location | working | Built but not tested yet. Approximate, unless the precise location was allowed for places. Not possible in a routine |
-| Side by side | limited | Built but not tested yet. Android and the apps decide. The result is checked on the screen before Ultron says that it worked |
+| Interrupting by talking | limited | In headphones it needs no echo cancellation. On the loudspeaker it is a separate switch, off, because false stops can only be measured on the phone. A loud sound without a pitch, such as a door, no longer stops him |
+| Shorter or longer answers | working | Per person, in the voice settings and the brain tab. Only for answers of the AI |
+| Picture to calendar | working | From the screen, a picture or the last screenshot. Latin letters are read on the phone. Hebrew in a picture goes to Gemini, which only copies: every date is worked out in code |
+| 3D core | working | How smooth it is on the S22 is not measured |
+| Cinematic transitions | working | At most 360 ms. Off with TalkBack or without animations |
+| Whisper mode | limited | Measured with `tools/whisper/measure.py`: 0 of 240 normal recordings were called a whisper, and 2 to 3 of 172 whispers made by a computer were missed. No real whisper was measured. It cannot work when the phone's own recognizer opens the microphone itself (one fixed language, without the wake word) |
+| Sleep timer | working | On a locked phone an app is silenced and not closed. An app in the middle of a download is left open |
+| Send my location | working | Approximate, unless the precise location was allowed for places. Not possible in a routine |
+| Side by side | limited | Android and the apps decide. The result is checked on the screen before Ultron says that it worked |
 
 ## Stage 31 - Repeat, fix my writing, topics, icon, feelings, voices, declining with a message, silence, screen on, own voice (2.11.0, not released)
 
-Nothing here was tried on a phone. All of it is **built but not tested yet**: it compiles, and the tests, lint, the pictures of the screens and the signed APK are still open. Quick checks on the computer: all 2,797 phrases load and 37 new sentences reach the right command, and a packed voice speaks with the version of sherpa-onnx that is in the app.
+Nothing here was tried on a phone. Tested on the computer on 2026-12-23: see "Tests of stages 25-37" at the end of this file. Quick checks on the computer: all 2,797 phrases load and 37 new sentences reach the right command, and a packed voice speaks with the version of sherpa-onnx that is in the app.
 
 | Feature | Status | Notes |
 |---|---|---|
-| Repeat, slower, spell | working | Built but not tested yet. Always on. A private answer that was only shown is not said aloud |
-| Fix my writing | working | Built but not tested yet. Needs its own yes for Gemini. Translating works on the phone. Up to 1,500 letters. A text that looks like a password is never sent |
-| Back to an earlier topic | working | Built but not tested yet. Works with the words of the topic. Private answers stay on the phone |
-| App icon that changes | limited | Built but not tested yet. Android may move the icon on the home screen. It changes only while Ultron is closed, and up to an hour late |
-| Feelings in the core | working | Built but not tested yet. In every form, only after real events |
-| A voice for each personality | working | Built but not tested yet. The user keeps the voice settings of now for a personality |
-| Decline with a message | limited | Built but not tested yet. SMS only, and the phone must let Ultron decline. On a locked phone the call is declined, and the message waits for an unlocked phone |
-| Silence until the meeting ends | working | Built but not tested yet. Alarms ring. An exact alarm brings the old state back, also after a restart |
-| Keep the screen on | working | Built but not tested yet. Without the accessibility service it does not notice another app, and only the time ends it |
-| A voice from my own recording | limited | Built but not tested yet. English only, and why: `docs/MY_VOICE.md`. The training was not tried, because it needs recordings and a graphics card |
+| Repeat, slower, spell | working | Always on. A private answer that was only shown is not said aloud |
+| Fix my writing | working | Needs its own yes for Gemini. Translating works on the phone. Up to 1,500 letters. A text that looks like a password is never sent |
+| Back to an earlier topic | working | Works with the words of the topic. Private answers stay on the phone |
+| App icon that changes | limited | Android may move the icon on the home screen. It changes only while Ultron is closed, and up to an hour late |
+| Feelings in the core | working | In every form, only after real events |
+| A voice for each personality | working | The user keeps the voice settings of now for a personality |
+| Decline with a message | limited | SMS only, and the phone must let Ultron decline. On a locked phone the call is declined, and the message waits for an unlocked phone |
+| Silence until the meeting ends | working | Alarms ring. An exact alarm brings the old state back, also after a restart |
+| Keep the screen on | working | Without the accessibility service it does not notice another app, and only the time ends it |
+| A voice from my own recording | limited | English only, and why: `docs/MY_VOICE.md`. The training was not tried, because it needs recordings and a graphics card |
 
 ## Stage 32 - Two meanings, help about Ultron, dates, vibrations, timer rings, what he calls me, gestures (2.12.0, not released)
 
-Nothing here was tried on a phone. All of it is **built but not tested yet**: it compiles, and the tests, lint, the pictures of the screens and the signed APK are still open. Quick checks on the computer: all 2,845 phrases load, 44 new sentences reach the right command, the Hebrew dates of 5787-5790 match the calendar, and the shake was measured (`docs/GESTURES.md`).
+Nothing here was tried on a phone. Tested on the computer on 2026-12-23: see "Tests of stages 25-37" at the end of this file. Quick checks on the computer: all 2,845 phrases load, 44 new sentences reach the right command, the Hebrew dates of 5787-5790 match the calendar, and the shake was measured (`docs/GESTURES.md`).
 
 | Feature | Status | Notes |
 |---|---|---|
-| Did you mean A or B | working | Built but not tested yet. Without the AI: only meanings that can really be done on this phone. With Gemini: it may offer two commands instead of guessing |
-| Ask how to use Ultron | working | Built but not tested yet. 46 topics from the app's own help texts |
-| Dates he remembers | working | Built but not tested yet. Hebrew or regular calendar, a reminder 3 days before and on the day at 9:00, a countdown |
-| Vibrations for his states | working | Built but not tested yet. The strength is the one of the phone |
-| Timer rings | limited | Built but not tested yet. Up to three. In the widget the ring moves in small steps, because Android gives a widget only still pictures. The time below it runs by itself |
-| What he calls me | working | Built but not tested yet. For each personality. In Kids Mode only a name a parent typed |
-| Shake to talk | limited | Built but not tested yet. Android gives no sensor in the background unless something keeps Ultron running. Jogging with the screen on may start it |
-| Flip to quiet | working | Built but not tested yet. It never touches a call |
+| Did you mean A or B | working | Without the AI: only meanings that can really be done on this phone. With Gemini: it may offer two commands instead of guessing |
+| Ask how to use Ultron | working | 46 topics from the app's own help texts |
+| Dates he remembers | working | Hebrew or regular calendar, a reminder 3 days before and on the day at 9:00, a countdown |
+| Vibrations for his states | working | The strength is the one of the phone |
+| Timer rings | limited | Up to three. In the widget the ring moves in small steps, because Android gives a widget only still pictures. The time below it runs by itself |
+| What he calls me | working | For each personality. In Kids Mode only a name a parent typed |
+| Shake to talk | limited | Android gives no sensor in the background unless something keeps Ultron running. Jogging with the screen on may start it |
+| Flip to quiet | working | It never touches a call |
 
 ## Stage 33 - Ideas, gifts, a dashboard, delayed commands, ringtones, switching apps (2.13.0, not released)
 
-Nothing here was tried on a phone. All of it is **built but not tested yet**: it compiles, and the tests, lint, the pictures of the screens and the signed APK are still open. Quick checks on the computer: the new sentences reach the right command, and the everyday offline sentences did not change.
+Nothing here was tried on a phone. Tested on the computer on 2026-12-23: see "Tests of stages 25-37" at the end of this file. Quick checks on the computer: the new sentences reach the right command, and the everyday offline sentences did not change.
 
 | Feature | Status | Notes |
 |---|---|---|
-| I'm bored | working | Built but not tested yet. Three ideas from memories, notes, habits, the list of calls and Ultron's games. A call still asks |
-| Gift ideas | working | Built but not tested yet. A small list on the phone, or Gemini when that is allowed in Privacy. Prices are estimates of the AI, and nobody looks in a shop |
-| Dashboard main screen | working | Built but not tested yet. Shown in a new chat. How smooth it is was not measured |
-| Commands with a delay | working | Built but not tested yet. Up to 30 days ahead and 20 at a time. After a restart a command that is up to 15 minutes late is still done, and for a later one the user is told |
-| Ringtones by voice | limited | Built but not tested yet. Only sounds and songs that are files on the phone. A song in Spotify or YouTube is not a file. A Galaxy with two SIM cards may keep a separate ringtone for the second one |
-| Back to an app, previous app | working | Built but not tested yet |
-| Next app | limited | Built but not tested yet. Android has no such button, so Ultron remembers the last ten apps while the switch is on |
+| I'm bored | working | Three ideas from memories, notes, habits, the list of calls and Ultron's games. A call still asks |
+| Gift ideas | working | A small list on the phone, or Gemini when that is allowed in Privacy. Prices are estimates of the AI, and nobody looks in a shop |
+| Dashboard main screen | working | Shown in a new chat. How smooth it is was not measured |
+| Commands with a delay | working | Up to 30 days ahead and 20 at a time. After a restart a command that is up to 15 minutes late is still done, and for a later one the user is told |
+| Ringtones by voice | limited | Only sounds and songs that are files on the phone. A song in Spotify or YouTube is not a file. A Galaxy with two SIM cards may keep a separate ringtone for the second one |
+| Back to an app, previous app | working | |
+| Next app | limited | Android has no such button, so Ultron remembers the last ten apps while the switch is on |
 
 ## Stage 34 - Usual app, promises, stickers, expression, human-robot voice, snippets, find on screen, screen on the TV (2.14.0, not released)
 
-Nothing here was tried on a phone. All of it is **built but not tested yet**: it compiles, and the tests, lint, the pictures of the screens and the signed APK are still open. Quick checks on the computer: 30 new sentences reach the right command, the moving stickers' file format opens in another program, and the robot layer was measured (below).
+Nothing here was tried on a phone. Tested on the computer on 2026-12-23: see "Tests of stages 25-37" at the end of this file. Quick checks on the computer: 30 new sentences reach the right command, the moving stickers' file format opens in another program, and the robot layer was measured (below).
 
 | Feature | Status | Notes |
 |---|---|---|
-| Usual app for each person | working | Built but not tested yet. Known after two messages with the same app, or chosen by the user. "No, WhatsApp" asks again with the other app |
-| Catches what you promised | working | Built but not tested yet. Only sentences with a time word such as "later" or "tonight". In Hebrew it knows about 30 verbs, and "I need to" with any verb |
-| Stickers for WhatsApp | working | Built but not tested yet. Two packs of 24, because WhatsApp keeps still and moving ones apart. Nobody has looked at the drawings yet. Rules and sources: `docs/STICKERS.md` |
-| Speaks with expression | limited | Built but not tested yet. Android's documentation promises no speech marks (SSML), so each part of a sentence gets its own speed, pitch and pause. A single word inside a part cannot be stressed. In the own voice only speed, loudness and pauses change |
-| Human-robot voice | working | Built but not tested yet. On for everyone, as the prompt asks, with a slider |
-| Snippets by voice | working | Built but not tested yet. Passwords, codes, cards and identity numbers are refused by patterns, which cannot find every secret |
-| Find on screen | limited | Built but not tested yet. He counts the part of the page that is visible, because an app does not tell what is further down. "Next" scrolls. Some apps do not tell where a letter stands, and then the whole text is marked |
-| Screen on the TV | limited | Built but not tested yet. Android lets only the phone's own page start or stop it. The big sign needs the accessibility service |
+| Usual app for each person | working | Known after two messages with the same app, or chosen by the user. "No, WhatsApp" asks again with the other app |
+| Catches what you promised | working | Only sentences with a time word such as "later" or "tonight". In Hebrew it knows about 30 verbs, and "I need to" with any verb |
+| Stickers for WhatsApp | working | Two packs of 24, because WhatsApp keeps still and moving ones apart. The files meet the size rules of WhatsApp (512 x 512, at most 33 KB still and 457 KB moving), and the drawings were looked at. WhatsApp itself was not tried. Rules and sources: `docs/STICKERS.md` |
+| Speaks with expression | limited | Android's documentation promises no speech marks (SSML), so each part of a sentence gets its own speed, pitch and pause. A single word inside a part cannot be stressed. In the own voice only speed, loudness and pauses change |
+| Human-robot voice | working | On for everyone, as the prompt asks, with a slider |
+| Snippets by voice | working | Passwords, codes, cards and identity numbers are refused by patterns, which cannot find every secret |
+| Find on screen | limited | He counts the part of the page that is visible, because an app does not tell what is further down. "Next" scrolls. Some apps do not tell where a letter stands, and then the whole text is marked |
+| Screen on the TV | limited | Android lets only the phone's own page start or stop it. The big sign needs the accessibility service |
 
 The robot layer, 60 Hebrew and 60 English recordings of real people, words that a speech recognizer got wrong: Hebrew 16.9% without it, 16.5% at 40% (the default) and 16.5% at 100%. English 10.7%, 10.2% and 10.7%. So it hides no words. It takes 0.8 ms for each second of sound on this computer. This says nothing about how nice it sounds, and it was not tried with the phone's own voices.
 
 ## Stage 35 - Notes app, podcasts, sleep times, humming, futuristic titles, sparks, data usage, translated messages (2.15.0, not released)
 
-Nothing here was tried on a phone. All of it is **built but not tested yet**: it compiles, and the tests, lint, the pictures of the screens and the signed APK are still open. Quick checks on the computer: 45 sentences reach the right command, the new font has all 27 Hebrew letters, and the sleep times come out right from made-up nights.
+Nothing here was tried on a phone. Tested on the computer on 2026-12-23: see "Tests of stages 25-37" at the end of this file. Quick checks on the computer: 45 sentences reach the right command, the new font has all 27 Hebrew letters, and the sleep times come out right from made-up nights.
 
 | Feature | Status | Notes |
 |---|---|---|
-| New note in Samsung Notes or Keep | limited | Built but not tested yet. Goes in with Android's official "share". Whether the app keeps it at once or asks is up to the app, and Ultron presses only a button called "save" or "done" |
-| Add to a note that exists, read one note | limited | Built but not tested yet. No official way exists, so it is opened through the accessibility service. With two notes of one name, or when the end of the note is not reached, nothing is written |
-| Podcast controls | limited | Built but not tested yet. Jumping works when the player allows it. Speed and episodes go through the player's own list or its buttons |
-| Learns when I sleep | working | Built but not tested yet. From Android's list of unlocks, after 6 nights. Charging times are not used, because they added nothing the unlocks do not show |
-| Hum to find a song | limited | Built but not tested yet. Google documents no way to start it. Ultron tries a name that may work, and otherwise opens the Google app and says what to touch |
-| Futuristic titles | working | Built but not tested yet. Handjet, `docs/FONT.md` |
-| Touch sparks | working | Built but not tested yet. Nothing runs while no spark is on the screen |
-| Data usage | working | Built but not tested yet. From the 1st of the month. A mobile company may count from another day |
-| Translate incoming messages | working | Built but not tested yet. ML Kit on the phone. Nothing is translated on a locked phone |
+| New note in Samsung Notes or Keep | limited | Goes in with Android's official "share". Whether the app keeps it at once or asks is up to the app, and Ultron presses only a button called "save" or "done" |
+| Add to a note that exists, read one note | limited | No official way exists, so it is opened through the accessibility service. With two notes of one name, or when the end of the note is not reached, nothing is written |
+| Podcast controls | limited | Jumping works when the player allows it. Speed and episodes go through the player's own list or its buttons |
+| Learns when I sleep | working | From Android's list of unlocks, after 6 nights. Charging times are not used, because they added nothing the unlocks do not show |
+| Hum to find a song | limited | Google documents no way to start it. Ultron tries a name that may work, and otherwise opens the Google app and says what to touch |
+| Futuristic titles | working | Handjet, `docs/FONT.md` |
+| Touch sparks | working | Nothing runs while no spark is on the screen |
+| Data usage | working | From the 1st of the month. A mobile company may count from another day |
+| Translate incoming messages | working | ML Kit on the phone. Nothing is translated on a locked phone |
 
 ## Stage 36 - Styled notifications, calling a number on the screen, muting a chat, alarm before the first meeting (2.16.0, not released)
 
-Nothing here was tried on a phone. All of it is **built but not tested yet**: it compiles, and the tests, lint, pictures and the signed APK are still open. Quick check on the computer: 40 sentences were read, and the new commands do not take over "mute the phone" or "call Dani".
+Nothing here was tried on a phone. Tested on the computer on 2026-12-23: see "Tests of stages 25-37" at the end of this file. Quick check on the computer: 40 sentences were read, and the new commands do not take over "mute the phone" or "call Dani".
 
 | Feature | Status | Notes |
 |---|---|---|
-| Notifications in Ultron's style | limited | Built but not tested yet. Since Android 12 every custom layout sits inside Android's own frame. Reminders, routines and alerts get the layout. Timers and ringing alarms get only the core and color, because the running clock and the big Stop button belong to the standard one. With text above 130% the standard layout stays |
-| Call a number on the screen | working | Built but not tested yet. The text of the screen first, then digits in a picture (ML Kit). Not on private, banking or password screens |
-| Mute a chat | limited | Built but not tested yet. Android lets an ordinary app change no other app's channels. So notifications of the chat are snoozed until the end. A short sound may be heard, and what already waits cannot be brought back early. Only chats that sent a message are known. SMS chats are not muted |
-| Alarm before my first meeting | working | Built but not tested yet. The repeating rule is checked every evening at 20:00 and after that when Ultron looks again. A meeting added at night, after the last look, may be missed |
+| Notifications in Ultron's style | limited | Since Android 12 every custom layout sits inside Android's own frame. Reminders, routines and alerts get the layout. Timers and ringing alarms get only the core and color, because the running clock and the big Stop button belong to the standard one. With text above 130% the standard layout stays |
+| Call a number on the screen | working | The text of the screen first, then digits in a picture (ML Kit). Not on private, banking or password screens |
+| Mute a chat | limited | Android lets an ordinary app change no other app's channels. So notifications of the chat are snoozed until the end. A short sound may be heard, and what already waits cannot be brought back early. Only chats that sent a message are known. SMS chats are not muted |
+| Alarm before my first meeting | working | The repeating rule is checked every evening at 20:00 and after that when Ultron looks again. A meeting added at night, after the last look, may be missed |
 
 ## Stage 37 - Saved answers, kids' stories, calendar clashes, answer cards, scheduled messages, downloads, whose number, big text (2.17.0, not released)
 
-Nothing here was tried on a phone. All of it is **built but not tested yet**: it compiles, and the tests, lint, pictures and the signed APK are still open. Quick check on the computer: 35 command sentences, 20 sentences about scheduled messages and 26 questions for saved answers were read, and the mistakes found were fixed. The same check found an older bug, also fixed: a phone number that was said lost its first zero in "save the number ... as Dani" and "add contact ...".
+Nothing here was tried on a phone. Tested on the computer on 2026-12-23: see "Tests of stages 25-37" at the end of this file. Quick check on the computer: 35 command sentences, 20 sentences about scheduled messages and 26 questions for saved answers were read, and the mistakes found were fixed. The same check found an older bug, also fixed: a phone number that was said lost its first zero in "save the number ... as Dani" and "add contact ...".
 
 | Feature | Status | Notes |
 |---|---|---|
-| Saved answers | working | Built but not tested yet. Only answers of the cloud AI to general questions that stand alone, up to 200 for each person and 90 days. Anything with today, prices, news, records, presidents and the like is never saved. The age is shown and said. "Try again" asks anew |
-| Stories for kids | limited | Built but not tested yet. 8 heroes and ready-made parts, about 220-260 Hebrew or 300-370 English words, which should be 2-4 minutes. The length was not measured with a voice. The Hebrew was written for this app and nobody heard it yet. Other topics get another story, and he says so. The offline model is not used, because its Hebrew invents things |
-| Clash warning | working | Built but not tested yet. For adding, moving, the day plan and events from pictures. Whole-day events do not count |
-| Answer cards | limited | Built but not tested yet. Weather, timers, events, countdowns, rates and routines. They last until the app is closed, and the text stays |
-| Scheduled messages | limited | Built but not tested yet. The exact words, person, app and time are approved. WhatsApp and Telegram need the screen: when the phone is locked or in driving mode, a notification comes, and a tap after unlocking sends it. When the time stands at the end of the sentence it may belong to the message, so he shows both |
-| Last download | limited | Built but not tested yet. Android shows other apps' files only when they are media, in a picked folder, or still have a notification. Otherwise the phone's downloads page opens. App files are never opened |
-| Whose number | working | Built but not tested yet. Contacts and calls of the last year only |
-| Big text mode | working | Built but not tested yet. No screen was looked at in it. The home screen gets large buttons, and four tabs stay |
+| Saved answers | working | Only answers of the cloud AI to general questions that stand alone, up to 200 for each person and 90 days. Anything with today, prices, news, records, presidents and the like is never saved. The age is shown and said. "Try again" asks anew |
+| Stories for kids | limited | 8 heroes and ready-made parts, about 220-260 Hebrew or 300-370 English words, which should be 2-4 minutes. The length was not measured with a voice. The Hebrew was written for this app and nobody heard it yet. Other topics get another story, and he says so. The offline model is not used, because its Hebrew invents things |
+| Clash warning | working | For adding, moving, the day plan and events from pictures. Whole-day events do not count |
+| Answer cards | limited | Weather, timers, events, countdowns, rates and routines. They last until the app is closed, and the text stays |
+| Scheduled messages | limited | The exact words, person, app and time are approved. WhatsApp and Telegram need the screen: when the phone is locked or in driving mode, a notification comes, and a tap after unlocking sends it. When the time stands at the end of the sentence it may belong to the message, so he shows both |
+| Last download | limited | Android shows other apps' files only when they are media, in a picked folder, or still have a notification. Otherwise the phone's downloads page opens. App files are never opened |
+| Whose number | working | Contacts and calls of the last year only |
+| Big text mode | working | Every newer screen was looked at or checked for cut text in it, in both languages. The home screen gets large buttons, and four tabs stay |
+
+## Tests of stages 25-37
+
+On 2026-12-23, on the computer: 521 tests ran, 0 failed and 2 were skipped (they need real recordings and a real timetable). Lint and the debug APK build passed.
+
+- Every command ran in both languages with everything turned on, and nothing broke. For many features of stages 25-37 this is the only test: it shows that they do not break, not that every answer is right.
+- 25 newer screens were opened in both languages, with normal and big text. Most were empty: screens with data, the screen saver, the styled notifications and the answer cards were not looked at.
+- Nothing here was tried on a phone, with a TV, WhatsApp, Spotify or a real Gemini key.

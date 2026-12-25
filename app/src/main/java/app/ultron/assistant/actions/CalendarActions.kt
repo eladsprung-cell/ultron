@@ -117,8 +117,16 @@ class CalendarActions @Inject constructor(private val box: CalendarBox, private 
         },
         action(
             "calendar_move", "הזזת אירוע", "Moves an event to another time", event, text("time", "לאיזו שעה", "The new day and time"), id, permissions = needed, unlock = true, confirm = true,
-            prepare = { arguments ->
-                val at = time(arguments.text("time"))?.withNano(0)
+            prepare = prepare@{ arguments ->
+                // An hour alone keeps the day of the event.
+                val hour = HOUR.matchEntire(arguments.text("time").trim())?.let { runCatching { java.time.LocalTime.of(it.groupValues[1].toInt(), it.groupValues[2].toInt()) }.getOrNull() }
+                val events = if (hour == null) null else find(arguments) { LocalizedText("", "") }
+                if (hour != null && events is Preparation.Choose) return@prepare Preparation.Choose(events.question, events.options.mapNotNull { option ->
+                    val on = chosen(Arguments(option.arguments)) ?: return@mapNotNull null
+                    Choice(LocalizedText("${option.label.hebrew}, ל-${Say.time(on.start.toLocalDate().atTime(hour))}", "${option.label.english}, to ${Say.time(on.start.toLocalDate().atTime(hour))}"), option.arguments + ("time" to on.start.toLocalDate().atTime(hour).toString()))
+                })
+                val own = (events as? Preparation.Ready)?.let { ready -> chosen(Arguments(ready.arguments)) }?.takeIf { !it.allDay }
+                val at = own?.start?.toLocalDate()?.atTime(hour) ?: time(arguments.text("time"))?.withNano(0)
                 // The exact time is kept, so a yes a moment later moves it to the time in the question.
                 if (at == null) rejected("לא הבנתי לאיזו שעה.", "I did not understand the new time.") else {
                     val plain = find(Arguments(arguments.values + ("time" to at.toString()))) { LocalizedText("להזיז את \"${it.title}\" מ${moment(it.start).hebrew} ל${moment(at).hebrew}?", "Move \"${it.title}\" from ${moment(it.start).english} to ${moment(at).english}?") }
@@ -136,4 +144,6 @@ class CalendarActions @Inject constructor(private val box: CalendarBox, private 
             prepare = { arguments -> find(arguments) { LocalizedText("למחוק את \"${it.title}\", ${moment(it.start).hebrew}?", "Delete \"${it.title}\", ${moment(it.start).english}?") } },
         ) { arguments -> val it = chosen(arguments) ?: return@action gone; if (box.delete(it)) done("מחקתי.", "Deleted.") else refused },
     )
+
+    private companion object { val HOUR = Regex("""^(\d{1,2}):(\d{2})$""") }
 }

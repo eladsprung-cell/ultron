@@ -218,7 +218,9 @@ class ReminderActions @Inject constructor(private val scheduler: Scheduler) : Ac
             val time = it.time() ?: return@action failed("לא הבנתי את השעה.", "I did not understand the time.")
             val planned = scheduler.plan(Kind.REMINDER, time, it.days(), text) ?: return@action failed("השעה הזו כבר עברה.", "That time has already passed.")
             val moment = Say.moment(planned.time, scheduler.localNow().toLocalDate())
-            done("אזכיר ${moment.hebrew}: $text", "I will remind you ${moment.english}: $text")
+            val every = it.days().takeIf { days -> days.isNotEmpty() }?.let(Say::days)
+            if (every != null) done("אזכיר ${every.hebrew} ב-${Say.time(planned.time)}: $text", "I will remind you ${every.english} at ${Say.time(planned.time)}: $text")
+            else done("אזכיר ${moment.hebrew}: $text", "I will remind you ${moment.english}: $text")
         },
         action("reminder_list", "אילו תזכורות יש", "Tells the user their reminders. The content is shown only on the phone", unlock = true) {
             val today = scheduler.localNow().toLocalDate()

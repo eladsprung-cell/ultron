@@ -106,7 +106,7 @@ object JewishDays {
     private fun isHanukkah(day: LocalDate) = (0L..7L).any { back -> hebrew(day.minusDays(back)).let { it.month == HebrewCalendar.KISLEV && it.day == 25 } }
 
     /** Israel moves these days away from Shabbat. */
-    private fun national(day: LocalDate): LocalizedText? {
+    internal fun national(day: LocalDate): LocalizedText? {
         fun moved(month: Int, number: Int, shift: (DayOfWeek) -> Long) = (-2L..2L).any { off -> day.minusDays(off).let { real -> hebrew(real).let { it.month == month && it.day == number } && shift(real.dayOfWeek) == off } }
         val independence: (DayOfWeek) -> Long = { when (it) { DayOfWeek.FRIDAY -> -1; DayOfWeek.SATURDAY -> -2; DayOfWeek.MONDAY -> 1; else -> 0 } }
         return when {

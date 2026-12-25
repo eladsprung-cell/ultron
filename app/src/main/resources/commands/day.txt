@@ -98,6 +98,7 @@ he (תוסיף|תוסיפי|תצרף|תצרפי|צרף|צרפי) [את] {contact
 en say {name:name} name like this {said:text}
 en (pronounce|say) the name {name:name} like this {said:text}
 en (pronounce|say) the name {name:name} as {said:text}
+en pronounce {name:name} as {said:text}
 he (תגיד|תגידי|תבטא|תבטאי) את השם [של] {name:name} (ככה|כך) {said:text}
 
 [store_search]

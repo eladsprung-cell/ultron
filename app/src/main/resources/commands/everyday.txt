@@ -50,6 +50,7 @@ he (למה|מה) אני (מקשיב|מקשיבה|שומע|שומעת) [עכשי�
 
 [song_find]
 en (find|name|identify|recognize) (this|the|a) song
+en (hum|humming) to find (a|the|this) song
 en (i will|let me|ill) hum [a song|it|you a song]
 en (find|search for) a song (by humming|i hum)
 he (תזהה|תזהי|זהה|זהי|תמצא|תמצאי) [לי] [את] השיר [הזה|שאני מזמזם|שאני מזמזמת]
@@ -122,7 +123,14 @@ he (תעיר אותי|תעירי אותי|תכוון שעון|תכווני שע�
 en (stop|cancel|end) the (alarm|alarms|rule) before my first meeting
 he (תבטל|תבטלי|תפסיק|תפסיקי) [את] (השעון|השעונים|הכלל) לפני הפגישה הראשונה
 
+[open_screen]
+-> screen=scheduled
+en (cancel|delete|remove|change) [the|my|a] scheduled (message|messages)
+he (תבטל|תבטלי|בטל|בטלי|תמחק|תמחקי|מחק|מחקי|תשנה|תשני) את (ההודעה המתוזמנת|ההודעות המתוזמנות) [שלי]
+
 [messages_scheduled]
+en (what|which) messages did i schedule
+he (אילו|איזה|מה) הודעות תזמנתי
 en (what|which) (messages|scheduled messages) are (scheduled|waiting to be sent)
 en (show|list|read) [me] my scheduled messages
 he (אילו|איזה|מה) [הן] (הודעות מתוזמנות יש|ההודעות המתוזמנות|הודעות מתוזמנות) [לי|שלי]

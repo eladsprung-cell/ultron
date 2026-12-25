@@ -97,6 +97,9 @@ class WhoActions @Inject constructor(private val relatives: Relatives, private v
                 val nothing = Preparation.NotUnderstood(LocalizedText("לא מצאתי את ${said.text("contact")} באנשי הקשר.", "I could not find ${said.text("contact")} in your contacts."))
                 if (!settings.current().whosWho || !device.isGranted(AppPermission.CONTACTS)) return@prepare nothing
                 val relation = Relation.of(said.text("relation")) ?: return@prepare nothing
+                if (said.text("contact").lowercase() in setOf("who", "whos", "who's", "מי")) return@prepare Preparation.Rejected(
+                    relatives.name(relation.english)?.let { name -> LocalizedText("${relation.hebrew}: $name.", "Your ${relation.english}: $name.") } ?: Relation.unknown(relation.english)!!,
+                )
                 val names = contacts.find(said.text("contact")).map { it.name }.distinct()
                 fun values(name: String): Map<String, Any> = mapOf("relation" to relation.english, "contact" to name)
                 when (names.size) {

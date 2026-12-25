@@ -49,7 +49,8 @@ en (save|add|create|make) [a|the] [new] snippet [called|named] {name:text} (as|t
 he (תשמור|תשמרי|שמור|שמרי|תוסיף|תוסיפי|הוסף|הוסיפי) קטע [חדש] [בשם] {name:text} (עם הטקסט|שאומר|שכתוב בו|עם המילים) {text:text}
 
 [snippet_list]
-en (show|open|show me) [me] my snippets
+en (show|open|show me|what are|read) [me] my snippets
+he (מה|מהם) הקטעים שלי
 en what snippets do i have
 he (תראה|תראי|תפתח|תפתחי|פתח|פתחי) [לי] [את] הקטעים [שלי|השמורים]
 he אילו קטעים יש לי

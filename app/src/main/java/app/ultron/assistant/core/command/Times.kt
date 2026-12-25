@@ -95,7 +95,10 @@ fun readTime(input: List<String>, now: LocalDateTime): SaidTime? {
         }
     }
     val time = said ?: return LocalDateTime.of(date ?: now.toLocalDate(), LocalTime.of(part?.hour ?: 9, 0))
-        .let { if (date == null && it <= now) it.plusDays(1) else it }.let { SaidTime(it, part == null) }
+        .let { if (date == null && it <= now) it.plusDays(1) else it }
+        // "This evening", said when it is evening: in an hour, as long as that is still today.
+        .let { if (part != null && it <= now && date == now.toLocalDate()) now.plusHours(1).withSecond(0).withNano(0).takeIf { later -> later.toLocalDate() == date } ?: it else it }
+        .let { SaidTime(it, part == null) }
     val hour = resolveHour(time, part, named && date != now.toLocalDate())
     if (hour != null) {
         // "tonight at 1" is after midnight, so it belongs to the next day.

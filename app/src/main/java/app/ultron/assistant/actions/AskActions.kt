@@ -55,7 +55,7 @@ class AskActions @Inject constructor(
             )
             navigator.open(if (missing != null) SettingsRoute.PERMISSIONS else topic.route)
             context.packageManager.getLaunchIntentForPackage(context.packageName)?.let { open -> runCatching { context.startActivity(open) } }
-            (said + state).let { all -> done(all.joinToString(" ") { l -> l.hebrew }, all.joinToString(" ") { l -> l.english }) }
+            (said.map { l -> LocalizedText(whole(l.hebrew), whole(l.english)) } + state).let { all -> done(all.joinToString(" ") { l -> l.hebrew }, all.joinToString(" ") { l -> l.english }) }
         },
         action(
             "date_keep", "תאריך שחוזר כל שנה", "Keeps a date that comes back every year, such as an anniversary or someone's birthday, when the user tells it", text("name", "מה", "What happens on it, such as \"Mom's birthday\""),
@@ -115,4 +115,7 @@ class AskActions @Inject constructor(
             else -> (if (Regex("['’]s$|s['’]$").containsMatchIn(who)) who else if (who.endsWith("s")) "${who.dropLast(1)}'s" else "$who's") + " birthday"
         }.replaceFirstChar(Char::titlecase)
     }
+
+    /** Texts of a screen stand alone there. Next to each other, each needs an end. */
+    private fun whole(text: String) = text.trim().let { if (it.isEmpty() || it.last() in ".!?:") it else "$it." }
 }

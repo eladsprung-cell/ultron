@@ -807,6 +807,19 @@ class GeneralTest {
         no(); assertEquals(at.minusMinutes(20), box.all.single().start)
     }
 
+    @Test fun `a meeting is moved on its own day, also when there are two`() {
+        shadowOf(context).grantPermissions(android.Manifest.permission.READ_CALENDAR, android.Manifest.permission.WRITE_CALENDAR)
+        val day = scheduler.localNow().toLocalDate().plusDays(3)
+        runBlocking { calendar.add("Meeting with Dana", day.atTime(10, 0), 60, false) }
+        assertTrue(ask("move the meeting with Dana to 11").orEmpty(), engine.state.value.question!!.text.english.endsWith("at 11:00?")); yes()
+        val now = scheduler.localNow()
+        assertEquals(day.atTime(11, 0), runBlocking { calendar.between(now, now.plusDays(30)) }.single().start)
+        runBlocking { calendar.add("Lunch with Dana", day.plusDays(2).atTime(13, 0), 60, false) }
+        ask("move the meeting with Dana to 4"); assertEquals(2, engine.state.value.question!!.options.size)
+        engine.answerQuestion(1); settle(); if (engine.state.value.question != null) yes()
+        assertEquals(listOf(day.atTime(11, 0), day.plusDays(2).atTime(16, 0)), runBlocking { calendar.between(now, now.plusDays(30)) }.map { it.start }.sorted())
+    }
+
     /** Everything is allowed and every switch is on, and each question gets a yes. Nothing may break, whatever it says. */
     private fun everythingOn(language: Language) {
         val asked = context.packageManager.getPackageInfo(context.packageName, android.content.pm.PackageManager.GET_PERMISSIONS).requestedPermissions.orEmpty()

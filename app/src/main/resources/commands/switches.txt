@@ -108,6 +108,7 @@ he <off> [את] (המיקום|מיקום|gps|הgps|הגיפיאס|שירותי �
 en (search|look in) [the|my] [phone] settings for {query:text}
 en (find|open|show) [me] [the] {query:text} in [the|my] [phone] settings
 en (find|open) [the] setting (for|called) {query:text}
+en find (the|my) {query:text} setting
 he (תחפש|תחפשי|חפש|חפשי) בהגדרות [הטלפון] [את] {query:text}
 he (תפתח|תפתחי|תמצא|תמצאי) [לי] [את] {query:text} בהגדרות [הטלפון]
 he (תפתח|תפתחי|תמצא|תמצאי) [לי] [את] ההגדרה של {query:text}

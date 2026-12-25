@@ -99,8 +99,17 @@ object Dates {
     /** The holiday on which buses and trains rest, when [day] is one or its eve. */
     fun restDay(day: LocalDate): LocalizedText? = JewishDays.yomTov(day) ?: JewishDays.yomTov(day.plusDays(1))
 
+    private val JANUARY = Regex("""(?:the )?new year(?:'?s)?(?: day)?|(?:ה?שנה )?האזרחית(?: החדשה)?|השנה החדשה הלועזית""", RegexOption.IGNORE_CASE)
+    /** Their dates move so that they do not touch Shabbat, so they are asked day by day. */
+    private val NATIONAL = listOf("""עצמאות|independence day""", """השואה|holocaust""", """הזיכרון|memorial day""").map { Regex(it, RegexOption.IGNORE_CASE) }
+
     /** The next first day of a holiday, counting today. */
     fun holiday(name: String, today: LocalDate): Pair<LocalizedText, LocalDate>? {
+        // In Hebrew "ראש השנה" is the Jewish one, and in English "New Year" is January 1.
+        if (JANUARY.matches(name.trim())) return LocalizedText("השנה האזרחית החדשה", "New Year") to LocalDate.of(if (today.dayOfYear == 1) today.year else today.year + 1, 1, 1)
+        NATIONAL.find { it.containsMatchIn(name) }?.let { asked ->
+            return (0L..400L).asSequence().map(today::plusDays).mapNotNull { day -> JewishDays.national(day)?.takeIf { asked.containsMatchIn(it.hebrew) }?.let { it to day } }.first()
+        }
         val found = NameMatcher.find(name, HOLIDAYS) { listOf(it.name.hebrew, it.name.english) + it.words }.firstOrNull() ?: return null
         return found.name to next(found, today)
     }

@@ -155,4 +155,13 @@ class NewRulesTest {
         fun flips(z: (Double) -> Float) = FlipRule().let { rule -> (0..300).count { rule.add(it / 50.0, 0f, 0f, z(it / 50.0)) } }
         assertEquals(1, flips { if (it < 2) 9.8f else -9.8f }); assertEquals("it lay on its face", 0, flips { -9.8f }); assertEquals("only for a moment", 0, flips { if (it in 2.0..2.2) -9.8f else 9.8f })
     }
+
+    /** Independence Day of 5787 is on 5 Iyar itself, Wednesday, May 12, 2027. */
+    @Test fun `days that are asked by name`() {
+        val today = java.time.LocalDate.of(2026, 12, 23)
+        fun day(name: String) = app.ultron.assistant.core.handy.Dates.holiday(name, today)?.second.toString()
+        assertEquals("2027-01-01", day("New Year")); assertEquals("2027-01-01", day("new year's")); assertEquals("2027-10-02", day("ראש השנה")); assertEquals("2027-10-02", day("jewish new year"))
+        assertEquals("2027-05-12", day("יום העצמאות")); assertEquals("2027-05-12", day("Independence Day")); assertEquals("2027-05-11", day("יום הזיכרון"))
+        assertEquals("2027-12-25", day("Hanukkah"))
+    }
 }

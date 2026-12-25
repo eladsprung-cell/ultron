@@ -134,7 +134,9 @@ class Grammar(phrases: List<Phrase>) {
     /** A place in the net, with the letters of a word that is not finished yet. */
     private data class At(val node: Node, val letters: String)
 
-    data class Match(val call: ActionCall, val exactWords: Int, val splittable: Boolean, val textWords: Int)
+    data class Match(val call: ActionCall, val exactWords: Int, val splittable: Boolean, val textWords: Int) {
+        fun with(other: ActionCall) = copy(call = other)
+    }
 
     /** Where phrases begin. Most begin with a word, so only a few of them are looked at. */
     private val firstWords = HashMap<String, MutableList<Node>>()

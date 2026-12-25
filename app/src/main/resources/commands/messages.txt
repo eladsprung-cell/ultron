@@ -84,6 +84,7 @@ en (send|write) [a] [text] message to {contact:name} (saying|that says|that) {me
 en (text|message) {contact:name} (saying|that) {message:text}
 en (send|write) {contact:name} a [text] message (saying|that says|that) {message:text}
 en tell {contact:name} that {message:text}
+en write to {contact:name} that {message:text}
 he <tell> [הודעה] ל{contact:name} ש{message:text}
 he (תגיד|תגידי|תאמר|תאמרי|להגיד) ל{contact:name} ש{message:text}
 -> app=whatsapp

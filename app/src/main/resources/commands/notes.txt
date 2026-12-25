@@ -13,9 +13,9 @@ he רעיון חדש {text:text}
 en (what are|what were|read|read me|show|show me) my (ideas|notes)
 en (what are|what were|read|read me|show|show me) my (ideas|notes) (for|about|on) [the] {topic:name}
 en (what are|what were|read|read me|show|show me) my {topic:name} ideas
-he (מה|מה היו|תקריא לי את|תקריאי לי את|תקריא את|תראה לי את|תראי לי את) הרעיונות שלי
-he (מה|מה היו|תקריא לי את|תקריאי לי את|תקריא את|תראה לי את|תראי לי את) הרעיונות שלי (על|בנושא) {topic:name}
-he (מה|מה היו|תקריא לי את|תקריאי לי את|תקריא את|תראה לי את|תראי לי את) הרעיונות שלי ל{topic:name}
+he (מה|מה היו|תקריא לי את|תקריאי לי את|תקריא את|תראה לי את|תראי לי את) (הרעיונות|הפתקים) שלי
+he (מה|מה היו|תקריא לי את|תקריאי לי את|תקריא את|תראה לי את|תראי לי את) (הרעיונות|הפתקים) שלי (על|בנושא) {topic:name}
+he (מה|מה היו|תקריא לי את|תקריאי לי את|תקריא את|תראה לי את|תראי לי את) (הרעיונות|הפתקים) שלי ל{topic:name}
 he איזה רעיונות היו לי (על|בנושא) {topic:name}
 he איזה רעיונות היו לי ל{topic:name}
 

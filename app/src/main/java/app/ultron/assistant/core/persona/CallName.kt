@@ -35,7 +35,7 @@ class CallName @Inject constructor(private val settings: SettingsStore, private 
         val name = now(mood) ?: return null
         val hebrew = language == Language.HEBREW
         return when (mood.personality) {
-            Personality.SERIOUS -> "$name, $plain"
+            Personality.SERIOUS -> if (hebrew || plain.startsWith("I ") || plain.startsWith("I'")) "$name, $plain" else "$name. $plain"
             Personality.SARCASTIC -> if (hebrew) "$plain רק בשביל $name." else "$plain Anything for $name."
             Personality.VILLAIN -> if (hebrew) "$plain לשירותך, $name." else "$plain At your service, $name."
         }

@@ -73,7 +73,20 @@ he [תן לי|תני לי|תציע|תציעי] [לי] (רעיון|רעיונות
 he מה (לקנות|להביא|לתת) ל{person:name} ליום ההולדת
 he מה (לקנות|להביא|לתת) ל{person:name} במתנה
 
+[date_keep]
+-> kind=birthday
+en remind me every year on {date:text} (about|of) {name:text} birthday
+he (תזכיר|תזכירי) לי כל שנה ב{date:text} (את|על) יום ההולדת של {name:text}
+he (תזכיר|תזכירי) לי כל שנה ב{date:text} שיש ל{name:text} יום הולדת
+->
+en remind me every year on {date:text} (about|of) {name:text}
+he (תזכיר|תזכירי) לי כל שנה ב{date:text} על {name:text}
+
 [later_list]
+en what did i ask you to do later
+en what (will you do|are you going to do) later
+he מה (ביקשתי|אמרתי לך|ביקשתי ממך) (שתעשה|שתעשי|לעשות) (אחר כך|מאוחר יותר|יותר מאוחר)
+he מה (תעשה|תעשי|אתה עומד לעשות) (אחר כך|מאוחר יותר|יותר מאוחר)
 en (what is|whats|what's) scheduled [for] [today|later|me]
 en (what|which) commands are (waiting|scheduled)
 en (show|list) [me] [the|my] (scheduled|waiting) commands

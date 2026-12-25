@@ -77,6 +77,8 @@ he מספר אקראי (בין |מ){from:number} (ל|עד ){to:number}
 
 [pick_one]
 en (choose|pick|decide) between {options:text}
+en (choose|decide|pick) for me [between] {options:text}
+he (תבחר|תבחרי|בחר|בחרי|תחליט|תחליטי|החלט|החליטי) בשבילי [בין] {options:text}
 en (choose|pick) one of {options:text}
 en help me (choose|decide) between {options:text}
 he (תבחר|תבחרי|בחר|בחרי|תחליט|תחליטי|החלט|החליטי) [לי] בין {options:text}
@@ -127,6 +129,7 @@ he מה (התאריך|יהיה התאריך) (בעוד|עוד) {days:number} י�
 [weekday_of]
 en (what|which) day of the week is {date:when}
 en (what|which) weekday is {date:when}
+en (what|which) day is {date:when}
 en on (what|which) day (is|does) {date:when} [fall]
 he (איזה|באיזה) יום בשבוע (זה|יוצא|יהיה|נופל) {date:when}
 he (באיזה|איזה) יום (יוצא|נופל) {date:when}

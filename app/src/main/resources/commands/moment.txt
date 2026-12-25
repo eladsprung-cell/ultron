@@ -3,6 +3,9 @@
 [silence_until]
 -> meeting=true
 en (silence|mute|quiet) [the|my] phone until (the|my|this) meeting (is over|ends|finishes|is done)
+en [be] (silence|quiet|silent) until (the|my|this) meeting (is over|ends|finishes|is done)
+he שקט עד (סוף|שנגמרת) (הפגישה|הישיבה|השיעור)
+he (תהיה|תהיי) בשקט עד סוף (הפגישה|הישיבה|השיעור)
 en (silence|mute|quiet) [the|my] phone (during|for) (the|my|this) meeting
 en [turn on] do not disturb until (the|my|this) meeting (is over|ends)
 he (תשתיק|תשתיקי|השתק|השתיקי) [לי] [את] הטלפון עד (שהפגישה|שהישיבה|שהשיעור) (נגמרת|נגמר|תיגמר|ייגמר|מסתיימת|מסתיים)
