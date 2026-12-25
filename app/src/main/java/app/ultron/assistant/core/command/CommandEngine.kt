@@ -90,7 +90,9 @@ class CommandEngine @Inject constructor() {
         return Found(match.call.also { it.said = text }, match.splittable && match.call.id != "own_app_start")
     }
 
-    private fun match(text: String, now: LocalDateTime, skip: Set<String>): Grammar.Match? {
+    private fun match(text: String, now: LocalDateTime, skip: Set<String>): Grammar.Match? = matched(text, now, skip)?.let { WakeHours.fix(it, text, now) }
+
+    private fun matched(text: String, now: LocalDateTime, skip: Set<String>): Grammar.Match? {
         val asSaid = grammar.match(text, now, skip) ?: grammar.match(withoutPoliteness(text), now, skip)
         // What goes to another person or into a text field stays exactly as it was said.
         if (asSaid != null && asSaid.call.id in WORD_FOR_WORD) return asSaid

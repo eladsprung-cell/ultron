@@ -107,7 +107,8 @@ he (אילו|איזה|יש לי) (פגישות|אירועים) [יש לי] {day:
 [calendar_add]
 en (add|put|schedule) {title:text} (to|in|on) my calendar [on|for|at] {time:when}
 en (add|put) (to|in) my calendar {title:text} (on|for|at) {time:when}
-en schedule (a meeting|an event) (called|named) {title:text} [on|for|at] {time:when}
+en schedule (a meeting|an event) (called|named) {title:text} for {time:when}
+en schedule (a meeting|an event) (called|named) {title:text} {time:when}
 he <put> (ביומן|ליומן) [את] {title:text} {time:when}
 he <put> [את] {title:text} (ביומן|ליומן) {time:when}
 

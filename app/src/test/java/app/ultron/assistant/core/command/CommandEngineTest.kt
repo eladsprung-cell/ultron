@@ -3,6 +3,7 @@ package app.ultron.assistant.core.command
 import app.ultron.assistant.core.action.ActionCall
 import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -60,6 +61,29 @@ class CommandEngineTest {
         check("set an alarm for half past six tomorrow morning", alarm("2026-12-23T06:30"))
         check("alarm at 23:15", alarm("2026-12-22T23:15"))
         check("תשים שעון מעורר כל יום בשבע בבוקר", call("alarm_set", "time" to "2026-12-23T07:00", "days" to "MONDAY,TUESDAY,WEDNESDAY,THURSDAY,FRIDAY,SATURDAY,SUNDAY"))
+    }
+
+    @Test fun `what repeats, and an alarm for another day, does not depend on when it was said`() {
+        for (hour in listOf(5, 9, 14, 19, 23)) {
+            val at = LocalDateTime.of(2026, 12, 22, hour, 10)
+            fun time(said: String) = engine.parse(said, at).single().arguments["time"].toString().let(LocalDateTime::parse).also { assertTrue("$said at $hour: $it", it > at) }
+            for (said in listOf("wake me every day at 7", "wake me up at 7 on weekdays", "תעיר אותי כל יום בשבע", "wake me tomorrow at 7", "wake me every morning at 7", "תעיר אותי כל בוקר בשבע")) assertEquals("$said at $hour", 7, time(said).hour)
+            for (said in listOf("wake me tomorrow at 6", "תעיר אותי מחר בשש", "wake me every day at 6:15")) assertEquals("$said at $hour", 6, time(said).hour)
+            for (said in listOf("wake me every day at 7 pm", "wake me every evening at 7", "wake me every evening at 19:00", "תזכיר לי כל ערב בשבע לשתות מים", "wake me every day at 19:00", "תעיר אותי כל יום בשבע בערב", "remind me every day at 7 pm to say good morning")) assertEquals("$said at $hour", 19, time(said).hour)
+            for (said in listOf("remind me every day at 8 to take a pill", "תזכיר לי כל יום בשמונה לקחת כדור", "remind me every day at 8 to say good night")) assertEquals("$said at $hour", 8, time(said).hour)
+            assertEquals(17, time("remind me every day at 5 to feed the dog").hour)
+        }
+    }
+
+    @Test fun `an event keeps its own day and a sensible hour`() {
+        // Nobody meets at five in the morning, and an hour alone stays on the day of the event.
+        assertEquals(17, engine.parse("schedule a meeting called budget tomorrow at 5", LocalDateTime.of(2026, 12, 22, 10, 0)).single().arguments["time"].toString().let(LocalDateTime::parse).hour)
+        for (hour in listOf(8, 14, 20)) {
+            fun time(said: String) = engine.parse(said, LocalDateTime.of(2026, 12, 22, hour, 10)).single().let { it.arguments["time"] ?: it.arguments["to"] }
+            assertEquals("11:00", time("move the meeting with Dana to 11")); assertEquals("16:00", time("move the meeting with Dana to 4"))
+            assertEquals("2026-12-23T11:00", time("move the meeting with Dana to tomorrow at 11"))
+            assertEquals(6, LocalDateTime.parse(time("move my alarm to 6").toString()).hour); assertEquals(18, LocalDateTime.parse(time("move my alarm to 6 pm").toString()).hour)
+        }
     }
 
     @Test fun `reads many ways to say a time`() {
