@@ -90,7 +90,7 @@ Answers the user gave after Prompt 0:
 - Stage 35: the user's own notes are only added to, never replaced (`OutsideNotes`). `SleepTimes` keeps two times for each night and changes quiet hours only after a yes. Data usage is private and never goes to the AI. `docs/FONT.md` for the titles.
 - Stage 36: `Popups.dress` styles notifications, and texts stay set the normal way for the locked screen and screen readers. A muted chat (`ChatMutes`) is snoozed by Android and never opened or changed. `FirstMeeting` deletes only an alarm that it made. `chats.txt` is read after everything about sound.
 - Stage 37: `KeptAnswers.lasts` decides what may be saved, and says no when in doubt. A scheduled message is an `IfThen` of the kind TIME with text (`scheduled`), is never offered to the AI, and every change needs a new yes. Stories are ready-made parts in `Stories.kt`, never AI. Phone numbers in phrases are `{x:text}`, because a number loses its first zero.
-- On 2026-12-23 the user asked to build the code first and put the tests off. Such parts are marked "built but not tested yet" in docs/PROGRESS.md, and all tests must pass before any release.
+- Stages 25-37 were built first and tested later. What was and was not tested is at the end of `docs/PROGRESS.md`. All tests must pass before any release.
 - A permanent notification is used only while a charging or battery routine, the screen helper, a followed ride or "receive at once" from a connected friend is on.
 - Reading notifications on a locked phone is off until the user chooses otherwise.
 - Only `ActionRegistry` creates confirmations, and only the user's own yes completes them. The AI cannot.
@@ -105,6 +105,8 @@ Answers the user gave after Prompt 0:
 - To release: raise `appVersion` in `app/build.gradle.kts`, add `release/notes/<version>.md` (Hebrew and English), merge to `main`.
 - The `ultron` repository is public (the user decided this on 2026-12-23, for free builds). Never commit anything private.
 - The signing key and token exist only as GitHub secrets. Setup: `docs/RELEASE_SETUP.md`. Never ask the user to paste them in chat.
+- Android builds notifications and widgets itself and refuses unknown classes there, even a plain `View`. Every such layout needs a test that calls `RemoteViews.apply` (`PopupsTest`).
+- Phrases: never an optional word right before `{time:when}`, and a Hebrew prefix is glued to its slot (`ל{x}`). `WakeHours` decides morning or evening when it was not said.
 - Kotlin stays on 2.4 until Hilt can read Kotlin 2.5 metadata.
 - Tests replace `ServicesModule` with the fakes in `Fakes.kt`. Put anything that touches the network, microphone or phone hardware there.
 - Raise `CURRENT_STAGE` in `AppPermission.kt` when a stage starts using its permissions, and add their checks to `PermissionManager`.

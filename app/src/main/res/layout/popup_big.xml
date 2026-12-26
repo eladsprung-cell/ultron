@@ -11,7 +11,8 @@
         android:layout_height="48dp"
         android:importantForAccessibility="no" />
 
-    <View
+    <!-- Android refuses a plain View in a notification. -->
+    <FrameLayout
         android:id="@+id/popup_line"
         android:layout_width="2dp"
         android:layout_height="40dp"

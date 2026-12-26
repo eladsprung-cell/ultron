@@ -715,8 +715,11 @@ Nothing here was tried on a phone. Tested on the computer on 2026-12-23: see "Te
 
 ## Tests of stages 25-37
 
-On 2026-12-23, on the computer: 521 tests ran, 0 failed and 2 were skipped (they need real recordings and a real timetable). Lint and the debug APK build passed.
+On 2026-12-26, on the computer: 547 tests, 0 failed and 2 were skipped (they need real recordings and a real timetable). Lint and the debug APK build passed.
 
-- Every command ran in both languages with everything turned on, and nothing broke. For many features of stages 25-37 this is the only test: it shows that they do not break, not that every answer is right.
-- 25 newer screens were opened in both languages, with normal and big text. Most were empty: screens with data, the screen saver, the styled notifications and the answer cards were not looked at.
-- Nothing here was tried on a phone, with a TV, WhatsApp, Spotify or a real Gemini key.
+- Tested one by one (`EverydayRulesTest`): nights and quiet hours, the alarm before the first meeting, yearly and Hebrew dates, countdowns, habits, "quiet until", the sleep timer, expression, snippets, names, own personalities, downloads and declining with a message.
+- Tested in the whole app (`GeneralTest`): muted chats, translated messages, stories in Kids Mode, calendar clashes, scheduled messages and saved answers.
+- Found and fixed: the styled notifications were refused by Android and would not have been shown, the sleep timer did not stop the music when Android woke it more than a minute late, "quiet until" made a silent phone vibrate, "I drank coffee" counted as "drink water", a card number with one wrong digit could be saved as a snippet, and the currency card was unreadable.
+- Looked at in both languages: 25 newer screens empty, ten of them full of long data, the answer cards, the display while charging and the styled notifications.
+- Every other command of these stages ran in both languages with everything turned on. That shows that it does not break, not that every answer is right.
+- Not tried at all: a phone, a TV, a camera, WhatsApp, Spotify and a real Gemini key.
