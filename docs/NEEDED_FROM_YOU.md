@@ -16,7 +16,7 @@ All of these are in version 1.6.2. First, what did not work before:
 - Say "open the first video".
 - Tell Ultron to stop in the middle of an answer.
 - Send a WhatsApp voice message. If it fails, copy the new error line from Settings > Phone test.
-- Version 1.6.2: put the phone in a quiet room for an hour, and count how often Ultron wakes when nobody said his name. Then say "Hey Ultron" ten times and count how many worked.
+- Version 1.6.2: use it normally, and say if Ultron still wakes when nobody said his name. No counting (the user finds a long test too much).
 - Say "Hey Ultron" five times with music playing, and count how many worked.
 
 Version 1.3.0:
