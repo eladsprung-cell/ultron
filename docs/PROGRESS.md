@@ -433,7 +433,7 @@ Line by line: `docs/V2_CHECK.md`. Version 2.0.0 waits for the user's phone repor
 | Faster start of the commands | working | 53,000 sentences are no longer written out at every start. On the computer: about 6 times faster and 1.7 MB of memory instead of 11.4. `GrammarTest` proves that every sentence is understood as before |
 | "Search it" and "try again" after Gemini could not answer | working | By voice or with a button. Not for children. Opens Google in the browser |
 | Commands without internet, typed and spoken | working | The user reported that nothing worked. 79 of 396 everyday sentences were understood only by Gemini, and Android's hearing needs its servers. Now all the sentences in `offline_sentences.txt` are understood on the phone, and `OfflineCommandsTest` runs flashlight, timers, alarms, volume, apps and lists in the whole app with no internet, in both languages. Not tried on the phone yet |
-| Hearing without internet | limited | Needs the phone's own language pack or Ultron's small file. The exact file is offered, and it waits for Wi-Fi by itself. Hebrew is 44 MB (was 72) and English 18 MB (was 136), measured in `docs/OFFLINE.md`. The files must first be published by the workflow "Hearing files" |
+| Hearing without internet | limited | Needs the phone's own language pack or Ultron's small file. The exact file is offered, and it waits for Wi-Fi by itself. Hebrew is 44 MB (was 72) and English 18 MB (was 136), measured in `docs/OFFLINE.md`. The workflow "Hearing files" ran successfully on 2026-12-23 |
 | Phone commands when Gemini's free limit is used up | working | "Add milk" is done by the phone when Gemini refuses. A question still gets the explanation |
 | A second bug check, by reading all the code | working | Another app can no longer make Ultron suggest a command, a pick from a list repeats every safety check, a backup is checked before anything is deleted, alarms ring also without the exact alarm permission, and "Hey Ultron" survives a microphone error. Not tried on the phone yet |
 | The "Listening" notification is gone from the lock screen | limited | Android demands a notification while the microphone listens in the background. Only the user can hide it completely, with the new button in the wake word settings. Not tried on the phone yet |
@@ -731,3 +731,15 @@ On 2026-12-26, on the computer: the 561 tests of the phone app (2 skipped) and t
 - `WatchLinkTest`: 13 whole conversations with the real engine and registry and a pretend watch, among them every case in which a yes must not count.
 - `SessionTest`, `WatchPicturesTest`, `TileTest`: the watch's own rules, 14 screens and the tile on the smallest round watch, in both languages. The tile was drawn with Android's own library.
 - Not tried at all: a watch, the connection through Google Play services, the speech screen, the voice, the wrist sensor, the tile and the complication on a real watch face, installing, and the battery.
+
+## Third round of tests, while the phone test is open
+
+On 2026-12-26, on the computer: 576 tests, 0 failed, 2 skipped, and lint passed. Nothing here was tried on a phone.
+
+- **A recorded wake word** was woken by doors and music, as the built-in one was before 1.6.2. It now also learns from 27 minutes of room sounds: about nine times fewer false wakes. The app's code gives the same numbers as the script that measured it.
+- **Plan my day:** an hour before 8:00 or an end after 22:00 was not respected. "Run at 7" became 8:00.
+- **A birthday on February 29** was never celebrated in other years. It is now on the 28th.
+- **The diary** wrote "I did 0 things" on a day with only questions. Now it writes nothing.
+- **Help:** topics of two words, such as "free time", were never found.
+- New tests: `PlansAndFilesTest`, `FixWritingTest`, and events from a screenshot in `GeneralTest`, with an order hidden in the picture.
+- Drafts for 2.0.0: `release/notes/2.0.0.md` and two privacy lines in `release/INSTALL.md`.

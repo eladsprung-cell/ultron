@@ -65,7 +65,7 @@ class DayPlans @Inject constructor(private val box: CalendarBox, private val lis
         val old = draft ?: return null
         val item = NameMatcher.find(name, old.free) { listOf(it.name) }.firstOrNull() ?: return null
         val rest = old.items - item
-        val time = room(at, item.minutes, rest, old.day.atTime(LAST)) ?: return null
+        val time = room(at, item.minutes, rest, old.day.plusDays(1).atStartOfDay()) ?: return null
         if (time < scheduler.localNow()) return null
         return old.copy(items = (rest + item.copy(start = time)).sortedBy { it.start }).also { draft = it }
     }
@@ -112,14 +112,15 @@ class DayPlans @Inject constructor(private val box: CalendarBox, private val lis
             val placed = fixed.toMutableList(); val left = mutableListOf<Wish>()
             // Hours that the user said come first, and only then the rest is put between them.
             for (wish in wishes.sortedBy { it.at == null }) {
-                val at = room(maxOf(wish.at ?: from, from), wish.minutes, placed, day.atTime(LAST))
+                // An hour that was said may be early in the morning or late at night.
+                val at = room(maxOf(wish.at ?: from, soon), wish.minutes, placed, if (wish.at == null) day.atTime(LAST) else day.plusDays(1).atStartOfDay())
                 if (at == null) left += wish else placed += DayItem(wish.name, at, wish.minutes, Bound.FREE)
             }
             return DayPlan(day, placed.filter { it.end >= now || it.start >= now }.sortedBy { it.start }, left, noCalendar)
         }
 
         private val START = Regex("""^(?:and |then |also )?(?:i |we )?(?:need|have|want|must|should)(?: to)? |^(?:to|and|then|also) |^(?:ו?(?:גם|אז) )?ו?(?:אני )?(?:צריך|צריכה|חייב|חייבת|רוצה)(?: גם)? (?:ל(?=\p{L}))?|^(?:לי )?ללכת ל""", RegexOption.IGNORE_CASE)
-        private val JOINT = Regex("""\s*[,;\n]\s*|\s+(?:and then|then|and|ואז)\s+|\s+ו(?=(?:גם|אני|ללכת|ללמוד|לקנות|לעשות|לנקות|לבשל|לסדר|לקרוא|להתאמן|לנוח|לכתוב|לבדוק|לאסוף|לשלם|להכין|לעבוד|לראות|לתקן|לרוץ|לכבס)\b)""", RegexOption.IGNORE_CASE)
+        private val JOINT = Regex("""\s*[,;\n]\s*|\s+(?:and then|then|and|ואז)\s+|\s+ו(?=(?:גם|אני|ללכת|ללמוד|לקנות|לעשות|לנקות|לבשל|לסדר|לקרוא|להתאמן|לנוח|לכתוב|לבדוק|לאסוף|לשלם|להכין|לעבוד|לראות|לתקן|לרוץ|לכבס)(?!\p{L}))""", RegexOption.IGNORE_CASE)
 
         /** "Go to the post office and study 2 hours" is two wishes, the second for 2 hours. */
         fun wishes(text: String, now: LocalDateTime, day: LocalDate): List<Wish> = text.split(JOINT).mapNotNull { part ->

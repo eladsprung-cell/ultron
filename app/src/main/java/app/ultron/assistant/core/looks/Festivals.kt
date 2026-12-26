@@ -51,10 +51,16 @@ class Festivals @Inject constructor(@ApplicationContext context: Context, privat
     }
 
     companion object {
+        /** "02-29" is on the 28th in years without that day. */
+        fun isBirthday(birthday: String?, day: LocalDate): Boolean {
+            fun text(date: LocalDate) = "%02d-%02d".format(java.util.Locale.ROOT, date.monthValue, date.dayOfMonth)
+            return birthday == text(day) || birthday == "02-29" && !day.isLeapYear && text(day) == "02-28"
+        }
+
         /** The user's own day wins. */
         fun today(settings: UltronSettings, day: LocalDate): Festive? = when {
             !settings.holidayLooks -> null
-            settings.birthday == "%02d-%02d".format(java.util.Locale.ROOT, day.monthValue, day.dayOfMonth) -> Festive(Holiday.BIRTHDAY)
+            isBirthday(settings.birthday, day) -> Festive(Holiday.BIRTHDAY)
             else -> JewishDays.festive(day)
         }
     }

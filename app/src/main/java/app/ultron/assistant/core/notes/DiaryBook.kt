@@ -30,7 +30,7 @@ class DiaryBook @Inject constructor(private val notes: Notes, private val deeds:
         if (time.hour < EVENING) return
         fun day(at: Long): LocalDate = Instant.ofEpochMilli(at).atZone(zone).toLocalDate()
         if (notes.pages().firstOrNull()?.let { day(it.at) == time.toLocalDate() } == true) return
-        val today = deeds.allNow(profile.id.value).filter { day(it.at) == time.toLocalDate() }
+        val today = deeds.allNow(profile.id.value).filter { day(it.at) == time.toLocalDate() && !it.action.startsWith("answer") }
         if (today.isEmpty()) return
         val plain = page(today, set.personality, time.toLocalDate()).inLanguage(language)
         val told = if (set.diaryToCloud) summarizer.summarize("the notes of a voice assistant about its own day", Secrets.hide(plain), language, "Rewrite them as a short, funny diary page of three to five lines, in the first person, as the assistant Ultron. In Hebrew he speaks about himself as male. Address the user in neutral wording. Keep every number, and invent no event.") else null

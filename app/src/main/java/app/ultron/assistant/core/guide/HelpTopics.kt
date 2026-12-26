@@ -102,9 +102,10 @@ internal object HelpTopics {
     /** The topic of a question, or null. A question about the world, such as how to boil an egg, has none. */
     fun find(said: String): HelpTopic? {
         val here = said.lowercase().split(Regex("[^\\p{L}\\p{N}']+")).filter { it.isNotEmpty() }
+        val whole = here.joinToString(" ")
         // "בטלוויזיה" and "מהתמונות".
         val words = here + here.flatMap { word -> (1..2).mapNotNull { drop -> word.drop(drop).takeIf { word.length > drop + 2 && word.take(drop).all { it in "הבלמושכ" } } } }
-        return byWord.map { (topic, known) -> topic to words.toSet().count { it in known } }.filter { it.second > 0 }.maxByOrNull { it.second }?.first
+        return byWord.map { (topic, known) -> topic to words.toSet().count { it in known } + known.count { ' ' in it && it in whole } }.filter { it.second > 0 }.maxByOrNull { it.second }?.first
     }
 
     fun text(context: Context, id: Int): LocalizedText {

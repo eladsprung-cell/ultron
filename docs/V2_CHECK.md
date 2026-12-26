@@ -92,7 +92,7 @@ Checked on 2026-12-23 against `docs/PROMPTS_V2.md`. Code paths start at `app/src
 | Line | Status | Where, and why |
 |---|---|---|
 | Research | working | `docs/TRANSPORT.md` |
-| Next bus and train | working | `core/transit/`. Needs the file that GitHub makes every night, which has never run yet |
+| Next bus and train | working | `core/transit/`. Needs the file that GitHub makes. Its runs since 2026-12-25 that were looked at all succeeded |
 | Live or planned is always said | working | Stage 20: a late bus that is still on its way is now found by its live position |
 | Weekends and holidays | working | Stage 20: names the holiday |
 | Saved places and "my bus" | working | |

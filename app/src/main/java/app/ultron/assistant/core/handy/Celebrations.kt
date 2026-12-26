@@ -61,7 +61,7 @@ class Celebrations @Inject constructor(
     suspend fun surprise(text: String, mood: Mood): LocalizedText? {
         val said = words(text).joinToString(" ").removePrefix("ultron ").removePrefix("אולטרון ")
         val hidden = HIDDEN.firstOrNull { said in it.first }?.second
-        val hello = said in HELLO && settings.current().birthday == "%02d-%02d".format(java.util.Locale.ROOT, today().monthValue, today().dayOfMonth)
+        val hello = said in HELLO && app.ultron.assistant.core.looks.Festivals.isBirthday(settings.current().birthday, today())
         if (hidden == null && !hello || !allowed(mood)) return null
         Party.start()
         return hidden ?: LocalizedText("יום הולדת שמח! הליבה שלי בוערת היום במיוחד בשבילך.", "Happy birthday! My core burns extra bright for you today.")

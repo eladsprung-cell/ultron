@@ -39,6 +39,8 @@
 - את הדיבור הופך לטקסט שירות הדיבור של הטלפון, והוא עשוי לשלוח את הקול לחברה שלו (בדרך כלל Google או Samsung). אפשר להוריד זיהוי דיבור שעובד בלי אינטרנט.
 - שאלות בצ'אט נשלחות ל-Google Gemini רק אם שמרת מפתח. בשימוש החינמי Google עשויה להשתמש בהן כדי לשפר את המוצרים שלה, ואנשים עשויים לקרוא אותן.
 - סיסמאות, קודים ומספרי כרטיסים שאולטרון מזהה מוסתרים לפני השליחה. הוא לא יכול לזהות כל סוד, אז עדיף לא לכתוב אותם.
+- עוזר המסך כבוי עד שמפעילים אותו. מה שהוא קורא נשאר בזיכרון הטלפון ולא נשמר, ובצ'אטים הוא לא שולח דבר ל-Gemini לבד בלי אישור לכל אפליקציה.
+- הודעות בין חברים עוברות מוצפנות דרך השרת החינמי ntfy.sh, שלא יכול לקרוא אותן.
 - הסבר מלא באפליקציה: הגדרות > פרטיות.
 
 ## English
@@ -78,4 +80,6 @@ In the app: Settings > Updates. Do not uninstall the previous version.
 - The phone's own speech service turns speech into text. It may send the sound to its maker, usually Google or Samsung. You can download speech recognition that works without internet.
 - Chat questions go to Google Gemini only if you saved a key. On the free tier Google may use them to improve its products, and people may read them.
 - Passwords, codes and card numbers that Ultron recognizes are hidden before sending. It cannot recognize every secret, so it is better not to write them.
+- The screen helper is off until you turn it on. What it reads stays in the phone's working memory and is not saved. In chats it sends nothing to Gemini by itself unless you allow that for each app.
+- Messages between friends pass encrypted through the free server ntfy.sh, which cannot read them.
 - Full explanation in the app: Settings > Privacy.
