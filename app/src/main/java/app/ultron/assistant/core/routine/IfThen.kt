@@ -180,7 +180,7 @@ object IfThenParser {
             val found = tell.find(text) ?: continue
             val moment = text.substring(0, found.range.first).trim(' ', ',')
             val to = found.groupValues[1]
-            val message = toThem(found.groupValues[3].trim())
+            val message = toThem(app.ultron.assistant.core.command.That.whole(text, found.groupValues[3].trim()))
             // "Tell me" is not a message.
             if (moment.isEmpty() || message.isEmpty() || to.lowercase() in ME) continue
             val rule = moment(moment, start, now, all) ?: continue

@@ -108,6 +108,7 @@ he <open> [לי] [את] (ההודעות|הודעות|הדיירקט) [שלי] <i
 [instagram_profile]
 en (open|show) [me] the instagram (profile|page) of {name:text}
 en (open|show) [me] {name:text} on instagram
+en (open|show) [me] [the] {name:text} (profile|page) on instagram
 he <open> [לי] את (הפרופיל|העמוד|הדף) של {name:text} <insta>
 
 [whatsapp_search]

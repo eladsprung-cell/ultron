@@ -161,6 +161,7 @@ he (תחזיר|תחזירי|החזר|החזירי) את (השואב|שואב ה�
 
 [home_press]
 en (run|start|activate) [the] {device:name} (script|automation|scene)
+en (run|start|activate) the (script|automation) {device:name}
 he (תפעיל|תפעילי|הפעל|הפעילי|תריץ|תריצי|הרץ|הריצי) את (התסריט|הסצנה|האוטומציה) {device:name}
 
 [home_status]

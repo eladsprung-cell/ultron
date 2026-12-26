@@ -151,7 +151,7 @@ class CommandEngine @Inject constructor() {
         if (!event) return matched(text, now, skip + "calendar_add")
         // "Tell Mom I am late" is a message. "Tell me a joke" is not.
         if (found.call.id == "message_send" && (found.call.arguments["contact"] as? String)?.lowercase() in NOBODY) return matched(text, now, skip + "message_send")
-        return WakeHours.fix(found, text, now)
+        return WakeHours.fix(That.fix(found, text), text, now)
     }
 
     private fun matched(text: String, now: LocalDateTime, skip: Set<String>): Grammar.Match? {
@@ -275,14 +275,28 @@ private val NAMED = mapOf(
     "event" to ("ערב סרט" to "movie night"), "name" to ("פסטה" to "pasta"), "text" to ("לשתות מים" to "drink water"),
 )
 
-/** Two ways to say it, with the blanks filled in, for the list of what Ultron can do. */
-fun CommandEngine.examples(action: String, language: Language): List<String> = phrases
-    .filter { it.action == action && it.language == language }
-    .let { found -> listOfNotNull(found.firstOrNull(), found.getOrNull(found.size / 2)) }.distinct()
-    .map { phrase ->
-        Regex("""\{(\w+):(\w+)\}""").replace(phrase.sentences.first()) { slot ->
-            val (name, type) = slot.destructured
-            val sample = NAMED[name] ?: SAMPLES[SlotType.valueOf(type.uppercase())] ?: (name to name)
-            if (language == Language.HEBREW) sample.first else sample.second
-        }.replaceFirstChar(Char::uppercase)
-    }.distinct()
+/** Sentences written by hand, for commands where a filled-in blank would sound odd. */
+private val WRITTEN: Map<String, Pair<String, String>> by lazy {
+    checkNotNull(CommandEngine::class.java.classLoader?.getResource("examples.txt")).readText().lines().filter { it.isNotBlank() && !it.startsWith("#") }
+        .associate { line -> val (action, hebrew, english) = line.split('|').map(String::trim); action to (hebrew to english) }
+}
+
+/** Phrases are written without capital letters and apostrophes. */
+private val TIDY = listOf("i" to "I", "whats" to "what's", "lets" to "let's", "hows" to "how's", "cant" to "can't", "thats" to "that's", "whos" to "who's", "ultron" to "Ultron", "hebrew" to "Hebrew", "jewish" to "Jewish", "shabbat" to "Shabbat")
+    .map { (from, to) -> Regex("\\b$from\\b") to to }
+
+/** One or two ways to say it, with the blanks filled in, for the list of what Ultron can do. */
+fun CommandEngine.examples(action: String, language: Language): List<String> {
+    WRITTEN[action]?.let { return listOf(if (language == Language.HEBREW) it.first else it.second) }
+    return phrases.filter { it.action == action && it.language == language }
+        .let { found -> listOfNotNull(found.firstOrNull(), found.getOrNull(found.size / 2)) }.distinct()
+        .map { phrase ->
+            val filled = SLOT.replace(phrase.sentences.first()) { slot ->
+                val (name, type) = slot.destructured
+                val sample = NAMED[name] ?: SAMPLES[SlotType.valueOf(type.uppercase())] ?: (name to name)
+                if (language == Language.HEBREW) sample.first else sample.second
+            }
+            (if (language == Language.ENGLISH) TIDY.fold(filled) { text, (from, to) -> from.replace(text, to) } else filled).replaceFirstChar(Char::uppercase)
+        }.distinct()
+}
+private val SLOT = Regex("""\{(\w+):(\w+)\}""")

@@ -48,7 +48,7 @@ class DailyTip @Inject constructor(@ApplicationContext context: Context, private
         }
     }
 
-    private companion object {
+    internal companion object {
         /** Works without turning on anything in Smart extras: what is off there is off on purpose. */
         val CHOICES = listOf(
             "timer_start", "flashlight_on", "list_add", "reminder_set", "weather", "briefing", "saved_find", "calculate", "unit_convert", "currency", "translate", "find_phone", "parking_save", "world_time", "days_until", "sun_times", "coin_flip",

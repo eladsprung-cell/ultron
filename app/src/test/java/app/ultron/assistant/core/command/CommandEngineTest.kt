@@ -33,6 +33,31 @@ class CommandEngineTest {
         check("מה את יודעת לעשות?", call("capabilities"))
     }
 
+    @Test fun `a message keeps its first letter when it begins with the Hebrew that`() {
+        fun send(message: String) = call("message_send", "contact" to "דני", "message" to message)
+        check("תגיד לדני שלום", send("שלום"))
+        check("תשלח הודעה לדני שמח לשמוע", send("שמח לשמוע"))
+        check("תגידי לדני ששכחתי את המפתח", send("שכחתי את המפתח"))
+        check("תגיד לדני שאני מאחר", send("אני מאחר"))
+        check("תגיד לדני שהשיעור התחיל", send("השיעור התחיל"))
+        check("תענה לדני שלום", call("message_reply", "contact" to "דני", "message" to "שלום"))
+        check("תענה לו שאני בדרך", call("message_reply", "message" to "אני בדרך"))
+        check("תענה לו שלום", call("message_reply", "message" to "שלום"))
+        val rule = app.ultron.assistant.core.routine.IfThenParser.read("אם דני כותב לי תגיד לו שלום", now) { false }
+        assertEquals("שלום", rule?.text)
+    }
+
+    @Test fun `every example is clean and means its own action`() {
+        val problems = mutableListOf<String>()
+        for (id in engine.phrases.map { it.action }.distinct()) for (language in app.ultron.assistant.core.speech.Language.entries) for (say in engine.examples(id, language)) {
+            if (say.any { it in "{}[]|<>" }) problems += "$id: $say"
+            // "Open the blinds" becomes a device when there is no such app.
+            val means = engine.parse(say, now).map { it.id }
+            if (means != listOf(id) && !(id == "home_open" && means == listOf("open_app"))) problems += "$id: \"$say\" is $means"
+        }
+        assertEquals("", problems.joinToString("\n"))
+    }
+
     @Test fun `understands durations`() {
         check("טיימר לדקה", timer(60))
         check("timer for 1 minute", timer(60))

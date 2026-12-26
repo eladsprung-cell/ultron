@@ -1,0 +1,172 @@
+# What "What can you do?" and the daily tip show, when a phrase with its blanks filled in would sound odd.
+# action | Hebrew | English. Every sentence is checked by GeneralTest: Ultron must understand it as that action.
+store_search | תחפש בחנות את דואולינגו | Search the play store for Duolingo
+app_search | תחפש לי בטיקטוק את מתכון לפיצה | Search TikTok for pizza recipes
+setting_find | איפה ההגדרה של גודל הגופן | Search the phone settings for font size
+youtube_search | תחפש לי ביוטיוב את שיעור גיטרה | Search for guitar lessons on YouTube
+youtube_play | תנגן לי ביוטיוב את הביטלס | Play the Beatles on YouTube
+spotify_search | תחפש לי בספוטיפיי את הביטלס | Search Spotify for the Beatles
+whatsapp_search | תחפש לי בוואטסאפ את כתובת | Search WhatsApp for address
+saved_find | מה שמרתי על הדרכון | What did I save about the passport
+bus_to | מתי האוטובוס הבא לחיפה | When is the next bus to Haifa
+bus_next | מתי קו מספר 5 מגיע | When does line 5 arrive
+my_bus_save | האוטובוס שלי הוא קו 5 | My bus is line 5
+train_next | מתי יש רכבת מחיפה לתל אביב | When is the next train from Haifa to Tel Aviv
+trip_plan | איך מגיעים לירושלים עד 7:30 | How do I get to Jerusalem by 7:30
+leave_alert | תגיד לי מתי לצאת כדי להגיע לירושלים | Tell me when to leave to get to Jerusalem
+ride_alarm | תעיר אותי כשמגיעים לתחנה המרכזית | Wake me up at the central station
+taxi_open | תזמין לי מונית לתחנת הרכבת | Order me a taxi to the train station
+currency | כמה זה 50 דולר בשקלים | Convert 50 dollars to shekels
+translate | תרגם לי את בוקר טוב לספרדית | How do you say good morning in Spanish
+unit_convert | כמה סנטימטרים יש ב50 אינץ | How many centimeters are in 50 inches
+waze_navigate | נווט לחיפה בוויז | Navigate to Haifa with Waze
+maps_navigate | נווט לחיפה בגוגל מפות | Navigate to Haifa with Google Maps
+maps_search | תחפש לי בית קפה בסביבה | Find a coffee shop nearby
+navigate | נווט לתחנת הרכבת | Navigate to the train station
+travel_time | כמה זמן לוקח להגיע לירושלים | How long does it take to get to Jerusalem
+directions_mode | איך הולכים ברגל לתחנת הרכבת | Walk me to the train station
+silence_until | תשתיק לי את הטלפון עד 17:00 | Silence the phone until 5 pm
+sleep_timer_set | תעצור את המוזיקה בעוד 30 דקות | Stop the music in 30 minutes
+calendar_add | תוסיף ביומן את תור לרופא מחר ב-17:00 | Add doctor to my calendar tomorrow at 5 pm
+calendar_read | מה יש לי ביומן מחר | What do I have tomorrow
+calendar_free | יש לי זמן מחר ב-17:00 | Am I free tomorrow at 5 pm
+calendar_next | מה הפגישה הבאה שלי | What's next on my calendar
+calendar_find | מתי הפגישה עם הרופא | When is the meeting with the doctor
+calendar_move | תזיז את הפגישה עם הרופא למחר ב-17:00 | Move the meeting with the doctor to tomorrow at 5 pm
+calendar_rename | שנה את השם של הפגישה ערב סרט לערב משחקים | Rename the meeting movie night to game night
+jewish_day | האם מחר יש חג | Is tomorrow a Jewish holiday
+days_until | כמה ימים נשארו עד 1 במאי | How many days until May 1
+weekday_of | באיזה יום יוצא 1 במאי | What day of the week is May 1
+date_keep | יום השנה שלנו הוא 1 במאי | My wedding anniversary is on May 1
+date_forget | תשכח את יום ההולדת של דני | Forget Dani's birthday
+birthday_set | יום ההולדת שלי ב-1 במאי | My birthday is on May 1
+countdown_add | תספור לאחור עד החופש הגדול | Count down to summer vacation
+countdown_read | כמה ימים נשארו לחופש הגדול | How many days are left until summer vacation
+countdown_remove | תמחק את הספירה לאחור עד החופש הגדול | Delete the countdown to summer vacation
+weather | מה יהיה מזג האוויר מחר | What will the weather be tomorrow
+world_time | מה השעה עכשיו בלונדון | What time is it in London
+city_set | תקבע את העיר שלי לחיפה | Set my city to Haifa
+shabbat_times | מתי נכנסת השבת | When does Shabbat start
+fast_times | מתי מתחיל הצום | When does the fast start
+message_send | תשלח הודעה לדני שאני מאחר | Send a text message to Dani saying I am late
+message_reply | תענה לו שאני בדרך | Reply with on my way
+message_draft | תנסח הודעה לדני שאני מאחר | Draft a message to Dani saying I am late
+call_decline_text | תדחה את השיחה ותגיד לו שאני אחזור אליו | Decline the call and tell him that I will call back
+voice_note_send | תשלח הודעה קולית לדני | Send a voice message to Dani
+friend_send | תגיד לאולטרון של דני שאני בדרך | Tell Dani's Ultron that I am on my way
+note_add | תרשום לי רעיון על הטיול שצריך לקחת אוהל | Note an idea for the trip that we need a tent
+note_read | מה הרעיונות שלי לטיול | What are my ideas for the trip
+note_topic_rename | תשנה את הנושא טיול לחופשה | Rename the topic trip to vacation
+note_share | תשלח לי את הרעיונות על הטיול לעצמי | Send my trip ideas to myself
+outside_note_add | תוסיף לי לפתקים שלי לקנות חלב | Add a note in my notes buy milk
+outside_note_read | תקרא לי את הפתק קניות מהפתקים שלי | Read me the note called shopping
+notification_open | תפתח לי את ההתראה האחרונה מוואטסאפ | Open the last notification from WhatsApp
+notification_read | תסמן את ההודעה מדני כנקרא | Mark the message from Dani as read
+messages_read | מה דני כתב לי | What did Dani write me
+notifications_dismiss | תנקה הכול מוואטסאפ | Clear everything from WhatsApp
+app_that_can | איזו אפליקציה יכולה לסרוק מסמכים | Which app of mine can scan documents
+help_about | איך מחברים אותך לספוטיפיי | How do I connect Spotify
+chat_mute | תשתיק את קבוצת המשפחה | Mute the chat family
+chat_unmute | תבטל את ההשתקה של קבוצת המשפחה | Unmute the chat family
+later_cancel | תבטל את כל הפקודות המתוזמנות | Cancel all the scheduled commands
+page_find | תמצא לי את המילה מחיר בדף הזה | Find me the word price on this page
+spell_word | תאיית לי את המילה צהריים | Spell the word necessary
+file_send | תשלח לדני את התמונה האחרונה | Send Dani the last photo
+file_find | תראה לי את התמונות מאתמול | Show me the photos from yesterday
+name_say | תגיד את השם של נעם ככה נועם | Pronounce the name Siobhan as shivawn
+shortcut_create | לילה טוב זה אומר תכבה את הפנס | Teach yourself that good night means turn off the flashlight
+gift_ideas | תן לי רעיון למתנה לאמא עד 100 שקל | Give me some gift idea for Mom
+story_tell | תספר לי סיפור על דרקון | Tell me a bedtime story about a dragon
+talk_back | בוא נחזור למה שדיברנו קודם | Let's go back to what we said before
+talk_topics | על מה דיברנו אתמול | What did we talk about yesterday
+pair_open | פתח את וואטסאפ וכרום אחד ליד השני | Open WhatsApp and Chrome side by side
+ability_create | תיצור לי יכולת חדשה בשם לילה שמכבה את הפנס | Create an ability called night that turns off the flashlight
+ability_run | תפעיל את היכולת לילה | Run the ability night
+ability_delete | תמחק את היכולת לילה | Delete the ability night
+routine_create | תיצור לי שגרה כל יום ב-7:30 שבה תגיד לי את מזג האוויר | Create a routine that runs every day at 7:30 to tell me the weather
+routine_run | תפעיל את השגרה בוקר טוב | Run the good morning routine
+routine_enable | תחזיר את השגרה בוקר טוב לפעולה | Enable the good morning routine
+routine_disable | תכבה את השגרה בוקר טוב | Disable the good morning routine
+routine_delete | תמחק את השגרה בוקר טוב | Delete the good morning routine
+calculate | תחשב לי 12 כפול 15 | Calculate 12 times 15
+percent_of | כמה זה 20 אחוז מ-150 | What's 20 percent of 150
+discount_price | כמה זה 200 עם 30 אחוז הנחה | What's 200 with a 30 percent off
+bill_split | תחלק חשבון של 200 שקל ל-4 אנשים | Split a bill of 200 shekels between 4 people
+random_number | מספר אקראי בין 1 ל-100 | Random number between 1 and 100
+pick_one | תבחר בשבילי בין פיצה לסושי | Choose between pizza and sushi
+open_website | תפתח לי את האתר ויקיפדיה | Open the website wikipedia.org
+list_move | תעביר את חלב מרשימת הקניות לרשימת טיול | Move milk from the shopping list to the camping list
+list_rename | תשנה את השם של רשימת טיול לחופשה | Rename the camping list to vacation
+ringtone_set | תחליף את הצלצול לשיר הזה | Set this song as my ringtone
+day_plan_move | תזיז בתוכנית את ספורט ל-17:00 | Move sport in the plan to 5 pm
+day_plan_drop | תוריד את ספורט מהתוכנית | Remove sport from the plan
+app_task | תפתח את הסרטון הראשון | Open the first video
+music_save | תשמור את השיר הזה לפלייליסט ספורט | Add this song to my playlist sport
+music_seek | תריץ קדימה 30 שניות | Skip 30 seconds
+home_mode | תשים את המזגן על מצב קירור | Set the air conditioner to cool mode
+home_temperature | תשים את המזגן על 24 מעלות | Set the air conditioner to 24 degrees
+home_open | תפתח לי את התריס | Open the blinds
+home_close | תסגור לי את התריס | Close the blinds
+home_halt | תעצור את התריס כאן | Stop the blinds here
+home_position | תפתח את התריס ל50 אחוז | Open the blinds to 50 percent
+home_lock | תנעל לי את הדלת | Lock the front door
+home_unlock | תפתח את הנעילה של הדלת | Unlock the front door
+home_tv_volume | תשים את הווליום של הטלוויזיה על 20 אחוז | Set the tv volume to 20 percent
+home_tv_app | תפתח את נטפליקס בטלוויזיה | Open Netflix on the tv
+home_tv_channel | תעביר את הטלוויזיה לערוץ 12 | Switch the tv to channel 12
+home_play | תנגן ברמקול | Play on the kitchen speaker
+home_press | תפעיל את התסריט ערב | Run the script evening
+home_camera | תראה לי את המצלמה בכניסה | Show me the front door camera
+home_status | מה המצב של המזגן | What is the status of the air conditioner
+home_nickname | תקרא לאור בסלון בשם המנורה הגדולה | Give the living room lights the nickname big lamp
+if_then_cancel | תבטל את הכלל על הסוללה | Cancel the rule about the battery
+call_me | תקרא לי אלוף | Call me champ
+call_me_reset | תפסיק לקרוא לי אלוף | Stop calling me champ
+email_write | תכתוב לי מייל בנושא חופשה | Send a mail saying see you tomorrow
+contact_save | תשמור את המספר הזה בתור דני | Save this number as Dani
+contact_add | תוסיף איש קשר חדש בשם דני | Add a new contact named Dani
+timer_start | תשים לי טיימר ל5 דקות | Set a timer for 5 minutes
+timer_cancel | תבטל את הטיימר | Cancel the timer
+timer_pause | תשהה את הטיימר | Pause the timer
+timer_resume | תמשיך את הטיימר | Resume the timer
+alarm_set | תעיר אותי ב-7:30 | Wake me up at 7:30
+reminder_set | תזכיר לי לשתות מים ב-7:30 | Remind me to drink water at 7:30
+reminder_cancel | תבטל את התזכורת על הרופא | Cancel the reminder about the doctor
+reminder_change | תשנה את התזכורת על הרופא ל7:30 | Change the reminder about the doctor to 7:30
+snippet_save | תשמור קטע חדש בשם כתובת עם הטקסט הרצל 5 חיפה | Save a new snippet called address as 5 Herzl Street
+snippet_put | תכתוב פה את הכתובת שלי | Write my address here
+snippet_delete | תמחק את הקטע כתובת | Delete the snippet address
+screen_tap | תלחץ על חיפוש | Tap on search
+screen_type | תקליד שלום לכולם | Type hello everyone
+screen_timeout | תכבה את המסך אחרי 5 דקות | Set the screen timeout to 5 minutes
+instagram_profile | תפתח לי את הפרופיל של נאסא באינסטגרם | Open the nasa profile on Instagram
+taught_run | תעשה את המשימה כביסה | Do the task laundry
+taught_delete | תמחק את המשימה שלימדתי אותך כביסה | Delete the taught task laundry
+place_save | תשמור את המקום הזה בשם בית | Save this place as home
+place_delete | תמחק את המקום השמור בית | Delete the saved place home
+profile_switch | תעבור לפרופיל דני | Switch to the profile Dani
+say_text | תגיד בקול רם יום הולדת שמח | Say out loud happy birthday
+share_text | שתף את הטקסט נפגשים בשש | Share the text see you at six
+own_app_play | תנגן לי את הביטלס בדיזר | Play the Beatles on Deezer
+own_app_search | חפש לי את פיצה בכרום | Search for pizza in Chrome
+practice_add | אני רוצה לקרוא כל יום | I want to read every day
+practice_done | שתיתי מים | I drank water
+practice_remove | תמחק את ההרגל לקרוא | Delete the habit of reading
+bluetooth_connect | תתחבר לאוזניות | Connect to my headphones
+bluetooth_disconnect | תתנתק מהאוזניות | Disconnect from my headphones
+list_create | תיצור לי רשימת טיול | Create a camping list
+event_follow | תשאל אותי אחר כך איך היה הראיון | Ask me later how the interview went
+who_is | אח שלי זה דני | My brother is Dani
+wake_pause | תפסיק להקשיב ל-30 דקות | Stop listening for 30 minutes
+helper_pause | תשהה את עוזר המסך ל-30 דקות | Pause the screen helper for 30 minutes
+quiet_hours | תקבע שעות שקטות מ-23 עד 7 | Set quiet hours from 23 to 7
+date_after | איזה תאריך יהיה בעוד 50 יום | What date is in 50 days
+capabilities | מה אתה יודע לעשות | What can you do
+driving_on | תפעיל מצב נהיגה | Turn on driving mode
+alarm_change | תשנה את השעון המעורר ל7:30 | Change my alarm to 7:30
+web_search | תחפש בגוגל מתכון לחומוס | Google hummus recipe
+images_search | תחפש תמונות של חתולים | Search for pictures of cats
+wikipedia_search | תחפש בוויקיפדיה את אלברט איינשטיין | Search Wikipedia for Albert Einstein
+music_search | תשים מוזיקה של הביטלס | Play music by the Beatles
+sports | מה התוצאה של מכבי חיפה | What's the score of Maccabi Haifa
+chat_find | תמצא את השיחה על הטיול | Find the chat about the trip

@@ -123,8 +123,8 @@ he [תספור|תספרי] עוד כמה (ימים|זמן) [זה] {date:when}
 en what (date|day) (is|will it be) in {days:number} days
 en what (date|day) is {days:number} days from (now|today)
 en {days:number} days from (now|today)
-he איזה (תאריך|יום) (יהיה|זה|יוצא) [בעוד|עוד] {days:number} ימים
-he מה (התאריך|יהיה התאריך) (בעוד|עוד) {days:number} ימים
+he איזה (תאריך|יום) (יהיה|זה|יוצא) [בעוד|עוד] {days:number} (ימים|יום)
+he מה (התאריך|יהיה התאריך) (בעוד|עוד) {days:number} (ימים|יום)
 
 [weekday_of]
 en (what|which) day of the week is {date:when}
@@ -430,6 +430,7 @@ en (find|search|search for) (the|our|a|an old) (chat|conversation) about {query:
 en search [my|our] (chats|conversations) for {query:text}
 en when did we talk about {query:text}
 he <search> [את] (שיחה|השיחה|השיחה שלנו|שיחות) על {query:text}
+he (תמצא|תמצאי|מצא|מצאי) [לי] [את] (שיחה|השיחה|השיחה שלנו) על {query:text}
 he <search> (בשיחות|בשיחות הקודמות|בהיסטוריה) [את] {query:text}
 he מתי דיברנו על {query:text}
 
@@ -736,9 +737,11 @@ he (תריץ|תריצי|הרץ|הריצי|תקפוץ|תקפצי|קפוץ|קפצ�
 en (skip|jump|go) (forward|ahead) {seconds:duration}
 en fast forward {seconds:duration}
 he (תקפוץ|תקפצי|קפוץ|קפצי|תריץ|תריצי|הרץ|הריצי) {seconds:duration} קדימה
+he (תקפוץ|תקפצי|קפוץ|קפצי|תריץ|תריצי|הרץ|הריצי) קדימה {seconds:duration}
 -> back=true
 en (rewind|skip back|jump back|go back) {seconds:duration}
 he (תקפוץ|תקפצי|קפוץ|קפצי|תריץ|תריצי|הרץ|הריצי|תחזור|תחזרי|חזור|חזרי) {seconds:duration} אחורה
+he (תקפוץ|תקפצי|קפוץ|קפצי|תריץ|תריצי|הרץ|הריצי|תחזור|תחזרי|חזור|חזרי) אחורה {seconds:duration}
 
 [music_speed]
 en (play|set playback|set the playback speed) (at|to) {times:number} (speed|times speed)

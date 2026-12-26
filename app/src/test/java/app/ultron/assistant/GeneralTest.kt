@@ -64,6 +64,7 @@ import android.net.ConnectivityManager
 import android.os.Looper
 import app.ultron.assistant.core.action.DeviceState
 import app.ultron.assistant.core.chat.ChatEngine
+import app.ultron.assistant.core.command.examples
 import app.ultron.assistant.core.general.Abilities
 import app.ultron.assistant.core.general.UnableList
 import app.ultron.assistant.core.profile.Profiles
@@ -169,6 +170,7 @@ class GeneralTest {
     private val sound get() = context.getSystemService(AudioManager::class.java)
     private val cameras get() = context.getSystemService(CameraManager::class.java)
 
+    @Inject lateinit var tips: app.ultron.assistant.core.handy.DailyTip
     @Inject lateinit var pictureEvents: app.ultron.assistant.core.look.PictureEvents
     @Inject lateinit var rules: app.ultron.assistant.core.routine.IfThens
     @Inject lateinit var driving: app.ultron.assistant.core.drive.DrivingState
@@ -918,4 +920,27 @@ class GeneralTest {
     }
     @Test fun `with everything on, no English command breaks`() = everythingOn(Language.ENGLISH)
     @Test fun `with everything on, no Hebrew command breaks`() = everythingOn(Language.HEBREW)
+
+    @Test fun `every daily tip is a real command that Ultron understands in both languages`() = kotlinx.coroutines.runBlocking {
+        val problems = mutableListOf<String>()
+        for (id in app.ultron.assistant.core.handy.DailyTip.CHOICES) {
+            if (registry.find(id) == null) { problems += "$id does not exist"; continue }
+            for (language in app.ultron.assistant.core.speech.Language.entries) {
+                val say = commands.examples(id, language).firstOrNull()
+                if (say == null) problems += "$id has no example in $language"
+                else if ('{' in say || '[' in say || '|' in say) problems += "$id: $say"
+                else commands.parse(say).map { it.id }.let { if (it != listOf(id)) problems += "$id: \"$say\" is $it" }
+            }
+        }
+        assertEquals("", problems.joinToString("\n"))
+    }
+
+    @Test fun `a tip comes once a day, not twice the same, and only in good hours`() = kotlinx.coroutines.runBlocking {
+        val noon = java.time.LocalDateTime.of(2026, 12, 23, 12, 0)
+        assertNull("off", tips.next(noon))
+        settings.update { it.copy(dailyTip = true) }
+        assertNull("night", tips.next(noon.withHour(23)))
+        val first = tips.next(noon); assertTrue(first != null); assertNull("again today", tips.next(noon.plusHours(2)))
+        val second = tips.next(noon.plusDays(1)); assertTrue(second != null); assertTrue(first != second)
+    }
 }

@@ -165,6 +165,9 @@ he (תכבה|תכבי|כבה|כבי|תבטל|תבטלי|תנעל|תנעלי|נע
 en (set|change) [the|my] screen (timeout|time out) to {seconds:duration}
 en (keep|leave) the screen on for {seconds:duration}
 he (תשאיר|תשאירי|השאר|השאירי) את המסך (דלוק|דולק|פתוח) (ל|למשך ){seconds:duration}
+en (turn|switch) off the screen after {seconds:duration}
+en (turn|switch) the screen off after {seconds:duration}
+he (תכבה|תכבי|כבה|כבי) את המסך (אחרי|כעבור) {seconds:duration}
 he (תשים|תשימי|תשנה|תשני) [את] (זמן כיבוי המסך|כיבוי המסך|זמן קצוב למסך) ל{seconds:duration}
 
 [ringer_mode]

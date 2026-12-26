@@ -734,12 +734,15 @@ On 2026-12-26, on the computer: the 561 tests of the phone app (2 skipped) and t
 
 ## Third round of tests, while the phone test is open
 
-On 2026-12-26, on the computer: 576 tests, 0 failed, 2 skipped, and lint passed. Nothing here was tried on a phone.
+On 2026-12-26, on the computer: 584 tests, 0 failed, 2 skipped, and lint passed. Nothing here was tried on a phone.
 
 - **A recorded wake word** was woken by doors and music, as the built-in one was before 1.6.2. It now also learns from 27 minutes of room sounds: about nine times fewer false wakes. Later that day a small network was added: again five times fewer from loud sounds and eight times fewer from speech, with the same misses (`docs/WAKE_WORD.md`). The app's code gives the same numbers as the script that measured it.
 - **Plan my day:** an hour before 8:00 or an end after 22:00 was not respected. "Run at 7" became 8:00.
 - **A birthday on February 29** was never celebrated in other years. It is now on the 28th.
 - **The diary** wrote "I did 0 things" on a day with only questions. Now it writes nothing.
+- **Hebrew messages that begin with ש** lost that letter: "תגיד לדני שלום" became "לום" (the question before sending showed it). Fixed in `That.kt` with a list of usual words, so a rare word can still lose it. **1.6.2 has this bug too:** take the fix to `main` with the fixes from the phone report.
+- **"What can you do?" and the daily tip** showed unnatural examples for 97 commands, such as "How many days until date". They now have written sentences (`examples.txt`), and a test checks that Ultron understands every example that is shown.
+- **Ordinary sentences** that were not understood: "What will the weather be tomorrow", "תכבה את המסך אחרי 5 דקות", "תריץ קדימה 30 שניות" and others.
 - **Help:** topics of two words, such as "free time", were never found.
 - New tests: `PlansAndFilesTest`, `FixWritingTest`, and events from a screenshot in `GeneralTest`, with an order hidden in the picture.
 - Drafts for 2.0.0: `release/notes/2.0.0.md` and two privacy lines in `release/INSTALL.md`.

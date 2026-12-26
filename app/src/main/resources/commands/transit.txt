@@ -83,6 +83,7 @@ he <wake> אותי בתחנה [שלי]
 he <tell> לי (מתי|איפה) לרדת
 en (wake me [up]|warn me|alert me) at the (stop|station) {stop:text}
 en (wake me [up]|warn me|alert me) at {stop:text} (stop|station)
+en (wake me [up]|warn me|alert me) at the {stop:text} (stop|station)
 en (tell me|remind me|let me know) (when|where) to get off (at|for) {stop:text}
 en (tell me|remind me|let me know) when we (get to|reach|arrive at) {stop:text}
 he <wake> אותי (בתחנה|בתחנת) {stop:text}

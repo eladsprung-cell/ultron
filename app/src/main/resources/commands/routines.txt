@@ -57,6 +57,7 @@ he <delete> את המקום [השמור] {name:name}
 en (switch|change|go) to [the] {name:name} profile
 en (switch|change) [the] profile to {name:name}
 en (switch|change) to the profile of {name:name}
+en (switch|change) to [the] profile {name:name}
 en use [the] {name:name} profile
 he <switch> [ל](פרופיל|לפרופיל) (|של |ה){name:name}
 he (תשתמש|תשתמשי) בפרופיל (|של |ה){name:name}

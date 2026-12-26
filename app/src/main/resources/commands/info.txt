@@ -12,6 +12,10 @@ he (תקריא|תקריאי|תגיד|תגידי|תספר|תספרי) לי [את|
 en (whats|what is|how is|hows) the weather [like] [today|now|outside]
 en (whats|what is|how is|hows) the weather [like] in {city:text}
 en (whats|what is|how is|hows) the weather [like] (on|for|) {day:when}
+en (what|how) will the weather be [like] [today]
+en (what|how) will the weather be [like] (on|for|) {day:when}
+en (what|how) will the weather be [like] in {city:text}
+en (whats|what is) the weather going to be [like] (on|for|) {day:when}
 en weather [forecast|today|now]
 en weather in {city:text}
 en weather [for|on] {day:when}
