@@ -45,7 +45,7 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Tests, lint and debug build
-        run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --continue
+        run: bash .github/gradle.sh :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --continue
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
@@ -66,7 +66,7 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Build for the emulator
-        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest -PtestAbi=x86_64
+        run: bash .github/gradle.sh :app:assembleDebug :app:assembleDebugAndroidTest -PtestAbi=x86_64
       - uses: actions/upload-artifact@v7
         with:
           name: emulator-apks
@@ -218,7 +218,7 @@ jobs:
           trap 'rm -f "$ULTRON_KEYSTORE_FILE"' EXIT
           printf '%s' "$KEYSTORE" | base64 --decode > "$ULTRON_KEYSTORE_FILE"
           # The configuration cache would write the password to disk.
-          ./gradlew --no-configuration-cache :app:assembleRelease
+          bash .github/gradle.sh --no-configuration-cache :app:assembleRelease
           version=$(./gradlew --no-configuration-cache -q :app:printVersion | tail -n 1)
           apk="$RUNNER_TEMP/ultron-$version.apk"
           cp app/build/outputs/apk/release/app-release.apk "$apk"
