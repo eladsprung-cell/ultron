@@ -5,7 +5,7 @@
     <string name="language_hebrew" translatable="false">עברית</string>
     <string name="tab_chat">Chat</string>
     <string name="tab_messages">Messages</string>
-    <string name="tab_smart_hub">Smart Hub</string>
+    <string name="tab_smart_hub">Home</string>
     <string name="tab_lists">Lists</string>
     <string name="tab_settings">Settings</string>
     <string name="back">Back</string>

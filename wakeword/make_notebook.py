@@ -15,14 +15,14 @@ cells = [
 
 This page makes a small file that teaches Ultron a new phrase, such as "Hey Claude" / "היי קלוד". It is free and needs only a Google account.
 
-**How to use it:** press the round ▶ button on the left of each gray box, from top to bottom. Wait for a green check mark before the next one. The whole thing takes about an hour, and most of that is waiting.
+**How to use it:** press the round ▶ button on the left of each gray box, from top to bottom. Wait for a green check mark before the next one. The whole thing takes about two hours, and most of that is waiting.
 
 You do not need to understand the code. Only step 2 asks you to change something.
 
-**What happens:** free computer voices say the phrase thousands of times, in different voices, rooms and noise. The model also hears many hours of real Hebrew and English speech without the phrase, so it learns when to stay quiet. At the end it is tested with voices it never heard.
+**What happens:** free computer voices say the phrase thousands of times, in different voices, rooms and noise. The model also hears many hours of real Hebrew and English speech without the phrase, and sounds such as water, doors and music, so it learns when to stay quiet. At the end it is tested with voices it never heard.
 """),
     text("## 1. Prepare\nInstalls the tools and saves the training code. If Google says the session must restart, agree and run this box again."),
-    run("%pip install -q piper-tts onnx onnxruntime soundfile scipy"),
+    run("%pip install -q piper-tts onnx onnxruntime soundfile scipy pyarrow"),
     run("%%writefile wakeword.py\n" + code),
     text("""
 ## 2. Choose your phrase
@@ -52,9 +52,9 @@ random.Random(0).shuffle(mine)
 mine_test, mine_train = mine[: len(mine) // 4], mine[len(mine) // 4 :]
 print(len(mine), "recordings found")
 '''),
-    text("## 4. Download the voices and the real speech\nAbout 7 GB, 10 to 20 minutes. Red text here is a problem; anything else is fine."),
+    text("## 4. Download the voices and the real speech\nAbout 8 GB, 10 to 20 minutes. Red text here is a problem; anything else is fine."),
     run('import wakeword as w\nROOT = "data"\nw.download(ROOT)\nprint("ready")'),
-    text("## 5. Make the practice material\nAbout 30 minutes. The computer is saying your phrase thousands of times."),
+    text("## 5. Make the practice material\nAbout an hour. The computer is saying your phrase thousands of times, and listens to thousands of room sounds."),
     run('''
 import os, numpy as np
 workers = os.cpu_count()
@@ -75,10 +75,10 @@ if mine_test: test["your own voice"] = own(mine_test, 10, 99)
 speech = w.real_speech(ROOT, "train", workers)
 print(len(good), "times the phrase,", round(sum(map(len, speech.values())) * 0.08 / 3600, 1), "hours of real speech")
 '''),
-    text("## 6. Train\n5 to 15 minutes. The number should become small."),
+    text("## 6. Train\n15 to 30 minutes. The number should become small."),
     run('''
 positives = np.concatenate([p[0] for p in good])
-model = w.train(positives, [speech["he"], speech["en"], similar, w.single_words(ROOT, workers=workers)], steps=6000)
+model = w.train(positives, [speech["he"], speech["en"], similar, w.single_words(ROOT, workers=workers), *w.room_sounds(ROOT, workers)], steps=9000)
 '''),
     text("""
 ## 7. The honest result

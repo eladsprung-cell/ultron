@@ -2,7 +2,7 @@
 <resources>
     <string name="tab_chat">צ\'אט</string>
     <string name="tab_messages">הודעות</string>
-    <string name="tab_smart_hub">בית חכם</string>
+    <string name="tab_smart_hub">בית</string>
     <string name="tab_lists">רשימות</string>
     <string name="tab_settings">הגדרות</string>
     <string name="back">חזרה</string>

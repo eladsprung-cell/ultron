@@ -27,8 +27,8 @@ class WakeTest {
             }
         }
 
-    private fun wakes(phrase: String, chunks: List<ShortArray>): Int {
-        val decision = WakeDecision(WakeDecision.threshold(0.5f, WakePhrases.BUILT_IN.first { it.id == phrase }.stricter))
+    private fun wakes(phrase: String, chunks: List<ShortArray>, sensitivity: Float = 0.5f): Int {
+        val decision = WakeDecision(WakeDecision.threshold(sensitivity, WakePhrases.BUILT_IN.first { it.id == phrase }.stricter))
         return scores(phrase, chunks).count { it != null && decision.add(it) }
     }
 
@@ -36,6 +36,12 @@ class WakeTest {
         assertEquals(1, wakes("hey_ultron", sound("hey_ultron")))
         assertEquals(1, wakes("hey_ultron_he", sound("hey_ultron_he")))
         listOf("hey_ultron", "hey_ultron_he").forEach { assertEquals(it, 0, wakes(it, sound("other"))) }
+    }
+
+    /** A creaking door, a yawn and a cymbal, all barely heard in a quiet room (CC0, from FSD50K). Each of them woke version 1.6.1. */
+    @Test fun `quiet sounds of a room do not wake it, also at the highest sensitivity`() {
+        for (name in listOf("room_door", "room_yawn", "room_cymbal")) for (phrase in WakePhrases.BUILT_IN) assertEquals("$name ${phrase.name}", 0, wakes(phrase.id, sound(name), 1f))
+        for (phrase in WakePhrases.BUILT_IN) assertEquals("${phrase.name} still wakes", 1, wakes(phrase.id, sound(phrase.id), 1f))
     }
 
     @Test fun `the phone calculates the same scores as the training`() {

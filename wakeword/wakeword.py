@@ -17,6 +17,7 @@ WINDOW = 16  # embeddings the classifier sees, about 2 seconds
 BASE = "https://github.com/dscripka/openWakeWord/releases/download/v0.5.1/"
 VOICES = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-{}.tar.bz2"
 FLEURS = "https://storage.googleapis.com/xtreme_translations/FLEURS102/{}.tar.gz"
+ROOM = "https://huggingface.co/datasets/Atotti/fsd50k-cc0-Qwen3-Omni-captioned/resolve/main/data/train-0000{}-of-00003.parquet"
 COMMANDS = "https://storage.googleapis.com/download.tensorflow.org/data/speech_commands_v0.02.tar.gz"
 
 # Voices whose recordings may be used for a model that is passed on (public domain, CC0 or CC BY).
@@ -85,7 +86,7 @@ def fetch(url, folder, name):
         return
     os.makedirs(folder, exist_ok=True)
     print("downloading", name, flush=True)
-    if name.endswith(".onnx"):
+    if name.endswith((".onnx", ".parquet")):
         subprocess.run(["curl", "-sSLf", "--retry", "3", "-o", done + ".part", url], check=True)
         os.rename(done + ".part", done)
     else:
@@ -98,6 +99,7 @@ def fetch(url, folder, name):
 def download(root):
     jobs = [(BASE + "melspectrogram.onnx", root, "mel.onnx"), (BASE + "embedding_model.onnx", root, "embedding.onnx"),
             (FLEURS.format("he_il"), root, "he"), (FLEURS.format("en_us"), root, "en"), (COMMANDS, root, "commands")]
+    jobs += [(ROOM.format(i), root, f"room-{i}.parquet") for i in range(3)]
     jobs += [(VOICES.format(v), os.path.join(root, "voices"), v) for v in {**TRAIN_VOICES, **TEST_VOICES}]
     with ThreadPoolExecutor(6) as pool:
         list(pool.map(lambda job: fetch(*job), jobs))
@@ -293,6 +295,54 @@ def single_words(root, count=12_000, workers=4):
         with Pool(workers) as pool:
             np.save(cache, np.concatenate([f for f in pool.imap(_file_features, [(p, root) for p in files[:count]], chunksize=32) if f is not None]))
     return np.load(cache)
+
+
+def _room_features(job):
+    """One sound twice after some quiet: at a normal loudness, and barely heard."""
+    import io, soundfile
+    from scipy.signal import resample_poly
+    data, seed, root = job
+    rng = np.random.default_rng(seed)
+    try:
+        audio, rate = soundfile.read(io.BytesIO(data), dtype="float32", always_2d=True)
+    except Exception:
+        return None
+    audio = audio.mean(1) if rate == RATE else resample_poly(audio.mean(1), RATE, rate).astype("f4")
+    audio = audio[:RATE * 8]
+    power = np.sqrt((audio ** 2).mean()) if len(audio) else 0
+    if power < 1e-5 or len(audio) < 800:
+        return None
+    out = []
+    for low, high in ((400, 6000), (20, 400)):
+        before = int(rng.uniform(0.5, 2.2) * RATE)
+        sound = np.zeros(before + len(audio) + int(0.4 * RATE), "f4")
+        sound[before:before + len(audio)] = audio / power * np.exp(rng.uniform(np.log(low), np.log(high)))
+        spectrum = np.fft.rfft(rng.normal(size=len(sound)))
+        spectrum /= np.maximum(np.arange(len(spectrum)), 1) ** rng.uniform(0, 1.1)
+        hiss = np.fft.irfft(spectrum, len(sound))
+        sound += (hiss / hiss.std()).astype("f4") * np.exp(rng.uniform(np.log(3), np.log(60)))
+        out.append(features(np.round(np.clip(sound, -32767, 32767)) / 32767, root))
+    return out
+
+
+def room_sounds(root, workers=4):
+    """Water, doors, animals, music and so on (the clips of FSD50K that are CC0). Without them a yawn or a tap can wake the phone.
+
+    Clips of FSD50K's "eval" part are left out, so that they can be used for testing.
+    """
+    import pyarrow.parquet as parquet
+    cache = [f"{root}/room-{kind}.npy" for kind in ("loud", "quiet")]
+    if not all(map(os.path.exists, cache)):
+        jobs = []
+        for i in range(3):
+            for row in parquet.read_table(f"{root}/room-{i}.parquet").to_pylist():
+                if "eval" not in str(row["split"]):
+                    jobs.append((row["audio"]["bytes"], len(jobs), root))
+        with Pool(workers) as pool:
+            found = [f for f in pool.imap(_room_features, jobs, chunksize=16) if f is not None]
+        for i, name in enumerate(cache):
+            np.save(name, np.concatenate([f[i] for f in found]))
+    return [np.load(name) for name in cache]
 
 
 # ---------------------------------------------------------------- the model
