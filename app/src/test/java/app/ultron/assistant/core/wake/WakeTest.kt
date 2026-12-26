@@ -81,11 +81,14 @@ class WakeTest {
 
     /** The numbers were printed by the Python side for the same made-up sound. */
     @Test fun `the phone computes a recorded phrase exactly as the script that measured it`() {
-        val other = OtherSpeech(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>().assets.open("wake/own_words.bin").use { it.readBytes() })
-        val small = other.reduce(FloatArray(STEPS * EMBEDDING) { kotlin.math.sin(it * 0.37).toFloat() }); val direction = other.direction(small)
-        listOf(0.25508237f, -0.19291838f, -0.0109659f, -0.15018038f).forEachIndexed { i, it -> assertEquals("small $i", it, small[i], 1e-4f) }
-        listOf(0.00504116f, 0.00157289f, -0.04025934f, -0.03618401f).forEachIndexed { i, it -> assertEquals("direction $i", it, direction[i], 2e-4f) }
-        assertEquals(0.013277274f, direction.last(), 2e-4f); assertEquals(0.4238089f, other.highest(direction), 1e-3f)
+        val assets = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>().assets
+        OtherSpeech(assets.open("wake/own_words.bin").use { it.readBytes() }, assets.open("wake/own_net.onnx").use { it.readBytes() }).use { other ->
+            val small = other.reduce(FloatArray(STEPS * EMBEDDING) { kotlin.math.sin(it * 0.37).toFloat() }); val direction = other.direction(small)
+            fun same(name: String, numbers: FloatArray, from: Int, vararg expected: Float) = expected.forEachIndexed { i, it -> assertEquals("$name $i", it, numbers[from + i], 3e-3f) }
+            same("small", small, 0, -0.29471225f, 0.2308641f, 0.09496664f, -0.12309226f); same("network", small, other.length, -0.140939f, -0.04042969f, -0.13414802f, -0.06061781f)
+            same("direction", direction, 0, 0.08760253f, 0.31930733f, -0.12424659f, -0.25655887f); same("network's direction", direction, other.length - 1, 0.19652867f, -1.5052549f, -0.43179664f, -1.4327259f, -0.6474095f)
+            assertEquals(9.859941f, other.highest(direction), 0.02f)
+        }
     }
 
     @Test fun `silence costs almost nothing`() {

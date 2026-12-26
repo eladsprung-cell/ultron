@@ -27,14 +27,17 @@ interface WakeScorer : AutoCloseable {
     override fun close() = Unit
 }
 
-/** Other sounds, as numbers: 40,000 moments of speech (FLEURS, CC BY 4.0) and 20,000 of doors, water, music and so on (FSD50K, only CC0), and how they are spread. Made by wakeword/own_words.py. */
-internal class OtherSpeech(bytes: ByteArray) {
+/** Other sounds, as numbers: 40,000 moments of speech (FLEURS, CC BY 4.0) and 20,000 of doors, water, music and so on (FSD50K, only CC0), and how they are spread. [net] is a small network that puts the same phrase by the same person close together.
+ * The two make different mistakes, so their scores are added. Made by wakeword/own_words.py. */
+internal class OtherSpeech(bytes: ByteArray, net: ByteArray, forLearning: Boolean = true) : AutoCloseable {
+    private val network = session(net)
     private val data = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
     private fun floats(count: Int) = FloatArray(count) { data.float }
     val small = data.int
     private val directions = data.int
     private val steps = data.int
     private val moments = data.int
+    private val near = data.int
     private val scale = data.float
     private val firm = data.float
     private val rest = data.float
@@ -42,54 +45,71 @@ internal class OtherSpeech(bytes: ByteArray) {
     private val spread = floats(EMBEDDING)
     private val turn = floats(small * EMBEDDING)
     val length = steps * small
+    /** All the numbers of one moment: those of the sound, and then those of the network. */
+    val size = length + near
     val average = floats(length)
     private val strength = floats(directions)
     @android.annotation.SuppressLint("HalfFloat") // The file really holds half floats.
     private val basis = FloatArray(directions * length) { Half.toFloat(data.short) }
-    private val speech = ByteArray(moments * small).also(data::get)
+    // Only learning needs the other sounds themselves.
+    private val speech = if (forLearning) ByteArray(moments * small).also(data::get) else ByteArray(0)
+    private val placed = if (forLearning) ByteArray((moments - steps + 1) * near).also(data::get) else ByteArray(0)
+
+    override fun close() = network.close()
 
     /** The 16 embeddings of two seconds, each made shorter, one after the other. */
     fun reduce(embeddings: FloatArray): FloatArray {
-        val out = FloatArray(length); val one = FloatArray(EMBEDDING)
+        val out = FloatArray(size); val one = FloatArray(EMBEDDING)
         for (step in 0 until steps) {
             var sum = 0f
             for (i in 0 until EMBEDDING) { one[i] = (embeddings[step * EMBEDDING + i] - middle[i]) / spread[i]; sum += one[i] * one[i] }
-            val size = sqrt(sum) + 1e-6f
-            for (row in 0 until small) { var value = 0f; for (i in 0 until EMBEDDING) value += turn[row * EMBEDDING + i] * one[i]; out[step * small + row] = value / size }
+            val far = sqrt(sum) + 1e-6f
+            for (row in 0 until small) { var value = 0f; for (i in 0 until EMBEDDING) value += turn[row * EMBEDDING + i] * one[i]; out[step * small + row] = value / far }
         }
+        network.run(embeddings, 1, steps.toLong(), EMBEDDING.toLong()).copyInto(out, length)
         return out
     }
 
     /** What tells the phrase from other speech. */
     fun direction(phrase: FloatArray): FloatArray {
         val far = FloatArray(length) { phrase[it] - average[it] }
-        val out = FloatArray(length) { far[it] / rest }
+        val out = FloatArray(size) { if (it < length) far[it] / rest else phrase[it] }
         for (d in 0 until directions) {
             var part = 0f
             for (i in 0 until length) part += basis[d * length + i] * far[i]
             val change = part / (strength[d] + firm) - part / rest
             for (i in 0 until length) out[i] += basis[d * length + i] * change
         }
-        val size = sqrt(out.fold(0f) { all, it -> all + it * it }) + 1e-9f
-        for (i in out.indices) out[i] /= size
+        // Each of the two is measured by how much other sounds move it, and the network counts twice.
+        val first = 1 / spreadOf { sound(it, out) }; val second = 2 / spreadOf { place(it, out) }
+        for (i in out.indices) out[i] *= if (i < length) first else second
         return out
+    }
+
+    private fun sound(start: Int, direction: FloatArray): Float { var sum = 0f; val from = start * small; for (i in 0 until length) sum += speech[from + i] * direction[i]; return sum / scale }
+    private fun place(start: Int, direction: FloatArray): Float { var sum = 0f; val from = start * near; for (i in 0 until near) sum += placed[from + i] * direction[length + i]; return sum / 127 }
+
+    private inline fun spreadOf(value: (Int) -> Float): Float {
+        var sum = 0.0; var squares = 0.0; val count = moments - steps + 1
+        for (start in 0 until count) { val one = value(start).toDouble(); sum += one; squares += one * one }
+        return sqrt(squares / count - (sum / count).pow(2)).toFloat() + 1e-9f
     }
 
     /** The highest score that other speech gets, two moments in a row. */
     fun highest(direction: FloatArray): Float {
         var best = -Float.MAX_VALUE; var before = -Float.MAX_VALUE
         for (start in 0..moments - steps) {
-            var sum = 0f; val from = start * small
-            for (i in 0 until length) sum += speech[from + i] * direction[i]
+            val sum = sound(start, direction) + place(start, direction)
             best = max(best, min(before, sum)); before = sum
         }
-        return best / scale
+        return best
     }
 }
 
 internal class OwnWordModel(override val info: WakePhrase, private val other: OtherSpeech, private val direction: FloatArray, private val low: Float, private val high: Float) : WakeScorer {
-    /** Fits the limits of [WakeDecision]: in the middle of the sensitivity, a fifth of the way from other speech to the user's own. */
-    override fun score(embeddings: FloatArray): Float = (2 * (dot(other.reduce(embeddings), direction) - low) / (high - low) + 0.25f).coerceIn(0f, 1f)
+    /** Fits the limits of [WakeDecision]: at the highest sensitivity a fifth of the way from other sounds to the user's own phrase, and in the middle a third. */
+    override fun score(embeddings: FloatArray): Float = (2 * (dot(other.reduce(embeddings), direction) - low) / (high - low) - 0.05f).coerceIn(0f, 1f)
+    override fun close() = other.close()
 }
 
 private fun dot(a: FloatArray, b: FloatArray): Float { var sum = 0f; for (i in a.indices) sum += a[i] * b[i]; return sum }
@@ -99,7 +119,7 @@ enum class Learned { DONE, /** No clear word, or a word that is too short or too
 /** A phrase that the person who uses the phone recorded. The recordings themselves are never kept: only the numbers that were learned. */
 @Singleton
 class OwnWord @Inject constructor(@param:ApplicationContext private val context: Context, private val settings: SettingsStore, private val phrases: WakePhrases) {
-    private fun other() = OtherSpeech(context.assets.open("wake/own_words.bin").use { it.readBytes() })
+    private fun other(forLearning: Boolean) = OtherSpeech(context.assets.open("wake/own_words.bin").use { it.readBytes() }, context.assets.open("wake/own_net.onnx").use { it.readBytes() }, forLearning)
 
     /** The word in one recording, without the silence around it. Null when there is none that fits. */
     fun cut(recording: ShortArray): ShortArray? {
@@ -117,22 +137,26 @@ class OwnWord @Inject constructor(@param:ApplicationContext private val context:
     }
 
     suspend fun learn(name: String, words: List<ShortArray>): Learned = withContext(Dispatchers.Default) {
-        val other = other(); val random = Random(7)
+        other(forLearning = true).use { learn(it, name, words) }
+    }
+
+    private suspend fun learn(other: OtherSpeech, name: String, words: List<ShortArray>): Learned {
+        val random = Random(7)
         val heard = phrases.features().use { features -> words.map { word -> hear(features, other, word, noisy = false, random) to hear(features, other, word, noisy = true, random) } }
-        if (heard.any { (clean, noisy) -> clean.at.isEmpty() || noisy.at.isEmpty() }) return@withContext Learned.UNCLEAR
+        if (heard.any { (clean, noisy) -> clean.at.isEmpty() || noisy.at.isEmpty() }) return Learned.UNCLEAR
         class Rule(val direction: FloatArray, val low: Float, val high: Float)
         fun rule(from: List<Pair<Heard, Heard>>): Rule {
             val all = from.flatMap { it.first.at + it.second.at }
-            val direction = other.direction(FloatArray(other.length) { i -> all.sumOf { it[i].toDouble() }.toFloat() / all.size })
+            val direction = other.direction(FloatArray(other.size) { i -> all.sumOf { it[i].toDouble() }.toFloat() / all.size })
             return Rule(direction, other.highest(direction), from.map { it.first.peak(direction) }.sorted().let { (it[it.size / 2] + it[(it.size - 1) / 2]) / 2 })
         }
         // Each recording is checked by what the others taught.
         val good = heard.indices.count { i -> rule(heard.filterIndexed { j, _ -> j != i }).let { it.high > it.low && heard[i].first.peak(it.direction) >= it.low + 0.2f * (it.high - it.low) } }
         val final = rule(heard)
-        if (good < heard.size - 1 || final.high - final.low < 0.02f) return@withContext Learned.TOO_COMMON
+        if (good < heard.size - 1 || final.high - final.low < 1.5f) return Learned.TOO_COMMON
         val numbers = ByteBuffer.allocate(4 * (final.direction.size + 2)).order(ByteOrder.LITTLE_ENDIAN).apply { putFloat(final.low); putFloat(final.high); final.direction.forEach(::putFloat) }
         settings.update { it.copy(ownWake = JSONObject().put("name", name.trim().take(40)).put("data", Base64.encodeToString(numbers.array(), Base64.NO_WRAP)).toString()) }
-        Learned.DONE
+        return Learned.DONE
     }
 
     suspend fun forget() = settings.update { it.copy(ownWake = "") }
@@ -141,11 +165,11 @@ class OwnWord @Inject constructor(@param:ApplicationContext private val context:
     fun model(saved: String): WakeScorer? {
         val name = name(saved) ?: return null
         return try {
-            val other = other()
             val numbers = ByteBuffer.wrap(Base64.decode(JSONObject(saved).getString("data"), Base64.NO_WRAP)).order(ByteOrder.LITTLE_ENDIAN)
-            if (numbers.remaining() != 4 * (other.length + 2)) return null
-            val low = numbers.float; val high = numbers.float; val direction = FloatArray(other.length) { numbers.float }
-            if (!(high > low) || direction.any { !it.isFinite() }) null else OwnWordModel(WakePhrase(ID, name, false), other, direction, low, high)
+            val other = other(forLearning = false)
+            val fits = numbers.remaining() == 4 * (other.size + 2)
+            val low = if (fits) numbers.float else 0f; val high = if (fits) numbers.float else 0f; val direction = if (fits) FloatArray(other.size) { numbers.float } else FloatArray(0)
+            if (!(high > low) || direction.any { !it.isFinite() }) { other.close(); null } else OwnWordModel(WakePhrase(ID, name, false), other, direction, low, high)
         } catch (_: JSONException) { null } catch (_: IllegalArgumentException) { null }
     }
 
