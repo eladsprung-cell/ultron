@@ -3,6 +3,7 @@ package app.ultron.assistant.ui.chat
 import android.animation.ValueAnimator
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.layout.Column
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -89,9 +90,16 @@ internal fun AnswerCardView(card: AnswerCard, timers: List<Scheduled>, open: (St
     ) {
         Row(Modifier.heightIn(min = 72.dp).padding(horizontal = 14.dp, vertical = 8.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
             Picture(card, if (timer != null && timer.seconds > 0) (left / (timer.seconds * 1_000f)).coerceIn(0f, 1f) else 0f, moves)
-            val value = when (card.kind) { CardKind.TIMER -> if (timer == null) stringResource(R.string.card_over) else clockText(left); CardKind.EVENT, CardKind.COUNTDOWN -> ""; else -> card.value }
-            if (value.isNotEmpty()) Text(value, style = MaterialTheme.typography.titleLarge.copy(textDirection = TextDirection.Content))
-            Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            val value = when (card.kind) {
+                CardKind.TIMER -> if (timer == null) stringResource(R.string.card_over) else clockText(left)
+                CardKind.EVENT, CardKind.COUNTDOWN -> ""
+                // The mark keeps the minus on the left of the number in Hebrew too.
+                else -> if (card.value.startsWith("-")) "\u200E${card.value}" else card.value
+            }
+            val name = @Composable { Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            // A rate is a whole sentence, so the label goes below it.
+            if (card.kind == CardKind.RATE) Column(Modifier.weight(1f, fill = false)) { Text(value, style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content)); name() }
+            else { if (value.isNotEmpty()) Text(value, style = MaterialTheme.typography.titleLarge.copy(textDirection = TextDirection.Content)); name() }
         }
     }
 }

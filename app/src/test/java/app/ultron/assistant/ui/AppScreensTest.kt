@@ -4,6 +4,10 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.Looper
 import android.view.View
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.background
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.ui.test.assertIsDisplayed
@@ -569,6 +573,60 @@ class AppScreensTest {
     }
     @Test fun `the newer screens open in English, also in big text`() = newScreens(AppLanguage.ENGLISH, "en")
     @Test fun `the newer screens open in Hebrew, also in big text`() = newScreens(AppLanguage.HEBREW, "he")
+
+    @Inject lateinit var noteBook: app.ultron.assistant.core.notes.Notes
+    @Inject lateinit var talk: app.ultron.assistant.core.chat.ChatEngine
+    @Inject lateinit var standbyDesk: app.ultron.assistant.ui.standby.StandbyDesk
+
+    /** The same screens as after months of use, with long names, and the parts that only show with an answer. */
+    private fun fullScreens(language: AppLanguage, prefix: String) {
+        switchTo(language)
+        val he = language == AppLanguage.HEBREW; val today = java.time.LocalDate.now()
+        val long = if (he) "ארוחת ערב עם כל המשפחה של סבתא רחל בחיפה" else "Dinner with the whole family of grandma Rachel in Haifa"
+        fun t(hebrew: String, english: String) = if (he) hebrew else english
+        val habits = listOf(
+            app.ultron.assistant.core.handy.Practice(t("לשתות מים", "Drink water"), 8, ask = java.time.LocalTime.of(20, 0), done = mapOf(today to 3, today.minusDays(1) to 8)),
+            app.ultron.assistant.core.handy.Practice(t("לקרוא עשרה עמודים לפני השינה כל ערב", "Read ten pages before going to sleep every evening"), 1, done = (0L..12L).associate { today.minusDays(it) to 1 }), app.ultron.assistant.core.handy.Practice(t("חדר כושר", "Gym"), 3, true),
+        )
+        val nights = (0L..6L).map { today.minusDays(it) }.map { app.ultron.assistant.core.handy.Night(it, it.minusDays(1).atTime(23, 10), it.atTime(7, 5)) }
+        runBlocking {
+            helperSettings.update {
+                it.copy(
+                    practicesOn = true, practices = app.ultron.assistant.core.handy.Practices.write(habits), countdownsOn = true, countdowns = app.ultron.assistant.core.handy.Countdowns.write(listOf(app.ultron.assistant.core.handy.Countdown(long, today.plusDays(120).atTime(19, 30)))),
+                    datesOn = true, keptDates = app.ultron.assistant.core.handy.KeptDates.write(listOf(app.ultron.assistant.core.handy.KeptDate(t("יום השנה שלנו", "Our anniversary"), false, 6, 12, true, true), app.ultron.assistant.core.handy.KeptDate(long, true, 5, 15, true, false))),
+                    snippetsOn = true, snippets = app.ultron.assistant.core.dictation.Snippets.write(listOf(app.ultron.assistant.core.dictation.Snippet(t("הכתובת שלי", "my address"), "Herzl 12, apartment 3\nTel Aviv\nIsrael"), app.ultron.assistant.core.dictation.Snippet(long.take(40), long.repeat(12)))),
+                    whosWho = true, relatives = app.ultron.assistant.core.names.Relatives.write(mapOf(app.ultron.assistant.core.names.Relation.MOTHER to t("אמא", "Mom"), app.ultron.assistant.core.names.Relation.BEST_FRIEND to long)), sleepLearn = true, sleepNights = app.ultron.assistant.core.handy.SleepTimes.write(nights),
+                    saidNames = setOf("Siobhan\tShivon", "${long.take(50)}\tshort"), callNames = true, callName = t("קפטן", "Captain"), levels = true, translateIn = true, translateApps = setOf("WHATSAPP"), translatePeople = setOf(long, t("דני", "Dani")),
+                    ownPersonas = app.ultron.assistant.core.persona.OwnPersona(t("פיראט זקן ועצבני", "A grumpy old pirate"), long, listOf("Arr", long), 0, 2, 0x2D7DF0).write(),
+                )
+            }
+            for (i in 1..4) noteBook.add(if (i == 2) long.repeat(6) else "$long $i", null)
+        }
+        for (screen in listOf("habits", "dates", "snippets", "relatives", "sleep_times", "saidnames", "persona", "translate_from", "levels", "notes")) {
+            compose.runOnUiThread { navigator.open("chat") }; compose.mainClock.advanceTimeBy(600)
+            compose.runOnUiThread { navigator.open(screen) }; repeat(4) { compose.mainClock.advanceTimeBy(400); org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle(); Thread.sleep(10) }
+            picture("$prefix-full-$screen")
+        }
+        // Parts that need an answer or a charger are laid over the app.
+        fun over(name: String, content: @androidx.compose.runtime.Composable () -> Unit) {
+            val view = androidx.compose.ui.platform.ComposeView(compose.activity).apply { setContent { app.ultron.assistant.ui.theme.UltronTheme { content() } } }
+            compose.runOnUiThread { compose.activity.addContentView(view, android.view.ViewGroup.LayoutParams(-1, -1)) }
+            repeat(4) { compose.mainClock.advanceTimeBy(400); org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle(); Thread.sleep(10) }
+            picture("$prefix-$name"); compose.runOnUiThread { (view.parent as android.view.ViewGroup).removeView(view) }
+        }
+        val now = java.time.LocalDateTime.now()
+        for ((page, cards) in listOf("SUN" to "24°", "RAIN" to "12°", "SNOW" to "-2°", "TIMER" to "300", "EVENT" to "24", "COUNTDOWN" to "171", "RATE" to "1,250,000 USD = 4,567,500.40 ILS", "ROUTINE" to "").chunked(4).withIndex()) over("full-cards${page + 1}") {
+            androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black).padding(16.dp)) {
+                for ((kind, value) in cards)
+                    app.ultron.assistant.ui.chat.AnswerCardView(app.ultron.assistant.core.chat.AnswerCard(app.ultron.assistant.core.chat.CardKind.valueOf(kind), value, now.plusSeconds(300)), listOf(app.ultron.assistant.core.schedule.Scheduled(id = 7, kind = Kind.TIMER, at = System.currentTimeMillis() + 200_000, seconds = 300))) {}
+            }
+        }
+        runBlocking { scheduler.plan(Kind.REMINDER, now.plusHours(2), label = long) }
+        over("full-standby") { app.ultron.assistant.ui.standby.Standby(talk, standbyDesk, {}, {}) }
+        assertEquals("", cut.joinToString("\n"))
+    }
+    @Test fun `the newer screens hold a lot of data in English`() = fullScreens(AppLanguage.ENGLISH, "en")
+    @Test fun `the newer screens hold a lot of data in Hebrew`() = fullScreens(AppLanguage.HEBREW, "he")
 
     @Test fun `large text fits in English`() = largeText(AppLanguage.ENGLISH, "en-large")
     @Test fun `large text fits in Hebrew`() = largeText(AppLanguage.HEBREW, "he-large")

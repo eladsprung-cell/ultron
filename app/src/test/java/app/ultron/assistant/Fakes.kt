@@ -366,6 +366,11 @@ class FakePictureReader(var words: String = "") : app.ultron.assistant.core.look
 
 class FakeTranslator(var result: app.ultron.assistant.core.translate.Translated = app.ultron.assistant.core.translate.Translated.Text("Good morning")) : app.ultron.assistant.core.translate.Translator {
     override suspend fun translate(text: String, from: Language, to: Language) = result
+    /** The language of every message, and what was translated from it. */
+    var foreign: String? = null
+    val asked = mutableListOf<String>()
+    override suspend fun language(text: String) = foreign
+    override suspend fun translateFrom(text: String, from: String, to: Language, wifiOnly: Boolean) = result.also { asked += text }
 }
 
 class FakeHomeNet : app.ultron.assistant.core.hub.HomeNet {

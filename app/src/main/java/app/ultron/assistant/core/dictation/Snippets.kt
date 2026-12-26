@@ -39,6 +39,8 @@ class Snippets @Inject constructor(private val settings: SettingsStore) {
             // A text that is nothing but a short number is a code. A phone number is longer and begins with 0, + or *.
             val bare = text.filterNot { it.isWhitespace() || it == '-' }
             if (bare.isNotEmpty() && bare.all(Char::isDigit) && bare.length in 3..8) return true
+            // As long as a card number. One wrong digit does not make it safe to keep.
+            if (Regex("""(?<![\d-])\d(?:[ -]?\d){12,18}(?![\d-])""").containsMatchIn(text)) return true
             return Regex("""(?<!\d)\d{9}(?!\d)""").findAll(text).any { isIdentity(it.value) && !Regex("0[23489]\\d+").matches(it.value) }
         }
 

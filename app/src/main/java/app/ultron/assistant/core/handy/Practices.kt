@@ -70,7 +70,8 @@ class Practices @Inject constructor(private val settings: SettingsStore, private
             return plain.removeSuffix("ing").removeSuffix("ed").removeSuffix("s").removeSuffix("e").let { if (it.length > 3 && it[it.length - 1] == it[it.length - 2]) it.dropLast(1) else it }
         }
         private fun roots(text: String) = text.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() && it !in SMALL && (PAST[it] ?: it) !in SMALL }.map(::root).filter { it.length >= 2 }.toSet()
-        fun fits(name: String, said: String): Boolean { val wanted = roots(name); val here = roots(said); return if (wanted.isEmpty()) name.equals(said.trim(), true) else wanted.count(here::contains) * 2 >= wanted.size && here.isNotEmpty() && wanted.any(here::contains) }
+        /** "I drank" may be "drink water", and "I drank coffee" is something else. */
+        fun fits(name: String, said: String): Boolean { val wanted = roots(name); val here = roots(said); return if (wanted.any { it !in here } && here.any { it !in wanted && !it.all(Char::isDigit) }) false else if (wanted.isEmpty()) name.equals(said.trim(), true) else wanted.count(here::contains) * 2 >= wanted.size && here.isNotEmpty() && wanted.any(here::contains) }
 
         fun read(text: String): List<Practice> = if (text.isBlank()) emptyList() else try {
             JSONArray(text).let { all -> (0 until all.length()).map { all.getJSONObject(it) } }.map { one ->

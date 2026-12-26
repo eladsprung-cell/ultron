@@ -21,7 +21,7 @@ data class AnswerCard(val kind: CardKind, val value: String, val at: LocalDateTi
             return when (call.id) {
                 "weather" -> AnswerCard(sky(text), DEGREES.find(text)?.let { "${it.value}°" }.orEmpty())
                 "timer_start" -> (call.arguments["seconds"] as? Number)?.let { AnswerCard(CardKind.TIMER, "${it.toLong()}", now.plusSeconds(it.toLong())) }
-                in EVENTS -> (((call.arguments["at"] ?: call.arguments["time"] ?: call.arguments["day"]) as? String)?.let { saidTime(it, now)?.time } ?: now.takeIf { call.id == "calendar_read" })?.let { AnswerCard(CardKind.EVENT, "${it.dayOfMonth}", it) }
+                in EVENTS -> (result.at ?: ((call.arguments["at"] ?: call.arguments["time"] ?: call.arguments["day"]) as? String)?.let { saidTime(it, now)?.time } ?: now.takeIf { call.id == "calendar_read" })?.let { AnswerCard(CardKind.EVENT, "${it.dayOfMonth}", it) }
                 "countdown_read", "countdown_add" -> Regex("""(\d+) days?""").find(text)?.takeIf { '\n' !in text }?.let { AnswerCard(CardKind.COUNTDOWN, it.groupValues[1]) }
                 "currency" -> AnswerCard(CardKind.RATE, text.lineSequence().first())
                 "routine_run" -> AnswerCard(CardKind.ROUTINE, "")

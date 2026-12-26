@@ -43,11 +43,12 @@ class SleepTimer @Inject constructor(
     private val audio = context.getSystemService(AudioManager::class.java)
     @Volatile private var fading = false
 
-    fun now(): Sleep? {
+    /** [late] is how long ago it may have ended. Android can wake Ultron some minutes late, and the music has to stop then too. */
+    fun now(late: Long = 60_000): Sleep? {
         val at = file.getLong("at", 0)
         // Android forgets alarms in a restart, and the music stopped then anyway.
         val restarted = SystemClock.elapsedRealtime() < file.getLong("up", 0)
-        if (at == 0L || restarted || at < System.currentTimeMillis() - 60_000) return null
+        if (at == 0L || restarted || at < System.currentTimeMillis() - late) return null
         return Sleep(at, file.getString("app", "").orEmpty(), file.getString("name", "").orEmpty())
     }
 
@@ -68,14 +69,16 @@ class SleepTimer @Inject constructor(
     private fun pending() = PendingIntent.getBroadcast(context, 0, Intent(context, SleepReceiver::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
     internal suspend fun ring() {
-        val sleep = now() ?: return
+        val sleep = now(LATE) ?: return
+        // Another timer may be set while this one fades.
+        fun mine() = fading && now(LATE)?.at == sleep.at
         fading = true
         val before = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
         val floor = audio.getStreamMinVolume(AudioManager.STREAM_MUSIC)
         val fades = audio.isMusicActive && !audio.isVolumeFixed
         var last = before
         try {
-            while (fading) {
+            while (mine()) {
                 val left = sleep.at - System.currentTimeMillis()
                 if (left <= 0) break
                 if (fades) {
@@ -87,14 +90,14 @@ class SleepTimer @Inject constructor(
                 delay(250)
             }
             delay((sleep.at - System.currentTimeMillis()).coerceIn(0, FADE))
-            if (!fading) return
+            if (!mine()) return
             finish(sleep)
             delay(400) // The player needs a moment to stop before the volume comes back.
         } finally {
             withContext(NonCancellable) { if (fades && audio.getStreamVolume(AudioManager.STREAM_MUSIC) == last) audio.setStreamVolume(AudioManager.STREAM_MUSIC, before, 0) }
             fading = false
         }
-        if (now()?.at == sleep.at) file.edit().clear().apply()
+        if (now(LATE)?.at == sleep.at) file.edit().clear().apply()
     }
 
     private suspend fun finish(sleep: Sleep) {
@@ -118,7 +121,7 @@ class SleepTimer @Inject constructor(
 
     private fun tell(hebrew: String, english: String) = box.show("sleep", LocalizedText(hebrew, english).inLanguage(texts.screenLanguage), sound = false)
 
-    companion object { const val FADE = 30_000L }
+    companion object { const val FADE = 30_000L; private const val LATE = 30 * 60_000L }
 }
 
 @AndroidEntryPoint

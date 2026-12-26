@@ -112,7 +112,7 @@ class CalendarActions @Inject constructor(private val box: CalendarBox, private 
         ) { arguments ->
             val (at, whole) = saidTime(arguments.text("time"), scheduler.localNow()) ?: return@action failed("לא הבנתי מתי.", "I did not understand when.")
             val said = moment(at)
-            if (box.add(arguments.text("title"), at, arguments.numberOrNull("minutes")?.toInt() ?: if (whole) 1440 else 60, whole)) done("הוספתי ליומן: ${arguments.text("title")}, ${said.hebrew}.", "Added to the calendar: ${arguments.text("title")}, ${said.english}.")
+            if (box.add(arguments.text("title"), at, arguments.numberOrNull("minutes")?.toInt() ?: if (whole) 1440 else 60, whole)) ActionResult.Done(LocalizedText("הוספתי ליומן: ${arguments.text("title")}, ${said.hebrew}.", "Added to the calendar: ${arguments.text("title")}, ${said.english}."), at = at)
             else failed("לא מצאתי יומן שאפשר לכתוב בו. צריך חשבון עם יומן בטלפון.", "I found no calendar I can write to. The phone needs an account with a calendar.")
         },
         action(
@@ -134,7 +134,7 @@ class CalendarActions @Inject constructor(private val box: CalendarBox, private 
                     if (one == null || one.allDay) plain else clash(plain as Preparation.Ready, at, java.time.Duration.between(one.start, one.end).toMinutes(), one.title, one.id)
                 }
             },
-        ) { arguments -> val it = chosen(arguments) ?: return@action gone; if (box.move(it, time(arguments.text("time"))!!)) done("הזזתי.", "Moved.") else refused },
+        ) { arguments -> val it = chosen(arguments) ?: return@action gone; val at = time(arguments.text("time"))!!; if (box.move(it, at)) moment(at).let { said -> ActionResult.Done(LocalizedText("הזזתי: ${it.title}, ${said.hebrew}.", "Moved: ${it.title}, ${said.english}."), at = at) } else refused },
         action(
             "calendar_rename", "שינוי שם של אירוע", "Changes the name of an event", event, text("title", "שם חדש", "The new name"), id, permissions = needed, unlock = true, confirm = true,
             prepare = { arguments -> find(arguments) { LocalizedText("לשנות את השם של \"${it.title}\" ל\"${arguments.text("title")}\"?", "Rename \"${it.title}\" to \"${arguments.text("title")}\"?") } },

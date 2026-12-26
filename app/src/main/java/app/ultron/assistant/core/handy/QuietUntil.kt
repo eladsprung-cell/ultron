@@ -39,7 +39,8 @@ class QuietUntil @Inject constructor(
         val now = file.edit().putLong("at", at).putBoolean("vibrate", vibrate)
         if (vibrate) {
             now.putInt("before", audio.ringerMode)
-            audio.ringerMode = AudioManager.RINGER_MODE_VIBRATE
+            // A phone that is silent stays silent.
+            if (audio.ringerMode == AudioManager.RINGER_MODE_NORMAL) audio.ringerMode = AudioManager.RINGER_MODE_VIBRATE
         } else {
             now.putInt("before", notifications.currentInterruptionFilter)
             // The user's own rules for Do Not Disturb may hold alarms back. Then only alarms are let through.
