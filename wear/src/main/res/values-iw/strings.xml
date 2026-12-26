@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_note">נוגעים בליבה ומדברים עם אולטרון</string>
+    <string name="talk">לגעת ולדבר</string>
+    <string name="talk_short">לדבר</string>
+    <string name="speak_now">לדבר עם אולטרון</string>
+    <string name="type">לכתוב לאולטרון</string>
+    <string name="type_short">לכתוב</string>
+    <string name="other_language">English</string>
+    <string name="other_language_label">מעבר לאנגלית</string>
+    <string name="finding">מחפש את הטלפון…</string>
+    <string name="thinking">חושב…</string>
+    <string name="unlock_phone">אם צריך טלפון פתוח, יש לפתוח אותו.</string>
+    <string name="no_phone">אני לא מגיע לאולטרון בטלפון. הטלפון קרוב, עם Bluetooth פועל וגרסה חדשה?</string>
+    <string name="turn_on">קודם מפעילים את השעון בטלפון: אולטרון > הגדרות > תוספות חכמות.</string>
+    <string name="kids">מצב ילדים פעיל, ולכן השעון כבוי.</string>
+    <string name="answer_on_phone">התשובה ניתנת בטלפון.</string>
+    <string name="see_on_phone">התשובה מחכה בטלפון.</string>
+    <string name="why_phone">כאן זה עובד רק כשהשעון על היד, פתוח, ויש לו נעילת מסך.</string>
+    <string name="too_late">לא הגיעה תשובה. כדאי להסתכל בטלפון.</string>
+    <string name="stopped">עצרתי.</string>
+    <string name="no_voice">בשעון אין קול לשפה הזאת.</string>
+    <string name="no_speech">בשעון הזה אין מסך דיבור. אפשר לכתוב.</string>
+    <string name="yes">כן</string>
+    <string name="no">לא</string>
+    <string name="stop">לעצור</string>
+</resources>

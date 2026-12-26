@@ -49,6 +49,13 @@ Before version 2.0.0:
 
 - Settings > Phone test > "Everything together": one full day with everything on, then copy the report. It has the battery, memory, speed and Gemini use.
 
+Version 2.5.0, when it is published, on the watch:
+
+- Install the watch app with a computer (`release/WATCH.md`), and turn on Settings > Smart extras > Ultron on the watch.
+- Tap the core and say "flashlight on", once in Hebrew and once in English.
+- Say "call" and a name. Say yes on the watch. Then try it with the watch off your wrist: the question must be only on the phone.
+- Add the tile and the complication.
+
 Version 2.2.0, when it is published:
 
 - Compare the Shabbat time with a calendar.

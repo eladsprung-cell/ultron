@@ -567,6 +567,16 @@
             android:theme="@style/Theme.Ultron" />
 
         <!-- WorkManager runs the large downloads in this service. -->
+        <!-- Google Play services delivers what the watch app says. It only accepts an app with the same name and signature. -->
+        <service
+            android:name=".core.watch.WatchService"
+            android:exported="true"
+            tools:ignore="ExportedService">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.REQUEST_RECEIVED" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/ultron" />
+            </intent-filter>
+        </service>
         <service
             android:name="androidx.work.impl.foreground.SystemForegroundService"
             android:foregroundServiceType="dataSync"

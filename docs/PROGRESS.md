@@ -527,7 +527,7 @@ Tested on the computer on 2026-12-23: see "Tests of stages 25-37" at the end of 
 | Display while charging | limited | Android's screen saver: the user chooses Ultron in the phone's settings, and it starts when the screen times out. It is not known how One UI treats it. Lying flat has no "side", so then the way the screen is turned decides |
 | Core designer | working | Shape, colors, glow, particles, speed and every state. Files have only names, colors and numbers. Not in Kids Mode |
 | Holiday looks | working | Six looks and one short line a day. The holiday wins over the user's own look for that day. Not in Kids Mode |
-| Galaxy Watch | not started | Checked and written in `docs/WATCH.md`. Split into its own part: it is a second app, it needs ADB to install, and the model of the watch is not known |
+| Galaxy Watch | limited | Built on 2026-12-26 (`wear`, `docs/WATCH.md`): tap to talk, tile, complication, answers and questions. A yes counts only on the wrist, unlocked and with a screen lock. Never tried on a real watch. Hearing Hebrew depends on the watch's own speech screen, the watch may have no Hebrew voice, and installing needs a computer |
 
 ## Stage 26 - Day plans, calls, names, own personalities, subtitles (2.6.0, not released)
 
@@ -723,3 +723,11 @@ On 2026-12-26, on the computer: 547 tests, 0 failed and 2 were skipped (they nee
 - Looked at in both languages: 25 newer screens empty, ten of them full of long data, the answer cards, the display while charging and the styled notifications.
 - Every other command of these stages ran in both languages with everything turned on. That shows that it does not break, not that every answer is right.
 - Not tried at all: a phone, a TV, a camera, WhatsApp, Spotify and a real Gemini key.
+
+## Tests of the watch app
+
+On 2026-12-26, on the computer: the 561 tests of the phone app (2 skipped) and the tests of the watch app passed, with lint, and both apps were built.
+
+- `WatchLinkTest`: 13 whole conversations with the real engine and registry and a pretend watch, among them every case in which a yes must not count.
+- `SessionTest`, `WatchPicturesTest`, `TileTest`: the watch's own rules, 14 screens and the tile on the smallest round watch, in both languages. The tile was drawn with Android's own library.
+- Not tried at all: a watch, the connection through Google Play services, the speech screen, the voice, the wrist sensor, the tile and the complication on a real watch face, installing, and the battery.

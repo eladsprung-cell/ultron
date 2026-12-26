@@ -202,11 +202,30 @@ class ChatEngine @Inject constructor(
     private var asksToSend = false
     private var instead: String? = null
 
-    fun send(input: String, spoken: Boolean = false) {
+    /** Counts everything that was asked, so that whoever asked knows whether the state is still about that. */
+    var turns = 0
+        private set
+    /** Set while a request from the watch runs. */
+    private var remote: Remote? = null
+    /** [sure] is false when nobody can tell who holds the watch. Then everything that can ask does ask. */
+    private class Remote(val sure: Boolean)
+
+    /**
+     * Words from the watch. Nothing is read aloud here, and the microphone of the phone stays closed. Only with [answers]
+     * can they be the answer to the open question. Returns the number of the turn, as in [turns].
+     */
+    fun fromWatch(text: String, sure: Boolean, answers: Boolean): Int {
+        if (answers) send(text, Remote(sure)) else send(text, Remote(sure), mayAnswer = false)
+        return turns
+    }
+
+    fun send(input: String, spoken: Boolean = false) = send(input, from = null, spoken = spoken)
+
+    private fun send(input: String, from: Remote?, mayAnswer: Boolean = true, spoken: Boolean = false) {
         val text = input.trim()
         if (text.isEmpty()) return
         if (!spoken) whispered = false
-        confirmation?.let { waiting ->
+        confirmation?.takeIf { mayAnswer }?.let { waiting ->
             val question = state.value.question ?: return@let
             if (parseYesNo(text) == false) return answerQuestion(null)
             otherApp(text)?.takeIf { asksToSend }?.let { app -> instead = app; return answerQuestion(null) }
@@ -222,7 +241,7 @@ class ChatEngine @Inject constructor(
             stopRinging()
             return
         }
-        startAnswer { handle(text, spoken) }
+        startAnswer(from) { handle(text, spoken) }
     }
 
     /** A command that a routine prepared. It is only a suggestion, so the user is always asked. */
@@ -370,10 +389,17 @@ class ChatEngine @Inject constructor(
         else -> brain.phoneReady && settings.current().thinkWith != ThinkWith.CLOUD
     }
 
-    private fun startAnswer(block: suspend () -> Unit) {
+    private fun startAnswer(from: Remote? = null, block: suspend () -> Unit) {
         val previous = answerJob
-        answerJob = scope.launch {
-            previous?.cancelAndJoin()
+        val turn = ++turns
+        if (from != null) mutableState.update { it.copy(working = true, reply = null, replyIsPrivate = false) }
+        // Undispatched, so that the end below always runs, also when it is stopped at once.
+        answerJob = scope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
+            try { previous?.cancelAndJoin() } catch (stopped: CancellationException) {
+                if (turns == turn) mutableState.update { it.copy(working = false) }
+                throw stopped
+            }
+            remote = from
             speaker.stop()
             mutableState.update { it.copy(speechError = null, missingHearing = emptyList(), comingHearing = emptyList(), failed = false, missing = emptySet(), working = true) }
             try {
@@ -385,14 +411,14 @@ class ChatEngine @Inject constructor(
                 ErrorLog.note("answer", problem)
                 mutableState.update { it.copy(thinking = false, answer = null, reply = ActionRegistry.Broken.inLanguage(texts.screenLanguage), failed = true) }
             } finally {
-                mutableState.update { it.copy(working = false) }
+                if (turns == turn) mutableState.update { it.copy(working = false) }
             }
         }
     }
 
     private suspend fun handle(text: String, spoken: Boolean) {
         startOverForNewPerson()
-        val speak = spoken || settings.current().speakTypedReplies
+        val speak = spoken || remote == null && settings.current().speakTypedReplies
         val mood = mood(text)
         mind?.heard(text, spoken, languageOf(text))
         if (game?.active == true) game.hear(text, mood, actions.kids, commands.think { parse(text) }.isNotEmpty())?.let { said -> return play(text, said, speak, spoken) }
@@ -615,7 +641,7 @@ class ChatEngine @Inject constructor(
         speak: Boolean,
         byUser: Boolean = false,
         alwaysConfirm: Boolean = false,
-    ): ActionResult? = settle(actions.run(id, arguments, byUser, alwaysConfirm = alwaysConfirm), language, speak)
+    ): ActionResult? = (remote?.sure == false).let { loose -> settle(actions.run(id, arguments, byUser && !loose, alwaysConfirm = alwaysConfirm || loose), language, speak) }
 
     /** An answer can lead to one more question: a chosen idea may be a call, and a call asks first. */
     private suspend fun settle(result: ActionResult, language: Language, speak: Boolean, depth: Int = 0): ActionResult? = if (depth > 3) result else when (result) {

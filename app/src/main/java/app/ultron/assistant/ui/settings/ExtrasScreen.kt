@@ -1,5 +1,7 @@
 package app.ultron.assistant.ui.settings
 
+import app.ultron.assistant.ui.components.ChoiceRow
+import app.ultron.assistant.core.watch.WatchVoice
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.TextButton
@@ -79,6 +81,15 @@ fun ExtrasScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: Assistan
             SwitchRow(R.string.grow_title, R.string.grow_note, settings.growing) { on -> viewModel.change { it.copy(growing = on) } }
             SwitchRow(R.string.how_title, R.string.how_note, settings.askHow) { on -> viewModel.change { it.copy(askHow = on) } }
             BigButton(R.string.tab_mind) { open("mind") }
+        }
+        Panel {
+            SwitchRow(R.string.watch_title, R.string.watch_note, settings.watchOn) { on -> viewModel.change { it.copy(watchOn = on) } }
+            if (settings.watchOn) {
+                Hint(stringResource(R.string.watch_voice))
+                listOf(WatchVoice.WATCH to R.string.watch_voice_watch, WatchVoice.PHONE to R.string.watch_voice_phone, WatchVoice.OFF to R.string.watch_voice_off).forEach { (voice, name) ->
+                    ChoiceRow(stringResource(name), settings.watchVoice == voice) { viewModel.change { it.copy(watchVoice = voice) } }
+                }
+            }
         }
         Panel {
             SwitchRow(R.string.camera_title, R.string.camera_note, settings.cameraVoice) { on -> viewModel.change { it.copy(cameraVoice = on) } }

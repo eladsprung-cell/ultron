@@ -535,3 +535,9 @@ class FakeCloser(var answer: app.ultron.assistant.core.control.Closed = app.ultr
     override suspend fun all() = answer.also { closed += "all" }
     override suspend fun one(names: List<String>) = answer.also { closed += names.first() }
 }
+
+/** Keeps what was sent to the watch. */
+class FakeWatchNet : app.ultron.assistant.core.watch.WatchNet {
+    val sent = mutableListOf<Pair<String, app.ultron.watchlink.ToWatch>>()
+    override suspend fun send(node: String, path: String, bytes: ByteArray) { sent += node to checkNotNull(app.ultron.watchlink.ToWatch.read(bytes)) }
+}

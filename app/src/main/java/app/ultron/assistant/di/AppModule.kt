@@ -269,6 +269,8 @@ interface ServicesModule {
     @Binds fun routineHardware(impl: AndroidRoutineHardware): RoutineHardware
     @Binds fun transitHardware(impl: app.ultron.assistant.core.transit.AndroidTransitHardware): app.ultron.assistant.core.transit.TransitHardware
     @Binds fun friendNet(impl: app.ultron.assistant.core.friends.NtfyNet): app.ultron.assistant.core.friends.FriendNet
+    @Binds fun watchNet(impl: app.ultron.assistant.core.watch.DataLayer): app.ultron.assistant.core.watch.WatchNet
+    @Binds fun watchQuestion(impl: app.ultron.assistant.core.watch.QuestionOnPhone): app.ultron.assistant.core.watch.PhoneScreen
     @Binds fun tones(impl: app.ultron.assistant.core.phone.AndroidTones): app.ultron.assistant.core.phone.Tones
     @Binds fun callHistory(impl: app.ultron.assistant.core.calls.AndroidCallHistory): app.ultron.assistant.core.calls.CallHistory
     @Binds @Singleton fun callPhone(impl: app.ultron.assistant.core.calls.AndroidCallPhone): app.ultron.assistant.core.calls.CallPhone

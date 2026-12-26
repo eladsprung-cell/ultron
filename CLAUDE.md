@@ -77,7 +77,7 @@ Answers the user gave after Prompt 0:
 - Stage 22: Shabbat and holidays are computed on the phone (`docs/JEWISH_CALENDAR.md`). Shabbat mode silences what Ultron starts by itself, never alarms. A taught phrase only replaces words (`Phrases.kt`) and is never offered to the AI. Security pages of the phone's settings are blocked in `Safety`.
 - Stage 23: TVs are controlled at home only, Samsung, LG and Google TV directly and others through Home Assistant (`docs/TV.md`). A silent TV is never called "off". `Character` and `Habits` learn only from the user's own commands and words. A plan asks every open question, such as which person or what time, before its first step.
 - Stage 24: an if-then rule may send by itself only the exact words and person that were approved, and it is never offered to the AI. `WritingStyle` keeps counters, never messages. The camera is still the phone's own app, pressed through accessibility. Files are found only by name and date, never sent to Gemini, and documents only in folders the user picked. Sounds: `docs/SOUNDS.md`.
-- Stage 25: smart quiet uses Android's snooze. The display while charging is Android's own screen saver (`StandbyDream`). A core look is only names, colors and numbers (`CoreTheme`), and `Readable` keeps every color readable. The watch app is split off: `docs/WATCH.md`.
+- Stage 25: smart quiet uses Android's snooze. The display while charging is Android's own screen saver (`StandbyDream`). A core look is only names, colors and numbers (`CoreTheme`), and `Readable` keeps every color readable. The watch app is the module `wear`: `docs/WATCH.md`. It only sends words, and a yes needs proof (`FromWatch.sure`). Its APK never goes into the phone's release, because the updater expects one APK there.
 - Stage 26: Ultron never speaks during a call. Buttons of a call are pressed in the phone app, and "off" only when it is certainly on. An own personality (`OwnPersona`) is quoted data for the AI, and the fixed rules always follow it. Call history is private and never goes to the AI.
 - Stage 27: the diary gets only kinds of actions and counts, never names or texts. "My brother" is resolved in `Contacts.find`, so every question shows the real name. Follow-up reminders are rows in the schedule database (`followed`). The beat comes from `Visualizer`, never from the microphone.
 - Stage 28: levels never count anything that sends, calls, costs, deletes or needs a yes (`Levels.counts`). A QR code is data: it opens only after a yes, and `QrSafety` only warns. Contacts are only added, never changed or merged. The history keeps who answered, never the answer.
@@ -97,8 +97,8 @@ Answers the user gave after Prompt 0:
 
 ## BUILD
 
-- Everything: `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` (needs `ANDROID_HOME`, platform 37.2, build tools 37).
-- Screen tests save pictures of every screen in both languages to `app/build/screens`. Look at them after UI changes.
+- Everything: `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :wear:testDebugUnitTest :wear:lintDebug :wear:assembleDebug` (needs `ANDROID_HOME`, platform 37.2, build tools 37).
+- Screen tests save pictures of every screen in both languages to `app/build/screens` and `wear/build/screens`. Look at them after UI changes.
 - Android is not desktop Java. In a `Regex`, always escape `}` and `]` (`AndroidPatternsTest` checks it), and never do slow work on the main thread.
 - `RealAndroidTest` runs commands and opens every screen inside Android. GitHub runs it before every release (job `android`). Locally: build with `-PtestAbi=x86_64`, then `adb shell am instrument`. That APK is only for the emulator and is never released.
 - Before the first unlock after a restart, only alarms may run. Nothing in `UltronApplication` may touch settings or the main database before `begin()`.

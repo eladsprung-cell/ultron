@@ -1,34 +1,49 @@
 # Galaxy Watch
 
-Checked in Android's docs on 2026-12-23. **The watch app is not built yet.** The user has a Galaxy Watch 7 (said on 2026-12-26), which runs Wear OS, so it can run the app.
+Built on 2026-12-26 in the module `wear`, version 2.5.0. Not released, and **never tried on a real watch**. The user has a Galaxy Watch 7 (Wear OS).
 
-## What it needs
+## What it does
 
-- A Galaxy Watch with Wear OS (Watch4 or newer). Older ones run Tizen and cannot run it.
-- A second APK for the watch, in a module `wear`, with `<uses-feature android:name="android.hardware.type.watch"/>`, `com.google.android.wearable.standalone` set to `false`, and its own version code.
-- The same application ID and the same signing key as the phone app. Otherwise Google Play services does not let them talk.
-- Google Play services on the phone and on the watch.
+- A tap on the core, the tile or the complication opens the watch's own speech screen. Typing works too.
+- The words go to the phone, run through the same `ChatEngine`, registry and questions, and the answer appears on the watch. It is read aloud on the watch, on the phone, or not at all (Settings > Smart extras > Ultron on the watch).
+- Off by default. Off in Kids Mode.
 
-Free: yes. No account, key or payment is needed.
+## How it is built
 
-## How they talk
+- `watchlink/`: the messages, one file that both apps are built from.
+- Phone: `core/watch/WatchService` (started by Google Play services, no permanent service) and `WatchLink`. `ChatEngine.fromWatch` starts the turn, and `turns` shows whether the state is still about it.
+- Watch: `wear/`. `Session` holds one talk in memory, `Wrist` gives the proof, `Surfaces` has the tile and the complication. It asks for no permission.
+- Google only delivers messages between apps with the same application ID and the same signature. So a debug watch app does not talk to a released phone app.
+- The version comes from `app/build.gradle.kts`. The version code is 1,000,000 higher.
 
-The Wearable Data Layer (`play-services-wearable`) is the only supported way. Over Bluetooth it uses Bluetooth's encryption. Without Bluetooth it can go through Google's servers, end-to-end encrypted. Only the same app with the same signature can read it.
+## Safety
 
-## Installing
+- A yes counts only with proof: the watch has a screen lock, is unlocked, and its sensor says it is on the wrist. This is checked again at the moment of the yes. No sensor or no lock means no proof.
+- Without proof, the question opens on the phone only, a spoken "yes" from the watch does not count, private answers stay on the phone, and even a clear command that normally needs no question ("harmless" in the registry) asks.
+- A yes counts only for the question that this watch was shown. An old question or another watch does not count.
+- The watch gets only what belongs to its own request, never the rest of the chat.
+- Nothing is saved on the watch except its language. The answer is forgotten when the screen goes off or the app is left. An open question is then closed as "stop".
+- Nothing listens all the time on the watch. "Hey Ultron" stays on the phone.
 
-Ultron is not on Google Play, so the watch app cannot be installed from there. It has to be sent to the watch with ADB from a computer: developer options on the watch, wireless debugging, then `adb install`. This is harder than the phone app, and every update is the same work.
+## Limits
 
-## Rules for the app
+- Speech: the watch's own speech screen decides. It hears one language at a time, chosen with the button on the first screen. It is not known how well a Galaxy Watch hears Hebrew.
+- Voice: when the watch has no Hebrew voice, it says so and only shows the text. Then choose "On the phone".
+- When the phone is locked, commands that need an open phone wait until it is unlocked.
+- Installing needs a computer (`release/WATCH.md`), also for every update, because Ultron is not on Google Play. The updater inside the phone app does not update the watch.
+- The names of Samsung's menus in `release/WATCH.md` were not checked on a watch.
+- Battery was not measured. By design it costs nothing while closed: the tile and the complication never refresh by themselves.
 
-- A command goes to the phone as text, and the phone runs it through the same registry and confirmations.
-- A yes on the watch counts only while the watch is on the wrist and unlocked. Without a screen lock on the watch, a yes must be given on the phone.
-- Messages and memories are never stored on the watch. An answer is shown and then forgotten.
-- A tile and a complication open the core. Nothing listens all the time on the watch, because of its battery. So "Hey Ultron" stays on the phone, and on the watch it is a tap.
-- Battery use is not measured. It needs a real watch.
+## Releasing
+
+`android.yml` builds and signs it together with the phone app, from 2.5.0, and publishes it as its own prerelease `watch-<version>`. **Never add it to the phone's release: the updater of every phone app expects exactly one APK there.**
 
 ## Official pages
 
-- https://developer.android.com/training/wearables/data/overview
+- https://developer.android.com/training/wearables/data/overview (free, encrypted, same name and signature)
+- https://developer.android.com/training/wearables/data/messages
 - https://developer.android.com/training/wearables/packaging
-- https://developer.android.com/training/wearables/apps/standalone-apps
+- https://developer.android.com/training/wearables/user-input/voice
+- https://developer.android.com/training/wearables/tiles/get_started
+- https://developer.android.com/training/wearables/complications/exposing-data
+- https://developer.android.com/reference/android/hardware/SensorEvent (the wrist sensor)

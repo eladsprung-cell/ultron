@@ -21,4 +21,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "ultron"
-include(":app")
+include(":app", ":wear")

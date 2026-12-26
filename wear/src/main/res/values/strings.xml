@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">U.L.T.R.O.N</string>
+    <string name="tile_note">Tap the core to talk to Ultron</string>
+    <string name="talk">Tap and talk</string>
+    <string name="talk_short">Talk</string>
+    <string name="speak_now">Talk to Ultron</string>
+    <string name="type">Type to Ultron</string>
+    <string name="type_short">Type</string>
+    <string name="other_language">עברית</string>
+    <string name="other_language_label">Switch to Hebrew</string>
+    <string name="finding">Looking for your phone…</string>
+    <string name="thinking">Thinking…</string>
+    <string name="unlock_phone">If this needs an unlocked phone, unlock it.</string>
+    <string name="no_phone">I can\'t reach Ultron on your phone. Is it near, with Bluetooth on and the newest Ultron?</string>
+    <string name="turn_on">Turn on the watch on your phone first: Ultron > Settings > Smart extras.</string>
+    <string name="kids">Kids Mode is on, so the watch is off.</string>
+    <string name="answer_on_phone">Answer on your phone.</string>
+    <string name="see_on_phone">The answer is on your phone.</string>
+    <string name="why_phone">Here it works only when the watch is on your wrist, unlocked, and has a screen lock.</string>
+    <string name="too_late">No answer came. Look at your phone.</string>
+    <string name="stopped">Stopped.</string>
+    <string name="no_voice">The watch has no voice for this language.</string>
+    <string name="no_speech">This watch has no speech screen. Type instead.</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="stop">Stop</string>
+</resources>

@@ -45,12 +45,14 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Tests, lint and debug build
-        run: bash .github/gradle.sh :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --continue
+        run: bash .github/gradle.sh :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :wear:testDebugUnitTest :wear:lintDebug :wear:assembleDebug --continue
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: reports
-          path: app/build/reports
+          path: |
+            app/build/reports
+            wear/build/reports
 
   # Desktop Java forgives things that Android does not. Version 1.0.1 closed at every command because of that.
   android-build:
@@ -218,13 +220,18 @@ jobs:
           trap 'rm -f "$ULTRON_KEYSTORE_FILE"' EXIT
           printf '%s' "$KEYSTORE" | base64 --decode > "$ULTRON_KEYSTORE_FILE"
           # The configuration cache would write the password to disk.
-          bash .github/gradle.sh --no-configuration-cache :app:assembleRelease
+          bash .github/gradle.sh --no-configuration-cache :app:assembleRelease :wear:assembleRelease
           version=$(./gradlew --no-configuration-cache -q :app:printVersion | tail -n 1)
           apk="$RUNNER_TEMP/ultron-$version.apk"
           cp app/build/outputs/apk/release/app-release.apk "$apk"
-          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/apksigner" verify --print-certs "$apk"
+          watch="$RUNNER_TEMP/ultron-watch-$version.apk"
+          cp wear/build/outputs/apk/release/wear-release.apk "$watch"
+          signer="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/apksigner"
+          "$signer" verify --print-certs "$apk"
+          "$signer" verify --print-certs "$watch"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "apk=$apk" >> "$GITHUB_OUTPUT"
+          echo "watch=$watch" >> "$GITHUB_OUTPUT"
 
       - if: steps.secrets.outputs.ready
         uses: actions/upload-artifact@v7
@@ -240,8 +247,9 @@ jobs:
           GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
           VERSION: ${{ steps.build.outputs.version }}
           APK: ${{ steps.build.outputs.apk }}
+          WATCH: ${{ steps.build.outputs.watch }}
         run: |
-          # Only the install guide, release notes and APK ever leave this repo.
+          # Only the install guides, release notes and APKs ever leave this repo.
           readme="repos/$RELEASES_REPO/contents/README.md"
           sha=$(gh api "$readme" --jq .sha 2>/dev/null || true)
           if [ "$sha" != "$(git hash-object release/INSTALL.md)" ]; then
@@ -254,4 +262,8 @@ jobs:
           else
             gh release create "v$VERSION" "$APK" --repo "$RELEASES_REPO" \
               --title "U.L.T.R.O.N 1 - $VERSION" --notes-file "release/notes/$VERSION.md"
+          fi
+          # The watch app comes with 2.5.0. It is a prerelease of its own, because the updater in the phone app expects one APK in the latest release.
+          if [ "$(printf '%s\n' 2.5.0 "$VERSION" | sort -V | head -n 1)" = 2.5.0 ] && ! gh release view "watch-$VERSION" --repo "$RELEASES_REPO" >/dev/null 2>&1; then
+            gh release create "watch-$VERSION" "$WATCH" --repo "$RELEASES_REPO" --prerelease --title "U.L.T.R.O.N 1 for Galaxy Watch - $VERSION" --notes-file release/WATCH.md
           fi

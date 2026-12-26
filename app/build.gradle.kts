@@ -68,6 +68,9 @@ android {
         localeFilters += listOf("en", "iw")
     }
 
+    // What the phone and the watch say to each other. Both apps are built from the same file.
+    sourceSets["main"].kotlin.directories.add("../watchlink")
+
     lint {
         error += listOf("MissingTranslation", "ExtraTranslation", "HardcodedText")
     }
@@ -113,6 +116,8 @@ dependencies {
     implementation(libs.androidx.work)
     implementation(libs.litertlm)
     implementation(libs.play.location)
+    implementation(libs.play.wearable)
+    implementation(libs.kotlinx.coroutines.play)
     implementation(libs.play.code.scanner)
     implementation(libs.tink)
     implementation(libs.zxing)

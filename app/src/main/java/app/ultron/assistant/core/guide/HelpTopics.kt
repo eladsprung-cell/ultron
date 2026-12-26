@@ -90,6 +90,7 @@ internal object HelpTopics {
         HelpTopic("schedule|scheduled|message|later|מתוזמנת|הודעה|תזמון", listOf(R.string.sendlater_note), EXTRAS, on = { it.sendLater }),
         HelpTopic("download|downloads|file|הורדה|הורדות|קובץ", listOf(R.string.lastdownload_note), EXTRAS, on = { it.lastDownload }),
         HelpTopic("whose|number|של מי|מספר", listOf(R.string.whosenumber_note), EXTRAS, AppPermission.CONTACTS, on = { it.whoseNumber }),
+        HelpTopic("watch|smartwatch|wrist|שעון חכם|השעון|לשעון|מהשעון", listOf(R.string.watch_note), EXTRAS, on = { it.watchOn }),
         HelpTopic("big|large|text|letters|גדול|אותיות|טקסט", listOf(R.string.bigtext_note), EXTRAS, on = { it.bigText }),
         HelpTopic("location|place|places|מיקום|מקום|מקומות", listOf(R.string.myplace_note), EXTRAS, AppPermission.LOCATION, on = { it.sendPlace }),
         HelpTopic("qr|barcode|ברקוד", listOf(R.string.qr_note), EXTRAS, on = { it.qrCodes }),

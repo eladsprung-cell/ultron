@@ -55,6 +55,9 @@ class WakeWindow @Inject constructor(
         engine.send(sentence, spoken = true)
     }
 
+    /** Shows what Ultron asks now, without listening. */
+    fun showNow() = show(::openByNotification)
+
     private fun show(open: (Intent) -> Unit) {
         val locked = context.getSystemService(KeyguardManager::class.java).isKeyguardLocked
         val dark = !context.getSystemService(PowerManager::class.java).isInteractive

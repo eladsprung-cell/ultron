@@ -1796,4 +1796,11 @@
     <string name="big_weather_do">מה מזג האוויר</string>
     <string name="big_time">מה השעה?</string>
     <string name="big_time_do">מה השעה</string>
+    <string name="watch_title">אולטרון בשעון</string>
+    <string name="watch_note">לדבר עם אולטרון מ-Galaxy Watch. השעון שולח את המילים, והטלפון מבצע. אפשר לאשר מהשעון רק כשהוא על היד, פתוח, ויש לו נעילת מסך. צריך להתקין גם את אפליקציית השעון.</string>
+    <string name="watch_voice">איפה להקריא את התשובה</string>
+    <string name="watch_voice_watch">בשעון</string>
+    <string name="watch_voice_phone">בטלפון</string>
+    <string name="watch_voice_off">לא להקריא</string>
+    <string name="privacy_watch">המילים עוברות בין השעון לטלפון דרך Google Play services, מוצפנות. מה שנאמר בשעון הופך לטקסט בשירות הדיבור של השעון, והוא עשוי לשלוח את הקול לחברה שלו. בשעון לא נשמרים שיחות, הודעות או זיכרונות.</string>
 </resources>

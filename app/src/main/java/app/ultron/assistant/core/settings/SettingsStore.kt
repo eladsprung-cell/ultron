@@ -13,6 +13,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import app.ultron.assistant.core.persona.Personality
 import app.ultron.assistant.core.speech.Language
+import app.ultron.assistant.core.watch.WatchVoice
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
@@ -286,6 +287,8 @@ data class UltronSettings(
     val sendLater: Boolean = false,
     val lastDownload: Boolean = false,
     val whoseNumber: Boolean = false,
+    val watchOn: Boolean = false,
+    val watchVoice: WatchVoice = WatchVoice.WATCH,
     val bigText: Boolean = false,
     val bigTextDriving: Boolean = false,
     val filesVoice: Boolean = false,
@@ -558,6 +561,8 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[SEND_LATER] = new.sendLater
             saved[LAST_DOWNLOAD] = new.lastDownload
             saved[WHOSE_NUMBER] = new.whoseNumber
+            saved[WATCH_ON] = new.watchOn
+            saved[WATCH_VOICE] = new.watchVoice.name
             saved[BIG_TEXT] = new.bigText
             saved[BIG_TEXT_DRIVING] = new.bigTextDriving
             saved[FILES_VOICE] = new.filesVoice
@@ -803,6 +808,8 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             sendLater = saved[SEND_LATER] ?: defaults.sendLater,
             lastDownload = saved[LAST_DOWNLOAD] ?: defaults.lastDownload,
             whoseNumber = saved[WHOSE_NUMBER] ?: defaults.whoseNumber,
+            watchOn = saved[WATCH_ON] ?: defaults.watchOn,
+            watchVoice = WatchVoice.entries.find { it.name == saved[WATCH_VOICE] } ?: defaults.watchVoice,
             bigText = saved[BIG_TEXT] ?: defaults.bigText,
             bigTextDriving = saved[BIG_TEXT_DRIVING] ?: defaults.bigTextDriving,
             filesVoice = saved[FILES_VOICE] ?: defaults.filesVoice,
@@ -1040,6 +1047,8 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val NEWS_FEEDS = stringSetPreferencesKey("news_feeds")
         val OWN_FEEDS = stringSetPreferencesKey("own_feeds")
         val BRIEFING = stringPreferencesKey("briefing")
+        val WATCH_ON = booleanPreferencesKey("watch_on")
+        val WATCH_VOICE = stringPreferencesKey("watch_voice")
         val LOCKED_READING = stringPreferencesKey("locked_reading")
         val LOCK_BUTTONS = booleanPreferencesKey("lock_buttons")
         val QUICK_TIMER = intPreferencesKey("quick_timer")
