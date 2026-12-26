@@ -204,7 +204,7 @@ class HomeActions @Inject constructor(private val hub: SmartHub, private val pho
 
     companion object {
         private val TV_ONLY = setOf(Feature.VOLUME, Feature.STEP, Feature.MUTE, Feature.CHANNEL, Feature.APP)
-        private val NotConnected = LocalizedText("עוד לא חיברת מכשירים. עושים את זה בלשונית בית.", "No devices are connected yet. You do that in the Smart Hub tab.")
+        private val NotConnected = LocalizedText("עוד לא חיברת מכשירים. עושים את זה בלשונית בית.", "No devices are connected yet. You do that in the Home tab.")
         val COLORS = mapOf(
             setOf("red", "אדום") to "#FF0000", setOf("green", "ירוק") to "#00FF00", setOf("blue", "כחול") to "#0000FF", setOf("yellow", "צהוב") to "#FFD000", setOf("orange", "כתום") to "#FF7000",
             setOf("purple", "violet", "סגול") to "#8000FF", setOf("pink", "ורוד") to "#FF4FA0", setOf("white", "לבן") to "#FFFFFF", setOf("turquoise", "cyan", "טורקיז", "תכלת") to "#00D0D0", setOf("warm white", "warm", "חם", "לבן חם") to "#FFB060",

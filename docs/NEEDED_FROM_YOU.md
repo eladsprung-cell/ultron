@@ -4,18 +4,19 @@ A running list. Finished items are removed.
 
 ## Decisions
 
-- Nothing blocks the work. For later stages: the brand and model of your TV (stage 23 is built for Samsung, LG and Google TV, and the model tells me what will be limited), your Galaxy Watch model, if you have one (stage 25), and recordings of your voice, if you want Ultron to speak with it (stage 31. You will get a text to read).
-- The report from Settings > Phone test on 1.6.0. Without it 2.0.0 is not released.
+- Nothing blocks the work. For later stages: the brand and model of your TV (stage 23 is built for Samsung, LG and Google TV, and the model tells me what will be limited), and recordings of your voice, if you want Ultron to speak with it (stage 31. You will get a text to read).
+- The report from Settings > phone test on 1.6.2. Without it 2.0.0 is not released.
 - The `ultron` repository is public since 2026-12-23, so its builds are free.
 
 ## Tests on your phone
 
-All of these are in version 1.6.0, which is published. First, what did not work before:
+All of these are in version 1.6.2. First, what did not work before:
 
 - Say "מה השעה" with the speech language on "Detect automatically".
 - Say "open the first video".
 - Tell Ultron to stop in the middle of an answer.
 - Send a WhatsApp voice message. If it fails, copy the new error line from Settings > Phone test.
+- Version 1.6.2: put the phone in a quiet room for an hour, and count how often Ultron wakes when nobody said his name. Then say "Hey Ultron" ten times and count how many worked.
 - Say "Hey Ultron" five times with music playing, and count how many worked.
 
 Version 1.3.0:

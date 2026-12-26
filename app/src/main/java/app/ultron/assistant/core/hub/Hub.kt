@@ -85,7 +85,7 @@ enum class HubProblem(val text: LocalizedText) {
     SIGN_IN(LocalizedText("צריך להתחבר מחדש.", "You need to connect again.")),
     REFUSED(LocalizedText("המכשיר סירב לפקודה.", "The device refused.")),
     PASSWORD(LocalizedText("המכשיר מוגן בסיסמה, ואולטרון לא מטפל בסיסמאות. אפשר לחבר אותו דרך Home Assistant.", "The device has a password, and Ultron does not handle passwords. Connect it through Home Assistant.")),
-    PAIR_AGAIN(LocalizedText("צריך לחבר את הטלוויזיה מחדש, בלשונית בית.", "The TV has to be connected again, in the Smart Hub tab.")),
+    PAIR_AGAIN(LocalizedText("צריך לחבר את הטלוויזיה מחדש, בלשונית בית.", "The TV has to be connected again, in the Home tab.")),
     NO_YES(LocalizedText("הטלוויזיה לא קיבלה אישור. צריך ללחוץ על אישור בשלט כשהשאלה מופיעה במסך.", "The TV got no approval. Press Allow on its remote when the question appears on the screen.")),
     WRONG_CODE(LocalizedText("הקוד לא נכון. אפשר להתחיל שוב ולקבל קוד חדש.", "The code is not right. Start again to get a new one.")),
     NO_WAKE(LocalizedText("אני לא יכול להדליק את הטלוויזיה הזו דרך הרשת. צריך להדליק אותה בשלט.", "I cannot turn this TV on over the network. Use its remote.")),
