@@ -79,6 +79,15 @@ class WakeTest {
         }
     }
 
+    /** The numbers were printed by the Python side for the same made-up sound. */
+    @Test fun `the phone computes a recorded phrase exactly as the script that measured it`() {
+        val other = OtherSpeech(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>().assets.open("wake/own_words.bin").use { it.readBytes() })
+        val small = other.reduce(FloatArray(STEPS * EMBEDDING) { kotlin.math.sin(it * 0.37).toFloat() }); val direction = other.direction(small)
+        listOf(0.25508237f, -0.19291838f, -0.0109659f, -0.15018038f).forEachIndexed { i, it -> assertEquals("small $i", it, small[i], 1e-4f) }
+        listOf(0.00504116f, 0.00157289f, -0.04025934f, -0.03618401f).forEachIndexed { i, it -> assertEquals("direction $i", it, direction[i], 2e-4f) }
+        assertEquals(0.013277274f, direction.last(), 2e-4f); assertEquals(0.4238089f, other.highest(direction), 1e-3f)
+    }
+
     @Test fun `silence costs almost nothing`() {
         val quiet = List(100) { ShortArray(CHUNK) { i -> ((i * 7919) % 5 - 2).toShort() } }
         assertTrue(scores("hey_ultron", quiet).count { it != null } < 15)

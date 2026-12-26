@@ -27,7 +27,7 @@ interface WakeScorer : AutoCloseable {
     override fun close() = Unit
 }
 
-/** Other speech, as numbers: 40,000 moments of FLEURS (CC BY 4.0) and how they are spread. Made by wakeword/own_words.py. */
+/** Other sounds, as numbers: 40,000 moments of speech (FLEURS, CC BY 4.0) and 20,000 of doors, water, music and so on (FSD50K, only CC0), and how they are spread. Made by wakeword/own_words.py. */
 internal class OtherSpeech(bytes: ByteArray) {
     private val data = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
     private fun floats(count: Int) = FloatArray(count) { data.float }

@@ -49,20 +49,20 @@ and 5.7 hours of real recorded speech in Hebrew and English (FLEURS) without the
 
 ## A phrase of the user's own (stage 29)
 
-The user records a phrase six times. The phone learns it from the same sound numbers as above: it looks for the direction that tells the phrase from 45 minutes of other speech (`own_words.bin`, 2.3 MB), and only that direction is kept. The recordings are deleted.
+The user records a phrase six times. The phone learns it from the same sound numbers as above: it looks for the direction that tells the phrase from 45 minutes of other speech and 27 minutes of room sounds (`own_words.bin`, 3.3 MB), and only that direction is kept. The recordings are deleted.
 
-Measured on 2026-12-23 with `wakeword/own_words.py`: 88 phrases (56 English, 32 Hebrew) by 14 computer speakers. Six recordings to learn from, eight others to test, and 53 minutes of FLEURS that the learning never saw.
+Measured on 2026-12-26 with `wakeword/own_words.py`: 88 phrases (56 English, 32 Hebrew) by 14 computer speakers. Six recordings to learn from, eight others to test. The sounds were never seen by the learning: 53 minutes of FLEURS, and 11.6 hours full of room sounds (the "eval" part of FSD50K and ESC-50), counted the way the phone counts.
 
-| Sensitivity | Missed, normal | Missed, noisy or far | False wakes an hour | Woke to another phrase of the same speaker |
-|---|---|---|---|---|
-| Middle (the default) | 2.0% | 2.4% | 0.06 | 4.7% |
-| A little lower | 3.4% | 4.3% | 0 | 2.7% |
+| Sensitivity | Missed, normal | Missed, noisy or far | False wakes an hour of speech | of loud sounds | of quiet sounds |
+|---|---|---|---|---|---|
+| Highest | 0.7% | 1.3% | 0.41 | 0.36 | 0.22 |
+| Middle (the default) | 2.6% | 3.4% | 0.09 | 0.06 | 0.02 |
 
-- The worst phrase was missed in 31% of the tests.
-- Two other ways were measured and dropped. Comparing with the recordings one by one missed more in noise (3-6%) and woke by mistake 2.5 times an hour. Without a stricter limit, the way that is used woke 2.4 times an hour.
+- **Until this day it learned only from speech**, and a door or music woke it at the highest sensitivity 3.3 times an hour of loud sounds, and 21 times for the worst phrase. Now that is 0.4, and 2.5 for the worst phrase. It was never released like that.
+- The worst phrase was missed in 19% of the tests in the middle. Another phrase of the same speaker wakes it in 1.9%.
+- Two other ways were measured before and dropped. Comparing with the recordings one by one missed more in noise (3-6%) and woke by mistake 2.5 times an hour. Without a stricter limit, the way that is used woke 2.4 times an hour.
 - **These numbers are too good for real life.** A computer voice says a phrase almost the same way every time. No real person was measured, so the feature is marked "limited".
-- The numbers come from the Python script. The app's own code follows the same steps, but the two were not compared yet.
-- **Room sounds were not measured here.** They were what woke the built-in phrases by mistake until 1.6.1, so this has to be checked before version 2.8.0 comes out.
+- The app's own code gives the same numbers as the Python script for the same sound (`WakeTest`). Only the made-up echo and noise around a recording are not the same.
 - 53 minutes of speech are few for such a rare event: one false wake more or less changes the number a lot.
 
 ## Not measured

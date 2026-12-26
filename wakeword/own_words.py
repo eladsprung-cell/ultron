@@ -1,6 +1,6 @@
 """Measures how well a phrase that the user recorded can wake Ultron, and makes own_words.bin for the app.
 
-Run it in a folder that holds he/ and en/ (parts of FLEURS), voices/ (see wakeword.py), mel.onnx and embedding.onnx:
+Run it in a folder that holds he/ and en/ (parts of FLEURS), voices/ (see wakeword.py), mel.onnx, embedding.onnx and room-0.parquet to room-2.parquet (see room_sounds in wakeword.py):
   python own_words.py features   sounds to numbers, about four minutes
   python own_words.py measure    learns 88 phrases from six recordings each, and counts misses and false wakes
   python own_words.py pack       writes own_words.bin
@@ -12,6 +12,10 @@ import wakeword as w
 warnings.filterwarnings('ignore')
 from multiprocessing import Pool
 ROOT=os.getcwd()
+def rooms(count=20000, piece=32):
+    """Pieces of 2.6 seconds from all the room sounds. Without them a recorded phrase woke up to 21 times an hour from a door or music."""
+    R=np.concatenate(w.room_sounds(ROOT)); starts=np.random.default_rng(5).choice(len(R)//piece,count//piece,replace=False)*piece
+    return np.concatenate([R[i:i+piece] for i in starts]).astype('f4')
 def neg(p):
     a=w.read(p); return len(a)/w.RATE, w.features(np.concatenate([np.zeros(8000,'f4'),a]),ROOT)
 EN=["Okay computer","Hello my robot","Wake up buddy","Listen to me now"]
@@ -59,7 +63,7 @@ if mode in ('measure','pack'):
     neg=[(l,h,f.astype('f4')) for l,h,f in neg]
     idx=rng.permutation(len(neg)); cal=[neg[i] for i in idx[:len(neg)//2]]; ev=[neg[i] for i in idx[len(neg)//2:]]
     hours=sum(n[1] for n in ev)/3600
-    C=np.concatenate([n[2] for n in cal]); mu,sd=C.mean(0),C.std(0)+1e-3
+    C=np.concatenate([n[2] for n in cal]+[rooms()]); mu,sd=C.mean(0),C.std(0)+1e-3
     D,K,LAM=48,256,.1
     Z=(C-mu)/sd; Z/=np.linalg.norm(Z,axis=1,keepdims=True)+1e-6
     _,_,Vt=np.linalg.svd(Z-0,full_matrices=False) if D<96 else (0,0,np.eye(96)); V=Vt[:D].T.astype('f4')
