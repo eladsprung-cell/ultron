@@ -734,7 +734,7 @@ On 2026-12-26, on the computer: the 561 tests of the phone app (2 skipped) and t
 
 ## Third round of tests, while the phone test is open
 
-On 2026-12-26, on the computer: 584 tests, 0 failed, 2 skipped, and lint passed. Nothing here was tried on a phone.
+On 2026-12-26, on the computer: 587 tests, 0 failed, 2 skipped, and lint passed. Nothing here was tried on a phone.
 
 - **A recorded wake word** was woken by doors and music, as the built-in one was before 1.6.2. It now also learns from 27 minutes of room sounds: about nine times fewer false wakes. Later that day a small network was added: again five times fewer from loud sounds and eight times fewer from speech, with the same misses (`docs/WAKE_WORD.md`). The app's code gives the same numbers as the script that measured it.
 - **Plan my day:** an hour before 8:00 or an end after 22:00 was not respected. "Run at 7" became 8:00.
@@ -743,6 +743,9 @@ On 2026-12-26, on the computer: 584 tests, 0 failed, 2 skipped, and lint passed.
 - **Hebrew messages that begin with ש** lost that letter: "תגיד לדני שלום" became "לום" (the question before sending showed it). Fixed in `That.kt` with a list of usual words, so a rare word can still lose it. **1.6.2 has this bug too:** take the fix to `main` with the fixes from the phone report.
 - **"What can you do?" and the daily tip** showed unnatural examples for 97 commands, such as "How many days until date". They now have written sentences (`examples.txt`), and a test checks that Ultron understands every example that is shown.
 - **Ordinary sentences** that were not understood: "What will the weather be tomorrow", "תכבה את המסך אחרי 5 דקות", "תריץ קדימה 30 שניות" and others.
+- **"Remind me to call mom when I get home"** did not work, and in the other order Ultron only asked "when should I remind you?" at the door. Now the reminder comes there, once, and is then removed ("every time I get home" keeps it). Works for places, charging and Bluetooth, and needs the location "all the time" for places.
+- **A survey of 220 ordinary sentences** found words that were taken into a name: "weather in Tel Aviv tomorrow" looked for the city "Tel Aviv tomorrow", "call mom on speaker" for a person "mom on speaker" (now it calls on the loudspeaker), and "cancel tomorrow's alarm" found nothing. An alarm that repeats is not ended by "tomorrow's alarm" without a question.
+- **Still not possible:** a call through WhatsApp ("call Dani on WhatsApp"), and skipping one day of an alarm that repeats.
 - **Help:** topics of two words, such as "free time", were never found.
 - New tests: `PlansAndFilesTest`, `FixWritingTest`, and events from a screenshot in `GeneralTest`, with an order hidden in the picture.
 - Drafts for 2.0.0: `release/notes/2.0.0.md` and two privacy lines in `release/INSTALL.md`.

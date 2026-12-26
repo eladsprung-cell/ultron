@@ -32,7 +32,7 @@ he (תפתח|תפתחי|פתח|פתחי) מצלמת (וידאו|וידיאו)
 -> mode=photo, side=front
 en [take] (a|) selfie
 en [take] (a|) selfie in {seconds:duration}
-he (סלפי|תצלם סלפי|תצלמי סלפי|צלם סלפי|צלמי סלפי)
+he (סלפי|תצלם סלפי|תצלמי סלפי|צלם סלפי|צלמי סלפי|תעשה סלפי|תעשי סלפי)
 he (סלפי|תצלם סלפי|תצלמי סלפי|צלם סלפי|צלמי סלפי) (בעוד|עוד) {seconds:duration}
 -> mode=photo, side=back
 en take (a|) (photo|picture)
@@ -290,6 +290,9 @@ en give {contact:name} a call
 he (תתקשר|תתקשרי|תתקשרו|התקשר|התקשרי|להתקשר|תחייג|תחייגי|חייג|חייגי|לחייג|תצלצל|תצלצלי|צלצל|צלצלי) (אל |)ל{contact:name}
 he (תתקשר|תתקשרי|התקשר|התקשרי|תחייג|תחייגי|חייג|חייגי) אל {contact:name}
 he (שיחה|שיחת טלפון) (אל |עם |ל){contact:name}
+-> speaker=true
+en (call|phone|dial|ring) {contact:name} on [the] (speaker|speakerphone|loudspeaker)
+he (תתקשר|תתקשרי|התקשר|התקשרי|להתקשר|תחייג|תחייגי|חייג|חייגי) (אל |)ל{contact:name} (ברמקול|על רמקול|עם רמקול)
 
 [open_dialer]
 en (open|show) [the] (dialer|keypad|dial pad|phone app)

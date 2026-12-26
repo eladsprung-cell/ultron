@@ -45,10 +45,12 @@ he (תסכם|תסכמי|סכם|סכמי) [לי] [את] ההתראות
 [messages_read]
 en read [me] my [new] messages
 en read [me] [the|my] [new|last|latest] (message|messages) from {from:name}
+en [are there|do i have|did i get] any [new] (message|messages) from {from:name}
 en what did {from:name} (write|say|send|text) [me]
 en (did|has) {from:name} (write|written|text|texted|message|messaged) [me]
 he <read> [לי] [את] (ההודעות|הודעות) [החדשות|שלי]
 he <read> [לי] [את] (ההודעות|ההודעה|הודעות|הודעה) [החדשות|האחרונה] (מ|של ){from:name}
+he [האם] (יש|יש לי|קיבלתי) (הודעות|הודעה) [חדשות|חדשה] מ{from:name}
 he מה {from:name} (כתב|כתבה|כתבו|שלח|שלחה|אמר|אמרה) [לי]
 he מה (כתב|כתבה|כתבו|שלח|שלחה) [לי] {from:name}
 
@@ -63,6 +65,7 @@ en (reply|answer|respond) with [a] heart
 he (תענה|תעני|ענה|עני|תשיב|תשיבי) [לו|לה|להם] (בלב|עם לב)
 ->
 en (reply|answer|respond) [with] {message:text}
+en (answer|reply to|respond to|answer to) (him|her|them) [that|saying|with] {message:text}
 en (reply|answer|respond) to {contact:name} (that|saying|with) {message:text}
 en (reply|answer|respond) to {contact:name} {message:text}
 he (תענה|תעני|ענה|עני|תשיב|תשיבי|להשיב|לענות) [לו|לה|להם] {message:text}
@@ -81,12 +84,16 @@ he (תנקה|תנקי|נקה|נקי|תמחק|תמחקי|מחק|תסיר|תסיר
 
 [message_send]
 en (send|write) [a] [text] message to {contact:name} (saying|that says|that) {message:text}
+en (send|write) a text to {contact:name} (saying|that says|that) {message:text}
+en send {contact:name} a (text|message) {message:text}
 en (text|message) {contact:name} (saying|that) {message:text}
 en (send|write) {contact:name} a [text] message (saying|that says|that) {message:text}
 en tell {contact:name} that {message:text}
 en write to {contact:name} that {message:text}
 he <tell> [הודעה] ל{contact:name} ש{message:text}
 he (תגיד|תגידי|תאמר|תאמרי|להגיד) ל{contact:name} ש{message:text}
+he <tell> ל{contact:name} הודעה (ש|שאומרת |עם הטקסט ){message:text}
+he <tell> ל{contact:name} הודעה {message:text}
 -> app=whatsapp
 en (send|write) [a] (whatsapp|whatsapp message|whats app|whats app message) to {contact:name} (saying|that says|that) {message:text}
 en whatsapp {contact:name} (saying|that) {message:text}

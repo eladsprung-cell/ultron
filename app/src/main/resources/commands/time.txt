@@ -84,10 +84,10 @@ he (תעיר|תעירי) אותי (ב|בשעה ){time:time} {days:days}
 
 [alarm_cancel]
 en (cancel|delete|remove|turn off|disable) [the|my] alarm
-en (cancel|delete|remove|turn off|disable) [the|my] {time:time} alarm
-en (cancel|delete|remove|turn off|disable) [the|my] alarm (for|at) {time:time}
+en (cancel|delete|remove|turn off|disable) [the|my] {time:when} alarm
+en (cancel|delete|remove|turn off|disable) [the|my] alarm (for|at) {time:when}
 he (תבטל|תבטלי|בטל|בטלי|תמחק|תמחקי|מחק|מחקי|תכבה|תכבי|כבה|כבי) [את] (השעון המעורר|ההשכמה|השעון|המעורר)
-he (תבטל|תבטלי|בטל|בטלי|תמחק|תמחקי|מחק|מחקי|תכבה|תכבי) [את] (השעון המעורר|ההשכמה|השעון) (של |ל|ב|של השעה ){time:time}
+he (תבטל|תבטלי|בטל|בטלי|תמחק|תמחקי|מחק|מחקי|תכבה|תכבי) [את] (השעון המעורר|ההשכמה|השעון) (של |ל|ב|של השעה ){time:when}
 
 [alarm_cancel_all]
 en (cancel|delete|remove|turn off|clear) (all|all the|all my) alarms

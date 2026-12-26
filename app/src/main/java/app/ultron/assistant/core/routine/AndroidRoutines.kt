@@ -238,7 +238,7 @@ class RoutineService : Service() {
     private suspend fun work(all: List<Routine>) {
         running++
         try {
-            all.forEach { routines.run(it) }
+            all.forEach { routines.happened(it) }
             delay(500)
             withTimeoutOrNull(180_000) { speaker.awaitQuiet() }
         } finally {
@@ -288,7 +288,7 @@ class RoutineService : Service() {
 
         suspend fun run(context: Context, ids: List<Long>, routines: Routines) {
             // Without the service Android gives only a few seconds. Short routines still finish.
-            if (!command(context, RUN, ids.toLongArray())) withTimeoutOrNull(9_000) { ids.mapNotNull { routines.find(it) }.filter { it.enabled }.forEach { routines.run(it) } }
+            if (!command(context, RUN, ids.toLongArray())) withTimeoutOrNull(9_000) { ids.mapNotNull { routines.find(it) }.filter { it.enabled }.forEach { routines.happened(it) } }
         }
     }
 }

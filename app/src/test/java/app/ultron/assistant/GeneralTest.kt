@@ -943,4 +943,19 @@ class GeneralTest {
         val first = tips.next(noon); assertTrue(first != null); assertNull("again today", tips.next(noon.plusHours(2)))
         val second = tips.next(noon.plusDays(1)); assertTrue(second != null); assertTrue(first != second)
     }
+
+    @Test fun `the alarm of tomorrow is the one that rings tomorrow, and a repeating one is not ended quietly`() = kotlinx.coroutines.runBlocking {
+        val today = java.time.LocalDate.now()
+        fun at(days: Long) = today.plusDays(days).atTime(6, 30).toString()
+        suspend fun cancel(day: Long) = registry.run("alarm_cancel", mapOf("time" to today.plusDays(day).toString()), byUser = true)
+        suspend fun on() = scheduler.allNow().count { it.enabled && it.kind == app.ultron.assistant.core.schedule.Kind.ALARM }
+        registry.run("alarm_set", mapOf("time" to at(1)), byUser = true)
+        registry.run("alarm_set", mapOf("time" to at(3)), byUser = true)
+        assertTrue(cancel(2) is app.ultron.assistant.core.action.ActionResult.Failed); assertEquals(2, on())
+        assertTrue(cancel(1) is app.ultron.assistant.core.action.ActionResult.Done); assertEquals(1, on())
+        registry.run("alarm_set", mapOf("time" to at(1), "days" to java.time.DayOfWeek.entries.joinToString(",") { it.name }), byUser = true)
+        val next = scheduler.allNow().first { it.repeatDays.isNotEmpty() }.time.toLocalDate()
+        val asked = registry.run("alarm_cancel", mapOf("time" to next.toString()), byUser = true)
+        assertTrue("$asked", asked is app.ultron.assistant.core.action.ActionResult.ChoiceRequired); assertEquals(2, on())
+    }
 }

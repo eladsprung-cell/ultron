@@ -11,6 +11,9 @@ en (give|tell|show|read) me the weather [for today|today]
 he (תקריא|תקריאי|תגיד|תגידי|תספר|תספרי) לי [את|מה] מזג האוויר [היום|של היום]
 en (whats|what is|how is|hows) the weather [like] [today|now|outside]
 en (whats|what is|how is|hows) the weather [like] in {city:text}
+en (whats|what is|how is|hows) the weather [like] in {city:text} {day:when}
+en (what|how) will the weather be [like] in {city:text} {day:when}
+en (what|how) will the weather be [like] {day:when} in {city:text}
 en (whats|what is|how is|hows) the weather [like] (on|for|) {day:when}
 en (what|how) will the weather be [like] [today]
 en (what|how) will the weather be [like] (on|for|) {day:when}
@@ -18,11 +21,14 @@ en (what|how) will the weather be [like] in {city:text}
 en (whats|what is) the weather going to be [like] (on|for|) {day:when}
 en weather [forecast|today|now]
 en weather in {city:text}
+en weather in {city:text} {day:when}
 en weather [for|on] {day:when}
 en (will it rain|is it going to rain|do i need an umbrella) [today]
 en (will it rain|is it going to rain|do i need an umbrella) {day:when}
 he [מה|איך|מהו] (מזג האוויר|מזג אוויר) [היום|עכשיו|בחוץ]
 he [מה|איך] (מזג האוויר|מזג אוויר) ב{city:text}
+he [מה|איך] [יהיה] (מזג האוויר|מזג אוויר) ב{city:text} {day:when}
+he [מה|איך] [יהיה] (מזג האוויר|מזג אוויר) {day:when} ב{city:text}
 he [מה|איך] [יהיה] (מזג האוויר|מזג אוויר) {day:when}
 he מה (הטמפרטורה|התחזית) [היום|עכשיו|בחוץ]
 he (יירד|ירד|יהיה) (היום גשם|גשם היום|גשם)
@@ -65,8 +71,10 @@ he <find> [לי] (בגוגל|באינטרנט|ברשת) [את] {query:text}
 
 [navigate]
 en (navigate|drive|take me|directions|get directions) to {place:text}
+en how (do|can|should) i get to {place:text}
 he <go> ל{place:text}
 he <go> אל {place:text}
+he איך (מגיעים|אני מגיע|אני מגיעה|להגיע) ל{place:text}
 
 [travel_time]
 en how long (does it take|will it take|is the drive|to drive) to [get to] {place:text}
@@ -106,16 +114,19 @@ en (do i have|what are my) (meetings|events|appointments) [today]
 en (do i have|what are my) (meetings|events|appointments) [on|for] {day:when}
 he מה (יש לי|יש) (ביומן|בלוז|בלו״ז) [היום]
 he מה (יש לי|יש) (ביומן|בלוז|בלו״ז) {day:when}
+he מה (יש לי|יש) {day:when} (ביומן|בלוז|בלו״ז)
 he (אילו|איזה|יש לי) (פגישות|אירועים) [יש לי] [היום]
 he (אילו|איזה|יש לי) (פגישות|אירועים) [יש לי] {day:when}
 
 [calendar_add]
 en (add|put|schedule) {title:text} (to|in|on) my calendar [on|for|at] {time:when}
 en (add|put) (to|in) my calendar {title:text} (on|for|at) {time:when}
+en (add|put|schedule) {title:text} {time:when} (to|in|on) my calendar
 en schedule (a meeting|an event) (called|named) {title:text} for {time:when}
 en schedule (a meeting|an event) (called|named) {title:text} {time:when}
 he <put> (ביומן|ליומן) [את] {title:text} {time:when}
 he <put> [את] {title:text} (ביומן|ליומן) {time:when}
+he <put> [את] {title:text} {time:when} (ביומן|ליומן)
 
 [calendar_move]
 en (move|reschedule) [the|my] (meeting|event|appointment) {event:text} to {time:time}

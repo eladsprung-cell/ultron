@@ -21,6 +21,7 @@ import app.ultron.assistant.core.action.Preparation
 import app.ultron.assistant.core.action.UltronAction
 import app.ultron.assistant.core.action.action
 import app.ultron.assistant.core.action.done
+import app.ultron.assistant.core.action.flag
 import app.ultron.assistant.core.action.failed
 import app.ultron.assistant.core.action.text
 import app.ultron.assistant.core.permission.AppPermission
@@ -240,8 +241,9 @@ class CallActions @Inject constructor(
 ) : ActionGroup {
     private suspend fun choose(arguments: Arguments): Preparation {
         val wanted = arguments.text("contact")
-        fun values(name: String, number: String) = mapOf("contact" to name, "number" to number)
-        fun question(name: String) = LocalizedText("להתקשר אל $name?", "Call $name?")
+        val loud = arguments.values["speaker"] == true
+        fun values(name: String, number: String): Map<String, Any> = mapOf<String, Any>("contact" to name, "number" to number) + if (loud) mapOf("speaker" to true) else emptyMap()
+        fun question(name: String) = if (loud) LocalizedText("להתקשר אל $name ברמקול?", "Call $name on the loudspeaker?") else LocalizedText("להתקשר אל $name?", "Call $name?")
         asPhoneNumber(wanted)?.let { return Preparation.Ready(values(it, it), question(it)) }
         if (!deviceState.isGranted(AppPermission.CONTACTS)) {
             return Preparation.Rejected(
@@ -265,9 +267,10 @@ class CallActions @Inject constructor(
     override val actions = listOf(
         action(
             "call_contact", "שיחת טלפון", "Calls a contact or a phone number", text("contact", "שם או מספר", "A contact's name, or a number"),
+            flag("speaker", "ברמקול", "True to start the call on the loudspeaker", required = false),
             permissions = setOf(AppPermission.PHONE), unlock = true, confirm = true, prepare = ::choose,
         ) { chosen ->
-            dial(context, chosen.text("contact"), chosen.text("number"))
+            dial(context, chosen.text("contact"), chosen.text("number"), chosen.values["speaker"] == true)
         },
         action("find_phone", "איפה הטלפון", "Rings loudly, vibrates and flashes until stopped, so the user can find the phone") {
             RingService.find(context)
@@ -277,9 +280,10 @@ class CallActions @Inject constructor(
 }
 
 /** Starts a call. Android gives emergency numbers only to the user's own finger. */
-internal fun dial(context: Context, name: String, number: String): ActionResult {
+internal fun dial(context: Context, name: String, number: String, speaker: Boolean = false): ActionResult {
     val emergency = runCatching { context.getSystemService(TelephonyManager::class.java).isEmergencyNumber(number) }.getOrDefault(false)
     val intent = Intent(if (emergency) Intent.ACTION_DIAL else Intent.ACTION_CALL, android.net.Uri.fromParts("tel", number, null))
+    if (speaker) intent.putExtra(android.telecom.TelecomManager.EXTRA_START_CALL_WITH_SPEAKERPHONE, true)
     return when {
         !context.launch(intent) -> NotOpened
         emergency -> done(

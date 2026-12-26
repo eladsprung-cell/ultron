@@ -177,7 +177,7 @@ private fun Editor(routine: Routine, viewModel: RoutinesViewModel, openPermissio
     var reading by remember { mutableStateOf(false) }
     val places by viewModel.places.collectAsStateWithLifecycle()
     val bluetooth = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { devices = paired(context) }
-    val trigger = Trigger(kind, LocalTime.of(time.hour, time.minute).takeIf { kind == TriggerKind.TIME }, days, level, name)
+    val trigger = Trigger(kind, LocalTime.of(time.hour, time.minute).takeIf { kind == TriggerKind.TIME }, days, level, name, once = start.once)
     val wrong = if (steps.isBlank()) null else viewModel.wrongLine(steps)
     val ready = steps.isNotBlank() && wrong == null && when (kind) { TriggerKind.TIME -> days.isNotEmpty(); TriggerKind.CONNECTED, TriggerKind.DISCONNECTED, TriggerKind.ARRIVE, TriggerKind.LEAVE -> name.isNotBlank(); else -> true }
     Page(R.string.routine_new, close) {

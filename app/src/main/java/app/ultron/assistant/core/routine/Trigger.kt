@@ -13,7 +13,7 @@ import org.json.JSONObject
 enum class TriggerKind { TIME, CHARGING, UNPLUGGED, BATTERY, CONNECTED, DISCONNECTED, ARRIVE, LEAVE }
 
 /** What starts a routine. [name] is a Bluetooth device or a saved place. */
-data class Trigger(val kind: TriggerKind, val time: LocalTime? = null, val days: Set<DayOfWeek> = DayOfWeek.entries.toSet(), val level: Int = 20, val name: String = "") {
+data class Trigger(val kind: TriggerKind, val time: LocalTime? = null, val days: Set<DayOfWeek> = DayOfWeek.entries.toSet(), val level: Int = 20, val name: String = "", val once: Boolean = false) {
     fun describe(): LocalizedText = when (kind) {
         TriggerKind.TIME -> Say.days(days).let { LocalizedText("${it.hebrew} ב-$time", "${it.english} at $time".replaceFirstChar(Char::uppercase)) }
         TriggerKind.CHARGING -> LocalizedText("כשהטלפון מתחיל להיטען", "When the phone starts charging")
@@ -25,13 +25,13 @@ data class Trigger(val kind: TriggerKind, val time: LocalTime? = null, val days:
         TriggerKind.LEAVE -> LocalizedText("ביציאה מ-$name", "When leaving $name")
     }
 
-    fun toJson(): String = JSONObject().put("kind", kind.name).put("time", time?.toString()).put("days", days.sorted().joinToString(",") { it.name }).put("level", level).put("name", name).toString()
+    fun toJson(): String = JSONObject().put("kind", kind.name).put("time", time?.toString()).put("days", days.sorted().joinToString(",") { it.name }).put("level", level).put("name", name).put("once", once).toString()
 
     companion object {
         fun from(json: String): Trigger = JSONObject(json).let { j ->
             Trigger(
                 TriggerKind.valueOf(j.getString("kind")), j.optString("time").takeIf { it.isNotEmpty() }?.let(LocalTime::parse),
-                j.optString("days").split(',').filter { it.isNotEmpty() }.map(DayOfWeek::valueOf).toSet(), j.optInt("level", 20), j.optString("name"),
+                j.optString("days").split(',').filter { it.isNotEmpty() }.map(DayOfWeek::valueOf).toSet(), j.optInt("level", 20), j.optString("name"), j.optBoolean("once"),
             )
         }
 

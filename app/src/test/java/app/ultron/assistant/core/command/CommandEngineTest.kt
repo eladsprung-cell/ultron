@@ -47,6 +47,27 @@ class CommandEngineTest {
         assertEquals("שלום", rule?.text)
     }
 
+    @Test fun `the words around a name do not become a part of it`() {
+        check("What's the weather in Tel Aviv tomorrow", call("weather", "city" to "Tel Aviv", "day" to "2026-12-23"))
+        check("what's the weather in Tel Aviv", call("weather", "city" to "Tel Aviv"))
+        check("מה מזג האוויר בתל אביב מחר", call("weather", "city" to "תל אביב", "day" to "2026-12-23"))
+        check("מה מזג האוויר מחר בתל אביב", call("weather", "city" to "תל אביב", "day" to "2026-12-23"))
+        check("Call mom on speaker", call("call_contact", "contact" to "mom", "speaker" to true))
+        check("תתקשר לאמא ברמקול", call("call_contact", "contact" to "אמא", "speaker" to true))
+        check("תשלח ללאה הודעה שאני מאחר", call("message_send", "contact" to "לאה", "message" to "אני מאחר"))
+        check("send Dani a message hello", call("message_send", "contact" to "Dani", "message" to "hello"))
+        check("answer him that I'm busy", call("message_reply", "message" to "I'm busy"))
+        check("Cancel tomorrow's alarm", call("alarm_cancel", "time" to "2026-12-23"))
+        check("תבטל את השעון המעורר של מחר", call("alarm_cancel", "time" to "2026-12-23"))
+        check("cancel the 7:30 alarm", call("alarm_cancel", "time" to "2026-12-22T19:30"))
+        check("add dentist tomorrow at 4 to my calendar", call("calendar_add", "title" to "dentist", "time" to "2026-12-23T16:00"))
+        check("תוסיף רופא שיניים מחר בארבע ליומן", call("calendar_add", "title" to "רופא שיניים", "time" to "2026-12-23T16:00"))
+        check("how do I get to the airport", call("navigate", "place" to "the airport"))
+        check("what's the date tomorrow", call("date_after", "days" to 1.0))
+        check("any new messages from mom", call("messages_read", "from" to "mom"))
+        check("יש הודעות חדשות מאמא", call("messages_read", "from" to "אמא"))
+    }
+
     @Test fun `every example is clean and means its own action`() {
         val problems = mutableListOf<String>()
         for (id in engine.phrases.map { it.action }.distinct()) for (language in app.ultron.assistant.core.speech.Language.entries) for (say in engine.examples(id, language)) {

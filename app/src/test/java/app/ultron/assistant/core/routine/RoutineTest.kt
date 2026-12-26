@@ -97,6 +97,7 @@ class RoutineTest {
         val actions: Set<UltronAction> = setOf(
             simple("flashlight_on"), simple("news"), simple("list_clear", confirm = true), simple("alarm_cancel_all"), simple("memory_list", unlock = true),
             action("message_send", "א", "send", text("contact", "א", "a"), text("message", "א", "a"), text("app", "א", "a", required = false), confirm = true) { ran += "SENT"; done("נשלח", "Sent") },
+            action("reminder_set", "א", "remind", text("text", "א", "a"), text("time", "א", "a", required = false)) { ran += "remind ${it.text("text")} ${it.textOrNull("time")}"; done("תזכורת", "Reminder") },
             action("timer_start", "א", "timer", number("seconds", "א", "a"), text("name", "א", "a", required = false)) { ran += "timer_start"; done("טיימר", "Timer") },
         )
         val groups = RoutineActions(routines, places, PlaceFinder { Place("", 32.1, 34.8) }, Navigator()).actions + PeopleActions(profiles, check, Navigator(), settings, earbuds, LinkOpener { address, _ -> links.add(address) }).actions
@@ -157,6 +158,36 @@ class RoutineTest {
         registry.run("place_save", mapOf("name" to "home"))
         assertTrue(registry.run("routine_create", mapOf("when" to "כשאני מגיע הביתה", "commands" to "turn on the flashlight")) is ActionResult.ConfirmationRequired)
         assertTrue(registry.run("routine_create", mapOf("when" to "every day at 7", "commands" to "exit kids mode")) is ActionResult.Failed)
+    }
+
+    @Test fun `a reminder for a place comes there, and only once`() = runBlocking {
+        val home = mapOf("when" to "when I get home", "commands" to "remind me to call mom")
+        assertEquals(home, routine("remind me to call mom when I get home"))
+        assertEquals(home, routine("remind me when I get home to call mom"))
+        assertEquals(home, routine("remind me to call mom as soon as I get home"))
+        assertEquals("when I leave work", routine("please remind me to buy milk when I leave work")?.get("when"))
+        val hebrew = mapOf("when" to "כשאני מגיע הביתה", "commands" to "תזכיר לי להתקשר לאמא")
+        assertEquals(hebrew, routine("תזכיר לי להתקשר לאמא כשאני מגיע הביתה"))
+        assertEquals(hebrew, routine("תזכיר לי כשאני מגיע הביתה להתקשר לאמא"))
+        assertEquals(hebrew, routine("כשאני מגיע הביתה תזכיר לי להתקשר לאמא"))
+        assertEquals("reminder_set", engine.parse("remind me tomorrow at 8 to call mom", moment).single().id)
+        assertEquals("reminder_set", engine.parse("remind me to ask when it opens", moment).single().id)
+
+        registry.run("place_save", mapOf("name" to "home"))
+        val asked = registry.run("routine_create", home, byUser = true) as ActionResult.ConfirmationRequired
+        assertEquals("Once, when arriving at home: remind me to call mom. Save this routine?", asked.pending.question.english)
+        registry.confirm(asked.pending)
+        val saved = routines.allNow().single()
+        routines.happened(saved)
+        assertEquals(listOf("remind call mom 2026-12-22T10:00:02"), ran)
+        assertTrue("it was only for once", routines.allNow().isEmpty())
+        assertTrue("the reminder speaks for itself", speaker.said.isEmpty())
+
+        val always = registry.run("routine_create", home + ("when" to "every time I get home"), byUser = true) as ActionResult.ConfirmationRequired
+        assertEquals("When arriving at home: remind me to call mom. Save this routine?", always.pending.question.english)
+        registry.confirm(always.pending)
+        routines.happened(routines.allNow().single())
+        assertEquals(1, routines.allNow().size)
     }
 
     // ---- running
