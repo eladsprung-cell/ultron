@@ -477,7 +477,7 @@ Nothing here was tried on a phone, and no real TV was used.
 
 | Feature | Status | Notes |
 |---|---|---|
-| Brain tab: now, knows, map and history | working | A sixth tab. All six fit, but the words are small. Recommended: the shorter name "Home" / "בית" for Smart Hub |
+| Brain tab: now, knows, map and history | working | A sixth tab. The user chose the shorter name "Home" / "בית" for Smart Hub on 2026-12-26 |
 | Notices habits and offers once to make a routine or a reminder | limited | At a place only by the last location that the phone already knows. It does not add quick buttons |
 | Asks how things went | working | At most once a day, and never in quiet hours, Shabbat mode, a call or driving |
 | Floating core | working | Hidden on login, banking, private and full screen apps. Needs accessibility |

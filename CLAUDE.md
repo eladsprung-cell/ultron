@@ -52,7 +52,7 @@ Answers the user gave after Prompt 0:
 - Versions: stage N is `0.(N+1).0`, fixes raise the last number, stage 12 is `1.0.0`. Version 2: stage 13 is `1.0.x`, stages 14-19 are `1.1.0` to `1.6.0`, stage 20 is `2.0.0`.
 - Memories are not sent to the cloud unless the user turns that on in Privacy. Results marked `isPrivate` never go to the cloud.
 - Gemini is called with stateless `generateContent` behind the `Brain` interface. Google calls it the older API, but it stores no conversation on the server.
-- Wake word: Google speech_embedding features and our own models. Results and limits: `docs/WAKE_WORD.md`. Typed phrases were not added (too many misses).
+- Wake word: Google speech_embedding features and our own models. Results and limits: `docs/WAKE_WORD.md`. Typed phrases were not added (too many misses). A wake model is always trained and measured with room sounds too (`room_sounds`), not only with speech.
 - Telegram is controlled with its official links and the Accessibility Service, not TDLib.
 - Sports and travel time open an app or a search, because no free official service was found.
 - Exchange rates: Bank of Israel, then Frankfurter. Weather: Open-Meteo. Translation: ML Kit, on the phone.

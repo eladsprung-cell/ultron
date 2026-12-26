@@ -1,6 +1,6 @@
 # Galaxy Watch
 
-Checked in Android's docs on 2026-12-23. **The watch app is not built yet.** It is its own part, after the user says which watch they have.
+Checked in Android's docs on 2026-12-23. **The watch app is not built yet.** The user has a Galaxy Watch 7 (said on 2026-12-26), which runs Wear OS, so it can run the app.
 
 ## What it needs
 

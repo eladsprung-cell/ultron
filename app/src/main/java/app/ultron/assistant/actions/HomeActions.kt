@@ -167,7 +167,7 @@ class HomeActions @Inject constructor(private val hub: SmartHub, private val pho
             "home_scene", "הפעלת מצב, כמו מצב סרט", "Runs one of the user's own scenes, such as Movie mode or Good night", text("name", "שם המצב", "The name of the scene"), permissions = needed,
             prepare = { arguments ->
                 val found = NameMatcher.find(arguments.text("name"), hub.config.value.scenes) { listOf(it.name) }
-                if (found.size != 1) Preparation.NotUnderstood(LocalizedText("אין מצב בשם הזה. אפשר ליצור אותו בבית החכם.", "There is no scene with that name. You can make it in the Smart Hub.")) else Preparation.Ready(mapOf("name" to found.single().name))
+                if (found.size != 1) Preparation.NotUnderstood(LocalizedText("אין מצב בשם הזה. אפשר ליצור אותו בבית החכם.", "There is no scene with that name. You can make it in the Home tab.")) else Preparation.Ready(mapOf("name" to found.single().name))
             },
         ) { chosen ->
             val scene = hub.config.value.scenes.first { it.name == chosen.text("name") }
@@ -204,7 +204,7 @@ class HomeActions @Inject constructor(private val hub: SmartHub, private val pho
 
     companion object {
         private val TV_ONLY = setOf(Feature.VOLUME, Feature.STEP, Feature.MUTE, Feature.CHANNEL, Feature.APP)
-        private val NotConnected = LocalizedText("עוד לא חיברת מכשירים. עושים את זה בלשונית בית חכם.", "No devices are connected yet. You do that in the Smart Hub tab.")
+        private val NotConnected = LocalizedText("עוד לא חיברת מכשירים. עושים את זה בלשונית בית.", "No devices are connected yet. You do that in the Smart Hub tab.")
         val COLORS = mapOf(
             setOf("red", "אדום") to "#FF0000", setOf("green", "ירוק") to "#00FF00", setOf("blue", "כחול") to "#0000FF", setOf("yellow", "צהוב") to "#FFD000", setOf("orange", "כתום") to "#FF7000",
             setOf("purple", "violet", "סגול") to "#8000FF", setOf("pink", "ורוד") to "#FF4FA0", setOf("white", "לבן") to "#FFFFFF", setOf("turquoise", "cyan", "טורקיז", "תכלת") to "#00D0D0", setOf("warm white", "warm", "חם", "לבן חם") to "#FFB060",
