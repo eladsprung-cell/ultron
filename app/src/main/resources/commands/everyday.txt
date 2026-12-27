@@ -170,6 +170,13 @@ he (עוד סיפור|סיפור לפני השינה)
 
 [big_text]
 -> on=true
+en make [the|my] (text|letters|font|writing|words) [size] bigger
+he (תגדיל|תגדילי|הגדל|הגדילי) [את] (הכתב|הטקסט|האותיות|הגופן)
+-> on=false
+en make [the|my] (text|letters|font|writing|words) [size] smaller
+he (תקטין|תקטיני|הקטן|הקטיני) [את] (הכתב|הטקסט|האותיות|הגופן)
+->
+-> on=true
 en (turn on|enable|switch on|start) [the] big text [mode]
 en [use] big text mode
 en make your (screens|text|letters) (big|bigger)

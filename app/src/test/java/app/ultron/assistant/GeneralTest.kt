@@ -971,4 +971,14 @@ class GeneralTest {
         // Without repeating, that day is the whole alarm.
         assertTrue(registry.run("alarm_skip", mapOf("time" to today.plusDays(3).toString() + "T06:30"), byUser = true) is app.ultron.assistant.core.action.ActionResult.Done || daily().time.toLocalDate() < today.plusDays(3))
     }
+
+    @Test fun `answers stay in the language that was asked for`() {
+        type("speak Hebrew").let { assertTrue(it, it.endsWith("מעכשיו אני עונה בעברית.")) }
+        assertTrue(type("what time is it"), engine.state.value.reply.orEmpty().any { it in 'א'..'ת' })
+        type("תדבר באנגלית").let { assertTrue(it, it.endsWith("I will answer in English from now on.")) }
+        assertTrue(type("מה השעה"), engine.state.value.reply.orEmpty().none { it in 'א'..'ת' })
+        type("speak in my language")
+        assertTrue(type("מה השעה"), engine.state.value.reply.orEmpty().any { it in 'א'..'ת' })
+        assertTrue(app.ultron.assistant.core.chat.instructions(emptyList(), answerIn = app.ultron.assistant.core.speech.Language.HEBREW).contains("Always answer in Hebrew"))
+    }
 }

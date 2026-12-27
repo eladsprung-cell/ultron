@@ -24,6 +24,10 @@ en (turn on|switch on) [the] {device:name} for {minutes:number} minutes
 he <on> [לי] [את] {device:name} (ל|למשך ){minutes:number} דקות
 
 [home_brightness]
+-> percent=30
+en dim [the] {device:name}
+he (תעמעם|תעמעמי|עמעם|עמעמי) [את] {device:name}
+->
 en (set|dim|change) [the] {device:name} [brightness] to {percent:number} (percent|%)
 en (make|put) [the] {device:name} at {percent:number} (percent|%)
 he <set> [את] {device:name} (על |ל){percent:number} (אחוז|אחוזים|%)
@@ -36,6 +40,8 @@ he (תשנה|תשני|שנה|שני) [את] {device:name} לצבע {color:name}
 he <set> [את] {device:name} בצבע {color:name}
 
 [home_temperature]
+he <set> [את] {device:name} (על |ל){degrees:number}
+->
 en set [the] {device:name} to {degrees:number} (degrees|celsius)
 en set [the] {device:name} temperature to {degrees:number} [degrees]
 he <set> [את] {device:name} (על |ל){degrees:number} מעלות

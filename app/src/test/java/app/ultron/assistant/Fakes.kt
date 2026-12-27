@@ -210,6 +210,8 @@ class FakeListDao : ListDao {
 
 class FakeContacts(vararg val people: ContactNumber) : Contacts {
     override suspend fun all() = people.toList()
+    var addresses = emptyList<Pair<String, String>>()
+    override suspend fun emails() = addresses
     var onWhatsApp = emptyList<app.ultron.assistant.core.phone.AppCall>()
     override suspend fun whatsApp(video: Boolean) = onWhatsApp.filter { ("video" in it.type) == video }
 }

@@ -59,7 +59,7 @@ class HandyActionsTest {
     @Test fun `parking is saved and found, and nothing is sent by itself`() = runTest {
         val opened = mutableListOf<String>()
         val people = FakeContacts(ContactNumber("Dani", "050-1111111", "Mobile", false))
-        val tools = registry(PhoneToolActions(testContext(), people, PlaceFinder { Place("", 32.1, 34.8) }, PlaceBook(testContext()), LinkOpener { address, _ -> opened += address; true }, NoScreen(), ScreenControl(), app.ultron.assistant.FakeCallPhone()))
+        val tools = registry(PhoneToolActions(testContext(), people, PlaceFinder { Place("", 32.1, 34.8) }, PlaceBook(testContext()), LinkOpener { address, _ -> opened += address; true }, NoScreen(), ScreenControl(), app.ultron.assistant.FakeCallPhone(), FakeDevice()))
         assertTrue(tools.run("parking_find").english().startsWith("I have no parking place saved"))
         tools.run("parking_save")
         tools.run("parking_find")
@@ -139,5 +139,34 @@ class HandyActionsTest {
     @Test fun `an action that breaks does not close the app`() = runTest {
         val broken = app.ultron.assistant.core.action.action("broken", "שבור", "Broken") { error("private words") }
         assertEquals("Something went wrong and I could not do it.", ActionRegistry(setOf(broken), device).run("broken").english())
+    }
+
+    private class Page(private vararg val lines: String, private val secret: Boolean = false) : app.ultron.assistant.core.control.Screen by NoScreen() {
+        override fun whole() = app.ultron.assistant.core.control.ScreenView("com.news", "News", lines.mapIndexed { i, line -> app.ultron.assistant.core.control.ScreenItem(i, line) }, hasSecret = secret)
+    }
+    private fun tools(people: FakeContacts = FakeContacts(), screen: app.ultron.assistant.core.control.Screen = NoScreen(), translator: app.ultron.assistant.core.translate.Translator? = null) =
+        registry(PhoneToolActions(testContext(), people, PlaceFinder { null }, PlaceBook(testContext()), LinkOpener { _, _ -> true }, screen, ScreenControl(), app.ultron.assistant.FakeCallPhone(), FakeDevice(), translator))
+
+    @Test fun `an email goes to the address of the contact, and is only opened`() = runTest {
+        val people = FakeContacts().also { it.addresses = listOf("Dana" to "dana@example.com", "Noa" to "noa@example.com", "Noa" to "noa@work.example.com") }
+        val said = tools(people).run("email_write", mapOf("contact" to "Dana", "text" to "hi")).english()
+        assertTrue(said, said.contains("press send"))
+        lastIntent()!!.let { assertEquals(Intent.ACTION_SENDTO, it.action); assertEquals("mailto:dana@example.com?subject=&body=hi", it.dataString) }
+        assertEquals(2, (tools(people).run("email_write", mapOf("contact" to "Noa")) as ActionResult.ChoiceRequired).pending.options.size)
+        assertTrue(tools(people).run("email_write", mapOf("contact" to "Zorba", "text" to "hi")).english().contains("found no address for Zorba"))
+        assertEquals("mailto:?subject=&body=hi", lastIntent()!!.dataString)
+    }
+
+    @Test fun `the screen is translated without its codes, and never a password page`() = runTest {
+        val asked = mutableListOf<String>()
+        val translator = object : app.ultron.assistant.core.translate.Translator {
+            override suspend fun translate(text: String, from: app.ultron.assistant.core.speech.Language, to: app.ultron.assistant.core.speech.Language) = app.ultron.assistant.core.translate.Translated.Text("$to:$text").also { asked += text }
+            override suspend fun language(text: String) = "en"
+        }
+        val result = tools(screen = Page("Good morning", "Your code is 482913", "12:30"), translator = translator).run("screen_translate", emptyMap()) as ActionResult.Done
+        assertEquals("HEBREW:Good morning", result.message!!.english); assertTrue(result.isPrivate); assertEquals(listOf("Good morning"), asked)
+        assertTrue(tools(screen = Page("Good morning"), translator = translator).run("screen_translate", mapOf("to" to "English")).english().contains("already in that language"))
+        asked.clear()
+        assertTrue(tools(screen = Page("Sign in", secret = true), translator = translator).run("screen_translate", emptyMap()) is ActionResult.Failed); assertTrue(asked.isEmpty())
     }
 }

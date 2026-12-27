@@ -84,6 +84,10 @@ en (navigate|drive|take me|directions|get directions) to {place:text} (with|on|i
 he <go> ל{place:text} (בגוגל מפות|במפות|במפות גוגל|עם גוגל מפות)
 
 [maps_search]
+en [the] (nearest|closest) {place:text}
+en {place:text} (near me|nearby|around here)
+he {place:text} (הכי קרוב|הכי קרובה|קרוב אליי|קרובה אליי|קרובה|בסביבה)
+->
 en where (is|can i find) (a|an|the nearest|the closest) {place:text}
 he איפה יש {place:text} (פתוח|פתוחה|קרוב אליי|קרובה אליי)
 he איפה (ה|יש ){place:text} (הכי קרוב|הכי קרובה|הקרוב|הקרובה) [אליי]

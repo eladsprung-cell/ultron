@@ -104,8 +104,10 @@ class TimerActions @Inject constructor(private val scheduler: Scheduler, private
             val said = scheduler.startTimer(timer.seconds, timer.label).said()
             done("התחלתי מחדש: ${said.hebrew}.", "Started again: ${said.english}.")
         },
-        action("timer_status", "כמה זמן נשאר", "Tells how much time is left on the timers") {
-            val timers = scheduler.timers()
+        action("timer_status", "כמה זמן נשאר", "Tells how much time is left on the timers", name) { asked ->
+            val all = scheduler.timers()
+            // An unknown name is answered with all of them.
+            val timers = asked.textOrNull("name")?.let { wanted -> all.filter { it.label.contains(wanted, true) || it.label.isNotBlank() && wanted.contains(it.label, true) } }?.ifEmpty { null } ?: all
             if (timers.isEmpty()) return@action ActionResult.Done(None)
             val left = timers.map { timer -> timer.label to Say.duration((timer.remaining(now.millis()) + 999) / 1_000) }
             done(

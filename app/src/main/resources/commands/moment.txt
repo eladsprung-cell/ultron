@@ -1,6 +1,12 @@
 # Silence until a meeting ends, a screen that stays on, an earlier topic, fixing a text, declining with a message.
 
 [silence_until]
+en (dont|do not) disturb me for {seconds:duration}
+en (dont|do not) disturb me until {time:when}
+he (אל תפריע|אל תפריעי) לי {seconds:duration}
+he (אל תפריע|אל תפריעי) לי (ל|במשך |למשך ){seconds:duration}
+he (אל תפריע|אל תפריעי) לי עד [שעה|השעה] {time:when}
+->
 -> meeting=true
 en (silence|mute|quiet) [the|my] phone until (the|my|this) meeting (is over|ends|finishes|is done)
 en [be] (silence|quiet|silent) until (the|my|this) meeting (is over|ends|finishes|is done)

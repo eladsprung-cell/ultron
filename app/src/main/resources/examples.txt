@@ -122,7 +122,6 @@ home_nickname | תקרא לאור בסלון בשם המנורה הגדולה | 
 if_then_cancel | תבטל את הכלל על הסוללה | Cancel the rule about the battery
 call_me | תקרא לי אלוף | Call me champ
 call_me_reset | תפסיק לקרוא לי אלוף | Stop calling me champ
-email_write | תכתוב לי מייל בנושא חופשה | Send a mail saying see you tomorrow
 contact_save | תשמור את המספר הזה בתור דני | Save this number as Dani
 contact_add | תוסיף איש קשר חדש בשם דני | Add a new contact named Dani
 timer_start | תשים לי טיימר ל5 דקות | Set a timer for 5 minutes
@@ -176,3 +175,7 @@ alarm_skip | תדלג על השעון המעורר של מחר | Skip tomorrow's
 call_back | תתקשר חזרה | Call back
 whatsapp_chat | תפתח את הצ'אט עם דני בוואטסאפ | Open the WhatsApp chat with Dani
 reminder_list | אילו תזכורות יש לי | What are my reminders
+answer_language | תדבר באנגלית | Speak Hebrew
+screen_translate | תתרגם את הדף הזה | Translate this page
+email_write | תשלח מייל לדנה שאני מאחר | Send an email to Dana saying I'm late
+home_brightness | תשים את האור בסלון על 50 אחוז | Set the living room lights to 50 percent

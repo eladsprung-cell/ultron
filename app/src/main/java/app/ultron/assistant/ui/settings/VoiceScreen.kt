@@ -88,6 +88,16 @@ fun VoiceScreen(onBack: () -> Unit, viewModel: AssistantViewModel = hiltViewMode
                 }
             }
             Hint(stringResource(R.string.voice_auto_note))
+            Text(stringResource(R.string.voice_answer_language))
+            Column(Modifier.selectableGroup()) {
+                listOf(
+                    SpeechLanguage.AUTO to R.string.voice_answer_auto,
+                    SpeechLanguage.HEBREW to R.string.language_hebrew,
+                    SpeechLanguage.ENGLISH to R.string.language_english,
+                ).forEach { (language, label) ->
+                    ChoiceRow(stringResource(label), settings.answerLanguage == language) { viewModel.change { it.copy(answerLanguage = language) } }
+                }
+            }
             val silence = stringResource(R.string.voice_silence, settings.silenceSeconds)
             Text(silence)
             Slider(

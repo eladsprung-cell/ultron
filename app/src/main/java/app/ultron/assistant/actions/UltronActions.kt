@@ -1,5 +1,6 @@
 package app.ultron.assistant.actions
 
+import app.ultron.assistant.core.settings.SpeechLanguage
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -118,6 +119,16 @@ class UltronActions @Inject constructor(
             val language = if (it.text("language") == "hebrew") AppLanguage.HEBREW else AppLanguage.ENGLISH
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) { language.apply() }
             if (language == AppLanguage.HEBREW) done("המסכים בעברית.", "The screens are in Hebrew.") else done("המסכים באנגלית.", "The screens are in English.")
+        },
+        action("answer_language", "באיזו שפה לענות", "Sets the language of Ultron's own answers. The screens stay as they are", text("language", "שפה", "hebrew, english, or auto for the language the user speaks")) {
+            val wanted = SpeechLanguage.entries.find { one -> one.name.equals(it.text("language").trim(), ignoreCase = true) } ?: return@action failed("אני עונה רק בעברית או באנגלית.", "I answer only in Hebrew or in English.")
+            settings.update { now -> now.copy(answerLanguage = wanted) }
+            when (wanted) {
+                // The answer itself is already in the new language.
+                SpeechLanguage.HEBREW -> "מעכשיו אני עונה בעברית.".let { said -> done(said, said) }
+                SpeechLanguage.ENGLISH -> "I will answer in English from now on.".let { said -> done(said, said) }
+                SpeechLanguage.AUTO -> done("אני עונה בשפה שבה מדברים אליי.", "I answer in the language you speak to me.")
+            }
         },
         action("listen_longer", "כמה זמן לחכות בשתיקה", "How long Ultron waits when the user pauses", flag("longer", "יותר", "True for longer, false for shorter")) {
             val longer = it.flag("longer"); settings.update { now -> now.copy(silenceSeconds = (now.silenceSeconds + if (longer) 1 else -1).coerceIn(1, 10)) }

@@ -30,6 +30,9 @@ en (add|put) {item:text} (to|on|in) [the|my] list {list:name}
 he (תוסיף|תוסיפי|תוסיפו|הוסף|הוסיפי|להוסיף|תרשום|תרשמי|רשום|רשמי|תכניס|תכניסי) {item:text} (לרשימת|לרשימה|לרשימה של|לרשימה בשם) {list:name}
 
 [list_read]
+-> list=tasks
+he (מה|אילו|איזה) (המשימות|משימות) [שלי|יש לי] (להיום|היום)
+->
 -> list=shopping
 en (whats|what is) on (the|my) list
 en (show|show me|read|read me|open) (the|my) list

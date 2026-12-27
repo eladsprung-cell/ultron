@@ -98,7 +98,7 @@ class LocalBrain @Inject constructor(private val models: ModelStore, private val
                     open = chosen.id
                 }
                 emit(BrainEvent.Answering(onPhone = true))
-                val hebrew = Language.dominant(question) == Language.HEBREW
+                val hebrew = (request.answerIn ?: Language.dominant(question)) == Language.HEBREW
                 val turns = request.turns.takeLast(MOST_TURNS).map { turn ->
                     if (Language.dominant(turn.text) == Language.HEBREW) BrainTurn(turn.fromUser, translate(turn.text, Language.HEBREW, Language.ENGLISH)) else turn
                 }

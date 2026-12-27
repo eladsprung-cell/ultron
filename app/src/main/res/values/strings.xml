@@ -192,6 +192,8 @@
     <string name="voice_language">Language you speak</string>
     <string name="voice_auto">Detect automatically</string>
     <string name="voice_auto_note">I start with the language you used last. If the words are not a command, I check the same sound in the other language too, so an answer can take a moment longer. This needs Android 13 and a speech service that accepts sound from apps. If words still come out wrong, choose one language.</string>
+    <string name="voice_answer_language">Language of the answers</string>
+    <string name="voice_answer_auto">The language I speak</string>
     <string name="voice_silence">Stop after %1$d seconds of silence</string>
     <string name="voice_silence_note">The phone\'s speech service may stop earlier than this.</string>
     <string name="voice_speak_title">Speaking</string>

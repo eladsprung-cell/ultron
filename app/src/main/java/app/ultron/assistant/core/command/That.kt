@@ -26,7 +26,7 @@ internal object That {
 
     fun fix(found: Grammar.Match, said: String): Grammar.Match {
         val call = found.call
-        val key = listOf("message", "about").find { call.arguments[it] is String } ?: return found
+        val key = (if (call.id == "email_write") listOf("text") else listOf("message", "about")).find { call.arguments[it] is String } ?: return found
         val value = call.arguments[key] as String
         val right = if (call.id == "message_reply") bare(whole(said, value)) else whole(said, value)
         return if (right == value) found else found.with(ActionCall(call.id, call.arguments + (key to right)).also { it.said = call.said })

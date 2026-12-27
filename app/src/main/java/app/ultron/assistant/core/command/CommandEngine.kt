@@ -151,7 +151,7 @@ class CommandEngine @Inject constructor() {
         if (!event) return matched(text, now, skip + "calendar_add")
         // "Tell Mom I am late" is a message. "Tell me a joke" is not.
         if (found.call.id == "message_send" && (found.call.arguments["contact"] as? String)?.lowercase() in NOBODY) return matched(text, now, skip + "message_send")
-        return WakeHours.fix(That.fix(found, text), text, now)
+        return WakeHours.fix(HomeWords.fix(That.fix(found, text)), text, now)
     }
 
     private fun matched(text: String, now: LocalDateTime, skip: Set<String>): Grammar.Match? {

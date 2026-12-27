@@ -105,6 +105,11 @@ en pronounce {name:name} as {said:text}
 he (תגיד|תגידי|תבטא|תבטאי) את השם [של] {name:name} (ככה|כך) {said:text}
 
 [store_search]
+en (install|download) {query:text}
+en (install|download) [the] {query:text} app
+he (תתקין|תתקיני|התקן|התקיני) [לי] [את] [האפליקציה] {query:text}
+he (תוריד|תורידי|הורד|הורידי) [לי] [את] (האפליקציה|אפליקציית) {query:text}
+->
 en (find|search for|look for) [the|an] app (called|for) {query:text}
 en (search|look in|check) (the play store|play store|google play|the app store) for {query:text}
 en (find|search for|look for) {query:text} (in the play store|on google play|in the app store)

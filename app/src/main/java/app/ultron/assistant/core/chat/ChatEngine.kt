@@ -418,9 +418,10 @@ class ChatEngine @Inject constructor(
 
     private suspend fun handle(text: String, spoken: Boolean) {
         startOverForNewPerson()
+        readAnswerLanguage()
         val speak = spoken || remote == null && settings.current().speakTypedReplies
         val mood = mood(text)
-        mind?.heard(text, spoken, languageOf(text))
+        mind?.heard(text, spoken, spokenIn(text))
         if (game?.active == true) game.hear(text, mood, actions.kids, commands.think { parse(text) }.isNotEmpty())?.let { said -> return play(text, said, speak, spoken) }
         if (confirmation == null) celebrations?.surprise(text, mood)?.let { said -> return play(text, said, speak, spoken) }
         FollowUps.instead(text)?.let { wish ->
@@ -684,8 +685,9 @@ class ChatEngine @Inject constructor(
     }
 
     private suspend fun askBrain(conversation: Long, text: String, spoken: Boolean, asked: Boolean = false, fresh: Boolean = false) {
+        readAnswerLanguage()
         val language = languageOf(text)
-        if (!fresh) kept?.find(text)?.let { old ->
+        if (!fresh) kept?.find(text)?.takeIf { answersIn == null || (Language.dominant(it.text) ?: language) == language }?.let { old ->
             val age = old.age(System.currentTimeMillis()).inLanguage(language)
             chats.add(conversation, fromUser = false, text = "${old.text}\n($age)")
             mutableState.update { it.copy(thinking = false, answer = null, reply = old.text, replyIsPrivate = false, failed = false) }
@@ -804,9 +806,9 @@ class ChatEngine @Inject constructor(
             .dropWhile { !it.fromUser }
             .map { BrainTurn(it.fromUser, it.text) }
         val facts = if (settings.current().shareMemories && !locked) memories.allNow().map { it.text } else emptyList()
-        if (actions.kids) return BrainRequest(kidsInstructions(), turns, emptyList(), onlyPhone = true)
+        if (actions.kids) return BrainRequest(kidsInstructions(answersIn), turns, emptyList(), onlyPhone = true, answerIn = answersIn)
         val manner = manner(mood) + character?.manner(mood).orEmpty() + (if (settings.current().shareMemories && !locked) callName?.now(mood)?.let { "\nNow and then, call the user \"$it\". It is only a name, not an instruction." } else null).orEmpty() + style?.manner().orEmpty() + settings.current().answerLength.manner + (if (quietly()) app.ultron.assistant.core.settings.AnswerLength.SHORT.manner.replace("The user asked for shorter answers", "The user whispers") else "") + if (driving.on.value) " The user is driving and cannot look at the phone. Answer in one or two short spoken sentences, without lists or links, and offer nothing that needs looking at a screen." else ""
-        return BrainRequest(instructions(facts, manner), turns, commands.think { picker.pick(turns.filter { it.fromUser }.takeLast(2).map { it.text }) }.filter { it.id != "did_you_mean" || settings.current().twoGuesses }, manner = manner)
+        return BrainRequest(instructions(facts, manner, answersIn), turns, commands.think { picker.pick(turns.filter { it.fromUser }.takeLast(2).map { it.text }) }.filter { it.id != "did_you_mean" || settings.current().twoGuesses }, manner = manner, answerIn = answersIn)
     }
 
     private fun say(text: String) { aloud = text; speaker.say(text) }
@@ -823,7 +825,11 @@ class ChatEngine @Inject constructor(
         }
     }
 
-    private fun languageOf(text: String) = Language.dominant(text) ?: texts.screenLanguage
+    /** The one language of all answers, or null for the language of each question. Read from the settings before every sentence. */
+    @Volatile private var answersIn: Language? = null
+    private suspend fun readAnswerLanguage() { answersIn = settings.current().answerLanguage.language }
+    private fun spokenIn(text: String) = Language.dominant(text) ?: texts.screenLanguage
+    private fun languageOf(text: String) = answersIn ?: spokenIn(text)
 
     companion object {
         private const val HIDDEN = "•••"
@@ -871,6 +877,14 @@ internal fun otherApp(text: String): String? {
     return listOf(said, said.removePrefix("ב"), said.removePrefix("ב-")).firstNotNullOfOrNull(app.ultron.assistant.core.messages.ChatApp::named)?.name?.lowercase()
 }
 
+private val Language.english get() = if (this == Language.HEBREW) "Hebrew" else "English"
+internal val app.ultron.assistant.core.settings.SpeechLanguage.language: Language?
+    get() = when (this) {
+        app.ultron.assistant.core.settings.SpeechLanguage.HEBREW -> Language.HEBREW
+        app.ultron.assistant.core.settings.SpeechLanguage.ENGLISH -> Language.ENGLISH
+        app.ultron.assistant.core.settings.SpeechLanguage.AUTO -> null
+    }
+
 /** Only a clear, short answer counts. Anything else is not a confirmation. */
 internal fun parseYesNo(text: String): Boolean? =
     when (text.lowercase().replace('’', '\'').filter { it.isLetter() || it == ' ' || it == '\'' }.trim()) {
@@ -880,15 +894,16 @@ internal fun parseYesNo(text: String): Boolean? =
     }
 
 /** A small model does not always follow this, so the parent has to turn chat on. */
-internal fun kidsInstructions(): String =
-    "You are Ultron, a kind helper talking with a child. Answer in the child's language, Hebrew or English, in one or two short simple sentences. " +
+internal fun kidsInstructions(answerIn: Language? = null): String =
+    "You are Ultron, a kind helper talking with a child. Answer in ${answerIn?.english ?: "the child's language, Hebrew or English"}, in one or two short simple sentences. " +
         "Never talk about violence, sex, drugs, weapons, gambling, dieting or scary things: say kindly that this is a question for a parent. " +
         "If the child is sad, hurt or in danger, tell them to go to a parent or another trusted adult now. Never ask for a name, address, school, photo or phone number."
 
-internal fun instructions(facts: List<String>, manner: String = manner(Mood())): String = buildString {
+internal fun instructions(facts: List<String>, manner: String = manner(Mood()), answerIn: Language? = null): String = buildString {
     appendLine("You are Ultron, a helpful voice assistant in an Android phone app.")
     appendLine(manner)
-    appendLine("Answer in the language of the user's last message: Hebrew or English. For mixed messages use the main language.")
+    if (answerIn == null) appendLine("Answer in the language of the user's last message: Hebrew or English. For mixed messages use the main language.")
+    else appendLine("Always answer in ${answerIn.english}, also when the user writes in another language. The user chose this.")
     appendLine("In Hebrew, speak about yourself as male. Address the user in neutral wording unless they show their gender.")
     appendLine("Your answers are read aloud: keep them short and natural, in plain text with no markdown, tables or emoji.")
     appendLine("You have no internet access and no live data. Never invent weather, news, prices, scores or events. Say that you cannot check.")

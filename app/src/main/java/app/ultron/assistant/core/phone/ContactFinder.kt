@@ -1,6 +1,7 @@
 package app.ultron.assistant.core.phone
 
 import android.content.Context
+import android.provider.ContactsContract.CommonDataKinds.Email
 import android.provider.ContactsContract.CommonDataKinds.Phone
 import android.provider.ContactsContract.Data
 import android.telephony.PhoneNumberUtils
@@ -23,6 +24,8 @@ interface Contacts {
     suspend fun known(said: String): String? = null
     /** Who can be called with WhatsApp, as WhatsApp itself wrote it in the contacts. */
     suspend fun whatsApp(video: Boolean): List<AppCall> = emptyList()
+    /** Names and their email addresses. */
+    suspend fun emails(): List<Pair<String, String>> = emptyList()
 }
 
 class AndroidContacts @Inject constructor(@param:ApplicationContext private val context: Context, private val relatives: app.ultron.assistant.core.names.Relatives) : Contacts {
@@ -40,6 +43,14 @@ class AndroidContacts @Inject constructor(@param:ApplicationContext private val 
             }
         }
         found
+    }
+
+    override suspend fun emails(): List<Pair<String, String>> = withContext(Dispatchers.IO) {
+        val found = mutableListOf<Pair<String, String>>()
+        context.contentResolver.query(Email.CONTENT_URI, arrayOf(Email.DISPLAY_NAME_PRIMARY, Email.ADDRESS), null, null, null)?.use { rows ->
+            while (rows.moveToNext()) found += (rows.getString(0) ?: continue) to (rows.getString(1)?.trim()?.takeIf { '@' in it } ?: continue)
+        }
+        found.distinct()
     }
 
     override suspend fun whatsApp(video: Boolean) = withContext(Dispatchers.IO) { context.whatsAppRows(video) }
@@ -67,6 +78,13 @@ internal fun Context.whatsAppRows(video: Boolean): List<AppCall> {
 fun asPhoneNumber(text: String): String? {
     val digits = text.filter { it.isDigit() || it == '+' || it == '*' || it == '#' }
     return digits.takeIf { it.length >= 3 && text.none(Char::isLetter) }
+}
+
+/** The addresses of the people that fit [wanted]. */
+suspend fun Contacts.findEmails(wanted: String): List<Pair<String, String>> {
+    val people = emails().groupBy { it.first }
+    val known = known(wanted)
+    return (listOfNotNull(known?.takeIf(people::containsKey)).ifEmpty { NameMatcher.find(known ?: wanted, people.keys.toList()) { listOf(it) } }).flatMap(people::getValue)
 }
 
 /** The people that WhatsApp can call and that fit [wanted]. */

@@ -189,6 +189,8 @@
     <string name="voice_language">השפה שבה מדברים</string>
     <string name="voice_auto">זיהוי אוטומטי</string>
     <string name="voice_auto_note">אני מתחיל בשפה האחרונה שדיברת בה. אם המילים אינן פקודה, אני בודק את אותו הקול גם בשפה השנייה, ולכן התשובה עלולה להתעכב מעט. זה דורש אנדרואיד 13 ושירות דיבור שמקבל קול מאפליקציות. אם המילים עדיין יוצאות לא נכון, כדאי לבחור שפה אחת.</string>
+    <string name="voice_answer_language">השפה שבה אולטרון עונה</string>
+    <string name="voice_answer_auto">השפה שבה מדברים אליו</string>
     <string name="voice_silence">עצירה אחרי %1$d שניות של שקט</string>
     <string name="voice_silence_note">שירות הדיבור של הטלפון עלול לעצור מוקדם יותר.</string>
     <string name="voice_speak_title">דיבור</string>

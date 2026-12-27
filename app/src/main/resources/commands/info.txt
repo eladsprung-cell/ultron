@@ -5,6 +5,22 @@ let play = (תנגן|תנגני|נגן|נגני|תשמיע|תשמיעי|תפעי
 let go = (נווט|נווטי|תנווט|תנווטי|לנווט|קח אותי|קחי אותי|תיקח אותי|תיקחי אותי)
 
 [weather]
+-> day=weekend
+en (whats|what is|how is|hows|what will|how will) the weather [be] [like] (this|on the|for the|over the|at the) weekend
+en weather [forecast] (this|for the) weekend
+en (will it rain|is it going to rain) (this|on the|over the) weekend
+he [מה|איך] [יהיה] (מזג האוויר|מזג אוויר) בסוף השבוע
+he [האם] (ירד|יירד|יהיה) גשם בסוף השבוע
+->
+en (how|what) (hot|cold|warm|is the temperature) (is it|) [outside|today|now]
+en do i need a (jacket|coat|sweater) [today|outside]
+en do i need a (jacket|coat|sweater) {day:when}
+he (כמה מעלות|כמה חם|כמה קר|מה הטמפרטורה|איזו טמפרטורה) [יש] [עכשיו|בחוץ|היום]
+he [האם] (ירד|יירד|יהיה) גשם [היום]
+he [האם] (ירד|יירד|יהיה) גשם {day:when}
+he [האם] [אני] (צריך|צריכה) (מטריה|מעיל|ז'קט|סוודר) [היום]
+he [האם] [אני] (צריך|צריכה) (מטריה|מעיל|ז'קט|סוודר) {day:when}
+->
 en is it raining [now|outside]
 he יורד גשם [עכשיו|בחוץ]
 en (give|tell|show|read) me the weather [for today|today]
@@ -35,6 +51,9 @@ he (יירד|ירד|יהיה) (היום גשם|גשם היום|גשם)
 he (צריך|צריכה) מטרייה [היום]
 
 [news]
+en (whats|what is|what are) the (news|headlines|latest news) [today]
+he מה (החדשות|הכותרות) [היום]
+->
 en (whats|what is) (new|in the news|happening) [today]
 en (read|tell|give|show) [me] [the] (news|headlines|latest news)
 en [the] (news|headlines|latest news)
@@ -95,6 +114,8 @@ he [תן|תני|תגיד|תגידי|תקרא|תקראי] [לי] [את] (תקצי
 he איך (נראה היום שלי|היום שלי נראה)
 
 [translate]
+en how do i say {text:text} in {to:text}
+->
 en translate {text:text}
 en how do you say {text:text} in {to:text}
 en translate {text:text} (to|into) {to:text}

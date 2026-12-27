@@ -1,5 +1,10 @@
 package app.ultron.assistant.actions
 
+import app.ultron.assistant.core.phone.findEmails
+import app.ultron.assistant.core.chat.SpokenTexts
+import app.ultron.assistant.core.translate.Translated
+import app.ultron.assistant.core.translate.Translator
+import app.ultron.assistant.core.action.DeviceState
 import android.accessibilityservice.AccessibilityService
 import android.app.ActivityManager
 import android.app.AlarmManager
@@ -52,6 +57,7 @@ import kotlinx.coroutines.withContext
 class PhoneToolActions @Inject constructor(
     @param:ApplicationContext private val context: Context, private val contacts: Contacts, private val finder: PlaceFinder, private val places: PlaceBook, private val links: LinkOpener,
     private val screen: Screen, private val control: ScreenControl, private val phone: app.ultron.assistant.core.calls.CallPhone,
+    private val device: DeviceState, private val translator: Translator? = null, private val spoken: SpokenTexts? = null,
 ) : ActionGroup {
     private val noApp = failed("אין בטלפון אפליקציה שיכולה לעשות את זה.", "There is no app on the phone that can do this.")
     private val noPlace = failed("לא הצלחתי למצוא את המיקום. כדאי לבדוק שהמיקום דלוק.", "I could not find the location. Check that location is on.")
@@ -77,9 +83,30 @@ class PhoneToolActions @Inject constructor(
             it.textOrNull("number")?.let { number -> form.putExtra(ContactsContract.Intents.Insert.PHONE, number) }
             opened(context.launch(form), "הטופס מוכן. נשאר לשמור.", "The form is ready. Save it there.")
         },
-        action("email_write", "כתיבת מייל", "Opens a new email, already written. The user sends it", text("text", "תוכן", "What to write", required = false), text("subject", "נושא", "Subject", required = false), unlock = true) {
-            val address = "mailto:?subject=${Uri.encode(it.textOrNull("subject").orEmpty())}&body=${Uri.encode(it.textOrNull("text").orEmpty())}"
-            opened(context.launch(Intent(Intent.ACTION_SENDTO, Uri.parse(address))), "המייל מוכן. נשאר לבחור למי ולשלוח.", "The email is ready. Choose who gets it and send.")
+        action(
+            "email_write", "כתיבת מייל", "Opens a new email, already written, to a contact if one was named. The user sends it", text("text", "תוכן", "What to write", required = false), text("subject", "נושא", "Subject", required = false),
+            text("contact", "למי", "The name of a contact, or an email address", required = false), unlock = true,
+            prepare = prepare@{ arguments ->
+                val wanted = arguments.textOrNull("contact")?.trim() ?: return@prepare Preparation.Ready(arguments.values)
+                fun to(name: String, address: String) = arguments.values + mapOf("contact" to name, "address" to address)
+                if (ADDRESS.matches(wanted)) return@prepare Preparation.Ready(to(wanted, wanted))
+                if (!device.isGranted(AppPermission.CONTACTS)) return@prepare Preparation.Ready(arguments.values)
+                val found = contacts.findEmails(wanted)
+                when (found.size) {
+                    0 -> Preparation.Ready(arguments.values)
+                    1 -> Preparation.Ready(to(found[0].first, found[0].second))
+                    else -> Preparation.Choose(LocalizedText("לאיזו כתובת?", "Which address?"), found.take(6).map { (name, address) -> Choice("$name · $address", to(name, address)) })
+                }
+            },
+        ) {
+            val address = it.textOrNull("address"); val name = it.textOrNull("contact")
+            val link = "mailto:${address?.let { one -> Uri.encode(one, "@") }.orEmpty()}?subject=${Uri.encode(it.textOrNull("subject").orEmpty())}&body=${Uri.encode(it.textOrNull("text").orEmpty())}"
+            val open = context.launch(Intent(Intent.ACTION_SENDTO, Uri.parse(link)))
+            when {
+                address != null -> opened(open, "המייל אל $name מוכן. נשאר לבדוק וללחוץ על שליחה.", "The email to $name is ready. Check it and press send.")
+                name != null -> opened(open, "המייל מוכן, אבל לא מצאתי כתובת של $name באנשי הקשר. צריך להוסיף אותה ולשלוח.", "The email is ready, but I found no address for $name in the contacts. Add it and send.")
+                else -> opened(open, "המייל מוכן. נשאר לבחור למי ולשלוח.", "The email is ready. Choose who gets it and send.")
+            }
         },
         action("share_text", "שיתוף טקסט", "Opens Android's share window with the user's text. The user chooses where", text("text", "מה לשתף", "The text"), unlock = true) { opened(share(it.text("text")), "לאן לשתף?", "Where to share it?") },
         action("where_am_i", "איפה אני", "Tells the address where the phone is now", permissions = here, internet = true, unlock = true) {
@@ -176,9 +203,44 @@ class PhoneToolActions @Inject constructor(
             val text = view.items.map { item -> item.label.trim() }.filter { label -> label.length > 1 && !MessageFilter.hasCode(label) }.distinct().joinToString("\n").take(3_000)
             if (text.isEmpty()) failed("אין על המסך הזה טקסט.", "There is no text on this screen.") else ActionResult.Done(LocalizedText(text, text), isPrivate = true)
         },
+        action(
+            "screen_translate", "תרגום המסך", "Translates the text on the screen, on the phone only. Codes are left out", text("to", "לשפה", "hebrew or english. When left out, the user's language, or the other one if the text is already in it", required = false),
+            permissions = setOf(AppPermission.ACCESSIBILITY), unlock = true,
+        ) { asked ->
+            val engine = translator ?: return@action failed("זה לא זמין.", "This is not available.")
+            val view = screen.whole() ?: return@action failed("אני לא רואה את המסך הזה.", "I cannot see this screen.")
+            Safety.screen(view, context.packageName)?.let { block -> return@action failed(block.hebrew, block.english) }
+            val lines = view.items.map { item -> item.label.trim() }.filter { label -> label.length > 1 && label.any(Char::isLetter) && !MessageFilter.hasCode(label) }.distinct()
+                .let { all -> var room = MOST_TRANSLATED; all.takeWhile { line -> (room > 0).also { room -= line.length } } }
+            if (lines.isEmpty()) return@action failed("אין על המסך הזה טקסט.", "There is no text on this screen.")
+            val whole = lines.joinToString("\n")
+            val from = engine.language(whole) ?: Language.dominant(whole)?.let { one -> if (one == Language.HEBREW) "he" else "en" } ?: return@action failed("לא זיהיתי את השפה.", "I could not tell which language this is.")
+            val mine = when (from.substringBefore('-')) { "he", "iw" -> Language.HEBREW; "en" -> Language.ENGLISH; else -> null }
+            val said = asked.textOrNull("to")?.lowercase()
+            val to = when {
+                said == null -> (spoken?.screenLanguage ?: Language.ENGLISH).let { one -> if (one == mine) Language.entries.first { other -> other != one } else one }
+                said in setOf("hebrew", "עברית") -> Language.HEBREW
+                said in setOf("english", "אנגלית") -> Language.ENGLISH
+                else -> return@action failed("אני מתרגם רק לעברית או לאנגלית.", "I translate only to Hebrew or to English.")
+            }
+            if (to == mine) return@action failed("המסך כבר בשפה הזו.", "The screen is already in that language.")
+            val done = mutableListOf<String>()
+            for (line in lines) {
+                // A line that is already in the wanted language stays as it is.
+                if (Language.dominant(line) == to && mine != null) { done += line; continue }
+                when (val result = if (mine != null) engine.translate(line, mine, to) else engine.translateFrom(line, from, to, wifiOnly = false)) {
+                    is Translated.Text -> done += result.text
+                    Translated.NoModel -> return@action failed("לתרגום צריך להוריד קבצי שפה פעם אחת, עם אינטרנט.", "Translation needs language files, downloaded once with internet.")
+                    Translated.Failed -> return@action failed("התרגום לא הצליח.", "The translation did not work.")
+                }
+            }
+            done.joinToString("\n").let { text -> ActionResult.Done(LocalizedText(text, text), isPrivate = true) }
+        },
     )
 
     companion object {
+        private const val MOST_TRANSLATED = 3_000
+        private val ADDRESS = Regex("""[^\s@]+@[^\s@]+\.[^\s@]+""")
         const val PARKING = "חניה · Parking"
         private val SITE = Regex("""[\p{L}\d-]+(?:\.[\p{L}\d-]+)+(?:/[^\s]*)?""")
     }

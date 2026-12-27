@@ -45,6 +45,8 @@ data class UltronSettings(
     val model: String? = null,
     val shareMemories: Boolean = false,
     val speechLanguage: SpeechLanguage = SpeechLanguage.AUTO,
+    /** AUTO answers in the language of the question. */
+    val answerLanguage: SpeechLanguage = SpeechLanguage.AUTO,
     val silenceSeconds: Int = 3,
     val speakTypedReplies: Boolean = false,
     val interruptByVoice: Boolean = false,
@@ -363,6 +365,7 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             put(ownText(ENGLISH_VOICE), new.englishVoice)
             saved[ownFlag(SHARE_MEMORIES)] = new.shareMemories
             saved[ownText(SPEECH_LANGUAGE)] = new.speechLanguage.name
+            saved[ownText(ANSWER_LANGUAGE)] = new.answerLanguage.name
             saved[SILENCE] = new.silenceSeconds
             saved[ownFlag(SPEAK_TYPED)] = new.speakTypedReplies
             saved[ownFlag(INTERRUPT)] = new.interruptByVoice
@@ -607,6 +610,7 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             model = saved[MODEL],
             shareMemories = saved[ownFlag(SHARE_MEMORIES)] ?: defaults.shareMemories,
             speechLanguage = SpeechLanguage.entries.find { it.name == saved[ownText(SPEECH_LANGUAGE)] } ?: defaults.speechLanguage,
+            answerLanguage = SpeechLanguage.entries.find { it.name == saved[ownText(ANSWER_LANGUAGE)] } ?: defaults.answerLanguage,
             silenceSeconds = saved[SILENCE] ?: defaults.silenceSeconds,
             speakTypedReplies = saved[ownFlag(SPEAK_TYPED)] ?: defaults.speakTypedReplies,
             interruptByVoice = saved[ownFlag(INTERRUPT)] ?: defaults.interruptByVoice,
@@ -1058,6 +1062,7 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val MODEL = stringPreferencesKey("model")
         val SHARE_MEMORIES = booleanPreferencesKey("share_memories")
         val SPEECH_LANGUAGE = stringPreferencesKey("speech_language")
+        val ANSWER_LANGUAGE = stringPreferencesKey("answer_language")
         val SILENCE = intPreferencesKey("silence_seconds")
         val SPEAK_TYPED = booleanPreferencesKey("speak_typed")
         val INTERRUPT = booleanPreferencesKey("interrupt_by_voice")
