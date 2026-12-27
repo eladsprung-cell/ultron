@@ -115,6 +115,8 @@ class CommandEngine @Inject constructor() {
             if (first?.call?.id == "message_send" && (to.substringBefore(' ').length == 1 || "message" !in first.call.arguments && ABOUT.containsMatchIn(to))) matched(text, now, skip + "message_send")
             // "Shut up", "change your voice", "call back": none of these is a device or a person.
             else if (first != null && listOf("device", "contact").any { (first.call.arguments[it] as? String)?.lowercase() in NOTHING }) matched(text, now, skip + first.call.id)
+            // "Tell Mom I am late" is a message. "Tell me a joke" is not.
+            else if (first?.call?.id == "message_send" && to.lowercase() in NOBODY) matched(text, now, skip + "message_send")
             // "קבע לי תור לרופא מחר" is for the calendar, and "תוסיף חלב מחר" is not.
             else if (first?.call?.id == "calendar_add" && !CALENDAR.containsMatchIn(text) && !EVENT.containsMatchIn(text)) matched(text, now, skip + "calendar_add")
             else first
@@ -180,6 +182,7 @@ class CommandEngine @Inject constructor() {
     private companion object {
         const val MOST_LETTERS = 1_500; const val MOST_WORDS = 150; const val MOST_LOOSE = 7
         val WORD_FOR_WORD = setOf("message_send", "friend_send", "message_reply", "voice_note_send", "email_write", "screen_type", "say_text", "translate", "share_text", "send_text", "spell_word", "web_search", "youtube_search", "music_search", "own_app_play", "own_app_search", "calendar_add")
+        private val NOBODY = setOf("me", "us", "him", "her", "them", "it", "you", "the", "a", "everyone", "everybody", "someone", "people", "my", "your", "this", "that")
         val FILES = listOf("phone", "sound", "time", "lists", "messages", "control", "saved", "helper", "teach", "transit", "games", "wonder", "info", "home", "offline", "routines", "handy", "ownapps", "friends", "know", "week")
 
         /** Between two commands: "and", "then", a comma, or a Hebrew ו at the start of a word. */

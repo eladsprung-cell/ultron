@@ -93,41 +93,9 @@ en (text|message|tell) {contact:name} {message:text} on telegram
 -> app=whatsapp
 he <tell> (בוואטסאפ|בווטסאפ|בוואצאפ) ל{contact:name} {message:text}
 en (text|message|tell) {contact:name} {message:text} on whatsapp
--> contact=mom
-en (tell|text|message) mom [that] {message:text}
--> contact=mum
-en (tell|text|message) mum [that] {message:text}
--> contact=my mom
-en (tell|text|message) my mom [that] {message:text}
--> contact=my mum
-en (tell|text|message) my mum [that] {message:text}
--> contact=dad
-en (tell|text|message) dad [that] {message:text}
--> contact=my dad
-en (tell|text|message) my dad [that] {message:text}
--> contact=my wife
-en (tell|text|message) my wife [that] {message:text}
--> contact=my husband
-en (tell|text|message) my husband [that] {message:text}
--> contact=my brother
-en (tell|text|message) my brother [that] {message:text}
--> contact=my sister
-en (tell|text|message) my sister [that] {message:text}
--> contact=my son
-en (tell|text|message) my son [that] {message:text}
--> contact=my daughter
-en (tell|text|message) my daughter [that] {message:text}
--> contact=grandma
-en (tell|text|message) grandma [that] {message:text}
--> contact=grandpa
-en (tell|text|message) grandpa [that] {message:text}
--> contact=my girlfriend
-en (tell|text|message) my girlfriend [that] {message:text}
--> contact=my boyfriend
-en (tell|text|message) my boyfriend [that] {message:text}
--> contact=my boss
-en (tell|text|message) my boss [that] {message:text}
 ->
+en (tell|text) {contact:name} {message:text}
+en (tell|text) my {contact:name} [that] {message:text}
 
 [stop_now]
 en (stop|stop it|enough|thats enough|that is enough)

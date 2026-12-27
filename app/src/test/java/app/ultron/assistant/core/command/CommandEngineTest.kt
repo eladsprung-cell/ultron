@@ -71,6 +71,10 @@ class CommandEngineTest {
             CommandEngine().parse(said, LocalDateTime.of(2026, 12, 22, 10, 0)).single().let { assertEquals(said, listOf("reminder_set", "לקחת כדור", days), listOf(it.id, it.arguments["text"], it.arguments["days"])) }
         check("tell mom that I'm late", call("message_send", "contact" to "mom", "message" to "I'm late"))
         check("tell dad I love him", call("message_send", "contact" to "dad", "message" to "I love him"))
+        check("text my wife I'm on my way", call("message_send", "contact" to "wife", "message" to "I'm on my way"))
+        for (said in listOf("tell mom that I am late and turn on the flashlight", "tell Dan I am late and turn on the flashlight"))
+            assertEquals(said, listOf("message_send", "flashlight_on"), CommandEngine().parse(said, LocalDateTime.of(2026, 12, 22, 10, 0)).map { it.id })
+        for (said in listOf("tell me a joke", "tell us something", "tell me about Rome", "text me", "tell the time")) assertTrue(said, CommandEngine().parse(said, LocalDateTime.of(2026, 12, 22, 10, 0)).none { it.id == "message_send" })
     }
 
     @Test fun `understands durations`() {
