@@ -648,3 +648,14 @@ en turn (the volume|my volume|the sound|the music) up [a bit|a little]
 
 [volume_down]
 en turn (the volume|my volume|the sound|the music) down [a bit|a little]
+
+[music_pause]
+en turn (the|this|my|) (music|song) off
+en turn off (the|this|my|) (music|song)
+
+[calendar_add]
+en (schedule|book) {title:text} {time:when}
+en add [a|an] {title:text} {time:when} to my calendar
+
+[message_send]
+en send {contact:name} a (message|text) {message:text}

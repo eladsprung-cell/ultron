@@ -26,6 +26,7 @@ internal object EventWords {
             val name = words.take(first).joinToString(" ").replace(SMALL, "")
             return found.with(call.copy(arguments = call.arguments + mapOf("title" to name, "time" to if (time.onlyDay) time.time.toLocalDate().toString() else time.time.toString())).also { it.said = call.said })
         }
-        return found
+        // "A dentist visit for monday morning".
+        return title.replace(SMALL, "").let { if (it == title) found else found.with(call.copy(arguments = call.arguments + ("title" to it)).also { fixed -> fixed.said = call.said }) }
     }
 }

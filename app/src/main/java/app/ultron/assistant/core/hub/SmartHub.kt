@@ -109,12 +109,23 @@ class SmartHub @Inject constructor(
         SceneReport(results.filter { it.second == null }.map { it.first }, results.mapNotNull { (name, problem) -> problem?.let { name to it } }, skipped.mapNotNull { it.second?.let(::nameOf) })
     }
 
+    private val AND = Regex("""\s+and\s+(?:the\s+)?|\s+ו(?:את )?(?=[א-ת]{2})""", RegexOption.IGNORE_CASE)
+
     /** Finds "living room lights", "האור בסלון", a nickname, or "all the lights". */
     suspend fun find(query: String, feature: Feature?): Match {
         val devices = fresh().filter { !it.minor && (feature == null || feature in it.features || !it.reachable) }
         fun names(device: HubDevice) = listOfNotNull(nameOf(device), device.name, device.room?.let { "$it ${device.name}" }, device.room?.let { "${device.name} $it" })
         val wanted = simple(query)
         devices.filter { device -> names(device).any { simple(it) == wanted } }.let { if (it.isNotEmpty()) return Match(it, false) }
+
+        // "The TV and the lights": every part has to be found, and to leave no question.
+        val parts = AND.split(query.trim()).filter { it.isNotBlank() }
+        if (parts.size in 2..4) {
+            // "האור בסלון ובמטבח": the light in the kitchen, and not everything in the kitchen.
+            val thing = parts[0].substringBefore(" ב", "")
+            val found = parts.mapIndexed { i, part -> find(if (i > 0 && thing.isNotEmpty() && part.startsWith("ב") && ' ' !in part) "$thing $part" else part, feature) }
+            if (found.all { it.group || it.devices.size == 1 } && found.none { it.devices.isEmpty() }) return Match(found.flatMap { it.devices }.distinctBy { it.key }, true)
+        }
 
         val words = wanted.split(' ').filter { it.isNotEmpty() }
         for (kind in DeviceKind.entries) for ((many, sayings) in listOf(true to kind.many, false to kind.one)) for (saying in sayings.sortedByDescending { it.length }) {

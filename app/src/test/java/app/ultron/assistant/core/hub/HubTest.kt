@@ -134,6 +134,9 @@ class HubTest {
         val hub = hub()
         for (said in listOf("האור בסלון", "אורות סלון", "האורות בסלון")) assertEquals(said, setOf("light.salon", "light.salon2"), hub.find(said, Feature.POWER).devices.map { it.address }.toSet())
         assertEquals(3, hub.find("all the lights", Feature.POWER).devices.size)
+        fun two(said: String) = kotlinx.coroutines.runBlocking { hub.find(said, Feature.POWER).devices.map { it.address }.toSet() }
+        assertEquals(setOf("climate.ac", "light.salon", "light.salon2"), two("AC and the lights in סלון")); assertEquals(setOf("light.salon", "light.salon2", "climate.ac"), two("האור בסלון ואת המזגן"))
+        assertTrue("one part is unknown", "climate.ac" !in two("AC and the zorblax"))
         hub.change { it.copy(nicknames = mapOf("HOME_ASSISTANT:light.salon2" to "ג'וני")) }
         assertEquals("light.salon2", hub.find("ג'וני", Feature.POWER).devices.single().address)
         val result = text(registry(hub).run("home_power", mapOf("device" to "האור בסלון", "on" to true), byUser = true))

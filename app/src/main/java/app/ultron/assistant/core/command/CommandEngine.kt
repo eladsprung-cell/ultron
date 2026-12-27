@@ -86,14 +86,31 @@ class CommandEngine @Inject constructor() {
     }
 
     /** "An alarm for 7 and another one for 8": the second one is said in full, so that both are understood. */
-    private fun another(text: String): String {
-        ANOTHER.matchEntire(text)?.destructured?.let { (first, kind, time) -> return "$first and set ${if (kind.lowercase() == "alarm") "an alarm" else "a timer"} for $time" }
-        ANOTHER_HE.matchEntire(text)?.destructured?.let { (first, kind, time) -> return "$first ו${if (kind == "שעון") "תפעיל שעון מעורר" else "תפעיל טיימר"} ל$time" }
-        return text
+    private fun another(text: String, now: LocalDateTime): List<ActionCall>? {
+        val english = ANOTHER.matchEntire(text)?.destructured?.let { (first, kind, time) -> first to "set ${if (kind.lowercase() == "alarm") "an alarm" else "a timer"} for ${withUnit(time, first)}" }
+        val both = english ?: ANOTHER_HE.matchEntire(text)?.destructured?.let { (first, kind, time) -> first to "תפעיל ${if (kind == "שעון") "שעון מעורר" else "טיימר"} ל${withUnit(time, first)}" } ?: return null
+        val calls = listOf(both.first, both.second).map { one(it, now)?.call ?: return null }
+        return calls.takeIf { it[0].id == it[1].id }
     }
 
-    private fun commands(said: String, now: LocalDateTime): List<ActionCall> {
-        val text = another(said)
+    /** "A timer for 5 minutes and another one for 10" means 10 minutes. */
+    private fun withUnit(time: String, first: String) = if (UNIT.containsMatchIn(time)) time else UNIT.findAll(first).lastOrNull()?.let { "$time ${it.value}" } ?: time
+
+    /** "Play jazz and turn the volume up": the second half is no part of the song. Only what goes with music counts, because names of songs have an "and" too. */
+    private fun musicAnd(text: String, now: LocalDateTime): List<ActionCall>? {
+        if (!PLAYS.containsMatchIn(text)) return null
+        for (joint in JOINT.findAll(text)) {
+            val second = one(text.substring(joint.range.last + 1), now)?.call?.takeIf { call -> WITH_MUSIC.any { call.id.startsWith(it) } } ?: continue
+            val said = text.substring(0, joint.range.first)
+            val first = one(said, now)?.call ?: PLAY.matchEntire(said.trim())?.let { ActionCall("music_search", mapOf("query" to it.groupValues[1])).also { call -> call.said = said } } ?: continue
+            return listOf(first, second)
+        }
+        return null
+    }
+
+    private fun commands(text: String, now: LocalDateTime): List<ActionCall> {
+        another(text, now)?.let { return it }
+        musicAnd(text, now)?.let { return it }
         coolRoom(text, now)?.let { return it }
         val whole = one(text, now)
         // "Open YouTube and turn on the flashlight" also fits "open {name}". Two clear commands win
@@ -197,7 +214,7 @@ class CommandEngine @Inject constructor() {
         val FILES = listOf("phone", "sound", "time", "lists", "messages", "control", "saved", "helper", "teach", "transit", "games", "wonder", "info", "home", "offline", "routines", "handy", "ownapps", "friends", "know", "week")
 
         /** Between two commands: "and", "then", a comma, or a Hebrew ו at the start of a word. */
-        val JOINT = Regex("""\s*(?:,|;|\.)\s+(?:and |then |and then |ואז |אחר כך )?|\s+(?:and then|and|then|ואז|ואחר כך)\s+|\s+ו(?=[א-ת]{3})""", RegexOption.IGNORE_CASE)
+        val JOINT = Regex("""\s*(?:,|;|\.)\s+(?:and |then |and then |ואז |אחר כך )?|\s+(?:and then|and|then|ואז|ואחר כך)\s+|\s+ו(?=[א-ת]{3}|מה |מי )""", RegexOption.IGNORE_CASE)
 
         /** "7*8". A minus or a slash alone is also a phone number or a date. */
         val SUM = Regex("""\s*\d[\d.,]*(?:\s*[+*×]\s*\d[\d.,]*)+\s*""")
@@ -205,6 +222,9 @@ class CommandEngine @Inject constructor() {
         val TWO_HOURS = Regex("""(\D+?)(\d{1,2}(?::\d\d)?(?: ?[ap]m| בבוקר| בערב)?) ?(?:,? and (?:at |for |another at )?|,? ו(?:גם )?[לב]?-?)(\d{1,2}(?::\d\d)?(?: ?[ap]m| בבוקר| בערב)?)((?: tomorrow| מחר| every day| כל יום)?)[.!]?""", RegexOption.IGNORE_CASE)
         val ANOTHER = Regex("""(.*\b(alarm|timer)\b.*?),? and (?:another|one more)(?: one| alarm| timer)? (?:for|at) (.+)""", RegexOption.IGNORE_CASE)
         val ANOTHER_HE = Regex("""(.*(שעון|טיימר).*?) ו(?:עוד|גם)(?: אחד| אחת)? ל-?(.+)""")
+        val UNIT = Regex("""\b(?:seconds?|minutes?|hours?)\b|שניות|דקות|שעות""", RegexOption.IGNORE_CASE)
+        val PLAYS = Regex("""^(?:play|put on|תנגן|תנגני|נגן|נגני|שים|שימי|תשים|תשימי)\s""", RegexOption.IGNORE_CASE)
+        val WITH_MUSIC = listOf("volume_", "flashlight_", "brightness_", "timer_", "home_")
         val PLAY = Regex("""play ([^,.;]{2,60})""", RegexOption.IGNORE_CASE)
         val QUOTED = Regex("""([^:"“”״]+?)(?:: ?| ?["“”״])(.+?)["“”״]?""")
         val NOTHING = setOf("up", "your", "you", "back", "again", "me", "השיר", "השיר הזה", "שיר", "the song", "this song")

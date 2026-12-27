@@ -229,3 +229,5 @@ timer_change: תשנה את הטיימר לעשר דקות | change the timer to
 timer_start: timer for three quarters of an hour
 calendar_read: מה התוכניות שלי לסוף השבוע | what do i have this weekend
 calendar_add: book a dentist appointment tuesday at 10 | put mom's birthday on march 5 in my calendar
+music_pause: turn the music off
+calendar_add: schedule lunch with mom next friday at 1 | add a haircut on january 5 at 4 pm to my calendar
