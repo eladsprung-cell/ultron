@@ -69,13 +69,21 @@ class CommandEngine @Inject constructor() {
     /** [sure] is false when a word was corrected. Then [text] is what was understood, and the user is asked first. */
     data class Guess(val call: ActionCall, val sure: Boolean, val text: String = call.said)
 
+    /** "Wake me at 7 and at 7:30" and "שעון מעורר ל-7 ול-8": the words before the first hour belong to both. */
+    private fun twoAlarms(text: String, now: LocalDateTime): List<ActionCall>? {
+        val found = TWO_HOURS.matchEntire(text.trim()) ?: return null
+        val (start, first, second, day) = found.destructured
+        val calls = listOf(first, second).map { hour -> (one("$start$hour$day", now) ?: return null).call }
+        return calls.takeIf { both -> both.all { it.id == "alarm_set" } && both[0].arguments["time"] != both[1].arguments["time"] }
+    }
+
     private fun commands(text: String, now: LocalDateTime): List<ActionCall> {
         val whole = one(text, now)
         // "Open YouTube and turn on the flashlight" also fits "open {name}". Two clear commands win
         // over a strange name or item. A reminder that ends with its own words keeps its "and".
         if (whole != null && !whole.splittable) return listOf(whole.call)
         val split = split(text, now)
-        return split ?: listOfNotNull(whole?.call)
+        return split ?: twoAlarms(text, now) ?: listOfNotNull(whole?.call)
     }
 
     private class Found(val call: ActionCall, val splittable: Boolean)
@@ -93,7 +101,9 @@ class CommandEngine @Inject constructor() {
     private fun match(text: String, now: LocalDateTime, skip: Set<String>): Grammar.Match? {
         val found = matched(text, now, skip).let { first ->
             // "תן לי שם לכלב" has the letter י after a ל. One letter is nobody's name.
-            if (first?.call?.id == "message_send" && first.call.arguments["contact"]?.toString()?.trim()?.length == 1) matched(text, now, skip + "message_send") else first
+            // "Message Dani about the movie" asks for words that Ultron cannot write by himself.
+            val to = first?.call?.arguments?.get("contact")?.toString().orEmpty().trim()
+            if (first?.call?.id == "message_send" && (to.length == 1 || "message" !in first.call.arguments && ABOUT.containsMatchIn(to))) matched(text, now, skip + "message_send") else first
         }
         // "תנגן בסלון" is a speaker at home, when there is one with that name. Otherwise it is asked for the next meaning.
         val speaker = if (found?.call?.id == "music_search" && SPEAKER.containsMatchIn(text)) matched(text, now, skip + "music_search")?.takeIf { it.call.id == "home_play" } else null
@@ -157,6 +167,8 @@ class CommandEngine @Inject constructor() {
         /** "7*8". A minus or a slash alone is also a phone number or a date. */
         val SUM = Regex("""\s*\d[\d.,]*(?:\s*[+*×]\s*\d[\d.,]*)+\s*""")
 
+        val TWO_HOURS = Regex("""(\D+?)(\d{1,2}(?::\d\d)?(?: ?[ap]m| בבוקר| בערב)?) ?(?:,? and (?:at |for |another at )?|,? ו(?:גם )?[לב]?-?)(\d{1,2}(?::\d\d)?(?: ?[ap]m| בבוקר| בערב)?)((?: tomorrow| מחר| every day| כל יום)?)[.!]?""", RegexOption.IGNORE_CASE)
+        val ABOUT = Regex("""\s(?:about|regarding|על|בקשר ל|לגבי)(?!\p{L})""", RegexOption.IGNORE_CASE)
         val THANKS = Regex("""[\s,.!?](?:please|thanks|thank you|בבקשה|תודה)[\s,.!?]*$""", RegexOption.IGNORE_CASE)
         val SPEAKER = Regex("""^\s*(?:תנגן|תנגני|נגן|נגני) ב""")
 

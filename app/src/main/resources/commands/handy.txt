@@ -41,6 +41,7 @@ he [כמה זה|כמה יוצא] {price:number} [שקל|שקלים] פחות {pe
 en [whats|what is] {price:number} minus {percent:number} (percent|%)
 
 [bill_split]
+he (לחלק|תחלק|תחלקי|חלק|חלקי) {amount:number} [שקל|שקלים|שח] (ל|בין ){people:number} [אנשים|חברים]
 en split [a bill of] {amount:number} [shekels|dollars|euros] (between|among|by) {people:number} [people|of us|ways]
 en split {amount:number} [shekels|dollars|euros] (between|among|by) {people:number} [people] with [a] {tip:number} (percent|%) tip
 en how much does each [person] pay for {amount:number} (between|among) {people:number} [people]
@@ -49,6 +50,9 @@ he (תחלק|תחלקי|חלק|חלקי) [חשבון של] {amount:number} [שק
 he כמה כל אחד משלם על {amount:number} [שקל|שקלים] בין {people:number} [אנשים]
 
 [tip_amount]
+he כמה טיפ (להשאיר|לתת|לשים) על [חשבון של] {amount:number} (שקל|שקלים|שח|ש״ח)
+en (whats|what is|how much is|) (the|a|) tip (on|for) {amount:number} (dollars|shekels|euros|)
+en how much [should i] tip [on|for] {amount:number} (dollars|shekels|euros)
 en how much [should i] tip [on|for] {amount:number}
 en (whats|what is) the tip (on|for) {amount:number}
 en (calculate|work out) [a|the] {percent:number} (percent|%) tip (on|for) {amount:number}
@@ -72,6 +76,12 @@ he (תטיל|תטילי|הטל|הטילי|תזרוק|תזרקי|זרוק|זרק�
 he (תטיל|תטילי|הטל|הטילי|תזרוק|תזרקי|זרוק|זרקי) [לי] {dice:number} קוביות
 
 [random_number]
+-> from=1
+en random number (up to|to) {to:number}
+en (pick|choose|give me|say) a [random] number up to {to:number}
+he (תבחר|תבחרי|תן לי|תני לי|תגריל|תגרילי) מספר [אקראי] עד {to:number}
+he מספר אקראי עד {to:number}
+->
 en [random] number between {from:number} and {to:number}
 he מספר (בין |מ){from:number} (ל|עד ){to:number}
 en (pick|choose|give me|say) a [random] number (between|from) {from:number} (and|to) {to:number}
@@ -108,6 +118,9 @@ he (תחזור|תחזרי) אחרי {text:text}
 he <say> את המילים {text:text}
 
 [world_time]
+he מה השעה ב{city:text} (עכשיו|כרגע)
+he ב{city:text} מה השעה
+en (what time is it|whats the time) in {city:text} (now|right now)
 en (what time is it|whats the time|what is the time) in {city:text}
 en [the] time in {city:text}
 en (whats|what is) the hour in {city:text}
@@ -147,6 +160,8 @@ he איזה יום [יהיה] מחר
 he איזה יום [יהיה] מחרתיים
 
 [weekday_of]
+he איזה יום (יהיה ה|יהיה ב|היה ה|היה ב|נופל ה){date:when}
+en (what|which) day (will|was) {date:when} [be]
 en when is {date:when}
 en what day is {date:when}
 he מתי (יוצא|חל|יוצא השנה|חל השנה) {date:when}
@@ -178,6 +193,31 @@ he <say> [לי] [את] התאריך העברי
 he מה התאריך (בלוח העברי|לפי הלוח העברי)
 
 [jewish_holiday]
+-> name=Passover
+en how (many days|long) (until|till|to) (passover|pesach)
+he כמה (זמן|ימים) [נשאר|נשארו|יש] (עד|ל) (פסח|ליל הסדר)
+-> name=Hanukkah
+en how (many days|long) (until|till|to) (hanukkah|chanukah|hanukah)
+he כמה (זמן|ימים) [נשאר|נשארו|יש] (עד|ל) חנוכה
+-> name=Purim
+en how (many days|long) (until|till|to) purim
+he כמה (זמן|ימים) [נשאר|נשארו|יש] (עד|ל) פורים
+-> name=Rosh Hashanah
+en how (many days|long) (until|till|to) (rosh hashanah|rosh hashana)
+he כמה (זמן|ימים) [נשאר|נשארו|יש] (עד|ל) ראש השנה
+-> name=Yom Kippur
+en how (many days|long) (until|till|to) yom kippur
+he כמה (זמן|ימים) [נשאר|נשארו|יש] (עד|ל) (יום כיפור|יום הכיפורים|כיפור)
+-> name=Sukkot
+en how (many days|long) (until|till|to) sukkot
+he כמה (זמן|ימים) [נשאר|נשארו|יש] (עד|ל) (סוכות|חג הסוכות)
+-> name=Shavuot
+en how (many days|long) (until|till|to) shavuot
+he כמה (זמן|ימים) [נשאר|נשארו|יש] (עד|ל) (שבועות|חג השבועות)
+->
+he כמה (זמן|ימים) [נשאר|נשארו|יש] עד החג [הבא]
+en how (many days|long) (until|till) the next holiday
+->
 en when is [the] [next] (jewish holiday|holiday)
 en (whats|what is) the next [jewish] holiday
 en when (is|does) the (holiday|holiday of) {name:text} [start|begin]
@@ -679,6 +719,12 @@ he מתי יש לי {event:text}
 he <search> [את] {event:text} ביומן
 
 [calendar_free]
+-> gaps=true
+en when am i (free|available) [on] {time:when}
+en when do i have (time|free time) [on] {time:when}
+he מתי (אני|יש לי זמן) (פנוי|פנויה) {time:when}
+he מתי יש לי זמן {time:when}
+->
 en am i (free|available|busy) [on|at] {time:when}
 en do i have (time|anything on|anything) {time:when}
 en is my calendar (free|empty) [on|at] {time:when}

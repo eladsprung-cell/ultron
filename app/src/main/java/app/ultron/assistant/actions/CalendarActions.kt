@@ -1,5 +1,7 @@
 package app.ultron.assistant.actions
 
+import app.ultron.assistant.core.action.flag
+import java.time.LocalDate
 import app.ultron.assistant.core.action.ActionGroup
 import app.ultron.assistant.core.action.ActionResult
 import app.ultron.assistant.core.action.Arguments
@@ -81,11 +83,17 @@ class CalendarActions @Inject constructor(private val box: CalendarBox, private 
             if (found.isEmpty()) return@action ActionResult.NotUnderstood(LocalizedText("לא מצאתי ביומן אירוע כזה בשנה הקרובה.", "I found no such event in the coming year."))
             ActionResult.Done(LocalizedText(found.joinToString("\n") { "${it.title}: ${moment(it.start).hebrew}." }, found.joinToString("\n") { "${it.title}: ${moment(it.start).english}." }), isPrivate = true)
         },
-        action("calendar_free", "האם אני פנוי", "Whether the user is free at a time, or what is on a whole day", text("time", "מתי", "For example tomorrow at 17:00"), permissions = needed, unlock = true) { arguments ->
+        action("calendar_free", "האם אני פנוי", "Whether the user is free at a time, or what is on a whole day", text("time", "מתי", "For example tomorrow at 17:00"), flag("gaps", "רק הזמנים הפנויים", "True to hear the free hours of the day", required = false), permissions = needed, unlock = true) { arguments ->
             val said = saidTime(arguments.text("time"), scheduler.localNow()) ?: return@action failed("לא הבנתי מתי.", "I did not understand when.")
             val (from, to) = if (said.onlyDay) said.time.toLocalDate().wholeDay() else said.time to said.time.plusHours(1)
             val busy = box.between(from, to).filter { !it.allDay && it.start < to && it.end > from }.sortedBy { it.start }
             if (busy.isEmpty()) return@action done("כן, אין שום דבר ביומן.", "Yes, the calendar is empty then.")
+            if (arguments.textOrNull("gaps") == "true") {
+                val free = gaps(busy.map { it.start to it.end }, maxOf(from, scheduler.localNow().withSecond(0).withNano(0)), said.time.toLocalDate())
+                if (free.isEmpty()) return@action done("אין זמן פנוי של חצי שעה בין 8:00 ל-22:00.", "There is no free half hour between 8:00 and 22:00.")
+                val hours = free.joinToString(", ") { (start, end) -> "${start.toLocalTime()}-${end.toLocalTime()}" }
+                return@action ActionResult.Done(LocalizedText("זמנים פנויים לפי היומן: $hours.", "Free by the calendar: $hours."), isPrivate = true)
+            }
             ActionResult.Done(LocalizedText("יש ביומן:\n" + busy.joinToString("\n") { "• ${texts.event(it).hebrew}" }, "In the calendar:\n" + busy.joinToString("\n") { "• ${texts.event(it).english}" }), isPrivate = true)
         },
         action(
@@ -134,4 +142,17 @@ class CalendarActions @Inject constructor(private val box: CalendarBox, private 
     )
 
     private companion object { val HOUR = Regex("""^(\d{1,2}):(\d{2})$""") }
+}
+
+/** The free times of at least half an hour between 8:00 and 22:00, from [from] on. */
+internal fun gaps(busy: List<Pair<LocalDateTime, LocalDateTime>>, from: LocalDateTime, day: LocalDate): List<Pair<LocalDateTime, LocalDateTime>> {
+    val last = day.atTime(22, 0)
+    var free = maxOf(day.atTime(8, 0), from)
+    return buildList {
+        for ((start, end) in busy.sortedBy { it.first }) {
+            if (minOf(start, last) >= free.plusMinutes(30)) add(free to minOf(start, last))
+            free = maxOf(free, end)
+        }
+        if (last >= free.plusMinutes(30)) add(free to last)
+    }
 }

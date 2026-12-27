@@ -113,3 +113,16 @@ timer_add: תוסיף 5 דקות
 timer_start: טיימר לביצים 8 דקות | nap for 20 minutes | start a pomodoro
 music_next: תעבור שיר
 memory_remember: my name is Dan | קוראים לי דן
+
+number_compare: which is bigger 0.9 or 0.11 | איזה מספר יותר גדול 0.9 או 0.11
+small_talk: are you recording me | אתה מקליט אותי | what's your favorite color | מה הצבע האהוב עליך | סבבה
+calculate: 12 / 4 | כמה זה מיליון חלקי 8
+unit_convert: how many days is 72 hours | כמה קילו זה 150 פאונד
+volume_up: raise the ringtone volume | תגביר את הצלצול
+volume_down: תנמיך את ההתראות
+jewish_holiday: כמה ימים עד פסח | how many days until hanukkah
+alarm_set: אני רוצה לקום בשמונה
+joke_tell: בדיחה | joke
+timer_start: timer for pasta | טיימר לפסטה | טיימר לביצים רכות
+volume_up: דבר בקול רם יותר | speak up
+weekday_of: איזה יום יהיה ה-1 בינואר

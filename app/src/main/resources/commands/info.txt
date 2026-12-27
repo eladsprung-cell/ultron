@@ -129,6 +129,11 @@ he (תתחיל|תתחילי|התחל|התחילי|תפתח|תפתחי|פתח|פ�
 he (שיחה מתורגמת|מצב תרגום)
 
 [calendar_read]
+he מה (הלוז|הלו"ז|הלו״ז|לוח הזמנים) שלי {day:when}
+-> day=today
+he מה (הלוז|הלו"ז|הלו״ז|לוח הזמנים) שלי
+en (whats|what is) my (schedule|agenda)
+->
 en what do i have [on|for] {day:when}
 en (whats|what is) (on|for) [my] {day:when}
 he מה יש לי {day:when}
@@ -152,7 +157,7 @@ he <put> [לי] (פגישה|ישיבה) {time:when}
 en (add|schedule|set up) a meeting (for|on|at|) {time:when}
 ->
 en (add|schedule) [a|an] {title:text} appointment (for|on|at|) {time:when}
-en (add|schedule) (a|an) {title:text} (for|on|at) {time:when}
+en (add|schedule) (a|an) {title:text} {time:when}
 en (add|put|schedule) {title:text} (to|in|on) my calendar [on|for|at] {time:when}
 en (add|put) (to|in) my calendar {title:text} (on|for|at) {time:when}
 en schedule (a meeting|an event) (called|named) {title:text} for {time:when}

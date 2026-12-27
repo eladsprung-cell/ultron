@@ -2,6 +2,7 @@
 let switch = (תעבור|תעברי|עבור|עברי)
 
 [offline_status]
+en (do|can) you work (offline|without internet)
 en what (works|can you do) (offline|without internet)
 en can you work (offline|without internet)
 he מה (עובד|אתה יודע לעשות|את יודעת לעשות|אפשר לעשות) (בלי|ללא) אינטרנט

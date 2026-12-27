@@ -137,6 +137,8 @@ he (תעשה|תעשי) (קול|רעש) של חיה
 
 [fun_pick]
 -> what=proverb
+he פתגם
+en proverb
 en (tell|give) me [a|another] (proverb|saying|quote)
 en (another|a) proverb
 he <give> [לי] [עוד] (פתגם|אמרה|ציטוט|משפט חכם)
@@ -245,3 +247,9 @@ en i was born on {date:when} how old am i
 he (בן|בת) (כמה|כמה אני|כמה הוא|כמה היא) אם (נולדתי|הוא נולד|היא נולדה|נולד|נולדה) [ב]{date:when}
 he נולדתי ב{date:when} (בן|בת) כמה אני
 he כמה ימים אני חי אם נולדתי ב{date:when}
+
+[number_compare]
+en (which|what) [number] is (bigger|larger|greater|more) {first:text} or {second:text}
+en is {first:text} (bigger|larger|greater|more) than {second:text}
+he (מה|איזה מספר|מי) [יותר] (גדול|גדול יותר) {first:text} או {second:text}
+he (האם|) {first:text} (גדול מ|יותר גדול מ|גדול יותר מ){second:text}

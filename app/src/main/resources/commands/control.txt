@@ -86,6 +86,39 @@ en (navigate|drive|take me|directions|get directions) to {place:text} (with|on|i
 he <go> ל{place:text} (בגוגל מפות|במפות|במפות גוגל|עם גוגל מפות)
 
 [maps_search]
+-> place=parking
+en where (is|is there|can i find) (parking|a parking lot)
+-> place=חניה
+he איפה (יש|אפשר למצוא) [פה|כאן] (חניה|חנייה|חניון) [פתוח|פתוחה]
+-> place=pharmacy
+en where (is|is there|can i find) a (pharmacy|drugstore)
+-> place=בית מרקחת
+he איפה (יש|אפשר למצוא) [פה|כאן] בית מרקחת [פתוח|פתוחה]
+-> place=supermarket
+en where (is|is there|can i find) a supermarket
+-> place=סופרמרקט
+he איפה (יש|אפשר למצוא) [פה|כאן] (סופר|סופרמרקט|מכולת) [פתוח|פתוחה]
+-> place=atm
+en where (is|is there|can i find) an atm
+-> place=כספומט
+he איפה (יש|אפשר למצוא) [פה|כאן] (כספומט|בנקט) [פתוח|פתוחה]
+-> place=gas station
+en where (is|is there|can i find) a (gas|petrol) station
+-> place=תחנת דלק
+he איפה (יש|אפשר למצוא) [פה|כאן] תחנת דלק [פתוח|פתוחה]
+-> place=restaurant
+en where (is|is there|can i find) a restaurant
+-> place=מסעדה
+he איפה (יש|אפשר למצוא) [פה|כאן] מסעדה [פתוח|פתוחה]
+-> place=coffee shop
+en where (is|is there|can i find) a (cafe|coffee shop)
+-> place=בית קפה
+he איפה (יש|אפשר למצוא) [פה|כאן] בית קפה [פתוח|פתוחה]
+-> place=toilet
+en where (is|is there|can i find) a (toilet|bathroom)
+-> place=שירותים
+he איפה (יש|אפשר למצוא) [פה|כאן] שירותים [פתוח|פתוחה]
+->
 en (find|search for|look for|search|show me) {place:text} (on|in) (google maps|maps|the map)
 en {place:text} (nearby|near me|around me|around here)
 en (where is|wheres|find) the (nearest|closest) {place:text}

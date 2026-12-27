@@ -14,6 +14,7 @@ private val SMALL = numbers(
 )
 private val HUNDRED = setOf("hundred", "מאה", "מאות")
 private val THOUSAND = setOf("thousand", "אלף", "אלפים")
+private val MILLION = setOf("million", "מיליון", "מליון", "מיליונים")
 private val HALF = setOf("half", "חצי")
 private val QUARTER = setOf("quarter", "רבע")
 
@@ -54,6 +55,11 @@ fun parseNumber(words: List<String>): Double? {
                 total += (if (group == 0.0) 1.0 else group) * 1_000
                 group = 0.0
                 previous = 1_000
+            }
+            word in MILLION -> {
+                total = (if (total + group == 0.0) 1.0 else total + group) * 1_000_000
+                group = 0.0
+                previous = 1_000_000
             }
             word in HALF -> { group += 0.5; fraction = true }
             word in QUARTER -> { group += 0.25; fraction = true }

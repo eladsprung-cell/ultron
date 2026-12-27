@@ -89,6 +89,13 @@ class WonderActions @Inject constructor(private val now: Now, private val treats
             if (all.size < 2) return@action ActionResult.NotUnderstood(LocalizedText("צריך לפחות שני מספרים.", "I need at least two numbers."))
             Sums.show(all.average()).let { said -> done("הממוצע הוא $said.", "The average is $said.") }
         },
+        action("number_compare", "איזה מספר גדול יותר", "Tells which of two numbers is bigger. Fractions such as 3/4 work too", text("first", "מספר ראשון", "The first number"), text("second", "מספר שני", "The second number")) {
+            fun value(text: String) = text.trim().trimEnd('?', '.').let { said -> Sums.value(said) ?: parseNumber(words(said)) }
+            val first = value(it.text("first")); val second = value(it.text("second"))
+            if (first == null || second == null) return@action ActionResult.NotUnderstood(LocalizedText("לא הבנתי את המספרים.", "I did not understand the numbers."))
+            val (big, small) = maxOf(first, second) to minOf(first, second)
+            if (big == small) done("הם שווים.", "They are equal.") else done("${Sums.show(big)} גדול מ-${Sums.show(small)}.", "${Sums.show(big)} is bigger than ${Sums.show(small)}.")
+        },
         action("prime_check", "האם המספר ראשוני", "Whether a number is a prime number", number("number", "מספר", "A whole number")) {
             val value = whole(it.number("number"))?.takeIf { one -> one in 0..1_000_000_000_000L } ?: return@action failed("אני בודק רק מספרים שלמים עד טריליון.", "I only check whole numbers up to a trillion.")
             val divisor = if (value < 2) null else generateSequence(2L) { one -> one + 1 }.takeWhile { one -> one * one <= value }.firstOrNull { one -> value % one == 0L }

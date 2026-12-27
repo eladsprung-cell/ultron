@@ -76,8 +76,8 @@ class DeviceActions @Inject constructor(
             }
         },
         action("volume_set", "עוצמת הקול באחוזים", "Sets the volume", percent, stream) { volume(sound.setPercent(it.textOrNull("stream"), it.number("percent").toInt())) },
-        action("volume_up", "הגברה", "Makes the media volume louder") { volume(sound.setPercent(null, sound.percent() + 15)) },
-        action("volume_down", "הנמכה", "Makes the media volume quieter") { volume(sound.setPercent(null, sound.percent() - 15)) },
+        action("volume_up", "הגברה", "Makes the sound louder", stream) { volume(sound.setPercent(it.textOrNull("stream"), sound.percent(it.textOrNull("stream")) + 15)) },
+        action("volume_down", "הנמכה", "Makes the sound quieter", stream) { volume(sound.setPercent(it.textOrNull("stream"), sound.percent(it.textOrNull("stream")) - 15)) },
         action("volume_mute", "השתקת המדיה", "Mutes music and videos") { sound.mute(true); done("השתקתי.", "Muted.") },
         action("volume_unmute", "ביטול ההשתקה", "Unmutes music and videos") { sound.mute(false); done("הקול חזר.", "The sound is back.") },
         action("volume_status", "מה עוצמת הקול", "Tells the media volume") { volume(sound.percent()) },

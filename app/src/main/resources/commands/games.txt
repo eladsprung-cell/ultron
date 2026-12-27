@@ -4,6 +4,15 @@ let nplay = (בוא נשחק|בואי נשחק|בוא נשחק ב|נשחק|תת�
 
 [game_start]
 -> game=trivia
+en (trivia|quiz me|quiz)
+he (טריוויה|חידון|תשאל אותי חידון|תשאלי אותי חידון|תבחן אותי|תבחני אותי)
+-> game=truth_or_dare
+en truth or dare
+he אמת או חובה
+-> game=i_think
+en (20|twenty) questions
+he (20|עשרים) שאלות
+-> game=trivia
 en <play> [a game of|some] trivia
 en <play> [a game of|some] trivia with {players:text}
 en <play> trivia with {questions:number} questions
@@ -71,6 +80,12 @@ en (end|stop|quit|finish) [the|this] game
 he (סיים|סיימי|תסיים|תסיימי|תפסיק|תפסיקי|עצור|עצרי) את המשחק
 
 [games_open]
+en (lets|let us) play [a game]
+en play a game [with me]
+en i want to play [a game]
+he (בוא נשחק|בואי נשחק) [משחק|במשהו]
+he (אני רוצה|בא לי) לשחק [משחק|במשהו]
+he משחקים
 en (open|show) [me] [the] games [screen]
 en what games do you (have|know)
 en which games do you (have|know)

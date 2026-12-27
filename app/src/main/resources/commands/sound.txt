@@ -25,6 +25,12 @@ he (תשים|תשימי|תכוון|תכווני|שים|שימי|תדליק|תד�
 
 [volume_set]
 -> stream=media
+en (media|music) volume [to|at] {percent:number} [percent|%]
+he (תשים|תשימי|שים|שימי) [את] (המדיה|עוצמת המדיה) (על |ל){percent:number} [אחוז|אחוזים|%]
+-> stream=notification
+en (set|change|put|turn) [the|my] notification volume [to|at] {percent:number} [percent|%]
+he (תשים|תשימי|שים|שימי) [את] עוצמת ההתראות (על |ל){percent:number} [אחוז|אחוזים|%]
+-> stream=media
 he (תשים|תשימי|שים|שימי|תגדיר|תגדירי|תכוון|תכווני) [את ה]עוצמה (|על |ל){percent:number} [אחוז|אחוזים|%]
 he עוצמה (|על |ל){percent:number} [אחוז|אחוזים|%]
 en (set|change|put|turn|make) [the|my] (volume|sound|media volume|music volume) [to|at|on] {percent:number} [percent|%]
@@ -60,6 +66,18 @@ he (תעלה|תעלי|תרים|תרימי) [את] (הווליום|הוליום|�
 he (תשים|תשימי|שים|שימי) [את] (הווליום|הוליום|ווליום|וליום|העוצמה|עוצמה) (חצי|באמצע|על חצי)
 
 [volume_up]
+he (תדבר|תדברי|דבר|דברי) (חזק יותר|יותר חזק|בקול רם יותר|בקול)
+en (speak|talk) (up|louder)
+-> stream=ring
+en (raise|increase|turn up) [the|my] (ringtone|ringer|ring) (volume|sound)
+he (תגביר|תגבירי|הגבר|הגבירי|תעלה|תעלי|תרים|תרימי) [קצת] [את] (הצלצול|הצלצולים|עוצמת הצלצול)
+-> stream=alarm
+en (raise|increase|turn up) [the|my] alarm (volume|sound)
+he (תגביר|תגבירי|הגבר|הגבירי|תעלה|תעלי|תרים|תרימי) [קצת] [את] (עוצמת השעון המעורר|עוצמת ההשכמה)
+-> stream=notification
+en (raise|increase|turn up) [the|my] (notification|notifications) (volume|sound)
+he (תגביר|תגבירי|הגבר|הגבירי|תעלה|תעלי|תרים|תרימי) [קצת] [את] (ההתראות|עוצמת ההתראות|צליל ההתראות)
+->
 he (תגביר|תגבירי|הגבר|הגבירי) הרבה
 en (sound|music) (up|louder)
 en more (volume|sound)
@@ -76,6 +94,18 @@ he (תחזק|תחזקי|חזק|חזקי) [קצת] [את] (הווליום|הול�
 he (לא שומעים|אני לא שומע|אני לא שומעת|חלש מדי|זה חלש מדי)
 
 [volume_down]
+he (תדבר|תדברי|דבר|דברי) (חלש יותר|יותר חלש|בשקט יותר|יותר בשקט|בשקט)
+en (speak|talk) (quieter|softer|more quietly)
+-> stream=ring
+en (lower|reduce|decrease|turn down) [the|my] (ringtone|ringer|ring) (volume|sound)
+he (תנמיך|תנמיכי|הנמך|הנמיכי|תוריד|תורידי|תחליש|תחלישי) [קצת] [את] (הצלצול|הצלצולים|עוצמת הצלצול)
+-> stream=alarm
+en (lower|reduce|decrease|turn down) [the|my] alarm (volume|sound)
+he (תנמיך|תנמיכי|הנמך|הנמיכי|תוריד|תורידי|תחליש|תחלישי) [קצת] [את] (עוצמת השעון המעורר|עוצמת ההשכמה)
+-> stream=notification
+en (lower|reduce|decrease|turn down) [the|my] (notification|notifications) (volume|sound)
+he (תנמיך|תנמיכי|הנמך|הנמיכי|תחליש|תחלישי) [קצת] [את] (ההתראות|עוצמת ההתראות|צליל ההתראות)
+->
 he (תנמיך|תנמיכי|הנמך|הנמיכי) הרבה
 en volume down (a bit|a little)
 en (sound|music) (down|quieter) [a bit|a little]
