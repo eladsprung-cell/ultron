@@ -168,6 +168,8 @@ he (תראה|תראי|תפתח|תפתחי|הצג|הציגי) [לי] [את] (הא
 he אפליקציות (אחרונות|פתוחות)
 
 [previous_app]
+en open the (last|previous) app
+he (תפתח|תפתחי|פתח|פתחי) [את] האפליקציה (האחרונה|הקודמת)
 en (switch|go|go back|return|switch back) to [the|my] (previous|last|other) app
 en switch app[s]
 he (תחזור|תחזרי|תעבור|תעברי|חזור|חזרי|עבור|עברי) לאפליקציה (הקודמת|האחרונה|השנייה)
@@ -272,6 +274,7 @@ en (clear|empty|erase) [the|my] clipboard
 he (תנקה|תנקי|נקה|נקי|תרוקן|תרוקני|תמחק|תמחקי) [את] (הלוח|לוח ההעתקה|הקליפבורד)
 
 [call_contact]
+he (תתקשר|תתקשרי|התקשר|התקשרי|תחייג|תחייגי|חייג|חייגי) (אל |)ל{contact:name} (ברמקול|על רמקול)
 en (call|phone|dial|ring) {contact:name}
 en (make a|make|place a) (call|phone call) to {contact:name}
 en give {contact:name} a call
@@ -342,6 +345,8 @@ he מה מצב האחסון
 he כמה (מקום|אחסון|זיכרון) (פנוי|נשאר) (יש|יש לי|נשאר לי|לי) [בטלפון]
 
 [connection_status]
+en am i connected to [the] wifi
+he (אני|האם אני|הטלפון) (מחובר|מחוברת) ל(וויי פיי|וויפי|וואי פיי|wifi|רשת)
 en am i (online|connected|connected to the internet|offline)
 en (is there|do i have) (internet|an internet connection|a connection|wifi)
 en (check|check my|whats my) (internet|connection|internet connection)
@@ -350,6 +355,9 @@ he (אני|האם אני|הטלפון) (מחובר|מחוברת) לאינטרנ�
 he מה מצב (האינטרנט|החיבור|הרשת)
 
 [device_info]
+en (what|which) phone do i have
+en (whats|what is) my phone model
+en (which|what) [version of] android is this
 en (what phone|which phone|what device) is this
 en (what|which) android version (do i have|is this|am i on)
 he (איזה טלפון|איזה מכשיר|איזה דגם) (זה|יש לי)

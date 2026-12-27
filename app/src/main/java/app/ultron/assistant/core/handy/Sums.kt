@@ -13,7 +13,9 @@ object Sums {
         """divided by|חלקי|מחולק ב|÷""" to "/", """multiplied by|times|כפול|×""" to "*", """to the power of|בחזקת""" to "^",
         """(?:the )?square root of|(?:השורש|שורש)(?: הריבועי| ריבועי)?(?: של)?|√""" to "√", """plus|ועוד|פלוס""" to "+", """minus|less|פחות|מינוס""" to "-",
     ).map { (words, sign) -> Regex("(?<![\\p{L}])(?:$words)(?![\\p{L}])" + if (sign == "*") "|(?<=\\d ?)x(?= ?\\d)" else "", RegexOption.IGNORE_CASE) to sign }
-    private val ASK = Regex("""^\s*(?:what'?s|what is|how much is|calculate|work out|כמה זה|כמה הם|כמה עושה|כמה יוצא|תחשב לי|תחשבי לי|תחשב|תחשבי|חשב|חשבי|מה זה|מה|מהו)\s+""", RegexOption.IGNORE_CASE)
+    private val ASK = Regex("""^\s*(?:what'?s|what is|how much is|how tall is|how long is|how heavy is|how far is|calculate|work out|כמה זה|כמה הם|כמה עושה|כמה יוצא|תחשב לי|תחשבי לי|תחשב|תחשבי|חשב|חשבי|מה זה|מה|מהו)\s+""", RegexOption.IGNORE_CASE)
+    /** "5 feet 10 in cm". */
+    private val FEET = Regex("""([\d.]+|\p{L}+) (?:feet|foot|ft|רגל) (?:and |ו-?)?([\d.]+|\p{L}+)(?: inches| inch| אינץ'?)? (?:in|to|into|ב) ?(\p{L}+)""", RegexOption.IGNORE_CASE)
     private val PART = Regex("""\s*([-+*/^()√]|[^-+*/^()√]+)""")
 
     /** The value of "15 times 7" or "(3 + 4) * 2". Null when it is not a sum. */
@@ -70,6 +72,11 @@ object Sums {
         val inWords = WORDS.any { it.first.containsMatchIn(rest) }
         if ((asked != null || inWords) && value(rest) != null) return ActionCall("calculate", mapOf("expression" to rest.trim())).also { it.said = text }
         perOne(rest.trim().trimEnd('?', '.'), asked != null)?.let { return it.also { call -> call.said = text } }
+        FEET.matchEntire(rest.trim().trimEnd('?', '.'))?.let { height ->
+            val (feet, inches, to) = height.destructured
+            val whole = (parseNumber(feet.lowercase().split(' ')) ?: return null) + (parseNumber(inches.lowercase().split(' ')) ?: return null) / 12
+            if (Units.find(to)?.kind == UnitKind.LENGTH) return ActionCall("unit_convert", mapOf("amount" to whole, "from" to "feet", "to" to to)).also { it.said = text }
+        }
         val unit = CONVERT.matchEntire(rest.trim().trimEnd('?', '.')) ?: return null
         val amount = unit.groupValues[1].let { parseNumber(it.lowercase().split(' ')) } ?: return null
         val from = Units.find(unit.groupValues[2]); val to = Units.find(unit.groupValues[3])

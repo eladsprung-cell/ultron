@@ -1,0 +1,247 @@
+# Times, numbers, words and small things of luck that are worked out on the phone. The answers are in WonderActions.kt.
+let give = (תגיד|תגידי|ספר|ספרי|תספר|תספרי|תן|תני|יש לך)
+let choose = (תבחר|תבחרי|תגריל|תגרילי|תן לי|תני לי)
+
+[time_from_now]
+en what time (will it be|is it|will it be in|is it going to be) in {seconds:duration}
+en what time will it be {seconds:duration} from now
+he (מה|איזו|איזה) [תהיה] [ה]שעה [תהיה] (בעוד|עוד) {seconds:duration}
+
+[time_left]
+en how (long|much time) [is there|is left|left] (until|till|to) {date:when}
+he כמה זמן [יש|נשאר|נותר] [לי] (עד |עד ל|ל){date:when}
+-> unit=hours
+en how many hours [are there|are left|left] (until|till|to) {date:when}
+he כמה שעות [יש|נשארו|נשאר|נותרו] [לי] (עד |עד ל|ל){date:when}
+-> unit=minutes
+en how many minutes [are there|are left|left] (until|till|to) {date:when}
+he כמה דקות [יש|נשארו|נשאר|נותרו] [לי] (עד |עד ל|ל){date:when}
+-> unit=weeks
+en how many weeks [are there|are left|left] (until|till|to) {date:when}
+he כמה שבועות [יש|נשארו|נשאר|נותרו] [לי] (עד |עד ל|ל){date:when}
+
+[time_between]
+en how (long|many hours|much time) [is it|are there|is there] (from|between) {from:text} (to|and|until|till) {to:text}
+he כמה (זמן|שעות) [יש] בין {from:text} (ל|לבין ){to:text}
+he כמה (זמן|שעות) [יש] מ{from:text} עד {to:text}
+
+[time_difference]
+en (whats|what is) the time difference between {from:text} and {to:text}
+en (whats|what is) the time difference (with|to) {from:text}
+he (מה|כמה) הפרש השעות (בין |של |מ){from:text} (ל|לבין ){to:text}
+he (מה|כמה) הפרש השעות (עם|מול) {from:text}
+
+[date_part]
+-> what=month
+en (what|which) month (is it|is this|are we in) [now]
+en (whats|what is) the [current] month
+he (איזה|באיזה|מה) (חודש|החודש) [זה] [אנחנו] [עכשיו|היום|נמצאים]
+-> what=year
+en (what|which) year (is it|is this|are we in) [now]
+en (whats|what is) the [current] year
+he (איזו|איזה|באיזו|באיזה) שנה [זאת|זו] [אנחנו] [עכשיו|היום|נמצאים]
+-> what=season
+en (what|which) season (is it|is this|are we in) [now]
+he (איזו|איזה|באיזו|באיזה) עונה [זאת|זו] [אנחנו] [עכשיו|היום|נמצאים]
+
+[average_of]
+en (whats|what is|calculate|work out) the average of {numbers:text}
+en average of {numbers:text}
+he (מה|מהו|תחשב|תחשבי) [את] הממוצע (של|בין) {numbers:text}
+he ממוצע של {numbers:text}
+
+[prime_check]
+en is {number:number} [a] prime [number]
+he (האם|) {number:number} [הוא|זה] [מספר] ראשוני
+
+[factorial_of]
+en (whats|what is|) {number:number} factorial
+en (whats|what is) the factorial of {number:number}
+he (כמה זה|מה זה|) {number:number} עצרת
+
+[fraction_of]
+-> parts=2
+en (whats|what is|how much is) half of {amount:number}
+en half of {amount:number}
+he (כמה זה|מה זה|) (חצי|מחצית) מ{amount:number}
+he (כמה זה|מה זה|) (חצי|מחצית) של {amount:number}
+-> parts=3
+en (whats|what is|how much is) (a|one|) third of {amount:number}
+he (כמה זה|מה זה|) שליש (מ|של ){amount:number}
+-> parts=4
+en (whats|what is|how much is) (a|one|) quarter of {amount:number}
+he (כמה זה|מה זה|) רבע (מ|של ){amount:number}
+-> parts=5
+en (whats|what is|how much is) (a|one|) fifth of {amount:number}
+he (כמה זה|מה זה|) חמישית (מ|של ){amount:number}
+-> parts=10
+en (whats|what is|how much is) (a|one|) tenth of {amount:number}
+he (כמה זה|מה זה|) עשירית (מ|של ){amount:number}
+
+[percent_is]
+en what percent[age] is {part:number} (of|out of) {whole:number}
+en what percent[age] of {whole:number} is {part:number}
+en {part:number} is what percent[age] of {whole:number}
+he (כמה אחוז|כמה אחוזים|איזה אחוז) (זה|הם|הוא|) {part:number} מתוך {whole:number}
+he (כמה|מה) (זה|) {part:number} מתוך {whole:number} באחוזים
+
+[vat]
+-> remove=false
+en (whats|what is|how much is|) {amount:number} [shekels] (plus|with|and) (vat|the vat)
+en add vat to {amount:number}
+he (כמה זה|כמה יוצא|) {amount:number} [שקל|שקלים|שח] (ועוד מעמ|פלוס מעמ|עם מעמ|כולל מעמ)
+he (תוסיף|תוסיפי) מעמ ל{amount:number}
+-> remove=true
+en (whats|what is|how much is|) {amount:number} [shekels] (without|before|minus) (vat|the vat)
+en remove vat from {amount:number}
+he (כמה זה|כמה יוצא|) {amount:number} [שקל|שקלים|שח] (בלי מעמ|לפני מעמ|פחות מעמ|ללא מעמ)
+he (תוריד|תורידי) מעמ מ{amount:number}
+
+[word_play]
+-> what=gematria
+en (whats|what is) the gematria of {text:text}
+en gematria of {text:text}
+he (מה|כמה|מהי|) [זה] הגימטריה של {text:text}
+he גימטריה של {text:text}
+he (כמה|מה) זה {text:text} בגימטריה
+-> what=morse
+en (how do you say|how do i say|whats|what is|say|write) {text:text} in morse [code]
+en {text:text} in morse code
+he (איך אומרים|איך כותבים|תגיד|תגידי|תכתוב|תכתבי|מה זה) {text:text} (במורס|בקוד מורס)
+-> what=backwards
+en (say|write|spell) {text:text} backwards
+en (reverse|flip) the (word|words) {text:text}
+he (תהפוך|תהפכי|הפוך) את (המילה|המילים) {text:text}
+he (תגיד|תגידי|תכתוב|תכתבי) {text:text} (הפוך|מהסוף להתחלה)
+-> what=count
+en how many letters (are|are there) in [the word] {text:text}
+en how many letters does {text:text} have
+he כמה אותיות יש ב(מילה|שם) {text:text}
+
+[opposite_of]
+en (whats|what is) the opposite of {word:text}
+en opposite of {word:text}
+he (מה|מהו) (ההפך|ההיפך|ההפוך) של {word:text}
+he מה (ההפך|ההיפך) מ{word:text}
+he (הפך|היפך|ההפך|ההיפך) של {word:text}
+
+[animal_sound]
+en (what sound|what noise) does (a|an|the|) {animal:text} make
+en what does (a|an|the) {animal:text} say
+en (make|do) (the sound of|a sound like) (a|an|the|) {animal:text}
+he (איזה קול|איזה רעש|מה הקול ש) (עושה|משמיע|משמיעה) {animal:text}
+he (איך|מה) (עושה|עושים) (פרה|כלב|חתול|כבשה|ברווז|תרנגול|תרנגולת|סוס|חמור|חזיר|צפרדע|אריה|דבורה|נחש|ינשוף|ציפור|עכבר|זאב|עז|עורב)
+->
+en (make|do) an animal (sound|noise)
+he (תעשה|תעשי) (קול|רעש) של חיה
+
+[fun_pick]
+-> what=proverb
+en (tell|give) me [a|another] (proverb|saying|quote)
+en (another|a) proverb
+he <give> [לי] [עוד] (פתגם|אמרה|ציטוט|משפט חכם)
+he עוד (פתגם|ציטוט)
+-> what=twister
+en (tell|give) me [a|another] tongue twister
+en [a|another] tongue twister
+he <give> [לי] [עוד] (שובר שיניים|שוברת שיניים|משפט קשה להגייה|משפט שקשה להגיד)
+-> what=rather
+en [play|ask me] would you rather
+en (give|ask) me a would you rather [question]
+he (מה היית מעדיף|מה היית מעדיפה|מה עדיף|מה יותר טוב)
+he <give> [לי] שאלת מה (עדיף|היית מעדיף)
+-> what=ask
+en ask me (a question|something|something interesting)
+en give me a conversation starter
+he (תשאל|תשאלי|שאל|שאלי) אותי (שאלה|משהו|שאלה מעניינת)
+he <give> [לי] נושא לשיחה
+-> what=meal
+en what (should|can|do) (i|we) (eat|cook|make for dinner|make for lunch|have for dinner|have for lunch) [today|tonight]
+en give me (a|an) (dinner idea|lunch idea|meal idea|idea for dinner|idea for lunch|food idea)
+he מה (לאכול|לבשל|להכין לאכול|כדאי לאכול|כדאי לבשל|נאכל|לבשל היום|להכין לארוחת ערב|להכין לצהריים) [היום|הערב]
+he <give> [לי] רעיון (לארוחה|לארוחת ערב|לארוחת צהריים|לאוכל|לבישול)
+-> what=todo
+en what should (i|we) do [today|tonight|now]
+en give me (something|an idea of something) to do
+he מה (לעשות|כדאי לעשות|אפשר לעשות) [היום|הערב|עכשיו]
+he <give> [לי] (רעיון|משהו) (למה לעשות|לעשות)
+-> what=pet
+en (give me|suggest) a name for (a|my) (pet|dog|cat|puppy|kitten)
+he <give> [לי] שם ל(כלב|כלבה|חתול|חתולה|חיית מחמד|גור)
+-> what=magic
+en [magic] (yes or no|eight ball|8 ball)
+en magic (8|eight) ball {_question:text}
+en yes or no {_question:text}
+he כן או לא
+he כן או לא {_question:text}
+
+[color_pick]
+en (pick|choose|give me) a [random] (color|colour)
+en random (color|colour)
+he <choose> צבע [אקראי]
+he צבע אקראי
+
+[team_split]
+en (split|divide) us into {teams:number} (teams|groups) {names:text}
+en (split|divide) {names:text} into {teams:number} (teams|groups)
+en (make|create) {teams:number} (teams|groups) (from|of|with|out of) {names:text}
+he (תחלק|תחלקי|חלק|חלקי) אותנו ל{teams:number} (קבוצות|צוותים) {names:text}
+he (תחלק|תחלקי|חלק|חלקי) את {names:text} ל{teams:number} (קבוצות|צוותים)
+he (תעשה|תעשי) {teams:number} (קבוצות|צוותים) (מ|עם |של ){names:text}
+
+[country_list]
+-> how=count
+en how many countries (are|are there) in [the world|] {continent:text}
+he כמה (מדינות|ארצות) יש ב{continent:text}
+en how many countries (are|are there) (in the world|on earth)
+he כמה (מדינות|ארצות) יש בעולם
+-> how=list
+en (what|which) countries are in {continent:text}
+en (list|name) [all] the countries (in|of) {continent:text}
+he (אילו|איזה|איזו|מה) (מדינות|ארצות) יש ב{continent:text}
+-> how=one
+en (name|give me|tell me|pick|choose) a [random] country in {continent:text}
+en (name|give me|tell me|pick|choose) a [random] country
+he <choose> מדינה [אקראית]
+he <choose> מדינה [אקראית] ב{continent:text}
+he (תגיד|תגידי) [לי] מדינה ב{continent:text}
+
+[count_aloud]
+-> down=false
+en count [up] to {number:number}
+en count from (1|one) to {number:number}
+he (תספור|תספרי|ספור|ספרי) (עד |מ1 עד |מאחת עד ){number:number}
+-> down=true
+en count down from {number:number}
+en countdown from {number:number}
+he (תספור|תספרי|ספור|ספרי) (לאחור|אחורה) מ{number:number}
+
+[alphabet_say]
+-> language=en
+en (say|recite|tell me|sing) the [english] alphabet
+en say the abc
+he (תגיד|תגידי|תשיר|תשירי) [את] (האלפבית האנגלי|האותיות באנגלית|ה abc|האיי בי סי)
+-> language=he
+en (say|recite|tell me) the hebrew alphabet
+he (תגיד|תגידי|תשיר|תשירי) [את] (האלף בית|האלפבית|האלף בית בעברית|האותיות בעברית)
+
+[phone_check]
+-> what=wifi
+en is [the|my] wifi (on|off|turned on|enabled)
+he (האם|) (הוויי פיי|הווי פי|הוויפי|הווייפיי|הוואי פיי|ה wifi|הwifi|wifi) (דלוק|פועל|מופעל|כבוי|עובד)
+-> what=bluetooth
+en is [the|my] bluetooth (on|off|turned on|enabled)
+he (האם|) (הבלוטוס|הבלוטות|בלוטוס|בלוטות) (דלוק|פועל|מופעל|כבוי|עובד)
+-> what=flashlight
+en is the (flashlight|torch) (on|off|turned on)
+he (האם|) הפנס (דלוק|פועל|מופעל)
+-> what=brightness
+en (whats|what is|how high is) the [screen] brightness [level]
+he (מה|מהי|כמה) (הבהירות|בהירות המסך|הבהירות של המסך) [עכשיו]
+
+[age_exact]
+en how old (am i|are you|is he|is she|is someone|would i be) if (i was|you were|he was|she was|they were|) born (on|in) {date:when}
+en i was born on {date:when} how old am i
+he (בן|בת) (כמה|כמה אני|כמה הוא|כמה היא) אם (נולדתי|הוא נולד|היא נולדה|נולד|נולדה) [ב]{date:when}
+he נולדתי ב{date:when} (בן|בת) כמה אני
+he כמה ימים אני חי אם נולדתי ב{date:when}

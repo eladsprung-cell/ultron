@@ -5,6 +5,9 @@ let play = (תנגן|תנגני|נגן|נגני|תשמיע|תשמיעי|תפעי
 let go = (נווט|נווטי|תנווט|תנווטי|לנווט|קח אותי|קחי אותי|תיקח אותי|תיקחי אותי)
 
 [weather]
+en (whats|what is) the temperature [outside|now|today]
+en (whats the|what is the|) temperature in {city:text}
+he (כמה מעלות|מה הטמפרטורה) [יש] ב{city:text}
 -> day=מחר
 he (מה|איך) [יהיה] (מזג האוויר|מזג אוויר) מחר ב{city:text}
 he (מה|איך) [יהיה] (מזג האוויר|מזג אוויר) ב{city:text} מחר
@@ -40,6 +43,8 @@ he (מה|איך) [יהיה] (מזג האוויר|מזג אוויר) בסוף ה�
 en (whats|what is|how is|hows|what will) the weather [be] [like] (this|on the|at the) weekend
 
 [news]
+he מה החדשות [היום]
+he (ספר|ספרי|תספר|תספרי) לי [מה] [ה]חדשות
 en (whats|what is) (new|in the news|happening) [today]
 en (read|tell|give|show) [me] [the] (news|headlines|latest news)
 en [the] (news|headlines|latest news)
@@ -49,6 +54,11 @@ he [תקרא|תקראי|תגיד|תגידי|תראה|תראי] [לי] [את] (ה
 he חדשות על {topic:text}
 
 [currency]
+-> from=EUR
+en (how much is|whats|what is) (the|a|one) euro [worth|in shekels]
+-> from=USD
+en (how much is|whats|what is) (the|a|one) dollar [worth|in shekels]
+->
 en convert {amount:number} {from:text} to {to:text}
 en (whats|what is|how much is) {amount:number} {from:text} in {to:text}
 en {amount:number} {from:text} (in|to) {to:text}
@@ -136,6 +146,13 @@ he מה (התוכניות|התכניות) שלי [היום|להיום]
 he מה (התוכניות|התכניות) שלי (מחר|למחר)
 
 [calendar_add]
+-> title=פגישה
+he <put> [לי] (פגישה|ישיבה) {time:when}
+-> title=Meeting
+en (add|schedule|set up) a meeting (for|on|at|) {time:when}
+->
+en (add|schedule) [a|an] {title:text} appointment (for|on|at|) {time:when}
+en (add|schedule) (a|an) {title:text} (for|on|at) {time:when}
 en (add|put|schedule) {title:text} (to|in|on) my calendar [on|for|at] {time:when}
 en (add|put) (to|in) my calendar {title:text} (on|for|at) {time:when}
 en schedule (a meeting|an event) (called|named) {title:text} for {time:when}
@@ -162,6 +179,7 @@ he (מחק|מחקי|תמחק|תמחקי|בטל|בטלי|תבטל|תבטלי) א�
 he (מחק|מחקי|תמחק|תמחקי|תוריד|תורידי) [את] {event:text} מהיומן
 
 [music_play]
+he (תמשיך|תמשיכי) [לנגן|את המוזיקה|את השיר]
 he <play> [לי] שיר
 ->
 he (המשך|המשיכי|תמשיך|תמשיכי) מוזיקה
@@ -179,6 +197,7 @@ en (pause|stop) [the] (music|song|playback)
 he (עצור|עצרי|תעצור|תעצרי|תפסיק|תפסיקי|הפסק|הפסיקי|תשהה) [את] (המוזיקה|השיר|הנגינה|המנגינה)
 
 [music_next]
+he (תעבור|תעברי|תחליף|תחליפי|תקפיץ) שיר
 en (next|skip) (song|track)
 en (skip|skip this) [song|track]
 en play the next (song|track)
@@ -187,6 +206,7 @@ he (דלג|דלגי|תדלג|תדלגי|דלגו) [על] (השיר|השיר הז
 he <play> [את] (השיר הבא|שיר הבא)
 
 [music_previous]
+he (תחזור|תחזרי|חזור|חזרי) שיר
 en (previous|last) (song|track)
 en (play|go back to) the previous (song|track)
 he (השיר הקודם|שיר קודם|תחזור לשיר הקודם|תחזרי לשיר הקודם|חזור לשיר הקודם)

@@ -2,6 +2,11 @@
 let give = (תגיד|תגידי|ספר|ספרי|תספר|תספרי|תן|תני|יש לך)
 
 [country_fact]
+-> what=continent
+en where is {place:text}
+en is {place:text} in (europe|asia|africa|north america|south america)
+he איפה (נמצאת|נמצא) {place:text}
+he (האם|) {place:text} (נמצאת|נמצא) ב(אירופה|אסיה|אפריקה|אמריקה)
 -> what=capital
 en (whats|what is|tell me|name) the capital [city] of {place:text}
 en [the] capital [city] of {place:text}
@@ -21,6 +26,16 @@ he מה (השפה|השפה הרשמית) (של |ב){place:text}
 en (what|which) continent is {place:text} [in|on]
 en (on|in) (what|which) continent is {place:text}
 he (באיזו|באיזה) יבשת (נמצאת|נמצא|זה) {place:text}
+-> what=continent
+en where is {place:text} [located] (on the map|in the world)
+en which continent does {place:text} belong to
+he (באיזו|איזו|איזה|באיזה) יבשת {place:text} [נמצאת|נמצא]
+-> what=flag
+en (whats|what is|show me|show) the flag of {place:text}
+en [the] flag of {place:text}
+en what does the flag of {place:text} look like
+he (מה|מהו|תראה לי את|תראי לי את|איך נראה) הדגל של {place:text}
+he (הדגל של|דגל) {place:text}
 -> what=dialing
 en (whats|what is) the (dialing code|country code|calling code|phone code|area code) (of|for) {place:text}
 he מה (הקידומת|קוד החיוג|הקידומת הבינלאומית) (של |ל){place:text}
@@ -32,6 +47,102 @@ he {city:text} (היא|זאת|זו) (הבירה|בירה|עיר הבירה) של
 he של איזו מדינה הבירה {city:text}
 
 [general_fact]
+-> what=seven_wonders
+en (what are|name) the seven wonders [of the world|of the ancient world]
+he (מה הם|מהם|מה) שבעת פלאי (תבל|עולם|העולם) [העתיק]
+-> what=water_formula
+en (whats|what is) (h2o|the formula of water|the chemical formula of water)
+he מה זה h2o
+he מה הנוסחה [הכימית] של מים
+-> what=football_players
+en how many players (are|are there|) (in|on) a (football|soccer) team
+he כמה (שחקנים|שחקניות) [יש] (בקבוצת|בקבוצה של) כדורגל
+-> what=basketball_players
+en how many players (are|are there|) (in|on) a basketball team
+he כמה (שחקנים|שחקניות) [יש] (בקבוצת|בקבוצה של) כדורסל
+-> what=volleyball_players
+en how many players (are|are there|) (in|on) a volleyball team
+he כמה (שחקנים|שחקניות) [יש] (בקבוצת|בקבוצה של) כדורעף
+-> what=football_length
+en how long is a (football|soccer) (match|game)
+he כמה (זמן|דקות) [יש|נמשך|אורך] [ב]משחק כדורגל
+-> what=basketball_length
+en how long is a basketball (match|game)
+he כמה (זמן|דקות) [יש|נמשך|אורך] [ב]משחק כדורסל
+-> what=marathon
+en how long is a marathon
+en how many kilometers (is|are in) a marathon
+he (כמה|מה) (קילומטרים יש במרתון|קילומטר יש במרתון|אורך המרתון|אורך של מרתון)
+-> what=romeo
+en who wrote romeo and juliet
+he מי כתב את רומיאו ויוליה
+-> what=hamlet
+en who wrote hamlet
+he מי כתב את המלט
+-> what=hatikvah
+en who wrote (hatikvah|hatikva|the israeli anthem)
+he מי כתב את (התקווה|המנון ישראל|ההמנון)
+-> what=mona_lisa
+en who painted the mona lisa
+he מי צייר את המונה ליזה
+-> what=little_prince
+en who wrote the little prince
+he מי כתב את הנסיך הקטן
+-> what=harry_potter
+en who wrote harry potter
+he מי (כתב|כתבה) את הארי פוטר
+-> what=herzl
+en who was (herzl|theodor herzl)
+he מי (היה|זה) [בנימין זאב] הרצל
+he מי היה חוזה המדינה
+-> what=first_pm
+en who was the first prime minister of israel
+he מי היה ראש הממשלה הראשון [של ישראל]
+-> what=telephone
+en who invented the (telephone|phone)
+he מי המציא את הטלפון
+-> what=months_31
+en (which|what) months have (31|thirty one) days
+he (באילו|אילו|באיזה) חודשים יש [בהם] (31|שלושים ואחד) (ימים|יום)
+-> what=year_weeks
+en how many weeks (are|are there) in a year
+en how many weeks in a year
+he כמה שבועות [יש] בשנה
+-> what=leap_days
+en how many days (are|are there|) in a leap year
+he כמה ימים [יש] בשנה מעוברת
+-> what=pasta
+en how long (do i|do you|should i|to) (boil|cook) (pasta|spaghetti)
+he כמה (זמן|דקות) (מבשלים|לבשל) (פסטה|ספגטי)
+-> what=rice
+en how long (do i|do you|should i|to) (boil|cook) rice
+he כמה (זמן|דקות) (מבשלים|לבשל) אורז
+-> what=chicken_heat
+en (whats|what is) the safe temperature (for|of) chicken
+en when is chicken (done|ready|cooked)
+he (מתי|איך יודעים מתי|איך יודעים ש) [ה]עוף מוכן
+he באיזו טמפרטורה [ה]עוף מוכן
+-> what=cake_heat
+en (at|) what temperature (do i|do you|should i|to) bake a cake [at]
+he (באיזו טמפרטורה|בכמה מעלות) אופים [עוגה|עוגות]
+-> what=vat_rate
+en (whats|what is|how much is) [the] vat [in israel]
+he (מה|כמה) [זה] (המעמ|שיעור המעמ|אחוז המעמ|מעמ) [היום|בישראל]
+-> what=ultron_film
+en (are you|who is) (ultron from marvel|ultron from the avengers|the ultron from the movie|the ultron from the film)
+he (אתה|מי זה) (אולטרון מהסרט|אולטרון של מארוול|אולטרון מהנוקמים|אולטרון ממארוול)
+-> what=nis_coins
+en what coins (are|are there) in israel
+he (אילו|איזה) מטבעות יש (בישראל|בארץ)
+-> what=chess_pieces
+en how many pieces (are|are there) in chess
+he כמה כלים יש (בשחמט|בשח)
+-> what=piano_keys
+en how many keys (does a piano have|are on a piano|are there on a piano)
+he כמה קלידים יש (בפסנתר|לפסנתר)
+-> what=guitar_strings
+en how many strings (does a guitar have|are on a guitar|are there on a guitar)
+he כמה מיתרים יש (בגיטרה|לגיטרה)
 -> what=tallest_mountain
 en (whats|what is|which is) the (tallest|highest) mountain [in the world|on earth]
 he (מה|מהו|איזה) ההר (הכי גבוה|הגבוה ביותר|הגבוה) [בעולם]
@@ -303,6 +414,51 @@ he <give> [לי] (מוטיבציה|קצת מוטיבציה|השראה|משפט �
 he (תעודד|תעודדי|תן השראה ל|תדרבן|תדרבני) אותי
 
 [small_talk]
+-> what=here
+en (can you hear me|are you there|do you hear me|are you listening)
+he (אתה שומע אותי|את שומעת אותי|אתה שם|את שם|אתה שומע|אתה מקשיב|הלו|אתה פה|אתה כאן)
+-> what=praise
+en (good job|well done|nice work|great job|youre smart|you are smart|youre the best|you are the best|youre awesome|you are awesome|good boy|nice one|youre funny|you are funny)
+he (כל הכבוד|יפה מאוד|עבודה טובה|אתה חכם|את חכמה|אתה אלוף|את אלופה|אתה גאון|את גאונה|אתה מלך|אתה תותח|אתה הכי טוב|אתה מצחיק|אתה נהדר|אתה מדהים|כל הכבוד לך)
+-> what=insult
+en (youre stupid|you are stupid|youre dumb|you are dumb|youre useless|you are useless|bad job|you suck)
+he (אתה טיפש|את טיפשה|אתה מטומטם|אתה גרוע|אתה דפוק|אתה חסר תועלת|אתה לא מבין כלום|אתה לא שווה כלום)
+-> what=birthday
+en happy birthday
+he (יום הולדת שמח|מזל טוב)
+-> what=my_birthday
+en (its my birthday|today is my birthday|its my birthday today)
+he (יש לי [היום] יום הולדת|היום יום ההולדת שלי|יש לי יום הולדת היום|היום יש לי יום הולדת)
+-> what=holiday
+en (happy holidays|happy holiday|merry christmas|happy hanukkah|happy passover|happy purim)
+he (חג שמח|מועדים לשמחה|חנוכה שמח|פורים שמח|פסח שמח|חג חנוכה שמח)
+-> what=shabbat
+en (shabbat shalom|good shabbos)
+he שבת שלום
+-> what=week
+en have a [good|great] week
+he שבוע טוב
+-> what=new_year
+en happy new year
+he (שנה טובה|שנה אזרחית טובה|חתימה טובה|גמר חתימה טובה)
+-> what=appetite
+en (bon appetit|enjoy your meal)
+he (בתאבון|בתיאבון)
+-> what=bless
+en bless you
+he (לבריאות|תהיה בריא)
+-> what=hungry
+en (im hungry|i am hungry)
+he (אני רעב|אני רעבה|אנחנו רעבים)
+-> what=tired
+en (im tired|i am tired|im sleepy)
+he (אני עייף|אני עייפה|אני גמור|אני גמורה)
+-> what=awake
+en (i cant sleep|i cannot sleep|i cant fall asleep)
+he (אני לא (מצליח|מצליחה) (להירדם|לישון)|לא (מצליח|מצליחה) (להירדם|לישון)|אני לא נרדם|אני לא נרדמת)
+-> what=relax
+en (breathing exercise|start a breathing exercise|help me relax|help me breathe|help me calm down|i want to relax)
+he (תרגיל נשימה|תרגיל נשימות|תעשה לי תרגיל נשימה|תעזור לי להירגע|תעזרי לי להירגע|תרגיע אותי|תרגיעי אותי|נשימות)
 -> what=hello
 en (hello|hi|hey|hi there|hello there|hey there)
 he (שלום|היי|הי|אהלן|שלום לך|היי לך)

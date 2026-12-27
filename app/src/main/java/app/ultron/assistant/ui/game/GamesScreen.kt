@@ -89,10 +89,10 @@ fun GamesScreen(onBack: () -> Unit, viewModel: GamesViewModel = hiltViewModel())
         val now = game
         val words = now?.last ?: said
         if (now != null || words != null || busy) Panel {
-            if (now != null) SectionTitle(when (now.kind) { GameKind.TRIVIA -> R.string.game_trivia; GameKind.TRUTH_OR_DARE -> R.string.game_dare; else -> R.string.game_twenty })
+            if (now != null) SectionTitle(when (now.kind) { GameKind.TRIVIA -> R.string.game_trivia; GameKind.MATH -> R.string.game_math; GameKind.CAPITALS -> R.string.game_capitals; GameKind.NUMBER -> R.string.game_number; GameKind.TRUTH_OR_DARE -> R.string.game_dare; else -> R.string.game_twenty })
             Text(if (busy) stringResource(R.string.game_busy) else words?.inLanguage(language).orEmpty(), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.titleMedium)
             if (now != null) {
-                if (now.kind == GameKind.TRIVIA) Hint(now.players.joinToString(" · ") { "${it.name.ifEmpty { "★" }} ${it.score}" })
+                if (now.kind.quiz) Hint(now.players.joinToString(" · ") { "${it.name.ifEmpty { "★" }} ${it.score}" })
                 if (now.kind == GameKind.TRUTH_OR_DARE) {
                     BigButton(R.string.game_truth) { viewModel.answer("truth") }
                     BigButton(R.string.game_dare_one) { viewModel.answer("dare") }
@@ -102,9 +102,9 @@ fun GamesScreen(onBack: () -> Unit, viewModel: GamesViewModel = hiltViewModel())
                     BigButton(R.string.game_no) { viewModel.answer("no") }
                     BigButton(R.string.game_unsure) { viewModel.answer("not sure") }
                 } else {
-                    OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(if (now.kind == GameKind.TRIVIA) R.string.game_answer else R.string.game_question)) }, singleLine = true)
+                    OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(if (now.kind.quiz) R.string.game_answer else if (now.kind == GameKind.NUMBER) R.string.game_guess else R.string.game_question)) }, singleLine = true)
                     BigButton(R.string.game_send, enabled = text.isNotBlank()) { viewModel.answer(text); text = "" }
-                    BigButton(if (now.kind == GameKind.TRIVIA) R.string.game_skip else R.string.game_give_up) { viewModel.answer(if (now.kind == GameKind.TRIVIA) "skip" else "I give up"); text = "" }
+                    BigButton(if (now.kind.quiz) R.string.game_skip else R.string.game_give_up) { viewModel.answer(if (now.kind.quiz) "skip" else "I give up"); text = "" }
                 }
                 BigButton(R.string.game_speak) { viewModel.speak() }
                 BigButton(R.string.game_end) { viewModel.answer("end the game") }
@@ -117,6 +117,9 @@ fun GamesScreen(onBack: () -> Unit, viewModel: GamesViewModel = hiltViewModel())
             OutlinedTextField(players, { players = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.games_players)) }, singleLine = true)
             Hint(stringResource(R.string.games_players_note))
             BigButton(R.string.game_trivia, enabled = ready) { viewModel.start(GameKind.TRIVIA, Level.FAMILY, players) }
+            BigButton(R.string.game_math, enabled = ready) { viewModel.start(GameKind.MATH, Level.FAMILY, players) }
+            BigButton(R.string.game_capitals, enabled = ready) { viewModel.start(GameKind.CAPITALS, Level.FAMILY, players) }
+            BigButton(R.string.game_number, enabled = ready) { viewModel.start(GameKind.NUMBER, Level.FAMILY, players) }
             BigButton(R.string.game_i_think, enabled = ready) { viewModel.start(GameKind.I_THINK, Level.FAMILY, players) }
             BigButton(R.string.game_you_think, enabled = ready) { viewModel.start(GameKind.YOU_THINK, Level.FAMILY, players) }
             SectionTitle(R.string.game_dare)

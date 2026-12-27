@@ -1,5 +1,7 @@
 package app.ultron.assistant.actions
 
+import android.net.wifi.WifiManager
+import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -79,6 +81,16 @@ class DeviceActions @Inject constructor(
         action("volume_mute", "השתקת המדיה", "Mutes music and videos") { sound.mute(true); done("השתקתי.", "Muted.") },
         action("volume_unmute", "ביטול ההשתקה", "Unmutes music and videos") { sound.mute(false); done("הקול חזר.", "The sound is back.") },
         action("volume_status", "מה עוצמת הקול", "Tells the media volume") { volume(sound.percent()) },
+        action("phone_check", "האם משהו דלוק בטלפון", "Tells if Wi-Fi, Bluetooth or the flashlight is on, or how bright the screen is", text("what", "מה", "wifi, bluetooth, flashlight or brightness")) {
+            fun state(name: LocalizedText, on: Boolean) = done("${name.hebrew} ${if (on) "דלוק" else "כבוי"}.", "${name.english} is ${if (on) "on" else "off"}.")
+            when (it.text("what")) {
+                "wifi" -> state(LocalizedText("ה-Wi-Fi", "Wi-Fi"), context.applicationContext.getSystemService(WifiManager::class.java).isWifiEnabled)
+                "bluetooth" -> context.getSystemService(BluetoothManager::class.java)?.adapter?.let { radio -> state(LocalizedText("הבלוטות'", "Bluetooth"), radio.isEnabled) } ?: failed("אין בלוטות' בטלפון הזה.", "This phone has no Bluetooth.")
+                "flashlight" -> state(LocalizedText("הפנס", "The flashlight"), torch.isOn)
+                "brightness" -> brightness().let { percent -> done("הבהירות היא $percent אחוז.", "The brightness is $percent percent.") }
+                else -> ActionResult.NotUnderstood(LocalizedText("לא הבנתי.", "I did not understand."))
+            }
+        },
         action("brightness_set", "בהירות באחוזים", "Sets the screen brightness", percent, permissions = settingsNeeded, unlock = true) { setBrightness(it.number("percent").toInt()) },
         action("brightness_up", "הגברת הבהירות", "Makes the screen brighter", permissions = settingsNeeded, unlock = true) { setBrightness(brightness() + 20) },
         action("brightness_down", "הפחתת הבהירות", "Makes the screen darker", permissions = settingsNeeded, unlock = true) { setBrightness(brightness() - 20) },

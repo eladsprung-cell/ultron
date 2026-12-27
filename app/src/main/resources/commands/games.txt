@@ -10,6 +10,33 @@ en <play> trivia with {questions:number} questions
 he <nplay> [משחק] טריוויה
 he <nplay> [משחק] טריוויה עם {players:text}
 he <nplay> טריוויה עם {questions:number} שאלות
+-> game=math
+en <play> [a] (math quiz|math game|maths quiz)
+en (quiz|test) me (on|in) (math|maths|multiplication|the times table|times tables)
+en (give|ask) me [a|some] math (question|questions|problem|problems)
+en <play> [a] math quiz with {players:text}
+he <nplay> (חידון|משחק) [ב]חשבון
+he חידון [ב]חשבון
+he (תבחן|תבחני|תשאל|תשאלי) אותי (בחשבון|בלוח הכפל|על לוח הכפל|שאלות בחשבון|שאלה בחשבון)
+he [תן לי|תני לי] (תרגיל|תרגילים|שאלות|שאלה) בחשבון
+he <nplay> חידון חשבון עם {players:text}
+-> game=capitals
+en <play> [a|the] (capitals quiz|capitals game|capital cities quiz)
+en (quiz|test) me (on|in|about) [the] (capitals|capital cities|geography)
+en <play> [a|the] capitals quiz with {players:text}
+he <nplay> (חידון|משחק) (בירות|ערי בירה)
+he חידון (בירות|ערי בירה|גאוגרפיה)
+he (תבחן|תבחני|תשאל|תשאלי) אותי (על בירות|על הבירות|על ערי בירה|בגאוגרפיה)
+he <nplay> חידון (בירות|ערי בירה) עם {players:text}
+-> game=number
+en guess the number
+en <play> guess the number
+en <play> [a|the] number guessing game
+en think of a number [and] (i will|ill|let me) guess [it]
+en think of a number (between 1 and 100|from 1 to 100)
+he <nplay> [משחק] (ניחוש מספר|ניחוש מספרים|נחש את המספר|לנחש מספר)
+he (משחק ניחוש מספר|משחק ניחוש מספרים|נחש את המספר)
+he (תחשוב|תחשבי) על מספר [ואני אנחש|ואנחש|ואני מנחש|ואני מנחשת]
 -> game=truth_or_dare
 en <play> [a game of] truth or dare
 en <play> [a game of] truth or dare with {players:text}

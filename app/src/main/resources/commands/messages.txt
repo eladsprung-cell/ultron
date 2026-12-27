@@ -3,6 +3,10 @@ let tell = (תשלח|תשלחי|שלח|שלחי|לשלוח|תכתוב|תכתבי
 let read = (תקריא|תקריאי|הקרא|הקריאי|תקרא|תקראי|קרא|קראי|להקריא)
 
 [messages_missed]
+he מי (שלח|כתב) לי [הודעה|הודעות]
+he מה ההתראות שלי
+en (whats|what are) my notifications
+en who (texted|messaged|wrote) me
 en read [me] [the] notifications
 en what did i miss
 en (what|any) (new|) (notifications|messages) (do i have|are there|)
@@ -44,6 +48,12 @@ he (תנקה|תנקי|נקה|נקי|תמחק|תמחקי|מחק|תסיר|תסיר
 he (תנקה|תנקי|נקה|נקי|תמחק|תמחקי|מחק|תסיר|תסירי|לנקות) [את] ההתראות (מ|של ){from:name}
 
 [message_send]
+en (send|write) {contact:name} a [text] message (saying|that says|that) {message:text}
+en (text|message|write to) {contact:name}
+-> app=whatsapp
+en whatsapp {contact:name}
+en (send|write) {contact:name} a whatsapp [message] (saying|that says|that) {message:text}
+->
 he <tell> [הודעת|הודעה ב] (וואטסאפ|ווטסאפ|וואצאפ|ווצאפ) ל{contact:name} (שאומר|שאומרת|עם הטקסט) {message:text}
 ->
 en (send|write) [a] [text] message to {contact:name} (saying|that says|that) {message:text}

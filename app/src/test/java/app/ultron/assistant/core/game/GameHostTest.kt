@@ -166,4 +166,25 @@ class GameHostTest {
         assertTrue(read[0].ai)
         assertTrue(GameHost.fits("shakespeare", read[0].answers))
     }
+
+    @Test fun `the quizzes count points and the number game says higher and lower`() {
+        val host = host()
+        host.start(GameKind.MATH, Level.FAMILY, emptyList(), each = 3)
+        repeat(3) {
+            val (a, sign, b) = Regex("""What is (\d+) (plus|minus|times|divided by) (\d+)\?""").find(host.state.value!!.last.english)!!.destructured
+            val value = when (sign) { "plus" -> a.toInt() + b.toInt(); "minus" -> a.toInt() - b.toInt(); "times" -> a.toInt() * b.toInt(); else -> a.toInt() / b.toInt() }
+            assertTrue(host.hear("$value")!!.english.let { said -> it == 2 && "3 out of 3" in said || it < 2 })
+        }
+        assertFalse(host.active)
+        for (code in GameHost.QUIZ_COUNTRIES) assertTrue(code, app.ultron.assistant.core.know.Countries.all.any { it.code == code })
+        host.start(GameKind.CAPITALS, Level.FAMILY, emptyList(), each = 1)
+        val country = Regex("""capital of (.+?)\?""").find(host.state.value!!.last.english)!!.groupValues[1]
+        assertTrue("1 out of 1" in host.hear(app.ultron.assistant.core.know.Countries.find(country)!!.capital.english)!!.english)
+        host.start(GameKind.NUMBER, Level.FAMILY, emptyList())
+        var low = 1; var high = 100
+        while (host.active) {
+            val guess = (low + high) / 2; val said = host.hear("I think $guess")!!.english
+            if (said.startsWith("Higher")) low = guess + 1 else if (said.startsWith("Lower")) high = guess - 1 else assertTrue(said, said.startsWith("Correct"))
+        }
+    }
 }

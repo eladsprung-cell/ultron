@@ -951,6 +951,10 @@
     <string name="games_players">Players</string>
     <string name="games_players_note">Names with commas between them. Empty means one player.</string>
     <string name="game_trivia">Trivia</string>
+    <string name="game_math">Math quiz</string>
+    <string name="game_capitals">Capitals quiz</string>
+    <string name="game_number">Guess the number</string>
+    <string name="game_guess">Your guess</string>
     <string name="game_dare">Truth or Dare</string>
     <string name="game_twenty">20 Questions</string>
     <string name="game_i_think">20 Questions: Ultron thinks of something</string>

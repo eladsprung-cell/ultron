@@ -60,6 +60,7 @@ he (תעלה|תעלי|תרים|תרימי) [את] (הווליום|הוליום|�
 he (תשים|תשימי|שים|שימי) [את] (הווליום|הוליום|ווליום|וליום|העוצמה|עוצמה) (חצי|באמצע|על חצי)
 
 [volume_up]
+he (תגביר|תגבירי|הגבר|הגבירי) הרבה
 en (sound|music) (up|louder)
 en more (volume|sound)
 he (תגביר|תגבירי|הגבר|הגבירי|תעלה|תעלי|העלה|העלי) [קצת] [את] (העוצמה|עוצמה|העצמה|קול)
@@ -75,6 +76,7 @@ he (תחזק|תחזקי|חזק|חזקי) [קצת] [את] (הווליום|הול�
 he (לא שומעים|אני לא שומע|אני לא שומעת|חלש מדי|זה חלש מדי)
 
 [volume_down]
+he (תנמיך|תנמיכי|הנמך|הנמיכי) הרבה
 en volume down (a bit|a little)
 en (sound|music) (down|quieter) [a bit|a little]
 en less (volume|sound)
@@ -175,6 +177,8 @@ he (תשאיר|תשאירי|השאר|השאירי) את המסך (דלוק|דו�
 he (תשים|תשימי|תשנה|תשני) [את] (זמן כיבוי המסך|כיבוי המסך|זמן קצוב למסך) ל{seconds:duration}
 
 [ringer_mode]
+-> mode=normal
+he (תוריד|תורידי|תוציא|תוציאי) (משקט|מרטט|ממצב שקט|ממצב רטט|מהשקט)
 -> mode=silent
 en (mute|silence) the ringer
 en (turn on|switch on|enable|activate|switch to|set to|go to) (silent|silent mode)

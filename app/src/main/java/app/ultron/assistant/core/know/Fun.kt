@@ -25,6 +25,12 @@ class Fun @Inject constructor() {
     fun fact() = pair("fact")
     fun kindWord() = pair("kind")
     fun push() = pair("push")
+    /** Sayings and tongue twisters belong to their language. */
+    fun pick(kind: String): LocalizedText? = when (kind) {
+        "proverb", "twister" -> LocalizedText(next("$kind he")[0], next("$kind en")[0])
+        "rather", "ask", "meal", "todo", "pet", "magic" -> pair(kind)
+        else -> null
+    }
 
     /** The last riddle, until its answer was asked for. */
     @Volatile var open: Riddle? = null
