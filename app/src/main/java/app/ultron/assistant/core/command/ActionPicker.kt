@@ -22,7 +22,7 @@ class ActionPicker @Inject constructor(private val engine: CommandEngine, privat
     }
 
     fun pick(messages: List<String>): List<ActionDefinition> {
-        val all = registry.definitions
+        val all = registry.definitions.filter { it.id !in KNOWN_ANYWAY }
         val scores = HashMap<String, Double>()
         messages.flatMap(::words).toSet().forEach { word ->
             // A word that fits few actions says more than "the" or "on".
@@ -36,6 +36,8 @@ class ActionPicker @Inject constructor(private val engine: CommandEngine, privat
 
     private companion object {
         const val MOST = 20
+        /** Answers for when nobody can be asked. The AI knows all of this itself, and each one would use up part of the free limit. */
+        val KNOWN_ANYWAY = setOf("country_fact", "capital_of", "general_fact", "element_fact", "month_days", "leap_year", "age_from_year", "star_sign", "number_write", "emergency_numbers", "joke_tell", "fun_fact", "riddle_tell", "riddle_answer", "kind_word", "small_talk", "hand_game", "random_letter", "year_left")
         val ALWAYS = setOf("open_app", "timer_start", "alarm_set", "reminder_set", "list_add", "list_read", "memory_remember", "memory_list", "app_task")
     }
 }

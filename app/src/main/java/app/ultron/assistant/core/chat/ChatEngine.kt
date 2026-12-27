@@ -358,6 +358,8 @@ class ChatEngine @Inject constructor(
             return askBrain(question.conversationId, question.text, speak, spoken)
         }
         val pointed = FollowUps.read(text, liveTopic())
+        // The question "what should I write?" gets one answer only.
+        if (topic?.let { it.id == "message_send" && it.arguments["message"] == null } == true) topic = null
         val clear = pointed?.takeIf { it.isNotEmpty() } ?: commands.think { parse(FollowUps.withName(text, liveTopic())) }
         // Gemini understands almost any wording. When it cannot be asked, the phone takes its best guess.
         val guess = if (clear.isEmpty() && pointed == null && !Curses.isInsult(text) && !canAsk()) commands.think { guess(text) } else null
@@ -424,7 +426,8 @@ class ChatEngine @Inject constructor(
             }
             // Only actions that ran at once. A question waits for a person, which says nothing about speed.
             if (result is ActionResult.Done && confirmation == null && actions.find(call.id)?.needsConfirmation == false) Speed.note(Speed.Kind.COMMAND, System.nanoTime() / 1_000_000 - began)
-            if (result is ActionResult.Done) remember(call)
+            val wordless = call.id == "message_send" && call.arguments["message"] == null && result is ActionResult.Failed
+            if (result is ActionResult.Done || wordless) remember(call)
             val plain = result?.let { texts.result(it, language) } ?: Cancelled.inLanguage(language)
             // Only a small thing that went well gets a remark. After a question, an error or something private, the plain words stay alone.
             val reply = if (result is ActionResult.Done && !result.isPrivate && actions.find(call.id)?.needsConfirmation == false && call.id != "personality_set" && !call.id.startsWith("game")) persona.done(call.id, plain, language, mood) else plain
@@ -434,7 +437,7 @@ class ChatEngine @Inject constructor(
             if (result is ActionResult.PermissionsMissing) mutableState.update { it.copy(missing = it.missing + result.permissions) }
             // The timer that should be replaced is still there, so there must not be a second one.
             if (pointed != null && result !is ActionResult.Done) return
-            quiet = quiet && result is ActionResult.Done && TALK_ON.any(call.id::startsWith)
+            quiet = quiet && (wordless || result is ActionResult.Done && TALK_ON.any(call.id::startsWith))
         }
         if (quiet) continueTalk(spoken)
     }
@@ -627,7 +630,7 @@ class ChatEngine @Inject constructor(
         private const val TOPIC_NANOS = 5 * 60_000_000_000L
         private const val CALM_NANOS = 15 * 60_000_000_000L
         /** After these, the microphone disturbs nothing. After a call, music or another app it could. */
-        private val TALK_ON = listOf("game_start", "timer_", "alarm_", "reminder_", "weather", "calendar_", "list_", "current_", "battery_", "flashlight_", "brightness_", "calculate", "percent_of", "unit_convert", "currency", "news", "personality_", "world_time", "days_until")
+        private val TALK_ON = listOf("game_start", "timer_", "alarm_", "reminder_", "weather", "calendar_", "list_", "current_", "battery_", "flashlight_", "brightness_", "calculate", "percent_of", "unit_convert", "currency", "news", "personality_", "world_time", "days_until", "country_", "capital_of", "general_fact", "element_fact", "month_days", "leap_year", "joke_", "fun_fact", "riddle_", "small_talk")
         val PASSING = setOf(BrainError.LIMIT, BrainError.SERVER, BrainError.OFFLINE)
         val NothingToCancel = LocalizedText("אין משהו אחרון שאני יכול לבטל.", "There is nothing recent that I can take back.")
         val OnlyCommands = LocalizedText("במצב ילדים אני עוזר עם טיימר, פנס, שעה, מזג אוויר ועוד קצת.", "In Kids Mode I help with timers, the flashlight, the time, the weather and a few more things.")

@@ -37,7 +37,7 @@ class MathActions @Inject constructor() : ActionGroup {
     override val actions: List<UltronAction> = listOf(
         action("calculate", "מחשבון", "Works out a sum, such as 15 times 7 or (3+4)*2", text("expression", "התרגיל", "The sum")) {
             val value = Sums.value(it.text("expression")) ?: return@action failed("לא הבנתי את התרגיל.", "I did not understand the sum.")
-            if (value.isNaN() || value.isInfinite()) failed("אי אפשר לחלק באפס.", "That cannot be divided by zero.") else both(Sums.show(value))
+            if (value.isNaN() || value.isInfinite()) failed("לתרגיל הזה אין תוצאה. אי אפשר לחלק באפס, ואין שורש למספר שלילי.", "This sum has no answer. Nothing can be divided by zero, and a negative number has no square root.") else both(Sums.show(value))
         },
         action("unit_convert", "המרת יחידות", "Converts length, weight, volume, speed, area, temperature or data size. Not money", number("amount", "כמה", "How much"), text("from", "מ", "From, such as miles"), text("to", "ל", "To, such as km")) {
             val from = Units.find(it.text("from")); val to = Units.find(it.text("to"))

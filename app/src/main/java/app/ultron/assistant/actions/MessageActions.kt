@@ -229,6 +229,19 @@ class SendActions @Inject constructor(
         }
     }
 
+    /** "תשלח הודעה לאמא אני בדרך": the longest known name is the person, and the rest is the message. With no rest, the words are asked for. */
+    private suspend fun withoutWords(arguments: Arguments): Preparation {
+        val said = arguments.text("contact").trim().split(Regex("\\s+"))
+        val mayRead = device.isGranted(AppPermission.CONTACTS)
+        for (length in minOf(said.size, 4) downTo 1) {
+            val name = said.take(length).joinToString(" "); val rest = said.drop(length).joinToString(" ")
+            if (findRecipients(name, contacts, mayRead, alerts.now.value).isEmpty()) continue
+            return if (rest.isEmpty()) rejected("מה לכתוב ל-$name?", "What should I write to $name?")
+            else choose(Arguments(arguments.values + ("contact" to name) + ("message" to rest))) { to, app -> LocalizedText("לשלוח ל-$to ב-${app.hebrew}: \"$rest\"?", "Send to $to with ${app.english}: \"$rest\"?") }
+        }
+        return choose(arguments) { to, _ -> LocalizedText("מה לכתוב ל-$to?", "What should I write to $to?") }
+    }
+
     private fun recipient(chosen: Arguments) = Recipient(chosen.text("contact"), chosen.textOrNull("number"))
 
     private fun noteQuestion(words: String?) = { name: String, app: ChatApp ->
@@ -239,10 +252,10 @@ class SendActions @Inject constructor(
     override val actions: List<UltronAction> = listOf(
         action(
             "message_send", "שליחת הודעה", "Sends a text message to a person with WhatsApp, SMS or Telegram",
-            contact, text("message", "ההודעה", "The message, in the user's words"), appName, knownNumber, inChat,
+            contact, text("message", "ההודעה", "The message, in the user's words. Always give it", required = false), appName, knownNumber, inChat,
             unlock = true, confirm = true,
             prepare = { arguments ->
-                val message = arguments.text("message")
+                val message = arguments.textOrNull("message") ?: return@action withoutWords(arguments)
                 choose(arguments) { name, app -> LocalizedText("לשלוח ל-$name ב-${app.hebrew}: \"$message\"?", "Send to $name with ${app.english}: \"$message\"?") }
             },
         ) { chosen ->

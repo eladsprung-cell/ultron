@@ -24,6 +24,9 @@ en (set|dim|change) [the] {device:name} [brightness] to {percent:number} (percen
 en (make|put) [the] {device:name} at {percent:number} (percent|%)
 he <set> [את] {device:name} (על |ל){percent:number} (אחוז|אחוזים|%)
 he (תעמעם|תעמעמי|עמעם|עמעמי) [את] {device:name} (ל|על |ל-){percent:number} [אחוז|אחוזים|%]
+-> percent=30
+en dim [the] {device:name}
+he (תעמעם|תעמעמי|עמעם|עמעמי) [את] {device:name}
 
 [home_color]
 en (turn|set|make|change) [the] {device:name} [color|colour] (to|) {color:name}
@@ -35,6 +38,10 @@ he <set> [את] {device:name} בצבע {color:name}
 en set [the] {device:name} to {degrees:number} (degrees|celsius)
 en set [the] {device:name} temperature to {degrees:number} [degrees]
 he <set> [את] {device:name} (על |ל){degrees:number} מעלות
+-> device=מזגן
+he <set> [את] (המזגן|מזגן) (על |ל){degrees:number}
+-> device=AC
+en (set|put) [the] (ac|air conditioner|a c) (to|at|on) {degrees:number}
 
 [home_mode]
 en (set|put|switch) [the] {device:name} (to|on|in) {mode:name} mode
@@ -196,3 +203,11 @@ he (תוריד|תורידי|הורד|הורידי|תנמיך|תנמיכי|הנמ
 en make it {degrees:number} (degrees|degree) (warmer|hotter)
 -> device=AC, down=true
 en make it {degrees:number} (degrees|degree) (colder|cooler)
+-> device=מזגן,down=false
+he (תעלה|תעלי|העלה|העלי|תגביר|תגבירי|הגבר|הגבירי|תחמם|תחממי) [קצת] [את] (המזגן|מזגן) [קצת]
+-> device=מזגן,down=true
+he (תוריד|תורידי|הורד|הורידי|תנמיך|תנמיכי|הנמך|הנמיכי|תקרר|תקררי) [קצת] [את] (המזגן|מזגן) [קצת]
+-> device=AC,down=false
+en (turn up|raise) [the] (ac|air conditioner)
+-> device=AC,down=true
+en (turn down|lower) [the] (ac|air conditioner)

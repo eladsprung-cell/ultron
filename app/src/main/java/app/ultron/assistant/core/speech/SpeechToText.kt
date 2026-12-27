@@ -57,7 +57,7 @@ interface SpeechToText {
     fun listen(options: ListenOptions): Flow<SpeechEvent>
 }
 
-private val STOP_WORDS = setOf("stop", "עצור", "עצרי", "תעצור", "תעצרי", "עצרו", "חלאס", "די", "enough")
+private val STOP_WORDS = setOf("stop", "עצור", "עצרי", "תעצור", "תעצרי", "עצרו", "חלאס", "די", "enough", "תפסיק", "תפסיקי", "תפסיקו", "שקט", "תשתוק", "תשתקי", "be quiet", "stop talking")
 
 /** Politely ends a conversation that goes on by itself. */
 private val GOODBYES = setOf("thanks", "thank you", "no thanks", "no thank you", "thats all", "that is all", "bye", "goodbye", "never mind", "nevermind", "תודה", "תודה רבה", "לא תודה", "זהו", "זה הכל", "זה הכול", "ביי", "להתראות", "לא משנה")

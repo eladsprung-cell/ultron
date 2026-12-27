@@ -106,10 +106,10 @@ class ChatEngineTest {
     private fun said(vararg texts: String) = assertEquals(texts.toList(), dao.saved.value.map { it.text })
 
     @Test fun `answers and saves both sides`() = test {
-        engine.send("Hi")
+        engine.send("Who was Newton")
         advanceUntilIdle()
-        said("Hi", "Hello there.")
-        assertEquals("Hi", brain.requests.single().turns.single().text)
+        said("Who was Newton", "Hello there.")
+        assertEquals("Who was Newton", brain.requests.single().turns.single().text)
         assertEquals(emptyList<String>(), speaker.said) // Typed, so not read aloud.
         assertFalse(engine.state.value.thinking)
     }
@@ -184,7 +184,7 @@ class ChatEngineTest {
         advanceUntilIdle()
         assertEquals(1, ears.asked)
         settings.update { it.copy(followUpSeconds = 8, speakTypedReplies = true) }
-        engine.send("Hi")
+        engine.send("Who was Newton")
         advanceUntilIdle()
         assertEquals(1, ears.asked)
         ears.next = flowOf(SpeechEvent.Final("Remember that my locker is blue"))
@@ -245,15 +245,15 @@ class ChatEngineTest {
     @Test fun `curses from the cloud are removed unless they are allowed`() = test {
         brain.script = { emit(BrainEvent.Text("That is fucking great.")) }
         settings.update { it.copy(personality = app.ultron.assistant.core.persona.Personality.VILLAIN) }
-        engine.send("Hi")
+        engine.send("Who was Newton")
         advanceUntilIdle()
         assertEquals("That is great.", dao.saved.value.last().text)
         settings.update { it.copy(strongLanguage = true) }
-        engine.send("Hi")
+        engine.send("Who was Newton")
         advanceUntilIdle()
         assertEquals("That is fucking great.", dao.saved.value.last().text)
         device.locked = true
-        engine.send("Hi")
+        engine.send("Who was Newton")
         advanceUntilIdle()
         assertEquals("That is great.", dao.saved.value.last().text)
     }
@@ -273,7 +273,7 @@ class ChatEngineTest {
         advanceUntilIdle()
         assertTrue(brain.requests.isEmpty())
         assertTrue("my locker is blue" in dao.saved.value.last().text)
-        engine.send("Hi")
+        engine.send("Who was Newton")
         advanceUntilIdle()
         assertFalse("blue" in brain.requests.single().toString())
     }
@@ -294,7 +294,7 @@ class ChatEngineTest {
     @Test fun `memories are shared only when the user allows it`() = test {
         memories.remember("my locker is blue")
         settings.update { it.copy(shareMemories = true) }
-        engine.send("Hi")
+        engine.send("Who was Newton")
         advanceUntilIdle()
         assertTrue("my locker is blue" in brain.requests.single().instructions)
     }
@@ -351,14 +351,14 @@ class ChatEngineTest {
 
     @Test fun `retry replaces a failed answer`() = test {
         brain.script = { throw BrainException(BrainError.OFFLINE) }
-        engine.send("Hi")
+        engine.send("Who was Newton")
         advanceUntilIdle()
         assertEquals("OFFLINE", dao.saved.value.last().error)
         assertTrue(engine.state.value.failed)
         brain.script = { emit(BrainEvent.Text("Back again")) }
         engine.retry()
         advanceUntilIdle()
-        said("Hi", "Back again")
+        said("Who was Newton", "Back again")
     }
 
     @Test fun `a question without an answer can be searched or asked again by voice`() = test {
@@ -481,7 +481,7 @@ class ChatEngineTest {
         assertEquals(setOf(AppPermission.PHONE), engine.state.value.missing)
         assertEquals("needs permission", dao.saved.value.last().text)
         device.granted = true
-        engine.send("Hi")
+        engine.send("Who was Newton")
         advanceUntilIdle()
         assertTrue(engine.state.value.missing.isEmpty())
     }

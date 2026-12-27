@@ -30,6 +30,8 @@ object FollowUps {
             ?.let { time -> return listOf(ActionCall("alarm_set", last.arguments + ("time" to WakeHours.answer(time, said, now).withSecond(0).withNano(0).toString()))) }
         if (last.id == "timer_start" && last.arguments["seconds"] == null) parseDuration(words(said.removePrefix("for ").removePrefix("ל").takeIf { parseDuration(words(it)) != null } ?: said))
             ?.let { seconds -> return listOf(ActionCall("timer_start", last.arguments + ("seconds" to seconds.toDouble()))) }
+        // The answer to "what should I write?". It is still shown and asked about before it is sent.
+        if (last.id == "message_send" && last.arguments["message"] == null) return listOf(ActionCall("message_send", last.arguments + ("message" to text.trim())))
         MAKE_IT.find(said)?.let { found -> change(found.rest(), last, now)?.let { return it } }
         val about = ABOUT.find(said)?.rest()
         val day = (about ?: said).removePrefix("on ")

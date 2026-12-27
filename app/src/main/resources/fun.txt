@@ -1,0 +1,79 @@
+# kind | text, or for a riddle: kind | question | answer. For everybody, also children. Facts are only what stays true.
+joke he | למה ספר המתמטיקה עצוב? כי יש לו המון בעיות.
+joke he | למה השעון המעורר לא פופולרי? כי הוא כל הזמן מעיר הערות.
+joke he | מה אמר האפס לשמונה? יופי של חגורה.
+joke he | מה אמר קיר אחד לקיר השני? ניפגש בפינה.
+joke he | איך קוראים לבומרנג שלא חוזר? מקל.
+joke he | מה יותר גרוע מתולעת שלמה בתפוח? חצי תולעת.
+joke he | למה הפיל לא משתמש במחשב? כי הוא מפחד מהעכבר.
+joke he | למה הנר התפטר מהעבודה? כי הוא היה שרוף.
+joke he | איך עבר השבוע על המעלית? עליות וירידות.
+joke he | למה העכביש קנה מחשב? כדי לבנות אתר ברשת.
+joke he | "למה איחרת לבית הספר?" "בגלל השלט ברחוב." "איזה שלט?" "בית ספר לפניך, האט."
+joke he | "מלצר, יש זבוב במרק!" "אין מה לדאוג, העכביש שעל הלחם כבר מטפל בו."
+joke he | "דוקטור, כל פעם שאני שותה תה כואבת לי העין." "אולי כדאי להוציא את הכפית מהכוס."
+joke he | אמרתי לטלפון שאנחנו צריכים חופש. הוא מיד עבר למצב טיסה.
+joke he | למה אני לא משחק מחבואים? כי תמיד שואלים אותי איפה הטלפון.
+joke he | רציתי לספר בדיחה על וויי פיי, אבל אני לא בטוח שיש בינינו חיבור.
+joke he | למה המקרר שמח? כי הוא תמיד מלא רעיונות קרירים.
+joke he | מה עושה המחשב כשקר לו? סוגר חלונות.
+joke he | למה הסולם לא מספר סודות? כי הכול אצלו יורד שלב אחרי שלב.
+joke en | Why was the maths book sad? It had too many problems.
+joke en | What did zero say to eight? Nice belt.
+joke en | What do you call a boomerang that does not come back? A stick.
+joke en | Why did the scarecrow win a prize? He was outstanding in his field.
+joke en | Why don't skeletons fight each other? They don't have the guts.
+joke en | What do you call a bear with no teeth? A gummy bear.
+joke en | Why did the computer go to the doctor? It had a virus.
+joke en | What did one wall say to the other? I'll meet you at the corner.
+joke en | Why can't a bicycle stand on its own? It is two tired.
+joke en | What do you call fake spaghetti? An impasta.
+joke en | Why did the coffee file a police report? It got mugged.
+joke en | How do you organize a space party? You planet.
+joke en | What do you call cheese that isn't yours? Nacho cheese.
+joke en | Why was the computer cold? It left its Windows open.
+joke en | I would tell you a joke about Wi-Fi, but I am not sure we have a connection.
+joke en | Why did the phone wear glasses? It lost its contacts.
+joke en | What kind of tree fits in your hand? A palm tree.
+joke en | I told my battery to relax. It said it needed to recharge first.
+joke en | Why do bees have sticky hair? They use honeycombs.
+fact | An octopus has three hearts. | לתמנון יש שלושה לבבות.
+fact | Honey can stay good for a very long time, because it has almost no water in it. | דבש יכול להישמר זמן רב מאוד, כי אין בו כמעט מים.
+fact | A day on Venus is longer than its year. | יום על נוגה ארוך יותר מהשנה שלה.
+fact | Bananas are berries, and strawberries are not. That is how botanists see it. | לפי הבוטנאים בננה היא ענבה, ותות שדה לא.
+fact | Light from the sun takes about 8 minutes to reach us. | לאור השמש לוקח כ-8 דקות להגיע אלינו.
+fact | Sharks lived on Earth before trees did. | כרישים היו בעולם לפני שהיו עצים.
+fact | Wombats make cube-shaped droppings. | לוומבט יש גללים בצורת קובייה.
+fact | Sound travels more than four times faster in water than in air. | קול עובר במים יותר מפי ארבעה מהר מאשר באוויר.
+fact | Hot metal grows a little, so the Eiffel Tower is slightly taller in summer. | מתכת חמה מתרחבת מעט, ולכן מגדל אייפל קצת יותר גבוה בקיץ.
+fact | You cannot swim down easily in the Dead Sea, because its salty water keeps pushing you up. | בים המלח קשה לצלול, כי המים המלוחים דוחפים את הגוף למעלה.
+fact | A group of flamingos is called a flamboyance in English. | לקבוצה של פלמינגו קוראים באנגלית flamboyance, כלומר ראוותנות.
+fact | The heart of a blue whale weighs more than most people. | הלב של לווייתן כחול שוקל יותר מרוב האנשים.
+fact | Sea otters often hold hands while they sleep, so that they do not drift apart. | לוטרות ים מחזיקות לפעמים ידיים בשינה, כדי לא להיסחף זו מזו.
+fact | There is no sound in empty space, because there is no air to carry it. | בחלל הריק אין קול, כי אין אוויר שיעביר אותו.
+fact | Saturn is less dense than water. | הצפיפות של שבתאי נמוכה מזו של מים.
+fact | The dot over a small i is called a tittle. | לנקודה שמעל האות i באנגלית קוראים tittle.
+riddle | What gets wetter the more it dries? | A towel. | מה נרטב יותר ככל שהוא מייבש? | מגבת.
+riddle | What has hands but cannot clap? | A clock. | למי יש מחוגים אבל אין לו ידיים? | לשעון.
+riddle | What goes up but never comes down? | Your age. | מה תמיד עולה ואף פעם לא יורד? | הגיל.
+riddle | What has many teeth but cannot bite? | A comb. | למי יש הרבה שיניים, והוא לא נושך? | למסרק.
+riddle | What can you break without touching it? | A promise. | מה אפשר להפר בלי לגעת בו? | הבטחה.
+riddle | The more you take away, the bigger it gets. What is it? | A hole. | ככל שלוקחים ממנו יותר, הוא גדל. מה זה? | בור.
+riddle | What travels the world but stays in one corner? | A stamp. | מה נוסע בכל העולם ונשאר תמיד בפינה? | בול.
+riddle | What has a neck but no head? | A bottle. | למי יש צוואר אבל אין ראש? | לבקבוק.
+riddle | What belongs to you, but others use it more than you do? | Your name. | מה שייך לך, אבל אחרים משתמשים בו יותר? | השם.
+riddle | What disappears as soon as you say its name? | Silence. | מה נעלם ברגע שאומרים את שמו? | השקט.
+riddle | What has cities, but no houses, and water, but no fish? | A map. | איפה יש ערים בלי בתים וים בלי דגים? | במפה.
+riddle | What runs but never walks? | Water. | מה עובר בחלון ולא שובר אותו? | האור.
+kind | You ask good questions, and that is a rare talent. | יש לך שאלות טובות, וזה כישרון נדיר.
+kind | Whoever has you as a friend is lucky. | למי שיש אותך בתור חבר יש מזל.
+kind | You are doing better than you think. | המצב שלך טוב יותר ממה שנדמה לך.
+kind | Your curiosity is one of your best features. | הסקרנות היא אחד הדברים הטובים בך.
+kind | You make this phone look smart. | בזכותך הטלפון הזה נראה חכם.
+kind | You keep going, also on hard days. That counts. | יש לך כוח להמשיך גם בימים קשים. זה נחשב.
+push | One small step is enough for now. Which one is it? | צעד קטן אחד מספיק בינתיים. איזה?
+push | You do not have to feel ready. Start for five minutes, and see what happens. | לא חייבים להרגיש מוכנים. אפשר להתחיל לחמש דקות ולראות מה קורה.
+push | Done is better than perfect. | עדיף גמור ממושלם.
+push | You have come through every hard day so far. | כל הימים הקשים עד היום כבר מאחוריך.
+push | The best time to start was yesterday. The second best is now. | הזמן הכי טוב להתחיל היה אתמול. השני הכי טוב הוא עכשיו.
+push | Pick the hardest thing, do it first, and the rest of the day is easy. | כדאי להתחיל בדבר הכי קשה, ואחריו כל היום קל.

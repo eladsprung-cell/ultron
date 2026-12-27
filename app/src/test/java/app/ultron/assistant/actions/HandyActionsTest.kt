@@ -49,7 +49,7 @@ class HandyActionsTest {
         assertEquals("66 each. 264 in all with the tip.", say("bill_split", "amount" to 240.0, "people" to 4.0, "tip" to 10.0))
         assertEquals("33.33 each.", say("bill_split", "amount" to 100.0, "people" to 3.0))
         assertEquals("Between how many people?", say("bill_split", "amount" to 100.0, "people" to 0.0))
-        assertEquals("That cannot be divided by zero.", say("calculate", "expression" to "5 / 0"))
+        assertEquals("This sum has no answer. Nothing can be divided by zero, and a negative number has no square root.", say("calculate", "expression" to "5 / 0"))
         assertEquals("5 miles is 8.05 kilometres.", say("unit_convert", "amount" to 5.0, "from" to "miles", "to" to "km"))
         repeat(200) { assertTrue(say("random_number", "from" to 3.0, "to" to 5.0).toInt() in 3..5) }
         repeat(30) { assertTrue(say("pick_one", "options" to "פיצה או סושי") in listOf("פיצה", "סושי")) }

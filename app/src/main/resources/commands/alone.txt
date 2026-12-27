@@ -45,6 +45,11 @@ he (תוסיף|תוסיפי|הוסף|הוסיפי|תרשום|תרשמי|רשום
 he (נגמר|נגמרה|נגמרו) [לי|לנו] [ה]{item:text}
 he לקנות {item:text}
 
+[small_talk]
+-> what=night
+en (good night|goodnight)
+he (לילה טוב|אני הולך לישון|אני הולכת לישון)
+
 [open_app]
 en show me {app:name}
 en (turn on|put on) {app:name}

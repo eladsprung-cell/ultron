@@ -18,6 +18,10 @@ internal object Plainer {
     /** "I need an alarm for 7", "make an alarm", "turn on the alarm". */
     private val WANT = Regex("""^(?:אני\s+)?(?:רוצה|צריך|צריכה|מבקש|מבקשת|תן\s+לי|תני\s+לי|תביא\s+לי|תביאי\s+לי)\s+(?=(?:$CLOCKS)(?:\s|$))""")
     private val MAKE = Regex("""^(?:תעשה|תעשי|עשה|עשי|תערוך|תערכי|ערוך|ערכי|תיצור|תיצרי|צור|צרי|תדליק|תדליקי|הדלק|הדליקי|תסדר|תסדרי|סדר|סדרי|תכין|תכיני|תוסיף|תוסיפי|הוסף|הוסיפי|תפעיל|תפעילי|הפעל|הפעילי)\s+(לי\s+)?(?:את\s+)?(?=(?:$CLOCKS)(?:\s|$))""")
+    private val DIAL = Regex("""^(תחייג|תחייגי|חייג|חייגי|תתקשר|תתקשרי|התקשר|התקשרי) (?=[+*\d][\d -]{2,}$)(.+)$""")
+    /** "0700" is an hour only for an alarm. */
+    private val ALARM = Regex("""שעון\s+ה?מעורר|השכמה|ת?העיר|תעיר|alarm|wake""", RegexOption.IGNORE_CASE)
+    private val ARMY = Regex("""(?<!\d)([01]\d|2[0-3])([0-5]\d)(?!\d)""")
     private val CLOCK = Regex("""(?:^|\s)(?:$CLOCKS)(?:\s|$)""")
 
     /** An alarm clock or a timer is never a lamp. */
@@ -26,6 +30,9 @@ internal object Plainer {
     /** The usual form of [text], or null when it already has it. */
     fun of(text: String): String? {
         var said = text.trim().replace(HELP, "")
+        // "תחייג 0501234567".
+        said = said.replace(DIAL) { "${it.groupValues[1]} ל${it.groupValues[2]}" }
+        if (ALARM.containsMatchIn(said)) said = said.replace(ARMY) { "${it.groupValues[1]}:${it.groupValues[2]}" }
         val first = said.substringBefore(' ')
         DO[first]?.let { said = it + said.drop(first.length) }
         said = said.replace(WANT, "תשים ").replace(MAKE) { "תשים " + if (it.groupValues[1].isEmpty()) "" else "לי " }

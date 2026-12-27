@@ -57,6 +57,9 @@ class CalendarActions @Inject constructor(private val box: CalendarBox, private 
     private val gone = failed("האירוע כבר לא ביומן.", "The event is no longer in the calendar.")
     private val event = text("event", "שם האירוע", "A word from the name of the event")
 
+    /** "A meeting with Dana" arrives as "with Dana". */
+    private fun title(arguments: Arguments) = arguments.text("title").let { said -> if (said.startsWith("עם ")) "פגישה $said" else if (said.startsWith("with ", true)) "Meeting $said" else said }
+
     override val actions = listOf(
         action("calendar_read", "מה ביומן", "Reads the events of a day", text("day", "יום", "For example today, tomorrow, Sunday", required = false), permissions = needed, unlock = true) { arguments ->
             val now = scheduler.localNow()
@@ -94,13 +97,13 @@ class CalendarActions @Inject constructor(private val box: CalendarBox, private 
                     val at = found.time
                     val said = if (found.onlyDay) moment(at).let { LocalizedText(it.hebrew.substringBefore(" ב-") + ", כל היום", it.english.substringBefore(" at ") + ", all day") } else moment(at)
                     // The exact time is kept, so a yes a moment later means the same minute.
-                    Preparation.Ready(arguments.values + ("time" to (if (found.onlyDay) at.toLocalDate() else at.withNano(0)).toString()), LocalizedText("להוסיף ליומן \"${arguments.text("title")}\", ${said.hebrew}?", "Add \"${arguments.text("title")}\" to the calendar, ${said.english}?"), clear = true)
+                    Preparation.Ready(arguments.values + ("time" to (if (found.onlyDay) at.toLocalDate() else at.withNano(0)).toString()), LocalizedText("להוסיף ליומן \"${title(arguments)}\", ${said.hebrew}?", "Add \"${title(arguments)}\" to the calendar, ${said.english}?"), clear = true)
                 }
             },
         ) { arguments ->
             val (at, whole) = saidTime(arguments.text("time"), scheduler.localNow()) ?: return@action failed("לא הבנתי מתי.", "I did not understand when.")
             val said = moment(at)
-            if (box.add(arguments.text("title"), at, arguments.numberOrNull("minutes")?.toInt() ?: if (whole) 1440 else 60, whole)) done("הוספתי ליומן: ${arguments.text("title")}, ${said.hebrew}.", "Added to the calendar: ${arguments.text("title")}, ${said.english}.")
+            if (box.add(title(arguments), at, arguments.numberOrNull("minutes")?.toInt() ?: if (whole) 1440 else 60, whole)) done("הוספתי ליומן: ${title(arguments)}, ${said.hebrew}.", "Added to the calendar: ${title(arguments)}, ${said.english}.")
             else failed("לא מצאתי יומן שאפשר לכתוב בו. צריך חשבון עם יומן בטלפון.", "I found no calendar I can write to. The phone needs an account with a calendar.")
         },
         action(

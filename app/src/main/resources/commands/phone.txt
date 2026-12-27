@@ -136,7 +136,7 @@ he (תדליק|תדליקי|תפעיל|תפעילי|תכבה|תכבי|הדלק|�
 en (turn on|turn off|switch on|switch off|enable|disable|open) [the] bluetooth
 en (open|show) bluetooth settings
 en connect [a|my] bluetooth [device|headphones|speaker]
-he (תדליק|תדליקי|תפעיל|תפעילי|תכבה|תכבי|הדלק|כבה|תנתק|תנתקי|תפתח|תפתחי) [את] (הבלוטות|הבלוטוס|בלוטות|הbluetooth|bluetooth|שן כחולה)
+he (תדליק|תדליקי|תפעיל|תפעילי|תכבה|תכבי|הדלק|כבה|תנתק|תנתקי|תפתח|תפתחי) [את] (הבלוטות|הבלוטוס|בלוטות|הבלוטוט|בלוטוט|הבלותוס|בלותוס|הbluetooth|bluetooth|שן כחולה)
 he (תפתח|תפתחי|פתח|פתחי) [את] הגדרות [ה](בלוטות|בלוטוס|bluetooth)
 -> kind=hotspot
 en (turn on|turn off|switch on|switch off|enable|disable|open) [the|my] (hotspot|mobile hotspot|tethering)
@@ -278,6 +278,7 @@ en give {contact:name} a call
 he (תתקשר|תתקשרי|תתקשרו|התקשר|התקשרי|להתקשר|תחייג|תחייגי|חייג|חייגי|לחייג|תצלצל|תצלצלי|צלצל|צלצלי) (אל |)ל{contact:name}
 he (תתקשר|תתקשרי|התקשר|התקשרי|תחייג|תחייגי|חייג|חייגי) אל {contact:name}
 he (שיחה|שיחת טלפון) (אל |עם |ל){contact:name}
+he (תן|תני) (צלצול|טלפון) ל{contact:name}
 
 [open_dialer]
 en (open|show) [the] (dialer|keypad|dial pad|phone app)
@@ -302,6 +303,7 @@ he מה (אתה|את) (יודע|יודעת|יכול|יכולה|מסוגל|מסו
 he (מה אפשר לבקש|מה אפשר לשאול|מה אפשר להגיד|מה אפשר לומר) [ממך|אותך|לך]
 he (תראה|תראי|הצג|הציגי) [לי] [את] (הפקודות|כל הפקודות|היכולות שלך|רשימת הפקודות)
 he (עזרה|איך אתה יכול לעזור|איך את יכולה לעזור|במה אתה יכול לעזור|במה את יכולה לעזור)
+he (תעזור|תעזרי) לי
 
 [battery_status]
 he כמה [אחוז|אחוזי] (סוללה|בטרייה)
@@ -312,6 +314,8 @@ he כמה (סוללה|בטרייה|אחוזים) (יש|נשאר|נשארה|נש�
 he (מה מצב|מה מצב ה|מה אחוז ה)(סוללה|הסוללה|בטרייה|הבטרייה)
 he מצב [ה]סוללה
 he [האם] הטלפון (נטען|בטעינה)
+he (הסוללה|הבטרייה) (מתה|נגמרת|עומדת להיגמר|חלשה)
+en (my|the) battery is (dying|low|dead)
 
 [current_time]
 en (what time is it|whats the time|what is the time|tell me the time|what time)
@@ -335,6 +339,7 @@ en how much (storage|space|free space|memory) (do i have|is left|is free|do i ha
 en (check|check my|whats my|show my) (storage|free space)
 he כמה (מקום|אחסון|זיכרון) (פנוי|נשאר|יש|נשאר פנוי) [לי|בטלפון|לי בטלפון]
 he מה מצב האחסון
+he כמה (מקום|אחסון|זיכרון) (פנוי|נשאר) (יש|יש לי|נשאר לי|לי) [בטלפון]
 
 [connection_status]
 en am i (online|connected|connected to the internet|offline)

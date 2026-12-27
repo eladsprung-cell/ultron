@@ -134,6 +134,8 @@ private fun date(words: List<String>, position: Int, now: LocalDateTime): Pair<L
             if (year == null && date < now.toLocalDate()) date.plusYears(1) else date
         }.getOrNull()
     }
+    /** "May 14 1948". */
+    fun yearAt(at: Int): Int? = words.getOrNull(at)?.takeIf { it.length == 4 }?.toIntOrNull()?.takeIf { it in 1800..2199 }
     val word = words[position]
     Regex("""(\d{1,2})[/.](\d{1,2})(?:[/.](\d{2,4}))?""").matchEntire(word)?.destructured?.let { (day, month, year) ->
         build(day.toInt(), month.toInt(), year.toIntOrNull()?.let { if (it < 100) 2000 + it else it })?.let { return it to 1 }
@@ -144,12 +146,14 @@ private fun date(words: List<String>, position: Int, now: LocalDateTime): Pair<L
         val ordinal = if (following in setOf("st", "nd", "rd", "th")) 1 else 0
         val at = position + 1 + ordinal
         val month = words.getOrNull(at)?.let { MONTHS[listOf(it.removePrefix("ל").removePrefix("ב"))] ?: MONTHS[listOf(it)] }
-        build(day, month)?.let { return it to 2 + ordinal }
+        val year = yearAt(at + 1)
+        build(day, month, year)?.let { return it to 2 + ordinal + if (year != null) 1 else 0 }
     }
     val month = MONTHS[listOf(word)]
     if (month != null && following?.toIntOrNull() != null) {
         val ordinal = if (words.getOrNull(position + 2) in setOf("st", "nd", "rd", "th")) 1 else 0
-        build(following.toInt(), month)?.let { return it to 2 + ordinal }
+        val year = yearAt(position + 2 + ordinal)
+        build(following.toInt(), month, year)?.let { return it to 2 + ordinal + if (year != null) 1 else 0 }
     }
     return null
 }

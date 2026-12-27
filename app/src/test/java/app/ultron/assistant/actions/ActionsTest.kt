@@ -106,6 +106,15 @@ class ActionsTest {
         assertEquals(ChatApp.SMS to "אני בדרך", outbox.sent.single().let { it.first to it.third })
     }
 
+    @Test fun `a message without words asks what to write, and words that follow the name are the message`() = runTest {
+        assertEquals("What should I write to אמא?", sending.run("message_send", mapOf("contact" to "אמא"), byUser = true).english())
+        val asked = sending.run("message_send", mapOf("contact" to "אמא אני בדרך", "app" to "whatsapp"), byUser = true)
+        assertEquals("לשלוח ל-אמא בוואטסאפ: \"אני בדרך\"?".replace("בוואטסאפ", "ב-וואטסאפ"), (asked as ActionResult.ConfirmationRequired).pending.question.hebrew)
+        assertTrue(outbox.sent.isEmpty())
+        sending.confirm(asked.pending)
+        assertEquals("אני בדרך", outbox.sent.single().third)
+    }
+
     @Test fun `the send button of the open chat needs no question, but the AI always does`() = runTest {
         val values = mapOf("contact" to "אמא", "number" to "050-3333333", "message" to "Hi", "app" to "whatsapp", "in_chat" to true)
         assertTrue(sending.run("message_send", values) is ActionResult.ConfirmationRequired)

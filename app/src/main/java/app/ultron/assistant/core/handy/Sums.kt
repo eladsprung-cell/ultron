@@ -11,10 +11,10 @@ import kotlin.math.pow
 object Sums {
     private val WORDS = listOf(
         """divided by|חלקי|מחולק ב|÷""" to "/", """multiplied by|times|כפול|×""" to "*", """to the power of|בחזקת""" to "^",
-        """plus|ועוד|פלוס""" to "+", """minus|less|פחות|מינוס""" to "-",
+        """(?:the )?square root of|(?:השורש|שורש)(?: הריבועי| ריבועי)?(?: של)?|√""" to "√", """plus|ועוד|פלוס""" to "+", """minus|less|פחות|מינוס""" to "-",
     ).map { (words, sign) -> Regex("(?<![\\p{L}])(?:$words)(?![\\p{L}])" + if (sign == "*") "|(?<=\\d ?)x(?= ?\\d)" else "", RegexOption.IGNORE_CASE) to sign }
-    private val ASK = Regex("""^\s*(?:what'?s|what is|how much is|calculate|work out|כמה זה|כמה הם|כמה עושה|כמה יוצא|תחשב לי|תחשבי לי|תחשב|תחשבי|חשב|חשבי|מה זה)\s+""", RegexOption.IGNORE_CASE)
-    private val PART = Regex("""\s*([-+*/^()]|[^-+*/^()]+)""")
+    private val ASK = Regex("""^\s*(?:what'?s|what is|how much is|calculate|work out|כמה זה|כמה הם|כמה עושה|כמה יוצא|תחשב לי|תחשבי לי|תחשב|תחשבי|חשב|חשבי|מה זה|מה|מהו)\s+""", RegexOption.IGNORE_CASE)
+    private val PART = Regex("""\s*([-+*/^()√]|[^-+*/^()√]+)""")
 
     /** The value of "15 times 7" or "(3 + 4) * 2". Null when it is not a sum. */
     fun value(text: String): Double? {
@@ -22,7 +22,7 @@ object Sums {
         WORDS.forEach { (words, sign) -> plain = plain.replace(words, " $sign ") }
         // "ב-" and "10-" keep their hyphen only between numbers or brackets.
         val parts = PART.findAll(plain).map { it.groupValues[1].trim() }.filter { it.isNotEmpty() }.toList()
-        if (parts.none { it in setOf("+", "-", "*", "/", "^") }) return null
+        if (parts.none { it in setOf("+", "-", "*", "/", "^", "√") }) return null
         var at = 0
         fun number(word: String): Double? = parseNumber(word.lowercase().split(Regex("\\s+")))
         fun sum(): Double? {
@@ -30,6 +30,7 @@ object Sums {
                 val part = parts.getOrNull(at++) ?: return null
                 val value = when (part) {
                     "-" -> factor()?.let { -it }
+                    "√" -> factor()?.let { kotlin.math.sqrt(it) }
                     "(" -> sum().also { if (parts.getOrNull(at++) != ")") return null }
                     else -> number(part)
                 } ?: return null
@@ -68,6 +69,7 @@ object Sums {
         val rest = if (asked != null) text.substring(asked.range.last + 1) else text
         val inWords = WORDS.any { it.first.containsMatchIn(rest) }
         if ((asked != null || inWords) && value(rest) != null) return ActionCall("calculate", mapOf("expression" to rest.trim())).also { it.said = text }
+        perOne(rest.trim().trimEnd('?', '.'), asked != null)?.let { return it.also { call -> call.said = text } }
         val unit = CONVERT.matchEntire(rest.trim().trimEnd('?', '.')) ?: return null
         val amount = unit.groupValues[1].let { parseNumber(it.lowercase().split(' ')) } ?: return null
         val from = Units.find(unit.groupValues[2]); val to = Units.find(unit.groupValues[3])
@@ -75,12 +77,27 @@ object Sums {
         return ActionCall("unit_convert", mapOf("amount" to amount, "from" to unit.groupValues[2], "to" to unit.groupValues[3])).also { it.said = text }
     }
 
+    /** "כמה דקות יש בשעה", "how many metres are there in 3 miles", and "a mile in km" after "how much is". */
+    private fun perOne(said: String, asked: Boolean): ActionCall? {
+        val found = IN_ONE.matchEntire(said)
+        val (to, amount, from) = when {
+            found != null -> found.groupValues.drop(1).let { (to, amount, from) -> Triple(to, amount, from) }
+            asked -> ONE_IN.matchEntire(said)?.groupValues?.let { Triple(it[2], "", it[1]) } ?: return null
+            else -> return null
+        }
+        val first = Units.find(from); val second = Units.find(to)
+        if (first == null || second == null || first.kind != second.kind) return null
+        return ActionCall("unit_convert", mapOf("amount" to (if (amount.isBlank()) 1.0 else parseNumber(amount.trim().lowercase().split(' ')) ?: return null), "from" to from, "to" to to))
+    }
+    private val IN_ONE = Regex("""(?:how many|כמה) ([\p{L}'"״׳ ]+?)(?: are there| are| is| יש| נכנסים| נכנסות)? (?:in |ב-?)(?:an? |one )?(\d[\d.,]* )?([\p{L}'"״׳ ]+)""", RegexOption.IGNORE_CASE)
+    private val ONE_IN = Regex("""(?:an? |one )?([\p{L}'"״׳ ]+?) (?:in |to |ב-?)([\p{L}'"״׳ ]+)""", RegexOption.IGNORE_CASE)
+
     private val CONVERT = Regex("""(?:convert |תמיר |תמירי |המר |המירי )?(\d[\d.,]*|[\p{L}]+) ([\p{L}/ ]+?) (?:in |into |to |ב-?|ל-?)([\p{L}/ ]+)""", RegexOption.IGNORE_CASE)
 }
 
-enum class UnitKind { LENGTH, WEIGHT, VOLUME, SPEED, AREA, TEMPERATURE, DATA }
+enum class UnitKind { LENGTH, WEIGHT, VOLUME, SPEED, AREA, TEMPERATURE, DATA, TIME }
 
-/** [factor] is how many basic units are in one: metres, kilograms, litres, km/h, square metres or megabytes. */
+/** [factor] is how many basic units are in one: metres, kilograms, litres, km/h, square metres, megabytes or seconds. */
 class MeasureUnit(val kind: UnitKind, val factor: Double, val name: LocalizedText, val words: Set<String>)
 
 object Units {
@@ -118,6 +135,11 @@ object Units {
         unit(UnitKind.DATA, 1.0, "מגה-בייט", "megabytes", "mb", "megabyte", "מגה", "מגהבייט"),
         unit(UnitKind.DATA, 1000.0, "גיגה-בייט", "gigabytes", "gb", "gigabyte", "גיגה", "גיגהבייט"),
         unit(UnitKind.DATA, 1_000_000.0, "טרה-בייט", "terabytes", "tb", "terabyte", "טרה", "טרהבייט"),
+        unit(UnitKind.TIME, 1.0, "שניות", "seconds", "second", "sec", "שנייה", "שניה"),
+        unit(UnitKind.TIME, 60.0, "דקות", "minutes", "minute", "min", "דקה"),
+        unit(UnitKind.TIME, 3600.0, "שעות", "hours", "hour", "שעה"),
+        unit(UnitKind.TIME, 86_400.0, "ימים", "days", "day", "יום", "יממה", "יממות"),
+        unit(UnitKind.TIME, 604_800.0, "שבועות", "weeks", "week", "שבוע"),
     )
     private fun plain(word: String) = word.lowercase().replace(Regex("['’\"״׳-]"), "").trim()
     private val byWord = all.flatMap { unit -> unit.words.map { plain(it) to unit } }.toMap()

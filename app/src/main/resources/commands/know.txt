@@ -1,0 +1,362 @@
+# What Ultron answers by himself, without internet and without Gemini. The answers are in core/know.
+let give = (תגיד|תגידי|ספר|ספרי|תספר|תספרי|תן|תני|יש לך)
+
+[country_fact]
+-> what=capital
+en (whats|what is|tell me|name) the capital [city] of {place:text}
+en [the] capital [city] of {place:text}
+he (מה|מהי) (הבירה|עיר הבירה|בירת) [של] {place:text}
+he (הבירה|עיר הבירה|בירת) [של] {place:text}
+-> what=currency
+en (what|which) (currency|money) (do they use|is used|do people use|do they have) in {place:text}
+en (whats|what is) the (currency|money) (of|in) {place:text}
+he (מה|מהו) (המטבע|הכסף) (של |ב){place:text}
+he (באיזה|איזה) (מטבע|כסף) (משתמשים|יש) ב{place:text}
+-> what=language
+en (what|which) (language|languages) (do they speak|is spoken|are spoken|do people speak) in {place:text}
+en (whats|what is) the (language|official language) (of|in) {place:text}
+he (באיזו|באיזה|איזו|איזה|באילו) (שפה|שפות) מדברים ב{place:text}
+he מה (השפה|השפה הרשמית) (של |ב){place:text}
+-> what=continent
+en (what|which) continent is {place:text} [in|on]
+en (on|in) (what|which) continent is {place:text}
+he (באיזו|באיזה) יבשת (נמצאת|נמצא|זה) {place:text}
+-> what=dialing
+en (whats|what is) the (dialing code|country code|calling code|phone code|area code) (of|for) {place:text}
+he מה (הקידומת|קוד החיוג|הקידומת הבינלאומית) (של |ל){place:text}
+
+[capital_of]
+en {city:text} is the capital of (what|which) [country]
+en (what|which) country has the capital {city:text}
+he {city:text} (היא|זאת|זו) (הבירה|בירה|עיר הבירה) של (מה|איזו מדינה|איזה מדינה|מי)
+he של איזו מדינה הבירה {city:text}
+
+[general_fact]
+-> what=tallest_mountain
+en (whats|what is|which is) the (tallest|highest) mountain [in the world|on earth]
+he (מה|מהו|איזה) ההר (הכי גבוה|הגבוה ביותר|הגבוה) [בעולם]
+-> what=deepest_ocean
+en (whats|what is|where is) the deepest (place|point|part) (in|of) the (ocean|sea|world)
+he (מה|איפה) המקום הכי עמוק (בים|באוקיינוס|בעולם)
+-> what=largest_ocean
+en (whats|what is|which is) the (largest|biggest) ocean [in the world|on earth]
+he (מה|מהו|איזה) האוקיינוס (הכי גדול|הגדול ביותר) [בעולם]
+-> what=largest_country
+en (whats|what is|which is) the (largest|biggest) country [in the world|on earth]
+he (מה|מהי|איזו|איזה) המדינה (הכי גדולה|הגדולה ביותר|הגדולה) [בעולם]
+-> what=smallest_country
+en (whats|what is|which is) the smallest country [in the world|on earth]
+he (מה|מהי|איזו|איזה) המדינה (הכי קטנה|הקטנה ביותר|הקטנה) [בעולם]
+-> what=largest_continent
+en (whats|what is|which is) the (largest|biggest) continent [in the world]
+he (מה|מהי|איזו) היבשת (הכי גדולה|הגדולה ביותר) [בעולם]
+-> what=smallest_continent
+en (whats|what is|which is) the smallest continent [in the world]
+he (מה|מהי|איזו) היבשת (הכי קטנה|הקטנה ביותר) [בעולם]
+-> what=largest_desert
+en (whats|what is|which is) the (largest|biggest) desert [in the world]
+he (מה|מהו|איזה) המדבר (הכי גדול|הגדול ביותר) [בעולם]
+-> what=longest_river
+en (whats|what is|which is) the longest river [in the world]
+he (מה|מהו|איזה) (הנהר|נהר) (הכי ארוך|הארוך ביותר|הארוך) [בעולם]
+-> what=lowest_place
+en (whats|what is|where is) the lowest (place|point) (in the world|on earth|on land)
+he (מה|איפה) המקום (הכי נמוך|הנמוך ביותר) [בעולם]
+-> what=continents
+en (how many|what are the|name the) continents [are there]
+he (כמה|מה הן) (יבשות|היבשות) [יש] [בעולם]
+-> what=oceans
+en (how many|what are the|name the) oceans [are there]
+he כמה (אוקיינוסים|אוקינוסים) [יש] [בעולם]
+-> what=planets
+en (how many|what are the|name the) planets [are there] [in the solar system]
+he (כמה|מה הם) (כוכבי לכת|כוכבי הלכת) [יש] [במערכת השמש]
+-> what=largest_planet
+en (whats|what is|which is) the (largest|biggest) planet [in the solar system]
+he (מה|מהו|איזה) כוכב הלכת (הכי גדול|הגדול ביותר)
+-> what=smallest_planet
+en (whats|what is|which is) the smallest planet [in the solar system]
+he (מה|מהו|איזה) כוכב הלכת (הכי קטן|הקטן ביותר)
+-> what=closest_planet
+en (whats|what is|which) [is] [the] (closest|nearest) planet to the sun
+en which planet is (closest|nearest) to the sun
+he (מה|מהו|איזה) כוכב הלכת (הכי קרוב|הקרוב ביותר) לשמש
+-> what=moon_distance
+en how far [away] is the moon [from here|from earth|from the earth]
+en (whats|what is) the distance to the moon
+he (כמה|מה) (רחוק הירח|המרחק לירח|המרחק אל הירח|המרחק של הירח)
+-> what=sun_distance
+en how far [away] is the sun [from here|from earth|from the earth]
+en (whats|what is) the distance to the sun
+he (כמה|מה) (רחוקה השמש|המרחק לשמש|המרחק אל השמש|המרחק של השמש)
+-> what=earth_around
+en (how big is the earth|whats the circumference of the earth|what is the circumference of the earth)
+he מה (היקף כדור הארץ|ההיקף של כדור הארץ)
+-> what=light_speed
+en (whats|what is) the speed of light
+en how fast is light
+he (מה|מהי) (מהירות האור|המהירות של האור)
+-> what=sound_speed
+en (whats|what is) the speed of sound
+en how fast is sound
+he (מה|מהי) (מהירות הקול|המהירות של הקול)
+-> what=boiling_water
+en (at what temperature|when) does water boil
+en (whats|what is) the boiling point of water
+he (באיזו טמפרטורה|מתי|בכמה מעלות) (מים רותחים|רותחים מים|המים רותחים)
+he מה (נקודת הרתיחה|טמפרטורת הרתיחה) של מים
+-> what=freezing_water
+en (at what temperature|when) does water freeze
+en (whats|what is) the freezing point of water
+he (באיזו טמפרטורה|מתי|בכמה מעלות) (מים קופאים|קופאים מים|המים קופאים)
+-> what=body_temperature
+en (whats|what is) [the] normal body temperature
+he מה (חום הגוף התקין|חום גוף תקין|חום הגוף הרגיל|חום גוף רגיל)
+-> what=body_bones
+en how many bones (are|are there|do we have|does a person have|do humans have) [in] [the human body|the body|a human]
+he כמה עצמות יש (בגוף|לאדם|בגוף האדם|לנו)
+-> what=teeth
+en how many teeth (do we have|does a person have|do humans have|does an adult have|do people have)
+he כמה שיניים יש (לאדם|למבוגר|לנו|לבן אדם)
+-> what=largest_animal
+en (whats|what is|which is) the (largest|biggest) animal [in the world|on earth]
+he (מה|מהי|איזו|איזה) (החיה|החייה) (הכי גדולה|הגדולה ביותר) [בעולם]
+-> what=largest_land_animal
+en (whats|what is|which is) the (largest|biggest) land animal [in the world]
+he (מה|מהי|איזו|איזה) (החיה|החייה) (הכי גדולה|הגדולה ביותר) (ביבשה|על היבשה)
+-> what=fastest_animal
+en (whats|what is|which is) the fastest animal [in the world|on earth]
+he (מה|מהי|איזו|איזה) (החיה|החייה) (הכי מהירה|המהירה ביותר) [בעולם]
+-> what=tallest_animal
+en (whats|what is|which is) the tallest animal [in the world|on earth]
+he (מה|מהי|איזו|איזה) (החיה|החייה) (הכי גבוהה|הגבוהה ביותר) [בעולם]
+-> what=spider_legs
+en how many legs (does a spider have|do spiders have)
+he כמה רגליים יש (לעכביש|לעכבישים)
+-> what=insect_legs
+en how many legs (does an insect have|do insects have|does an ant have|do ants have)
+he כמה רגליים יש (לחרק|לחרקים|לנמלה|לנמלים)
+-> what=rainbow
+en (what are the colors of the rainbow|what colors are in the rainbow|what are the colours of the rainbow)
+he (מה הם צבעי הקשת|מה צבעי הקשת|אילו צבעים יש בקשת|מה הצבעים של הקשת)
+-> what=pi
+en (whats|what is) [the value of] pi
+he (כמה זה פאי|כמה זה פיי|מה הערך של פאי|מה זה פאי במתמטיקה)
+-> what=alphabet_en
+en how many letters (are|are there) in the [english] alphabet
+he כמה אותיות יש (באנגלית|באלפבית האנגלי|באלף בית האנגלי)
+-> what=alphabet_he
+en how many letters (are|are there) in the hebrew alphabet
+he כמה אותיות יש (בעברית|באלף בית|באלפבית|באלף בית העברי)
+-> what=year_days
+en how many days (are|are there) in a year
+he כמה ימים יש בשנה
+-> what=moon_landing
+en (when did we land|when did people land|when did humans land|who was the first person|who was the first man) on the moon
+he (מתי נחתו|מי היה הראשון שנחת|מי האדם הראשון שנחת|מי היה האדם הראשון) על הירח
+-> what=world_war_two
+en when (was|did) (world war two|world war 2|the second world war) [start|end|begin]
+he מתי (הייתה|התחילה|נגמרה|הסתיימה) מלחמת העולם (השנייה|השניה)
+-> what=world_war_one
+en when (was|did) (world war one|world war 1|the first world war) [start|end|begin]
+he מתי (הייתה|התחילה|נגמרה|הסתיימה) מלחמת העולם הראשונה
+-> what=israel_founded
+en when was israel (founded|established|created)
+he מתי (קמה|הוקמה|נוסדה) (מדינת ישראל|המדינה|ישראל)
+-> what=egg
+en how long (do i|do you|should i|to) (boil|cook) (an egg|eggs|a hard boiled egg)
+en how to (boil|cook) (an egg|eggs|a hard boiled egg)
+he כמה (זמן|דקות) (מבשלים|לבשל|להרתיח) (ביצה|ביצים|ביצה קשה|ביצים קשות|ביצה רכה)
+he איך (מכינים|מבשלים|עושים) (ביצה קשה|ביצים קשות|ביצה רכה)
+-> what=color_green
+en (how do you|how do i|how to|what colors) make [the color] green
+he (איך עושים|איך מכינים|אילו צבעים עושים) [צבע] ירוק
+-> what=color_orange
+en (how do you|how do i|how to|what colors) make [the color] orange
+he (איך עושים|איך מכינים|אילו צבעים עושים) [צבע] כתום
+-> what=color_purple
+en (how do you|how do i|how to|what colors) make [the color] purple
+he (איך עושים|איך מכינים|אילו צבעים עושים) [צבע] סגול
+
+[element_fact]
+en (whats|what is) the [chemical] symbol (for|of) {name:text}
+en (whats|what is) the atomic number of {name:text}
+en (what|which) (element|chemical element) is {name:text}
+he מה (הסמל הכימי|הסימן הכימי|המספר האטומי) של {name:text}
+he איזה יסוד [כימי] זה {name:text}
+
+[month_days]
+en how many days (are|are there|does) (in|) {month:text} [have]
+en how many days {month:text} has
+he כמה ימים יש ב{month:text}
+
+[leap_year]
+en is (it|this) [year] a leap year
+en is {year:number} a leap year
+en when is the next leap year
+he (האם|) (השנה|זאת|זו) [היא] שנה מעוברת
+he (האם|) (השנה הזאת|השנה הזו|השנה) מעוברת
+he (האם|) {year:number} [היא|זאת|זו] [שנה] מעוברת
+he מתי השנה המעוברת הבאה
+
+[days_between]
+en how many days (are|are there|) between {from:when} and {to:when}
+en how many days from {from:when} (to|until|till) {to:when}
+he כמה ימים [יש] (בין |מ){from:when} (ל|ל |עד |ועד |ל-){to:when}
+
+[age_from_year]
+en how old is (someone|somebody|a person) [who was] born in {year:number}
+en how old (are you|am i) if (you were|i was) born in {year:number}
+he (בן|בת) כמה (מי שנולד|מי שנולדה|מישהו שנולד|מישהי שנולדה) ב{year:number}
+he מי שנולד ב{year:number} בן כמה [הוא]
+
+[star_sign]
+en (what|which) (zodiac sign|star sign|sign) is {date:when}
+en (whats|what is) the (zodiac sign|star sign|sign) (of|for) {date:when}
+he מה המזל של {date:when}
+he איזה מזל (זה|) {date:when}
+
+[clock_change]
+en when (do the clocks|does the clock) (change|go back|go forward|go ahead)
+en when (does|is) (daylight saving|daylight savings|daylight saving time|summer time|winter time) [start|end|begin|over]
+en when do we change the clock[s]
+he מתי (מזיזים|משנים|מחליפים) [את] השעון
+he מתי (עוברים|מתחיל|נגמר|חוזרים) (לשעון|שעון) (קיץ|חורף|הקיץ|החורף)
+
+[number_write]
+-> how=binary
+en (convert|write) {number:number} (to|in|into) binary
+en (whats|what is) {number:number} in binary
+en {number:number} in binary
+he (כמה|מה|איך כותבים|תכתוב|תכתבי|) [זה] {number:number} (בבינארי|בבינרי|בינארי)
+-> how=roman
+en (convert|write) {number:number} (to|in|into) roman [numerals|numbers]
+en (whats|what is) {number:number} in roman [numerals|numbers]
+en {number:number} in roman [numerals|numbers]
+he (כמה|מה|איך כותבים|תכתוב|תכתבי|) [זה] {number:number} (בספרות רומיות|באותיות רומיות|ברומית)
+
+[emergency_numbers]
+en (whats|what is|what are) the emergency (number|numbers)
+he מה (מספר החירום|מספרי החירום|המספר לחירום|הטלפון לחירום|המספרים לחירום)
+-> who=police
+en (whats|what is) the (number of|number for|phone number of) the police
+he מה (המספר|הטלפון|מספר הטלפון) של (המשטרה|משטרה)
+-> who=ambulance
+en (whats|what is) the (number of|number for|phone number of) (the ambulance|an ambulance)
+he מה (המספר|הטלפון|מספר הטלפון) של (מדא|מגן דוד אדום|האמבולנס|אמבולנס)
+-> who=fire
+en (whats|what is) the (number of|number for|phone number of) the fire (department|brigade|service)
+he מה (המספר|הטלפון|מספר הטלפון) של (מכבי אש|מכבי האש|כבאות|כיבוי אש)
+-> who=electricity
+en (whats|what is) the (number of|number for|phone number of) the electric company
+he מה (המספר|הטלפון|מספר הטלפון) של חברת (החשמל|חשמל)
+-> who=home_front
+en (whats|what is) the (number of|number for|phone number of) the home front command
+he מה (המספר|הטלפון|מספר הטלפון) של פיקוד העורף
+-> who=city
+en (whats|what is) the (number of|number for|phone number of) (city hall|the municipality)
+he מה (המספר|הטלפון|מספר הטלפון) של (העירייה|המוקד העירוני|המוקד)
+-> who=eran
+en (whats|what is) the (number of|number for|phone number of) eran
+he מה (המספר|הטלפון|מספר הטלפון) של ערן מוקד
+
+[joke_tell]
+en (tell|give) me [a|another] [good|funny|new] joke
+en (another|one more) joke
+en (make me laugh|say something funny)
+en do you know [a|any] (joke|jokes)
+he <give> [לי] [עוד] בדיחה [אחת|חדשה|טובה|מצחיקה]
+he עוד בדיחה
+he (תצחיק|תצחיקי) אותי
+he (תגיד|תגידי) [לי] משהו מצחיק
+he (אתה|את) (מכיר|מכירה|יודע|יודעת) (בדיחה|בדיחות)
+
+[fun_fact]
+en (tell|give) me [a|an|another] [fun|interesting|random] fact
+en (tell me something interesting|another fact|fun fact)
+he <give> [לי] [עוד] עובדה [מעניינת|מגניבה|אקראית]
+he <give> [לי] משהו מעניין
+he עוד עובדה
+
+[riddle_tell]
+en (tell|give|ask) me [a|another] riddle
+en (another|one more) riddle
+he <give> [לי] [עוד] חידה
+he (תשאל|תשאלי) אותי חידה
+he עוד חידה
+
+[riddle_answer]
+en (whats|what is|tell me) the (answer|solution) [to the riddle|of the riddle]
+en i give up
+he מה (התשובה|הפתרון) [לחידה|של החידה]
+he (תגיד|תגידי|תגלה|תגלי) [לי] [את] (התשובה|הפתרון)
+he (אני מוותר|אני מוותרת|מוותרים)
+
+[kind_word]
+-> what=compliment
+en (give me|say) (a compliment|something nice|something kind)
+en compliment me
+he <give> [לי] (מחמאה|מילה טובה|משהו נחמד|משהו טוב)
+-> what=push
+en (motivate me|give me motivation|give me some motivation|i need motivation|encourage me|inspire me)
+he <give> [לי] (מוטיבציה|קצת מוטיבציה|השראה|משפט מוטיבציה)
+he (תעודד|תעודדי|תן השראה ל|תדרבן|תדרבני) אותי
+
+[small_talk]
+-> what=hello
+en (hello|hi|hey|hi there|hello there|hey there)
+he (שלום|היי|הי|אהלן|שלום לך|היי לך)
+-> what=how
+en (how are you|how are you doing|hows it going|whats up|how do you do|how are you today)
+he (מה שלומך|מה נשמע|מה קורה|מה המצב|מה איתך|איך אתה|איך את|איך הולך|מה העניינים) [היום]
+-> what=thanks
+en (thanks|thank you|thanks a lot|thank you very much|thank you so much|many thanks)
+he (תודה|תודה רבה|תודה לך|המון תודה|תודה רבה לך|אלף תודות)
+-> what=morning
+en good morning
+he בוקר (טוב|אור)
+-> what=evening
+en good (evening|afternoon)
+he (ערב טוב|צהריים טובים|אחר צהריים טובים)
+-> what=night
+en sweet dreams
+he חלומות פז
+-> what=bye
+en (bye|goodbye|bye bye|see you|see you later)
+he (ביי|להתראות|ביי ביי|נתראה)
+-> what=love
+en (i love you|do you love me)
+he (אני אוהב אותך|אני אוהבת אותך|אתה אוהב אותי|את אוהבת אותי)
+-> what=age
+en how old are you
+he (בן|בת) כמה (אתה|את)
+he מתי נולדת
+-> what=maker
+en who (made|created|built|programmed) you
+he מי (יצר|בנה|תכנת|המציא|עשה) אותך
+-> what=sorry
+en (sorry|im sorry)
+he (סליחה|מצטער|מצטערת|אני מצטער|אני מצטערת)
+-> what=never_mind
+en (never mind|nevermind)
+he (לא משנה|עזוב|עזבי|תבטל|תבטלי|לא חשוב)
+-> what=bored
+en (im bored|i am bored)
+he (משעמם לי|אני משועמם|אני משועממת|משעמם)
+-> what=sing
+en sing [me|us] [a song|something]
+he (תשיר|תשירי|שיר|שירי) (לי שיר|לי|לי משהו|שיר|משהו)
+
+[year_left]
+en how many days (are|) left (in|this|in this|in the) year
+en how many days until (the end of the year|new year|new years|the new year)
+he כמה ימים (נשארו|נשאר|יש|) (לסוף השנה|עד סוף השנה|בשנה הזאת|עד השנה החדשה)
+
+[hand_game]
+en [lets] [play] rock paper scissors
+he [בוא] [נשחק] [ב]אבן נייר [ו]מספריים
+
+[random_letter]
+en [give me|pick|choose|say] [a] random letter
+en (pick|choose|give me) a letter
+he (תן לי|תני לי|תגריל|תגרילי|תבחר|תבחרי|) אות (אקראית|כלשהי)

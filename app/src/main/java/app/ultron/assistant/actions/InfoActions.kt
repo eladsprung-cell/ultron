@@ -82,7 +82,9 @@ class InfoActions @Inject constructor(
         action("navigate", "ניווט", "Navigates with Waze or Google Maps, as the user chose in Settings", text("place", "לאן", "The address or place"), unlock = true) { arguments ->
             val place = encoded(arguments.text("place"))
             val waze = settings.current().navigateWithWaze
-            val opened = if (waze) link("https://waze.com/ul?q=$place&navigate=yes", "com.waze") else link("google.navigation:q=$place", "com.google.android.apps.maps")
+            // Waze has its own link to the home that is saved in it.
+            val home = arguments.text("place").trim().lowercase() in setOf("home", "my home", "הבית", "הביתה", "בית")
+            val opened = if (waze) link(if (home) "https://waze.com/ul?favorite=home&navigate=yes" else "https://waze.com/ul?q=$place&navigate=yes", "com.waze") else link("google.navigation:q=$place", "com.google.android.apps.maps")
             if (opened) done("יוצאים לדרך.", "On our way.") else failed("אפליקציית הניווט לא מותקנת.", "The navigation app is not installed.")
         },
         action("travel_time", "זמן נסיעה", "Opens the route on Google Maps, which shows the travel time with live traffic. Never estimate the time yourself", text("place", "לאן", "The address or place"), unlock = true) { arguments ->
