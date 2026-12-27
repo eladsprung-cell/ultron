@@ -79,6 +79,24 @@ en think of a number (between 1 and 100|from 1 to 100)
 he <nplay> [משחק] (ניחוש מספר|ניחוש מספרים|נחש את המספר|לנחש מספר)
 he (משחק ניחוש מספר|משחק ניחוש מספרים|נחש את המספר)
 he (תחשוב|תחשבי) על מספר [ואני אנחש|ואנחש|ואני מנחש|ואני מנחשת]
+-> game=my_number
+en guess my number
+en guess the number (i am|im) thinking of
+en i am thinking of a number [guess it]
+en im thinking of a number [guess it]
+he (תנחש|תנחשי|נחש|נחשי) [את] המספר שלי
+he (תנחש|תנחשי|נחש|נחשי) על איזה מספר אני (חושב|חושבת)
+he (חשבתי|אני חושב|אני חושבת) על מספר [תנחש|תנחשי|נחש]
+-> game=code
+en <play> [a game of] (bulls and cows|mastermind|crack the code)
+en (bulls and cows|crack the code)
+he <nplay> [משחק] (בול פגיעה|בולפגיעה|לפצח את הקוד)
+he (בול פגיעה|בולפגיעה)
+-> game=people
+en <play> [the] which country has more people [quiz|game]
+en (quiz|test) me on (population|populations)
+he <nplay> [את] [המשחק] איפה יש יותר אנשים
+he חידון (אוכלוסייה|אוכלוסיה|אוכלוסין)
 -> game=truth_or_dare
 en <play> [a game of] truth or dare
 en <play> [a game of] truth or dare with {players:text}

@@ -804,3 +804,44 @@ he (תריץ|תריצי|הרץ|הריצי) את (השיר|הסרטון|הסרט|
 -> to=hebrew
 he מה זה (אומר|) בעברית {text:text}
 he מה (הפירוש|התרגום) בעברית של {text:text}
+
+[brightness_set]
+-> percent=5
+en (turn|put|set|lower) [the|my] (brightness|screen brightness) (all the way down|to the minimum|to minimum|to the lowest)
+en (minimum|lowest) brightness
+he (תוריד|תורידי|תנמיך|תנמיכי|תשים|תשימי|שים|שימי) [את] (הבהירות|בהירות המסך) (למינימום|על מינימום|עד הסוף)
+he בהירות (מינימום|למינימום|על מינימום|מינימלית)
+->
+
+[volume_down]
+he (זה|המוזיקה|המוזיקה הזאת) (חזק מדי|חזקה מדי|רועש מדי|חזק מידי|רועש מידי)
+
+[volume_up]
+he (זה|המוזיקה) (חלש מדי|חלשה מדי|שקט מדי|חלש מידי)
+en its too quiet
+
+[app_language]
+-> language=hebrew
+en (speak|talk|speak in|talk in|speak to me in|talk to me in) hebrew
+he (דבר|דברי|תדבר|תדברי) [איתי] (עברית|בעברית)
+-> language=english
+en (speak|talk|speak in|talk in|speak to me in|talk to me in) english
+he (דבר|דברי|תדבר|תדברי) [איתי] (אנגלית|באנגלית)
+->
+
+[calendar_move]
+-> event=next
+en (move|reschedule|push) the [next] (meeting|appointment) to {time:time}
+->
+
+[currency]
+he {amount:number} {from:text} (ב|ל){to:text}
+
+[hebrew_date]
+he (התאריך העברי|התאריך העברי היום|תאריך עברי)
+
+[ringer_mode]
+-> mode=silent
+en (mute|silence|turn off) [the|my] (ringtone|ringer)
+he (תשתיק|תשתיקי|השתק|השתיקי|תכבה|תכבי) [את] (הצלצול|הצלצולים)
+->

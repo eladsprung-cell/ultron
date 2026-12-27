@@ -7,6 +7,7 @@ import app.ultron.assistant.core.chat.parseYesNo
 import app.ultron.assistant.core.command.parseNumber
 import app.ultron.assistant.core.command.words
 import app.ultron.assistant.core.know.Countries
+import app.ultron.assistant.core.know.Handbook
 import app.ultron.assistant.core.know.WordPlay
 import app.ultron.assistant.core.names.NameMatcher
 import app.ultron.assistant.core.persona.Mood
@@ -32,6 +33,11 @@ enum class GameKind(val title: LocalizedText) {
     CONTINENTS(LocalizedText("חידון יבשות", "Continents quiz")),
     /** A number from 1 to 100, with "higher" and "lower". */
     NUMBER(LocalizedText("ניחוש מספר", "Guess the number")),
+    /** The other way around: a player thinks of the number. */
+    MY_NUMBER(LocalizedText("אולטרון מנחש מספר", "Ultron guesses your number")),
+    /** Bulls and cows: four different digits. */
+    CODE(LocalizedText("בול פגיעה", "Bulls and cows")),
+    PEOPLE(LocalizedText("איפה יש יותר אנשים", "Which country has more people")),
     /** A hidden word, one letter at a time. */
     WORD(LocalizedText("המילה הנסתרת", "The hidden word")),
     /** Ultron thinks of something and the players ask. */
@@ -40,7 +46,7 @@ enum class GameKind(val title: LocalizedText) {
     YOU_THINK(LocalizedText("20 שאלות: אולטרון מנחש", "20 Questions: Ultron guesses")),
     ;
     /** Questions with one right answer, and points. */
-    val quiz get() = this == TRIVIA || this == MATH || this == CAPITALS || this == ENGLISH || this == OPPOSITES || this == SERIES || this == CONTINENTS
+    val quiz get() = this == TRIVIA || this == MATH || this == CAPITALS || this == ENGLISH || this == OPPOSITES || this == SERIES || this == CONTINENTS || this == PEOPLE
 }
 
 data class Player(val name: String, val score: Int = 0)
@@ -82,6 +88,9 @@ class GameHost internal constructor(private val seen: Seen, private val random: 
     private var asking: Trait? = null
     private var guess: Thing? = null
     private var hidden = 0
+    private var low = 1
+    private var high = 100
+    private var code = ""
     private var word: LocalizedText? = null
     private val letters = LinkedHashSet<Char>()
     private val known = LinkedHashMap<String, Double>()
@@ -100,14 +109,22 @@ class GameHost internal constructor(private val seen: Seen, private val random: 
                 val length = if (questions == 1) t("שאלה אחת", "one question") else t("$questions שאלות", "$questions questions")
                 t("משחקים טריוויה, ${length.hebrew}. אפשר לומר \"דלג\" או \"סיים את המשחק\".", "Let's play trivia, ${length.english}. You can say \"skip\" or \"end the game\".") + nextTrivia()
             }
-            GameKind.MATH, GameKind.CAPITALS, GameKind.ENGLISH, GameKind.OPPOSITES, GameKind.SERIES, GameKind.CONTINENTS -> {
-                deck = ArrayDeque(when (kind) { GameKind.MATH -> List(questions) { sum() }; GameKind.SERIES -> List(questions) { series() }; GameKind.CONTINENTS -> continents(); GameKind.CAPITALS -> capitals(); GameKind.ENGLISH -> englishWords(); else -> opposites() }.shuffled(random).take(questions))
+            GameKind.MATH, GameKind.CAPITALS, GameKind.ENGLISH, GameKind.OPPOSITES, GameKind.SERIES, GameKind.CONTINENTS, GameKind.PEOPLE -> {
+                deck = ArrayDeque(when (kind) { GameKind.MATH -> List(questions) { sum() }; GameKind.SERIES -> List(questions) { series() }; GameKind.CONTINENTS -> continents(); GameKind.PEOPLE -> morePeople(); GameKind.CAPITALS -> capitals(); GameKind.ENGLISH -> englishWords(); else -> opposites() }.shuffled(random).take(questions))
                 mutable.value = mutable.value!!.copy(questions = deck.size)
                 t("${kind.title.hebrew}, ${deck.size} שאלות. אפשר לומר \"דלג\" או \"סיים את המשחק\".", "${kind.title.english}, ${deck.size} questions. You can say \"skip\" or \"end the game\".") + nextTrivia()
             }
             GameKind.NUMBER -> {
                 hidden = random.nextInt(1, 101)
                 t("חשבתי על מספר מ-1 עד 100. מה הניחוש?", "I am thinking of a number from 1 to 100. What is your guess?")
+            }
+            GameKind.MY_NUMBER -> {
+                low = 1; high = 100
+                t("צריך לחשוב על מספר מ-1 עד 100, ולענות לי: יותר גבוה, יותר נמוך או נכון.", "Think of a number from 1 to 100, and answer me: higher, lower or correct.") + guessed()
+            }
+            GameKind.CODE -> {
+                code = (0..9).shuffled(random).take(4).joinToString("")
+                t("חשבתי על קוד של ארבע ספרות שונות. מנחשים ארבע ספרות, ואני אומר כמה במקום הנכון וכמה במקום אחר.", "I am thinking of a code of four different digits. Guess four digits, and I say how many are in the right place and how many are in another place.")
             }
             GameKind.WORD -> {
                 val new = hiddenWords().random(random).also { word = it }
@@ -127,8 +144,9 @@ class GameHost internal constructor(private val seen: Seen, private val random: 
     fun stop(): LocalizedText {
         val now = mutable.value ?: return t("אין משחק פתוח.", "No game is on.")
         val told = when (now.kind) {
-            GameKind.TRIVIA, GameKind.MATH, GameKind.CAPITALS, GameKind.ENGLISH, GameKind.OPPOSITES, GameKind.SERIES, GameKind.CONTINENTS -> scores(now)
+            GameKind.TRIVIA, GameKind.MATH, GameKind.CAPITALS, GameKind.ENGLISH, GameKind.OPPOSITES, GameKind.SERIES, GameKind.CONTINENTS, GameKind.PEOPLE -> scores(now)
             GameKind.NUMBER -> t("המספר היה $hidden.", "The number was $hidden.")
+            GameKind.CODE -> t("הקוד היה $code.", "The code was $code.")
             GameKind.WORD -> word?.let { t("המילה הייתה ${it.hebrew}.", "The word was ${it.english}.") }
             GameKind.I_THINK -> secret?.let { t("זה היה ${it.name.hebrew}.", "It was: ${it.name.english}.") }
             else -> null
@@ -150,6 +168,8 @@ class GameHost internal constructor(private val seen: Seen, private val random: 
             SCORE.containsMatchIn(said) -> if (now.kind.quiz) scores(now) else t("במשחק הזה אין ניקוד.", "There is no score in this game.")
             AGAIN.matches(said) -> question ?: now.last
             now.kind == GameKind.NUMBER -> number(said, now, isCommand)
+            now.kind == GameKind.MY_NUMBER -> myNumber(said, now)
+            now.kind == GameKind.CODE -> code(said, now, isCommand)
             now.kind == GameKind.WORD -> letter(said, now, isCommand)
             now.kind.quiz -> trivia(said, now, mood, isCommand)
             now.kind == GameKind.TRUTH_OR_DARE -> truthOrDare(said, now)
@@ -228,6 +248,16 @@ class GameHost internal constructor(private val seen: Seen, private val random: 
         Trivia(t("באיזו יבשת נמצאת ${one.name.hebrew}?", "Which continent is ${one.name.english} in?"), listOf(place.hebrew), listOf(place.english))
     }
 
+    /** Only pairs with a clear answer: one has at least a third more people. */
+    private fun morePeople(): List<Trivia> {
+        val all = QUIZ_COUNTRIES.mapNotNull { code -> Countries.all.firstOrNull { it.code == code } }.shuffled(random)
+        return all.chunked(2).filter { it.size == 2 }.mapNotNull { (one, other) ->
+            val ratio = Handbook.peopleRatio(one, other)?.takeIf { it > 1.33 || it < 0.75 } ?: return@mapNotNull null
+            val right = (if (ratio > 1) one else other).name
+            Trivia(t("איפה יש יותר אנשים: ${one.name.hebrew} או ${other.name.hebrew}?", "Which has more people: ${one.name.english} or ${other.name.english}?"), listOf(right.hebrew), listOf(right.english))
+        }
+    }
+
     private fun capitals() = QUIZ_COUNTRIES.mapNotNull { code -> Countries.all.firstOrNull { it.code == code } }.map { Trivia(t("מה הבירה של ${it.name.hebrew}?", "What is the capital of ${it.name.english}?"), listOf(it.capital.hebrew), listOf(it.capital.english)) }
 
     /** The answer is the English word in both languages, because this quiz is for learning English. */
@@ -248,6 +278,43 @@ class GameHost internal constructor(private val seen: Seen, private val random: 
         if (guess == hidden) { end(); return if (asked == 1) t("נכון, בניחוש הראשון!", "Correct, with the first guess!") else t("נכון! המספר היה $guess, אחרי $asked ניחושים.", "Correct! The number was $guess, after $asked guesses.") }
         mutable.value = now.copy(asked = asked)
         return if (hidden > guess) t("יותר גבוה מ-$guess.", "Higher than $guess.") else t("יותר נמוך מ-$guess.", "Lower than $guess.")
+    }
+
+    // A number of the player
+
+    private fun guessed(): LocalizedText { hidden = (low + high) / 2; return t("זה $hidden?", "Is it $hidden?") }
+
+    private fun myNumber(said: String, now: GameState): LocalizedText? {
+        // "נמוך מדי" speaks of the guess, and "יותר נמוך" of the number.
+        val tooLow = TOO_LOW.containsMatchIn(said); val tooHigh = TOO_HIGH.containsMatchIn(said)
+        val up = tooLow || !tooHigh && HIGHER.containsMatchIn(said); val down = tooHigh || !tooLow && LOWER.containsMatchIn(said)
+        val tries = now.asked + 1
+        if (up == down) {
+            if (up || !STARTS_YES.containsMatchIn(said)) return if (STARTS_NO.containsMatchIn(said)) t("המספר גבוה יותר או נמוך יותר מ-$hidden?", "Is your number higher or lower than $hidden?") else null
+            end()
+            return if (tries == 1) t("ניחשתי בפעם הראשונה!", "I got it with the first guess!") else t("מצאתי אותו ב-$tries ניחושים.", "I found it with $tries guesses.")
+        }
+        if (up) low = hidden + 1 else high = hidden - 1
+        if (low > high) { end(); return t("אין מספר כזה, אז אחת התשובות לא התאימה. אפשר לשחק שוב.", "There is no such number, so one of the answers did not fit. We can play again.") }
+        mutable.value = now.copy(asked = tries)
+        return guessed()
+    }
+
+    // Bulls and cows
+
+    private fun code(said: String, now: GameState, isCommand: Boolean): LocalizedText? {
+        if (GIVE_UP.containsMatchIn(said)) return t("הקוד היה $code.", "The code was $code.").also { end() }
+        // "1234", "1 2 3 4" and "one two three four".
+        val written = said.filter(Char::isDigit)
+        val guess = written.ifEmpty { words(said).mapNotNull { word -> parseNumber(listOf(word))?.takeIf { it in 0.0..9.0 }?.toInt() }.joinToString("") }
+        if (guess.isEmpty() && isCommand) return null
+        if (guess.length != 4 || guess.toSet().size != 4) return t("צריך ארבע ספרות שונות, או \"אני מוותר\".", "Say four different digits, or \"I give up\".")
+        val tries = now.asked + 1
+        val right = guess.indices.count { guess[it] == code[it] }; val near = guess.count { it in code } - right
+        if (right == 4) { end(); return if (tries == 1) t("נכון, בניחוש הראשון!", "Correct, with the first guess!") else t("נכון! הקוד הוא $code, אחרי $tries ניחושים.", "Correct! The code is $code, after $tries guesses.") }
+        mutable.value = now.copy(asked = tries)
+        val shown = guess.toList().joinToString(" ")
+        return if (right + near == 0) t("$shown: אף ספרה לא נמצאת בקוד.", "$shown: none of these digits is in the code.") else t("$shown: $right במקום הנכון, $near במקום אחר.", "$shown: $right in the right place, $near in another place.")
     }
 
     // The hidden word
@@ -398,6 +465,10 @@ class GameHost internal constructor(private val seen: Seen, private val random: 
         private val NEXT = Regex("""^(?:next|done|finished|did it|i did it|ok|okay)\b|^(?:הבא|הבאה|סיימתי|עשיתי|בוצע|זהו|סיימנו|אוקיי)(?![א-ת])""", RegexOption.IGNORE_CASE)
         private val TRUTH = Regex("""\btruth\b|(?<![א-ת])אמת(?![א-ת])""", RegexOption.IGNORE_CASE)
         private val DARE = Regex("""\bdare\b|(?<![א-ת])חובה(?![א-ת])""", RegexOption.IGNORE_CASE)
+        private val TOO_LOW = Regex("""\btoo (?:low|small)\b|(?:נמוך|קטן) (?:מדי|מידי)""", RegexOption.IGNORE_CASE)
+        private val TOO_HIGH = Regex("""\btoo (?:high|big)\b|(?:גבוה|גדול) (?:מדי|מידי)""", RegexOption.IGNORE_CASE)
+        private val HIGHER = Regex("""\b(?:higher|bigger|more|larger|up)\b|גבוה|גדול|למעלה|יותר מזה""", RegexOption.IGNORE_CASE)
+        private val LOWER = Regex("""\b(?:lower|smaller|less|down)\b|נמוך|קטן|למטה|פחות""", RegexOption.IGNORE_CASE)
         private val GIVE_UP = Regex("""\bgive up\b|what (?:is|was) it$|(?<![א-ת])(?:מוותר|מוותרת|מוותרים|נכנע|נכנעת|תגלה לי|תגלי לי)(?![א-ת])""", RegexOption.IGNORE_CASE)
         private val UNSURE = Regex("""\b(?:not sure|maybe|sometimes|don't know|do not know|depends|kind of|sort of)\b|לא בטוח|אולי|לפעמים|לא יודע|תלוי|בערך|חלקית""", RegexOption.IGNORE_CASE)
         private val STARTS_YES = Regex("""^(?:yes|yeah|yep|correct|right|exactly|כן|נכון|בדיוק)(?![\p{L}])""", RegexOption.IGNORE_CASE)

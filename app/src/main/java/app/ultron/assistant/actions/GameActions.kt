@@ -29,7 +29,7 @@ class GameActions @Inject constructor(
     override val actions: List<UltronAction> = listOf(
         action(
             "game_start", "התחלת משחק", "Starts a game that Ultron hosts: trivia, a math quiz, a capitals quiz, an English words quiz, an opposites quiz, a continents quiz, what comes next (number series), guess the number, the hidden word, truth or dare, or 20 questions",
-            text("game", "משחק: trivia, math, capitals, english, opposites, continents, series, number, word, truth_or_dare, i_think, you_think", "One of: trivia, math, capitals, english, opposites, continents, series, number (guess a number), word (guess a hidden word by letters, like hangman), truth_or_dare, i_think (Ultron thinks of something), you_think (Ultron guesses)"),
+            text("game", "משחק: trivia, math, capitals, english, opposites, continents, series, number, word, truth_or_dare, i_think, you_think", "One of: trivia, math, capitals, english, opposites, continents, my_number, code, people, series, number (guess a number), word (guess a hidden word by letters, like hangman), truth_or_dare, i_think (Ultron thinks of something), you_think (Ultron guesses)"),
             text("players", "שמות השחקנים", "Names of the players, with commas", required = false),
             text("level", "רמה: family, friends, spicy", "Only for truth or dare: family, friends or spicy", required = false),
             number("questions", "כמה שאלות לכל שחקן", "Trivia questions for each player, 1 to 20", required = false),
@@ -64,6 +64,9 @@ class GameActions @Inject constructor(
             "series", "סדרות" -> GameKind.SERIES
             "continents", "יבשות" -> GameKind.CONTINENTS
             "number", "מספר" -> GameKind.NUMBER
+            "my_number" -> GameKind.MY_NUMBER
+            "code", "bulls_and_cows", "בול_פגיעה" -> GameKind.CODE
+            "people", "more_people" -> GameKind.PEOPLE
             "truth_or_dare", "אמת_או_חובה" -> GameKind.TRUTH_OR_DARE
             "i_think", "20_questions", "twenty_questions", "20_שאלות" -> GameKind.I_THINK
             "word", "hangman", "hidden_word", "איש_תלוי", "מילה" -> GameKind.WORD

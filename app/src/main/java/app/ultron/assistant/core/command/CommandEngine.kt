@@ -150,6 +150,8 @@ class CommandEngine @Inject constructor() {
             if (first?.call?.id == "message_send" && (to.substringBefore(' ').length == 1 || "message" !in first.call.arguments && ABOUT.containsMatchIn(to))) matched(text, now, skip + "message_send")
             // "Shut up", "change your voice", "call back": none of these is a device or a person.
             else if (first != null && listOf("device", "contact").any { (first.call.arguments[it] as? String)?.lowercase() in NOTHING }) matched(text, now, skip + first.call.id)
+            // "Call me boss" is a name for the user, and no contact.
+            else if (first?.call?.id == "call_contact" && to.lowercase().startsWith("me ")) matched(text, now, skip + "call_contact")
             // "Tell Mom I am late" is a message. "Tell me a joke" is not.
             else if (first?.call?.id == "message_send" && to.lowercase() in NOBODY) matched(text, now, skip + "message_send")
             // "קבע לי תור לרופא מחר" is for the calendar, and "תוסיף חלב מחר" is not.
@@ -170,8 +172,15 @@ class CommandEngine @Inject constructor() {
         return found.with(found.call.copy(arguments = found.call.arguments + mapOf("contact" to contact.trim(), "message" to message.trim())))
     }
 
+    /** "תוריד לי את הצלצול" is "תוריד את הצלצול". Only when it is not understood as it was said, and never for words that are said on to others. */
+    private fun forMe(text: String, now: LocalDateTime, skip: Set<String>): Grammar.Match? {
+        val without = FOR_ME.find(text)?.let { text.removeRange(it.groups[1]!!.range) } ?: return null
+        if (matchedAsSaid(text, now, skip)?.call?.id?.startsWith("home_") == false) return null
+        return matchedAsSaid(without, now, skip)?.takeUnless { it.call.id.startsWith("home_") || it.call.id in WORD_FOR_WORD }
+    }
+
     private fun matched(text: String, now: LocalDateTime, skip: Set<String>): Grammar.Match? {
-        val usual = matchedAsSaid(text, now, skip)
+        val usual = forMe(text, now, skip) ?: matchedAsSaid(text, now, skip)
         // "תדליק שעון מעורר" is no lamp of the smart home.
         val clock = usual != null && usual.call.id.startsWith("home_") && Plainer.isClock(usual.call.arguments["device"]?.toString().orEmpty())
         if (usual != null && !clock) return usual
@@ -232,6 +241,7 @@ class CommandEngine @Inject constructor() {
         val TWO_HOURS = Regex("""(\D+?)(\d{1,2}(?::\d\d)?(?: ?[ap]m| בבוקר| בערב)?) ?(?:,? and (?:at |for |another at )?|,? ו(?:גם )?[לב]?-?)(\d{1,2}(?::\d\d)?(?: ?[ap]m| בבוקר| בערב)?)((?: tomorrow| מחר| every day| כל יום)?)[.!]?""", RegexOption.IGNORE_CASE)
         val ANOTHER = Regex("""(.*\b(alarm|timer)\b.*?),? and (?:another|one more)(?: one| alarm| timer)? (?:for|at) (.+)""", RegexOption.IGNORE_CASE)
         val ANOTHER_HE = Regex("""(.*(שעון|טיימר).*?) ו(?:עוד|גם)(?: אחד| אחת)? ל-?(.+)""")
+        val FOR_ME = Regex("""^(?:אולטרון,? )?\p{L}{2,}( לי)(?= \p{L})""")
         val TIMES_A_DAY = Regex("""\b(?:twice|two times|three times|3 times|2 times) (?:a|per|every) day\b|(?:פעמיים|שלוש פעמים|3 פעמים) (?:ביום|כל יום)""", RegexOption.IGNORE_CASE)
         val UNIT = Regex("""\b(?:seconds?|minutes?|hours?)\b|שניות|דקות|שעות""", RegexOption.IGNORE_CASE)
         val PLAYS = Regex("""^(?:play|put on|תנגן|תנגני|נגן|נגני|שים|שימי|תשים|תשימי)\s""", RegexOption.IGNORE_CASE)

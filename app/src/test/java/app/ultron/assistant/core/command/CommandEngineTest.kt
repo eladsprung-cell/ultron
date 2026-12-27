@@ -54,7 +54,7 @@ class CommandEngineTest {
 
     @Test fun `an alarm is never moved to an hour that has passed`() {
         val ten = LocalDateTime.of(2026, 12, 22, 10, 0)
-        for (said in listOf("move my alarm to 8", "תזיז את השעון המעורר לשמונה")) assertEquals(said, "2026-12-23T08:00", CommandEngine().parse(said, ten).single().arguments["to"])
+        for (said in listOf("move my alarm to 8", "תזיז את השעון המעורר לשמונה")) assertEquals(said, "~08:00", CommandEngine().parse(said, ten).single().arguments["to"]) // The action finds the next one: HandyActionsTest.
         assertEquals("2026-12-23T06:30", CommandEngine().parse("תעיר אותי כל יום חול בשש וחצי", ten).single().arguments["time"])
         assertEquals("2026-12-23T07:00", CommandEngine().parse("תדאג שאקום בשבע", ten).single().arguments["time"])
     }
@@ -79,6 +79,18 @@ class CommandEngineTest {
         for ((said, text) in listOf("remind me twice a day to take my pill" to "take my pill", "תזכיר לי פעמיים ביום לקחת כדור" to "לקחת כדור")) {
             assertEquals(said, listOf("2026-12-22T09:00", "2026-12-22T20:00"), all(said).map { it.arguments["time"] }); assertEquals(setOf<Any?>(text), all(said).map { it.arguments["text"] }.toSet())
         }
+    }
+
+    @Test fun `moving an alarm keeps its day and its half of the day`() {
+        fun to(said: String) = CommandEngine().parse(said, LocalDateTime.of(2026, 12, 22, 10, 0)).single().also { assertEquals(said, "alarm_change", it.id) }.arguments["to"]
+        assertEquals("08:00", to("move my 7 am alarm to 8")); assertEquals("~08:00", to("תזיז את השעון משבע לשמונה")); assertEquals("~08:00", to("move my alarm to 8"))
+        assertEquals("20:00", to("move my alarm to 8 pm")); assertEquals("2026-12-23T08:00", to("move my alarm to tomorrow at 8"))
+    }
+
+    @Test fun `for me is no part of the command`() {
+        fun one(said: String) = CommandEngine().parse(said, LocalDateTime.of(2026, 12, 22, 10, 0)).singleOrNull()
+        assertEquals("volume_down", one("תוריד לי את הצלצול")?.id); assertEquals("next", one("move the meeting to 5")?.arguments?.get("event"))
+        assertEquals("home_power", one("תדליק לי את האור")?.id); assertTrue(one("תגיד לי משהו על קופים")?.id != "say_text"); assertTrue(one("call me boss")?.id != "call_contact")
     }
 
     @Test fun `a second alarm, and a color that is none`() {
@@ -197,7 +209,7 @@ class CommandEngineTest {
             fun time(said: String) = engine.parse(said, LocalDateTime.of(2026, 12, 22, hour, 10)).single().let { it.arguments["time"] ?: it.arguments["to"] }
             assertEquals("11:00", time("move the meeting with Dana to 11")); assertEquals("16:00", time("move the meeting with Dana to 4"))
             assertEquals("2026-12-23T11:00", time("move the meeting with Dana to tomorrow at 11"))
-            assertEquals(6, LocalDateTime.parse(time("move my alarm to 6").toString()).hour); assertEquals(18, LocalDateTime.parse(time("move my alarm to 6 pm").toString()).hour)
+            assertEquals("~06:00", time("move my alarm to 6")); assertEquals("18:00", time("move my alarm to 6 pm"))
         }
     }
 
