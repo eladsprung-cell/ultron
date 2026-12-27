@@ -138,7 +138,7 @@ jobs:
           service() { adb shell dumpsys activity services app.ultron.assistant/.core.wake.WakeService | grep -q 'isForeground=true'; }
           recording() { adb shell dumpsys audio | grep 'pack:app.ultron.assistant' | grep -v 'rec start\|rec stop\|rec update'; }
           # He hears real sound and not Android's silence, and there is no notification.
-          listens() { for i in $(seq 60); do if recording | grep -q 'not silenced' && ! service; then return 0; fi; sleep 2; done; adb shell dumpsys audio | grep -i 'record\|pack:' | tail -n 30; return 1; }
+          listens() { for i in $(seq 60); do if recording | grep -q 'silenced:false' && ! service; then echo "hears, without a notification"; return 0; fi; sleep 2; done; adb shell dumpsys audio | grep -i 'record\|pack:' | tail -n 30; adb shell dumpsys activity services app.ultron.assistant | grep -E 'ServiceRecord|isForeground' ; return 1; }
           adb root && sleep 5
           adb shell am instrument -w -e restart yes -e class app.ultron.assistant.RealAndroidTest#the_wake_word_is_switched_on app.ultron.assistant.test/androidx.test.runner.AndroidJUnitRunner | tee wake.txt
           grep -qE '^OK \([1-9]' wake.txt
