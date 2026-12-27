@@ -171,3 +171,42 @@ magic | Not today. | לא היום.
 magic | Ask again later. | כדאי לשאול שוב אחר כך.
 magic | I doubt it. | אני בספק.
 magic | Go for it. | קדימה.
+dare | Drink a full glass of water now. | לשתות עכשיו כוס מים מלאה.
+dare | Say something nice to the next person you talk to. | להגיד משהו נחמד לאדם הבא שתדברו איתו.
+dare | One hour without social media. | שעה אחת בלי רשתות חברתיות.
+dare | Learn to say hello in a new language. | ללמוד להגיד שלום בשפה חדשה.
+dare | Stand on one leg for thirty seconds. Then on the other one. | לעמוד שלושים שניות על רגל אחת. ואז על השנייה.
+dare | Write down three good things that happened today. | לכתוב שלושה דברים טובים שקרו היום.
+dare | Take the stairs instead of the elevator today. | לעלות היום במדרגות במקום במעלית.
+dare | Draw your room from memory. | לצייר את החדר שלכם מהזיכרון.
+dare | Delete ten photos you do not need. | למחוק עשר תמונות שלא צריך.
+dare | Brush your teeth with your other hand. | לצחצח שיניים ביד השנייה.
+fortune | A small step today will look big in a year. | צעד קטן היום ייראה גדול בעוד שנה.
+fortune | Someone is about to be happy that you called. | מישהו עומד לשמוח שהתקשרתם.
+fortune | The answer comes after a walk. | התשובה תגיע אחרי הליכה.
+fortune | Good news likes a tidy desk. | חדשות טובות אוהבות שולחן מסודר.
+fortune | Ask one more question before you decide. | לשאול עוד שאלה אחת לפני שמחליטים.
+fortune | What you put off is shorter than you think. | מה שדחיתם קצר יותר ממה שנדמה.
+fortune | A good meal is closer than it seems. | ארוחה טובה קרובה ממה שנראה.
+fortune | You will find something you stopped looking for. | תמצאו משהו שכבר הפסקתם לחפש.
+fortune | Rest is also part of the plan. | גם מנוחה היא חלק מהתוכנית.
+fortune | The cookie knows nothing, but it believes in you. | העוגייה לא יודעת כלום, אבל היא מאמינה בכם.
+joke en | Why did the bicycle fall over? It was two tired.
+joke en | What do you call a sleeping dinosaur? A dino-snore.
+joke en | Why did the cookie go to the doctor? It felt crumby.
+joke en | What do you call cheese that is not yours? Nacho cheese.
+joke en | Why are ghosts bad liars? You can see right through them.
+joke en | How does the moon cut its hair? Eclipse it.
+joke he | מה אומר מחשב רעב? אפשר ביס? לא, רק בייט.
+joke he | למה הים אף פעם לא מתקשר? הוא רק שולח גלים.
+joke he | מה עושה עגבנייה בפקק? נמעכת.
+riddle | What can you catch but not throw? | A cold. | מה אפשר לתפוס אבל אי אפשר לזרוק? | הצטננות.
+fact | Butterflies taste with their feet. | פרפרים טועמים עם הרגליים.
+fact | A hummingbird can fly backwards. | יונק דבש יכול לעוף אחורה.
+fact | Cats cannot taste sweetness. | חתולים לא מרגישים טעם מתוק.
+fact | Under its white fur, a polar bear has black skin. | מתחת לפרווה הלבנה, העור של דוב הקוטב שחור.
+fact | The largest desert in the world is Antarctica, because almost no rain or snow falls there. | המדבר הגדול בעולם הוא אנטארקטיקה, כי כמעט לא יורדים שם גשם או שלג.
+fact | The national animal of Scotland is the unicorn. | החיה הלאומית של סקוטלנד היא חד קרן.
+fact | A snail has thousands of tiny teeth. | לחילזון יש אלפי שיניים זעירות.
+fact | Venus is the hottest planet, although Mercury is closer to the sun. | נוגה הוא כוכב הלכת החם ביותר, למרות שכוכב חמה קרוב יותר לשמש.
+riddle | What can fill a room but takes no space? | Light. | מה יכול למלא חדר ולא תופס מקום? | אור.

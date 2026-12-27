@@ -172,3 +172,86 @@ he חדשות ב(נושא|תחום) [ה]{topic:text}
 en answer
 he (תענה|תעני|ענה|עני)
 
+
+[sleep_times]
+en (when|what time) should i (go to sleep|go to bed|sleep) to (wake up|get up|be up) at {wake:time}
+en (when|what time) should i (go to sleep|go to bed|sleep) if i (want|need|have) to (wake up|get up|be up) at {wake:time}
+en if i (go to sleep|go to bed|sleep) now (when|what time) should i (wake up|get up)
+en (when|what time) should i (wake up|get up) if i (go to sleep|go to bed|sleep) now
+he (מתי|באיזו שעה|באיזה שעה) (כדאי לי|אני צריך|אני צריכה|כדאי|צריך|) (ללכת לישון|לישון|להירדם) (כדי לקום|אם אני קם|אם אני קמה|אם אני רוצה לקום|אם אני צריך לקום|אם אני צריכה לקום|כדי להתעורר) {wake:time}
+he אם אני (הולך|הולכת) לישון עכשיו (מתי|באיזו שעה|באיזה שעה) (כדאי לי|כדאי|אני צריך|אני צריכה) (לקום|להתעורר)
+he (מתי|באיזו שעה|באיזה שעה) (כדאי לי|כדאי|אני צריך|אני צריכה) (לקום|להתעורר) אם אני (הולך|הולכת) לישון עכשיו
+
+[pace_speed]
+en (whats|what is) (the|my) (pace|speed) (for|of|if i run|if i ran) {km:number} (km|k|kilometers|kilometer) in {seconds:duration}
+en i (ran|walked|rode|cycled) {km:number} (km|k|kilometers|kilometer) in {seconds:duration}
+en how fast is {km:number} (km|k|kilometers|kilometer) in {seconds:duration}
+he (מה הקצב|מה המהירות|מה הקצב שלי|מה המהירות שלי) [של|אם רצתי|אם הלכתי] {km:number} (קילומטר|קילומטרים|קמ|ק״מ|ק"מ) ב{seconds:duration}
+he (רצתי|הלכתי|רכבתי) {km:number} (קילומטר|קילומטרים|קמ|ק״מ|ק"מ) ב{seconds:duration}
+
+[distance_time]
+-> speed=5
+en how long does it take to walk {km:number} (km|k|kilometers|kilometer)
+en how long is a {km:number} (km|k|kilometer) walk
+he כמה זמן (לוקח|לוקחת|ייקח) (ללכת|הליכה של) {km:number} (קילומטר|קילומטרים|קמ|ק״מ|ק"מ) [ברגל]
+-> speed=15
+en how long does it take to (bike|cycle) {km:number} (km|k|kilometers|kilometer)
+he כמה זמן (לוקח|ייקח) (לרכוב|לרכוב על אופניים) {km:number} (קילומטר|קילומטרים|קמ|ק״מ|ק"מ) [על אופניים|באופניים]
+->
+en how long does it take to (drive|travel|go|run) {km:number} (km|k|kilometers|kilometer) at {speed:number} (kmh|km h|km an hour|km per hour|kilometers an hour|kilometers per hour)
+he כמה זמן (לוקח|ייקח) (לנסוע|לרוץ|לעבור) {km:number} (קילומטר|קילומטרים|קמ|ק״מ|ק"מ) (ב|במהירות ){speed:number} (קמש|קמ״ש|קמ"ש|קילומטר לשעה|קילומטרים לשעה)
+
+[cooking_weight]
+-> unit=cup
+en how (many grams|much) (is|are|in|are in|does) {amount:number} (cup|cups) of {item:name} [weigh|in grams]
+en how (many grams|much) (is|are in|in|does) (a|one) cup of {item:name} [weigh]
+en {amount:number} (cup|cups) of {item:name} (in|to) grams
+he כמה (גרם|גרמים) [יש] ב{amount:number} כוסות [של] {item:name}
+he כמה (שוקלות|שוקלים) {amount:number} כוסות [של] {item:name}
+-> unit=cup,amount=1
+en how (many grams|much) (is|are in|in|does) (a|one) cup of {item:name} [weigh]
+he כמה (גרם|גרמים) [יש] ב(כוס|כוס אחת) [של] {item:name}
+he כמה (שוקלת|שוקל) כוס [של] {item:name}
+he כוס {item:name} (בגרמים|בגרם)
+-> unit=tablespoon,amount=1
+en how (many grams|much) (is|are in|in|does) (a|one) tablespoon of {item:name} [weigh]
+he כמה (גרם|גרמים) [יש] בכף [של] {item:name}
+he כמה (שוקלת|שוקל) כף [של] {item:name}
+-> unit=teaspoon,amount=1
+en how (many grams|much) (is|are in|in|does) (a|one) teaspoon of {item:name} [weigh]
+he כמה (גרם|גרמים) [יש] בכפית [של] {item:name}
+he כמה (שוקלת|שוקל) כפית [של] {item:name}
+
+[percent_change]
+en (whats|what is) the percent[age] (change|difference|increase|decrease) from {from:number} to {to:number}
+en percent[age] (change|difference|increase|decrease) from {from:number} to {to:number}
+en by (how many|what) percent did it (go up|go down|change|rise|fall) from {from:number} to {to:number}
+he (בכמה אחוזים|בכמה אחוז) (זה|) (עלה|ירד|השתנה|התייקר|הוזל) מ{from:number} ל{to:number}
+he (מה|כמה) (השינוי|העלייה|הירידה) באחוזים מ{from:number} ל{to:number}
+
+[chinese_year]
+en (whats|what is|which|what) [the] chinese (year|zodiac|animal) (is it|this year|is this year|now)
+en (whats|what is) the chinese (year|zodiac|animal) (of|for) {year:number}
+en (what|which) [chinese] (animal|zodiac animal) is (the year|) {year:number}
+en what is my chinese zodiac [sign] if i was born in {year:number}
+he (איזו|איזה) (שנה|חיה) (עכשיו|זאת|זו|השנה|היא השנה|) (בלוח הסיני|בסין|לפי הסינים|בגלגל המזלות הסיני)
+he (מה|מהי) (החיה|המזל) (הסינית|הסיני) (של|של שנת|לשנת) {year:number}
+he (איזו|איזה) חיה (סינית|בלוח הסיני) (אני אם נולדתי ב|זה |זאת |זו ){year:number}
+
+[friday_13]
+en when is [the] (next friday the 13th|friday the 13th|next friday 13|next friday the thirteenth|friday the thirteenth)
+he מתי [יהיה] [ה](יום שישי ה 13|יום שישי 13|שישי ה 13|שישי ה13|יום שישי ה13|יום שישי השלושה עשר|יום שישי שלוש עשרה) [הבא]
+
+[work_days]
+en how many (work days|workdays|working days|business days) (until|till|to|are left until) {date:when}
+he כמה ימי עבודה [יש|נשארו|נותרו] (עד |עד ל|עד ה){date:when}
+
+[fun_pick]
+-> what=dare
+en (give me|tell me) a (challenge|daily challenge|small challenge)
+en (challenge me|daily challenge|challenge of the day)
+he (תן|תני) לי (אתגר|משימה קטנה|אתגר קטן|אתגר ליום)
+he (אתגר יומי|אתגר היום|תאתגר אותי|תאתגרי אותי)
+-> what=fortune
+en (fortune cookie|open a fortune cookie|tell me my fortune|give me a fortune cookie|read my fortune)
+he (עוגיית מזל|תפתח עוגיית מזל|תפתחי עוגיית מזל|מה העתיד שלי|תגיד לי את העתיד|תן לי עוגיית מזל|תני לי עוגיית מזל)

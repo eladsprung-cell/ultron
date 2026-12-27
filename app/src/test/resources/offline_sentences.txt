@@ -173,3 +173,12 @@ connection_status: איזה וויפיי אני מחובר | am i online
 parking_find: איפה החניתי
 parking_save: אני חונה פה
 alarm_set: תעיר אותי כל יום חול בשש וחצי
+sleep_times: מתי ללכת לישון כדי לקום בשבע | מתי כדאי לי ללכת לישון כדי לקום בשבע | when should I go to bed to wake up at 6:30
+pace_speed: רצתי 5 קילומטר בחצי שעה
+distance_time: כמה זמן לוקח ללכת 3 קילומטר
+cooking_weight: כמה גרם יש בכוס סוכר
+percent_change: בכמה אחוזים זה עלה מ-80 ל-100
+chinese_year: איזו חיה השנה בלוח הסיני
+friday_13: מתי יום שישי ה-13 הבא
+work_days: כמה ימי עבודה נשארו עד 31 בדצמבר
+fun_pick: תן לי אתגר | fortune cookie
