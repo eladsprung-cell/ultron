@@ -72,7 +72,7 @@ class WatchLinkTest {
 
     @Test fun `a question gets its answer on the watch and nobody listens on the phone`() = test {
         settings.update { it.copy(speakTypedReplies = true) }
-        say("Hi")
+        say("Who was Newton")
         assertEquals("watch", net.sent.last().first)
         assertEquals(Phase.THINKING, net.sent.first().second.phase)
         assertEquals("Hello there.", last.text)
@@ -84,7 +84,7 @@ class WatchLinkTest {
 
     @Test fun `the phone reads the answer once when the user chose that`() = test {
         settings.update { it.copy(watchVoice = WatchVoice.PHONE) }
-        say("Hi")
+        say("Who was Newton")
         assertEquals(listOf("Hello there."), speaker.said)
         assertFalse(last.aloud)
     }
@@ -161,14 +161,14 @@ class WatchLinkTest {
     }
 
     @Test fun `the watch never sees what is asked on the phone`() = test {
-        say("Hi"); val before = net.sent.size
+        say("Who was Newton"); val before = net.sent.size
         engine.send("call mom"); advanceTimeBy(5_000)
         assertEquals(before, net.sent.size)
         // Not even as an answer to the question of the phone.
         say("yes", id = 2)
         assertEquals(emptyList<String>(), called)
         // And a question of the watch is dropped when the phone goes on.
-        say("call dad", id = 3); engine.send("Hi"); advanceTimeBy(5_000)
+        say("call dad", id = 3); engine.send("Who was Newton"); advanceTimeBy(5_000)
         assertEquals(Phase.READY, last.phase)
         assertFalse(net.sent.any { it.second.id == 3L && it.second.text == "Hello there." })
     }
@@ -183,7 +183,7 @@ class WatchLinkTest {
 
     @Test fun `off by default, and off for children`() = test {
         settings.update { it.copy(watchOn = false) }
-        assertEquals(Phase.OFF, ToWatch.read(link.receive("watch", WatchLine.SAY, FromWatch(1, "Hi", true).bytes()))?.phase)
+        assertEquals(Phase.OFF, ToWatch.read(link.receive("watch", WatchLine.SAY, FromWatch(1, "Who was Newton", true).bytes()))?.phase)
         settings.update { it.copy(watchOn = true) }; kids = true
         assertEquals(Phase.KIDS, ToWatch.read(link.receive("watch", WatchLine.HELLO, FromWatch(1).bytes()))?.phase)
         assertEquals(emptyList<Any>(), net.sent)

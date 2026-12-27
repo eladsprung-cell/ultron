@@ -44,12 +44,12 @@ he (תצא מ|תצאי מ) [ה]מצב [ה]טיסה
 en <turnon> [the|my] bluetooth
 en bluetooth on
 en turn [the|my] bluetooth on
-he <on> [את] (הבלוטות|הבלוטוס|בלוטות|בלוטוס|הbluetooth|bluetooth|שן כחולה)
+he <on> [את] (הבלוטות|הבלוטוס|בלוטות|בלוטוס|הבלוטוט|בלוטוט|הבלותוס|בלותוס|הbluetooth|bluetooth|שן כחולה)
 -> kind=bluetooth, on=false
 en <turnoff> [the|my] bluetooth
 en bluetooth off
 en turn [the|my] bluetooth off
-he <off> [את] (הבלוטות|הבלוטוס|בלוטות|בלוטוס|הbluetooth|bluetooth|שן כחולה)
+he <off> [את] (הבלוטות|הבלוטוס|בלוטות|בלוטוס|הבלוטוט|בלוטוט|הבלותוס|בלותוס|הbluetooth|bluetooth|שן כחולה)
 -> kind=hotspot, on=true
 en <turnon> [the|my] (hotspot|mobile hotspot|tethering)
 en (hotspot|mobile hotspot|tethering) on
@@ -97,12 +97,12 @@ he <off> [את] (חיסכון בסוללה|מצב חיסכון|מצב חיסכו
 en <turnon> [the|my] (location|gps|location services)
 en (location|gps|location services) on
 en turn [the|my] (location|gps|location services) on
-he <on> [את] (המיקום|מיקום|gps|הgps|הגיפיאס|שירותי המיקום)
+he <on> [את] (המיקום|מיקום|gps|הgps|הגיפיאס|גיפיאס|גי פי אס|הגי פי אס|שירותי המיקום)
 -> kind=location, on=false
 en <turnoff> [the|my] (location|gps|location services)
 en (location|gps|location services) off
 en turn [the|my] (location|gps|location services) off
-he <off> [את] (המיקום|מיקום|gps|הgps|הגיפיאס|שירותי המיקום)
+he <off> [את] (המיקום|מיקום|gps|הgps|הגיפיאס|גיפיאס|גי פי אס|הגי פי אס|שירותי המיקום)
 
 [setting_find]
 en (search|look in) [the|my] [phone] settings for {query:text}

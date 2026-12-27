@@ -149,6 +149,8 @@ class CommandEngine @Inject constructor() {
         var found = matched(text, now, skip) ?: return null
         // "תנגן בסלון" is a speaker at home, when there is one with that name. Otherwise it is asked for the next meaning.
         if (found.call.id == "music_search" && SPEAKER.containsMatchIn(text)) matched(text, now, skip + "music_search")?.takeIf { it.call.id == "home_play" }?.let { found = it }
+        // "מה זה אומר serendipity" asks for a meaning and teaches nothing.
+        if (found.call.id == "shortcut_create" && found.call.arguments["said"] in setOf("מה", "ומה", "אז מה")) return matched(text, now, skip + "shortcut_create")
         val event = found.call.id != "calendar_add" || CALENDAR.containsMatchIn(text) || EVENT.containsMatchIn(found.call.arguments["title"] as? String ?: "")
         if (!event) return matched(text, now, skip + "calendar_add")
         // "Tell Mom I am late" is a message. "Tell me a joke" is not.
@@ -207,7 +209,7 @@ class CommandEngine @Inject constructor() {
         val WORD_FOR_WORD = setOf("contact_save", "message_send", "message_invite", "friend_send", "message_reply", "voice_note_send", "email_write", "screen_type", "say_text", "translate", "share_text", "send_text", "spell_word", "web_search", "youtube_search", "day_plan", "name_say", "note_add", "app_search", "music_search", "own_app_play", "own_app_search", "calendar_add")
         private val NEXT = Regex("""(?:next|go on|the next one|הבא|הבאה|הלאה|תמשיך|תמשיכי)[.!]?""", RegexOption.IGNORE_CASE)
         private val YEARLY = Regex("birthday|anniversary|the date of|התאריך של|יום ה?הולדת|יום ה?(?:שנה|נישואים|נישואין)", RegexOption.IGNORE_CASE)
-        val FILES = listOf("tones", "page", "everyday", "moment", "evening", "day", "phone", "sound", "time", "general", "shabbat", "drive", "switches", "mind", "lists", "messages", "control", "saved", "helper", "teach", "transit", "games", "info", "home", "offline", "routines", "handy", "ownapps", "friends", "notes", "chats", "later", "ask")
+        val FILES = listOf("tones", "page", "everyday", "moment", "evening", "day", "phone", "sound", "time", "general", "shabbat", "drive", "switches", "mind", "lists", "messages", "control", "saved", "helper", "teach", "transit", "games", "info", "home", "offline", "routines", "handy", "ownapps", "friends", "know", "notes", "chats", "later", "ask")
 
         /** Between two commands: "and", "then", a comma, or a Hebrew ו at the start of a word. */
         val JOINT = Regex("""\s*(?:,|;|\.)\s+(?:and |then |and then |ואז |אחר כך )?|\s+(?:and then|and|then|ואז|ואחר כך)\s+|\s+ו(?=[א-ת]{3})""", RegexOption.IGNORE_CASE)

@@ -57,3 +57,32 @@ volume_down: volume down a bit | music down a bit
 volume_unmute: תבטל השתקה
 ringer_mode: mute the ringer | ringer to vibrate
 random_number: number between 1 and 10 | מספר בין 1 ל-10
+country_fact: what is the capital of France | capital of Australia | what currency do they use in Japan | what language do they speak in Brazil | what continent is Egypt in | מה הבירה של צרפת | מה בירת יפן | מה המטבע של יפן | באיזו שפה מדברים בברזיל | באיזו יבשת נמצאת מצרים | מה הקידומת של ארצות הברית
+capital_of: Paris is the capital of which country | פריז היא הבירה של איזו מדינה
+general_fact: what is the tallest mountain in the world | how many planets are there | what is the speed of light | how to boil an egg | מה ההר הכי גבוה בעולם | כמה כוכבי לכת יש | מה מהירות האור | איך מכינים ביצה קשה
+element_fact: what is the chemical symbol for gold | מה הסמל הכימי של זהב
+calculate: what is the square root of 144 | מה השורש של 144 | כמה זה שורש של 9
+unit_convert: how many meters in a mile | how many seconds in a day | כמה זה מייל בקילומטרים | כמה שניות יש ביום | כמה דקות יש בשעה
+month_days: how many days are in February | כמה ימים יש בפברואר
+leap_year: is 2028 a leap year | is this year a leap year | האם 2028 שנה מעוברת | האם השנה מעוברת
+days_between: how many days between May 1 and June 15 | כמה ימים בין 1 במאי ל-15 ביוני
+weekday_of: what day was January 1 2000 | באיזה יום היה 14 במאי 1948
+star_sign: what zodiac sign is May 5 | מה המזל של 5 במאי
+clock_change: when do the clocks change | מתי עוברים לשעון קיץ
+year_left: how many days left this year | כמה ימים נשארו לסוף השנה
+number_write: 50 in roman numerals | convert 50 to binary | 50 בספרות רומיות | מה זה 50 בבינארי
+emergency_numbers: what is the emergency number | מה המספר של מגן דוד אדום | מה המספר של המשטרה
+joke_tell: tell me a joke | another joke | ספר לי בדיחה | תגידי לי בדיחה | עוד בדיחה
+fun_fact: tell me a fact | תגיד לי עובדה מעניינת
+riddle_tell: give me a riddle | תן לי חידה
+kind_word: give me a compliment | motivate me | תן לי מחמאה | תן לי מוטיבציה
+small_talk: how are you | good morning | thank you | how old are you | מה שלומך | מה נשמע | בוקר טוב | תודה רבה | מי יצר אותך
+hand_game: rock paper scissors | אבן נייר ומספריים
+random_number: pick a number | תבחר מספר
+volume_up: תחזק את הווליום
+volume_set: תעלה את הווליום למקסימום | תשים ווליום חצי
+brightness_down: הבהירות גבוהה מדי
+date_after: איזה יום מחר
+discount_price: what is 20% off 150 | 100 שקל פחות 20 אחוז
+tip_amount: what's a 15% tip on 80
+storage_status: כמה מקום פנוי יש לי

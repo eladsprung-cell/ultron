@@ -24,7 +24,7 @@ class ActionPicker @Inject constructor(private val engine: CommandEngine, privat
     /** With [most] a part of a longer request gets its own share, so that its words do not compete with the other parts. */
     fun pick(messages: List<String>, most: Int = MOST): List<ActionDefinition> {
         // Only the user's own sentence can teach words. The AI may have read a message or a screen.
-        val all = registry.definitions.filter { it.id != "shortcut_create" && it.id != "if_then_create" && it.id != "later_add" && it.id != "message_schedule" && it.id != "promise_remind" && it.id != "robot_amount" }
+        val all = registry.definitions.filter { it.id != "shortcut_create" && it.id != "if_then_create" && it.id != "later_add" && it.id != "message_schedule" && it.id != "promise_remind" && it.id != "robot_amount" && it.id !in KNOWN_ANYWAY }
         val scores = HashMap<String, Double>()
         messages.flatMap(::words).flatMap { listOf(it, it.removeSuffix("s")) }.filter { it.length > 1 }.toSet().forEach { word ->
             // A word that fits few actions says more than "the" or "on".
@@ -38,6 +38,8 @@ class ActionPicker @Inject constructor(private val engine: CommandEngine, privat
 
     private companion object {
         const val MOST = 20
+        /** Answers for when nobody can be asked. The AI knows all of this itself, and each one would use up part of the free limit. */
+        val KNOWN_ANYWAY = setOf("country_fact", "capital_of", "general_fact", "element_fact", "month_days", "leap_year", "age_from_year", "star_sign", "number_write", "emergency_numbers", "joke_tell", "fun_fact", "riddle_tell", "riddle_answer", "kind_word", "small_talk", "hand_game", "random_letter", "year_left")
         val ALWAYS = setOf("open_app", "timer_start", "alarm_set", "reminder_set", "list_add", "list_read", "memory_remember", "memory_list", "app_task", "cannot_do", "message_send", "call_contact", "did_you_mean")
     }
 }

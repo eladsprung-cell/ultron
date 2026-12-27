@@ -49,6 +49,12 @@ he [מה|איך] [יהיה] (מזג האוויר|מזג אוויר) {day:when}
 he מה (הטמפרטורה|התחזית) [היום|עכשיו|בחוץ]
 he (יירד|ירד|יהיה) (היום גשם|גשם היום|גשם)
 he (צריך|צריכה) מטרייה [היום]
+he (כמה מעלות|מה החום|מה המעלות) (יש|) [בחוץ|עכשיו|היום]
+he (קר|חם) (בחוץ|היום) [היום|עכשיו]
+he (האם|) (ירד|יירד|יהיה) גשם {day:when}
+he (צריך|צריכה|לקחת) (מטריה|מטרייה|מעיל) [היום|מחר]
+en is it (cold|hot|warm) (outside|today)
+
 
 [news]
 en (whats|what is|what are) the (news|headlines|latest news) [today]
@@ -73,6 +79,13 @@ he [מה|כמה] (שער הדולר|הדולר עולה|הדולר היום|הד
 -> from=EUR
 en (whats|what is|show|) [the] (euro rate|euro exchange rate|exchange rate of the euro)
 he [מה|כמה] (שער היורו|שער האירו|היורו עולה|היורו היום|היורו שווה)
+-> from=USD
+he (כמה שווה|מה השער של|מה שער|כמה עולה) (הדולר|דולר)
+-> from=EUR
+he (כמה שווה|מה השער של|מה שער|כמה עולה) (היורו|יורו|האירו|אירו)
+-> from=GBP
+he (כמה שווה|מה השער של|מה שער|כמה עולה) (הפאונד|הליש״ט|פאונד|לירה שטרלינג)
+en (whats|what is) the pound (rate|exchange rate)
 
 [sports]
 en (whats|what is|what was) the score of {query:text}
@@ -93,7 +106,10 @@ en (navigate|drive|take me|directions|get directions) to {place:text}
 en how (do|can|should) i get to {place:text}
 he <go> ל{place:text}
 he <go> אל {place:text}
-he איך (מגיעים|אני מגיע|אני מגיעה|להגיע) ל{place:text}
+he איך (מגיעים|אני מגיע|אני מגיעה|נוסעים|להגיע) ל{place:text}
+en how do i get to {place:text}
+-> place=הבית
+he (סע|סעי|תיסע|תיסעי|נוסעים) הביתה
 
 [travel_time]
 en how far [away] is {place:text}
@@ -142,6 +158,10 @@ he מה (יש לי|יש) (ביומן|בלוז|בלו״ז) {day:when}
 he מה (יש לי|יש) {day:when} (ביומן|בלוז|בלו״ז)
 he (אילו|איזה|יש לי) (פגישות|אירועים) [יש לי] [היום]
 he (אילו|איזה|יש לי) (פגישות|אירועים) [יש לי] {day:when}
+-> day=today
+he מה (התוכניות|התכניות) שלי [היום|להיום]
+-> day=tomorrow
+he מה (התוכניות|התכניות) שלי (מחר|למחר)
 
 [calendar_add]
 en (add|put|schedule) {title:text} (to|in|on) my calendar [on|for|at] {time:when}
@@ -152,6 +172,7 @@ en schedule (a meeting|an event) (called|named) {title:text} {time:when}
 he <put> (ביומן|ליומן) [את] {title:text} {time:when}
 he <put> [את] {title:text} (ביומן|ליומן) {time:when}
 he <put> [את] {title:text} {time:when} (ביומן|ליומן)
+->
 
 [calendar_move]
 he (תזיז|תזיזי|הזז|הזיזי|תעביר|תעבירי) את (הפגישה|האירוע) {event:text} ל{time:time}
@@ -192,6 +213,8 @@ en (next|skip) (song|track)
 en (skip|skip this) [song|track]
 en play the next (song|track)
 he (השיר הבא|שיר הבא|תעביר שיר|תעבירי שיר|העבר שיר|דלג על השיר|דלגי על השיר)
+he (דלג|דלגי|תדלג|תדלגי|דלגו) [על] (השיר|השיר הזה)
+he <play> [את] (השיר הבא|שיר הבא)
 
 [music_previous]
 en (previous|last) (song|track)
@@ -235,3 +258,6 @@ he <play> [לי] [את] {query:text} (בספוטיפיי|בספוטיפי)
 -> app=youtube music
 en (play|put on) {query:text} on youtube music
 he <play> [לי] [את] {query:text} (ביוטיוב מיוזיק|ביוטיוב music)
+->
+he (תנגן|תנגני|נגן|נגני|תשמיע|תשמיעי) [לי] משהו של {query:text}
+he (שים|שימי|תשים|תשימי) (לי|לנו) [שיר של] {query:text}

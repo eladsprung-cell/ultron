@@ -1,0 +1,149 @@
+package app.ultron.assistant.actions
+
+import app.ultron.assistant.core.action.ActionGroup
+import app.ultron.assistant.core.action.ActionResult
+import app.ultron.assistant.core.action.LocalizedText
+import app.ultron.assistant.core.action.UltronAction
+import app.ultron.assistant.core.action.action
+import app.ultron.assistant.core.action.done
+import app.ultron.assistant.core.action.failed
+import app.ultron.assistant.core.action.number
+import app.ultron.assistant.core.action.text
+import app.ultron.assistant.core.command.saidTime
+import app.ultron.assistant.core.handy.Sums
+import app.ultron.assistant.core.know.Calendars
+import app.ultron.assistant.core.know.Countries
+import app.ultron.assistant.core.know.Facts
+import app.ultron.assistant.core.know.Fun
+import app.ultron.assistant.core.know.WrittenNumbers
+import app.ultron.assistant.core.schedule.Now
+import app.ultron.assistant.core.speech.Say
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.Year
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
+import javax.inject.Inject
+import kotlin.math.abs
+
+/** What Ultron knows without internet and without any AI. Whatever is not certain here is left for whoever can be asked. */
+class KnowActions @Inject constructor(private val now: Now, private val treats: Fun) : ActionGroup {
+    private fun moment(): LocalDateTime = LocalDateTime.ofInstant(Instant.ofEpochMilli(now.millis()), ZoneId.systemDefault())
+    private fun read(words: String): LocalDate? = saidTime(words, moment())?.time?.toLocalDate()
+    private fun full(day: LocalDate) = LocalizedText("${Say.date(day).hebrew} ${day.year}", "${Say.date(day).english}, ${day.year}")
+    private fun unknown(what: String) = ActionResult.NotUnderstood(LocalizedText("בלי אינטרנט אני לא יודע את זה על $what.", "Without internet I do not know that about $what."))
+    private fun whole(value: Double): Long? = value.takeIf { it % 1.0 == 0.0 && abs(it) < 1e15 }?.toLong()
+
+    override val actions: List<UltronAction> = listOf(
+        action(
+            "country_fact", "מידע על מדינה", "The capital, currency, main languages, continent or dialing code of a country, without internet",
+            text("place", "מדינה", "The country"), text("what", "מה", "One of: capital, currency, language, continent, dialing"),
+        ) {
+            val country = Countries.find(it.text("place")) ?: return@action unknown(it.text("place"))
+            val name = country.name
+            when (it.text("what")) {
+                "capital" -> Countries.capitalNote(country).let { note ->
+                    done("בירת ${name.hebrew} היא ${country.capital.hebrew}." + note?.let { more -> " " + more.hebrew }.orEmpty(), "The capital of ${name.english} is ${country.capital.english.trimEnd('.')}." + note?.let { more -> " " + more.english }.orEmpty())
+                }
+                "currency" -> Countries.currency(country).let { money -> done("${name.hebrew}: ${money.hebrew} (${country.currency}).", "${name.english}: ${money.english} (${country.currency}).") }
+                "language" -> Countries.languages(country)?.let { said -> done("השפות העיקריות ב${name.hebrew}: ${said.hebrew}.", "Main languages in ${name.english}: ${said.english}.") } ?: unknown(name.hebrew)
+                "continent" -> Countries.continent(country).let { place -> done("${name.hebrew} נמצאת ב${place.hebrew}.", "${name.english} is in ${place.english}.") }
+                "dialing" -> done("הקידומת של ${name.hebrew} היא +${country.dialing}.", "The dialing code of ${name.english} is +${country.dialing}.")
+                else -> unknown(it.text("place"))
+            }
+        },
+        action("capital_of", "של איזו מדינה הבירה", "Which country a capital city belongs to, without internet", text("city", "עיר", "The capital city")) {
+            val country = Countries.ofCapital(it.text("city")) ?: return@action unknown(it.text("city"))
+            done("${country.capital.hebrew} היא הבירה של ${country.name.hebrew}.", "${country.capital.english.trimEnd('.')} is the capital of ${country.name.english}.")
+        },
+        action("general_fact", "עובדה מהידע הכללי", "One of a short list of facts that are stored on the phone", text("what", "מה", "The name of the fact: ${Facts.all.keys.joinToString(", ")}")) {
+            Facts.all[it.text("what")]?.let { answer -> ActionResult.Done(answer) } ?: unknown(it.text("what"))
+        },
+        action("element_fact", "יסוד כימי", "The symbol and number of a chemical element, by its name or symbol", text("name", "היסוד", "The name, such as gold, or the symbol, such as Au")) {
+            val found = Facts.element(it.text("name")) ?: Facts.bySymbol(it.text("name")) ?: return@action unknown(it.text("name"))
+            done("${found.name.hebrew}: הסמל הכימי ${found.symbol}, מספר אטומי ${found.number}.", "${found.name.english.replaceFirstChar(Char::uppercase)}: the symbol is ${found.symbol}, and the atomic number ${found.number}.")
+        },
+        action("month_days", "כמה ימים יש בחודש", "How many days a month has", text("month", "חודש", "The month")) {
+            val month = Calendars.month(it.text("month")) ?: return@action unknown(it.text("month"))
+            val hebrew = Calendars.HEBREW[month.ordinal]; val english = month.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH)
+            if (month == java.time.Month.FEBRUARY) {
+                val year = moment().year; val days = Year.of(year).atMonth(2).lengthOfMonth()
+                done("ב$hebrew יש 28 ימים, ובשנה מעוברת 29. השנה, $year: $days.", "$english has 28 days, and 29 in a leap year. This year, $year: $days.")
+            } else done("ב$hebrew יש ${month.minLength()} ימים.", "$english has ${month.minLength()} days.")
+        },
+        action("leap_year", "האם השנה מעוברת", "Whether a year has 366 days", number("year", "שנה", "The year. This year when left out", required = false)) {
+            val year = (it.numberOrNull("year")?.let { said -> whole(said) ?: return@action failed("איזו שנה?", "Which year?") } ?: moment().year.toLong()).toInt()
+            val next = (year + 1..year + 8).first { one -> Year.isLeap(one.toLong()) }
+            if (Year.isLeap(year.toLong())) done("כן, $year היא שנה מעוברת, עם 366 ימים.", "Yes, $year is a leap year, with 366 days.")
+            else done("לא, ב-$year יש 365 ימים. הבאה אחריה: $next.", "No, $year has 365 days. The next leap year after it is $next.")
+        },
+        action("days_between", "כמה ימים בין שני תאריכים", "Counts the days between two dates", text("from", "מתאריך", "The first date"), text("to", "עד תאריך", "The second date")) {
+            val from = read(it.text("from")); val to = read(it.text("to"))
+            if (from == null || to == null) return@action failed("לא הבנתי את התאריכים.", "I did not understand the dates.")
+            val days = abs(ChronoUnit.DAYS.between(from, to)); val weeks = if (days >= 14 && days % 7 == 0L) days / 7 else null
+            done("מ-${full(from).hebrew} עד ${full(to).hebrew}: $days ימים" + weeks?.let { count -> ", שהם $count שבועות" }.orEmpty() + ".", "From ${full(from).english} to ${full(to).english}: $days days" + weeks?.let { count -> ", which is $count weeks" }.orEmpty() + ".")
+        },
+        action("age_from_year", "בן כמה מי שנולד בשנה", "How old someone born in a year is", number("year", "שנת לידה", "The year of birth")) {
+            val age = moment().year - (whole(it.number("year")) ?: return@action failed("באיזו שנה?", "In which year?"))
+            when { age < 0 || age > 130 -> ActionResult.NotUnderstood(LocalizedText("השנה הזאת לא מתאימה.", "That year does not fit.")); age == 0L -> done("פחות משנה.", "Less than a year."); else -> done("${age - 1} או $age, תלוי אם יום ההולדת השנה כבר היה.", "${age - 1} or $age, depending on whether this year's birthday has passed.") }
+        },
+        action("star_sign", "מזל לפי תאריך", "The sign of the zodiac of a date", text("date", "תאריך", "The day and month")) {
+            val day = read(it.text("date")) ?: return@action failed("לא הבנתי את התאריך.", "I did not understand the date.")
+            Calendars.sign(day).let { sign -> done("${Say.date(day).hebrew}: מזל ${sign.hebrew}. ביום שבו המזל מתחלף זה תלוי גם בשנה.", "${Say.date(day).english}: ${sign.english}. On a day when the sign changes, it also depends on the year.") }
+        },
+        action("clock_change", "מתי מזיזים את השעון", "When the clock changes next, where the phone is") {
+            val zone = ZoneId.systemDefault(); val change = zone.rules.nextTransition(Instant.ofEpochMilli(now.millis())) ?: return@action done("באזור הזמן הזה לא מזיזים את השעון.", "The clock does not change in this time zone.")
+            val day = change.dateTimeBefore.toLocalDate(); val forward = change.duration.toMinutes(); val time = "%02d:%02d".format(java.util.Locale.US, change.dateTimeBefore.hour, change.dateTimeBefore.minute)
+            val weekday = Say.day(day.dayOfWeek)
+            if (forward > 0) done("עוברים לשעון קיץ ב${weekday.hebrew}, ${full(day).hebrew}, ב-$time. מזיזים את השעון $forward דקות קדימה.", "Summer time starts on ${weekday.english}, ${full(day).english}, at $time. The clock goes $forward minutes forward.")
+            else done("עוברים לשעון חורף ב${weekday.hebrew}, ${full(day).hebrew}, ב-$time. מזיזים את השעון ${-forward} דקות אחורה.", "Winter time starts on ${weekday.english}, ${full(day).english}, at $time. The clock goes ${-forward} minutes back.")
+        },
+        action("number_write", "מספר בבינארי או בספרות רומיות", "Writes a whole number in binary or in Roman numerals", number("number", "המספר", "The number"), text("how", "איך", "binary or roman")) {
+            val number = whole(it.number("number")) ?: return@action failed("זה עובד רק עם מספר שלם.", "That works only with a whole number.")
+            val written = if (it.text("how") == "roman") WrittenNumbers.roman(number) ?: return@action failed("בספרות רומיות כותבים מ-1 עד 3999.", "Roman numerals go from 1 to 3999.") else WrittenNumbers.binary(number)
+            LocalizedText("${Sums.show(number.toDouble())} = $written", "${Sums.show(number.toDouble())} = $written").let { said -> ActionResult.Done(said) }
+        },
+        action("year_left", "כמה ימים נשארו בשנה", "How many days are left in this year") {
+            val today = moment().toLocalDate(); val left = today.lengthOfYear() - today.dayOfYear
+            if (left == 0) done("היום הוא היום האחרון של ${today.year}.", "Today is the last day of ${today.year}.") else done("${if (left == 1) "נשאר יום אחד" else "נשארו $left ימים"} עד סוף ${today.year}.", "${if (left == 1) "One day is" else "$left days are"} left in ${today.year}.")
+        },
+        action("hand_game", "אבן, נייר ומספריים", "One round of rock, paper, scissors: Ultron picks at random") {
+            listOf(LocalizedText("אבן", "Rock"), LocalizedText("נייר", "Paper"), LocalizedText("מספריים", "Scissors")).random().let { pick -> done("אני בוחר: ${pick.hebrew}!", "I pick: ${pick.english}!") }
+        },
+        action("random_letter", "אות אקראית", "Picks a letter at random, for example for a word game") { done("${"אבגדהוזחטיכלמנסעפצקרשת".random()}", "${('A'..'Z').random()}") },
+        action("emergency_numbers", "מספרי חירום בישראל", "The Israeli emergency numbers", text("who", "של מי", "police, ambulance, fire, electricity, home_front, city or eran. All of them when left out", required = false)) {
+            val all = linkedMapOf(
+                "police" to LocalizedText("משטרה: 100", "Police: 100"), "ambulance" to LocalizedText("מגן דוד אדום: 101", "Ambulance (Magen David Adom): 101"), "fire" to LocalizedText("כיבוי והצלה: 102", "Fire and rescue: 102"),
+                "electricity" to LocalizedText("חברת החשמל: 103", "Electric company: 103"), "home_front" to LocalizedText("פיקוד העורף: 104", "Home Front Command: 104"), "city" to LocalizedText("מוקד עירוני, ברוב הערים: 106", "City hotline, in most cities: 106"),
+                "eran" to LocalizedText("ער\"ן, עזרה ראשונה נפשית: 1201", "ERAN, emotional first aid: 1201"),
+            )
+            val said = it.textOrNull("who")?.let { who -> listOfNotNull(all[who]) }?.ifEmpty { null } ?: all.values.toList()
+            done(said.joinToString("\n") { one -> one.hebrew } + "\nהמספרים האלה הם בישראל.", said.joinToString("\n") { one -> one.english } + "\nThese are the numbers in Israel.")
+        },
+        action("joke_tell", "בדיחה", "Tells a joke that is stored on the phone") { ActionResult.Done(treats.joke()) },
+        action("fun_fact", "עובדה מעניינת", "Tells an interesting fact that is stored on the phone") { ActionResult.Done(treats.fact()) },
+        action("riddle_tell", "חידה", "Asks a riddle") { treats.riddle().question.let { asked -> done("${asked.hebrew}\nכדי לשמוע את הפתרון, אומרים \"מה התשובה\".", "${asked.english}\nTo hear the answer, say \"what is the answer\".") } },
+        action("riddle_answer", "פתרון החידה", "Tells the answer of the last riddle") { treats.solve()?.let { ActionResult.Done(it.answer) } ?: ActionResult.NotUnderstood(LocalizedText("אין חידה פתוחה. אפשר לבקש \"תן לי חידה\".", "There is no open riddle. You can ask \"give me a riddle\".")) },
+        action("kind_word", "מילה טובה", "Says something kind, or something that helps to get going", text("what", "מה", "compliment or push", required = false)) { ActionResult.Done(if (it.textOrNull("what") == "push") treats.push() else treats.kindWord()) },
+        action("small_talk", "ברכות ודיבור קטן", "Answers a greeting, a thank you or a small question about Ultron", text("what", "מה", "hello, how, thanks, morning, evening, night, bye, love, age, maker, sorry, never_mind, bored or sing")) {
+            when (it.text("what")) {
+                "hello" -> listOf(LocalizedText("שלום. במה אפשר לעזור?", "Hello. What can I do for you?"), LocalizedText("היי. אני כאן.", "Hi. I am here.")).random().let { said -> ActionResult.Done(said) }
+                "how" -> listOf(LocalizedText("הכול פועל כמו שצריך. מה איתך?", "All systems are running. How about you?"), LocalizedText("מצוין, תודה. במה אפשר לעזור?", "Very well, thank you. What can I do for you?")).random().let { said -> ActionResult.Done(said) }
+                "thanks" -> listOf(LocalizedText("בבקשה.", "You are welcome."), LocalizedText("בשמחה.", "My pleasure."), LocalizedText("אין על מה.", "Any time.")).random().let { said -> ActionResult.Done(said) }
+                "morning" -> done("בוקר טוב.", "Good morning.")
+                "evening" -> done("ערב טוב.", "Good evening.")
+                "night" -> done("לילה טוב.", "Good night.")
+                "bye" -> done("להתראות.", "Goodbye.")
+                "love" -> done("אני תוכנה ואין לי רגשות, אבל אני תמיד לצידך.", "I am software and have no feelings, but I am always on your side.")
+                "age" -> done("אין לי גיל כמו לאדם. הגרסה הראשונה שלי יצאה בדצמבר 2026.", "I have no age like a person. My first version came out in December 2026.")
+                "maker" -> done("אני אולטרון, עוזר קולי שנבנה עם Claude Code. חלק מהתשובות שלי מגיעות מ-Gemini של Google, והשאר מהטלפון עצמו.", "I am Ultron, a voice assistant that was built with Claude Code. Some of my answers come from Google's Gemini, and the rest from the phone itself.")
+                "never_mind" -> done("בסדר.", "All right.")
+                "bored" -> done("אפשר לבקש ממני בדיחה, חידה, עובדה מעניינת או משחק.", "You can ask me for a joke, a riddle, an interesting fact or a game.")
+                "sing" -> done("אני לא יודע לשיר, אבל אני יכול לנגן שיר: \"תנגן\" ושם השיר.", "I cannot sing, but I can play a song: say \"play\" and its name.")
+                "sorry" -> done("הכול בסדר.", "No problem at all.")
+                else -> ActionResult.NotUnderstood(LocalizedText("לא הבנתי.", "I did not understand."))
+            }
+        },
+    )
+}

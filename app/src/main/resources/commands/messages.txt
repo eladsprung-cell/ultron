@@ -41,6 +41,7 @@ he (יש|אילו|איזה|מה) [לי] (התראות|הודעות) [חדשות]
 he יש [לי] משהו חדש
 he <read> [לי] [את] (ההתראות|התראות) [החדשות|שלי]
 he (תסכם|תסכמי|סכם|סכמי) [לי] [את] ההתראות
+he (מה חדש|יש משהו חדש)
 
 [messages_read]
 en read [me] my [new] messages
@@ -53,6 +54,8 @@ he <read> [לי] [את] (ההודעות|ההודעה|הודעות|הודעה) [�
 he [האם] (יש|יש לי|קיבלתי) (הודעות|הודעה) [חדשות|חדשה] מ{from:name}
 he מה {from:name} (כתב|כתבה|כתבו|שלח|שלחה|אמר|אמרה) [לי]
 he מה (כתב|כתבה|כתבו|שלח|שלחה) [לי] {from:name}
+he <read> [לי] [את] ההודעה האחרונה
+en read [me] [the|my] (last|latest|newest) message
 
 [message_reply]
 -> message=👍
@@ -64,6 +67,7 @@ he (תענה|תעני|ענה|עני|תשיב|תשיבי) ל{contact:name} (בא�
 en (reply|answer|respond) with [a] heart
 he (תענה|תעני|ענה|עני|תשיב|תשיבי) [לו|לה|להם] (בלב|עם לב)
 ->
+he (תענה|תעני|ענה|עני|תשיב|תשיבי|להשיב|לענות) (לו|לה|להם) ש{message:text}
 en (reply|answer|respond) [with] {message:text}
 en (answer|reply to|respond to|answer to) (him|her|them) [that|saying|with] {message:text}
 en (reply|answer|respond) to {contact:name} (that|saying|with) {message:text}
@@ -110,6 +114,17 @@ he <tell> ל{contact:name} (בסמס|בsms) ש{message:text}
 en (send|write) [a] (telegram|telegram message) to {contact:name} (saying|that says|that) {message:text}
 he <tell> [הודעת] טלגרם ל{contact:name} ש{message:text}
 he <tell> ל{contact:name} בטלגרם ש{message:text}
+->
+he (תודיע|תודיעי|הודע|הודיעי|להודיע|תרשום|תרשמי|תמסור|תמסרי|למסור) ל{contact:name} ש{message:text}
+he <tell> ל{contact:name} הודעה (ש|){message:text}
+he <tell> [הודעה] ל{contact:name}
+en (send|write) [a] [text] message to {contact:name}
+en (send|write) {contact:name} a [text] message
+-> app=whatsapp
+he <tell> [הודעת|הודעה ב] (וואטסאפ|ווטסאפ|וואצאפ|ווצאפ) ל{contact:name}
+he <tell> ל{contact:name} (בוואטסאפ|בווטסאפ|בוואצאפ) {message:text}
+-> app=sms
+he <tell> (סמס|sms|הודעת טקסט|מסרון) ל{contact:name}
 
 [message_draft]
 en (draft|write|compose) [a] message to {contact:name} in my style (saying|that says|that|about) {about:text}

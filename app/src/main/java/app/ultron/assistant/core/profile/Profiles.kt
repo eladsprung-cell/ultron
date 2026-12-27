@@ -47,9 +47,11 @@ val KID_CHOICES = listOf(
     "flashlight_on", "flashlight_off", "current_time", "current_date", "weather", "battery_status", "volume_up", "volume_down", "volume_set", "volume_mute", "volume_unmute",
     "music_play", "music_pause", "music_next", "music_previous", "translate", "open_camera", "list_add", "list_read", "find_phone", "open_app",
     "calculate", "unit_convert", "coin_flip", "dice_roll", "random_number", "pick_one", "spell_word", "world_time", "days_until", "weekday_of", "hebrew_date", "jewish_holiday", "moon_phase", "who_are_you", "game_start",
+    "country_fact", "capital_of", "general_fact", "element_fact", "month_days", "leap_year", "days_between", "number_write", "joke_tell", "fun_fact", "riddle_tell", "riddle_answer", "small_talk", "kind_word", "emergency_numbers",
 )
 private val KID_ALWAYS = setOf("ring_stop", "kids_off", "task_stop", "game_stop", "story_tell", "big_text")
-val KID_START = KID_CHOICES.toSet() - setOf("open_app", "open_camera", "list_add", "list_read", "volume_set", "music_play", "find_phone")
+/** What came later stays off until a parent turns it on. */
+val KID_START = KID_CHOICES.toSet() - setOf("country_fact", "capital_of", "general_fact", "element_fact", "month_days", "leap_year", "days_between", "number_write", "joke_tell", "fun_fact", "riddle_tell", "riddle_answer", "small_talk", "kind_word", "emergency_numbers", "open_app", "open_camera", "list_add", "list_read", "volume_set", "music_play", "find_phone")
 
 /** The people who use this phone. For convenience, not for security: only Kids Mode asks for a fingerprint or PIN. */
 @Singleton

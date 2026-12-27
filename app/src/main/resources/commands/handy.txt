@@ -39,6 +39,9 @@ en how much is {percent:number} (percent|%) off {price:number}
 he כמה (זה|יוצא|עולה) {price:number} (אחרי|עם) {percent:number} (אחוז|אחוזים|%) הנחה
 he {percent:number} (אחוז|אחוזים|%) הנחה על {price:number}
 he כמה (זה|יוצא) {percent:number} (אחוז|אחוזים|%) הנחה על {price:number}
+en (whats|what is) {percent:number} (percent|%) off [of] {price:number}
+he [כמה זה|כמה יוצא] {price:number} [שקל|שקלים] פחות {percent:number} (אחוז|אחוזים|%)
+en [whats|what is] {price:number} minus {percent:number} (percent|%)
 
 [bill_split]
 en split [a bill of] {amount:number} [shekels|dollars|euros] (between|among|by) {people:number} [people|of us|ways]
@@ -58,6 +61,7 @@ en (calculate|work out) [a|the] {percent:number} (percent|%) tip (on|for) {amoun
 he כמה טיפ (להשאיר|לתת|לשים) על [חשבון של] {amount:number}
 he (תחשב|תחשבי|חשב|חשבי) [לי] טיפ (על |ל){amount:number}
 he (תחשב|תחשבי|חשב|חשבי) [לי] טיפ של {percent:number} (אחוז|אחוזים|%) על {amount:number}
+en (whats|what is) (a|) {percent:number} (percent|%) tip (on|for) {amount:number}
 
 [coin_flip]
 en (flip|toss) a coin
@@ -80,6 +84,9 @@ en (pick|choose|give me|say) a [random] number (between|from) {from:number} (and
 en random number (between|from) {from:number} (and|to) {to:number}
 he (תבחר|תבחרי|בחר|בחרי|תן לי|תני לי|תגריל|תגרילי) מספר [אקראי] (בין |מ){from:number} (ל|עד |ועד ){to:number}
 he מספר אקראי (בין |מ){from:number} (ל|עד ){to:number}
+-> from=1,to=10
+en (pick|choose|think of|give me|say) a [random] number
+he (תבחר|תבחרי|תגיד|תגידי|תן לי|תני לי|תגריל|תגרילי) מספר [אקראי]
 
 [pick_one]
 en (choose|pick|decide) between {options:text}
@@ -137,6 +144,11 @@ en what (date|day) is {days:number} days from (now|today)
 en {days:number} days from (now|today)
 he איזה (תאריך|יום) (יהיה|זה|יוצא) [בעוד|עוד] {days:number} (ימים|יום)
 he מה (התאריך|יהיה התאריך) (בעוד|עוד) {days:number} (ימים|יום)
+-> days=1
+he איזה יום [יהיה] מחר
+en what day is it tomorrow
+-> days=2
+he איזה יום [יהיה] מחרתיים
 
 [weekday_of]
 en (what|which) day of the week is {date:when}
@@ -145,6 +157,8 @@ en (what|which) day is {date:when}
 en on (what|which) day (is|does) {date:when} [fall]
 he (איזה|באיזה) יום בשבוע (זה|יוצא|יהיה|נופל) {date:when}
 he (באיזה|איזה) יום (יוצא|נופל) {date:when}
+en (what|which) day was {date:when}
+he (באיזה|איזה) יום (היה|חל) {date:when}
 
 [week_number]
 en (what|which) week [number] (is it|are we in|is this)
@@ -153,6 +167,7 @@ en week number
 he (איזה|באיזה) שבוע [בשנה] (אנחנו|זה|עכשיו)
 he מה מספר השבוע
 he מספר השבוע [בשנה]
+he (איזה|באיזה|מה) (שבוע|השבוע) בשנה
 
 [hebrew_date]
 en (whats|what is|tell me) the (hebrew|jewish) date [today]

@@ -1,0 +1,195 @@
+# Country | capital | capital in Hebrew | continent | currency | dialing code | main languages. The names come from Android itself.
+# Written by hand and compared with a public list on 2026-12-27. Places whose capital is in dispute are left out.
+AD|Andorra la Vella|אנדורה לה ולייה|EU|EUR|376|ca
+AE|Abu Dhabi|אבו דאבי|AS|AED|971|ar
+AF|Kabul|קאבול|AS|AFN|93|ps,fa
+AG|Saint John's|סנט ג'ונס|NA|XCD|1 268|en
+AL|Tirana|טירנה|EU|ALL|355|sq
+AM|Yerevan|ירוואן|AS|AMD|374|hy
+AO|Luanda|לואנדה|AF|AOA|244|pt
+AR|Buenos Aires|בואנוס איירס|SA|ARS|54|es
+AT|Vienna|וינה|EU|EUR|43|de
+AU|Canberra|קנברה|OC|AUD|61|en
+AZ|Baku|באקו|AS|AZN|994|az
+BA|Sarajevo|סרייבו|EU|BAM|387|bs,hr,sr
+BB|Bridgetown|ברידג'טאון|NA|BBD|1 246|en
+BD|Dhaka|דאקה|AS|BDT|880|bn
+BE|Brussels|בריסל|EU|EUR|32|nl,fr,de
+BF|Ouagadougou|וואגאדוגו|AF|XOF|226|fr
+BG|Sofia|סופיה|EU|EUR|359|bg
+BH|Manama|מנאמה|AS|BHD|973|ar
+BI|Gitega|גיטגה|AF|BIF|257|rn,fr
+BJ|Porto-Novo|פורטו נובו|AF|XOF|229|fr
+BN|Bandar Seri Begawan|בנדר סרי בגוואן|AS|BND|673|ms
+BO|Sucre|סוקרה|SA|BOB|591|es
+BR|Brasília|ברזיליה|SA|BRL|55|pt
+BS|Nassau|נסאו|NA|BSD|1 242|en
+BT|Thimphu|טהימפהו|AS|BTN|975|dz
+BW|Gaborone|גבורונה|AF|BWP|267|en,tn
+BY|Minsk|מינסק|EU|BYN|375|be,ru
+BZ|Belmopan|בלמופן|NA|BZD|501|en
+CA|Ottawa|אוטווה|NA|CAD|1|en,fr
+CD|Kinshasa|קינשסה|AF|CDF|243|fr
+CF|Bangui|בנגי|AF|XAF|236|fr,sg
+CG|Brazzaville|ברזוויל|AF|XAF|242|fr
+CH|Bern|ברן|EU|CHF|41|de,fr,it,rm
+CI|Yamoussoukro|יאמוסוקרו|AF|XOF|225|fr
+CL|Santiago|סנטיאגו|SA|CLP|56|es
+CM|Yaoundé|יאונדה|AF|XAF|237|fr,en
+CN|Beijing|בייג'ינג|AS|CNY|86|zh
+CO|Bogotá|בוגוטה|SA|COP|57|es
+CR|San José|סן חוסה|NA|CRC|506|es
+CU|Havana|הוואנה|NA|CUP|53|es
+CV|Praia|פראיה|AF|CVE|238|pt
+CY|Nicosia|ניקוסיה|EU|EUR|357|el,tr
+CZ|Prague|פראג|EU|CZK|420|cs
+DE|Berlin|ברלין|EU|EUR|49|de
+DJ|Djibouti|ג'יבוטי|AF|DJF|253|fr,ar
+DK|Copenhagen|קופנהגן|EU|DKK|45|da
+DM|Roseau|רוזו|NA|XCD|1 767|en
+DO|Santo Domingo|סנטו דומינגו|NA|DOP|1 809|es
+DZ|Algiers|אלג'יר|AF|DZD|213|ar
+EC|Quito|קיטו|SA|USD|593|es
+EE|Tallinn|טאלין|EU|EUR|372|et
+EG|Cairo|קהיר|AF|EGP|20|ar
+ER|Asmara|אסמרה|AF|ERN|291|ti,ar,en
+ES|Madrid|מדריד|EU|EUR|34|es
+ET|Addis Ababa|אדיס אבבה|AF|ETB|251|am
+FI|Helsinki|הלסינקי|EU|EUR|358|fi,sv
+FJ|Suva|סובה|OC|FJD|679|en,fj
+FM|Palikir|פליקיר|OC|USD|691|en
+FR|Paris|פריז|EU|EUR|33|fr
+GA|Libreville|ליברוויל|AF|XAF|241|fr
+GB|London|לונדון|EU|GBP|44|en
+GD|St. George's|סנט ג'ורג'ס|NA|XCD|1 473|en
+GE|Tbilisi|טביליסי|AS|GEL|995|ka
+GH|Accra|אקרה|AF|GHS|233|en
+GM|Banjul|בנג'ול|AF|GMD|220|en
+GN|Conakry|קונאקרי|AF|GNF|224|fr
+GR|Athens|אתונה|EU|EUR|30|el
+GT|Guatemala City|גואטמלה סיטי|NA|GTQ|502|es
+GW|Bissau|ביסאו|AF|XOF|245|pt
+GY|Georgetown|ג'ורג'טאון|SA|GYD|592|en
+HN|Tegucigalpa|טגוסיגלפה|NA|HNL|504|es
+HR|Zagreb|זאגרב|EU|EUR|385|hr
+HT|Port-au-Prince|פורט או פראנס|NA|HTG|509|fr,ht
+HU|Budapest|בודפשט|EU|HUF|36|hu
+ID|Jakarta|ג'קרטה|AS|IDR|62|id
+IE|Dublin|דבלין|EU|EUR|353|en,ga
+IL|Jerusalem|ירושלים|AS|ILS|972|he
+IN|New Delhi|ניו דלהי|AS|INR|91|hi,en
+IQ|Baghdad|בגדאד|AS|IQD|964|ar,ku
+IR|Tehran|טהרן|AS|IRR|98|fa
+IS|Reykjavik|רייקיאוויק|EU|ISK|354|is
+IT|Rome|רומא|EU|EUR|39|it
+JM|Kingston|קינגסטון|NA|JMD|1 876|en
+JO|Amman|עמאן|AS|JOD|962|ar
+JP|Tokyo|טוקיו|AS|JPY|81|ja
+KE|Nairobi|ניירובי|AF|KES|254|sw,en
+KG|Bishkek|בישקק|AS|KGS|996|ky,ru
+KH|Phnom Penh|פנום פן|AS|KHR|855|km
+KI|South Tarawa|דרום טאראווה|OC|AUD|686|en
+KM|Moroni|מורוני|AF|KMF|269|ar,fr
+KN|Basseterre|בסטר|NA|XCD|1 869|en
+KP|Pyongyang|פיונגיאנג|AS|KPW|850|ko
+KR|Seoul|סיאול|AS|KRW|82|ko
+KW|Kuwait City|כווית סיטי|AS|KWD|965|ar
+KZ|Astana|אסטנה|AS|KZT|7|kk,ru
+LA|Vientiane|ויינטיאן|AS|LAK|856|lo
+LB|Beirut|ביירות|AS|LBP|961|ar
+LC|Castries|קסטריס|NA|XCD|1 758|en
+LI|Vaduz|ואדוץ|EU|CHF|423|de
+LK|Sri Jayawardenepura Kotte|סרי ג'איאווארדנפורה קוטה|AS|LKR|94|si,ta
+LR|Monrovia|מונרוביה|AF|LRD|231|en
+LS|Maseru|מסרו|AF|LSL|266|st,en
+LT|Vilnius|וילנה|EU|EUR|370|lt
+LU|Luxembourg|לוקסמבורג|EU|EUR|352|lb,fr,de
+LV|Riga|ריגה|EU|EUR|371|lv
+LY|Tripoli|טריפולי|AF|LYD|218|ar
+MA|Rabat|רבאט|AF|MAD|212|ar
+MC|Monaco|מונקו|EU|EUR|377|fr
+MD|Chișinău|קישינב|EU|MDL|373|ro
+ME|Podgorica|פודגוריצה|EU|EUR|382|sr
+MG|Antananarivo|אנטננריבו|AF|MGA|261|mg,fr
+MH|Majuro|מג'ורו|OC|USD|692|en
+MK|Skopje|סקופיה|EU|MKD|389|mk,sq
+ML|Bamako|במאקו|AF|XOF|223|
+MM|Naypyidaw|נייפידאו|AS|MMK|95|my
+MN|Ulaanbaatar|אולן בטור|AS|MNT|976|mn
+MR|Nouakchott|נואקשוט|AF|MRU|222|ar
+MT|Valletta|ולטה|EU|EUR|356|mt,en
+MU|Port Louis|פורט לואי|AF|MUR|230|en,fr
+MV|Malé|מאלה|AS|MVR|960|dv
+MW|Lilongwe|לילונגווה|AF|MWK|265|en
+MX|Mexico City|מקסיקו סיטי|NA|MXN|52|es
+MY|Kuala Lumpur|קואלה לומפור|AS|MYR|60|ms
+MZ|Maputo|מפוטו|AF|MZN|258|pt
+NA|Windhoek|וינדהוק|AF|NAD|264|en
+NE|Niamey|ניאמיי|AF|XOF|227|
+NG|Abuja|אבוג'ה|AF|NGN|234|en
+NI|Managua|מנגואה|NA|NIO|505|es
+NL|Amsterdam|אמסטרדם|EU|EUR|31|nl
+NO|Oslo|אוסלו|EU|NOK|47|no
+NP|Kathmandu|קטמנדו|AS|NPR|977|ne
+NZ|Wellington|ולינגטון|OC|NZD|64|en,mi
+OM|Muscat|מוסקט|AS|OMR|968|ar
+PA|Panama City|פנמה סיטי|NA|PAB|507|es
+PE|Lima|לימה|SA|PEN|51|es
+PG|Port Moresby|פורט מורסבי|OC|PGK|675|en
+PH|Manila|מנילה|AS|PHP|63|fil,en
+PK|Islamabad|אסלאמבאד|AS|PKR|92|ur,en
+PL|Warsaw|ורשה|EU|PLN|48|pl
+PT|Lisbon|ליסבון|EU|EUR|351|pt
+PW|Ngerulmud|נגרולמוד|OC|USD|680|en
+PY|Asunción|אסונסיון|SA|PYG|595|es,gn
+QA|Doha|דוחא|AS|QAR|974|ar
+RO|Bucharest|בוקרשט|EU|RON|40|ro
+RS|Belgrade|בלגרד|EU|RSD|381|sr
+RU|Moscow|מוסקבה|EU|RUB|7|ru
+RW|Kigali|קיגאלי|AF|RWF|250|rw,en,fr
+SA|Riyadh|ריאד|AS|SAR|966|ar
+SB|Honiara|הוניארה|OC|SBD|677|en
+SC|Victoria|ויקטוריה|AF|SCR|248|en,fr
+SD|Khartoum|חרטום|AF|SDG|249|ar,en
+SE|Stockholm|סטוקהולם|EU|SEK|46|sv
+SG|Singapore|סינגפור|AS|SGD|65|en,ms,zh,ta
+SI|Ljubljana|לובליאנה|EU|EUR|386|sl
+SK|Bratislava|ברטיסלאבה|EU|EUR|421|sk
+SL|Freetown|פריטאון|AF|SLE|232|en
+SM|San Marino|סן מרינו|EU|EUR|378|it
+SN|Dakar|דקר|AF|XOF|221|fr
+SO|Mogadishu|מוגדישו|AF|SOS|252|so,ar
+SR|Paramaribo|פרמריבו|SA|SRD|597|nl
+SS|Juba|ג'ובה|AF|SSP|211|en
+ST|São Tomé|סאו טומה|AF|STN|239|pt
+SV|San Salvador|סן סלבדור|NA|USD|503|es
+SY|Damascus|דמשק|AS|SYP|963|ar
+TD|N'Djamena|נג'מנה|AF|XAF|235|fr,ar
+TG|Lomé|לומה|AF|XOF|228|fr
+TH|Bangkok|בנגקוק|AS|THB|66|th
+TJ|Dushanbe|דושנבה|AS|TJS|992|tg
+TL|Dili|דילי|AS|USD|670|pt
+TM|Ashgabat|אשגבאט|AS|TMT|993|tk
+TN|Tunis|תוניס|AF|TND|216|ar
+TO|Nuku'alofa|נוקואלופה|OC|TOP|676|to,en
+TR|Ankara|אנקרה|AS|TRY|90|tr
+TT|Port of Spain|פורט אוף ספיין|NA|TTD|1 868|en
+TV|Funafuti|פונאפוטי|OC|AUD|688|en
+TW|Taipei|טאיפיי|AS|TWD|886|zh
+TZ|Dodoma|דודומה|AF|TZS|255|sw,en
+UA|Kyiv|קייב|EU|UAH|380|uk
+UG|Kampala|קמפאלה|AF|UGX|256|en,sw
+US|Washington, D.C.|וושינגטון די סי|NA|USD|1|en
+UY|Montevideo|מונטווידאו|SA|UYU|598|es
+UZ|Tashkent|טשקנט|AS|UZS|998|uz
+VA|Vatican City|קריית הוותיקן|EU|EUR|39|it,la
+VC|Kingstown|קינגסטאון|NA|XCD|1 784|en
+VE|Caracas|קראקס|SA|VES|58|es
+VN|Hanoi|האנוי|AS|VND|84|vi
+VU|Port Vila|פורט וילה|OC|VUV|678|bi,en,fr
+WS|Apia|אפיה|OC|WST|685|sm,en
+XK|Pristina|פרישטינה|EU|EUR|383|sq,sr
+YE|Sana'a|צנעא|AS|YER|967|ar
+ZA|Pretoria|פרטוריה|AF|ZAR|27|
+ZM|Lusaka|לוסקה|AF|ZMW|260|en
+ZW|Harare|הרארה|AF|ZWG|263|en

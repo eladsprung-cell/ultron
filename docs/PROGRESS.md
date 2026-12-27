@@ -438,6 +438,7 @@ Line by line: `docs/V2_CHECK.md`. Version 2.0.0 waits for the user's phone repor
 | A second bug check, by reading all the code | working | Another app can no longer make Ultron suggest a command, a pick from a list repeats every safety check, a backup is checked before anything is deleted, alarms ring also without the exact alarm permission, and "Hey Ultron" survives a microphone error. Not tried on the phone yet |
 | The permanent "Listening" notification | working | Since 1.6.3 there is none while Ultron is the phone's assistant: Android's own assistant service listens (`WakeLoop`). A phone that gives it only silence falls back to the notification. Not the assistant: Android demands it. Checked in Android by GitHub, not tried on the phone yet |
 | Hebrew after a friend's report (1.6.3) | working | One failed answer of the speech service no longer switches the second language off. Alarms never go to the smart home, a missing time is asked for, more spoken forms (`Plainer`). Not tried on a phone yet |
+| More answers without Gemini and offline (1.6.4) | working | Countries, short facts, dates, numbers, jokes, riddles and small talk are answered from the phone (`core/know`, `KnowActions`). The AI is not told about them (`ActionPicker`), because it knows them itself. The country table was compared with a public list. Not tried on a phone yet |
 | Alerts notice a meeting that was just added | working | Before, up to an hour late. With all alerts off the phone is no longer woken for them |
 
 ## Stage 21 - General abilities (2.1.0, not released)
