@@ -134,7 +134,7 @@ en how far [away] is {place:text}
 en (is there|hows the|how is the) traffic (to|on the way to) {place:text}
 he (כמה רחוק|מה המרחק) (ל|עד |אל ){place:text}
 ->
-en how long (to get to|to|until i get to|will it take to get to) {place:text}
+en how long (to get to|until i get to|will it take to get to) {place:text}
 en how far is it to {place:text}
 en how long (does it take|will it take|is the drive|to drive) to [get to] {place:text}
 en (travel time|driving time) to {place:text}

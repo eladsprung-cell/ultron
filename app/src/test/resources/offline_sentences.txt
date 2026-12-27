@@ -153,8 +153,9 @@ flashlight_signal: blink hello in morse | תהבהב שלום במורס
 routine_create: remind me when i get home to feed the dog | תזכיר לי כשאגיע הביתה להוציא זבל | תזכיר לי להתקשר לאמא כשאצא מהעבודה
 contact_add: add a contact | תוסיף איש קשר
 message_reply: reply yes to dan | תענה לדני כן
-memory_remember: תרשום לי שהאוטו חונה בקומה 3 | write a note buy flowers
-memory_list: מה רשמתי | show my notes
+memory_remember: תרשום לי שהאוטו חונה בקומה 3
+note_read: show my notes | מה רשמתי
+note_add: write a note buy flowers
 ringer_mode: turn off the ringer | תכבה את הצלצול
 volume_set: תגביר ל-80 | turn it up to 60
 game_start: חידון יבשות | what comes next quiz

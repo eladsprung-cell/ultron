@@ -4,7 +4,8 @@ let write = (תרשום|תרשמי|רשום|רשמי|תכתוב|תכתבי|כת�
 [note_add]
 en note to self {text:text}
 en (take|make|write) a note (that|saying) {text:text}
-he <write> [לי] הערה {text:text}
+he <write> [לי] (הערה|פתק) {text:text}
+en (take|make|write) a note {text:text}
 ->
 en (note|write down|save) (an|this|the|my) (idea|thought) (for|about) {topic:name} (that|saying) {text:text}
 en (note|write down|save) (an|this|the|my) (idea|thought) {text:text}
@@ -14,6 +15,8 @@ he <write> [לי] רעיון {text:text}
 he רעיון חדש {text:text}
 
 [note_read]
+he מה (רשמתי|כתבתי לעצמי)
+he (תקריא|תקריאי|תראה|תראי) [לי] את הפתקים [שלי]
 en (what are|what were|read|read me|show|show me) my (ideas|notes)
 en (what are|what were|read|read me|show|show me) my (ideas|notes) (for|about|on) [the] {topic:name}
 en (what are|what were|read|read me|show|show me) my {topic:name} ideas
