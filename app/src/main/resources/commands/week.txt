@@ -255,3 +255,77 @@ he (אתגר יומי|אתגר היום|תאתגר אותי|תאתגרי אות�
 -> what=fortune
 en (fortune cookie|open a fortune cookie|tell me my fortune|give me a fortune cookie|read my fortune)
 he (עוגיית מזל|תפתח עוגיית מזל|תפתחי עוגיית מזל|מה העתיד שלי|תגיד לי את העתיד|תן לי עוגיית מזל|תני לי עוגיית מזל)
+
+[coin_flip]
+en (flip|toss) {coins:number} coins
+he (תטיל|תטילי|הטל|הטילי|תזרוק|תזרקי|זרוק|זרקי) [לי] {coins:number} מטבעות
+
+[dice_roll]
+en (roll|throw) (a|one|the) {sides:number} (sided|side) (die|dice)
+en (roll|throw) a d {sides:number}
+he (תטיל|תטילי|הטל|הטילי|תזרוק|תזרקי|זרוק|זרקי) [לי] (קובייה|קוביה) (של|עם|בת) {sides:number} (פאות|צדדים)
+
+[month_days]
+en how many days (are in|are there in|in|does|has) {month:text}
+
+[word_play]
+-> what=backwards
+en reverse {text:text}
+-> what=count
+en how many letters (in|are in) {text:text}
+he כמה אותיות (יש ב|ב){text:text}
+
+[element_fact]
+en (the|) symbol (for|of) {name:text}
+he (מה|) (הסמל|הסימן) [הכימי] של {name:text}
+
+[general_fact]
+-> what=light_speed
+he [מה|מהי] מהירות האור
+-> what=fastest_animal
+he [מה|מהי|איזו] [ה]חיה הכי מהירה [בעולם]
+-> what=tallest_mountain
+he [מה|מהו|איזה] [ה]הר הכי גבוה [בעולם]
+-> what=telephone
+he מתי (הומצא|המציאו את) הטלפון
+
+[country_fact]
+-> what=dialing
+he (הקידומת|קידומת) (של |ל){place:text}
+
+[kind_word]
+-> what=compliment
+he (תחמיא|תחמיאי|תפרגן|תפרגני) לי
+
+[small_talk]
+-> what=marry
+en (will you marry me|marry me)
+he (תתחתן|תתחתני) איתי
+-> what=laugh
+en laugh
+he (תצחק|תצחקי)
+-> what=beatbox
+en [do some|can you] beatbox
+he [תעשה|תעשי] ביטבוקס
+-> what=whistle
+en [can you] whistle
+he (תשרוק|תשרקי|אתה יודע לשרוק|את יודעת לשרוק)
+-> what=night
+en (im|i am) going to (sleep|bed)
+he אני (הולך|הולכת) לישון
+
+[animal_sound]
+en (bark|sound|talk|act) like (a|an) {animal:text}
+
+[home_power_minutes]
+-> minutes=60
+en (turn on|switch on) [the] {device:name} for (an|one) hour
+he (תדליק|תדליקי|תפעיל|תפעילי|הדלק|הדליקי|הפעל|הפעילי) [לי] [את] {device:name} (לשעה|למשך שעה)
+-> minutes=120
+en (turn on|switch on) [the] {device:name} for two hours
+he (תדליק|תדליקי|תפעיל|תפעילי|הדלק|הדליקי|הפעל|הפעילי) [לי] [את] {device:name} (לשעתיים|למשך שעתיים)
+-> minutes=30
+en (turn on|switch on) [the] {device:name} for half an hour
+he (תדליק|תדליקי|תפעיל|תפעילי|הדלק|הדליקי|הפעל|הפעילי) [לי] [את] {device:name} (לחצי שעה|למשך חצי שעה)
+-> minutes=90
+he (תדליק|תדליקי|תפעיל|תפעילי|הדלק|הדליקי|הפעל|הפעילי) [לי] [את] {device:name} (לשעה וחצי|למשך שעה וחצי)

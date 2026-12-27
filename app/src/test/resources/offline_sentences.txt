@@ -182,3 +182,8 @@ chinese_year: איזו חיה השנה בלוח הסיני
 friday_13: מתי יום שישי ה-13 הבא
 work_days: כמה ימי עבודה נשארו עד 31 בדצמבר
 fun_pick: תן לי אתגר | fortune cookie
+coin_flip: flip 3 coins | תטיל 3 מטבעות
+dice_roll: roll a 20 sided die
+general_fact: מהירות האור | החיה הכי מהירה
+word_play: how many letters in banana | reverse hello
+small_talk: תצחק | beatbox | will you marry me

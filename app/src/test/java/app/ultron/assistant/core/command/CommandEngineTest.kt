@@ -58,6 +58,12 @@ class CommandEngineTest {
         assertEquals("2026-12-23T06:30", CommandEngine().parse("תעיר אותי כל יום חול בשש וחצי", ten).single().arguments["time"])
     }
 
+    @Test fun `the water heater can go on for an hour`() {
+        check("תדליק דוד לשעה", call("home_power_minutes", "device" to "דוד", "minutes" to 60.0))
+        check("turn on the boiler for half an hour", call("home_power_minutes", "device" to "boiler", "minutes" to 30.0))
+        assertEquals("home_power", CommandEngine().parse("תדליק את הדוד", LocalDateTime.of(2026, 12, 22, 10, 0)).single().id)
+    }
+
     @Test fun `every hour is not every day`() {
         check("תזכיר לי לשתות כל שעה", call("reminder_every", "text" to "לשתות", "seconds" to 3600.0))
         val days = "MONDAY,TUESDAY,WEDNESDAY,THURSDAY,FRIDAY,SATURDAY,SUNDAY"

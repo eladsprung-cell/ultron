@@ -62,9 +62,14 @@ class MathActions @Inject constructor() : ActionGroup {
             val percent = it.numberOrNull("percent") ?: 12.0; val tip = it.number("amount") * percent / 100
             done("טיפ של ${Sums.show(percent)} אחוז הוא ${money(tip)}, וביחד ${money(tip + it.number("amount"))}.", "A ${Sums.show(percent)} percent tip is ${money(tip)}, and ${money(tip + it.number("amount"))} in all.")
         },
-        action("coin_flip", "הטלת מטבע", "Flips a coin") { if (Random.nextBoolean()) done("עץ.", "Heads.") else done("פלי.", "Tails.") },
-        action("dice_roll", "הטלת קוביות", "Rolls one or more dice", number("dice", "כמה קוביות", "How many. 1 when left out", required = false)) {
-            val rolled = List((it.numberOrNull("dice") ?: 1.0).toInt().coerceIn(1, 10)) { Random.nextInt(1, 7) }
+        action("coin_flip", "הטלת מטבע", "Flips a coin", number("coins", "כמה מטבעות", "How many. 1 when left out", required = false)) {
+            val sides = List((it.numberOrNull("coins") ?: 1.0).toInt().coerceIn(1, 20)) { Random.nextBoolean() }; val heads = sides.count { side -> side }
+            if (sides.size == 1) { if (sides[0]) done("עץ.", "Heads.") else done("פלי.", "Tails.") }
+            else done(sides.joinToString(", ") { side -> if (side) "עץ" else "פלי" } + ". עץ: $heads, פלי: ${sides.size - heads}.", sides.joinToString(", ") { side -> if (side) "heads" else "tails" }.replaceFirstChar(Char::uppercase) + ". Heads: $heads, tails: ${sides.size - heads}.")
+        },
+        action("dice_roll", "הטלת קוביות", "Rolls one or more dice", number("dice", "כמה קוביות", "How many. 1 when left out", required = false), number("sides", "כמה פאות", "How many sides, 6 when left out", required = false)) {
+            val sides = (it.numberOrNull("sides") ?: 6.0).toInt().coerceIn(2, 1_000)
+            val rolled = List((it.numberOrNull("dice") ?: 1.0).toInt().coerceIn(1, 10)) { Random.nextInt(1, sides + 1) }
             if (rolled.size == 1) both("${rolled[0]}") else done("${rolled.joinToString(", ")}. ביחד ${rolled.sum()}.", "${rolled.joinToString(", ")}. Together ${rolled.sum()}.")
         },
         action("random_number", "מספר אקראי", "Picks a random whole number between two numbers", number("from", "מ", "The lowest"), number("to", "עד", "The highest")) {
