@@ -78,9 +78,9 @@ en (reply|answer|respond) [with] {message:text}
 en (answer|reply to|respond to|answer to) (him|her|them) [that|saying|with] {message:text}
 en (reply|answer|respond) to {contact:name} (that|saying|with) {message:text}
 en (reply|answer|respond) to {contact:name} {message:text}
-he (תענה|תעני|ענה|עני|תשיב|תשיבי|להשיב|לענות) [לו|לה|להם] {message:text}
 he (תענה|תעני|ענה|עני|תשיב|תשיבי|להשיב|לענות) ל{contact:name} ש{message:text}
 he (תענה|תעני|ענה|עני|תשיב|תשיבי) ל{contact:name} (|עם |:){message:text}
+he (תענה|תעני|ענה|עני|תשיב|תשיבי|להשיב|לענות) [לו|לה|להם] {message:text}
 
 [notifications_dismiss]
 en (clear|dismiss) (everything|all) from {from:name}

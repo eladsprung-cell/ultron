@@ -12,15 +12,10 @@ object MemoryCommandParser {
         Regex(START_HE + """(?:תזכור|תזכרי|תזכרו|זכור|זכרי|זכרו)(?: בבקשה)?[:,]? (?!(?:את )?(?:זה|זאת|מה ש(?:יש )?על המסך|(?:המסך|הדף|הפוסט|המקום|הקישור|המוצר)(?: הזה)?)(?: בשבילי| לאחר כך| לי| בבקשה| עם (?:תמונה|צילום מסך))?$|מתי |איך |מי |מה |איפה |למה )(.+)$"""),
         // "Write down that ..." is something to remember. "Write down milk" is for the shopping list.
         Regex(START_EN + """(?:write down|make a note|note|take a note) that (.+)$""", RegexOption.IGNORE_CASE),
-        Regex(START_EN + """(?:write|make|take|add) (?:me )?a note[:,]? (?:to |about |that )?(.+)$""", RegexOption.IGNORE_CASE),
         Regex(START_HE + """(?:תרשום|תרשמי|רשום|רשמי|תכתוב|תכתבי|כתוב|כתבי)(?: לי| לעצמי)? (ש(?:ה\p{L}+|אני|אנחנו|יש|אין|צריך|צריכה|הוא|היא|הם) .+)$"""),
-        Regex(START_HE + """(?:תרשום|תרשמי|רשום|רשמי|תכתוב|תכתבי|כתוב|כתבי|תוסיף|תוסיפי)(?: לי)? (?:פתק|הערה)[:,]? (?:ש(?=ה|אני |יש |אין |צריך ))?(.+)$"""),
     )
     private val recall = listOf(
         Regex(START_EN + """what (?:do|can) you remember(?: (?:about|of) (.+))?$""", RegexOption.IGNORE_CASE),
-        Regex(START_EN + """(?:show(?: me)?|read(?: me)?|what are|open) my notes()$""", RegexOption.IGNORE_CASE),
-        Regex(START_EN + """what did i write down()$""", RegexOption.IGNORE_CASE),
-        Regex(START_HE + """(?:מה (?:רשמתי|כתבתי לעצמי)|(?:תראה|תראי|תקרא|תקראי)(?: לי)?(?: את)? הפתקים(?: שלי)?)()$"""),
         Regex(START_EN + """what do you know about me()$""", RegexOption.IGNORE_CASE),
         Regex(START_HE + """מה (?:את |אתה )(?:יודע|יודעת) (?:עלי|עליי)()$"""),
         Regex(START_HE + """מה (?:את |אתה )?(?:זוכר|זוכרת)(?: (?:על|לגבי) (.+)|(?: עלי| עליי))?$"""),

@@ -64,7 +64,7 @@ class CommandEngineTest {
         check("make the bedroom lights blue", call("home_color", "device" to "bedroom lights", "color" to "blue"))
         check("set the AC to 22", call("home_temperature", "device" to "AC", "degrees" to 22.0))
         check("תדליק ג'י פי אס", call("phone_switch", "kind" to "location", "on" to true))
-        check("תשים את המזגן על 22", call("home_temperature", "device" to "המזגן", "degrees" to 22.0))
+        check("תשים את המזגן על 22", call("home_temperature", "device" to "מזגן", "degrees" to 22.0))
         check("what's the weather this weekend", call("weather", "day" to "weekend"))
         check("call back mom", call("call_contact", "contact" to "mom"))
         check("Skip tomorrow's alarm", call("alarm_skip", "time" to "2026-12-23"))
@@ -103,6 +103,15 @@ class CommandEngineTest {
             if (means != listOf(id) && !(id == "home_open" && means == listOf("open_app"))) problems += "$id: \"$say\" is $means"
         }
         assertEquals("", problems.joinToString("\n"))
+    }
+
+    @Test fun `a name is not part of the answer`() {
+        check("תענה לדני כן", call("message_reply", "contact" to "דני", "message" to "כן"))
+        check("תענה לדני שאני בדרך", call("message_reply", "contact" to "דני", "message" to "אני בדרך"))
+        check("תענה לו שאני בדרך", call("message_reply", "message" to "אני בדרך"))
+        check("תענה כן", call("message_reply", "message" to "כן"))
+        check("reply yes to dan", call("message_reply", "message" to "yes", "contact" to "dan"))
+        check("reply I am on my way", call("message_reply", "message" to "I am on my way"))
     }
 
     @Test fun `understands durations`() {

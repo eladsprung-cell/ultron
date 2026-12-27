@@ -59,6 +59,8 @@ en (send|share) my [current] location (to|with) {contact:name} (on|in|with|by) {
 en (send|text) {contact:name} where i am
 he (שלח|שלחי|תשלח|תשלחי|שתף|שתפי|תשתף|תשתפי) ל{contact:name} [את] המיקום שלי
 he (שלח|שלחי|תשלח|תשלחי|שתף|שתפי|תשתף|תשתפי) [את] המיקום שלי ל{contact:name}
+he (שתף|שתפי|תשתף|תשתפי) [את] (מיקום|המיקום|המיקום שלי) עם {contact:name}
+he (שלח|שלחי|תשלח|תשלחי) מיקום ל{contact:name}
 he (שלח|שלחי|תשלח|תשלחי) ל{contact:name} [את] המיקום שלי ב{app:name}
 he (שלח|שלחי|תשלח|תשלחי) ל{contact:name} איפה אני [נמצא|נמצאת]
 
