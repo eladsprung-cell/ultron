@@ -82,6 +82,22 @@ class SchedulerTest {
         assertTrue(clock.armed.isEmpty())
     }
 
+    @Test fun `a reminder every two days keeps its hour, also after days without the phone`() = runTest {
+        val first = LocalDateTime.of(2027, 3, 25, 9, 0) // The clocks change on March 26, 2027.
+        now = first.minusHours(3)
+        val plants = scheduler.planDays(2, first, "plants")
+        now = first.plusMinutes(1)
+        scheduler.fired(scheduler.allNow().single())
+        assertEquals(first.plusDays(2).toMillis(), clock.armed[plants.id])
+        now = first.plusDays(7)
+        scheduler().restoreAll()
+        assertEquals(first.plusDays(8).toMillis(), clock.armed[plants.id])
+        val rent = scheduler.planMonths(1, first.withDayOfMonth(28).plusMonths(1), "rent")
+        now = LocalDateTime.of(2027, 7, 1, 8, 0)
+        scheduler().restoreAll()
+        assertEquals(LocalDateTime.of(2027, 7, 28, 9, 0).toMillis(), clock.armed[rent.id])
+    }
+
     @Test fun `a one-time alarm switches off after ringing, and can be switched on for the next day`() = runTest {
         val alarm = scheduler.plan(Kind.ALARM, morning)!!
         now = morning

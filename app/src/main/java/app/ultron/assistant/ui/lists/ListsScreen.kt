@@ -182,7 +182,7 @@ private fun Reminders(reminders: List<Scheduled>, viewModel: ListsViewModel) {
                 Column(Modifier.weight(1f)) {
                     Text(reminder.label, style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content))
                     Hint(Say.moment(reminder.time, LocalDate.now()).inLanguage(screenLanguage()))
-                    if (reminder.seconds > 0) Hint(Say.every(reminder.seconds).inLanguage(screenLanguage()))
+                    if (reminder.seconds != 0L) Hint(Say.every(reminder.seconds).inLanguage(screenLanguage()))
                     if (reminder.days.isNotEmpty()) Hint(Say.days(reminder.repeatDays).inLanguage(screenLanguage()))
                 }
                 IconButton({ viewModel.delete(reminder) }) { Icon(painterResource(R.drawable.ic_delete), stringResource(R.string.delete)) }

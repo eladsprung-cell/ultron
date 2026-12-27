@@ -237,3 +237,14 @@ calendar_read: מה התוכניות שלי לסוף השבוע | what do i have
 calendar_add: book a dentist appointment tuesday at 10 | put mom's birthday on march 5 in my calendar
 music_pause: turn the music off
 calendar_add: schedule lunch with mom next friday at 1 | add a haircut on january 5 at 4 pm to my calendar
+reminder_days: תזכיר לי כל יומיים להשקות את העציצים | תזכיר לי פעם בשבוע להתקשר לסבתא | תזכיר לי כל שלושה ימים להחליף מים | remind me every second day to water the plants | remind me every two weeks to pay rent | remind me to call grandma every week
+country_compare: מי יותר גדולה צרפת או ספרד | what's bigger france or spain | which country has more people egypt or iran
+country_fact: how big is italy | מה השטח של איטליה
+word_play: morse code for sos
+reminder_months: תזכיר לי כל חודש לשלם ארנונה | remind me on the first of every month to pay rent | remind me every month to pay rent | תזכיר לי ב-10 לכל חודש לשלם שכר דירה | תזכיר לי כל שלושה חודשים להחליף פילטר
+alarm_left: כמה זמן יש לי לישון | כמה זמן עד השעון המעורר | how long until my alarm
+reminder_list: מה התזכורת הבאה שלי
+open_camera: תפתח את המצלמה הקדמית
+music_seek: תריץ את השיר קדימה 30 שניות
+alarm_left: how long can i sleep
+open_camera: open the front camera

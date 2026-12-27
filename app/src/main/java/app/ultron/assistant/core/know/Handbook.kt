@@ -9,6 +9,15 @@ object Handbook {
     private fun lines(file: String) = checkNotNull(javaClass.classLoader?.getResource(file)).readText().lines().filter { it.isNotBlank() && !it.startsWith("#") }
     private val people by lazy { lines("people.txt").single().split(',').associate { it.substringBefore(' ') to it.substringAfter(' ').toInt() } }
 
+    private val areas by lazy { lines("areas.txt").single().split(',').associate { it.substringBefore(' ') to it.substringAfter(' ').toInt() } }
+
+    /** "552,000", three digits at most, because lists differ a little. */
+    fun area(country: Countries.Country): String? = areas[country.code]?.let { "%,d".format(java.util.Locale.ENGLISH, java.math.BigDecimal(it).round(java.math.MathContext(3, java.math.RoundingMode.HALF_UP)).toLong()) }
+
+    /** Above 1 when [one] is bigger. Close numbers are no answer, because lists differ by a few percent. */
+    fun areaRatio(one: Countries.Country, other: Countries.Country): Double? = areas[one.code]?.let { first -> areas[other.code]?.let { first.toDouble() / it } }
+    fun peopleRatio(one: Countries.Country, other: Countries.Country): Double? = people[one.code]?.let { first -> people[other.code]?.let { first.toDouble() / it } }
+
     /** "1.45 billion", "10 million" or "393 thousand", rounded, in 2024. null when the table has no number. */
     fun people(country: Countries.Country): LocalizedText? = people[country.code]?.let { thousands ->
         fun round(value: Double, digits: Int) = java.math.BigDecimal(value).setScale(digits, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()

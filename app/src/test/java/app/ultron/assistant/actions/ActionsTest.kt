@@ -250,6 +250,11 @@ class ActionsTest {
         timers.run("timer_start", mapOf("seconds" to 420.0))
         now = 60_000
         assertEquals("pasta: 9 minutes left. 6 minutes left.", timers.run("timer_status").english())
+        val reminders = registry(ReminderActions(scheduler))
+        assertTrue("No alarm" in reminders.run("alarm_left").english())
+        val month = reminders.run("reminder_months", mapOf("text" to "pay rent", "months" to 1.0, "day" to 10.0)).english()
+        assertTrue(month, "every month: pay rent" in month && "10" in month)
+        assertTrue("1 to 28" in reminders.run("reminder_months", mapOf("text" to "pay rent", "months" to 1.0, "day" to 31.0)).toString())
         timers.run("timer_change", mapOf("seconds" to 1_200.0, "name" to "pasta"))
         assertTrue("pasta: 20 minutes left" in timers.run("timer_status").english())
         assertTrue(timers.run("timer_cancel") is ActionResult.ChoiceRequired)

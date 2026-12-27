@@ -1,5 +1,7 @@
 package app.ultron.assistant.core.command
 
+import app.ultron.assistant.core.action.ActionCall
+import app.ultron.assistant.core.know.Countries
 import java.time.LocalDateTime
 
 /**
@@ -9,10 +11,17 @@ import java.time.LocalDateTime
 internal object EventWords {
     private val SMALL = Regex("""\s+(?:on|for|at|in)$""", RegexOption.IGNORE_CASE)
 
+    private val LEVELS = setOf("brightness_set", "volume_set", "home_brightness")
+    private val PERCENT = Regex("""%|percent|אחוז""", RegexOption.IGNORE_CASE)
     private val DAY = Regex("""today|tonight|tomorrow|next|this|(?:sun|mon|tues|wednes|thurs|fri|satur)day|(?:january|february|march|april|may|june|july|august|september|october|november|december)|ב?יום|היום|הערב|מחר|מחרתיים""", RegexOption.IGNORE_CASE)
 
     fun fix(found: Grammar.Match, said: String, now: LocalDateTime): Grammar.Match {
         val call = found.call
+        // "Brightness to half" is 50 percent, and "0.5 percent" is what it says.
+        val percent = call.arguments["percent"] as? Double
+        if (call.id in LEVELS && percent != null && percent > 0 && percent < 1 && !PERCENT.containsMatchIn(said)) return found.with(call.copy(arguments = call.arguments + ("percent" to percent * 100)).also { it.said = call.said })
+        // "What's bigger, France or Spain" has the same words as "what's bigger, 3/4 or 2/3".
+        if (call.id == "number_compare" && listOf("first", "second").all { Countries.find(call.arguments[it].toString()) != null }) return found.with(ActionCall("country_compare", call.arguments).also { it.said = call.said })
         if (call.id != "calendar_add") return found
         val title = call.arguments["title"] as? String ?: return found
         val start = said.indexOf(title).takeIf { it >= 0 } ?: return found

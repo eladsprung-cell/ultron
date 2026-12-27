@@ -305,6 +305,48 @@ class ReminderActions @Inject constructor(private val scheduler: Scheduler) : Ac
             val every = Say.every(seconds); val first = Say.moment(planned.time, scheduler.localNow().toLocalDate())
             done("אזכיר ${every.hebrew} בין 8:00 ל-22:00: $text. הפעם הראשונה ${first.hebrew}. כדי לעצור: תפסיק להזכיר לי $text.", "I will remind you ${every.english} between 8:00 and 22:00: $text. The first time is ${first.english}. To stop: stop reminding me to $text.")
         },
+        action(
+            "reminder_days", "תזכורת כל כמה ימים", "Shows a reminder every few days or weeks. Use days or weeks. For fixed weekdays use reminder_set",
+            text("text", "מה להזכיר", "What to remind, in the user's words"), number("days", "כל כמה ימים", "Every how many days", required = false), number("weeks", "כל כמה שבועות", "Every how many weeks", required = false),
+            text("time", "מתי בפעם הראשונה", "Local date and time of the first one. Leave out if the user did not say", required = false),
+            permissions = setOf(AppPermission.EXACT_ALARMS, AppPermission.NOTIFICATIONS),
+        ) {
+            val text = it.text("text").trim()
+            val days = ((it.numberOrNull("days") ?: 0.0) + (it.numberOrNull("weeks") ?: 0.0) * 7).toInt()
+            if (days !in 1..366) return@action failed("אפשר להזכיר כל יום עד כל שנה.", "I can remind you every day to every year.")
+            val now = scheduler.localNow()
+            val said = it.textOrNull("time")?.let { time -> app.ultron.assistant.core.command.saidTime(time, now) ?: return@action failed("לא הבנתי את השעה.", "I did not understand the time.") }
+            // Without an hour it is nine in the morning, the next one that comes.
+            val first = (said?.time ?: now.toLocalDate().atTime(9, 0)).let { time -> if (time > now) time else time.plusDays(1) }
+            if (first <= now) return@action failed("השעה הזו כבר עברה.", "That time has already passed.")
+            val planned = scheduler.planDays(days, first, text)
+            val every = Say.every(planned.seconds); val moment = Say.moment(planned.time, now.toLocalDate())
+            done("אזכיר ${every.hebrew}: $text. הפעם הראשונה ${moment.hebrew}. כדי לעצור: תפסיק להזכיר לי $text.", "I will remind you ${every.english}: $text. The first time is ${moment.english}. To stop: stop reminding me to $text.")
+        },
+        action(
+            "reminder_months", "תזכורת כל חודש או שנה", "Shows a reminder on the same day of every month, or every few months. 12 months is a year",
+            text("text", "מה להזכיר", "What to remind, in the user's words"), number("months", "כל כמה חודשים", "Every how many months"), number("day", "היום בחודש", "Day of the month, 1 to 28", required = false),
+            text("time", "מתי בפעם הראשונה", "Local date and time of the first one. Leave out if the user did not say", required = false),
+            permissions = setOf(AppPermission.EXACT_ALARMS, AppPermission.NOTIFICATIONS),
+        ) {
+            val text = it.text("text").trim(); val months = it.number("months").toInt(); val now = scheduler.localNow()
+            if (months !in 1..120) return@action failed("אפשר להזכיר כל חודש עד כל עשר שנים.", "I can remind you every month to every ten years.")
+            val said = it.textOrNull("time")?.let { time -> app.ultron.assistant.core.command.saidTime(time, now) ?: return@action failed("לא הבנתי את התאריך.", "I did not understand the date.") }
+            val day = it.numberOrNull("day")?.toInt() ?: said?.time?.dayOfMonth ?: 1
+            if (day !in 1..28) return@action failed("היום הזה לא קיים בכל חודש. אפשר לבחור יום בין 1 ל-28.", "Not every month has that day. Please choose a day from 1 to 28.")
+            val first = (said?.time ?: now.toLocalDate().atTime(9, 0)).withDayOfMonth(day).let { time -> if (time > now) time else time.plusMonths(if (said != null && months % 12 == 0) 12 else 1) }
+            if (first <= now) return@action failed("השעה הזו כבר עברה.", "That time has already passed.")
+            val planned = scheduler.planMonths(months, first, text)
+            val every = Say.every(planned.seconds); val moment = Say.moment(planned.time, now.toLocalDate())
+            done("אזכיר ${every.hebrew}: $text. הפעם הראשונה ${moment.hebrew}. כדי לעצור: תפסיק להזכיר לי $text.", "I will remind you ${every.english}: $text. The first time is ${moment.english}. To stop: stop reminding me to $text.")
+        },
+        action("alarm_left", "כמה זמן עד השעון המעורר", "Tells how long it is until the next alarm, which is how long the user can sleep") {
+            val rightNow = scheduler.localNow().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+            val next = scheduler.allNow().filter { alarm -> alarm.kind == Kind.ALARM && alarm.enabled && alarm.at > rightNow }.minByOrNull { alarm -> alarm.at } ?: return@action done("אין שעון מעורר פעיל.", "No alarm is set.")
+            val minutes = (next.at - rightNow + 59_999) / 60_000
+            val left = if (minutes < 60 * 24) Say.duration(minutes * 60) else Say.moment(next.time, scheduler.localNow().toLocalDate())
+            if (minutes < 60 * 24) done("השעון המעורר יצלצל בעוד ${left.hebrew}, ב-${Say.time(next.time)}.", "Your alarm rings in ${left.english}, at ${Say.time(next.time)}.") else done("השעון המעורר יצלצל ${left.hebrew}.", "Your alarm rings ${left.english}.")
+        },
         action("reminder_list", "אילו תזכורות יש", "Tells the user their reminders. The content is shown only on the phone", text("day", "איזה יום", "Only the reminders of this day, such as 2026-12-31", required = false), unlock = true) {
             val today = scheduler.localNow().toLocalDate(); val day = it.textOrNull("day")?.take(10)
             val all = reminders().filter { reminder -> day == null || reminder.time.toLocalDate().toString() == day }.map { reminder -> reminder.label to Say.moment(reminder.time, today).let { at -> if (reminder.seconds == 0L) at else Say.every(reminder.seconds).let { every -> LocalizedText("${every.hebrew}, הבאה ${at.hebrew}", "${every.english}, next ${at.english}") } } }
