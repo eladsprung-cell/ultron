@@ -196,3 +196,21 @@ jewish_holiday: when is independence day | מתי יום העצמאות
 calendar_delete: cancel my 3 pm meeting | תבטל את הפגישה הבאה
 calendar_move: move my meeting to 4 | תזיז את הפגישה לארבע
 recording_play: play my last recording | תשמיע את ההקלטה האחרונה
+alarm_set: אה תעיר אותי מחר בשבע | תדאג שאקום בשבע
+alarm_cancel: אל תעיר אותי מחר | תבטל לי את השעון של מחר
+reminder_set: אל תשכח להזכיר לי לקנות לחם | שלא אשכח להתקשר לסבתא מחר
+volume_set: תגביר עד הסוף
+weather: איך יהיה מחר
+waze_navigate: ווייז לבאר שבע
+battery_status: סוללה
+open_camera: תצלם
+volume_up: תרים את הווליום
+volume_down: תוריד את הווליום קצת
+alarm_set: i need to be up by 7
+alarm_cancel: turn my alarm off
+reminder_set: remember to remind me to call dad at 5
+calendar_add: add lunch with dan tomorrow at 1
+calendar_next: when's my next meeting
+small_talk: go to sleep
+web_search: google cheap flights
+maps_search: google best pizza near me | תחפש פיצה לידי
