@@ -908,3 +908,32 @@ en (whats|what is|what are) the (chance|chances) of rain [today]
 he (מה הסיכוי|כמה אחוז סיכוי) (לגשם|שירד גשם) מחר
 -> day=tomorrow
 en (whats|what is|what are) the (chance|chances) of rain tomorrow
+
+[pick_one]
+en who (starts|goes first|should start|is first) {options:text}
+en who (starts|goes first|should start|is first) out of {options:text}
+he מי (יתחיל|מתחיל|ראשון|יהיה ראשון) {options:text}
+
+[team_split]
+-> teams=2
+en (split|divide) us into (teams|groups) {names:text}
+he (תחלק|תחלקי|חלק|חלקי) אותנו (לקבוצות|לצוותים) {names:text}
+
+[timer_start]
+->
+en (set|start|create|make) a timer for [the|my] {name:text} {seconds:duration}
+
+[torah_portion]
+en (whats|what is|which is|tell me) (this weeks|this week|the weekly|the) (torah portion|parasha|parsha|portion) [this week]
+en (weekly|this weeks) (torah portion|parasha|parsha|portion)
+en what (parasha|parsha|torah portion) is it [this week]
+he [מה|מהי|איזו|איזה] (פרשת השבוע|פרשת שבוע|הפרשה|פרשה) [השבוע|השבת|יש השבוע|קוראים השבוע|קוראים השבת]
+-> weeks=1
+en (whats|what is) next weeks (torah portion|parasha|parsha|portion)
+he (מה|מהי|איזו|איזה) (הפרשה|פרשה|פרשת השבוע) (בשבוע הבא|בשבת הבאה)
+
+[home_power]
+-> on=true, device=lights
+en [the] lights on
+-> on=false, device=lights
+en [the] lights (off|out)
