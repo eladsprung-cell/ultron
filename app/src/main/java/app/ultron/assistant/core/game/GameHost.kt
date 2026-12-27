@@ -27,6 +27,9 @@ enum class GameKind(val title: LocalizedText) {
     CAPITALS(LocalizedText("חידון ערי בירה", "Capitals quiz")),
     ENGLISH(LocalizedText("חידון מילים באנגלית", "English words quiz")),
     OPPOSITES(LocalizedText("חידון הפכים", "Opposites quiz")),
+    /** Numbers in a row, and what comes next. */
+    SERIES(LocalizedText("מה המספר הבא", "What comes next")),
+    CONTINENTS(LocalizedText("חידון יבשות", "Continents quiz")),
     /** A number from 1 to 100, with "higher" and "lower". */
     NUMBER(LocalizedText("ניחוש מספר", "Guess the number")),
     /** A hidden word, one letter at a time. */
@@ -37,7 +40,7 @@ enum class GameKind(val title: LocalizedText) {
     YOU_THINK(LocalizedText("20 שאלות: אולטרון מנחש", "20 Questions: Ultron guesses")),
     ;
     /** Questions with one right answer, and points. */
-    val quiz get() = this == TRIVIA || this == MATH || this == CAPITALS || this == ENGLISH || this == OPPOSITES
+    val quiz get() = this == TRIVIA || this == MATH || this == CAPITALS || this == ENGLISH || this == OPPOSITES || this == SERIES || this == CONTINENTS
 }
 
 data class Player(val name: String, val score: Int = 0)
@@ -97,8 +100,8 @@ class GameHost internal constructor(private val seen: Seen, private val random: 
                 val length = if (questions == 1) t("שאלה אחת", "one question") else t("$questions שאלות", "$questions questions")
                 t("משחקים טריוויה, ${length.hebrew}. אפשר לומר \"דלג\" או \"סיים את המשחק\".", "Let's play trivia, ${length.english}. You can say \"skip\" or \"end the game\".") + nextTrivia()
             }
-            GameKind.MATH, GameKind.CAPITALS, GameKind.ENGLISH, GameKind.OPPOSITES -> {
-                deck = ArrayDeque(when (kind) { GameKind.MATH -> List(questions) { sum() }; GameKind.CAPITALS -> capitals(); GameKind.ENGLISH -> englishWords(); else -> opposites() }.shuffled(random).take(questions))
+            GameKind.MATH, GameKind.CAPITALS, GameKind.ENGLISH, GameKind.OPPOSITES, GameKind.SERIES, GameKind.CONTINENTS -> {
+                deck = ArrayDeque(when (kind) { GameKind.MATH -> List(questions) { sum() }; GameKind.SERIES -> List(questions) { series() }; GameKind.CONTINENTS -> continents(); GameKind.CAPITALS -> capitals(); GameKind.ENGLISH -> englishWords(); else -> opposites() }.shuffled(random).take(questions))
                 mutable.value = mutable.value!!.copy(questions = deck.size)
                 t("${kind.title.hebrew}, ${deck.size} שאלות. אפשר לומר \"דלג\" או \"סיים את המשחק\".", "${kind.title.english}, ${deck.size} questions. You can say \"skip\" or \"end the game\".") + nextTrivia()
             }
@@ -124,7 +127,7 @@ class GameHost internal constructor(private val seen: Seen, private val random: 
     fun stop(): LocalizedText {
         val now = mutable.value ?: return t("אין משחק פתוח.", "No game is on.")
         val told = when (now.kind) {
-            GameKind.TRIVIA, GameKind.MATH, GameKind.CAPITALS, GameKind.ENGLISH, GameKind.OPPOSITES -> scores(now)
+            GameKind.TRIVIA, GameKind.MATH, GameKind.CAPITALS, GameKind.ENGLISH, GameKind.OPPOSITES, GameKind.SERIES, GameKind.CONTINENTS -> scores(now)
             GameKind.NUMBER -> t("המספר היה $hidden.", "The number was $hidden.")
             GameKind.WORD -> word?.let { t("המילה הייתה ${it.hebrew}.", "The word was ${it.english}.") }
             GameKind.I_THINK -> secret?.let { t("זה היה ${it.name.hebrew}.", "It was: ${it.name.english}.") }
@@ -201,6 +204,28 @@ class GameHost internal constructor(private val seen: Seen, private val random: 
             else -> { val a = random.nextInt(2, 11); val b = random.nextInt(2, 11); Triple("${a * b} חלקי $a", "${a * b} divided by $a", b) }
         }
         return Trivia(t("כמה זה $words?", "What is $english?"), listOf("$value"), listOf("$value"))
+    }
+
+    /** Five numbers with one simple rule. The first four are said. */
+    private fun series(): Trivia {
+        val from = random.nextInt(1, 12); val step = random.nextInt(2, 10)
+        val row = when (random.nextInt(6)) {
+            0 -> List(5) { from + it * step }
+            1 -> List(5) { from + (4 - it) * step }
+            2 -> { val times = random.nextInt(2, 4); generateSequence(random.nextInt(1, 6)) { it * times }.take(5).toList() }
+            3 -> List(5) { (it + from).let { one -> one * one } }
+            // Each number is the sum of the two before it.
+            4 -> generateSequence(random.nextInt(1, 5) to random.nextInt(7, 12)) { (a, b) -> b to a + b }.map { it.first }.take(5).toList()
+            // The steps grow by one: 2, 3, 4 and 5.
+            else -> generateSequence(from to 2) { (now, add) -> now + add to add + 1 }.map { it.first }.take(5).toList()
+        }
+        val shown = row.take(4).joinToString(", ")
+        return Trivia(t("מה המספר הבא: $shown?", "What comes next: $shown?"), listOf("${row[4]}"), listOf("${row[4]}"))
+    }
+
+    private fun continents() = QUIZ_COUNTRIES.mapNotNull { code -> Countries.all.firstOrNull { it.code == code } }.map { one ->
+        val place = Countries.continent(one)
+        Trivia(t("באיזו יבשת נמצאת ${one.name.hebrew}?", "Which continent is ${one.name.english} in?"), listOf(place.hebrew), listOf(place.english))
     }
 
     private fun capitals() = QUIZ_COUNTRIES.mapNotNull { code -> Countries.all.firstOrNull { it.code == code } }.map { Trivia(t("מה הבירה של ${it.name.hebrew}?", "What is the capital of ${it.name.english}?"), listOf(it.capital.hebrew), listOf(it.capital.english)) }

@@ -3,6 +3,7 @@ let tell = (תגיד|תגידי|תודיע|תודיעי|תזכיר|תזכירי)
 let wake = (תעיר|תעירי|הער|תעורר|תעוררי)
 
 [bus_next]
+he (קו|אוטובוס) [מספר] {line:text} מתי (מגיע|יגיע|בא|עובר)
 en (when is|whens|when does|when will) the next bus [come|coming|arrive|arriving|leave|leaving|be here]
 en next bus
 en which buses (are|stop|come) (near me|nearby|here)

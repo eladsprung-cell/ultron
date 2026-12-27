@@ -33,6 +33,10 @@ en (flashlight|torch) (at|to|on) {percent:number} (percent|%)
 he (תשים|תשימי|תכוון|תכווני|שים|שימי|תדליק|תדליקי) [את] (הפנס|פנס|עוצמת הפנס) (ל|על |ב){percent:number} [אחוז|אחוזים|%]
 
 [volume_set]
+-> stream=media
+he (תגביר|תגבירי|הגבר|הגבירי|תנמיך|תנמיכי|הנמך|הנמיכי|תוריד|תורידי|תעלה|תעלי) [את] [הווליום|הוליום|העוצמה|הקול] (ל|עד ){percent:number} [אחוז|אחוזים|%]
+en turn it (up|down) to {percent:number} [percent|%]
+->
 -> stream=media,percent=100
 he (הכי חזק|הכי חזק שאפשר|הכי חזק שיש)
 en as loud as (possible|you can)
@@ -155,6 +159,7 @@ he (תשתיק|תשתיקי|השתק|השתיקי|להשתיק) [את] [הוול
 he (תכבה|תכבי|כבה|כבי) [את] (הווליום|הוליום|הסאונד|הקול)
 
 [volume_unmute]
+he (תוציא|תוציאי|תוריד|תורידי|הוצא|הוציאי) [את הטלפון|את זה] (מהשתק|ממיוט|ממצב השתק)
 he (תבטל|תבטלי|בטל|בטלי) השתקה
 en unmute [the|my] [volume|sound|music|media|phone]
 en (turn on|turn back on) [the] (sound|volume)
@@ -241,6 +246,14 @@ he (תכבה|תכבי|כבה|כבי) את המסך (אחרי|כעבור) {second
 he (תשים|תשימי|תשנה|תשני) [את] (זמן כיבוי המסך|כיבוי המסך|זמן קצוב למסך) ל{seconds:duration}
 
 [ringer_mode]
+-> mode=silent
+en (turn off|switch off|disable) [the|my] ringer
+en no ringing
+he (תכבה|תכבי|כבה|כבי) [לי] [את] (הצלצול|הצלצולים|הרינגטון)
+-> mode=normal
+en (turn on|switch on|enable) [the|my] ringer
+he (תדליק|תדליקי|תפעיל|תפעילי|הפעל) [את] (הצלצול|הצלצולים)
+->
 -> mode=vibrate
 en (set|put|switch) [the|my] phone (to|on) vibrate
 -> mode=silent

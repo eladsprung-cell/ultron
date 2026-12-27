@@ -212,4 +212,22 @@ class GameHostTest {
         assertTrue("כבר" in host.hear("אות א")!!.hebrew)
         assertTrue("The word was" in host.hear("I give up")!!.english); assertFalse(host.active)
     }
+
+    @Test fun `series and continents`() {
+        val host = host()
+        repeat(60) {
+            host.start(GameKind.SERIES, Level.FAMILY, emptyList(), each = 1)
+            val row = Regex("""\d+""").findAll(host.state.value!!.last.english.substringAfterLast("comes next:")).map { it.value.toInt() }.toList()
+            assertEquals(4, row.size)
+            val (a, b, c, d) = row
+            val right = listOfNotNull((d + (d - c)).takeIf { b - a == c - b && c - b == d - c }, (d * (b / a)).takeIf { a != b && b % a == 0 && a * (b / a) == b && b * (b / a) == c && c * (b / a) == d },
+                (c + d).takeIf { a + b == c && b + c == d }, (d + 2 * (d - c) - (c - b)).takeIf { (d - c) - (c - b) == (c - b) - (b - a) })
+            assertTrue("$row", right.isNotEmpty())
+            assertTrue("$row $right", "1 out of 1" in host.hear("${right.first()}")!!.english)
+        }
+        host.start(GameKind.CONTINENTS, Level.FAMILY, emptyList(), each = 1)
+        val name = Regex("""continent is (.+?) in""").find(host.state.value!!.last.english)!!.groupValues[1]
+        val place = app.ultron.assistant.core.know.Countries.all.first { it.name.english == name }.let(app.ultron.assistant.core.know.Countries::continent)
+        assertTrue("1 מתוך 1" in host.hear(place.hebrew)!!.hebrew)
+    }
 }

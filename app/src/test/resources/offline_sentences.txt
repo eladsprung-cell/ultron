@@ -148,3 +148,20 @@ game_start: בוא נשחק איש תלוי | hangman
 country_fact: currency of japan | language of brazil
 pick_one: מי מתחיל | who goes first
 days_since: כמה ימים עברו מאז 1 בינואר | how many days since january 1
+battery_time_left: how long will my battery last | עוד כמה זמן הסוללה תחזיק | מתי הסוללה תיגמר
+flashlight_signal: blink hello in morse | תהבהב שלום במורס
+routine_create: remind me when i get home to feed the dog | תזכיר לי כשאגיע הביתה להוציא זבל | תזכיר לי להתקשר לאמא כשאצא מהעבודה
+contact_add: add a contact | תוסיף איש קשר
+message_reply: reply yes to dan | תענה לדני כן
+memory_remember: תרשום לי שהאוטו חונה בקומה 3 | write a note buy flowers
+memory_list: מה רשמתי | show my notes
+ringer_mode: turn off the ringer | תכבה את הצלצול
+volume_set: תגביר ל-80 | turn it up to 60
+game_start: חידון יבשות | what comes next quiz
+tip_amount: כמה זה 15 אחוז טיפ על 240
+weekday_of: באיזה יום נולדתי אם נולדתי ב-3 ביולי 2010
+age_from_year: בן כמה אני אם נולדתי ב-2010
+time_difference: מה ההפרש בין ישראל ללונדון
+pick_one: תבחר בשבילי בין פיצה להמבורגר
+general_fact: longest river | מה זה פאי | largest country in the world | boiling point of water
+animal_sound: איך עושה פרה

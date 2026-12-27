@@ -83,9 +83,9 @@ data class Trigger(val kind: TriggerKind, val time: LocalTime? = null, val days:
             "$EN (?:i disconnect from|(?:my|the) phone disconnects from) (?:the |my )?(.+)" to TriggerKind.DISCONNECTED,
             "$HE(?:(?:אני )?(?:מתנתק|מתנתקת)|(?:ה)?טלפון מתנתק) מ(.+)" to TriggerKind.DISCONNECTED,
             "$EN i (?:arrive|get|come|come back|get back)(?: (?:at|to))? (?:the )?(.+)" to TriggerKind.ARRIVE,
-            "$HE(?:אני )?(?:מגיע|מגיעה|חוזר|חוזרת) (?:אל |ל)?(.+)" to TriggerKind.ARRIVE,
+            "$HE(?:אני )?(?:מגיע|מגיעה|חוזר|חוזרת|אגיע|אחזור|נגיע|נחזור) (?:אל |ל)?(.+)" to TriggerKind.ARRIVE,
             "$EN i leave (?:the )?(.+)" to TriggerKind.LEAVE,
-            "$HE(?:אני )?(?:יוצא|יוצאת|עוזב|עוזבת) (?:את |מ)?(.+)" to TriggerKind.LEAVE,
+            "$HE(?:אני )?(?:יוצא|יוצאת|עוזב|עוזבת|אצא|אעזוב|נצא) (?:את |מ)?(.+)" to TriggerKind.LEAVE,
         ).map { Regex(it.first) to it.second }
     }
 }

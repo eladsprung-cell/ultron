@@ -50,6 +50,20 @@ he <nplay> (חידון|משחק) (אנגלית|באנגלית|מילים באנ�
 he חידון (אנגלית|באנגלית|מילים באנגלית)
 he (תבחן|תבחני|תשאל|תשאלי) אותי (באנגלית|מילים באנגלית|על מילים באנגלית)
 he (אני רוצה|בוא|בואי) (ללמוד|נלמד) (אנגלית|מילים באנגלית)
+-> game=series
+en <play> [a|the] (number series|what comes next|series quiz)
+en (what comes next quiz|number series|a number series)
+en (quiz|test) me on (number series|series)
+he <nplay> [ב](מה המספר הבא|סדרות מספרים|חידון סדרות)
+he (חידון סדרות|סדרות מספרים|מה המספר הבא)
+he (תבחן|תבחני|תשאל|תשאלי) אותי (על סדרות|בסדרות)
+-> game=continents
+en <play> [a|the] continents (quiz|game)
+en continents quiz
+en (quiz|test) me on continents
+he <nplay> (חידון|משחק) [ה]יבשות
+he חידון יבשות
+he (תבחן|תבחני|תשאל|תשאלי) אותי (על יבשות|על היבשות)
 -> game=opposites
 en <play> [a|the] opposites (quiz|game)
 en (quiz|test) me on opposites

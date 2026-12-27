@@ -2,6 +2,7 @@
 
 [list_add]
 -> list=shopping
+en (write down|jot down) {item:text}
 en (add|put) {item:text} (to|on|in) (the|my) list
 ->
 -> list=shopping

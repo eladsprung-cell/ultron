@@ -34,6 +34,8 @@ en (stop|cancel|end) [the|this] task
 he (תעצור|תעצרי|עצור|עצרי|תפסיק|תפסיקי|הפסק|תבטל|תבטלי|בטל) [את] המשימה
 
 [screen_summary]
+en (summarize|sum up) (this|the) (page|article|website|post)
+he (תסכם|תסכמי|סכם|סכמי) [לי] [את] (הדף|העמוד|הכתבה|האתר) [הזה|הזאת]
 en (summarize|sum up) (this|the|my) screen
 en (summarize|sum up) (whats|what is) on (my|the) screen
 en (whats|what is) on (my|the) screen

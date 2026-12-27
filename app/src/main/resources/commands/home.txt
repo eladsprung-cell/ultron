@@ -48,6 +48,12 @@ he <set> [את] {device:name} (על |ל){degrees:number}
 en set [the] {device:name} to {degrees:number} (degrees|celsius)
 en set [the] {device:name} temperature to {degrees:number} [degrees]
 he <set> [את] {device:name} (על |ל){degrees:number} מעלות
+-> device=מזגן
+he (תוריד|תורידי|הורד|הורידי|תעלה|תעלי|העלה|העלי|תגביר|תגבירי|תנמיך|תנמיכי) [לי] [את] (המזגן|מזגן|הטמפרטורה|הטמפרטורה במזגן) (על |ל){degrees:number} [מעלות]
+he <set> [את] (המזגן|מזגן) (על |ל){degrees:number}
+-> device=AC
+en (set|put) [the] (ac|air conditioner|a c) (to|at|on) {degrees:number}
+->
 
 [home_mode]
 en (set|put|switch) [the] {device:name} (to|on|in) {mode:name} mode

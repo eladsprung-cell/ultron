@@ -2,6 +2,11 @@
 let give = (תגיד|תגידי|ספר|ספרי|תספר|תספרי|תן|תני|יש לך)
 
 [country_fact]
+-> what=dialing
+en (country code|dialing code|calling code) (of|for) {place:text}
+-> what=flag
+he איזה דגל יש ל{place:text}
+->
 -> what=currency
 en [the] currency (of|in) {place:text}
 he (המטבע|הכסף) של {place:text}
@@ -165,31 +170,31 @@ he כמה (אנשים|בני אדם) (יש|חיים) בעולם
 -> what=tallest_mountain
 en how (high|tall) is [mount] everest
 he (מה הגובה של|מה גובה|כמה גבוה) (האוורסט|הר האוורסט|אוורסט)
-en (whats|what is|which is) the (tallest|highest) mountain [in the world|on earth]
+en [whats|what is|which is] [the] (tallest|highest) mountain [in the world|on earth]
 he (מה|מהו|איזה) ההר (הכי גבוה|הגבוה ביותר|הגבוה) [בעולם]
 -> what=deepest_ocean
 en (whats|what is|where is) the deepest (place|point|part) (in|of) the (ocean|sea|world)
 he (מה|איפה) המקום הכי עמוק (בים|באוקיינוס|בעולם)
 -> what=largest_ocean
-en (whats|what is|which is) the (largest|biggest) ocean [in the world|on earth]
+en [whats|what is|which is] [the] (largest|biggest) ocean [in the world|on earth]
 he (מה|מהו|איזה) האוקיינוס (הכי גדול|הגדול ביותר) [בעולם]
 -> what=largest_country
-en (whats|what is|which is) the (largest|biggest) country [in the world|on earth]
+en [whats|what is|which is] [the] (largest|biggest) country [in the world|on earth]
 he (מה|מהי|איזו|איזה) המדינה (הכי גדולה|הגדולה ביותר|הגדולה) [בעולם]
 -> what=smallest_country
-en (whats|what is|which is) the smallest country [in the world|on earth]
+en [whats|what is|which is] [the] smallest country [in the world|on earth]
 he (מה|מהי|איזו|איזה) המדינה (הכי קטנה|הקטנה ביותר|הקטנה) [בעולם]
 -> what=largest_continent
-en (whats|what is|which is) the (largest|biggest) continent [in the world]
+en [whats|what is|which is] [the] (largest|biggest) continent [in the world]
 he (מה|מהי|איזו) היבשת (הכי גדולה|הגדולה ביותר) [בעולם]
 -> what=smallest_continent
-en (whats|what is|which is) the smallest continent [in the world]
+en [whats|what is|which is] [the] smallest continent [in the world]
 he (מה|מהי|איזו) היבשת (הכי קטנה|הקטנה ביותר) [בעולם]
 -> what=largest_desert
-en (whats|what is|which is) the (largest|biggest) desert [in the world]
+en [whats|what is|which is] [the] (largest|biggest) desert [in the world]
 he (מה|מהו|איזה) המדבר (הכי גדול|הגדול ביותר) [בעולם]
 -> what=longest_river
-en (whats|what is|which is) the longest river [in the world]
+en [whats|what is|which is] [the] longest river [in the world]
 he (מה|מהו|איזה) (הנהר|נהר) (הכי ארוך|הארוך ביותר|הארוך) [בעולם]
 -> what=lowest_place
 en (whats|what is|where is) the lowest (place|point) (in the world|on earth|on land)
@@ -204,10 +209,10 @@ he כמה (אוקיינוסים|אוקינוסים) [יש] [בעולם]
 en (how many|what are the|name the) planets [are there] [in the solar system]
 he (כמה|מה הם) (כוכבי לכת|כוכבי הלכת) [יש] [במערכת השמש]
 -> what=largest_planet
-en (whats|what is|which is) the (largest|biggest) planet [in the solar system]
-he (מה|מהו|איזה) כוכב הלכת (הכי גדול|הגדול ביותר)
+en [whats|what is|which is] [the] (largest|biggest) planet [in the solar system]
+he (מה|מהו|איזה) (כוכב הלכת|הכוכב) (הכי גדול|הגדול ביותר)
 -> what=smallest_planet
-en (whats|what is|which is) the smallest planet [in the solar system]
+en [whats|what is|which is] [the] smallest planet [in the solar system]
 he (מה|מהו|איזה) כוכב הלכת (הכי קטן|הקטן ביותר)
 -> what=closest_planet
 en (whats|what is|which) [is] [the] (closest|nearest) planet to the sun
@@ -235,12 +240,12 @@ en how fast is sound
 he (מה|מהי) (מהירות הקול|המהירות של הקול)
 -> what=boiling_water
 en (at what temperature|when) does water boil
-en (whats|what is) the boiling point of water
+en [whats|what is] [the] boiling point of water
 he (באיזו טמפרטורה|מתי|בכמה מעלות) (מים רותחים|רותחים מים|המים רותחים)
 he מה (נקודת הרתיחה|טמפרטורת הרתיחה) של מים
 -> what=freezing_water
 en (at what temperature|when) does water freeze
-en (whats|what is) the freezing point of water
+en [whats|what is] [the] freezing point of water
 he (באיזו טמפרטורה|מתי|בכמה מעלות) (מים קופאים|קופאים מים|המים קופאים)
 -> what=body_temperature
 en (whats|what is) [the] normal body temperature
@@ -254,16 +259,16 @@ he כמה עצמות יש (בגוף|לאדם|בגוף האדם|לנו)
 en how many teeth (do we have|does a person have|do humans have|does an adult have|do people have)
 he כמה שיניים יש (לאדם|למבוגר|לנו|לבן אדם)
 -> what=largest_animal
-en (whats|what is|which is) the (largest|biggest) animal [in the world|on earth]
+en [whats|what is|which is] [the] (largest|biggest) animal [in the world|on earth]
 he (מה|מהי|איזו|איזה) (החיה|החייה) (הכי גדולה|הגדולה ביותר) [בעולם]
 -> what=largest_land_animal
-en (whats|what is|which is) the (largest|biggest) land animal [in the world]
+en [whats|what is|which is] [the] (largest|biggest) land animal [in the world]
 he (מה|מהי|איזו|איזה) (החיה|החייה) (הכי גדולה|הגדולה ביותר) (ביבשה|על היבשה)
 -> what=fastest_animal
-en (whats|what is|which is) the fastest animal [in the world|on earth]
+en [whats|what is|which is] [the] fastest animal [in the world|on earth]
 he (מה|מהי|איזו|איזה) (החיה|החייה) (הכי מהירה|המהירה ביותר) [בעולם]
 -> what=tallest_animal
-en (whats|what is|which is) the tallest animal [in the world|on earth]
+en [whats|what is|which is] [the] tallest animal [in the world|on earth]
 he (מה|מהי|איזו|איזה) (החיה|החייה) (הכי גבוהה|הגבוהה ביותר) [בעולם]
 -> what=spider_legs
 en how many legs (does a spider have|do spiders have)
@@ -275,6 +280,7 @@ he כמה רגליים יש (לחרק|לחרקים|לנמלה|לנמלים)
 en (what are the colors of the rainbow|what colors are in the rainbow|what are the colours of the rainbow)
 he (מה הם צבעי הקשת|מה צבעי הקשת|אילו צבעים יש בקשת|מה הצבעים של הקשת)
 -> what=pi
+he (מה זה פאי|כמה זה פאי|מה הערך של פאי)
 en (whats|what is) [the value of] pi
 he (כמה זה פאי|כמה זה פיי|מה הערך של פאי|מה זה פאי במתמטיקה)
 -> what=alphabet_en
@@ -340,6 +346,9 @@ en how many days from {from:when} (to|until|till) {to:when}
 he כמה ימים [יש] (בין |מ){from:when} (ל|ל |עד |ועד |ל-){to:when}
 
 [age_from_year]
+he (בן|בת) כמה אני אם נולדתי ב{year:number}
+he אם נולדתי ב{year:number} (בן|בת) כמה אני
+en if i was born in {year:number} how old am i
 en how old is (someone|somebody|a person) [who was] born in {year:number}
 en how old (are you|am i) if (you were|i was) born in {year:number}
 he (בן|בת) כמה (מי שנולד|מי שנולדה|מישהו שנולד|מישהי שנולדה) ב{year:number}

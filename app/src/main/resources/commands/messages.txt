@@ -72,6 +72,7 @@ he (תענה|תעני|ענה|עני|תשיב|תשיבי) ל{contact:name} (בא�
 en (reply|answer|respond) with [a] heart
 he (תענה|תעני|ענה|עני|תשיב|תשיבי) [לו|לה|להם] (בלב|עם לב)
 ->
+en (reply|answer|respond) {message:text} to {contact:name}
 he (תענה|תעני|ענה|עני|תשיב|תשיבי|להשיב|לענות) (לו|לה|להם) ש{message:text}
 en (reply|answer|respond) [with] {message:text}
 en (answer|reply to|respond to|answer to) (him|her|them) [that|saying|with] {message:text}
@@ -79,6 +80,7 @@ en (reply|answer|respond) to {contact:name} (that|saying|with) {message:text}
 en (reply|answer|respond) to {contact:name} {message:text}
 he (תענה|תעני|ענה|עני|תשיב|תשיבי|להשיב|לענות) [לו|לה|להם] {message:text}
 he (תענה|תעני|ענה|עני|תשיב|תשיבי|להשיב|לענות) ל{contact:name} ש{message:text}
+he (תענה|תעני|ענה|עני|תשיב|תשיבי) ל{contact:name} (|עם |:){message:text}
 
 [notifications_dismiss]
 en (clear|dismiss) (everything|all) from {from:name}
