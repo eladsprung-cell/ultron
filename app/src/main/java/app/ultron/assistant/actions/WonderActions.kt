@@ -18,8 +18,12 @@ import app.ultron.assistant.core.handy.Sums
 import app.ultron.assistant.core.know.Countries
 import app.ultron.assistant.core.know.Fun
 import app.ultron.assistant.core.know.WordPlay
+import app.ultron.assistant.core.know.WrittenNumbers
 import app.ultron.assistant.core.schedule.Now
 import app.ultron.assistant.core.speech.Say
+import java.math.BigDecimal
+import java.math.BigInteger
+import java.math.RoundingMode
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -95,6 +99,39 @@ class WonderActions @Inject constructor(private val now: Now, private val treats
             if (first == null || second == null) return@action ActionResult.NotUnderstood(LocalizedText("לא הבנתי את המספרים.", "I did not understand the numbers."))
             val (big, small) = maxOf(first, second) to minOf(first, second)
             if (big == small) done("הם שווים.", "They are equal.") else done("${Sums.show(big)} גדול מ-${Sums.show(small)}.", "${Sums.show(big)} is bigger than ${Sums.show(small)}.")
+        },
+        action("number_work", "עיגול, גדול וקטן, מחלק משותף ועוד", "Rounds a number, finds the highest or lowest of some numbers, their greatest common divisor or least common multiple, a sine, cosine, tangent or logarithm, a decimal as a fraction, or reads a Roman numeral",
+            text("what", "מה", "One of: round, highest, lowest, gcd, lcm, sin, cos, tan, log, fraction, roman"), text("numbers", "מספרים", "The numbers, with spaces or commas, or the Roman numeral", required = false), number("number", "מספר", "The number, when there is only one", required = false)) {
+            val unclear = ActionResult.NotUnderstood(LocalizedText("לא הבנתי את המספרים.", "I did not understand the numbers."))
+            val said = it.textOrNull("numbers").orEmpty().trim().trimEnd('?', '.')
+            if (it.text("what") == "roman") return@action WrittenNumbers.fromRoman(said)?.let { value -> done("$said = $value", "$said = $value") } ?: unclear
+            val all = it.numberOrNull("number")?.let(::listOf) ?: if (said.isEmpty()) return@action unclear else numbers(said.replace(BETWEEN, " ")).ifEmpty { return@action unclear }
+            val one = all[0]
+            fun shown(value: Double) = Sums.show(value).let { text -> done("$text.", "$text.") }
+            when (it.text("what")) {
+                "round" -> shown(BigDecimal(one.toString()).setScale(0, RoundingMode.HALF_UP).toDouble())
+                "highest" -> shown(all.max())
+                "lowest" -> shown(all.min())
+                "gcd", "lcm" -> {
+                    val whole = all.map { value -> whole(value)?.takeIf { v -> v in 1..1_000_000_000L } ?: return@action unclear }
+                    if (whole.size < 2) return@action unclear
+                    tailrec fun gcd(a: Long, b: Long): Long = if (b == 0L) a else gcd(b, a % b)
+                    if (it.text("what") == "gcd") shown(whole.reduce(::gcd).toDouble())
+                    else shown(whole.reduce { a, b -> (a / gcd(a, b)).let { part -> if (part > 1_000_000_000_000_000L / b) return@action failed("זה מספר גדול מדי.", "That number is too big.") else part * b } }.toDouble())
+                }
+                // A sine of 30 degrees is exactly a half, and not 0.49999.
+                "sin" -> shown(neat(kotlin.math.sin(Math.toRadians(one))))
+                "cos" -> shown(neat(kotlin.math.cos(Math.toRadians(one))))
+                "tan" -> if ((one - 90) % 180 == 0.0) failed("לטנגנס של הזווית הזו אין ערך.", "The tangent of that angle has no value.") else shown(neat(kotlin.math.tan(Math.toRadians(one))))
+                "log" -> if (one <= 0) failed("יש לוגריתם רק למספרים גדולים מאפס.", "Only numbers above zero have a logarithm.") else shown(neat(kotlin.math.log10(one)))
+                "fraction" -> {
+                    val exact = BigDecimal(one.toString()).stripTrailingZeros()
+                    if (exact.scale() !in 1..6) return@action unclear
+                    val below = BigInteger.TEN.pow(exact.scale()); val above = exact.unscaledValue(); val shared = above.gcd(below)
+                    done("${above / shared}/${below / shared}", "${above / shared}/${below / shared}")
+                }
+                else -> unclear
+            }
         },
         action("prime_check", "האם המספר ראשוני", "Whether a number is a prime number", number("number", "מספר", "A whole number")) {
             val value = whole(it.number("number"))?.takeIf { one -> one in 0..1_000_000_000_000L } ?: return@action failed("אני בודק רק מספרים שלמים עד טריליון.", "I only check whole numbers up to a trillion.")
@@ -194,6 +231,9 @@ class WonderActions @Inject constructor(private val now: Now, private val treats
         fun season(month: Int) = when (month) { 12, 1, 2 -> "חורף" to "winter"; in 3..5 -> "אביב" to "spring"; in 6..8 -> "קיץ" to "summer"; else -> "סתיו" to "autumn" }
 
         /** "5, 7 and 9", "5 7 ו-9". Empty when something in it is no number. */
+        /** "5 ל-9", "5 or 9", "5 to 9". */
+        private val BETWEEN = Regex("""(?<!\p{L})(?:ל-?(?=\d)|(?:or|to|או|לבין)(?!\p{L}))""", RegexOption.IGNORE_CASE)
+        private fun neat(value: Double) = Math.round(value * 1e10) / 1e10
         fun numbers(said: String): List<Double> = said.replace(Regex("""[,;]\s|\band\b|(?<!\p{L})ו-?(?=\s*\d)"""), " ").trim().split(Regex("\\s+")).map { parseNumber(listOf(it.lowercase().removePrefix("ו"))) ?: parseNumber(listOf(it.lowercase())) ?: return emptyList() }
     }
 

@@ -25,6 +25,11 @@ internal object WakeHours {
         if (!alarm && call.id != "reminder_set") return found
         // The words of a reminder say nothing about its hour: "remind me every day at 8 to say good night".
         val said = (call.arguments["text"] as? String)?.let { text.replace(it, " ") } ?: text
+        if (!alarm && call.arguments["time"] == null && (call.arguments["days"] as? String).orEmpty().isNotEmpty()) {
+            // "Remind me every Sunday to take out the trash": in the morning, unless another part of the day was said.
+            val hour = when (EACH.find(said)?.let { it.groupValues[1] + it.groupValues[2] }?.lowercase()) { "morning", "בוקר" -> 8; "evening", "ערב" -> 19; "night", "לילה" -> 21; else -> 9 }
+            return found.with(call.copy(arguments = call.arguments + ("time" to now.toLocalDate().atTime(hour, 0).let { if (it <= now) it.plusDays(1) else it }.toString())))
+        }
         val time = (call.arguments["time"] as? String)?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() } ?: return found
         val repeats = (call.arguments["days"] as? String).orEmpty().isNotEmpty()
         // The next hour on the clock is never more than twelve hours away, so this is another day that was named.

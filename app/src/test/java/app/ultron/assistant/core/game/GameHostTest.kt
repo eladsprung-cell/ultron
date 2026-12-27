@@ -194,4 +194,22 @@ class GameHostTest {
             if (said.startsWith("Higher")) low = guess + 1 else if (said.startsWith("Lower")) high = guess - 1 else assertTrue(said, said.startsWith("Correct"))
         }
     }
+
+    @Test fun `the hidden word, letter by letter`() {
+        val host = host()
+        host.start(GameKind.WORD, Level.FAMILY, emptyList())
+        assertNull(host.hear("what time is it", isCommand = true))
+        var said = ""
+        for (letter in 'a'..'z') if (host.active) said = host.hear("letter $letter")!!.english
+        assertFalse(host.active); assertTrue(said, "The word" in said)
+        // In Hebrew, with the names of the letters, and a letter that ends a word.
+        repeat(30) {
+            val opening = host.start(GameKind.WORD, Level.FAMILY, emptyList()); assertTrue(opening.hebrew, "– –" in opening.hebrew)
+            val word = host.stop().hebrew.substringAfter("הייתה ").trimEnd('.')
+            assertTrue(word, word.length in 3..10 && word.all { it in 'א'..'ת' })
+        }
+        host.start(GameKind.WORD, Level.FAMILY, emptyList()); assertTrue(host.hear("אלף")!!.hebrew.let { "יש!" in it || "לא." in it })
+        assertTrue("כבר" in host.hear("אות א")!!.hebrew)
+        assertTrue("The word was" in host.hear("I give up")!!.english); assertFalse(host.active)
+    }
 }

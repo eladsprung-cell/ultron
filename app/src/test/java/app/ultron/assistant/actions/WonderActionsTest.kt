@@ -4,6 +4,7 @@ import app.ultron.assistant.FakeDevice
 import app.ultron.assistant.core.action.ActionRegistry
 import app.ultron.assistant.core.action.ActionResult
 import app.ultron.assistant.core.command.CommandEngine
+import app.ultron.assistant.core.handy.Sums
 import app.ultron.assistant.core.know.Fun
 import app.ultron.assistant.core.know.WordPlay
 import app.ultron.assistant.core.schedule.Now
@@ -134,5 +135,57 @@ class WonderActionsTest {
         assertEquals(listOf(at(8) to at(9), at(11) to at(14), at(15) to at(22)), gaps(busy, day.atStartOfDay(), day))
         assertEquals("only what is left of today", listOf(at(13) to at(14), at(15) to at(22)), gaps(busy, at(13), day))
         assertEquals(emptyList<Any>(), gaps(listOf(at(7) to at(23)), day.atStartOfDay(), day))
+    }
+
+    @Test fun `every Sunday is not every day`() {
+        fun one(text: String) = engine.parse(text, now).single().arguments
+        assertEquals("SUNDAY", one("תזכיר לי כל יום ראשון להוציא זבל")["days"]); assertEquals("2026-12-28T09:00", one("תזכיר לי כל יום ראשון להוציא זבל")["time"])
+        assertEquals("SUNDAY", one("תעיר אותי כל יום ראשון בשבע")["days"]); assertEquals("MONDAY", one("remind me every monday at 9 to submit the report")["days"])
+        assertTrue(one("תזכיר לי כל ערב לקחת כדור")["time"].toString().endsWith("T19:00")); assertEquals("לקחת כדור", one("תזכיר לי כל ערב לקחת כדור")["text"])
+        assertEquals("2026-12-27T12:30", one("תזכיר לי עוד חצי שעה")["time"])
+        assertEquals("תור לרופא", one("תקבע לי תור לרופא ב-5 בינואר בעשר")["title"])
+        assertTrue(engine.parse("תוסיף חלב מחר", now).none { it.id == "calendar_add" })
+    }
+
+    @Test fun `what is no device, no person and no memory`() {
+        for (text in listOf("shut up", "change your voice", "call back")) assertTrue(text, engine.parse(text, now).none { it.id.startsWith("home_") || it.id == "call_contact" })
+        assertEquals("screen_read", engine.parse("תקרא לי את מה שכתוב", now).single().id)
+        assertEquals(listOf("home_power" to "מזגן", "home_temperature" to "מזגן"), engine.parse("תדליק את המזגן על 24", now).map { it.id to it.arguments["device"].toString().removePrefix("ה") })
+    }
+
+    @Test fun `several days, months ahead and hours as a phone writes them`() {
+        fun one(text: String) = engine.parse(text, now).single().arguments
+        for (text in listOf("תעיר אותי בימי ראשון ושלישי בשבע", "wake me up on sunday and tuesday at 7")) { assertEquals(text, "SUNDAY,TUESDAY", one(text)["days"]); assertTrue(text, one(text)["time"].toString().endsWith("T07:00")) }
+        assertEquals("THURSDAY", one("שעון מעורר לכל יום חמישי ב-6 וחצי")["days"])
+        assertEquals("MONDAY,WEDNESDAY,FRIDAY", one("wake me up every monday, wednesday and friday at 6:30")["days"])
+        assertTrue("days" !in one("wake me up on sunday at 7"))
+        assertTrue(one("set an alarm for 6 45")["time"].toString().endsWith(":45"))
+        assertEquals("2027-01-27", one("תזכיר לי בעוד חודש לבטל מנוי")["time"].toString().take(10)); assertEquals("2027-02-27", one("remind me in 2 months to renew")["time"].toString().take(10))
+        assertEquals("2027-01-01", one("תזכיר לי בראשון לינואר לשלם")["time"].toString().take(10))
+        assertEquals("2027-01-01T09:00", one("תזכיר לי בסוף השבוע לנקות")["time"]); assertEquals("לנקות", one("תזכיר לי בסוף השבוע לנקות")["text"])
+        assertEquals("ללכת לרופא", one("תזכיר לי ביום שני הקרוב ללכת לרופא")["text"])
+        assertEquals("לקנות מתנה לאמא", one("תזכיר לי בבקשה מחר לקנות מתנה לאמא")["text"])
+        assertEquals(4_800.0, one("שים טיימר של שעה ועשרים")["seconds"])
+    }
+
+    @Test fun `a price with tax`() {
+        assertEquals(234.0, Sums.value("200 פלוס 17 אחוז")!!, 0.001); assertEquals(217.0, Sums.value("200 plus 17")!!, 0.001)
+    }
+
+    @Test fun `a marked message is a message, and a question is not`() {
+        val sent = engine.parse("תשלח לאמא \"אני בדרך\"", now).single()
+        assertEquals("message_send", sent.id); assertEquals("אמא", sent.arguments["contact"]); assertEquals("אני בדרך", sent.arguments["message"])
+        assertTrue(engine.parse("תגיד לי מה השעה כל שעה", now).none { it.id == "message_send" })
+        assertEquals("flashlight_on", engine.parse("תדליק ת'פנס", now).single().id)
+    }
+
+    @Test fun `more work with numbers`() = runTest {
+        assertEquals("4.", ask("round 3.7").second); assertEquals("3.", ask("תעגל 2.5").first)
+        assertEquals("6.", ask("gcd of 12 and 18").second); assertEquals("12.", ask("lcm of 4 and 6").second); assertEquals("6.", ask("מה המחלק המשותף של 12 ו-18").first)
+        assertEquals("9.", ask("מה המקסימום בין 5 ל-9").first); assertEquals("2.", ask("what is the smallest of 5, 2 and 9").second)
+        assertEquals("0.5.", ask("sin of 30").second); assertEquals("2.", ask("לוג של 100").first); assertTrue("no value" in ask("tan of 90").second)
+        assertEquals("3/4", ask("מה זה 0.75 בשבר").first)
+        assertEquals("XIV = 14", ask("what is XIV").second)
+        for (text in listOf("what is IIII", "what is a mix", "WhatsApp")) assertTrue(text, engine.parse(text, now).none { it.id == "number_work" })
     }
 }

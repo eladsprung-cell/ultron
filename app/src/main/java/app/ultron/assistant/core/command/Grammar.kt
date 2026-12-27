@@ -248,6 +248,8 @@ class Grammar(phrases: List<Phrase>) {
                     val words = listOf(first.drop(slot.prefix.length)) + tokens.subList(position + 1, end).map { it.word }
                     val from = tokens[position].start + slot.prefix.length
                     val original = text.substring(from, tokens[end - 1].end).trimStart('-', ' ', '־')
+                    // "כל יום ראשון" is every Sunday, and not every day at a time called Sunday.
+                    if (slot.type == SlotType.TIME && "days" in values && namesWeekday(words)) continue
                     val value = slot.type.read(words, original, now) ?: continue
                     visit(
                         next, end, values + (slot.name to value), exact,

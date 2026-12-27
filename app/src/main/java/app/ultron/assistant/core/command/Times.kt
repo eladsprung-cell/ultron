@@ -17,7 +17,7 @@ private val PARTS = table(
     "noon|midday|בצהריים|צהריים|בצהרים|צהרים" to Part.NOON,
     "afternoon|אחר הצהריים|אחרי הצהריים|אחר הצהרים|אחהצ" to Part.AFTERNOON,
     "evening|בערב|ערב" to Part.EVENING,
-    "night|בלילה|לילה" to Part.NIGHT,
+    "night|בלילה|לילה|before bed|before bedtime|before sleep|לפני השינה" to Part.NIGHT,
 )
 private val TODAY_PARTS = table(
     "this morning|הבוקר" to Part.MORNING, "this afternoon" to Part.AFTERNOON,
@@ -52,7 +52,31 @@ private data class Said(val hour: Int, val minute: Int, val certain: Boolean)
 data class SaidTime(val time: LocalDateTime, val onlyDay: Boolean)
 
 /** Reads a day and a time in any order. Returns null when any word does not fit. */
-fun parseTime(input: List<String>, now: LocalDateTime): LocalDateTime? = nextWeek(input, now) ?: readTime(input, now)?.time
+fun parseTime(input: List<String>, now: LocalDateTime): LocalDateTime? = nextWeek(input, now) ?: weekend(input, now) ?: readTime(input, now)?.time
+
+private val WEEKEND = setOf("weekend", "בסופש", "לסופש")
+
+/** "On the weekend" and "בסוף השבוע בעשר" are the next Friday. */
+private fun weekend(input: List<String>, now: LocalDateTime): LocalDateTime? {
+    val plain = input.joinToString(" ").replace(Regex("(?<!\\p{L})[בל]סוף (?:ה)?שבוע(?!\\p{L})"), "בסופש").split(' ')
+    if (plain.none { it in WEEKEND }) return null
+    return readTime(listOf("friday") + plain.filterNot { it in WEEKEND || it in setOf("this", "the", "on", "at", "over", "next", "הזה", "הקרוב") }, now)?.time
+}
+
+private val MONTHS_AHEAD = setOf("month", "months", "חודש", "חודשים")
+private val YEARS_AHEAD = setOf("year", "years", "שנה", "שנים")
+
+/** "In a month", "בעוד חודשיים", "in two years": these have no fixed length, so the calendar counts them. */
+private fun monthsAhead(words: List<String>, now: LocalDateTime): LocalDateTime? {
+    if (words[0] !in setOf("in", "בעוד", "עוד")) return null
+    val rest = words.drop(1)
+    if (rest == listOf("חודשיים")) return now.plusMonths(2)
+    if (rest == listOf("שנתיים")) return now.plusYears(2)
+    val unit = rest.lastOrNull()?.takeIf { it in MONTHS_AHEAD || it in YEARS_AHEAD } ?: return null
+    val count = if (rest.size == 1) 1.0 else parseNumber(rest.dropLast(1)) ?: return null
+    if (count % 1.0 != 0.0 || count !in 1.0..600.0) return null
+    return if (unit in MONTHS_AHEAD) now.plusMonths(count.toLong()) else now.plusYears(count.toLong())
+}
 
 private val NEXT_WEEK = listOf(listOf("next", "week"), listOf("שבוע", "הבא"), listOf("בשבוע", "הבא"), listOf("לשבוע", "הבא"))
 
@@ -76,7 +100,11 @@ fun readTime(input: List<String>, now: LocalDateTime): SaidTime? {
     if (input.isEmpty()) return null
     relative(input)?.let { return SaidTime(now.plusSeconds(it).truncatedTo(ChronoUnit.MINUTES).let { t -> if (it % 60 == 0L && it >= 60) t else now.plusSeconds(it) }, false) }
 
-    val words = input.filterNot { it in setOf("at", "on", "in", "the", "of", "oclock", "בשעה", "השעה", "שעה", "by") }
+    monthsAhead(input, now)?.let { return SaidTime(it.truncatedTo(ChronoUnit.MINUTES), false) }
+
+    val words = input.filterNot { it in setOf("הקרוב", "הקרובה", "at", "on", "in", "the", "of", "oclock", "בשעה", "השעה", "שעה", "by") }
+        // "This Friday" is the next one.
+        .let { all -> all.filterIndexed { i, word -> word !in setOf("this", "coming") || WEEKDAYS.at(all, i + 1) == null && all.getOrNull(i + 1) != "coming" } }
         .map { word -> if (word.length > 1 && word[0] == 'ב' && !known(word)) word.drop(1) else word }
         // "למחר" and "ליום שלישי". Before an hour the same letter means "to": "רבע לשמונה".
         .let { all -> if (all.firstOrNull()?.startsWith("ל") == true && all[0].drop(1) in DAY_STARTS) listOf(all[0].drop(1)) + all.drop(1) else all }
@@ -140,6 +168,10 @@ private fun relative(words: List<String>): Long? = when (words[0]) {
     else -> if (words.last() == "now" && words.getOrNull(words.size - 2) == "from") parseDuration(words.dropLast(2)) else null
 }
 
+/** "הראשון לינואר", "the third of march". Without a month these are days of the week, or nothing. */
+private val ORDINALS = mapOf("first" to 1, "second" to 2, "third" to 3, "fourth" to 4, "fifth" to 5, "sixth" to 6, "seventh" to 7, "eighth" to 8, "ninth" to 9, "tenth" to 10) +
+    listOf("ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שביעי", "שמיני", "תשיעי", "עשירי").flatMapIndexed { i, word -> listOf(word to i + 1, "ה$word" to i + 1) }
+
 /** Days with the same date every year, as month and day. */
 private val FIXED_DAYS: Map<List<String>, Pair<Int, Int>> = mapOf(
     "christmas" to (12 to 25), "christmas day" to (12 to 25), "christmas eve" to (12 to 24), "new years eve" to (12 to 31), "new years day" to (1 to 1), "new years" to (1 to 1), "new year" to (1 to 1),
@@ -162,7 +194,7 @@ private fun date(words: List<String>, position: Int, now: LocalDateTime): Pair<L
     Regex("""(\d{1,2})[/.](\d{1,2})(?:[/.](\d{2,4}))?""").matchEntire(word)?.destructured?.let { (day, month, year) ->
         build(day.toInt(), month.toInt(), year.toIntOrNull()?.let { if (it < 100) 2000 + it else it })?.let { return it to 1 }
     }
-    val day = word.toIntOrNull()
+    val day = word.toIntOrNull() ?: ORDINALS[word]
     val following = words.getOrNull(position + 1)
     if (day != null && following != null) {
         val ordinal = if (following in setOf("st", "nd", "rd", "th")) 1 else 0
@@ -172,8 +204,8 @@ private fun date(words: List<String>, position: Int, now: LocalDateTime): Pair<L
         build(day, month, year)?.let { return it to 2 + ordinal + if (year != null) 1 else 0 }
     }
     // "ב-15 לחודש" and "on the 15th".
-    if (day != null && day in 1..31 && (following in setOf("לחודש", "בחודש") || following in setOf("st", "nd", "rd", "th"))) {
-        (0L..12L).firstNotNullOfOrNull { ahead -> runCatching { now.toLocalDate().withDayOfMonth(1).plusMonths(ahead).withDayOfMonth(day) }.getOrNull()?.takeIf { it > now.toLocalDate() } }?.let { return it to 2 }
+    if (word.toIntOrNull() != null && day in 1..31 && (following in setOf("לחודש", "בחודש") || following in setOf("st", "nd", "rd", "th"))) {
+        (0L..12L).firstNotNullOfOrNull { ahead -> runCatching { now.toLocalDate().withDayOfMonth(1).plusMonths(ahead).withDayOfMonth(day!!) }.getOrNull()?.takeIf { it > now.toLocalDate() } }?.let { return it to 2 }
     }
     val month = MONTHS[listOf(word)]
     if (month != null && following?.toIntOrNull() != null) {
@@ -187,7 +219,7 @@ private fun date(words: List<String>, position: Int, now: LocalDateTime): Pair<L
 private fun clock(words: List<String>, position: Int): Pair<Said, Int>? {
     val rest = words.drop(position)
     val word = rest[0]
-    fun hour(text: String?): Int? = text?.let { parseNumber(listOf(it))?.toInt()?.takeIf { h -> h in 0..23 && it.toDoubleOrNull()?.rem(1)?.equals(0.0) != false } }
+    fun hour(text: String?): Int? = text?.let { parseNumber(listOf(it))?.takeIf { h -> h % 1.0 == 0.0 }?.toInt()?.takeIf { h -> h in 0..23 } }
     fun said(hour: Int, minute: Int, used: Int): Pair<Said, Int> {
         val suffix = rest.getOrNull(used)
         return when {
@@ -231,7 +263,8 @@ private fun clock(words: List<String>, position: Int): Pair<Said, Int>? {
         "ורבע" -> 15
         null -> null
         else -> if (following.startsWith("ו") || !following.isHebrew()) {
-            parseNumber(listOf(following))?.toInt()?.takeIf { it in 5..59 && following.none(Char::isDigit) }
+            // "6 45" is how a phone often writes what it heard. "8 20 eggs" is rare, and "8 3" is no time.
+            parseNumber(listOf(following))?.toInt()?.takeIf { it in 5..59 && (following.none(Char::isDigit) || word.all(Char::isDigit) && following.length == 2 && it % 5 == 0) }
         } else null
     } ?: return said(hour, 0, 1)
     val more = rest.getOrNull(2)?.let { parseNumber(listOf(it)) }?.toInt()?.takeIf { minute >= 20 && minute % 10 == 0 && it in 1..9 }
@@ -239,11 +272,14 @@ private fun clock(words: List<String>, position: Int): Pair<Said, Int>? {
     return said(hour, minute + (more ?: 0), used + if (rest.getOrNull(used) in setOf("דקות", "minutes")) 1 else 0)
 }
 
+/** Whether a day of the week is named, as in "ביום ראשון בשמונה". */
+internal fun namesWeekday(said: List<String>): Boolean = said.map { if (it.length > 2) it.removePrefix("ב") else it }.let { all -> all.indices.any { WEEKDAYS.at(all, it) != null } }
+
 /** Reads "every day", "כל יום שלישי", "on weekdays". */
 fun parseDays(words: List<String>): List<DayOfWeek>? {
     val text = words.joinToString(" ")
     return when (text) {
-        "every day", "daily", "כל יום", "יומי" -> DayOfWeek.entries
+        "every day", "daily", "once a day", "each day", "כל יום", "יומי", "פעם ביום" -> DayOfWeek.entries
         "every day except saturday", "every day but saturday", "every day except shabbat", "כל יום חוץ משבת", "כל יום חוץ מיום שבת" -> DayOfWeek.entries - DayOfWeek.SATURDAY
         "every day except friday and saturday", "every day except the weekend", "כל יום חוץ משישי שבת", "כל יום חוץ משישי ושבת", "כל יום חוץ מסוף שבוע" -> WORK_WEEK
         "every day except sunday", "every day but sunday", "כל יום חוץ מראשון", "כל יום חוץ מיום ראשון" -> DayOfWeek.entries - DayOfWeek.SUNDAY
@@ -253,9 +289,22 @@ fun parseDays(words: List<String>): List<DayOfWeek>? {
         "בימי חול", "ימי חול", "בימים א עד ה", "ימים א עד ה", "בימי השבוע" -> WORK_WEEK
         "weekends", "on weekends", "every weekend", "כל סוף שבוע", "בסופי שבוע" -> listOf(DayOfWeek.FRIDAY, DayOfWeek.SATURDAY)
         else -> {
-            val rest = words.dropWhile { it == "every" || it == "כל" }
-            if (rest.size == words.size) return null
-            WEEKDAYS.at(rest, 0)?.takeIf { it.second == rest.size }?.let { listOf(it.first) }
+            val rest = words.dropWhile { it in setOf("every", "on", "כל", "לכל", "בכל", "בימי", "בימים", "לימי", "לימים", "ימי", "ימים") }
+            if (rest.size == words.size && words.size < 2) return null
+            val found = mutableListOf<DayOfWeek>()
+            var at = 0
+            while (at < rest.size) {
+                // "ראשון ושלישי", "sunday and tuesday", "ביום שני וביום רביעי".
+                val here = rest.drop(at).let { if (it[0] == "and") it.drop(1) else it }
+                if (here.isEmpty()) return null
+                val first = here[0].let { if (it.length > 2 && it[0] == 'ו') it.drop(1) else it }.let { if (it == "ביום") "יום" else it.removeSuffix("s") }
+                val next = WEEKDAYS.at(listOf(first) + here.drop(1), 0) ?: if (first == "שני") DayOfWeek.MONDAY to 1 else return null
+                found += next.first
+                at += next.second + if (rest[at] == "and") 1 else 0
+            }
+            // One day alone is a date: "on Sunday". Several days, or "every", come back each week.
+            val repeats = rest.size < words.size && words[0] != "on" || words[0] == "on" && words.last().endsWith("s") && words.last() !in WEEKDAYS.keys.map { it.last() }
+            found.distinct().takeIf { it.isNotEmpty() && (repeats || it.size > 1) }
         }
     }
 }

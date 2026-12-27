@@ -7,6 +7,7 @@ import app.ultron.assistant.core.action.UltronAction
 import app.ultron.assistant.core.action.action
 import app.ultron.assistant.core.action.done
 import app.ultron.assistant.core.action.failed
+import app.ultron.assistant.core.action.flag
 import app.ultron.assistant.core.action.number
 import app.ultron.assistant.core.action.text
 import app.ultron.assistant.core.command.saidTime
@@ -100,9 +101,15 @@ class DateActions @Inject constructor(private val now: Now, private val info: In
             val count = ChronoUnit.DAYS.between(today(), day)
             done("${full(day).hebrew}: ${inDays(count).hebrew}.", "${full(day).english}: ${inDays(count).english}.")
         },
-        action("date_after", "איזה תאריך יהיה בעוד כמה ימים", "The date a number of days from now", number("days", "ימים", "How many days")) {
-            val days = it.number("days"); if (kotlin.math.abs(days) > 40_000) return@action failed("זה רחוק מדי.", "That is too far.")
+        action("date_after", "איזה תאריך יהיה בעוד כמה ימים", "The date a number of days from now, or before now", number("days", "ימים", "How many days"), flag("past", "לפני", "True for days ago", required = false)) {
+            val days = it.number("days") * if (it.values["past"] == true) -1 else 1; if (kotlin.math.abs(days) > 40_000) return@action failed("זה רחוק מדי.", "That is too far.")
             val day = full(today().plusDays(days.toLong())); done("${day.hebrew}.", "${day.english}.")
+        },
+        action("days_since", "כמה ימים עברו מתאריך", "Counts the days that have passed since a date", date) {
+            // "January 1" alone is read as the next one. What has passed is the one before it.
+            val day = (read(it.text("date")) ?: return@action unclear).let { read -> generateSequence(read) { d -> d.minusYears(1) }.first { d -> d <= today() } }
+            val count = ChronoUnit.DAYS.between(day, today())
+            if (count == 0L) done("זה היום.", "That is today.") else done("עברו $count ימים מאז ${full(day).hebrew}.", "$count days have passed since ${full(day).english}.")
         },
         action("weekday_of", "איזה יום בשבוע", "The day of the week of a date", date) { val day = read(it.text("date")) ?: return@action unclear; full(day).let { said -> done("${said.hebrew}.", "${said.english}.") } },
         action("week_number", "מספר השבוע", "The number of this week, by the international count") {

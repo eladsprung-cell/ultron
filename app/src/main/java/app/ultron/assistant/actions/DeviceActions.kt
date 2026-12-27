@@ -29,6 +29,7 @@ import app.ultron.assistant.core.phone.Torch
 import app.ultron.assistant.core.speech.Say
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.LocalDateTime
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
@@ -63,6 +64,15 @@ class DeviceActions @Inject constructor(
     override val actions: List<UltronAction> = listOf(
         action("flashlight_on", "הדלקת הפנס", "Turns the flashlight on") { if (torch.set(true)) done("הפנס דולק.", "The flashlight is on.") else TorchBusy },
         action("flashlight_off", "כיבוי הפנס", "Turns the flashlight off") { if (torch.set(false)) done("הפנס כבוי.", "The flashlight is off.") else TorchBusy },
+        action("flashlight_signal", "הבהוב בפנס", "Blinks the flashlight a few times, or the SOS sign", flag("sos", "אות SOS", "True for the SOS sign", required = false)) {
+            // SOS in Morse: three short, three long, three short.
+            val lights = if (it.values["sos"] == true) listOf(200L, 200L, 200L, 600L, 600L, 600L, 200L, 200L, 200L) else List(5) { 250L }
+            var worked = true
+            try {
+                for (light in lights) { worked = torch.set(true) && worked; delay(light); torch.set(false); delay(200) }
+            } finally { torch.set(false) }
+            if (worked) done("הבהבתי בפנס.", "I blinked the flashlight.") else TorchBusy
+        },
         action("flashlight_toggle", "מצב הפנס", "Turns the flashlight on when it is off, and off when it is on") {
             val on = !torch.isOn
             if (torch.set(on)) (if (on) done("הפנס דולק.", "The flashlight is on.") else done("הפנס כבוי.", "The flashlight is off.")) else TorchBusy

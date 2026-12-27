@@ -19,11 +19,27 @@ en (flashlight|torch) off
 he (תכבה|תכבי|תכבו|כבה|כבי|לכבות|תסגור|תסגרי|סגור|סגרי|תפסיק|תפסיקי) [לי] [את] (הפנס|פנס|הפלאש|פלאש)
 
 [flashlight_level]
+-> percent=100
+en (make the flashlight brighter|brighter flashlight|flashlight brighter|flashlight at full power)
+he (פנס חזק|הפנס חזק יותר|פנס על מלא|פנס חזק יותר)
+he (תגביר|תגבירי|תחזק|תחזקי) [את] הפנס
+-> percent=20
+en (make the flashlight dimmer|dim the flashlight|flashlight dimmer)
+he (פנס חלש|פנס חלש יותר)
+he (תחליש|תחלישי|תנמיך|תנמיכי|תעמעם|תעמעמי) [את] הפנס
+->
 en (set|change|put) [the|my] (flashlight|torch) [brightness] to {percent:number} [percent|%]
 en (flashlight|torch) (at|to|on) {percent:number} (percent|%)
 he (תשים|תשימי|תכוון|תכווני|שים|שימי|תדליק|תדליקי) [את] (הפנס|פנס|עוצמת הפנס) (ל|על |ב){percent:number} [אחוז|אחוזים|%]
 
 [volume_set]
+-> stream=media,percent=100
+he (הכי חזק|הכי חזק שאפשר|הכי חזק שיש)
+en as loud as (possible|you can)
+-> stream=media,percent=50
+he (חצי ווליום|ווליום חצי|עוצמה חצי)
+en (half volume|volume to half|volume half)
+-> stream=media
 -> stream=media
 en (media|music) volume [to|at] {percent:number} [percent|%]
 he (תשים|תשימי|שים|שימי) [את] (המדיה|עוצמת המדיה) (על |ל){percent:number} [אחוז|אחוזים|%]
@@ -66,6 +82,8 @@ he (תעלה|תעלי|תרים|תרימי) [את] (הווליום|הוליום|�
 he (תשים|תשימי|שים|שימי) [את] (הווליום|הוליום|ווליום|וליום|העוצמה|עוצמה) (חצי|באמצע|על חצי)
 
 [volume_up]
+en (i cant hear you|your voice is too quiet|its too quiet|the volume is too low)
+he (הקול חלש מדי|אני לא שומע אותך|אני לא שומעת אותך|הווליום חלש מדי|חלש מדי|קצת יותר חזק|טיפה יותר חזק|יותר חזק|תגביר טיפה|תגבירי טיפה)
 he (תדבר|תדברי|דבר|דברי) (חזק יותר|יותר חזק|בקול רם יותר|בקול)
 en (speak|talk) (up|louder)
 -> stream=ring
@@ -94,6 +112,8 @@ he (תחזק|תחזקי|חזק|חזקי) [קצת] [את] (הווליום|הול�
 he (לא שומעים|אני לא שומע|אני לא שומעת|חלש מדי|זה חלש מדי)
 
 [volume_down]
+en (its too loud|too loud|youre too loud|the volume is too high)
+he (הקול חזק מדי|הווליום חזק מדי|חזק מדי|קצת יותר חלש|טיפה יותר חלש|יותר חלש|תנמיך טיפה|תנמיכי טיפה)
 he (תדבר|תדברי|דבר|דברי) (חלש יותר|יותר חלש|בשקט יותר|יותר בשקט|בשקט)
 en (speak|talk) (quieter|softer|more quietly)
 -> stream=ring
@@ -141,6 +161,10 @@ he (מה|כמה) (הווליום|הוליום|עוצמת הקול) [עכשיו]
 he על כמה (הווליום|הוליום|עוצמת הקול)
 
 [brightness_set]
+-> percent=100
+he (תגביר|תגבירי|תעלה|תעלי) [את] (הבהירות|בהירות המסך) (עד הסוף|למקסימום)
+en (turn|raise|increase) [the] brightness (all the way|all the way up|to the max)
+->
 en (set|change|put|turn) [the|my] (brightness|screen brightness) [to|at] {percent:number} [percent|%]
 en brightness [to|at] {percent:number} [percent|%]
 he (תשים|תשימי|שים|שימי|תכוון|תכווני|תגדיר|תגדירי|תעביר|תעבירי|כוון|כווני|תוריד|תורידי|תעלה|תעלי) [את] (הבהירות|בהירות|בהירות המסך|תאורת המסך) (ל|על |ב){percent:number} [אחוז|אחוזים|%]

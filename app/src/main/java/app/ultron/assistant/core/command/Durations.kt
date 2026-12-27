@@ -44,6 +44,9 @@ fun parseDuration(words: List<String>): Long? {
             lastUnit != 0 && number.isEmpty() && (rest == listOf("וחצי") || rest == listOf("and", "a", "half")) ->
                 return (total + lastUnit / 2.0).toLong()
             lastUnit != 0 && number.isEmpty() && rest == listOf("ורבע") -> return (total + lastUnit / 4.0).toLong()
+            // "שעה ועשרים", "an hour and twenty": what is left are minutes.
+            lastUnit == 3_600 && number.isEmpty() && (rest[0].startsWith("ו") || rest[0] == "and") && parseNumber(rest.map { it.removePrefix("ו") }.filter { it != "and" })?.let { it in 1.0..59.0 } == true ->
+                return (total + parseNumber(rest.map { it.removePrefix("ו") }.filter { it != "and" })!! * 60).toLong()
             else -> number += raw
         }
     }

@@ -1,6 +1,10 @@
 # Timers, alarms, stopwatch and reminders.
 
 [timer_start]
+he {seconds:duration} טיימר
+en {seconds:duration} timer
+en another timer for {seconds:duration}
+he עוד טיימר (|ל|של ){seconds:duration}
 -> name=pasta,seconds=540
 en [set|start] [a] timer for pasta
 en [set|start] [a] pasta timer
@@ -107,6 +111,8 @@ he (תראה|תראי|הצג|הציגי|תפתח|תפתחי) [לי] [את] הט�
 he (מה מצב הטיימר|אילו טיימרים יש|איזה טיימרים יש|איזה טיימרים פועלים)
 
 [alarm_set]
+he (שעון מעורר|השכמה) {days:days} (|ל|ב|לשעה |בשעה ){time:time}
+en wake me up {days:days} (at|by) {time:time}
 he (אני|) (רוצה|צריך|צריכה|חייב|חייבת) (לקום|להתעורר) (|ב|בשעה ){time:time}
 en (make sure i am|make sure im) (up|awake) (at|by) {time:time}
 en (set|create|make|add|turn on|start) (an|my|a new|) alarm
@@ -138,6 +144,8 @@ he (תעיר|תעירי) אותי {days:days} (ב|בשעה ){time:time}
 he (תעיר|תעירי) אותי (ב|בשעה ){time:time} {days:days}
 
 [alarm_cancel]
+he (תבטל|תבטלי|בטל|בטלי|תמחק|תמחקי|מחק|מחקי|תכבה|תכבי) [את] (השעון המעורר|ההשכמה|השעון) (של|ל) מחר
+en (cancel|delete|remove|turn off) (tomorrows alarm|the alarm for tomorrow|my alarm for tomorrow)
 en (cancel|delete|remove|turn off|disable) [the|my] alarm
 en (cancel|delete|remove|turn off|disable) [the|my] {time:time} alarm
 en (cancel|delete|remove|turn off|disable) [the|my] alarm (for|at) {time:time}
@@ -149,6 +157,7 @@ en (cancel|delete|remove|turn off|clear) (all|all the|all my) alarms
 he (תבטל|תבטלי|בטל|בטלי|תמחק|תמחקי|מחק|מחקי|תכבה|תכבי) את כל (השעונים המעוררים|השעונים|ההשכמות|המעוררים)
 
 [alarm_list]
+he מתי (השעון|השעון המעורר|ההשכמה) (הבא|הבאה|הקרוב) [שלי]
 en is my alarm (set|on)
 en is there an alarm [set] [for tomorrow]
 he (יש|יש לי|האם יש) (שעון מעורר|השכמה|שעון) (למחר|מחר|למחר בבוקר|פעיל|מופעל)
@@ -207,6 +216,18 @@ he (מה מראה|כמה מראה|מה מצב|תראה את|תראי את|כמה
 he כמה זמן [רץ|עובד|עבר ב] הסטופר
 
 [reminder_set]
+he {days:days} (תזכיר|תזכירי|תזכירו|הזכר|הזכירי) לי {text:text}
+en {days:days} remind me to {text:text}
+-> text=Reminder
+en remind me {time:time}
+-> text=תזכורת
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי) לי {time:time}
+->
+en remind me {days:days} to {text:text}
+en remind me to {text:text} {days:days}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי) לי {days:days} {text:text}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי) לי {text:text} {days:days}
+->
 en (dont|do not) let me forget to {text:text} {time:time}
 en (dont|do not) let me forget to {text:text}
 en remind me {time:time} {text:text}

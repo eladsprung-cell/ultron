@@ -69,6 +69,14 @@ class CommandEngine @Inject constructor() {
     /** [sure] is false when a word was corrected. Then [text] is what was understood, and the user is asked first. */
     data class Guess(val call: ActionCall, val sure: Boolean, val text: String = call.said)
 
+    /** "תדליק את המזגן על 24" is two commands: on, and then the temperature. */
+    private fun coolRoom(text: String, now: LocalDateTime): List<ActionCall>? {
+        val (on, device, degrees) = ON_AND_DEGREES.matchEntire(text.trim().trimEnd('.', '!'))?.destructured ?: return null
+        val hebrew = device.any { it in 'א'..'ת' }
+        val calls = listOf("$on$device", if (hebrew) "תכוון את ה$device על $degrees מעלות" else "set the $device to $degrees degrees").map { (one(it, now) ?: return null).call.also { call -> call.said = text } }
+        return calls.takeIf { it[0].id == "home_power" && it[1].id == "home_temperature" }
+    }
+
     /** "Wake me at 7 and at 7:30" and "שעון מעורר ל-7 ול-8": the words before the first hour belong to both. */
     private fun twoAlarms(text: String, now: LocalDateTime): List<ActionCall>? {
         val found = TWO_HOURS.matchEntire(text.trim()) ?: return null
@@ -78,6 +86,7 @@ class CommandEngine @Inject constructor() {
     }
 
     private fun commands(text: String, now: LocalDateTime): List<ActionCall> {
+        coolRoom(text, now)?.let { return it }
         val whole = one(text, now)
         // "Open YouTube and turn on the flashlight" also fits "open {name}". Two clear commands win
         // over a strange name or item. A reminder that ends with its own words keeps its "and".
@@ -103,11 +112,23 @@ class CommandEngine @Inject constructor() {
             // "תן לי שם לכלב" has the letter י after a ל. One letter is nobody's name.
             // "Message Dani about the movie" asks for words that Ultron cannot write by himself.
             val to = first?.call?.arguments?.get("contact")?.toString().orEmpty().trim()
-            if (first?.call?.id == "message_send" && (to.length == 1 || "message" !in first.call.arguments && ABOUT.containsMatchIn(to))) matched(text, now, skip + "message_send") else first
+            if (first?.call?.id == "message_send" && (to.substringBefore(' ').length == 1 || "message" !in first.call.arguments && ABOUT.containsMatchIn(to))) matched(text, now, skip + "message_send")
+            // "Shut up", "change your voice", "call back": none of these is a device or a person.
+            else if (first != null && listOf("device", "contact").any { (first.call.arguments[it] as? String)?.lowercase() in NOTHING }) matched(text, now, skip + first.call.id)
+            // "קבע לי תור לרופא מחר" is for the calendar, and "תוסיף חלב מחר" is not.
+            else if (first?.call?.id == "calendar_add" && !CALENDAR.containsMatchIn(text) && !EVENT.containsMatchIn(text)) matched(text, now, skip + "calendar_add")
+            else first
         }
         // "תנגן בסלון" is a speaker at home, when there is one with that name. Otherwise it is asked for the next meaning.
         val speaker = if (found?.call?.id == "music_search" && SPEAKER.containsMatchIn(text)) matched(text, now, skip + "music_search")?.takeIf { it.call.id == "home_play" } else null
-        return (speaker ?: found)?.let { WakeHours.fix(it, text, now) }
+        return (speaker ?: found)?.let { WakeHours.fix(withWords(it), text, now) }
+    }
+
+    /** `Send Mom "I'm on my way"` and "write to Dani: call me": the words are marked. The question before sending shows both. */
+    private fun withWords(found: Grammar.Match): Grammar.Match {
+        if (found.call.id != "message_send" || "message" in found.call.arguments) return found
+        val (contact, message) = QUOTED.matchEntire(found.call.arguments["contact"]?.toString().orEmpty().trim())?.destructured ?: return found
+        return found.with(found.call.copy(arguments = found.call.arguments + mapOf("contact" to contact.trim(), "message" to message.trim())))
     }
 
     private fun matched(text: String, now: LocalDateTime, skip: Set<String>): Grammar.Match? {
@@ -121,7 +142,7 @@ class CommandEngine @Inject constructor() {
     private fun matchedAsSaid(text: String, now: LocalDateTime, skip: Set<String>): Grammar.Match? {
         val direct = grammar.match(text, now, skip)
         // "תדליק את הפנס בבקשה": the "please" is no part of a name. Only what goes to another person keeps it.
-        val asSaid = if (direct != null && (direct.call.id in WORD_FOR_WORD || !THANKS.containsMatchIn(text))) direct else grammar.match(withoutPoliteness(text), now, skip) ?: direct
+        val asSaid = if (direct != null && (direct.call.id in WORD_FOR_WORD || !THANKS.containsMatchIn(text) && !PLEASE_INSIDE.containsMatchIn(text) && !SHORT_ET.containsMatchIn(text))) direct else grammar.match(withoutPoliteness(text), now, skip) ?: direct
         // What goes to another person or into a text field stays exactly as it was said.
         if (asSaid != null && asSaid.call.id in WORD_FOR_WORD) return asSaid
         val plain = Slang.plain(Curses.withoutEmphasis(text))
@@ -148,7 +169,7 @@ class CommandEngine @Inject constructor() {
     }
 
     private fun withoutPoliteness(text: String): String {
-        var rest = text.trim()
+        var rest = text.trim().replace(PLEASE_INSIDE, "$1 ").replace(SHORT_ET, "את ה")
         while (true) {
             val shorter = rest.replace(POLITE_START, "").replace(POLITE_END, "").trim()
             if (shorter == rest) return rest
@@ -168,12 +189,20 @@ class CommandEngine @Inject constructor() {
         val SUM = Regex("""\s*\d[\d.,]*(?:\s*[+*×]\s*\d[\d.,]*)+\s*""")
 
         val TWO_HOURS = Regex("""(\D+?)(\d{1,2}(?::\d\d)?(?: ?[ap]m| בבוקר| בערב)?) ?(?:,? and (?:at |for |another at )?|,? ו(?:גם )?[לב]?-?)(\d{1,2}(?::\d\d)?(?: ?[ap]m| בבוקר| בערב)?)((?: tomorrow| מחר| every day| כל יום)?)[.!]?""", RegexOption.IGNORE_CASE)
+        val QUOTED = Regex("""([^:"“”״]+?)(?:: ?| ?["“”״])(.+?)["“”״]?""")
+        val NOTHING = setOf("up", "your", "you", "back", "again", "me")
+        val CALENDAR = Regex("""\b(?:calendar|(?:meeting|event) (?:called|named))\b|יומן|לו"?ז""", RegexOption.IGNORE_CASE)
+        val EVENT = Regex("""\b(?:meeting|appointment|interview|lunch|dinner|breakfast|event|visit|haircut|party|class|lesson|training|check-?up)\b|(?:^|\s)(?:פגישה|פגישת|ישיבה|ישיבת|תור|אירוע|ראיון|שיעור|חוג|מסיבה|מסיבת|תספורת|טיפול|בדיקה|בדיקת|אימון|ארוחת|מבחן)(?:\s|$)""", RegexOption.IGNORE_CASE)
+        val ON_AND_DEGREES = Regex("""((?:turn on|switch on) (?:the )?|(?:תדליק|תדליקי|תפעיל|תפעילי|הדלק|הדליקי|הפעל|הפעילי) (?:את ה)?)(ac|air conditioner|מזגן(?: ב[\p{L} ]+?)?) (?:at |to |on |ל-?|על )(\d{2})(?: degrees| מעלות)?""", RegexOption.IGNORE_CASE)
         val ABOUT = Regex("""\s(?:about|regarding|על|בקשר ל|לגבי)(?!\p{L})""", RegexOption.IGNORE_CASE)
         val THANKS = Regex("""[\s,.!?](?:please|thanks|thank you|בבקשה|תודה)[\s,.!?]*$""", RegexOption.IGNORE_CASE)
         val SPEAKER = Regex("""^\s*(?:תנגן|תנגני|נגן|נגני) ב""")
 
         val PARKED = Regex("park|חני|חונה", RegexOption.IGNORE_CASE)
 
+        /** "תזכיר לי בבקשה מחר ...", and "תדליק ת'פנס". */
+        val PLEASE_INSIDE = Regex("""^(\p{L}+ לי) בבקשה """)
+        val SHORT_ET = Regex("""(?<=\s)ת['’׳]ה?(?=[א-ת])""")
         val POLITE_START = Regex(
             """^(?:(?:hey|hi|ok|okay|ultron|please|(?:can|could|would|will) you(?: please)?|i want you to|i need you to|go ahead and|just|""" +
                 """היי|הי|אוקיי|אולטרון|בבקשה|(?:אתה|את) (?:יכול|יכולה)|תוכל|תוכלי|אפשר|בוא|בואי|נא|אחי|אח שלי|גבר|תקשיב|תקשיבי|טוב|אז)(?=[\s,.!:-])[\s,.!:-]*|(?:אני רוצה|אני צריך|אני צריכה) ש(?!עון|יר|קט))""",

@@ -79,6 +79,7 @@ en (whats|what is|how much is) (a|one|) tenth of {amount:number}
 he (כמה זה|מה זה|) עשירית (מ|של ){amount:number}
 
 [percent_is]
+he (כמה אחוז|כמה אחוזים|איזה אחוז) (זה|הם|הוא|) {part:number} מ{whole:number}
 en what percent[age] is {part:number} (of|out of) {whole:number}
 en what percent[age] of {whole:number} is {part:number}
 en {part:number} is what percent[age] of {whole:number}
@@ -126,6 +127,8 @@ he מה (ההפך|ההיפך) מ{word:text}
 he (הפך|היפך|ההפך|ההיפך) של {word:text}
 
 [animal_sound]
+he מה אומר [ה]{animal:text}
+he (תעשה|תעשי) (קול של |כמו ){animal:text}
 en (what sound|what noise) does (a|an|the|) {animal:text} make
 en what does (a|an|the) {animal:text} say
 en (make|do) (the sound of|a sound like) (a|an|the|) {animal:text}
@@ -136,6 +139,12 @@ en (make|do) an animal (sound|noise)
 he (תעשה|תעשי) (קול|רעש) של חיה
 
 [fun_pick]
+-> what=proverb
+en (quote of the day|give me a quote)
+he (ציטוט היום|ציטוט יומי)
+-> what=twister
+en say a tongue twister
+he (תגיד|תגידי) [לי] (משפט קשה להגיד|משפט שקשה להגיד|שובר שיניים)
 -> what=proverb
 he פתגם
 en proverb
@@ -255,3 +264,39 @@ en (which|what) [number] is (bigger|larger|greater|more) {first:text} or {second
 en is {first:text} (bigger|larger|greater|more) than {second:text}
 he (מה|איזה מספר|מי) [יותר] (גדול|גדול יותר) {first:text} או {second:text}
 he (האם|) {first:text} (גדול מ|יותר גדול מ|גדול יותר מ){second:text}
+
+[number_work]
+-> what=round
+en round [off|up|down] {numbers:text}
+he (תעגל|תעגלי|עגל|עגלי) [לי] [את] {number:number}
+-> what=highest
+en (whats|what is) the (highest|biggest|largest|maximum) (of|out of|between) {numbers:text}
+he מה (הכי גדול|המקסימום|המספר הגדול) (בין |מבין |מתוך ){numbers:text}
+-> what=lowest
+en (whats|what is) the (lowest|smallest|minimum) (of|out of|between) {numbers:text}
+he מה (הכי קטן|המינימום|המספר הקטן) (בין |מבין |מתוך ){numbers:text}
+-> what=gcd
+en [whats|what is] [the] (gcd|gcf|greatest common divisor|greatest common factor|highest common factor) of {numbers:text}
+he [מה|מהו] (המחלק המשותף|המחלק המשותף הגדול|המחלק המשותף המקסימלי|המחלק המשותף הגדול ביותר) (של |בין ){numbers:text}
+-> what=lcm
+en [whats|what is] [the] (lcm|least common multiple|lowest common multiple) of {numbers:text}
+he [מה|מהי|מהו] (המכפלה המשותפת|המכפלה המשותפת המינימלית|הכפולה המשותפת|הכפולה המשותפת הקטנה ביותר) (של |בין ){numbers:text}
+-> what=sin
+en [whats|what is] [the] (sin|sine) [of] {number:number} [degrees]
+he [מה|כמה זה] [ה]סינוס [של] {number:number} [מעלות]
+-> what=cos
+en [whats|what is] [the] (cos|cosine) [of] {number:number} [degrees]
+he [מה|כמה זה] [ה]קוסינוס [של] {number:number} [מעלות]
+-> what=tan
+en [whats|what is] [the] (tan|tangent) [of] {number:number} [degrees]
+he [מה|כמה זה] [ה]טנגנס [של] {number:number} [מעלות]
+-> what=log
+en [whats|what is] [the] (log|logarithm) of {number:number}
+he [מה|כמה זה] [ה](לוג|לוגריתם) (של |){number:number}
+-> what=fraction
+en (whats|what is|write|) {number:number} (as|in) a fraction
+he (מה|כמה|איך כותבים|) [זה] {number:number} (בשבר|כשבר|בשבר פשוט|כשבר פשוט)
+-> what=roman
+en what number is {numbers:text} in roman [numerals]
+en (whats|what is) the roman (number|numeral) {numbers:text}
+he (איזה מספר|כמה) [זה] {numbers:text} (בספרות רומיות|ברומית)

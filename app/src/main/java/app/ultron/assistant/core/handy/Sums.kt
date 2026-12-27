@@ -10,7 +10,7 @@ import kotlin.math.pow
 /** Sums and units that are said in ordinary words. No internet and no AI, so the answer is exact. */
 object Sums {
     private val WORDS = listOf(
-        """divided by|חלקי|מחולק ב|÷""" to "/", """multiplied by|times|כפול|×""" to "*", """to the power of|בחזקת""" to "^",
+        """divided by|חלקי|מחולק ב|÷""" to "/", """multiplied by|times|כפול|×""" to "*", """to the power of|בחזקת""" to "^", """squared|בריבוע""" to "^ 2", """cubed|בשלישית""" to "^ 3",
         """(?:the )?square root of|(?:השורש|שורש)(?: הריבועי| ריבועי)?(?: של)?|√""" to "√", """plus|ועוד|פלוס""" to "+", """minus|less|פחות|מינוס""" to "-",
     ).map { (words, sign) -> Regex("(?<![\\p{L}])(?:$words)(?![\\p{L}])" + if (sign == "*") "|(?<=\\d ?)x(?= ?\\d)" else "", RegexOption.IGNORE_CASE) to sign }
     private val ASK = Regex("""^\s*(?:what'?s|what is|how much is|how tall is|how long is|how heavy is|how far is|calculate|work out|כמה זה|כמה הם|כמה עושה|כמה יוצא|תחשב לי|תחשבי לי|תחשב|תחשבי|חשב|חשבי|מה זה|מה|מהו)\s+""", RegexOption.IGNORE_CASE)
@@ -21,6 +21,11 @@ object Sums {
     /** The value of "15 times 7" or "(3 + 4) * 2". Null when it is not a sum. */
     fun value(text: String): Double? {
         var plain = text.trim().trimEnd('?', '=', '.', '!')
+        // "200 plus 17 percent" is a price with the tax, not 217.
+        PLUS_PERCENT.matchEntire(plain)?.destructured?.let { (base, percent) ->
+            fun one(said: String) = parseNumber(said.lowercase().replace(",", "").trim().split(Regex("\\s+")))
+            return (one(base) ?: return null) * (1 + (one(percent) ?: return null) / 100)
+        }
         WORDS.forEach { (words, sign) -> plain = plain.replace(words, " $sign ") }
         // "ב-" and "10-" keep their hyphen only between numbers or brackets.
         val parts = PART.findAll(plain).map { it.groupValues[1].trim() }.filter { it.isNotEmpty() }.toList()
@@ -77,6 +82,15 @@ object Sums {
             val whole = (parseNumber(feet.lowercase().split(' ')) ?: return null) + (parseNumber(inches.lowercase().split(' ')) ?: return null) / 12
             if (Units.find(to)?.kind == UnitKind.LENGTH) return ActionCall("unit_convert", mapOf("amount" to whole, "from" to "feet", "to" to to)).also { it.said = text }
         }
+        // "קילו וחצי בגרמים".
+        AND_HALF.matchEntire(rest.trim().trimEnd('?', '.'))?.destructured?.let { (from, to) ->
+            if (Units.find(from)?.kind == (Units.find(to)?.kind ?: return@let)) return ActionCall("unit_convert", mapOf("amount" to 1.5, "from" to from, "to" to to)).also { it.said = text }
+        }
+        // "כמה גרם זה קילו", "how many days is a week".
+        IS_ONE.matchEntire(rest.trim().trimEnd('?', '.'))?.destructured?.let { (to, from) ->
+            if (Units.find(from)?.kind == (Units.find(to)?.kind ?: return@let)) return ActionCall("unit_convert", mapOf("amount" to 1.0, "from" to from, "to" to to)).also { it.said = text }
+        }
+        ROMAN.matchEntire(text.trim())?.let { found -> if (app.ultron.assistant.core.know.WrittenNumbers.fromRoman(found.groupValues[1]) != null) return ActionCall("number_work", mapOf("what" to "roman", "numbers" to found.groupValues[1])).also { it.said = text } }
         val unit = CONVERT.matchEntire(rest.trim().trimEnd('?', '.')) ?: return null
         val amount = unit.groupValues[1].let { parseNumber(it.lowercase().split(' ')) } ?: return null
         val from = Units.find(unit.groupValues[2]); val to = Units.find(unit.groupValues[3])
@@ -100,10 +114,15 @@ object Sums {
     private val TYPED = Regex("""[\d.,]+(?:(?: ?[+*×÷^] ?| [-/] )[\d.,]+)+ ?=?\??""")
     /** "How many days is 72 hours", "כמה קילו זה 150 פאונד". */
     private val IS_SO_MANY = Regex("""(?:how many|כמה) ([\p{L}'"״׳ ]+?) (?:is|are|זה|הם|יש ב) ?(\d[\d.,]*) ([\p{L}'"״׳ ]+)""", RegexOption.IGNORE_CASE)
+    private val IS_ONE = Regex("""(?:how many|כמה) ([\p{L}'"״׳ ]+?) (?:is|are|זה|הם) (?:an? |one )?([\p{L}'"״׳ ]+)""", RegexOption.IGNORE_CASE)
+    /** Only capital letters, with an I, a V or an X: "what is XIV". */
+    private val ROMAN = Regex("""(?:[Ww]hat(?:'s| is) |מה זה |כמה זה )?((?=[A-Z]*[IVX])[IVXLCDM]{2,})\??""")
     private val IN_ONE = Regex("""(?:how many|כמה) ([\p{L}'"״׳ ]+?)(?: are there| are| is| יש| נכנסים| נכנסות)? (?:in |ב-?)(?:an? |one )?(\d[\d.,]* )?([\p{L}'"״׳ ]+)""", RegexOption.IGNORE_CASE)
     private val ONE_IN = Regex("""(?:an? |one )?([\p{L}'"״׳ ]+?) (?:in |to |ב-?)([\p{L}'"״׳ ]+)""", RegexOption.IGNORE_CASE)
 
-    private val CONVERT = Regex("""(?:convert |תמיר |תמירי |המר |המירי )?(\d[\d.,]*|[\p{L}]+) ([\p{L}/ ]+?) (?:in |into |to |ב-?|ל-?)([\p{L}/ ]+)""", RegexOption.IGNORE_CASE)
+    private val PLUS_PERCENT = Regex("""(.+?) ?(?:\+|plus|ועוד|פלוס) ?(.+?) ?(?:%|percent|אחוז|אחוזים)""", RegexOption.IGNORE_CASE)
+    private val AND_HALF = Regex("""([\p{L}'"״׳]+) וחצי ב-?([\p{L}'"״׳]+)""")
+    private val CONVERT = Regex("""(?:convert |תמיר |תמירי |המר |המירי )?(\d[\d.,]*|[\p{L}]+) ([\p{L}/ '"״׳]+?) (?:in |into |to |ב-?|ל-?)([\p{L}/ '"״׳]+)""", RegexOption.IGNORE_CASE)
 }
 
 enum class UnitKind { LENGTH, WEIGHT, VOLUME, SPEED, AREA, TEMPERATURE, DATA, TIME }
