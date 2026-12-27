@@ -15,7 +15,7 @@ object Sums {
     ).map { (words, sign) -> Regex("(?<![\\p{L}])(?:$words)(?![\\p{L}])" + if (sign == "*") "|(?<=\\d ?)x(?= ?\\d)" else "", RegexOption.IGNORE_CASE) to sign }
     private val ASK = Regex("""^\s*(?:what'?s|what is|how much is|how tall is|how long is|how heavy is|how far is|calculate|work out|כמה זה|כמה הם|כמה עושה|כמה יוצא|תחשב לי|תחשבי לי|תחשב|תחשבי|חשב|חשבי|מה זה|מה|מהו)\s+""", RegexOption.IGNORE_CASE)
     /** "5 feet 10 in cm". */
-    private val FEET = Regex("""([\d.]+|\p{L}+) (?:feet|foot|ft|רגל) (?:and |ו-?)?([\d.]+|\p{L}+)(?: inches| inch| אינץ'?)? (?:in|to|into|ב) ?(\p{L}+)""", RegexOption.IGNORE_CASE)
+    private val FEET = Regex("""(?:convert |תמיר |תמירי )?([\d.]+|\p{L}+) (?:feet|foot|ft|רגל|פיט) (?:and |ו-?)?([\d.]+|\p{L}+)(?: inches| inch| in| אינץ'?)? (?:in|to|into|ב) ?(\p{L}[\p{L}"״'’]*)""", RegexOption.IGNORE_CASE)
     private val PART = Regex("""\s*([-+*/^()√]|[^-+*/^()√]+)""")
 
     /** The value of "15 times 7" or "(3 + 4) * 2". Null when it is not a sum. */

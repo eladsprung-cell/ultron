@@ -214,3 +214,14 @@ calendar_next: when's my next meeting
 small_talk: go to sleep
 web_search: google cheap flights
 maps_search: google best pizza near me | תחפש פיצה לידי
+season_left: how many days until summer | כמה זמן עד סוף השבוע
+unit_convert: convert 5 feet 10 to cm | how tall is 5 foot 10 in cm
+shape_area: area of a circle with radius 5 | שטח של עיגול ברדיוס 5
+food_calories: how many calories in an apple | כמה קלוריות יש בתפוח
+card_pick: pick a card | תבחר קלף
+coin_flip: flip a coin 3 times | תטיל מטבע שלוש פעמים
+country_fact: what's the population of israel | כמה תושבים יש בישראל
+general_fact: כמה אנשים יש בעולם
+fun_pick: insult me | תן לי אימון | תן לי מילה אקראית | שובר שיניים
+tip_amount: כמה טיפ על 200 שקל
+timer_start: טיימר פומודורו

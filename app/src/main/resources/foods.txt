@@ -1,0 +1,51 @@
+# Hebrew | English | grams | calories in 100 grams | words. The calories are from the USDA's food tables (SR Legacy), which are in the public domain.
+תפוח בינוני|A medium apple|182|52|apple,apples|תפוח
+בננה בינונית|A medium banana|118|89|banana,bananas|בננה
+תפוז בינוני|A medium orange|131|47|orange|תפוז
+ביצה גדולה|A large egg|50|143|egg|ביצה
+כוס חלב מלא|A cup of whole milk|244|61|milk,glass of milk,cup of milk|חלב,כוס חלב
+כף שמן זית|A tablespoon of olive oil|13.5|884|olive oil|שמן זית,כף שמן זית
+אורז לבן מבושל|Cooked white rice|100|130|rice,white rice|אורז,אורז לבן
+חזה עוף צלוי|Roasted chicken breast|100|165|chicken,chicken breast|עוף,חזה עוף
+סלמון מבושל|Cooked salmon|100|206|salmon|סלמון
+טונה במים|Tuna in water|100|116|tuna|טונה
+גזר בינוני|A medium carrot|61|41|carrot,carrots|גזר
+עגבנייה בינונית|A medium tomato|123|18|tomato,tomatoes|עגבנייה,עגבניה
+מלפפון|Cucumber|100|15|cucumber|מלפפון
+חסה|Lettuce|100|14|lettuce|חסה
+פטריות|Mushrooms|100|22|mushrooms|פטריות
+תפוח אדמה אפוי בינוני|A medium baked potato|173|93|potato,baked potato|תפוח אדמה
+בטטה אפויה|Baked sweet potato|100|90|sweet potato|בטטה
+תירס מבושל|Boiled corn|100|96|corn|תירס
+תמר מג'הול|A Medjool date|24|277|date,medjool date|תמר
+כף דבש|A tablespoon of honey|21|304|honey,spoon of honey|דבש,כף דבש
+כפית סוכר|A teaspoon of sugar|4|387|sugar,spoon of sugar,teaspoon of sugar|סוכר,כפית סוכר
+אבטיח|Watermelon|100|30|watermelon|אבטיח
+אבוקדו|Avocado|100|160|avocado|אבוקדו
+ענבים|Grapes|100|69|grapes|ענבים
+תותים|Strawberries|100|32|strawberries,strawberry|תותים,תות
+אפרסק|Peach|100|39|peach|אפרסק
+אגס|Pear|100|57|pear|אגס
+מנגו|Mango|100|60|mango|מנגו
+אננס|Pineapple|100|50|pineapple|אננס
+רימון|Pomegranate|100|83|pomegranate|רימון
+אפרסמון|Persimmon|100|70|persimmon|אפרסמון
+תאנים|Figs|100|74|figs,fig|תאנים,תאנה
+כף חמאה|A tablespoon of butter|14.2|717|butter|חמאה,כף חמאה
+שקדים|Almonds|28|579|almonds|שקדים
+אגוזי מלך|Walnuts|28|654|walnuts|אגוזים,אגוזי מלך
+פסטה מבושלת|Cooked pasta|100|158|pasta,spaghetti|פסטה,ספגטי
+עדשים מבושלות|Cooked lentils|100|116|lentils|עדשים
+חומוס מוכן|Hummus|100|237|hummus|חומוס
+פלאפל|Falafel|100|333|falafel|פלאפל
+פיתה לבנה|White pita|100|275|pita|פיתה
+לחם לבן|White bread|100|266|bread,white bread|לחם,לחם לבן
+גבינה צהובה מסוג צ'דר|Cheddar cheese|100|403|cheddar,yellow cheese|גבינה צהובה
+גבינת פטה|Feta cheese|100|265|feta,feta cheese|פטה
+יוגורט מלא|Whole milk yogurt|100|61|yogurt|יוגורט
+שוקולד חלב|Milk chocolate|100|535|chocolate,milk chocolate|שוקולד,שוקולד חלב
+גלידת וניל|Vanilla ice cream|100|207|ice cream|גלידה
+צ'יפס בשקית|Potato chips|100|532|chips,potato chips|תפוצ'יפס
+קרואסון חמאה|Butter croissant|100|406|croissant|קרואסון
+קולה|Cola|330|42|cola,coke,can of coke|קולה,פחית קולה
+מיץ תפוזים|Orange juice|240|45|orange juice|מיץ תפוזים

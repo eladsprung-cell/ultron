@@ -531,3 +531,98 @@ he (לך לישון|לכי לישון|תפסיק להקשיב|תפסיקי לה�
 [maps_search]
 en (google|search for|look for|search) {place:text} (near me|nearby|around here)
 he (תחפש|תחפשי|חפש|חפשי) [לי] {place:text} (לידי|בסביבה|קרוב אליי|באזור)
+
+[season_left]
+-> what=summer
+en how (many days|long|much time) [is left|are left|left] (until|till|to) [the] summer
+he כמה (ימים|זמן) [נשאר|נשארו|יש] (עד ה|לתחילת ה)קיץ
+en when does summer (start|begin)
+he מתי מתחיל הקיץ
+-> what=winter
+en how (many days|long|much time) [is left|are left|left] (until|till|to) [the] winter
+he כמה (ימים|זמן) [נשאר|נשארו|יש] (עד ה|לתחילת ה)חורף
+en when does winter (start|begin)
+he מתי מתחיל החורף
+-> what=spring
+en how (many days|long|much time) [is left|are left|left] (until|till|to) [the] spring
+he כמה (ימים|זמן) [נשאר|נשארו|יש] (עד ה|לתחילת ה)אביב
+en when does spring (start|begin)
+he מתי מתחיל האביב
+-> what=autumn
+en how (many days|long|much time) [is left|are left|left] (until|till|to) [the] (autumn|fall)
+he כמה (ימים|זמן) [נשאר|נשארו|יש] (עד ה|לתחילת ה)סתיו
+en when does (autumn|fall) (start|begin)
+he מתי מתחיל הסתיו
+-> what=weekend
+en how (many days|long|much time) [is left|are left|left] (until|till|to) [the] weekend
+he כמה (ימים|זמן) [נשאר|נשארו|יש] (עד סוף השבוע|לסוף השבוע|עד הסופש|לסופש)
+en is it the weekend [yet]
+
+[shape_area]
+-> shape=circle
+en [whats|what is] [the] area of a circle (with|of) [a] radius [of] {a:number}
+he [מה] [ה]שטח של (עיגול|מעגל) (ברדיוס |עם רדיוס ){a:number}
+-> shape=square
+en [whats|what is] [the] area of a square (with|of) [a] side [of] {a:number}
+he [מה] [ה]שטח של ריבוע (עם צלע |בצלע ){a:number}
+-> shape=rectangle
+en [whats|what is] [the] area of a rectangle [of] {a:number} (by|times|x) {b:number}
+he [מה] [ה]שטח של מלבן [של] {a:number} (על|כפול) {b:number}
+-> shape=triangle
+en [whats|what is] [the] area of a triangle (with|of) [a] base [of] {a:number} and [a] height [of] {b:number}
+he [מה] [ה]שטח של משולש (עם בסיס |בסיס ){a:number} וגובה {b:number}
+
+[food_calories]
+en how many calories (are in|are there in|in|does) {food:text}
+en calories in {food:text}
+he כמה קלוריות (יש ב|ב){food:text}
+he קלוריות ב{food:text}
+
+[card_pick]
+en (pick|draw|give me) a [random|playing] card
+en (pick|draw) {cards:number} cards
+he (תבחר|תבחרי|תשלוף|תשלפי|שלוף|שלפי) [לי] קלף [אקראי]
+he (תבחר|תבחרי|תשלוף|תשלפי|שלוף|שלפי) [לי] {cards:number} קלפים
+
+[coin_flip]
+en (flip|toss) a coin {coins:number} times
+he (תטיל|תטילי|הטל|הטילי|תזרוק|תזרקי) מטבע {coins:number} פעמים
+
+[country_fact]
+-> what=population
+en [whats|what is] [the] population of {place:text}
+en how many people live in {place:text}
+he כמה (תושבים|אנשים|אזרחים) (יש ב|חיים ב|גרים ב){place:text}
+he (מה מספר התושבים ב|מה האוכלוסייה של |מה גודל האוכלוסייה של ){place:text}
+
+[fun_pick]
+-> what=workout
+en (give me|suggest) a [short|quick] workout
+en (short|quick|home) workout
+he (תן|תני) לי (אימון|תרגיל כושר) [קצר]
+he (אימון קצר|אימון ביתי|תרגיל כושר)
+-> what=tease
+en (insult me|roast me|tease me)
+he (תרד|תרדי|רד|רדי) (עליי|עלי)
+he (תעליב|תעליבי|תקניט|תקניטי) אותי
+-> what=word
+en (give me|say|tell me) a random word
+en random word
+he (תן|תני|תגיד|תגידי) לי מילה (אקראית|כלשהי)
+he מילה אקראית
+-> what=twister
+he שובר שיניים
+
+[tip_amount]
+he כמה טיפ על {amount:number} [שקל|שקלים|שח]
+
+[small_talk]
+-> what=maker
+en (whos|who is) your (creator|maker|developer)
+he מי (היוצר|המפתח|הבורא) שלך
+
+[timer_start]
+-> seconds=1500,name=פומודורו
+he (טיימר פומודורו|פומודורו)
+-> seconds=1500,name=Pomodoro
+en (pomodoro|pomodoro timer|a pomodoro timer)

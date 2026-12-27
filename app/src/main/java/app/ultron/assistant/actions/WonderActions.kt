@@ -179,7 +179,7 @@ class WonderActions @Inject constructor(private val now: Now, private val treats
             if (wanted == null) WordPlay.anySound().let { (english, sound, hebrew, hebrewSound) -> ActionResult.Done(LocalizedText("$hebrew: $hebrewSound", "${english.replaceFirstChar(Char::uppercase)}: $sound")) }
             else WordPlay.sound(wanted)?.let { (english, hebrew) -> ActionResult.Done(LocalizedText(hebrew, english)) } ?: ActionResult.NotUnderstood(LocalizedText("אני לא מכיר את הקול הזה.", "I do not know that sound."))
         },
-        action("fun_pick", "משהו אקראי", "A proverb, a tongue twister, a question to think about, an idea for food or for something to do, a name for a pet, a challenge, a fortune cookie, or a yes or no", text("what", "מה", "proverb, twister, rather, ask, meal, todo, pet or magic")) {
+        action("fun_pick", "משהו אקראי", "A proverb, a tongue twister, a question to think about, an idea for food or for something to do, a name for a pet, a challenge, a fortune cookie, a short workout, a friendly tease, a random word, or a yes or no", text("what", "מה", "proverb, twister, rather, ask, meal, todo, pet, dare, fortune, workout, tease, word or magic")) {
             treats.pick(it.text("what"))?.let { said -> ActionResult.Done(said) } ?: ActionResult.NotUnderstood(LocalizedText("לא הבנתי.", "I did not understand."))
         },
         action("color_pick", "צבע אקראי", "Picks a color") { COLORS.random().let { (hebrew, english) -> done("$hebrew.", "$english.") } },
