@@ -4,6 +4,7 @@ import android.content.Context
 import app.ultron.assistant.core.action.ActionRegistry
 import app.ultron.assistant.core.action.ActionResult
 import app.ultron.assistant.core.action.DeviceState
+import app.ultron.assistant.core.brain.KeySentences
 import app.ultron.assistant.core.brain.Summarizer
 import app.ultron.assistant.core.calendar.CalendarBox
 import app.ultron.assistant.core.chat.SpokenTexts
@@ -72,11 +73,11 @@ class ScreenHelper @Inject constructor(
     private fun allowed(now: UltronSettings) = now.helperOn && !profiles.kids && profiles.state.value.now.kind != ProfileKind.GUEST && memory.pausedUntil.value <= millis()
     suspend fun active() = allowed(settings.current()) && around.awake && !device.isLocked() && !around.hot
 
-    /** How long to wait between two looks. Longer when the phone is weak or the screens are heavy. */
+    /** How long to rest after a look. Longer when the phone is weak or the screens are heavy. */
     fun pause(): Long = when {
         around.lowBattery -> 5_000
-        memory.numbers.value.let { it.screens > 20 && it.average > 120 } -> 4_000
-        else -> 1_500
+        memory.numbers.value.let { it.screens > 20 && it.average > 120 } -> 1_500
+        else -> 800
     }
 
     /** Called when the screen really changed. */
@@ -156,6 +157,10 @@ class ScreenHelper @Inject constructor(
             }
             OfferKind.SUMMARIZE, OfferKind.EXPLAIN -> work(offer) {
                 summarizer.summarize("the text of a screen", OfferRules.forCloud(offer.text), language, if (offer.kind == OfferKind.EXPLAIN) "Explain simply what the message means and what it asks for, in at most four short sentences." else "Summarize it in at most five short sentences.")?.let { HelperPanel(offer.kind, it) }
+                    // Without internet, a key or an answer from Google, the phone does what it can and says so.
+                    ?: if (offer.kind != OfferKind.SUMMARIZE) null else KeySentences.of(offer.text)?.let {
+                        HelperPanel(offer.kind, (if (language == Language.HEBREW) "המשפטים העיקריים, כפי שהטלפון בחר בלי Gemini:" else "The main sentences, picked by the phone without Gemini:") + "\n\n" + it)
+                    }
             }
             OfferKind.REPLY -> work(offer) {
                 val chat = Language.dominant(offer.value) ?: language

@@ -1,5 +1,6 @@
 package app.ultron.assistant.core.helper
 
+import app.ultron.assistant.core.action.LocalizedText
 import app.ultron.assistant.core.brain.Secrets
 import app.ultron.assistant.core.command.SaidTime
 import app.ultron.assistant.core.control.Safety
@@ -12,10 +13,18 @@ import app.ultron.assistant.core.saved.ScreenReader
 import app.ultron.assistant.core.speech.Language
 import java.time.LocalDateTime
 
-enum class OfferKind(val hebrew: String, val english: String, val needsCloud: Boolean = false) {
-    REMINDER("להזכיר לך?", "Remind you?"), EVENT("להוסיף ליומן?", "Add to calendar?"), NAVIGATE("לנווט לשם?", "Navigate there?"),
-    CALL("להתקשר?", "Call?"), TRACK("לעקוב אחרי המשלוח?", "Track the parcel?"), REPLY("להציע תשובות?", "Suggest replies?", true),
-    TRANSLATE("לתרגם?", "Translate?"), SUMMARIZE("לסכם?", "Summarize?", true), EXPLAIN("להסביר?", "Explain?", true),
+/** What the card asks, and what stands on its button, so that it is clear what a tap does. */
+enum class OfferKind(val question: LocalizedText, val button: LocalizedText, val needsCloud: Boolean = false) {
+    REMINDER(LocalizedText("לקבוע תזכורת לזה?", "Set a reminder for this?"), LocalizedText("לקבוע תזכורת", "Set reminder")),
+    EVENT(LocalizedText("להוסיף את זה ליומן?", "Add this to your calendar?"), LocalizedText("להוסיף ליומן", "Add to calendar")),
+    NAVIGATE(LocalizedText("לנווט לכתובת הזאת?", "Navigate to this address?"), LocalizedText("לנווט", "Navigate")),
+    CALL(LocalizedText("להתקשר למספר הזה?", "Call this number?"), LocalizedText("להתקשר", "Call")),
+    TRACK(LocalizedText("לעקוב אחרי המשלוח הזה?", "Track this parcel?"), LocalizedText("לעקוב", "Track")),
+    REPLY(LocalizedText("להציע תשובות להודעה הזאת?", "Suggest replies to this message?"), LocalizedText("להציע תשובות", "Suggest replies"), true),
+    TRANSLATE(LocalizedText("לתרגם את הטקסט הזה?", "Translate this text?"), LocalizedText("לתרגם", "Translate")),
+    /** Without Gemini the phone picks the main sentences itself. */
+    SUMMARIZE(LocalizedText("לסכם את הטקסט הזה?", "Summarize this text?"), LocalizedText("לסכם", "Summarize")),
+    EXPLAIN(LocalizedText("להסביר את ההודעה במילים פשוטות?", "Explain this message in simple words?"), LocalizedText("להסביר", "Explain"), true),
 }
 
 /** [text] is what stands on the screen. It lives only in memory. */
@@ -48,6 +57,7 @@ object OfferRules {
     private val EN_WORDS = setOf("the", "and", "of", "to", "in", "is", "for", "with", "that", "on", "are", "was", "this", "it", "as", "at", "by", "from", "have", "has")
     private val VAGUE = Regex("""\b(?:tonight|evening|morning|afternoon|noon|weekend|after|before|next|later|soon)\b|בערב|בבוקר|בצהריים|אחר הצהריים|אחרי|לפני|סופ"?ש|שבוע הבא|בלילה|מחר|היום""", RegexOption.IGNORE_CASE)
     private const val LONG = 900
+    private const val SHOWN = 130
 
     private fun messages(view: ScreenView) = view.items.filter { !it.field && it.label.length > 3 && it.label.any(Char::isLetter) }.takeLast(8)
     fun isChat(app: String) = ChatApp.of(app) != null || app in OTHER_CHATS
@@ -91,12 +101,15 @@ object OfferRules {
         }
         val body = (if (chat) texts.filter { !isMine(it, view) }.takeLast(1) else texts.filter { it.label.length > 40 }).joinToString("\n") { it.label }
         val language = Language.dominant(body)
-        if (mine == Language.HEBREW && language == Language.ENGLISH && isEnglish(body) && body.length > (if (chat) 60 else 200)) offers += Offer(OfferKind.TRANSLATE, body.take(3_000), view.app, value = body.take(80))
-        else if (mine == Language.ENGLISH && language == Language.HEBREW && body.length > (if (chat) 40 else 200)) offers += Offer(OfferKind.TRANSLATE, body.take(3_000), view.app, value = body.take(80))
-        if (!chat && body.length > LONG) offers += Offer(OfferKind.SUMMARIZE, body.take(8_000), view.app, value = body.take(80))
+        if (mine == Language.HEBREW && language == Language.ENGLISH && isEnglish(body) && body.length > (if (chat) 60 else 200)) offers += Offer(OfferKind.TRANSLATE, body.take(3_000), view.app, value = start(body))
+        else if (mine == Language.ENGLISH && language == Language.HEBREW && body.length > (if (chat) 40 else 200)) offers += Offer(OfferKind.TRANSLATE, body.take(3_000), view.app, value = start(body))
+        if (!chat && body.length > LONG) offers += Offer(OfferKind.SUMMARIZE, body.take(8_000), view.app, value = start(body))
         if (chat && (messages.lastOrNull()?.label?.length ?: 0) > 350) offers += Offer(OfferKind.EXPLAIN, clean(messages.last().label), view.app)
         return offers.distinctBy { it.kind }.sortedBy { it.kind }.take(3)
     }
+
+    /** The beginning of a long text, cut after a whole word. */
+    private fun start(text: String) = text.replace(Regex("""\s+"""), " ").let { if (it.length <= SHOWN) it else it.take(SHOWN).substringBeforeLast(' ') + "…" }
 
     /** WhatsApp and others put the time into the text of a message. */
     private fun clean(text: String) = text.replace(Regex(""",\s*\d{1,2}:\d{2}(?: ?[AP]M)?(?:[, ]+(?:read|delivered|sent|seen|נקרא|נמסר|נשלח))?\s*$""", RegexOption.IGNORE_CASE), "").trim()

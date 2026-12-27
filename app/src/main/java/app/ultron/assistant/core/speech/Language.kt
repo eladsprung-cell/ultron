@@ -30,7 +30,7 @@ enum class Language(val tag: String) {
         /** Splits mixed text so that each part can be read by the right voice. */
         fun split(text: String): List<Pair<Language?, String>> {
             val parts = mutableListOf<Pair<Language?, StringBuilder>>()
-            Regex("""\S+\s*""").findAll(text).forEach { match ->
+            Regex("""\S+\s*""").findAll(text.filterNot { it in '\u2066'..'\u2069' }).forEach { match ->
                 val language = dominant(match.value)
                 val last = parts.lastOrNull()
                 when {

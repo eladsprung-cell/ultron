@@ -67,7 +67,7 @@ class TransitActions @Inject constructor(
             when {
                 found.isEmpty() -> Preparation.NotUnderstood(LocalizedText("לא מצאתי תחנה בשם \"$said\".", "I found no stop called \"$said\"."))
                 found.size == 1 -> Preparation.Ready(with(found.single()))
-                else -> Preparation.Choose(LocalizedText("איזו תחנה?", "Which stop?"), found.take(6).map { group -> Choice(group[0].let { LocalizedText("${it.name}, ${it.city}", "${it.both().english}, ${it.city}") }, with(group)) })
+                else -> Preparation.Choose(LocalizedText("איזו תחנה?", "Which stop?"), found.take(6).map { group -> Choice(group[0].let { LocalizedText("${it.name}, ${it.city}", "${it.name}, ${it.city}") }, with(group)) })
             }
         } catch (problem: TransitProblem) { Preparation.Rejected(problem.text) }
     }

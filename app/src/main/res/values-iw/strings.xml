@@ -817,7 +817,6 @@
     <string name="helper_paused">בהפסקה עד %1$s</string>
     <string name="helper_hour">הפסקה לשעה</string>
     <string name="helper_tomorrow">עד מחר</string>
-    <string name="helper_yes">כן</string>
     <string name="helper_no">לא עכשיו</string>
     <string name="helper_never">לא להציע את זה כאן שוב</string>
     <string name="helper_save_number">לשמור את המספר</string>
@@ -931,6 +930,7 @@
     <string name="look_again">תמונה חדשה</string>
     <string name="look_save">שמירה</string>
     <string name="look_saved">נשמר</string>
+    <string name="look_working">Gemini מסתכל על התמונה. זה יכול לקחת עד חצי דקה.</string>
     <string name="look_note">התמונה נמחקת כשיוצאים, אלא אם שומרים אותה. הוא לא אומר מי האנשים בתמונה.</string>
     <string name="look_ask">מה זה? תחלק את זה בין 4</string>
     <string name="look_by_phone">נקרא בטלפון</string>

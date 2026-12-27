@@ -2,6 +2,7 @@ package app.ultron.assistant.core.phone
 
 import android.content.Context
 import android.content.Intent
+import android.media.AudioManager
 import android.content.pm.PackageManager
 import android.net.Uri
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -35,6 +36,9 @@ class OwnApps @Inject constructor(@param:ApplicationContext private val context:
             OwnApp(app.copy(names = app.names + names), if (isPrivate(app)) setOf(LinkVerb.OPEN) else verbs.getValue(app.packageName), kind)
         }
     }
+
+    /** Whether any app plays sound now. */
+    fun playing() = context.getSystemService(AudioManager::class.java).isMusicActive
 
     fun send(app: OwnApp, verb: LinkVerb, query: String?): Boolean {
         val asked = if (verb in app.verbs) verb else LinkVerb.OPEN

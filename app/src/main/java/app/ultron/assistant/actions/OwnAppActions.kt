@@ -1,5 +1,11 @@
 package app.ultron.assistant.actions
 
+import kotlinx.coroutines.delay
+import app.ultron.assistant.core.control.Verdict
+import app.ultron.assistant.core.control.Screen
+import app.ultron.assistant.core.control.Safety
+import dagger.hilt.android.qualifiers.ApplicationContext
+import android.content.Context
 import app.ultron.assistant.core.action.ActionGroup
 import app.ultron.assistant.core.action.Arguments
 import app.ultron.assistant.core.action.Choice
@@ -17,7 +23,7 @@ import app.ultron.assistant.core.settings.SettingsStore
 import javax.inject.Inject
 
 /** The user's own apps, by the small link format of docs/MY_APPS.md. */
-class OwnAppActions @Inject constructor(private val own: OwnApps, private val settings: SettingsStore) : ActionGroup {
+class OwnAppActions @Inject constructor(private val own: OwnApps, private val settings: SettingsStore, private val screen: Screen, @param:ApplicationContext private val context: Context) : ActionGroup {
     private val app = text("app", "שם האפליקציה", "The name of the app")
     private val query = text("query", "מה", "The words to play or to search")
     private fun unknown(name: String) = Preparation.NotUnderstood(LocalizedText("האפליקציה \"$name\" לא מותקנת, או שעוד לא תומכת בזה.", "The app \"$name\" is not installed, or does not support this yet."))
@@ -43,10 +49,28 @@ class OwnAppActions @Inject constructor(private val own: OwnApps, private val se
 
     private suspend fun send(arguments: Arguments, verb: LinkVerb) = own.all().find { it.app.packageName == arguments.text("package") }?.takeIf { own.send(it, verb, arguments.textOrNull("query")) }
 
+    internal var stepMillis = 500L
+    internal var sound: () -> Boolean = own::playing
+    private suspend fun soundWithin(steps: Int): Boolean { repeat(steps) { delay(stepMillis); if (sound()) return true }; return false }
+
+    /** True only when sound really started. Only a name that fits the words is tapped, and never anything risky. */
+    private suspend fun plays(app: OwnApp, query: String): Boolean {
+        if (soundWithin(6)) return true
+        val view = screen.read()?.takeIf { it.app == app.app.packageName } ?: return false
+        val song = view.items.filter { !it.field && it.label.isNotBlank() && it.label.length < 120 && Safety.tap(view, it, context.packageName) == Verdict.Fine }
+            .map { it to (if (it.label.contains(query, ignoreCase = true)) 1.0 - it.label.length / 1_000.0 else NameMatcher.similarity(query, it.label)) }
+            .filter { it.second >= SOUNDS_LIKE }.maxByOrNull { it.second }?.first ?: return false
+        return screen.tap(song) && soundWithin(10)
+    }
+
     override val actions: List<UltronAction> = listOf(
-        // The other app does not report back, so Ultron says what he asked for and not that it plays.
         action("own_app_play", "ניגון באפליקציה שלי", "Asks one of the user's own apps to play a song", query, app, unlock = true, prepare = { named(it, LinkVerb.PLAY) }) {
-            if (send(it, LinkVerb.PLAY) != null) done("ביקשתי מ${it.text("app")} לנגן \"${it.text("query")}\".", "I asked ${it.text("app")} to play \"${it.text("query")}\".") else NotOpened
+            val quiet = !sound()
+            val app = send(it, LinkVerb.PLAY)
+            // An app may only show the song. Then Ultron taps it, like the user would.
+            if (app != null && quiet && LinkVerb.PLAY in app.verbs && plays(app, it.text("query"))) done("\"${it.text("query")}\" מתנגן ב${it.text("app")}.", "\"${it.text("query")}\" is playing in ${it.text("app")}.")
+            // The other app does not report back, so Ultron says what he asked for and not that it plays.
+            else if (app != null) done("ביקשתי מ${it.text("app")} לנגן \"${it.text("query")}\".", "I asked ${it.text("app")} to play \"${it.text("query")}\".") else NotOpened
         },
         action("own_app_search", "חיפוש באפליקציה שלי", "Asks one of the user's own apps to search", query, app, unlock = true, prepare = { named(it, LinkVerb.SEARCH) }) {
             if (send(it, LinkVerb.SEARCH) != null) done("ביקשתי מ${it.text("app")} לחפש \"${it.text("query")}\".", "I asked ${it.text("app")} to search for \"${it.text("query")}\".") else NotOpened
@@ -64,4 +88,6 @@ class OwnAppActions @Inject constructor(private val own: OwnApps, private val se
             if (LinkVerb.START in game.verbs) done("ביקשתי מ${it.text("app")} להתחיל.", "I asked ${it.text("app")} to start.") else done("${it.text("app")} נפתח. את המשחק מתחילים שם.", "${it.text("app")} is open. Start the game there.")
         },
     )
+
+    private companion object { const val SOUNDS_LIKE = 0.8 }
 }

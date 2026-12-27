@@ -78,6 +78,18 @@ class ScreenHelperTest {
 
     @Before fun on() = runBlocking { settings.update { it.copy(helperOn = true) } }
 
+    @Test fun `a long text is summarized by the phone when Gemini cannot`() = runBlocking {
+        brain.script = { throw app.ultron.assistant.core.brain.BrainException(app.ultron.assistant.core.brain.BrainError.SERVER) }
+        val text = "The city opened a new train station near the old harbor on Monday morning. " + "Residents of the harbor hope the train station brings more visitors to the city. ".repeat(3) + (1..45).joinToString(" ") { "Row $it says nothing." }
+        view = ScreenView("com.android.chrome", "Chrome", listOf(ScreenItem(1, text)))
+        helper.look()
+        val offer = helper.offer.value!!
+        assertEquals(OfferKind.SUMMARIZE, offer.kind)
+        assertTrue(offer.value, offer.value.endsWith("…") && offer.value.length < 140)
+        helper.accept(offer)
+        assertTrue(helper.panel.value!!.text, helper.panel.value!!.text.contains("picked by the phone") && helper.panel.value!!.text.contains("new train station"))
+    }
+
     @Test fun `a promise becomes a reminder only after a tap`() = runBlocking {
         mine("I'll call you tomorrow")
         helper.look()

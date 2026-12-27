@@ -252,3 +252,5 @@ hebrew_date: התאריך העברי
 ringer_mode: mute the ringtone | תשתיק את הצלצול
 game_start: guess my number | חשבתי על מספר | bulls and cows | בול פגיעה
 game_start: נחש את המספר שלי | חידון אוכלוסייה | quiz me on population
+saved_go: open the website i saved | open the pizza website i saved | תפתח את האתר ששמרתי | תפתח לי את הקישור של הפיצה ששמרתי
+screen_save: remember this website | תשמור את האתר הזה

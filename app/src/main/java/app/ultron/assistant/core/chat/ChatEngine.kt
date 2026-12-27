@@ -207,7 +207,7 @@ class ChatEngine @Inject constructor(
     fun listen(feed: AudioFeed? = null) = listen(feed, followUp = false)
 
     /** A [followUp] nobody asked for ends quietly when nobody speaks. */
-    private fun listen(feed: AudioFeed?, followUp: Boolean) {
+    private fun listen(feed: AudioFeed?, followUp: Boolean, round: Int = 1) {
         val music = nothingToStop
         listenJob?.cancel()
         // A spoken yes or no belongs to the open question, so its job must keep waiting.
@@ -218,14 +218,15 @@ class ChatEngine @Inject constructor(
             val current = settings.current()
             val options = ListenOptions(current.speechLanguage, texts.screenLanguage, current.silenceSeconds, feed, waitSeconds = (if (game?.listens == true) maxOf(current.followUpSeconds, GAME_SECONDS) else current.followUpSeconds).takeIf { followUp }, mayAskAgain = confirmation == null && !followUp)
             var again: Language? = null
+            var unheard = false
             try {
                 ears.listen(options).collect { event ->
                     when (event) {
                         SpeechEvent.Ready -> if (feed != null) Speed.listeningStarted()
                         SpeechEvent.Cancelled -> stopRinging(music)
                         is SpeechEvent.Partial -> mutableState.update { it.copy(heard = event.text) }
-                        is SpeechEvent.Failed -> if (event.next != null) again = event.next else if (!followUp) mutableState.update { it.copy(speechError = event.error, missingHearing = if (models == null) emptyList() else event.missing) }
-                        is SpeechEvent.Final -> if (!followUp || !isGoodbye(event.text) && isForUltron(event.text)) {
+                        is SpeechEvent.Failed -> if (event.next != null) again = event.next else if (followUp) unheard = event.error == SpeechError.NOTHING_HEARD else mutableState.update { it.copy(speechError = event.error, missingHearing = if (models == null) emptyList() else event.missing) }
+                        is SpeechEvent.Final -> if (followUp && isGoodbye(event.text)) Unit else if (followUp && !isForUltron(event.text)) unheard = true else {
                             if (feed != null) who?.listenTo(feed.heard())
                             send(if (feed == null) event.text else withoutWakeWord(event.text), spoken = true)
                         }
@@ -234,6 +235,11 @@ class ChatEngine @Inject constructor(
             } finally {
                 feed?.close()
                 mutableState.update { it.copy(listening = false, heard = "") }
+            }
+            // The recognizer gives up after a few quiet seconds, but players think longer and talk with each other.
+            if (unheard && game?.listens == true) {
+                if (round < GAME_ROUNDS) scope.launch { listen(feed = null, followUp = true, round + 1) }
+                else NoAnswer.inLanguage(texts.screenLanguage).let { hint -> mutableState.update { it.copy(reply = hint) }; say(hint) }
             }
             // The recognizer hears one language at a time, and this was probably the other one.
             again?.let { next ->
@@ -633,6 +639,8 @@ class ChatEngine @Inject constructor(
         private const val REVEAL_MILLIS = 400L
         private const val ECHO_MILLIS = 250L
         private const val GAME_SECONDS = 15
+        private const val GAME_ROUNDS = 6
+        private val NoAnswer = LocalizedText("לא שמעתי תשובה, אז הפסקתי להקשיב. המשחק ממשיך: אומרים \"היי אולטרון\" ואז את התשובה, או לוחצים על המיקרופון.", "I heard no answer, so I stopped listening. The game goes on: say \"Hey Ultron\" and then the answer, or tap the microphone.")
         private const val TOPIC_NANOS = 5 * 60_000_000_000L
         private const val CALM_NANOS = 15 * 60_000_000_000L
         /** After these, the microphone disturbs nothing. After a call, music or another app it could. */

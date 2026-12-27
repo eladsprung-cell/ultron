@@ -182,7 +182,7 @@ class TransitDesk @Inject constructor(
 
     fun direction(table: Timetable, pattern: Pattern): LocalizedText {
         val last = table.stops[pattern.stops.last()]
-        return if (pattern.isTrain) last.both() else LocalizedText(pattern.towards(table), last.both().english)
+        return if (pattern.isTrain) last.both() else pattern.towards(table).let { LocalizedText(it, "\u2068$it\u2069") }
     }
 
     fun title(table: Timetable, pattern: Pattern): LocalizedText = direction(table, pattern).let {
@@ -255,4 +255,5 @@ class TransitDesk @Inject constructor(
     private companion object { const val MOST_LATE = 30L; val NOISE = setOf("תחנת", "תחנה", "התחנה", "בתחנת", "רכבת", "הרכבת", "station", "stop", "train", "the", "bus") }
 }
 
-fun Stop.both() = LocalizedText(name, english.ifBlank { name })
+/** Signs in Israel are in Hebrew, so names stay in Hebrew also in English sentences. The marks keep the times next to them in order. */
+fun Stop.both() = LocalizedText(name, "\u2068$name\u2069")
