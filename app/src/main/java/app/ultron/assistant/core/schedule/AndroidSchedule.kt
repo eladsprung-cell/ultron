@@ -215,7 +215,7 @@ class RingReceiver : BroadcastReceiver() {
                     // The settings can be read only after the first unlock. Before it, a reminder simply comes once.
                     val open = context.getSystemService(UserManager::class.java).isUserUnlocked
                     val now = if (open) settings.get().current() else null
-                    val follow = now?.followReminders == true && item.label.isNotBlank()
+                    val follow = item.seconds == 0L && now?.followReminders == true && item.label.isNotBlank()
                     if (item.followed > 0 && follow && !proactive.get().goodMoment()) scheduler.follow(item.label, item.followed, WAIT_MINUTES)
                     else {
                         notifier.remind(item, follow)

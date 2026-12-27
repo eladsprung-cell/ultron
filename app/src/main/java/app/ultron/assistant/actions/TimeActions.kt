@@ -283,9 +283,22 @@ class ReminderActions @Inject constructor(private val scheduler: Scheduler) : Ac
             if (every != null) done("אזכיר ${every.hebrew} ב-${Say.time(planned.time)}: $text", "I will remind you ${every.english} at ${Say.time(planned.time)}: $text")
             else done("אזכיר ${moment.hebrew}: $text", "I will remind you ${moment.english}: $text")
         },
+        action(
+            "reminder_every", "תזכורת כל כמה זמן", "Shows a reminder again and again during the day, such as every hour. For fixed days use reminder_set",
+            text("text", "מה להזכיר", "What to remind, in the user's words"), number("seconds", "כל כמה שניות", "How often, in seconds. From 600 to 43200"),
+            permissions = setOf(AppPermission.EXACT_ALARMS, AppPermission.NOTIFICATIONS),
+        ) {
+            val text = it.text("text").trim()
+            val seconds = it.number("seconds").toLong()
+            if (seconds > 43_200) return@action ActionResult.NotUnderstood(LocalizedText("אפשר להזכיר כל 10 דקות עד כל 12 שעות, או בימים קבועים.", "I can remind you every 10 minutes to every 12 hours, or on fixed days."))
+            if (seconds < 600) return@action failed("הכי הרבה כל 10 דקות.", "Every 10 minutes at most.")
+            val planned = scheduler.planEvery(seconds, text)
+            val every = Say.every(seconds); val first = Say.moment(planned.time, scheduler.localNow().toLocalDate())
+            done("אזכיר ${every.hebrew} בין 8:00 ל-22:00: $text. הפעם הראשונה ${first.hebrew}. כדי לעצור: תפסיק להזכיר לי $text.", "I will remind you ${every.english} between 8:00 and 22:00: $text. The first time is ${first.english}. To stop: stop reminding me to $text.")
+        },
         action("reminder_list", "אילו תזכורות יש", "Tells the user their reminders. The content is shown only on the phone", text("day", "איזה יום", "Only the reminders of this day, such as 2026-12-31", required = false), unlock = true) {
             val today = scheduler.localNow().toLocalDate(); val day = it.textOrNull("day")?.take(10)
-            val all = reminders().filter { reminder -> day == null || reminder.time.toLocalDate().toString() == day }.map { reminder -> reminder.label to Say.moment(reminder.time, today) }
+            val all = reminders().filter { reminder -> day == null || reminder.time.toLocalDate().toString() == day }.map { reminder -> reminder.label to Say.moment(reminder.time, today).let { at -> if (reminder.seconds == 0L) at else Say.every(reminder.seconds).let { every -> LocalizedText("${every.hebrew}, הבאה ${at.hebrew}", "${every.english}, next ${at.english}") } } }
             if (all.isEmpty()) done(if (day == null) "אין תזכורות." else "אין תזכורות ליום הזה.", if (day == null) "There are no reminders." else "There are no reminders for that day.")
             else ActionResult.Done(
                 LocalizedText(all.joinToString("\n") { (text, at) -> "$text, ${at.hebrew}." }, all.joinToString("\n") { (text, at) -> "$text, ${at.english}." }),

@@ -30,7 +30,7 @@ class WonderActionsTest {
     private val now = LocalDateTime.of(2026, 12, 27, 12, 0)
     private val clock = object : Now { override fun millis() = now.atZone(zone).toInstant().toEpochMilli() }
     private val treats = Fun()
-    private val registry = ActionRegistry(WonderActions(clock, treats).actions.toSet() + KnowActions(clock, treats).actions, FakeDevice())
+    private val registry = ActionRegistry(WonderActions(clock, treats).actions.toSet() + SumActions(clock).actions + KnowActions(clock, treats).actions, FakeDevice())
     private val engine = CommandEngine()
 
     /** What Ultron answers to a sentence, in Hebrew and in English. */
@@ -41,6 +41,26 @@ class WonderActionsTest {
             is ActionResult.Failed -> result.reason.let { it.hebrew to it.english }
             else -> "$call" to "$result"
         }
+    }
+
+    @Test fun `small sums of the day`() = runTest {
+        ask("when should I go to sleep to wake up at 7 am").second.let { assertTrue(it, "To wake up at 07:00, good times to go to sleep are 21:45, 23:15, 00:45" in it || "To wake up at 7:00, good times to go to sleep are 21:45, 23:15, 0:45" in it) }
+        ask("אם אני הולך לישון עכשיו מתי כדאי לקום").first.let { assertTrue(it, "18:15, 19:45, 21:15" in it) }
+        assertEquals("12 km/h on average, 5:00 minutes for a kilometer.", ask("I ran 5 km in 25 minutes").second)
+        assertEquals("12 קמ\"ש בממוצע, 5:00 דקות לקילומטר.", ask("רצתי 5 קילומטר ב-25 דקות").first)
+        assertEquals("About 36 minutes, at 5 km/h.", ask("how long does it take to walk 3 km").second)
+        assertEquals("בערך שעתיים, במהירות 100 קמ\"ש.", ask("כמה זמן לוקח לנסוע 200 קילומטר במהירות 100 קמש").first)
+        assertTrue(ask("כמה גרם יש בכוס קמח").first.startsWith("בערך 125 גרם קמח"))
+        assertTrue(ask("how many grams are in 2 cups of sugar").second.startsWith("About 400 grams of sugar"))
+        assertTrue(ask("כמה גרם יש בכפית מלח").first.startsWith("בערך 6 גרם מלח"))
+        assertEquals("Up 25 percent.", ask("percent change from 80 to 100").second)
+        assertEquals("ירידה של 20 אחוז.", ask("בכמה אחוזים ירד מ-100 ל-80").first)
+        assertTrue(ask("what chinese year is it").second.startsWith("2026 is the year of the horse"))
+        assertTrue(ask("what is the chinese zodiac for 2000").second.startsWith("2000 is the year of the dragon"))
+        assertEquals("August 13 2027.", ask("when is the next friday the 13th").second)
+        // From Sunday the 27th to Thursday the 31st, without the 31st.
+        assertTrue(ask("how many work days until december 31").second.startsWith("4 days"))
+        for (said in listOf("challenge me", "עוגיית מזל", "tell me my fortune")) ask(said).let { (hebrew, english) -> assertTrue("$said: $hebrew $english", hebrew.any { it in 'א'..'ת' } && english.length > 10) }
     }
 
     @Test fun `times`() = runTest {

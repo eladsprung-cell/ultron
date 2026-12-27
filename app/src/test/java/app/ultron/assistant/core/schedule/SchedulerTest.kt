@@ -64,6 +64,24 @@ class SchedulerTest {
         assertEquals(listOf(morning.plusDays(1).toMillis()), clock.armed.values.toList())
     }
 
+    @Test fun `a reminder every hour comes back during the day and is quiet at night`() = runTest {
+        val water = scheduler.planEvery(3_600, "water")
+        assertEquals(now.plusHours(1).toMillis(), clock.armed[water.id])
+        now = now.plusHours(1)
+        scheduler.fired(scheduler.allNow().single())
+        assertEquals(now.plusHours(1).toMillis(), clock.armed[water.id])
+        now = LocalDateTime.of(2026, 12, 22, 21, 30)
+        scheduler.fired(scheduler.allNow().single())
+        assertEquals(LocalDateTime.of(2026, 12, 23, 8, 0).toMillis(), clock.armed[water.id])
+        // The phone was off all day: one note about it, and the reminders go on.
+        now = LocalDateTime.of(2026, 12, 23, 15, 0)
+        scheduler().restoreAll()
+        assertEquals(1, notifier.missed.size)
+        assertEquals(now.plusHours(1).toMillis(), clock.armed[water.id])
+        scheduler.delete(water.id)
+        assertTrue(clock.armed.isEmpty())
+    }
+
     @Test fun `a one-time alarm switches off after ringing, and can be switched on for the next day`() = runTest {
         val alarm = scheduler.plan(Kind.ALARM, morning)!!
         now = morning

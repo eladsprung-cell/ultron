@@ -26,6 +26,9 @@ import java.net.URLEncoder
 import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 
+/** What stands for the coming 7 days in "day". */
+internal val WEEK = setOf("week", "this week", "שבוע", "השבוע")
+
 /** Live information. Each answer names its source and its time, and nothing is made up when a source is silent. */
 class InfoActions @Inject constructor(
     private val weather: Weather, private val news: News, private val rates: Rates, private val texts: InfoTexts, private val spoken: SpokenTexts,
@@ -40,12 +43,13 @@ class InfoActions @Inject constructor(
     override val actions = listOf(
         action(
             "weather", "מזג האוויר", "Tells the weather now or on one of the next 6 days, from Open-Meteo. The answer is ready to be read as it is",
-            text("city", "עיר", "The city. Leave it out for where the user is", required = false), text("day", "יום", "For example today, tomorrow, Friday, or weekend", required = false),
+            text("city", "עיר", "The city. Leave it out for where the user is", required = false), text("day", "יום", "For example today, tomorrow, Friday, weekend, or week for the whole week", required = false),
         ) { arguments ->
             val language = spoken.screenLanguage
             val today = scheduler.localNow()
+            val week = arguments.textOrNull("day")?.trim()?.lowercase() in WEEK
             val weekend = arguments.textOrNull("day") == "weekend"
-            val day = if (weekend) (DayOfWeek.FRIDAY.value - today.dayOfWeek.value).let { left -> if (left == -1) 0 else (left + 7) % 7 } else arguments.textOrNull("day")?.let { saidTime(it, today)?.time ?: return@action failed("לא הבנתי את היום.", "I did not understand the day.") }
+            val day = if (weekend) (DayOfWeek.FRIDAY.value - today.dayOfWeek.value).let { left -> if (left == -1) 0 else (left + 7) % 7 } else arguments.textOrNull("day")?.takeIf { !week }?.let { saidTime(it, today)?.time ?: return@action failed("לא הבנתי את היום.", "I did not understand the day.") }
                 ?.let { ChronoUnit.DAYS.between(today.toLocalDate(), it.toLocalDate()).toInt() } ?: 0
             if (day !in 0..6) return@action failed("יש לי תחזית לשבוע הקרוב בלבד.", "I only have the forecast for the coming week.")
             val city = arguments.textOrNull("city")
@@ -55,7 +59,7 @@ class InfoActions @Inject constructor(
             // Friday and Saturday. On Saturday only what is left of it.
             val both = if (weekend) listOf(day, day + 1).filter { it <= 6 && (it == day || today.dayOfWeek != DayOfWeek.SATURDAY) }.mapNotNull { texts.weather(place, found, it) } else emptyList()
             if (both.isNotEmpty()) return@action ActionResult.Done(LocalizedText(both.joinToString(" ") { it.hebrew }, both.joinToString(" ") { it.english }))
-            texts.weather(place, found, day)?.let { ActionResult.Done(it) } ?: failed("התחזית ששמורה אצלי ישנה מדי, ואין חיבור.", "My saved forecast is too old, and the source does not answer.")
+            (if (week) texts.week(place, found) else texts.weather(place, found, day))?.let { ActionResult.Done(it) } ?: failed("התחזית ששמורה אצלי ישנה מדי, ואין חיבור.", "My saved forecast is too old, and the source does not answer.")
         },
         action("news", "חדשות", "Reads the newest headlines from the news sites the user chose", text("topic", "נושא", "Only headlines with this word", required = false)) { arguments ->
             if (settings.current().run { newsFeeds.isEmpty() && ownFeeds.isEmpty() }) return@action failed("לא נבחרו אתרי חדשות. בוחרים בהגדרות > מידע וחדשות.", "No news sites are chosen. Choose them in Settings > Information and news.")

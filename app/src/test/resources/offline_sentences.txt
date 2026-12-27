@@ -166,3 +166,30 @@ time_difference: מה ההפרש בין ישראל ללונדון
 pick_one: תבחר בשבילי בין פיצה להמבורגר
 general_fact: longest river | מה זה פאי | largest country in the world | boiling point of water
 animal_sound: איך עושה פרה
+reminder_every: remind me to drink water every hour | remind me every 2 hours to stretch | תזכיר לי לשתות מים כל שעה | תזכירי לי כל שעתיים לקום | תזכיר לי לשתות כל חצי שעה
+timer_start: set a 10 minute timer for the oven | טיימר 3 דקות לביצה
+list_add: תוסיף לרשימת טיול אוהל
+reminder_set: תזכיר לי לקחת כדור כל יום בשמונה | תזכיר לי כל יום ראשון להוציא את הזבל | remind me to call mom every day at 8
+sun_times: מתי השקיעה מחר | when is sunset tomorrow
+date_after: איזה תאריך יהיה בעוד שבוע
+big_text: תגדיל את הגופן | make the text bigger
+stop_now: stop | תעצור | מספיק
+device_info: מה גרסת האנדרואיד | מה הדגם של הטלפון
+connection_status: איזה וויפיי אני מחובר | am i online
+parking_find: איפה החניתי
+parking_save: אני חונה פה
+alarm_set: תעיר אותי כל יום חול בשש וחצי
+sleep_times: מתי ללכת לישון כדי לקום בשבע | מתי כדאי לי ללכת לישון כדי לקום בשבע | when should I go to bed to wake up at 6:30
+pace_speed: רצתי 5 קילומטר בחצי שעה
+distance_time: כמה זמן לוקח ללכת 3 קילומטר
+cooking_weight: כמה גרם יש בכוס סוכר
+percent_change: בכמה אחוזים זה עלה מ-80 ל-100
+chinese_year: איזו חיה השנה בלוח הסיני
+friday_13: מתי יום שישי ה-13 הבא
+work_days: כמה ימי עבודה נשארו עד 31 בדצמבר
+fun_pick: תן לי אתגר | fortune cookie
+coin_flip: flip 3 coins | תטיל 3 מטבעות
+dice_roll: roll a 20 sided die
+general_fact: מהירות האור | החיה הכי מהירה
+word_play: how many letters in banana | reverse hello
+small_talk: תצחק | beatbox | will you marry me

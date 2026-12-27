@@ -76,6 +76,7 @@ class InfoTest {
         weatherPages()
         assertEquals("It is 14 degrees in Haifa now and feels like 11. Today: rain, 11 to 17 degrees, 70 percent chance of rain.\nSource: Open-Meteo.com, updated today at 7:30.", registry.run("weather", mapOf("city" to "Haifa")).english())
         assertEquals("Tomorrow in Haifa: clear, 10 to 19 degrees.\nSource: Open-Meteo.com, updated today at 7:30.", registry.run("weather", mapOf("city" to "Haifa", "day" to "tomorrow")).english())
+        registry.run("weather", mapOf("city" to "Haifa", "day" to "week")).english().let { week -> assertTrue(week, week.startsWith("Haifa:\nToday: rain, 11 to 17 degrees, 70 percent chance of rain.\nTomorrow: clear, 10 to 19 degrees.")); assertTrue(week, "Source: Open-Meteo.com" in week) }
         assertTrue(web.asked.any { "latitude=32.82&longitude=34.99&" in it })
         weatherPages("null") // The source does not always know.
         time = time.plusHours(1)
@@ -143,6 +144,7 @@ class InfoTest {
 
     @Test fun `the calendar asks before it changes anything`() = runTest {
         assertEquals("today:\n• 16:00 רופא שיניים", registry.run("calendar_read").english())
+        assertTrue(registry.run("calendar_read", mapOf("day" to "week")).english(), registry.run("calendar_read", mapOf("day" to "week")).english().startsWith("today:\n• 16:00 רופא שיניים"))
         assertTrue((registry.run("calendar_read") as ActionResult.Done).isPrivate)
         assertTrue(registry.run("calendar_delete", mapOf("event" to "team"), byUser = true) is ActionResult.ChoiceRequired)
         val ask = registry.run("calendar_delete", mapOf("event" to "meeting"), byUser = true) as ActionResult.ConfirmationRequired

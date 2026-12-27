@@ -1,0 +1,278 @@
+let tell = (תשלח|תשלחי|שלח|שלחי|לשלוח|תכתוב|תכתבי|כתוב|כתבי|לכתוב)
+
+[reminder_every]
+en remind me to {text:text} every {seconds:span}
+en remind me every {seconds:span} to {text:text}
+en every {seconds:span} remind me to {text:text}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי {text:text} כל {seconds:span}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי כל {seconds:span} {text:text}
+he כל {seconds:span} (תזכיר|תזכירי|תזכירו) לי {text:text}
+
+[reminder_set]
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי {text:text} {days:days} {time:time}
+en remind me to {text:text} {days:days} {time:time}
+
+[sun_times]
+-> days=1
+en (when is|what time is|when does the) (sunrise|sunset|sun rise|sun set) tomorrow
+en what time does the sun (rise|set|go down|come up) tomorrow
+en (sunrise|sunset) tomorrow
+he (מתי|באיזו שעה|באיזה שעה) (הזריחה|השקיעה|זריחה|שקיעה) מחר
+he (מתי|באיזו שעה|באיזה שעה) (השמש שוקעת|השמש זורחת|שוקעת השמש|זורחת השמש) מחר
+
+[date_after]
+-> days=7
+he (מה|איזה) (התאריך|תאריך) [יהיה] (בעוד|עוד) שבוע
+en (whats|what is|what will be) the date (in a week|next week|a week from now|a week from today)
+-> days=14
+he (מה|איזה) (התאריך|תאריך) [יהיה] (בעוד|עוד) שבועיים
+en (whats|what is|what will be) the date (in two weeks|two weeks from now)
+
+[youtube_search]
+en open youtube and (search|search for|look for|find|play) {query:text}
+
+[animal_sound]
+he מה (עושה|עושים) [ה]{animal:text}
+
+[web_search]
+he (תחפש|תחפשי|חפש|חפשי) [לי] {query:text}
+
+[reminder_cancel]
+en (stop|quit) reminding me (to|about) {name:name}
+en (dont|do not) remind me (to|about) {name:name} [anymore|any more]
+he (תפסיק|תפסיקי|הפסק|הפסיקי) להזכיר לי {name:name}
+he אל (תזכיר|תזכירי) לי [יותר] {name:name}
+he אל (תזכיר|תזכירי) לי {name:name} יותר
+
+[weather]
+-> day=week
+en [show me|tell me|whats|what is|hows|how is] [the] weather [forecast] (this week|for the week|for this week|for the next week|next few days|for the next few days)
+en [whats|what is|show me] [the|this] (weekly forecast|weeks forecast|weekly weather|weeks weather)
+en [whats|what is|show me] the forecast (for the week|this week|for this week)
+en will it rain this week
+he [מה|איך|תראה לי את|תראי לי את] [יהיה] (מזג האוויר|מזג אוויר|התחזית|תחזית) (השבוע|לשבוע|לשבוע הקרוב|לימים הקרובים|בימים הקרובים|שבועית|השבועית)
+he (ירד|יירד|יהיה) גשם השבוע
+->
+he כמה (חם|קר) [יהיה] {day:when}
+he כמה מעלות [יהיה|יהיו] {day:when}
+en how (hot|cold|warm) (will it be|is it going to be|is it) {day:when}
+
+[calendar_read]
+-> day=week
+en (what do i have|whats on|what is on|what have i got) [on] (this week|for the week|in my calendar this week|on my calendar this week)
+en (whats|what is|show me) my (week|schedule this week|schedule for the week|agenda for the week|calendar this week)
+en how does my week look
+en what does my week look like
+he מה (יש לי|יש) [ביומן] (השבוע|השבוע ביומן|לשבוע הקרוב)
+he מה (הלוז|הלו"ז|הלו״ז|לוח הזמנים|התוכניות|התכניות) שלי (השבוע|לשבוע|לשבוע הקרוב)
+he איך (נראה|ייראה) השבוע שלי
+
+[timer_start]
+en (set|start|make|put) (a|an|) {seconds:duration} timer for [the|my] {name:text}
+he [תשים|תשימי|שים|שימי|תפעיל|תפעילי] [לי] טיימר {seconds:duration} ל{name:text}
+
+[list_add]
+he (תוסיף|תוסיפי|תוסיפו|הוסף|הוסיפי|להוסיף|תרשום|תרשמי|רשום|רשמי|תכניס|תכניסי) [לי] לרשימת {list:name} [את] {item:text}
+
+[open_connection]
+-> kind=wifi
+he (תפתח|תפתחי|פתח|פתחי) [את] [ה](הגדרות וויפיי|הגדרות wifi|הגדרות הרשת)
+
+[message_send]
+-> app=telegram
+he <tell> בטלגרם ל{contact:name} [ש]{message:text}
+en (text|message|tell) {contact:name} {message:text} on telegram
+-> app=whatsapp
+he <tell> (בוואטסאפ|בווטסאפ|בוואצאפ) ל{contact:name} {message:text}
+en (text|message|tell) {contact:name} {message:text} on whatsapp
+->
+en (tell|text) {contact:name} {message:text}
+en (tell|text) my {contact:name} [that] {message:text}
+
+[stop_now]
+en (stop|stop it|enough|thats enough|that is enough)
+he (עצור|עצרי|תעצור|תעצרי|תפסיק|תפסיקי|הפסק|הפסיקי|מספיק|סטופ|תפסיק עם זה|תפסיקי עם זה)
+
+[device_info]
+en (what|which) (version of android|android) (do i have|am i on|is on my phone)
+he (מה|איזו|איזה) [היא] (גרסת האנדרואיד|גרסת אנדרואיד|גירסת האנדרואיד|גרסת האנדרואיד שלי)
+he (מה|איזה) [הוא] (הדגם|דגם) (של הטלפון|של המכשיר|הטלפון) [שלי]
+
+[connection_status]
+en (what|which) (wifi|wi fi|network) am i (on|connected to)
+en am i (online|connected|connected to the internet|on wifi)
+he (לאיזה|לאיזו|איזה|איזו) (וויפיי|ווייפיי|wifi|רשת) אני (מחובר|מחוברת) [עכשיו]
+he (האם|) אני (מחובר|מחוברת) (לאינטרנט|לוויפיי|לרשת)
+
+[parking_find]
+he איפה (החניתי|חונה הרכב|חונה האוטו|השארתי את הרכב|השארתי את האוטו)
+
+[parking_save]
+he אני חונה (פה|כאן)
+he (החניתי|חניתי) [את הרכב|את האוטו] (פה|כאן)
+en im parked here
+
+[maps_search]
+en [the] (nearest|closest) {place:text}
+en take me to the (nearest|closest) {place:text}
+he (קח|קחי|תיקח|תיקחי) אותי (לתחנת הדלק|לתחנת דלק) [הקרובה|הכי קרובה]
+
+[train_next]
+en [the] [next] train to {to:text}
+en [the] [next] train from {from:text} to {to:text}
+he [ה]רכבת [הבאה] ל{to:text}
+he [ה]רכבת [הבאה] מ{from:text} ל{to:text}
+he (מתי|באיזו שעה) [יש] [ה]רכבת [הבאה] ל{to:text}
+
+[news]
+en (whats|what is) (the news|new) (about|on|with) {topic:text}
+he חדשות ב(נושא|תחום) [ה]{topic:text}
+
+[call_answer]
+en answer
+he (תענה|תעני|ענה|עני)
+
+
+[sleep_times]
+en (when|what time) should i (go to sleep|go to bed|sleep) to (wake up|get up|be up) at {wake:time}
+en (when|what time) should i (go to sleep|go to bed|sleep) if i (want|need|have) to (wake up|get up|be up) at {wake:time}
+en if i (go to sleep|go to bed|sleep) now (when|what time) should i (wake up|get up)
+en (when|what time) should i (wake up|get up) if i (go to sleep|go to bed|sleep) now
+he (מתי|באיזו שעה|באיזה שעה) (כדאי לי|אני צריך|אני צריכה|כדאי|צריך|) (ללכת לישון|לישון|להירדם) (כדי לקום|אם אני קם|אם אני קמה|אם אני רוצה לקום|אם אני צריך לקום|אם אני צריכה לקום|כדי להתעורר) {wake:time}
+he אם אני (הולך|הולכת) לישון עכשיו (מתי|באיזו שעה|באיזה שעה) (כדאי לי|כדאי|אני צריך|אני צריכה) (לקום|להתעורר)
+he (מתי|באיזו שעה|באיזה שעה) (כדאי לי|כדאי|אני צריך|אני צריכה) (לקום|להתעורר) אם אני (הולך|הולכת) לישון עכשיו
+
+[pace_speed]
+en (whats|what is) (the|my) (pace|speed) (for|of|if i run|if i ran) {km:number} (km|k|kilometers|kilometer) in {seconds:duration}
+en i (ran|walked|rode|cycled) {km:number} (km|k|kilometers|kilometer) in {seconds:duration}
+en how fast is {km:number} (km|k|kilometers|kilometer) in {seconds:duration}
+he (מה הקצב|מה המהירות|מה הקצב שלי|מה המהירות שלי) [של|אם רצתי|אם הלכתי] {km:number} (קילומטר|קילומטרים|קמ|ק״מ|ק"מ) ב{seconds:duration}
+he (רצתי|הלכתי|רכבתי) {km:number} (קילומטר|קילומטרים|קמ|ק״מ|ק"מ) ב{seconds:duration}
+
+[distance_time]
+-> speed=5
+en how long does it take to walk {km:number} (km|k|kilometers|kilometer)
+en how long is a {km:number} (km|k|kilometer) walk
+he כמה זמן (לוקח|לוקחת|ייקח) (ללכת|הליכה של) {km:number} (קילומטר|קילומטרים|קמ|ק״מ|ק"מ) [ברגל]
+-> speed=15
+en how long does it take to (bike|cycle) {km:number} (km|k|kilometers|kilometer)
+he כמה זמן (לוקח|ייקח) (לרכוב|לרכוב על אופניים) {km:number} (קילומטר|קילומטרים|קמ|ק״מ|ק"מ) [על אופניים|באופניים]
+->
+en how long does it take to (drive|travel|go|run) {km:number} (km|k|kilometers|kilometer) at {speed:number} (kmh|km h|km an hour|km per hour|kilometers an hour|kilometers per hour)
+he כמה זמן (לוקח|ייקח) (לנסוע|לרוץ|לעבור) {km:number} (קילומטר|קילומטרים|קמ|ק״מ|ק"מ) (ב|במהירות ){speed:number} (קמש|קמ״ש|קמ"ש|קילומטר לשעה|קילומטרים לשעה)
+
+[cooking_weight]
+-> unit=cup
+en how (many grams|much) (is|are|in|are in|does) {amount:number} (cup|cups) of {item:name} [weigh|in grams]
+en how (many grams|much) (is|are in|in|does) (a|one) cup of {item:name} [weigh]
+en {amount:number} (cup|cups) of {item:name} (in|to) grams
+he כמה (גרם|גרמים) [יש] ב{amount:number} כוסות [של] {item:name}
+he כמה (שוקלות|שוקלים) {amount:number} כוסות [של] {item:name}
+-> unit=cup,amount=1
+en how (many grams|much) (is|are in|in|does) (a|one) cup of {item:name} [weigh]
+he כמה (גרם|גרמים) [יש] ב(כוס|כוס אחת) [של] {item:name}
+he כמה (שוקלת|שוקל) כוס [של] {item:name}
+he כוס {item:name} (בגרמים|בגרם)
+-> unit=tablespoon,amount=1
+en how (many grams|much) (is|are in|in|does) (a|one) tablespoon of {item:name} [weigh]
+he כמה (גרם|גרמים) [יש] בכף [של] {item:name}
+he כמה (שוקלת|שוקל) כף [של] {item:name}
+-> unit=teaspoon,amount=1
+en how (many grams|much) (is|are in|in|does) (a|one) teaspoon of {item:name} [weigh]
+he כמה (גרם|גרמים) [יש] בכפית [של] {item:name}
+he כמה (שוקלת|שוקל) כפית [של] {item:name}
+
+[percent_change]
+en (whats|what is) the percent[age] (change|difference|increase|decrease) from {from:number} to {to:number}
+en percent[age] (change|difference|increase|decrease) from {from:number} to {to:number}
+en by (how many|what) percent did it (go up|go down|change|rise|fall) from {from:number} to {to:number}
+he (בכמה אחוזים|בכמה אחוז) (זה|) (עלה|ירד|השתנה|התייקר|הוזל) מ{from:number} ל{to:number}
+he (מה|כמה) (השינוי|העלייה|הירידה) באחוזים מ{from:number} ל{to:number}
+
+[chinese_year]
+en (whats|what is|which|what) [the] chinese (year|zodiac|animal) (is it|this year|is this year|now)
+en (whats|what is) the chinese (year|zodiac|animal) (of|for) {year:number}
+en (what|which) [chinese] (animal|zodiac animal) is (the year|) {year:number}
+en what is my chinese zodiac [sign] if i was born in {year:number}
+he (איזו|איזה) (שנה|חיה) (עכשיו|זאת|זו|השנה|היא השנה|) (בלוח הסיני|בסין|לפי הסינים|בגלגל המזלות הסיני)
+he (מה|מהי) (החיה|המזל) (הסינית|הסיני) (של|של שנת|לשנת) {year:number}
+he (איזו|איזה) חיה (סינית|בלוח הסיני) (אני אם נולדתי ב|זה |זאת |זו ){year:number}
+
+[friday_13]
+en when is [the] (next friday the 13th|friday the 13th|next friday 13|next friday the thirteenth|friday the thirteenth)
+he מתי [יהיה] [ה](יום שישי ה 13|יום שישי 13|שישי ה 13|שישי ה13|יום שישי ה13|יום שישי השלושה עשר|יום שישי שלוש עשרה) [הבא]
+
+[work_days]
+en how many (work days|workdays|working days|business days) (until|till|to|are left until) {date:when}
+he כמה ימי עבודה [יש|נשארו|נותרו] (עד |עד ל|עד ה){date:when}
+
+[fun_pick]
+-> what=dare
+en (give me|tell me) a (challenge|daily challenge|small challenge)
+en (challenge me|daily challenge|challenge of the day)
+he (תן|תני) לי (אתגר|משימה קטנה|אתגר קטן|אתגר ליום)
+he (אתגר יומי|אתגר היום|תאתגר אותי|תאתגרי אותי)
+-> what=fortune
+en (fortune cookie|open a fortune cookie|tell me my fortune|give me a fortune cookie|read my fortune)
+he (עוגיית מזל|תפתח עוגיית מזל|תפתחי עוגיית מזל|מה העתיד שלי|תגיד לי את העתיד|תן לי עוגיית מזל|תני לי עוגיית מזל)
+
+[coin_flip]
+en (flip|toss) {coins:number} coins
+he (תטיל|תטילי|הטל|הטילי|תזרוק|תזרקי|זרוק|זרקי) [לי] {coins:number} מטבעות
+
+[dice_roll]
+en (roll|throw) (a|one|the) {sides:number} (sided|side) (die|dice)
+en (roll|throw) a d {sides:number}
+he (תטיל|תטילי|הטל|הטילי|תזרוק|תזרקי|זרוק|זרקי) [לי] (קובייה|קוביה) (של|עם|בת) {sides:number} (פאות|צדדים)
+
+[month_days]
+en how many days (are in|are there in|in|does|has) {month:text}
+
+[word_play]
+-> what=backwards
+en reverse {text:text}
+-> what=count
+en how many letters (in|are in) {text:text}
+he כמה אותיות (יש ב|ב){text:text}
+
+[element_fact]
+en (the|) symbol (for|of) {name:text}
+he (מה|) (הסמל|הסימן) [הכימי] של {name:text}
+
+[general_fact]
+-> what=light_speed
+he [מה|מהי] מהירות האור
+-> what=fastest_animal
+he [מה|מהי|איזו] [ה]חיה הכי מהירה [בעולם]
+-> what=tallest_mountain
+he [מה|מהו|איזה] [ה]הר הכי גבוה [בעולם]
+-> what=telephone
+he מתי (הומצא|המציאו את) הטלפון
+
+[country_fact]
+-> what=dialing
+he (הקידומת|קידומת) (של |ל){place:text}
+
+[kind_word]
+-> what=compliment
+he (תחמיא|תחמיאי|תפרגן|תפרגני) לי
+
+[small_talk]
+-> what=marry
+en (will you marry me|marry me)
+he (תתחתן|תתחתני) איתי
+-> what=laugh
+en laugh
+he (תצחק|תצחקי)
+-> what=beatbox
+en [do some|can you] beatbox
+he [תעשה|תעשי] ביטבוקס
+-> what=whistle
+en [can you] whistle
+he (תשרוק|תשרקי|אתה יודע לשרוק|את יודעת לשרוק)
+-> what=night
+en (im|i am) going to (sleep|bed)
+he אני (הולך|הולכת) לישון
+
+[animal_sound]
+en (bark|sound|talk|act) like (a|an) {animal:text}

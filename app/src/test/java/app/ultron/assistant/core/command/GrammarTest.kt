@@ -16,7 +16,7 @@ class GrammarTest {
         val hebrew = language == Language.HEBREW
         when (SlotType.valueOf(it.groupValues[1].uppercase())) {
             SlotType.NUMBER -> if (long) "25" else "7"
-            SlotType.DURATION -> if (hebrew) "5 דקות" else "5 minutes"
+            SlotType.DURATION, SlotType.SPAN -> if (hebrew) "5 דקות" else "5 minutes"
             SlotType.TIME -> "7:30"
             SlotType.DAYS -> if (hebrew) "כל יום" else "every day"
             SlotType.WHEN -> if (hebrew) "מחר ב-8:00" else "tomorrow at 8:00"

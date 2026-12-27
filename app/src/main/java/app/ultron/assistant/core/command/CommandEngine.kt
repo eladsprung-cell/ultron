@@ -253,7 +253,7 @@ class CommandEngine @Inject constructor() {
         val WORD_FOR_WORD = setOf("contact_save", "message_send", "message_invite", "friend_send", "message_reply", "voice_note_send", "email_write", "screen_type", "say_text", "translate", "share_text", "send_text", "spell_word", "web_search", "youtube_search", "day_plan", "name_say", "note_add", "app_search", "music_search", "own_app_play", "own_app_search", "calendar_add")
         private val NEXT = Regex("""(?:next|go on|the next one|הבא|הבאה|הלאה|תמשיך|תמשיכי)[.!]?""", RegexOption.IGNORE_CASE)
         private val YEARLY = Regex("birthday|anniversary|the date of|התאריך של|יום ה?הולדת|יום ה?(?:שנה|נישואים|נישואין)", RegexOption.IGNORE_CASE)
-        val FILES = listOf("tones", "page", "everyday", "moment", "evening", "day", "phone", "sound", "time", "general", "shabbat", "drive", "switches", "mind", "lists", "messages", "control", "saved", "helper", "teach", "transit", "games", "wonder", "info", "home", "offline", "routines", "handy", "ownapps", "friends", "know", "notes", "chats", "later", "ask")
+        val FILES = listOf("tones", "page", "everyday", "moment", "evening", "day", "phone", "sound", "time", "general", "shabbat", "drive", "switches", "mind", "lists", "messages", "control", "saved", "helper", "teach", "transit", "games", "wonder", "info", "home", "offline", "routines", "handy", "ownapps", "friends", "know", "week", "notes", "chats", "later", "ask")
 
         /** Between two commands: "and", "then", a comma, or a Hebrew ו at the start of a word. */
         val JOINT = Regex("""\s*(?:,|;|\.)\s+(?:and |then |and then |ואז |אחר כך )?|\s+(?:and then|and|then|ואז|ואחר כך)\s+|\s+ו(?=[א-ת]{3})""", RegexOption.IGNORE_CASE)
@@ -337,7 +337,7 @@ internal class Speller(known: Collection<Set<String>>) {
 }
 
 private val SAMPLES = mapOf(
-    SlotType.NUMBER to ("50" to "50"), SlotType.DURATION to ("5 דקות" to "5 minutes"), SlotType.TIME to ("7:30" to "7:30"),
+    SlotType.NUMBER to ("50" to "50"), SlotType.DURATION to ("5 דקות" to "5 minutes"), SlotType.SPAN to ("5 דקות" to "5 minutes"), SlotType.TIME to ("7:30" to "7:30"),
     SlotType.DAYS to ("כל יום" to "every day"),
 )
 private val NAMED = mapOf(

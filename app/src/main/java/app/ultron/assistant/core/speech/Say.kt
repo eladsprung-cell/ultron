@@ -9,6 +9,9 @@ import java.time.format.TextStyle
 
 /** Turns durations and times into natural words, for answers that are also read aloud. */
 object Say {
+    /** "Every hour", "every 2 hours". */
+    fun every(seconds: Long): LocalizedText = duration(seconds).let { LocalizedText("כל ${it.hebrew}", "every " + it.english.removePrefix("1 ")) }
+
     fun duration(seconds: Long): LocalizedText {
         val hours = seconds / 3_600
         val minutes = seconds % 3_600 / 60

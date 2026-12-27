@@ -87,8 +87,10 @@ class ChatEngineTest {
 
     private val searched = mutableListOf<String>()
     private val search = action("web_search", "חיפוש", "Search", text("query", "מה", "What")) { searched += it.text("query"); done("חיפשתי.", "Here it is.") }
+    private var stopped = 0
+    private val stopNow = action("stop_now", "עצירה", "Stops") { stopped++; done("בסדר.", "All right.") }
     private val registry = ActionRegistry(
-        setOf(search, RememberAction(memories), RecallAction(memories), ForgetAction(memories), call) + ListActions(lists, androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()).actions, device,
+        setOf(stopNow, search, RememberAction(memories), RecallAction(memories), ForgetAction(memories), call) + ListActions(lists, androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()).actions, device,
     )
     private val commands = CommandEngine().apply { thinking = kotlinx.coroutines.Dispatchers.Unconfined }
     private val ringing = Ringing()
@@ -490,6 +492,18 @@ class ChatEngineTest {
         engine.send("stop")
         advanceUntilIdle()
         assertTrue(dao.saved.value.isEmpty())
+    }
+
+    @Test fun `stop alone stops the music, but not when it was meant for Ultron`() = test {
+        engine.send("stop")
+        advanceUntilIdle()
+        assertEquals(1, stopped)
+        brain.script = { emit(BrainEvent.Text("A long story.")); kotlinx.coroutines.awaitCancellation() }
+        engine.send("Tell me about the sea")
+        testScheduler.advanceTimeBy(1_000)
+        engine.send("תעצור")
+        advanceUntilIdle()
+        assertEquals(1, stopped)
     }
 
     @Test fun `on a locked phone the AI does not get the earlier chat`() = test {

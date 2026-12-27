@@ -4,6 +4,7 @@ import app.ultron.assistant.actions.UltronActions
 import app.ultron.assistant.actions.PhoneToolActions
 import app.ultron.assistant.actions.DateActions
 import app.ultron.assistant.actions.KnowActions
+import app.ultron.assistant.actions.SumActions
 import app.ultron.assistant.actions.WonderActions
 import app.ultron.assistant.actions.MathActions
 import app.ultron.assistant.core.phone.Earbuds
@@ -167,6 +168,7 @@ interface ActionsModule {
     @Binds @IntoSet fun offline(group: OfflineActions): ActionGroup
     @Binds @IntoSet fun routines(group: RoutineActions): ActionGroup
     @Binds @IntoSet fun math(group: MathActions): ActionGroup
+    @Binds @IntoSet fun sums(group: SumActions): ActionGroup
     @Binds @IntoSet fun wonder(group: WonderActions): ActionGroup
     @Binds @IntoSet fun know(group: KnowActions): ActionGroup
     @Binds @IntoSet fun dates(group: DateActions): ActionGroup

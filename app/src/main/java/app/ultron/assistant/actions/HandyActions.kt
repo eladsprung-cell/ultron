@@ -65,10 +65,16 @@ class MathActions @Inject constructor() : ActionGroup {
             val percent = it.numberOrNull("percent") ?: 12.0; val tip = it.number("amount") * percent / 100
             done("טיפ של ${Sums.show(percent)} אחוז הוא ${money(tip)}, וביחד ${money(tip + it.number("amount"))}.", "A ${Sums.show(percent)} percent tip is ${money(tip)}, and ${money(tip + it.number("amount"))} in all.")
         },
-        action("coin_flip", "הטלת מטבע", "Flips a coin") { Party.start(); if (Random.nextBoolean()) done("עץ.", "Heads.") else done("פלי.", "Tails.") },
-        action("dice_roll", "הטלת קוביות", "Rolls one or more dice", number("dice", "כמה קוביות", "How many. 1 when left out", required = false)) {
+        action("coin_flip", "הטלת מטבע", "Flips a coin", number("coins", "כמה מטבעות", "How many. 1 when left out", required = false)) {
             Party.start()
-            val rolled = List((it.numberOrNull("dice") ?: 1.0).toInt().coerceIn(1, 10)) { Random.nextInt(1, 7) }
+            val sides = List((it.numberOrNull("coins") ?: 1.0).toInt().coerceIn(1, 20)) { Random.nextBoolean() }; val heads = sides.count { side -> side }
+            if (sides.size == 1) { if (sides[0]) done("עץ.", "Heads.") else done("פלי.", "Tails.") }
+            else done(sides.joinToString(", ") { side -> if (side) "עץ" else "פלי" } + ". עץ: $heads, פלי: ${sides.size - heads}.", sides.joinToString(", ") { side -> if (side) "heads" else "tails" }.replaceFirstChar(Char::uppercase) + ". Heads: $heads, tails: ${sides.size - heads}.")
+        },
+        action("dice_roll", "הטלת קוביות", "Rolls one or more dice", number("dice", "כמה קוביות", "How many. 1 when left out", required = false), number("sides", "כמה פאות", "How many sides, 6 when left out", required = false)) {
+            Party.start()
+            val sides = (it.numberOrNull("sides") ?: 6.0).toInt().coerceIn(2, 1_000)
+            val rolled = List((it.numberOrNull("dice") ?: 1.0).toInt().coerceIn(1, 10)) { Random.nextInt(1, sides + 1) }
             if (rolled.size == 1) both("${rolled[0]}") else done("${rolled.joinToString(", ")}. ביחד ${rolled.sum()}.", "${rolled.joinToString(", ")}. Together ${rolled.sum()}.")
         },
         action("random_number", "מספר אקראי", "Picks a random whole number between two numbers", number("from", "מ", "The lowest"), number("to", "עד", "The highest")) {
@@ -127,10 +133,12 @@ class DateActions @Inject constructor(private val now: Now, private val info: In
             val when_ = inDays(ChronoUnit.DAYS.between(today(), day))
             done("${name.hebrew}: ${full(day).hebrew}, ${when_.hebrew}. מתחיל בערב שלפני.", "${name.english}: ${full(day).english}, ${when_.english}. It starts the evening before.")
         },
-        action("sun_times", "זריחה ושקיעה", "When the sun rises and sets today, where the phone is", permissions = setOf(AppPermission.LOCATION)) {
+        action("sun_times", "זריחה ושקיעה", "When the sun rises and sets, where the phone is", number("days", "בעוד כמה ימים", "0 is today, 1 is tomorrow", required = false), permissions = setOf(AppPermission.LOCATION)) {
             val place = info.place(null, Language.HEBREW) ?: return@action failed("לא הצלחתי למצוא את המיקום.", "I could not find the location.")
-            val sun = Dates.sun(today(), place.latitude, place.longitude, ZoneId.systemDefault()) ?: return@action failed("היום השמש לא זורחת או לא שוקעת כאן.", "Today the sun does not rise or set here.")
-            done("זריחה ב-${sun.first}, שקיעה ב-${sun.second}.", "Sunrise at ${sun.first}, sunset at ${sun.second}.")
+            val after = (it.numberOrNull("days") ?: 0.0).toLong().coerceIn(0, 366)
+            val sun = Dates.sun(today().plusDays(after), place.latitude, place.longitude, ZoneId.systemDefault()) ?: return@action failed("ביום הזה השמש לא זורחת או לא שוקעת כאן.", "On that day the sun does not rise or set here.")
+            val name = when (after) { 0L -> LocalizedText("", ""); 1L -> LocalizedText("מחר: ", "Tomorrow: "); else -> full(today().plusDays(after)).let { day -> LocalizedText("${day.hebrew}: ", "${day.english}: ") } }
+            done("${name.hebrew}זריחה ב-${sun.first}, שקיעה ב-${sun.second}.", "${name.english}Sunrise at ${sun.first}, sunset at ${sun.second}.")
         },
         action("moon_phase", "מצב הירח", "What the moon looks like tonight") {
             val phase = Dates.moon(Instant.ofEpochMilli(now.millis())); val full = Dates.daysToFullMoon(phase)

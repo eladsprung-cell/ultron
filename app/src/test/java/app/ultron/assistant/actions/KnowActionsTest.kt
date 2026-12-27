@@ -103,6 +103,13 @@ class KnowActionsTest {
         assertTrue(registry.run("riddle_answer") is ActionResult.NotUnderstood)
     }
 
+    @Test fun `another one repeats a joke or a throw, and nothing else`() {
+        for (id in listOf("joke_tell", "dice_roll")) for (said in listOf("another one", "עוד אחת", "עוד", "one more please", "again"))
+            assertEquals(said, listOf(ActionCall(id, emptyMap())), FollowUps.read(said, ActionCall(id, emptyMap())))
+        assertEquals(null, FollowUps.read("another one", ActionCall("message_send", mapOf("contact" to "dan", "message" to "hi"))))
+        assertEquals(null, FollowUps.read("another one", ActionCall("list_clear", emptyMap())))
+    }
+
     @Test fun `the answer to what should I write becomes the message`() {
         val open = ActionCall("message_send", mapOf("contact" to "אמא"))
         assertEquals(listOf(ActionCall("message_send", mapOf("contact" to "אמא", "message" to "אני בדרך"))), FollowUps.read("אני בדרך", open))

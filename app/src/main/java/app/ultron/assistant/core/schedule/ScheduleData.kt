@@ -27,7 +27,7 @@ data class Scheduled(
     val at: Long,
     /** Names of days, for alarms and reminders that repeat. */
     val days: String = "",
-    /** The full length of a timer. */
+    /** The full length of a timer. For a reminder: how often it comes back during the day, or 0. */
     val seconds: Long = 0,
     /** What is left of a paused timer. */
     val pausedMillis: Long? = null,
@@ -42,6 +42,18 @@ data class Scheduled(
     val time: LocalDateTime get() = LocalDateTime.parse(local)
 
     fun remaining(now: Long) = pausedMillis ?: (at - now).coerceAtLeast(0)
+}
+
+/** Reminders that come every hour or so are quiet at night. */
+val REMINDER_HOURS = 8..21
+
+fun nextInDay(after: LocalDateTime, seconds: Long): LocalDateTime {
+    val next = after.plusSeconds(seconds).withNano(0)
+    return when {
+        next.hour < REMINDER_HOURS.first -> next.toLocalDate().atTime(REMINDER_HOURS.first, 0)
+        next.hour > REMINDER_HOURS.last -> next.toLocalDate().plusDays(1).atTime(REMINDER_HOURS.first, 0)
+        else -> next
+    }
 }
 
 /** The next time a repeating or single alarm should ring after [now], or null when it has passed. */
