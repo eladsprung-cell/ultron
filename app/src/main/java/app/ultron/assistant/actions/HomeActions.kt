@@ -117,6 +117,26 @@ class HomeActions @Inject constructor(private val hub: SmartHub, private val pho
         order("home_brightness", "עוצמת אור בבית", "Sets how bright a smart light is", Feature.BRIGHTNESS, percent) { Order(Feature.BRIGHTNESS, it.number("percent").roundToInt().coerceIn(1, 100).toString()) },
         order("home_color", "צבע של אור", "Sets the colour of a smart light", Feature.COLOR, text("color", "הצבע", "The colour")) { arguments -> COLORS.entries.find { (names, _) -> arguments.text("color").lowercase().trim() in names }?.let { Order(Feature.COLOR, it.value) } },
         order("home_temperature", "טמפרטורה של מזגן או דוד", "Sets the target temperature", Feature.TEMPERATURE, number("degrees", "מעלות", "Degrees")) { arguments -> arguments.number("degrees").takeIf { it in 5.0..75.0 }?.let { Order(Feature.TEMPERATURE, if (it % 1 == 0.0) it.toInt().toString() else it.toString()) } },
+        action(
+            "home_temperature_change", "מזגן חם או קר יותר", "Raises or lowers the target temperature by a few degrees", device, number("degrees", "מעלות", "By how many degrees. 1 when left out", required = false),
+            flag("down", "למטה", "true for lower"), permissions = needed, confirm = true,
+            prepare = prepare@{ arguments ->
+                if (!hub.anyConnected()) return@prepare Preparation.NotUnderstood(NotConnected)
+                val by = (arguments.numberOrNull("degrees") ?: 1.0).takeIf { it > 0 && it <= 10 } ?: return@prepare rejected("אפשר לשנות עד 10 מעלות בפעם אחת.", "Up to 10 degrees at a time.")
+                val found = hub.find(arguments.text("device"), Feature.TEMPERATURE).devices.ifEmpty { return@prepare Preparation.NotUnderstood(nothing) }
+                fun values(one: HubDevice): Map<String, Any>? {
+                    val goal = (one.values[Feature.TEMPERATURE]?.toDoubleOrNull() ?: return null) + if (arguments.values["down"] == true) -by else by
+                    return mapOf("keys" to one.key, "value" to (if (goal % 1.0 == 0.0) goal.toInt().toString() else goal.toString())).takeIf { goal in 5.0..80.0 }
+                }
+                val able = found.mapNotNull { one -> values(one)?.let { one to it } }
+                when (able.size) {
+                    // Without the target of now there is nothing to add to.
+                    0 -> rejected("אני לא יודע על כמה מעלות הוא מכוון עכשיו. אפשר להגיד טמפרטורה מדויקת, למשל 22.", "I do not know what it is set to now. Say an exact temperature, such as 22.")
+                    1 -> able.single().let { (one, chosen) -> "${hub.nameOf(one)}, ${chosen["value"]}°".let { said -> Preparation.Ready(chosen, LocalizedText("$said. לבצע?", "$said. Do it?"), harmless = true) } }
+                    else -> Preparation.Choose(LocalizedText("לאיזה מכשיר התכוונת?", "Which device?"), able.take(8).map { (one, chosen) -> Choice(hub.nameOf(one) + (one.room?.let { " · $it" } ?: ""), chosen) })
+                }
+            },
+        ) { chosen -> execute(listOf(chosen.text("keys")), Order(Feature.TEMPERATURE, chosen.text("value"))) },
         order("home_mode", "מצב מזגן", "Sets the air conditioner's mode", Feature.MODE, text("mode", "קירור, חימום, אוטומטי, מאוורר או ייבוש", "cool, heat, auto, fan or dry")) { arguments -> MODES.entries.find { (names, _) -> arguments.text("mode").lowercase().trim() in names }?.let { Order(Feature.MODE, it.value) } },
         order("home_open", "פתיחת תריס, וילון או שער", "Opens a blind, a curtain or a gate", Feature.OPEN) { Order(Feature.OPEN, "open") },
         order("home_close", "סגירת תריס, וילון או שער", "Closes a blind, a curtain or a gate", Feature.OPEN) { Order(Feature.OPEN, "close") },

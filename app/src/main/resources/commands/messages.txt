@@ -40,6 +40,8 @@ he (תנקה|תנקי|נקה|נקי|תמחק|תמחקי|מחק|תסיר|תסיר
 he (תנקה|תנקי|נקה|נקי|תמחק|תמחקי|מחק|תסיר|תסירי|לנקות) [את] ההתראות (מ|של ){from:name}
 
 [message_send]
+he <tell> [הודעת|הודעה ב] (וואטסאפ|ווטסאפ|וואצאפ|ווצאפ) ל{contact:name} (שאומר|שאומרת|עם הטקסט) {message:text}
+->
 en (send|write) [a] [text] message to {contact:name} (saying|that says|that) {message:text}
 en (text|message) {contact:name} (saying|that) {message:text}
 en tell {contact:name} that {message:text}

@@ -81,7 +81,8 @@ fun WakeScreen(onBack: () -> Unit, openPermissions: () -> Unit, viewModel: WakeV
             }
         }
         AlwaysOn(assistant)
-        PermanentNotification()
+        if (assistant && status.running && !viewModel.wake.hasNotification) Panel { SectionTitle(R.string.wake_note_title); Text(stringResource(R.string.wake_note_none)) }
+        else PermanentNotification()
         Phrases(viewModel)
         TestPanel(viewModel, microphone)
         Panel {
@@ -122,7 +123,7 @@ internal fun AlwaysOn(assistant: Boolean) = Panel {
     }
 }
 
-/** Android demands this notification while Ultron listens, and only the user can switch it off. */
+/** Android demands this notification while an app that is not the assistant listens, and only the user can switch it off. */
 @Composable
 private fun PermanentNotification() = Panel {
     val context = LocalContext.current

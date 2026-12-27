@@ -789,3 +789,7 @@ en (turn off|disable|stop) (strong language|cursing|swearing)
 en (dont|do not|stop) (curse|swear|cursing|swearing)
 he <off> [את] (השפה החריפה|שפה חריפה)
 he (אל תקלל|אל תקללי|תפסיק לקלל|תפסיקי לקלל|בלי קללות)
+
+# After the smart home: "תנגן בסלון" is a speaker there.
+[music_search]
+he (תנגן|תנגני|נגן|נגני|תשמיע|תשמיעי) [לי] [את] {query:text}

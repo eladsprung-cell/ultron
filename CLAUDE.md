@@ -72,6 +72,7 @@ Answers the user gave after Prompt 0:
 - Stage 17: a taught task touches the screen only through `AppTasks` and the registry. Nothing that costs money is ever pressed. A task from a file does nothing, also by its name, until its steps are approved.
 - Stage 18: the timetable is a small file that `timetable.yml` publishes every night as a prerelease in `ultron-releases`. Every time says "live estimate" or "from the timetable". Sources and limits: `docs/TRANSPORT.md`.
 - Stage 19: friends use ntfy.sh with Google Tink (`docs/FRIENDS.md`). A friend's message is only shown and read aloud, and `FriendLink` must never be linked to commands, chat or the AI. Own apps: `docs/MY_APPS.md`. The Vault is only opened.
+- The wake word is heard by `WakeLoop`. As the phone's assistant it runs in Android's assistant service, without a notification. `WakeService`, with one, is only for when Ultron is not the assistant or the phone gives silence.
 - A permanent notification is used only while a charging or battery routine, the screen helper, a followed ride or "receive at once" from a connected friend is on.
 - Reading notifications on a locked phone is off until the user chooses otherwise.
 - Only `ActionRegistry` creates confirmations, and only the user's own yes completes them. The AI cannot.

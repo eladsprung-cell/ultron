@@ -29,16 +29,28 @@ class BothLanguages @Inject constructor(@ApplicationContext context: Context, pr
     private val file by lazy { context.getSharedPreferences("speech", Context.MODE_PRIVATE) }
 
     /** Some recognizers take no sound from an app. Then there is nothing to hear twice. */
-    @Volatile private var takesSound = true
+    private val takesSound get() = refusals < MOST_REFUSALS || System.nanoTime() - refusedAt > REST_NANOS
+    /** In a row. One slow answer says nothing: giving up after it left Hebrew unheard until the app was restarted. */
+    @Volatile private var refusals = 0
+    @Volatile private var refusedAt = 0L
+    private fun refused(why: String) {
+        refusals++
+        refusedAt = System.nanoTime()
+        ErrorLog.note(why)
+    }
+    /** The user was just asked to say it again. Whatever comes now counts. */
+    @Volatile private var askedAgain = false
+    /** Hebrew among the phone's own languages. The first sentence starts in it, also when Ultron's screens are English. */
+    internal var hebrewPhone = android.content.res.Resources.getSystem().configuration.locales.let { all -> (0 until all.size()).any { Language.of(all[it].language) == Language.HEBREW } }
     internal var sdk = Build.VERSION.SDK_INT
 
     /** The language of the last sentence is the best guess for the next one. */
-    fun first(fallback: Language) = Language.entries.find { it.name == file.getString("last", null) } ?: fallback
+    fun first(fallback: Language) = Language.entries.find { it.name == file.getString("last", null) } ?: if (hebrewPhone) Language.HEBREW else fallback
     private fun remember(language: Language) = file.edit { putString("last", language.name) }
 
     fun listen(options: ListenOptions, one: (ListenOptions) -> Flow<SpeechEvent>): Flow<SpeechEvent> = flow {
         val first = first(options.fallback)
-        if (options.continuous || !takesSound || sdk < Build.VERSION_CODES.TIRAMISU) return@flow one(options.copy(fallback = first)).collect { emit(it) }
+        if (options.continuous || !takesSound || sdk < Build.VERSION_CODES.TIRAMISU) return@flow once(first, options, one)
         val feed = options.feed ?: AudioFeed(emptyList())
         var result: SpeechEvent? = null
         coroutineScope {
@@ -58,16 +70,13 @@ class BothLanguages @Inject constructor(@ApplicationContext context: Context, pr
             recording?.cancel()
         }
         val sound = feed.heard()
-        if (feed.refused) {
-            takesSound = false
-            ErrorLog.note("speech: takes no sound from an app")
-        }
+        if (feed.refused) refused("speech: takes no sound from an app")
         // Without sound there is no second chance, so the recognizer opens the microphone itself.
-        if (sound.isEmpty() && options.feed == null && result is SpeechEvent.Failed) return@flow one(options.copy(fallback = first)).collect { emit(it) }
+        if (sound.isEmpty() && options.feed == null && result is SpeechEvent.Failed) return@flow once(first, options, one)
 
         val mine = (result as? SpeechEvent.Final)?.text
         val nothing = (result as? SpeechEvent.Failed)?.error == SpeechError.NOTHING_HEARD
-        val again = takesSound && (if (mine != null) !isCommand(mine) else nothing && someoneSpoke(sound))
+        val again = takesSound && !feed.refused && (if (mine != null) !isCommand(mine) else nothing && someoneSpoke(sound))
         if (again) {
             val other = Language.entries.first { it != first }
             val replay = AudioFeed(sound.takeLast(REPLAY_PIECES) + List(SILENT_PIECES) { ShortArray(SILENT_PIECE) }).also { it.close() }
@@ -78,14 +87,35 @@ class BothLanguages @Inject constructor(@ApplicationContext context: Context, pr
             }
             if (inTime == null || replay.refused) {
                 // It waits for the microphone and not for our sound. Trying every time would only make Ultron slow.
-                takesSound = false
-                ErrorLog.note("speech: cannot hear the same sound twice")
-            }
+                refused("speech: cannot hear the same sound twice")
+            } else refusals = 0
             val theirs = second
             if (theirs is SpeechEvent.Cancelled || theirs is SpeechEvent.Final && (mine == null || isCommand(theirs.text) || sense(theirs.text) > sense(mine))) result = theirs
-        }
+            else if (theirs == null && (inTime == null || replay.refused)) result = orAgain(result, first, options)
+        } else if (feed.refused) result = orAgain(result, first, options)
         (result as? SpeechEvent.Final)?.let { said -> Language.dominant(said.text)?.let(::remember) }
         result?.let { emit(it) }
+    }
+
+    /** The sound can be heard in one language only. */
+    private suspend fun kotlinx.coroutines.flow.FlowCollector<SpeechEvent>.once(first: Language, options: ListenOptions, one: (ListenOptions) -> Flow<SpeechEvent>) {
+        // Android may ignore the wish to switch languages, so the language is said clearly.
+        if (options.continuous) return one(options.copy(fallback = first)).collect { emit(it) }
+        one(options.copy(fallback = first)).collect { event ->
+            val right = orAgain(event, first, options)
+            (right as? SpeechEvent.Final)?.let { said -> Language.dominant(said.text)?.let(::remember) }
+            right?.let { emit(it) }
+        }
+    }
+
+    /** "Tadlik at a pan" was Hebrew. The user is asked once to say it again, and this time he listens in the other language. */
+    private suspend fun orAgain(event: SpeechEvent?, first: Language, options: ListenOptions): SpeechEvent? {
+        if (event !is SpeechEvent.Final || !options.mayAskAgain) return event
+        if (askedAgain || isCommand(event.text) || sense(event.text) > UNSURE || Language.dominant(event.text) != first) { askedAgain = false; return event }
+        askedAgain = true
+        val other = Language.entries.first { it != first }
+        remember(other)
+        return SpeechEvent.Failed(SpeechError.SAY_AGAIN, next = other)
     }
 
     private suspend fun isCommand(text: String) = commands.think { parse(text) }.isNotEmpty()
@@ -93,6 +123,9 @@ class BothLanguages @Inject constructor(@ApplicationContext context: Context, pr
 
     private companion object {
         const val REPLAY_MILLIS = 5_000L
+        const val MOST_REFUSALS = 2
+        const val REST_NANOS = 20 * 60_000_000_000L
+        const val UNSURE = 0.5
         const val REPLAY_PIECES = 185
         /** A recognizer finishes a word only after some quiet. */
         const val SILENT_PIECES = 10
@@ -124,7 +157,7 @@ private val STARTS = words(
 
 private val COMMON = STARTS + words(
     """the a an of to in on at for from with and or but not it its this that these those there here i i'm you your my me we our they their he she his was were be been has have had
-    about more most some any all much many best good new day today tomorrow time people world between than then if because please make get go know think want need like word story joke
+    about more most some any all much many best good new day today tomorrow time people world between than then if because please hello hi hey thanks thank yes no okay make get go know think want need like word story joke
     של את על אל עם אם או אבל כי לא כן זה זאת זו אלה הוא היא הם הן אתה אנחנו לי לך לו לה לנו להם שלי שלך שלו שלה היה הייתה היו יהיה תהיה להיות אין גם רק עוד יותר הכי מאוד כל כמו בין לפני אחרי
-    היום מחר אתמול עכשיו פה שם בבקשה צריך צריכה רוצה יכול יכולה אומר אומרים קוראים עושים אנשים עולם טוב טובה חדש חדשה דבר דברים משהו סיפור בדיחה מילה שנה שנים זמן""",
+    היום מחר אתמול עכשיו פה שם בבקשה צריך צריכה רוצה יכול יכולה אומר אומרים קוראים עושים אנשים עולם טוב טובה חדש חדשה דבר דברים משהו שלום היי תודה בוקר ערב לילה סיפור בדיחה מילה שנה שנים זמן""",
 )

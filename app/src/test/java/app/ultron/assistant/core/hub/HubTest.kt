@@ -236,6 +236,18 @@ class HubTest {
         assertEquals(false, hub.state.value.all.first { it.address == "lamp" }.on)
     }
 
+    @Test fun `the air conditioner goes up and down by some degrees`() = runTest {
+        Locale.setDefault(Locale.ENGLISH)
+        store.change { it.copy(demo = true) }
+        val hub = hub()
+        fun now() = hub.state.value.all.first { it.address == "ac" }.values[Feature.TEMPERATURE]
+        assertTrue(text(registry(hub).run("home_temperature_change", mapOf("device" to "AC", "degrees" to 2.0, "down" to false), byUser = true)).contains("Air conditioner"))
+        assertEquals("26", now())
+        registry(hub).run("home_temperature_change", mapOf("device" to "המזגן", "down" to true), byUser = true)
+        assertEquals("25", now())
+        assertTrue(text(registry(hub).run("home_temperature_change", mapOf("device" to "AC", "degrees" to 50.0, "down" to false), byUser = true)).contains("10 degrees"))
+    }
+
     @Test fun `an app name that does not exist can be a blind`() {
         val engine = CommandEngine()
         for ((said, id) in listOf("תפתח את התריס בסלון" to "home_open", "open the blinds" to "home_open")) {

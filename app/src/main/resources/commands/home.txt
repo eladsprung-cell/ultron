@@ -177,3 +177,22 @@ en (call|name) [the] {device:name} [as] nickname {name:text}
 en give [the] {device:name} the nickname {name:text}
 he (תקרא|תקראי|קרא|קראי) ל{device:name} בשם {name:text}
 he (תן|תני|תיתן|תיתני) ל{device:name} (כינוי|את הכינוי) {name:text}
+
+[home_temperature_change]
+-> down=false
+en (raise|increase|turn up) [the] {device:name} [temperature] by {degrees:number} (degrees|degree)
+en turn [the] {device:name} up [by] {degrees:number} (degrees|degree)
+en make [the] {device:name} {degrees:number} (degrees|degree) (warmer|hotter)
+he (תעלה|תעלי|העלה|העלי|תגביר|תגבירי|הגבר|הגבירי) [לי] [את] {device:name} ב{degrees:number} מעלות
+he (תעלה|תעלי|העלה|העלי|תגביר|תגבירי|הגבר|הגבירי) [לי] [את] {device:name} ב(מעלה|מעלה אחת)
+-> down=true
+en (lower|decrease|reduce|turn down) [the] {device:name} [temperature] by {degrees:number} (degrees|degree)
+en turn [the] {device:name} down [by] {degrees:number} (degrees|degree)
+en make [the] {device:name} {degrees:number} (degrees|degree) (colder|cooler)
+he (תוריד|תורידי|הורד|הורידי|תנמיך|תנמיכי|הנמך|הנמיכי) [לי] [את] {device:name} ב{degrees:number} מעלות
+he (תוריד|תורידי|הורד|הורידי|תנמיך|תנמיכי|הנמך|הנמיכי) [לי] [את] {device:name} ב(מעלה|מעלה אחת)
+->
+-> device=AC, down=false
+en make it {degrees:number} (degrees|degree) (warmer|hotter)
+-> device=AC, down=true
+en make it {degrees:number} (degrees|degree) (colder|cooler)

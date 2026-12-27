@@ -38,7 +38,7 @@ class AudioFeed(start: List<ShortArray>) {
     init { start.forEach(::keep) }
 
     fun add(chunk: ShortArray) { if (open) keep(chunk.copyOf()) }
-    private fun keep(chunk: ShortArray) { queue.offer(chunk); kept += chunk; if (kept.size > 200) kept.pollFirst() }
+    private fun keep(chunk: ShortArray) = synchronized(queue) { queue.offer(chunk); kept += chunk; if (kept.size > 200) kept.pollFirst(); Unit }
     fun close() { open = false }
 
     /** The recognizer did not take this sound, and opened the microphone itself. */
@@ -52,13 +52,19 @@ class AudioFeed(start: List<ShortArray>) {
         }
     }.flowOn(Dispatchers.IO)
 
+    /** Grows with every reader, so that an earlier one stops and takes nothing from the next. */
+    @Volatile private var reader = 0
+    /** Everything from the start once more, for a recognizer that failed. */
+    fun again() { reader++; synchronized(queue) { queue.clear(); kept.forEach(queue::offer) } }
+
     /** The end that the recognizer reads: 16 kHz, one channel, 16 bits. */
     fun read(): ParcelFileDescriptor {
         val (reading, writing) = ParcelFileDescriptor.createPipe()
+        val mine = ++reader
         thread(name = "wake-feed") {
             try {
                 ParcelFileDescriptor.AutoCloseOutputStream(writing).use { out ->
-                    while (open || queue.isNotEmpty()) {
+                    while (mine == reader && (open || queue.isNotEmpty())) {
                         val chunk = queue.poll(100, java.util.concurrent.TimeUnit.MILLISECONDS) ?: continue
                         val bytes = ByteArray(chunk.size * 2)
                         chunk.forEachIndexed { i, sample ->
@@ -71,7 +77,7 @@ class AudioFeed(start: List<ShortArray>) {
             } catch (_: IOException) {
                 // The recognizer stopped reading. That is a normal end.
             }
-            open = false
+            if (mine == reader) open = false
         }
         return reading
     }

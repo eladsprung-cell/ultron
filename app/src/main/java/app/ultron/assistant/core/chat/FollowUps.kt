@@ -1,5 +1,6 @@
 package app.ultron.assistant.core.chat
 
+import app.ultron.assistant.core.command.WakeHours
 import app.ultron.assistant.core.action.ActionCall
 import app.ultron.assistant.core.command.parseDuration
 import app.ultron.assistant.core.command.parseNumber
@@ -24,6 +25,11 @@ object FollowUps {
         val said = text.trim().trimEnd('?', '.', '!', ' ')
         if (CANCEL.matches(said)) return last?.let(::undo) ?: emptyList()
         if (last == null) return null
+        // The answer to "for what time?" and "for how long?".
+        if (last.id == "alarm_set" && last.arguments["time"] == null) parseTime(words(said.removePrefix("ב").takeIf { parseTime(words(it), now) != null } ?: said.removePrefix("at ").removePrefix("for ")), now)
+            ?.let { time -> return listOf(ActionCall("alarm_set", last.arguments + ("time" to WakeHours.answer(time, said, now).withSecond(0).withNano(0).toString()))) }
+        if (last.id == "timer_start" && last.arguments["seconds"] == null) parseDuration(words(said.removePrefix("for ").removePrefix("ל").takeIf { parseDuration(words(it)) != null } ?: said))
+            ?.let { seconds -> return listOf(ActionCall("timer_start", last.arguments + ("seconds" to seconds.toDouble()))) }
         MAKE_IT.find(said)?.let { found -> change(found.rest(), last, now)?.let { return it } }
         val about = ABOUT.find(said)?.rest()
         val day = (about ?: said).removePrefix("on ")
@@ -71,7 +77,7 @@ object FollowUps {
 
     private fun undo(last: ActionCall): List<ActionCall> = when (last.id) {
         "timer_start" -> ActionCall("timer_cancel", emptyMap())
-        "alarm_set" -> ActionCall("alarm_cancel", listOfNotNull(last.arguments["time"]?.let { "time" to it }).toMap())
+        "alarm_set" -> if (last.arguments["time"] == null) null else ActionCall("alarm_cancel", listOfNotNull(last.arguments["time"]?.let { "time" to it }).toMap())
         "reminder_set" -> ActionCall("reminder_cancel", emptyMap())
         "list_add" -> ActionCall("list_remove", last.arguments)
         "flashlight_on" -> ActionCall("flashlight_off", emptyMap())

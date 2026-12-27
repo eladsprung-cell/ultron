@@ -21,6 +21,9 @@ he (תסיר|תסירי|הסר|הסירי) התקנה של {app:name}
 
 [open_camera]
 -> mode=photo
+he (תצלם|תצלמי|צלם|צלמי) (אותי|אותנו)
+->
+-> mode=photo
 en take (a|) selfie
 he (סלפי|תצלם סלפי|תצלמי סלפי|צלם סלפי|צלמי סלפי)
 en (open|start|launch) [the] camera

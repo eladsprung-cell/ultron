@@ -79,9 +79,15 @@ class UltronAssistantService : VoiceInteractionService() {
 
     override fun onReady() {
         super.onReady()
+        wake.assistantReady()
         scope.launch {
             if (settings.current().wakeOn && !wake.start()) wake.askToStart(R.string.wake_after_restart)
         }
+    }
+
+    override fun onShutdown() {
+        wake.assistantGone()
+        super.onShutdown()
     }
 }
 

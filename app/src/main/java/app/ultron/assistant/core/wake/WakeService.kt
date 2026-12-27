@@ -49,7 +49,7 @@ data class WakeStatus(val running: Boolean = false, val listening: Boolean = fal
 
 /** Shared between the service, the screens and the events that start it. */
 @Singleton
-class Wake @Inject constructor(@param:ApplicationContext private val context: Context) {
+class Wake @Inject constructor(@param:ApplicationContext private val context: Context, private val loop: dagger.Lazy<WakeLoop>) {
     private val file = context.getSharedPreferences("wake", Context.MODE_PRIVATE)
     val status = MutableStateFlow(WakeStatus(wokeToday = wokeToday()))
     val scores = MutableStateFlow<Map<WakePhrase, Float>>(emptyMap())
@@ -91,8 +91,18 @@ class Wake @Inject constructor(@param:ApplicationContext private val context: Co
      * keeps one of its services connected: the digital assistant, or screen control.
      */
     fun start(): Boolean {
-        if (status.value.running) return true
         if (!mayListen()) return false
+        if (quiet) {
+            val shown = withNotification
+            withNotification = false
+            loop.get().start()
+            if (shown) context.stopService(Intent(context, WakeService::class.java))
+            return true
+        }
+        return status.value.running || startService()
+    }
+
+    private fun startService(): Boolean {
         return try {
             ContextCompat.startForegroundService(context, Intent(context, WakeService::class.java))
             true
@@ -103,7 +113,55 @@ class Wake @Inject constructor(@param:ApplicationContext private val context: Co
         }
     }
 
-    fun stop() { context.stopService(Intent(context, WakeService::class.java)) }
+    fun stop() {
+        loop.get().stop()
+        context.stopService(Intent(context, WakeService::class.java))
+    }
+
+    /** Android's own service for the assistant is running. It is there to listen for a wake word, so no notification is needed. */
+    @Volatile private var assistant = false
+    /** [WakeService] is the one that listens. */
+    @Volatile internal var withNotification = false
+    /** This phone gives its assistant only silence. Asked again after every update of the phone. */
+    private var blockedHere
+        get() = file.getString("quiet_blocked", null) == Build.FINGERPRINT
+        set(value) = file.edit { if (value) putString("quiet_blocked", Build.FINGERPRINT) else remove("quiet_blocked") }
+    /** The switch to the notification is only a try, until something is heard there. */
+    private var trying = false
+    /** Nothing is heard in either way, for example because the microphone is switched off for all apps. */
+    private var deaf = false
+
+    /** Listening needs no notification now. */
+    internal val quiet get() = assistant && !blockedHere
+    val hasNotification get() = withNotification
+
+    fun assistantReady() { assistant = true }
+
+    /** The user chose another assistant. */
+    fun assistantGone() {
+        assistant = false
+        if (status.value.running && !withNotification) { loop.get().stop(); if (!startService()) askToStart(R.string.wake_stopped_by_android) }
+    }
+
+    internal fun heard() { trying = false; deaf = false }
+
+    internal fun blocked() {
+        when {
+            withNotification && trying -> { // It was not the missing notification.
+                trying = false
+                deaf = true
+                blockedHere = false
+                start()
+            }
+            !withNotification && !deaf && status.value.running -> {
+                app.ultron.assistant.core.ErrorLog.note("wake: only silence without the notification")
+                blockedHere = true
+                trying = true
+                loop.get().stop()
+                if (!startService()) { blockedHere = false; trying = false; deaf = true; start() }
+            }
+        }
+    }
 
     /** After a restart, or when Android closed the service: one tap brings it back. */
     fun askToStart(@StringRes reason: Int) {
@@ -148,54 +206,53 @@ class Wake @Inject constructor(@param:ApplicationContext private val context: Co
     }
 }
 
-/** Keeps the microphone on for the wake word. A permanent notification shows it, with Pause and Stop. */
-@AndroidEntryPoint
-class WakeService : Service() {
-    @Inject lateinit var wake: Wake
-    @Inject lateinit var listener: WakeListener
-    @Inject lateinit var settings: SettingsStore
-    @Inject lateinit var engine: ChatEngine
-    @Inject lateinit var window: WakeWindow
-    @Inject @MainScope lateinit var scope: CoroutineScope
-
+/** The listening itself. [WakeService] runs it with a notification, or Android's own assistant service without one: see [Wake.start]. */
+@Singleton
+class WakeLoop @Inject constructor(
+    @param:ApplicationContext private val context: Context, private val wake: Wake, private val listener: WakeListener, private val settings: SettingsStore,
+    private val engine: ChatEngine, private val window: WakeWindow, @param:MainScope private val scope: CoroutineScope,
+) {
     private var work: Job? = null
+    private var checking: Job? = null
     /** Set while the recognizer gets its sound from this service. */
     @Volatile private var feed: AudioFeed? = null
     @Volatile private var busyOutside = false
     @Volatile private var settingsNow: UltronSettings? = null
+    @Volatile private var silenced = false
+    private var failures = 0
 
-    override fun onBind(intent: Intent?) = null
+    val active get() = work?.isActive == true
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        when (intent?.action) {
-            STOP -> {
-                scope.launch { settings.update { it.copy(wakeOn = false) } }
-                stopSelf()
-                return START_NOT_STICKY
-            }
-            PAUSE -> wake.togglePause()
-        }
-        if (work?.isActive != true && !start()) {
-            stopSelf()
-            return START_NOT_STICKY
-        }
-        return START_STICKY
+    fun stop() {
+        checking?.cancel()
+        work?.cancel()
+        work = null
+        silenced = false
+        wake.status.value = wake.status.value.copy(running = false, listening = false, paused = null)
+        wake.pausedByUser.value = false
     }
 
-    private fun start(): Boolean {
-        try {
-            ServiceCompat.startForeground(this, ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
-        } catch (e: Exception) { // Android restarted the service in the background, where the microphone is not allowed.
-            Log.i("Ultron", "wake service not allowed: ${e.javaClass.simpleName}")
-            wake.askToStart(R.string.wake_stopped_by_android)
-            // Android closes the whole app when a service that promised a notification never shows it.
-            runCatching { ServiceCompat.startForeground(this, ID, notification(), if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) ServiceInfo.FOREGROUND_SERVICE_TYPE_SHORT_SERVICE else 0) }
-            return false
+    /**
+     * Android gives silence to an app that may not hear in the background. When no other app is recording either, it is this phone
+     * that does not let its assistant listen quietly, and then the service with the notification takes over.
+     */
+    private fun checkBlocked() {
+        checking?.cancel()
+        checking = scope.launch {
+            delay(BLOCKED_MILLIS)
+            val audio = context.getSystemService(AudioManager::class.java)
+            if (silenced && audio.mode == AudioManager.MODE_NORMAL && audio.activeRecordingConfigurations.size <= 1) microphoneBlocked()
         }
-        getSystemService(NotificationManager::class.java).cancel(Wake.ASK_ID)
+    }
+
+    // Not from inside the job that is being stopped.
+    private fun microphoneBlocked() { scope.launch { wake.blocked() } }
+
+    fun start() {
+        if (active) return
+        context.getSystemService(NotificationManager::class.java).cancel(Wake.ASK_ID)
         wake.status.value = wake.status.value.copy(running = true)
         work = scope.launch {
-            launch { wake.status.distinctUntilChangedBy { it.paused }.drop(1).collect { showNotification() } }
             launch { settings.settings.collect { settingsNow = it } }
             // Ultron talks, or listens in another way. It must not wake itself up.
             launch {
@@ -223,13 +280,13 @@ class WakeService : Service() {
                     app.ultron.assistant.core.ErrorLog.note("wake", e)
                     false
                 }
-                if (!opened) {
+                if (opened) failures = 0 else {
+                    if (++failures == 3) microphoneBlocked()
                     wake.status.value = wake.status.value.copy(paused = PauseReason.MICROPHONE, listening = false)
                     delay(5_000)
                 }
             }
         }
-        return true
     }
 
     private fun sameModels(before: UltronSettings, after: UltronSettings?) =
@@ -242,10 +299,10 @@ class WakeService : Service() {
     /** Asked many times a second, so it only looks at things that are quick to read. */
     private fun pauseReason(): PauseReason? {
         val now = settingsNow
-        val mode = getSystemService(AudioManager::class.java).mode
+        val mode = context.getSystemService(AudioManager::class.java).mode
         if (System.currentTimeMillis() - batteryCheckedAt > 30_000) {
             batteryCheckedAt = System.currentTimeMillis()
-            val manager = getSystemService(BatteryManager::class.java)
+            val manager = context.getSystemService(BatteryManager::class.java)
             charging = manager.isCharging
             battery = manager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
             Speed.battery(battery, charging)
@@ -266,7 +323,7 @@ class WakeService : Service() {
         override fun onScores(scores: Map<WakePhrase, Float>) { wake.scores.value = scores }
 
         override fun onWake(phrase: WakePhrase, feed: AudioFeed) {
-            this@WakeService.feed = feed
+            this@WakeLoop.feed = feed
             wake.countWake()
             Speed.wakeHeard()
             scope.launch { window.wake(feed) }
@@ -274,7 +331,61 @@ class WakeService : Service() {
 
         override fun onSilenced(silenced: Boolean) {
             wake.status.value = wake.status.value.copy(paused = if (silenced) PauseReason.MICROPHONE else null, listening = !silenced)
+            this@WakeLoop.silenced = silenced
+            if (silenced) checkBlocked() else { checking?.cancel(); wake.heard() }
         }
+    }
+
+    private companion object { const val BLOCKED_MILLIS = 15_000L }
+}
+
+/** Keeps the microphone on when Ultron is not the phone's assistant. Android demands a permanent notification for it, with Pause and Stop. */
+@AndroidEntryPoint
+class WakeService : Service() {
+    @Inject lateinit var wake: Wake
+    @Inject lateinit var loop: WakeLoop
+    @Inject lateinit var settings: SettingsStore
+    @Inject @MainScope lateinit var scope: CoroutineScope
+    private var notes: Job? = null
+
+    override fun onBind(intent: Intent?) = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        when (intent?.action) {
+            STOP -> {
+                scope.launch { settings.update { it.copy(wakeOn = false) } }
+                stopSelf()
+                return START_NOT_STICKY
+            }
+            PAUSE -> wake.togglePause()
+        }
+        if ((!loop.active || notes == null) && !start()) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        return START_STICKY
+    }
+
+    private fun start(): Boolean {
+        try {
+            ServiceCompat.startForeground(this, ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
+        } catch (e: Exception) { // Android restarted the service in the background, where the microphone is not allowed.
+            Log.i("Ultron", "wake service not allowed: ${e.javaClass.simpleName}")
+            wake.askToStart(R.string.wake_stopped_by_android)
+            // Android closes the whole app when a service that promised a notification never shows it.
+            runCatching { ServiceCompat.startForeground(this, ID, notification(), if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) ServiceInfo.FOREGROUND_SERVICE_TYPE_SHORT_SERVICE else 0) }
+            return false
+        }
+        if (wake.quiet) { // The assistant became ready in the meantime, and listens by itself.
+            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+            wake.start()
+            stopSelf()
+            return true
+        }
+        notes = scope.launch { wake.status.distinctUntilChangedBy { it.paused }.drop(1).collect { showNotification() } }
+        wake.withNotification = true
+        loop.start()
+        return true
     }
 
     private fun showNotification() = getSystemService(NotificationManager::class.java).notify(ID, notification())
@@ -298,9 +409,10 @@ class WakeService : Service() {
     }
 
     override fun onDestroy() {
-        work?.cancel()
-        wake.status.value = wake.status.value.copy(running = false, listening = false, paused = null)
-        wake.pausedByUser.value = false
+        notes?.cancel()
+        // When the assistant took over, the listening goes on there.
+        if (wake.withNotification) loop.stop()
+        wake.withNotification = false
         super.onDestroy()
     }
 

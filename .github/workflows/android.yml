@@ -133,20 +133,28 @@ jobs:
         if: matrix.part == 'restart'
         run: |
           PATH="$PATH:$ANDROID_HOME/platform-tools"
-          listens() { for i in $(seq 60); do if adb shell dumpsys activity services app.ultron.assistant/.core.wake.WakeService | grep -q 'isForeground=true'; then return 0; fi; sleep 2; done; return 1; }
+          service() { adb shell dumpsys activity services app.ultron.assistant/.core.wake.WakeService | grep -q 'isForeground=true'; }
+          recording() { adb shell dumpsys audio | grep 'pack:app.ultron.assistant' | grep -v 'rec start\|rec stop\|rec update'; }
+          # He hears real sound and not Android's silence, and there is no notification.
+          listens() { for i in $(seq 60); do if recording | grep -q 'not silenced' && ! service; then return 0; fi; sleep 2; done; adb shell dumpsys audio | grep -i 'record\|pack:' | tail -n 30; return 1; }
           adb root && sleep 5
           adb shell am instrument -w -e restart yes -e class app.ultron.assistant.RealAndroidTest#the_wake_word_is_switched_on app.ultron.assistant.test/androidx.test.runner.AndroidJUnitRunner | tee wake.txt
           grep -qE '^OK \([1-9]' wake.txt
           adb shell cmd role add-role-holder android.app.role.ASSISTANT app.ultron.assistant
           adb shell am start -W -n app.ultron.assistant/.MainActivity
           listens
-          adb shell input keyevent HOME && sleep 3
+          # Longer than Ultron waits before he goes back to the notification.
+          adb shell input keyevent HOME && sleep 40
+          listens
+          adb shell input keyevent SLEEP && sleep 20
+          listens
           before=$(adb shell pidof app.ultron.assistant)
           adb shell kill -9 $before && sleep 3
           listens
           after=$(adb shell pidof app.ultron.assistant)
           echo "killed $before, listening again as $after"
-          adb shell dumpsys activity services app.ultron.assistant/.core.wake.WakeService | tee wake-again.txt | grep -E 'isForeground|oreground.*types|WhileInUse' || true
+          recording | tee wake-again.txt
+          adb shell dumpsys notification | grep -c 'pkg=app.ultron.assistant.*channel=wake' | tee -a wake-again.txt || true
           [ "$before" != "$after" ]
       - name: A timer rings after a restart, before the first unlock
         if: matrix.part == 'restart'

@@ -156,6 +156,17 @@ class ChatEngineTest {
         assertEquals(3, ears.asked)
     }
 
+    @Test fun `words in the wrong language are asked for once more, and never reach the AI`() = test {
+        val said = ArrayDeque(listOf(SpeechEvent.Failed(app.ultron.assistant.core.speech.SpeechError.SAY_AGAIN, next = app.ultron.assistant.core.speech.Language.HEBREW), SpeechEvent.Final("מי היה ניוטון")))
+        ears.next = kotlinx.coroutines.flow.flow { emit(said.removeFirst()) }
+        engine.listen()
+        advanceUntilIdle()
+        assertEquals(2, ears.asked)
+        assertEquals("לא הבנתי. אפשר לומר שוב, בעברית?", speaker.said.first())
+        assertEquals(1, brain.requests.size)
+        assertEquals(listOf("מי היה ניוטון"), dao.saved.value.filter { it.fromUser }.map { it.text })
+    }
+
     @Test fun `thanks ends the conversation`() = test {
         settings.update { it.copy(followUpSeconds = 8) }
         val said = ArrayDeque(listOf("Who was Newton", "תודה"))

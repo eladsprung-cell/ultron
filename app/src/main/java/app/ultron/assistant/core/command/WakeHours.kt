@@ -13,6 +13,8 @@ internal object WakeHours {
         RegexOption.IGNORE_CASE,
     )
     private const val CLOCK = 12
+    private const val NAP = 6L
+    private val WAKE = Regex("""\bwake\b|תעיר|תעורר|להעיר""", RegexOption.IGNORE_CASE)
     /** "Every evening" is read as "every day", so its half of the day is still open. */
     private val EACH = Regex("""\b(?:every|each)\s+(morning|evening|night)\b|כל\s+(בוקר|ערב|לילה)""", RegexOption.IGNORE_CASE)
 
@@ -26,7 +28,8 @@ internal object WakeHours {
         val time = (call.arguments["time"] as? String)?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() } ?: return found
         val repeats = (call.arguments["days"] as? String).orEmpty().isNotEmpty()
         // The next hour on the clock is never more than twelve hours away, so this is another day that was named.
-        val otherDay = time > now.plusHours(CLOCK.toLong())
+        // Being woken is for a nap of a few hours, or for the next morning: "wake me at 6:30", said at ten in the morning.
+        val otherDay = time > now.plusHours(if (alarm && WAKE.containsMatchIn(said)) NAP else CLOCK.toLong())
         val each = EACH.find(said)?.let { it.groupValues[1] + it.groupValues[2] }?.lowercase().takeIf { repeats }
         if (each == null && CERTAIN.containsMatchIn(said) || !repeats && !(alarm && otherDay)) return found
         val hour = time.hour % CLOCK
@@ -43,6 +46,12 @@ internal object WakeHours {
         }
         val fixed = time.withHour(right).let { if (it <= now) it.plusDays(1) else it }
         return found.with(call.copy(arguments = call.arguments + ("time" to fixed.toString())))
+    }
+
+    /** The answer to "for what time?": "seven" is the next morning, unless that is only a nap away. */
+    fun answer(time: LocalDateTime, said: String, now: LocalDateTime): LocalDateTime {
+        if (CERTAIN.containsMatchIn(said) || time <= now.plusHours(NAP) || time.hour % CLOCK !in 4..11) return time
+        return time.withHour(time.hour % CLOCK).let { if (it <= now) it.plusDays(1) else it }
     }
 
     /** A day in the sentence. Without one, "move the meeting to 11" keeps the day of the meeting. */

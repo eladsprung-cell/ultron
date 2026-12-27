@@ -214,14 +214,15 @@ class ChatEngine @Inject constructor(
         listenJob = scope.launch {
             mutableState.update { it.copy(listening = true, heard = "", reply = if (followUp) it.reply else null, speechError = null, missingHearing = emptyList(), comingHearing = emptyList(), failed = false) }
             val current = settings.current()
-            val options = ListenOptions(current.speechLanguage, texts.screenLanguage, current.silenceSeconds, feed, waitSeconds = (if (game?.listens == true) maxOf(current.followUpSeconds, GAME_SECONDS) else current.followUpSeconds).takeIf { followUp })
+            val options = ListenOptions(current.speechLanguage, texts.screenLanguage, current.silenceSeconds, feed, waitSeconds = (if (game?.listens == true) maxOf(current.followUpSeconds, GAME_SECONDS) else current.followUpSeconds).takeIf { followUp }, mayAskAgain = confirmation == null && !followUp)
+            var again: Language? = null
             try {
                 ears.listen(options).collect { event ->
                     when (event) {
                         SpeechEvent.Ready -> if (feed != null) Speed.listeningStarted()
                         SpeechEvent.Cancelled -> stopRinging()
                         is SpeechEvent.Partial -> mutableState.update { it.copy(heard = event.text) }
-                        is SpeechEvent.Failed -> if (!followUp) mutableState.update { it.copy(speechError = event.error, missingHearing = if (models == null) emptyList() else event.missing) }
+                        is SpeechEvent.Failed -> if (event.next != null) again = event.next else if (!followUp) mutableState.update { it.copy(speechError = event.error, missingHearing = if (models == null) emptyList() else event.missing) }
                         is SpeechEvent.Final -> if (!followUp || !isGoodbye(event.text) && isForUltron(event.text)) {
                             if (feed != null) who?.listenTo(feed.heard())
                             send(if (feed == null) event.text else withoutWakeWord(event.text), spoken = true)
@@ -231,6 +232,15 @@ class ChatEngine @Inject constructor(
             } finally {
                 feed?.close()
                 mutableState.update { it.copy(listening = false, heard = "") }
+            }
+            // The recognizer hears one language at a time, and this was probably the other one.
+            again?.let { next ->
+                val ask = SayAgain.inLanguage(next)
+                mutableState.update { it.copy(reply = ask) }
+                say(ask)
+                speaker.awaitQuiet()
+                delay(ECHO_MILLIS)
+                scope.launch { listen() }
             }
         }
     }
@@ -607,6 +617,7 @@ class ChatEngine @Inject constructor(
     private fun languageOf(text: String) = Language.dominant(text) ?: texts.screenLanguage
 
     companion object {
+        private val SayAgain = LocalizedText("לא הבנתי. אפשר לומר שוב, בעברית?", "I did not get that. Can you say it again, in English?")
         private const val HIDDEN = "•••"
         private const val MAX_CONTEXT_MESSAGES = 20
         private const val MAX_CONTEXT_LETTERS = 12_000

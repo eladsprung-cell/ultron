@@ -35,7 +35,7 @@ class DictationSessionTest {
     private val scope = TestScope(UnconfinedTestDispatcher())
     private val field = FakeField()
     private val ears = FakeEars()
-    private val wake = Wake(testContext())
+    private val wake = Wake(testContext()) { error("not used") }
     private val dictation = Dictation(field, ears, SettingsStore(FakePreferences()), wake, PermissionManager(testContext()), scope).apply { blocked = { null } }
 
     private fun hear(vararg events: SpeechEvent, then: suspend FlowCollector<SpeechEvent>.() -> Unit = {}) {
