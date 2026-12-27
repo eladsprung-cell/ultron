@@ -72,6 +72,8 @@ class MathActions @Inject constructor() : ActionGroup {
         },
         action("pick_one", "בחירה בין אפשרויות", "Picks one of several options by chance", text("options", "האפשרויות", "The options, separated by commas or 'or'")) {
             val all = it.text("options").split(Regex("""\s*,\s*(?:or |או )?|\s+(?:or|and|או|לבין)\s+|\s+(?=ל?בין )|\s+ו(?=[א-ת]{2})""")).map { one -> one.trim().removePrefix("לבין ") }.filter(String::isNotBlank)
+                // "Between pizza ל-burger", with nothing else between them.
+                .let { found -> if (found.size == 1) found[0].split(Regex("""\s+ל-?(?=[א-ת]{2})""")).filter(String::isNotBlank) else found }
             if (all.size < 2) failed("בין מה למה?", "Between what and what?") else both(all.random())
         },
         action("spell_word", "איות מילה", "Spells a word letter by letter", text("word", "המילה", "The word")) { both(it.text("word").trim().split(' ').joinToString(" · ") { word -> word.uppercase().toList().joinToString(", ") }) },

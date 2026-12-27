@@ -72,8 +72,9 @@ class PhoneToolActions @Inject constructor(
             val lines = found.joinToString("\n") { one -> "${one.name}: ${one.number}" }
             ActionResult.Done(LocalizedText(lines, lines), isPrivate = true)
         },
-        action("contact_add", "איש קשר חדש", "Opens the phone's form for a new contact, already filled in. The user saves it", text("name", "שם", "Name"), text("number", "מספר", "Phone number", required = false), unlock = true) {
-            val form = Intent(ContactsContract.Intents.Insert.ACTION).setType(ContactsContract.RawContacts.CONTENT_TYPE).putExtra(ContactsContract.Intents.Insert.NAME, it.text("name"))
+        action("contact_add", "איש קשר חדש", "Opens the phone's form for a new contact, already filled in. The user saves it", text("name", "שם", "Name", required = false), text("number", "מספר", "Phone number", required = false), unlock = true) {
+            val form = Intent(ContactsContract.Intents.Insert.ACTION).setType(ContactsContract.RawContacts.CONTENT_TYPE)
+            it.textOrNull("name")?.let { name -> form.putExtra(ContactsContract.Intents.Insert.NAME, name) }
             it.textOrNull("number")?.let { number -> form.putExtra(ContactsContract.Intents.Insert.PHONE, number) }
             opened(context.launch(form), "הטופס מוכן. נשאר לשמור.", "The form is ready. Save it there.")
         },
@@ -106,7 +107,7 @@ class PhoneToolActions @Inject constructor(
             link("https://www.google.com/maps/dir/?api=1&destination=${place.latitude},${place.longitude}&travelmode=walking", "זאת הדרך לרכב.", "Here is the way to the car.")
         },
         action("open_website", "פתיחת אתר", "Opens a website by its address", text("site", "כתובת", "The address, such as ynet.co.il"), internet = true, unlock = true) {
-            val site = it.text("site").trim().lowercase().removePrefix("https://").removePrefix("http://").replace(" dot ", ".").replace(" נקודה ", ".").replace(" ", "")
+            val site = (SITES[it.text("site").trim().lowercase()] ?: it.text("site")).trim().lowercase().removePrefix("https://").removePrefix("http://").replace(" dot ", ".").replace(" נקודה ", ".").replace(" ", "")
             if (!SITE.matches(site)) return@action ActionResult.NotUnderstood(LocalizedText("זאת לא נראית כתובת של אתר.", "That does not look like the address of a website."))
             link("https://$site", "פותח את $site.", "Opening $site.")
         },
@@ -180,6 +181,10 @@ class PhoneToolActions @Inject constructor(
 
     companion object {
         const val PARKING = "חניה · Parking"
+        private val SITES = mapOf(
+            "ויינט" to "ynet.co.il", "ynet" to "ynet.co.il", "וואלה" to "walla.co.il", "מאקו" to "mako.co.il", "הארץ" to "haaretz.co.il", "כאן" to "kan.org.il", "גלובס" to "globes.co.il", "דה מרקר" to "themarker.com",
+            "ויקיפדיה" to "he.wikipedia.org", "wikipedia" to "wikipedia.org", "גוגל" to "google.com", "יוטיוב" to "youtube.com", "youtube" to "youtube.com", "google" to "google.com", "bbc" to "bbc.com", "cnn" to "cnn.com",
+        )
         private val SITE = Regex("""[\p{L}\d-]+(?:\.[\p{L}\d-]+)+(?:/[^\s]*)?""")
     }
 }

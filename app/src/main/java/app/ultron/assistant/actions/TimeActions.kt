@@ -157,15 +157,20 @@ class AlarmActions @Inject constructor(
         },
         action(
             "alarm_cancel", "כיבוי שעון מעורר", "Switches an alarm off. It stays in the list",
-            text("time", "השעה", "The alarm's time, if the user said one", required = false),
+            text("time", "השעה", "The alarm's time, or its day such as 2026-12-31, if the user said one", required = false),
             prepare = { arguments ->
+                val day = arguments.textOrNull("time")?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() }
                 val wanted = arguments.time()
-                val all = alarms()
+                val all = alarms().filter { day == null || it.time.toLocalDate() == day }
                 // "The seven o'clock alarm" can be 7 in the morning or in the evening.
                 val found = if (wanted == null) all else all.filter { it.time.minute == wanted.minute && it.time.hour % 12 == wanted.hour % 12 }
                 when (found.size) {
                     0 -> rejected("אין שעון מעורר כזה.", "There is no such alarm.")
-                    1 -> Preparation.Ready(mapOf("id" to found[0].id))
+                    // "Cancel tomorrow's alarm" must not quietly end the alarm of every other day.
+                    1 -> if (day != null && found[0].repeatDays.isNotEmpty()) Preparation.Choose(
+                        LocalizedText("השעון הזה מצלצל שוב ושוב, ואי אפשר לדלג רק על יום אחד. לכבות אותו לגמרי?", "This alarm repeats, and I cannot skip only one day. Switch it off completely?"),
+                        listOf(Choice(found[0].said(), mapOf("id" to found[0].id))),
+                    ) else Preparation.Ready(mapOf("id" to found[0].id))
                     else -> Preparation.Choose(LocalizedText("איזה שעון מעורר?", "Which alarm?"), found.map { Choice(Say.time(it.time) + if (it.label.isBlank()) "" else " · ${it.label}", mapOf("id" to it.id)) })
                 }
             },

@@ -68,10 +68,12 @@ class RoutineActions @Inject constructor(private val routines: Routines, private
                     trigger.kind in PLACES && places.find(trigger.name) == null ->
                         rejected("אני עוד לא יודע איפה זה ${trigger.name}. כשנמצאים שם, אומרים: \"תשמור את המקום הזה בשם ${trigger.name}\".", "I do not know where ${trigger.name} is yet. When you are there, say: \"Save this place as ${trigger.name}\".")
                     else -> {
-                        val moment = trigger.describe()
+                        // "Remind me to call mom when I get home" is for the next time, not for every day from now on.
+                        val once = trigger.kind != TriggerKind.TIME && routines.onlyReminds(steps) && !EVERY.containsMatchIn(arguments.text("when"))
+                        val moment = trigger.describe().let { if (once) LocalizedText("פעם אחת, ${it.hebrew}", "Once, ${it.english.replaceFirstChar(Char::lowercase)}") else it }
                         val list = steps.joinToString(", ")
                         val name = "${arguments.text("when")}: $list".take(60)
-                        Preparation.Ready(mapOf("trigger" to trigger.toJson(), "steps" to steps.joinToString("\n"), "name" to name), LocalizedText("${moment.hebrew}: $list. לשמור את השגרה?", "${moment.english}: $list. Save this routine?"))
+                        Preparation.Ready(mapOf("trigger" to trigger.copy(once = once).toJson(), "steps" to steps.joinToString("\n"), "name" to name), LocalizedText("${moment.hebrew}: $list. לשמור את השגרה?", "${moment.english}: $list. Save this routine?"))
                     }
                 }
             },
@@ -114,7 +116,10 @@ class RoutineActions @Inject constructor(private val routines: Routines, private
         }) { chosen -> places.delete(chosen.text("name")); routines.arm(); done("המקום נמחק.", "The place is deleted.") },
     )
 
-    private companion object { val PLACES = setOf(TriggerKind.ARRIVE, TriggerKind.LEAVE) }
+    private companion object {
+        val PLACES = setOf(TriggerKind.ARRIVE, TriggerKind.LEAVE)
+        val EVERY = Regex("""\b(?:every|each|whenever|always)\b|כל פעם|תמיד""", RegexOption.IGNORE_CASE)
+    }
 }
 
 class PeopleActions @Inject constructor(

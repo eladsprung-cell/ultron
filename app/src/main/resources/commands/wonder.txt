@@ -26,12 +26,16 @@ he כמה (זמן|שעות) [יש] בין {from:text} (ל|לבין ){to:text}
 he כמה (זמן|שעות) [יש] מ{from:text} עד {to:text}
 
 [time_difference]
+he (מה|כמה) (ההפרש|הפרש הזמן|ההפרש בשעות) בין {from:text} (ל|לבין ){to:text}
 en (whats|what is) the time difference between {from:text} and {to:text}
 en (whats|what is) the time difference (with|to) {from:text}
 he (מה|כמה) הפרש השעות (בין |של |מ){from:text} (ל|לבין ){to:text}
 he (מה|כמה) הפרש השעות (עם|מול) {from:text}
 
 [date_part]
+-> what=season
+he (מה|מהי) (העונה|עונת השנה) [עכשיו|היום]
+->
 -> what=month
 en (what|which) month (is it|is this|are we in) [now]
 en (whats|what is) the [current] month
@@ -127,6 +131,7 @@ he מה (ההפך|ההיפך) מ{word:text}
 he (הפך|היפך|ההפך|ההיפך) של {word:text}
 
 [animal_sound]
+he איך (עושה|עושים|נשמע|נשמעת) (ה|){animal:text}
 he מה אומר [ה]{animal:text}
 he (תעשה|תעשי) (קול של |כמו ){animal:text}
 en (what sound|what noise) does (a|an|the|) {animal:text} make

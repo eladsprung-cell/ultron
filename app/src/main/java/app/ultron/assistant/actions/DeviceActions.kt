@@ -6,6 +6,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.BatteryManager
+import android.os.PowerManager
 import android.os.Build
 import android.os.Environment
 import android.os.StatFs
@@ -22,6 +23,7 @@ import app.ultron.assistant.core.action.flag
 import app.ultron.assistant.core.action.number
 import app.ultron.assistant.core.action.text
 import app.ultron.assistant.core.permission.AppPermission
+import app.ultron.assistant.core.know.WordPlay
 import app.ultron.assistant.core.phone.PhoneSound
 import app.ultron.assistant.core.phone.Recording
 import app.ultron.assistant.core.phone.RecorderService
@@ -64,7 +66,20 @@ class DeviceActions @Inject constructor(
     override val actions: List<UltronAction> = listOf(
         action("flashlight_on", "הדלקת הפנס", "Turns the flashlight on") { if (torch.set(true)) done("הפנס דולק.", "The flashlight is on.") else TorchBusy },
         action("flashlight_off", "כיבוי הפנס", "Turns the flashlight off") { if (torch.set(false)) done("הפנס כבוי.", "The flashlight is off.") else TorchBusy },
-        action("flashlight_signal", "הבהוב בפנס", "Blinks the flashlight a few times, or the SOS sign", flag("sos", "אות SOS", "True for the SOS sign", required = false)) {
+        action("flashlight_signal", "הבהוב בפנס", "Blinks the flashlight a few times, the SOS sign, or a word in Morse code", flag("sos", "אות SOS", "True for the SOS sign", required = false), text("text", "מילה", "A short word to blink in Morse code", required = false)) {
+            val word = it.textOrNull("text")
+            if (word != null) {
+                val signs = WordPlay.morse(word)?.takeIf { _ -> word.length <= 12 } ?: return@action failed("במורס אפשר להבהב מילה קצרה, רק אותיות ומספרים.", "In Morse code I can blink a short word, only letters and digits.")
+                var shown = true
+                try {
+                    for (sign in signs) when (sign) {
+                        ' ' -> delay(400)
+                        '/' -> delay(600)
+                        else -> { shown = torch.set(true) && shown; delay(if (sign == '.') 200 else 600); torch.set(false); delay(200) }
+                    }
+                } finally { torch.set(false) }
+                return@action if (shown) done("הבהבתי $word במורס: $signs", "I blinked $word in Morse code: $signs") else TorchBusy
+            }
             // SOS in Morse: three short, three long, three short.
             val lights = if (it.values["sos"] == true) listOf(200L, 200L, 200L, 600L, 600L, 600L, 200L, 200L, 200L) else List(5) { 250L }
             var worked = true
@@ -156,6 +171,15 @@ class StatusActions @Inject constructor(@param:ApplicationContext private val co
             val level = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
             if (battery.isCharging) done("יש $level אחוז סוללה, והטלפון נטען.", "The battery is at $level percent and charging.")
             else done("יש $level אחוז סוללה.", "The battery is at $level percent.")
+        },
+        action("battery_time_left", "עוד כמה זמן הסוללה תחזיק", "How long the battery should still last, as Android estimates it") {
+            val power = context.getSystemService(PowerManager::class.java)
+            val left = power.batteryDischargePrediction
+            when {
+                context.getSystemService(BatteryManager::class.java).isCharging -> done("הטלפון בטעינה עכשיו.", "The phone is charging now.")
+                left == null || left.isZero || left.isNegative -> done("הטלפון עוד לא יודע להעריך. כדאי לשאול שוב מאוחר יותר.", "The phone cannot estimate it yet. Ask again later.")
+                else -> Say.duration(left.seconds / 60 * 60).let { said -> done("לפי ההערכה של הטלפון, הסוללה תחזיק עוד ${said.hebrew} בערך.", "The phone estimates that the battery will last about ${said.english} more.") }
+            }
         },
         action("current_time", "מה השעה", "Tells the time") { Say.time(LocalDateTime.now()).let { done("השעה $it.", "It is $it.") } },
         action("current_date", "מה התאריך", "Tells the day and the date") {

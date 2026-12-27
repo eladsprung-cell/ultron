@@ -30,6 +30,8 @@ he כמה (זה|הם) {percent:number} (אחוז|אחוזים|%) (מתוך |מ|�
 he {percent:number} (אחוז|אחוזים|%) (מתוך |מ|של ){amount:number}
 
 [discount_price]
+he (מה|מה זה) {percent:number} (אחוז|אחוזים|%) הנחה על {price:number}
+he הנחה של {percent:number} (אחוז|אחוזים|%) על {price:number}
 en (whats|what is|how much is) {price:number} (with|after) [a] {percent:number} (percent|%) (off|discount)
 en {percent:number} (percent|%) off {price:number}
 en how much is {percent:number} (percent|%) off {price:number}
@@ -50,6 +52,8 @@ he (תחלק|תחלקי|חלק|חלקי) [חשבון של] {amount:number} [שק
 he כמה כל אחד משלם על {amount:number} [שקל|שקלים] בין {people:number} [אנשים]
 
 [tip_amount]
+he [כמה זה|כמה יוצא] {percent:number} (אחוז|אחוזים|%) טיפ על {amount:number}
+he טיפ של {percent:number} (אחוז|אחוזים|%) על {amount:number}
 he כמה טיפ (להשאיר|לתת|לשים) על [חשבון של] {amount:number} (שקל|שקלים|שח|ש״ח)
 en (whats|what is|how much is|) (the|a|) tip (on|for) {amount:number} (dollars|shekels|euros|)
 en how much [should i] tip [on|for] {amount:number} (dollars|shekels|euros)
@@ -94,6 +98,7 @@ en (pick|choose|think of|give me|say) a [random] number
 he (תבחר|תבחרי|תגיד|תגידי|תן לי|תני לי|תגריל|תגרילי) מספר [אקראי]
 
 [pick_one]
+he (תבחר|תבחרי|בחר|בחרי|תחליט|תחליטי) (בשבילי|במקומי) בין {options:text}
 -> options=השחקן הראשון או השחקן השני
 he (מי מתחיל|מי ראשון|מי מתחילה)
 -> options=the first player or the second player
@@ -174,6 +179,9 @@ he איזה יום [יהיה] מחר
 he איזה יום [יהיה] מחרתיים
 
 [weekday_of]
+he (באיזה|איזה) יום נולדתי אם נולדתי ב{date:when}
+he (באיזה|איזה) יום נולד מי שנולד ב{date:when}
+en (what|which) day was i born if i was born on {date:when}
 he איזה יום (יהיה ה|יהיה ב|היה ה|היה ב|נופל ה){date:when}
 en (what|which) day (will|was) {date:when} [be]
 en when is {date:when}
@@ -289,6 +297,7 @@ he (האם|) הירח מלא [היום|הלילה]
 he איך הירח נראה [היום|הלילה]
 
 [contact_number]
+he (תמצא|תמצאי|מצא|מצאי) [לי] [את] (המספר|מספר הטלפון|הטלפון) של {contact:name}
 en (whats|what is|tell me|show me|find) {contact:name} [phone] number
 en (whats|what is|tell me|show me|find) the [phone] number (of|for) {contact:name}
 en do i have the [phone] number (of|for) {contact:name}
@@ -297,6 +306,9 @@ he (<show>|<search>) [לי] [את] (המספר|מספר הטלפון|הטלפו�
 he יש לי [את] (המספר|הטלפון|מספר הטלפון) של {contact:name}
 
 [contact_add]
+en (add|create|new|save) [a|the] [new] (contact|contacts)
+he (תוסיף|תוסיפי|הוסף|הוסיפי|תיצור|תיצרי|צור|צרי|תשמור|תשמרי) [לי] איש קשר [חדש]
+he איש קשר חדש
 en (add|create|save|new) [a] [new] contact [called|named] {name:name}
 en save {name:name} (as a contact|to my contacts|in my contacts)
 en (add|create|save) [a] [new] contact {name:name} [with] number {number:number}
@@ -332,6 +344,10 @@ he (מה|מהי) (הכתובת שלי|המיקום שלי|הכתובת כאן|ה
 he באיזה (רחוב|מקום) אני [נמצא|נמצאת]
 
 [share_location]
+en (send|share|give) {_who:name} my location
+en (share|send) my location (with|to) {_who:text}
+he (תשתף|תשתפי|שתף|שתפי|תשלח|תשלחי|שלח|שלחי) [את] (מיקום|המיקום|המיקום שלי|מיקום שלי) [שלי]
+he (תשתף|תשתפי|שתף|שתפי|תשלח|תשלחי|שלח|שלחי) [את] (מיקום|המיקום|המיקום שלי) (עם |ל){_who:text}
 en share (my location|where i am)
 en send (my location|where i am)
 en (share|send) a link to (my location|where i am)
@@ -378,6 +394,7 @@ he (קח אותי|קחי אותי|תיקח אותי|תיקחי אותי|תחזי
 he (תמצא|תמצאי|מצא|מצאי) [לי] את (הרכב|האוטו) [שלי]
 
 [open_website]
+he <open> [לי] [את] (האתר|אתר) של {site:text}
 en (open|go to|visit|show me) the (website|site|web page) {site:text}
 en (browse|surf) to {site:text}
 he <open> [לי] [את] האתר {site:text}
@@ -432,6 +449,7 @@ he (<open>|<show>) [לי] [את] (לוח העוצמות|כל העוצמות|עו
 he איפה משנים [את] (העוצמות|כל העוצמות)
 
 [battery_charge_time]
+
 en (is the phone|is my phone) (almost|nearly) charged
 en (when|how long until) (will the battery|will the phone|the battery|the phone) (be full|is full|be charged|is charged)
 en how long (left|) (to charge|until its charged|until charged)
@@ -896,6 +914,7 @@ he (אל תקלל|אל תקללי|תפסיק לקלל|תפסיקי לקלל|בל
 
 # After the smart home: "תנגן בסלון" is a speaker there.
 [music_search]
+en (play|put on) (some|a bit of|a little) {query:text}
 he (תנגן|תנגני|נגן|נגני|תשמיע|תשמיעי) [לי] [את] {query:text}
 
 [memory_remember]

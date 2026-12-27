@@ -1,6 +1,12 @@
 # Apps, navigation, screen, clipboard, calls and phone status.
 
 [open_app]
+-> app=gallery
+en (show me|open|show) my [last|latest|recent] (photo|photos|pictures|gallery)
+-> app=גלריה
+he (תראה לי|תראי לי|תפתח|תפתחי) את התמונות [שלי|האחרונות|מאתמול|מהיום]
+he (תראה לי|תראי לי) את התמונה האחרונה [שצילמתי]
+->
 he (כנס|כנסי|היכנס|היכנסי) ל{app:name}
 en (open|launch|start|run|go to) [the] {app:name} [app]
 he (תפתח|תפתחי|תפתחו|פתח|פתחי|לפתוח) [לי] [את] {app:name}
@@ -322,6 +328,16 @@ he (תראה|תראי|הצג|הציגי) [לי] [את] (הפקודות|כל הפ
 he (עזרה|איך אתה יכול לעזור|איך את יכולה לעזור|במה אתה יכול לעזור|במה את יכולה לעזור)
 he (תעזור|תעזרי) לי
 
+[battery_time_left]
+en how long (will|does|is) (the|my) battery [going to] (last|hold)
+en how long (will|does) (the|my) phone last
+en (how much|how long|whats the) battery (time|life) [is|do i have] [left|remaining]
+en (will|can) (the|my) battery (last|make it) (the day|until tonight|until evening|all day)
+he (עוד |ל|)כמה זמן (הסוללה|הבטרייה|הטלפון) (תחזיק|יחזיק|מחזיקה|תספיק)
+he (עוד |ל|)כמה זמן (תחזיק|תספיק|מספיקה) (הסוללה|הבטרייה)
+he [האם] (הסוללה|הבטרייה) תספיק [לי] (עד הערב|להיום|עד סוף היום)
+he מתי (הסוללה|הבטרייה) (תיגמר|תגמר|נגמרת)
+
 [battery_status]
 he כמה [אחוז|אחוזי] (סוללה|בטרייה)
 en (how much|whats my|what is my|whats the|what is the|check|check the|check my) battery [level|percentage|do i have|is left|left|do i have left]
@@ -432,6 +448,9 @@ he [אולטרון] (תשלח|תשלחי|שלח|שלחי) [את זה|את ההו
 he [אולטרון] (תלחץ|תלחצי) על (שלח|שליחה)
 
 [flashlight_signal]
+en (blink|flash|signal) {text:text} in morse [code] [with the (flashlight|torch)]
+en (blink|flash|signal) {text:text} with the (flashlight|torch)
+he (תהבהב|תהבהבי|תאותת|תאותתי) {text:text} (במורס|בפנס|עם הפנס|במורס בפנס|בפנס במורס|במורס עם הפנס)
 -> sos=true
 en [flash|blink|signal] sos [with the (flashlight|torch)]
 en (flash|blink|signal) (an|the) sos [signal]

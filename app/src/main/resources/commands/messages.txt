@@ -33,12 +33,14 @@ he <read> [לי] [את] ההודעה האחרונה
 en read [me] [the|my] (last|latest|newest) message
 
 [message_reply]
+en (reply|answer|respond) {message:text} to {contact:name}
 he (תענה|תעני|ענה|עני|תשיב|תשיבי|להשיב|לענות) (לו|לה|להם) ש{message:text}
 en (reply|answer|respond) [with] {message:text}
 en (reply|answer|respond) to {contact:name} (that|saying|with) {message:text}
 en (reply|answer|respond) to {contact:name} {message:text}
 he (תענה|תעני|ענה|עני|תשיב|תשיבי|להשיב|לענות) [לו|לה|להם] {message:text}
 he (תענה|תעני|ענה|עני|תשיב|תשיבי|להשיב|לענות) ל{contact:name} ש{message:text}
+he (תענה|תעני|ענה|עני|תשיב|תשיבי) ל{contact:name} (|עם |:){message:text}
 
 [notifications_dismiss]
 he (תנקה|תנקי|נקה|נקי) התראות

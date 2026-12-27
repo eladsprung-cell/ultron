@@ -122,6 +122,15 @@ class Routines @Inject constructor(
     /** Enabled routines for something that just happened. */
     suspend fun waitingFor(kind: TriggerKind, fits: (Trigger) -> Boolean = { true }) = dao.allNow().filter { it.enabled && it.on.kind == kind && fits(it.on) }
 
+    /** Its moment came. What was only for once is gone afterwards. */
+    suspend fun happened(routine: Routine) {
+        run(routine)
+        if (routine.id >= 0 && routine.on.once) delete(routine.id)
+    }
+
+    /** "Remind me to call mom", without a time: only something else can say when. */
+    fun onlyReminds(steps: List<String>) = steps.isNotEmpty() && steps.all { line -> commands.parse(line).let { calls -> calls.isNotEmpty() && calls.all { it.isOpenReminder } } }
+
     /** Runs every step, also when one of them fails. What needs a yes is only prepared, and waits for the user. */
     suspend fun run(routine: Routine, speak: Boolean = true): RoutineRun {
         val lines = mutableListOf<String>()
@@ -131,7 +140,9 @@ class Routines @Inject constructor(
             val language = Language.dominant(line) ?: texts.screenLanguage
             val calls = commands.think { parse(line) }
             if (calls.isEmpty()) { ok = false; lines += "$line: ${NotClear.inLanguage(language)}" }
-            for (call in calls) {
+            for (said in calls) {
+                // The moment of the routine is the time of the reminder.
+                val call = if (said.isOpenReminder) ActionCall(said.id, said.arguments + ("time" to localNow().plusSeconds(2).withNano(0).toString())).also { it.said = said.said } else said
                 val result = if (ASK_FIRST.containsMatchIn(call.id)) null else if (NOT_IN_ROUTINES.containsMatchIn(call.id)) ActionResult.Failed(NotHere) else attempt(actions, call)
                 if (result == null || result is ActionResult.ConfirmationRequired || result is ActionResult.ChoiceRequired || result is ActionResult.UnlockRequired) {
                     hardware.tell(routine, Waiting.inLanguage(language) + " " + call.said, ask = call.said)
@@ -143,7 +154,7 @@ class Routines @Inject constructor(
                 val private = result is ActionResult.Done && result.isPrivate
                 if (result !is ActionResult.Done) ok = false
                 lines += if (private) call.said else text
-                if (speak && !(private && (actions.isLocked() || actions.kids))) speaker.say(text)
+                if (speak && call === said && !(private && (actions.isLocked() || actions.kids))) speaker.say(text)
             }
         }
         val run = RoutineRun(routine = routine.id, at = now.millis(), ok = ok, text = lines.joinToString("\n"))

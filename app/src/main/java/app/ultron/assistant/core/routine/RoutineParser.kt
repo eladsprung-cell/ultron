@@ -9,7 +9,27 @@ object RoutineParser {
     /** These have repeating days of their own. "Remind me every day" is a reminder and not a routine. */
     private val OWN_DAYS = setOf("alarm_set", "reminder_set", "calendar_add", "timer_start")
 
+    private val ASKED = Regex("""^(?:(?:hey |ok |please |ultron,? |אולטרון,? |בבקשה )*)((?:remind me|(?:תזכיר|תזכירי|הזכר|הזכירי) לי)) (.+?)[.!]?$""", RegexOption.IGNORE_CASE)
+    private val SOON = Regex("""\b(?:as soon as|the next time|next time|once)(?= i )""", RegexOption.IGNORE_CASE)
+
+    /** "Remind me to call mom when I get home" and "remind me when I get home to call mom": the moment is not a time but something that happens. */
+    private fun reminder(text: String): ActionCall? {
+        val (asked, said) = ASKED.find(text.trim())?.destructured ?: return null
+        val what = SOON.replace(said, "when")
+        val tokens = tokenize(what)
+        fun begins(word: String) = word in setOf("when", "whenever", "every", "each") || word.startsWith("כש") || word == "כאשר" || word == "כל"
+        fun moment(from: Int, to: Int) = Trigger.read(tokens.subList(from, to).map { it.word })?.takeIf { it.kind != TriggerKind.TIME }
+        fun made(moment: String, rest: String) = ActionCall("routine_create", mapOf("when" to moment.trim(' ', ','), "commands" to "$asked ${rest.trim(' ', ',')}")).also { it.said = text }
+        if (tokens.isNotEmpty() && begins(tokens[0].word)) for (cut in 2 until tokens.size) {
+            val rest = what.substring(tokens[cut].start)
+            if ((rest.startsWith("to ", true) || rest.startsWith("that ", true) || rest.startsWith("about ", true) || rest.startsWith("ל")) && moment(0, cut) != null) return made(what.substring(0, tokens[cut - 1].end), rest)
+        }
+        for (cut in tokens.size - 2 downTo 1) if (begins(tokens[cut].word) && moment(cut, tokens.size) != null) return made(what.substring(tokens[cut].start), what.substring(0, tokens[cut - 1].end))
+        return null
+    }
+
     fun parse(text: String, understand: (String) -> List<ActionCall>): ActionCall? {
+        reminder(text)?.let { return it }
         val tokens = tokenize(text)
         if (tokens.size < 3 || understand(text).singleOrNull()?.id in OWN_DAYS) return null
         fun words(from: Int, to: Int) = tokens.subList(from, to).map { it.word }

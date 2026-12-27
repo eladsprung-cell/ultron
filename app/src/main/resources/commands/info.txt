@@ -47,6 +47,7 @@ he (מה|איך) [יהיה] (מזג האוויר|מזג אוויר) בסוף ה�
 en (whats|what is|how is|hows|what will) the weather [be] [like] (this|on the|at the) weekend
 
 [news]
+en [the] news headlines [please]
 he מה החדשות [היום]
 he (ספר|ספרי|תספר|תספרי) לי [מה] [ה]חדשות
 en (whats|what is) (new|in the news|happening) [today]
@@ -89,6 +90,8 @@ he (מה התוצאה|מה התוצאות|תוצאות|תוצאה) [של] {query
 he איך {query:text} (שיחקה|שיחקו|סיימה|סיימו)
 
 [web_search]
+en open google and (search for|search|look up|look for|find) {query:text}
+he (תפתח|תפתחי|פתח|פתחי) [את] גוגל ו(תחפש|תחפשי|חפש|חפשי) {query:text}
 en (search|look up) [the web|online|the internet|google] for {query:text}
 en google {query:text}
 en search {query:text} (on|in|with) google
@@ -96,6 +99,7 @@ he <find> [לי] [את] {query:text} (בגוגל|באינטרנט|ברשת)
 he <find> [לי] (בגוגל|באינטרנט|ברשת) [את] {query:text}
 
 [navigate]
+en (drive|get|bring) me to {place:text}
 en (navigate|drive|take me|directions|get directions) to {place:text}
 he <go> ל{place:text}
 he <go> אל {place:text}
@@ -105,6 +109,8 @@ en how do i get to {place:text}
 he (סע|סעי|תיסע|תיסעי|נוסעים) הביתה
 
 [travel_time]
+en how long (to get to|to|until i get to|will it take to get to) {place:text}
+en how far is it to {place:text}
 en how long (does it take|will it take|is the drive|to drive) to [get to] {place:text}
 en (travel time|driving time) to {place:text}
 en (hows|how is) the traffic to {place:text}

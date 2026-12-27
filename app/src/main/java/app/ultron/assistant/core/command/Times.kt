@@ -24,7 +24,7 @@ private val TODAY_PARTS = table(
     "tonight|this evening|הערב" to Part.EVENING, "הלילה" to Part.NIGHT,
 )
 private val DAYS_AHEAD = table(
-    "today|היום" to 0L, "tomorrow|מחר" to 1L, "day after tomorrow|מחרתיים" to 2L,
+    "today|todays|היום" to 0L, "tomorrow|tomorrows|מחר" to 1L, "day after tomorrow|מחרתיים" to 2L,
 )
 private val WEEKDAYS = table(
     "sunday|יום ראשון|ראשון|יום א" to DayOfWeek.SUNDAY, "monday|יום שני|יום ב" to DayOfWeek.MONDAY,
