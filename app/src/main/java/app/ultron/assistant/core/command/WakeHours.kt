@@ -20,7 +20,7 @@ internal object WakeHours {
 
     fun fix(found: Grammar.Match, text: String, now: LocalDateTime): Grammar.Match {
         val call = found.call
-        if (call.id == "calendar_move" || call.id == "calendar_add" || call.id == "alarm_change") return one(found, text)
+        if (call.id == "calendar_move" || call.id == "calendar_add" || call.id == "alarm_change") return one(found, text, now)
         val alarm = call.id == "alarm_set"
         if (!alarm && call.id != "reminder_set") return found
         // The words of a reminder say nothing about its hour: "remind me every day at 8 to say good night".
@@ -65,7 +65,7 @@ internal object WakeHours {
     private val DINNER = Regex("""\bdinner\b|ארוחת ערב""", RegexOption.IGNORE_CASE)
 
     /** Nobody has a meeting at five in the morning, or moves an alarm to the evening without saying so. */
-    private fun one(found: Grammar.Match, text: String): Grammar.Match {
+    private fun one(found: Grammar.Match, text: String, now: LocalDateTime): Grammar.Match {
         val call = found.call
         val name = if (call.id == "alarm_change") "to" else "time"
         val time = (call.arguments[name] as? String)?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() } ?: return found
@@ -80,7 +80,8 @@ internal object WakeHours {
             call.id == "calendar_move" && !DAY.containsMatchIn(said) -> if (hour == 0) CLOCK else hour
             else -> time.hour
         }
-        val fixed = time.withHour(right)
+        // "Move my alarm to 8", said at ten: eight in the morning is tomorrow.
+        val fixed = time.withHour(right).let { if (call.id == "alarm_change" && it <= now) it.plusDays(1) else it }
         val value = if (call.id == "calendar_move" && !DAY.containsMatchIn(said)) "%02d:%02d".format(java.util.Locale.ROOT, fixed.hour, fixed.minute) else fixed.toString()
         return if (value == call.arguments[name]) found else found.with(call.copy(arguments = call.arguments + (name to value)))
     }

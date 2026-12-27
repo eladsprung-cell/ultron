@@ -280,13 +280,13 @@ fun parseDays(words: List<String>): List<DayOfWeek>? {
     val text = words.joinToString(" ")
     return when (text) {
         "every day", "daily", "once a day", "each day", "כל יום", "יומי", "פעם ביום" -> DayOfWeek.entries
-        "every day except saturday", "every day but saturday", "every day except shabbat", "כל יום חוץ משבת", "כל יום חוץ מיום שבת" -> DayOfWeek.entries - DayOfWeek.SATURDAY
+        "every day except saturday", "every day but saturday", "every day except shabbat", "כל יום חוץ משבת", "כל יום חוץ מיום שבת", "לכל יום חוץ משבת", "כל הימים חוץ משבת" -> DayOfWeek.entries - DayOfWeek.SATURDAY
         "every day except friday and saturday", "every day except the weekend", "כל יום חוץ משישי שבת", "כל יום חוץ משישי ושבת", "כל יום חוץ מסוף שבוע" -> WORK_WEEK
         "every day except sunday", "every day but sunday", "כל יום חוץ מראשון", "כל יום חוץ מיום ראשון" -> DayOfWeek.entries - DayOfWeek.SUNDAY
         "every day except friday", "every day but friday", "כל יום חוץ משישי", "כל יום חוץ מיום שישי" -> DayOfWeek.entries - DayOfWeek.FRIDAY
         "every morning", "every evening", "every night", "כל בוקר", "כל ערב", "כל לילה" -> DayOfWeek.entries
         "weekdays", "on weekdays", "every weekday" -> WORK_WEEK_EN
-        "בימי חול", "ימי חול", "בימים א עד ה", "ימים א עד ה", "בימי השבוע" -> WORK_WEEK
+        "בימי חול", "ימי חול", "כל יום חול", "לכל יום חול", "כל יום עבודה", "בימי עבודה", "ימי עבודה", "באמצע השבוע", "בימים א עד ה", "ימים א עד ה", "בימי השבוע" -> WORK_WEEK
         "weekends", "on weekends", "every weekend", "כל סוף שבוע", "בסופי שבוע" -> listOf(DayOfWeek.FRIDAY, DayOfWeek.SATURDAY)
         else -> {
             val rest = words.dropWhile { it in setOf("every", "on", "כל", "לכל", "בכל", "בימי", "בימים", "לימי", "לימים", "ימי", "ימים") }

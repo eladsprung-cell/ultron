@@ -27,6 +27,8 @@ class MusicActions @Inject constructor(private val players: Players) : ActionGro
     override val actions = listOf(
         key("music_play", "המשך נגינה", "Continues the music", MusicKey.PLAY, LocalizedText("מנגן.", "Playing.")),
         key("music_pause", "עצירת המוזיקה", "Pauses the music", MusicKey.PAUSE, LocalizedText("עצרתי את המוזיקה.", "Paused.")),
+        // Android may already have paused the song while Ultron listens, so this never claims that something was playing.
+        action("stop_now", "עצירה", "Stops what is playing on the phone, after a single word such as stop") { players.press(MusicKey.PAUSE); done("בסדר.", "All right.") },
         key("music_next", "השיר הבא", "Skips to the next song", MusicKey.NEXT, LocalizedText("השיר הבא.", "Next song.")),
         key("music_previous", "השיר הקודם", "Goes back to the previous song", MusicKey.PREVIOUS, LocalizedText("השיר הקודם.", "Previous song.")),
         action("music_restart", "השיר מההתחלה", "Plays the song again from its beginning", permissions = needed) { if (players.seek(0)) done("מההתחלה.", "From the beginning.") else cannot },

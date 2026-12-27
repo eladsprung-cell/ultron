@@ -167,3 +167,9 @@ reminder_set: תזכיר לי לקחת כדור כל יום בשמונה | תז�
 sun_times: מתי השקיעה מחר | when is sunset tomorrow
 date_after: איזה תאריך יהיה בעוד שבוע
 open_settings: תגדיל את הגופן | make the text bigger
+stop_now: stop | תעצור | מספיק
+device_info: מה גרסת האנדרואיד | מה הדגם של הטלפון
+connection_status: איזה וויפיי אני מחובר | am i online
+parking_find: איפה החניתי
+parking_save: אני חונה פה
+alarm_set: תעיר אותי כל יום חול בשש וחצי

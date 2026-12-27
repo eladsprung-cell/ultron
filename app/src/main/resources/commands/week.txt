@@ -128,3 +128,47 @@ en (tell|text|message) my boyfriend [that] {message:text}
 -> contact=my boss
 en (tell|text|message) my boss [that] {message:text}
 ->
+
+[stop_now]
+en (stop|stop it|enough|thats enough|that is enough)
+he (עצור|עצרי|תעצור|תעצרי|תפסיק|תפסיקי|הפסק|הפסיקי|מספיק|סטופ|תפסיק עם זה|תפסיקי עם זה)
+
+[device_info]
+en (what|which) (version of android|android) (do i have|am i on|is on my phone)
+he (מה|איזו|איזה) [היא] (גרסת האנדרואיד|גרסת אנדרואיד|גירסת האנדרואיד|גרסת האנדרואיד שלי)
+he (מה|איזה) [הוא] (הדגם|דגם) (של הטלפון|של המכשיר|הטלפון) [שלי]
+
+[connection_status]
+en (what|which) (wifi|wi fi|network) am i (on|connected to)
+en am i (online|connected|connected to the internet|on wifi)
+he (לאיזה|לאיזו|איזה|איזו) (וויפיי|ווייפיי|wifi|רשת) אני (מחובר|מחוברת) [עכשיו]
+he (האם|) אני (מחובר|מחוברת) (לאינטרנט|לוויפיי|לרשת)
+
+[parking_find]
+he איפה (החניתי|חונה הרכב|חונה האוטו|השארתי את הרכב|השארתי את האוטו)
+
+[parking_save]
+he אני חונה (פה|כאן)
+he (החניתי|חניתי) [את הרכב|את האוטו] (פה|כאן)
+en im parked here
+
+[maps_search]
+en [the] (nearest|closest) {place:text}
+en take me to the (nearest|closest) {place:text}
+he (קח|קחי|תיקח|תיקחי) אותי (לתחנת הדלק|לתחנת דלק) [הקרובה|הכי קרובה]
+
+[train_next]
+en [the] [next] train to {to:text}
+en [the] [next] train from {from:text} to {to:text}
+he [ה]רכבת [הבאה] ל{to:text}
+he [ה]רכבת [הבאה] מ{from:text} ל{to:text}
+he (מתי|באיזו שעה) [יש] [ה]רכבת [הבאה] ל{to:text}
+
+[news]
+en (whats|what is) (the news|new) (about|on|with) {topic:text}
+he חדשות ב(נושא|תחום) [ה]{topic:text}
+
+[call_answer]
+en answer
+he (תענה|תעני|ענה|עני)
+
