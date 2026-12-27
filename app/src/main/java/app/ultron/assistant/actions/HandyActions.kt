@@ -12,6 +12,7 @@ import app.ultron.assistant.core.action.number
 import app.ultron.assistant.core.action.text
 import app.ultron.assistant.core.command.saidTime
 import app.ultron.assistant.core.handy.Dates
+import app.ultron.assistant.core.handy.Portions
 import app.ultron.assistant.core.handy.Sums
 import app.ultron.assistant.core.handy.Units
 import app.ultron.assistant.core.info.InfoTexts
@@ -127,6 +128,14 @@ class DateActions @Inject constructor(private val now: Now, private val info: In
             val week = today().get(IsoFields.WEEK_OF_WEEK_BASED_YEAR); done("שבוע $week, לפי הספירה הבינלאומית שמתחילה ביום שני.", "Week $week, by the international count that starts on Monday.")
         },
         action("hebrew_date", "התאריך העברי", "Today's date in the Hebrew calendar") { Dates.hebrew(today()).let { done("${it.hebrew}. התאריך העברי מתחלף בשקיעה.", "${it.english}. The Hebrew date changes at sunset.") } },
+        action("torah_portion", "פרשת השבוע", "The weekly Torah portion, by the order of Israel", number("weeks", "בעוד כמה שבועות", "0 is this week, 1 is next week", required = false)) {
+            val from = today().plusWeeks((it.numberOrNull("weeks") ?: 0.0).toLong().coerceIn(0, 60))
+            val shabbat = from.with(java.time.temporal.TemporalAdjusters.nextOrSame(java.time.DayOfWeek.SATURDAY)); val at = full(shabbat)
+            val portion = Portions.of(shabbat)
+            if (portion != null) return@action done("פרשת ${portion.hebrew}, ${at.hebrew}. לפי סדר הקריאה בישראל.", "${portion.english}, ${at.english}. By the order of reading in Israel.")
+            val next = generateSequence(shabbat) { day -> day.plusWeeks(1) }.firstNotNullOf(Portions::of)
+            done("השבת הזו היא חג עם קריאה משלה. הפרשה הבאה: ${next.hebrew}.", "This Shabbat is a holiday with its own reading. The next portion is ${next.english}.")
+        },
         action("jewish_holiday", "מתי החג", "When a Jewish holiday is, or which one is next", text("name", "שם החג", "The holiday. Leave out for the next one", required = false)) {
             val wanted = it.textOrNull("name")
             val (name, day) = (if (wanted == null) Dates.nextHoliday(today()) else Dates.holiday(wanted, today())) ?: return@action failed("אני לא מכיר את החג הזה.", "I do not know that holiday.")

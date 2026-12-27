@@ -267,3 +267,8 @@ parking_note: אני חניתי בקומה שלוש | i parked on level 3 | הר
 list_read: מה יש לי לקנות
 alarm_list: באיזו שעה השעון שלי
 weather: מה הסיכוי לגשם | what's the chance of rain tomorrow
+list_add: put bread on the list
+pick_one: מי יתחיל דני או יוסי | who goes first dan or joe
+team_split: split us into teams dan joe ron gal
+timer_start: set a timer for the pasta 9 minutes
+torah_portion: מה פרשת השבוע | איזה פרשה השבוע | what's this week's parasha | מה הפרשה בשבוע הבא

@@ -23,6 +23,13 @@ class HandyTest {
     private val now = LocalDateTime.of(2026, 12, 22, 10, 0)
     private fun ids(text: String) = engine.parse(text, now).map { it.id }
 
+    @Test fun `the weekly portion is right for 22 years`() {
+        val expected = javaClass.classLoader!!.getResource("portions.txt")!!.readText().trim().lines()
+        val wrong = expected.mapNotNull { line -> val (day, name) = line.split(' ', limit = 2); (Portions.of(LocalDate.parse(day))?.english ?: "-").takeIf { it != name }?.let { "$line, but was $it" } }
+        assertTrue("${wrong.size}: " + wrong.take(12).joinToString("\n"), wrong.isEmpty()); assertTrue(expected.size > 1_100)
+        assertEquals("ויחי", Portions.of(LocalDate.of(2026, 12, 22))?.hebrew)
+    }
+
     @Test fun `sums are exact in both languages`() {
         mapOf(
             "15 times 7" to "105", "15 כפול 7" to "105", "2 + 3 * 4" to "14", "(2 + 3) * 4" to "20", "2^10" to "1024", "100 חלקי 8" to "12.5", "0.1 + 0.2" to "0.3",
