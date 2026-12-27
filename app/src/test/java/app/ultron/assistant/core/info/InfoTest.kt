@@ -72,6 +72,17 @@ class InfoTest {
             "daily":{"time":["2026-12-23","2026-12-24"],"weather_code":[61,0],"temperature_2m_max":[17.4,19.0],"temperature_2m_min":[10.5,9.6],"precipitation_probability_max":[$rain,5]}}"""
     }
 
+    @Test fun `an alert before an event is counted from the calendar`() = runTest {
+        val first = registry.run("event_alert", mapOf("seconds" to 600.0))
+        assertTrue(first.english(), "15:50" in first.english() && "רופא שיניים" in first.english() && (first as ActionResult.Done).isPrivate)
+        val gym = registry.run("event_alert", mapOf("seconds" to 3600.0, "event" to "gym", "kind" to "alarm")).english()
+        assertTrue(gym, "alarm" in gym && "Gym" in gym)
+        assertEquals(1, scheduler.allNow().count { it.kind == app.ultron.assistant.core.schedule.Kind.ALARM }); assertEquals(2, scheduler.allNow().size)
+        val late = registry.run("event_alert", mapOf("seconds" to 86_000.0)); assertTrue(late.english(), late is ActionResult.Failed && "passed" in late.english())
+        assertTrue(registry.run("event_alert", mapOf("seconds" to 600.0, "event" to "wedding")).english().startsWith("I found no")); assertEquals("nothing more was set", 2, scheduler.allNow().size)
+        registry.run("event_alert", mapOf("seconds" to 900.0, "event" to "תור לרופא", "note" to "לצאת")); assertEquals("לצאת", scheduler.allNow().single { it.local.endsWith("15:45") }.label)
+    }
+
     @Test fun `weather names its source and time, and hides the exact place`() = runTest {
         weatherPages()
         assertEquals("It is 14 degrees in Haifa now and feels like 11. Today: rain, 11 to 17 degrees, 70 percent chance of rain.\nSource: Open-Meteo.com, updated today at 7:30.", registry.run("weather", mapOf("city" to "Haifa")).english())

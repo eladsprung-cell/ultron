@@ -31,6 +31,7 @@ class Summarizer @Inject constructor(private val brain: Brain) {
 
 /** The most telling sentences of a text, chosen on the phone by counting its words. They are quoted and never rewritten. */
 object KeySentences {
+    val NOTE = app.ultron.assistant.core.action.LocalizedText("המשפטים העיקריים, כפי שהטלפון בחר בלי Gemini:", "The main sentences, picked by the phone without Gemini:")
     private val END = Regex("""(?<=[.!?…])\s+|\n+""")
     private val WORD = Regex("""[\p{L}\p{N}]+""")
 

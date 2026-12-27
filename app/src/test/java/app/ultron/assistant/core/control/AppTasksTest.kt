@@ -116,6 +116,13 @@ class AppTasksTest {
         }
     }
 
+    @Test fun `without Gemini the phone sums up the screen by itself`() = runTest {
+        val phone = PretendPhone(mapOf("a" to view("com.some.news", "The city opened a new train station near the old harbor on Monday.", "Trains leave the new station every ten minutes until midnight.", "*Menu")), at = "a")
+        tasks(phone); brain.ready = false; brain.requests.clear()
+        val said = registry.run("screen_summary") as ActionResult.Done
+        assertTrue(said.message!!.english, "without Gemini" in said.message!!.english && "new train station" in said.message!!.english); assertTrue(said.isPrivate); assertTrue(brain.requests.isEmpty())
+    }
+
     @Test fun `a plain OK asks when the window is about deleting or paying`() {
         val window = view("com.some.app", "Delete all photos?", "*OK", "*Later")
         assertTrue(Safety.tap(window, window.items[1], "me") is Verdict.Ask)

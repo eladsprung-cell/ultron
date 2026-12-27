@@ -20,6 +20,7 @@ import app.ultron.assistant.core.calendar.wholeDay
 import app.ultron.assistant.core.command.saidTime
 import app.ultron.assistant.core.info.InfoTexts
 import app.ultron.assistant.core.permission.AppPermission
+import app.ultron.assistant.core.schedule.Kind
 import app.ultron.assistant.core.schedule.Scheduler
 import app.ultron.assistant.core.speech.Say
 import java.time.LocalDateTime
@@ -56,6 +57,8 @@ class CalendarActions @Inject constructor(private val box: CalendarBox, private 
     }
 
     private val WITH = Regex("""^(?:with|about|of|at|on|של|עם|על)\s+|['’]s$""", RegexOption.IGNORE_CASE)
+
+    private val COMMON = setOf("the", "with", "and", "for", "meeting", "appointment", "event", "פגישה", "אירוע", "ישיבה", "תור", "של", "עם")
 
     /** "My next meeting", "my 3 pm meeting" and "tomorrow's meeting": no title, but a time. */
     private fun byTime(said: String, coming: List<CalendarEvent>, now: LocalDateTime): List<CalendarEvent> {
@@ -105,6 +108,36 @@ class CalendarActions @Inject constructor(private val box: CalendarBox, private 
             val now = scheduler.localNow()
             val next = box.between(now, now.plusDays(60)).filter { !it.allDay && it.start > now }.minByOrNull { it.start } ?: return@action done("אין אירועים ב-60 הימים הקרובים.", "There are no events in the next 60 days.")
             moment(next.start).let { ActionResult.Done(LocalizedText("${next.title}, ${it.hebrew}.", "${next.title}, ${it.english}."), isPrivate = true) }
+        },
+        action(
+            "event_alert", "תזכורת או שעון לפני אירוע", "Sets a reminder or an alarm some time before an event of the calendar",
+            number("seconds", "כמה שניות לפני", "How many seconds before the event starts"), text("event", "שם האירוע", "A word from its name or its time, such as tomorrow. Leave out for the next event", required = false),
+            text("kind", "סוג", "reminder or alarm", required = false), text("note", "מה להזכיר", "What to remind of, when it is not the event itself", required = false), text("start", "שעת ההתחלה", "Filled in by Ultron", required = false),
+            permissions = needed + AppPermission.EXACT_ALARMS, unlock = true,
+            prepare = prepare@{ arguments ->
+                val now = scheduler.localNow()
+                val name = arguments.textOrNull("event") ?: "next"
+                val coming = box.between(now, now.plusDays(90)).filter { !it.allDay && it.start > now }.sortedBy { it.start }
+                val bare = WITH.replace(name, "")
+                // The nearest one: "the gym" is this week's, not all of them.
+                val found = coming.filter { it.title.contains(name, ignoreCase = true) }.ifEmpty { byTime(name, coming, now) }
+                    .ifEmpty { if (bare.isBlank() || bare == name) emptyList() else coming.filter { it.title.contains(bare, ignoreCase = true) }.ifEmpty { byTime(bare, coming, now) } }
+                    // "התור לרופא" is written "רופא שיניים" in the calendar.
+                    .ifEmpty { val words = bare.lowercase().split(' ').flatMap { listOf(it, it.trimStart('ל', 'ב', 'ה')) }.filter { it.length > 2 && it !in COMMON }; coming.filter { event -> event.title.lowercase().split(' ').any { it in words } } }.firstOrNull()
+                    ?: return@prepare if (name == "next") rejected("אין אירועים קרובים ביומן.", "There are no coming events in the calendar.")
+                    else rejected("לא מצאתי \"$name\" ביומן ב-90 הימים הקרובים. אפשר לומר באיזו שעה להזכיר.", "I found no \"$name\" in the calendar in the next 90 days. You can say at what time to remind you.")
+                Preparation.Ready(arguments.values + mapOf("event" to found.title, "start" to found.start.toString()))
+            },
+        ) { arguments ->
+            val start = LocalDateTime.parse(arguments.text("start"))
+            val title = arguments.text("event"); val alarm = arguments.textOrNull("kind") == "alarm"
+            val planned = scheduler.plan(if (alarm) Kind.ALARM else Kind.REMINDER, start.minusSeconds(arguments.number("seconds").toLong()), label = arguments.textOrNull("note") ?: title)
+            val at = moment(start)
+            if (planned == null) return@action failed("האירוע מתחיל ${at.hebrew}, אז השעה הזו כבר עברה.", "The event starts ${at.english}, so that time has already passed.")
+            val ring = moment(planned.time)
+            val said = if (alarm) LocalizedText("השעון המעורר יצלצל ${ring.hebrew}. \"$title\" מתחיל ${at.hebrew}.", "The alarm will ring ${ring.english}. \"$title\" starts ${at.english}.")
+            else LocalizedText("אזכיר ${ring.hebrew}. \"$title\" מתחיל ${at.hebrew}.", "I will remind you ${ring.english}. \"$title\" starts ${at.english}.")
+            ActionResult.Done(said, isPrivate = true)
         },
         action("calendar_find", "מתי האירוע", "Finds when an event is", event, permissions = needed, unlock = true) { arguments ->
             val now = scheduler.localNow()

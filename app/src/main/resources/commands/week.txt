@@ -845,3 +845,38 @@ he (התאריך העברי|התאריך העברי היום|תאריך עברי
 en (mute|silence|turn off) [the|my] (ringtone|ringer)
 he (תשתיק|תשתיקי|השתק|השתיקי|תכבה|תכבי) [את] (הצלצול|הצלצולים)
 ->
+
+[event_alert]
+-> event=next
+en remind me {seconds:duration} before [the|my] [next] (meeting|appointment|event)
+en remind me (about|of) [the|my] [next] (meeting|appointment|event) {seconds:duration} (before|in advance|ahead)
+he (תזכיר|תזכירי|הזכר|הזכירי) לי {seconds:duration} לפני (הפגישה|האירוע|הישיבה|התור) [הבאה|הבא|שלי]
+he (תזכיר|תזכירי|הזכר|הזכירי) לי (על|את) (הפגישה|האירוע|הישיבה|התור) [הבאה|הבא|שלי] {seconds:duration} (לפני|מראש)
+en remind me to {note:text} {seconds:duration} before [the|my] [next] (meeting|appointment|event)
+he (תזכיר|תזכירי|הזכר|הזכירי) לי {note:text} {seconds:duration} לפני (הפגישה|האירוע|הישיבה|התור) [הבאה|הבא|שלי]
+-> event=next, kind=alarm
+en wake me [up] {seconds:duration} before [the|my] [next] (meeting|appointment|event)
+he (תעיר|תעירי|להעיר) אותי {seconds:duration} לפני (הפגישה|האירוע|הישיבה|התור) [הבאה|הבא|שלי]
+->
+en remind me {seconds:duration} before [the|my] {event:text}
+en remind me (about|of) [the|my] {event:text} {seconds:duration} (before|in advance|ahead)
+he (תזכיר|תזכירי|הזכר|הזכירי) לי {seconds:duration} (לפני ה|לפני ){event:text}
+-> kind=alarm
+en wake me [up] {seconds:duration} before [the|my] {event:text}
+he (תעיר|תעירי|להעיר) אותי {seconds:duration} (לפני ה|לפני ){event:text}
+
+[wake_pause]
+-> minutes=60
+he (אל תקשיב|אל תקשיבי) [לי] (שעה|בשעה הקרובה)
+en (dont|do not) listen [to me] for (an|one) hour
+en (turn off|pause) [the] (wake word|hey ultron) for (an|one) hour
+->
+he (אל תקשיב|אל תקשיבי) [לי] {minutes:number} דקות
+en (turn off|pause) [the] (wake word|hey ultron) for {minutes:number} minutes
+
+[memory_list]
+->
+en (show|read) [me] my notes
+en what are my notes
+he (מה|מהם) (הפתקים|ההערות) שלי
+he (תראה|תראי|תקריא|תקריאי) לי את (הפתקים|ההערות) שלי
