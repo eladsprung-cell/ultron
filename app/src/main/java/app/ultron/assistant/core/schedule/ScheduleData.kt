@@ -51,6 +51,9 @@ fun nextTime(time: LocalDateTime, days: Set<DayOfWeek>, now: LocalDateTime): Loc
     return (0L..7L).map { first.plusDays(it) }.first { it > now && it.dayOfWeek in days }
 }
 
+/** True when the user asked to leave out the next time of a repeating alarm. Then [Scheduled.local] is a later one. */
+fun Scheduled.skips(now: LocalDateTime): Boolean = repeatDays.isNotEmpty() && nextTime(time, repeatDays, now)?.let { it < time } == true
+
 fun LocalDateTime.toMillis(zone: ZoneId = ZoneId.systemDefault()) = atZone(zone).toInstant().toEpochMilli()
 
 @Dao

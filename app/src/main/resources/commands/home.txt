@@ -16,6 +16,10 @@ en (turn|switch) [the] {device:name} off
 he <off> [לי] [את] {device:name}
 
 [home_power_minutes]
+en (turn on|switch on) [the] {device:name} for {seconds:duration}
+en (turn|switch) [the] {device:name} on for {seconds:duration}
+he <on> [לי] [את] {device:name} (ל|למשך ){seconds:duration}
+->
 en (turn on|switch on) [the] {device:name} for {minutes:number} minutes
 he <on> [לי] [את] {device:name} (ל|למשך ){minutes:number} דקות
 

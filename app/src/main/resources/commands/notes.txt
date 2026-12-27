@@ -2,6 +2,10 @@
 let write = (תרשום|תרשמי|רשום|רשמי|תכתוב|תכתבי|כתוב|כתבי)
 
 [note_add]
+en note to self {text:text}
+en (take|make|write) a note (that|saying) {text:text}
+he <write> [לי] הערה {text:text}
+->
 en (note|write down|save) (an|this|the|my) (idea|thought) (for|about) {topic:name} (that|saying) {text:text}
 en (note|write down|save) (an|this|the|my) (idea|thought) {text:text}
 en new idea {text:text}

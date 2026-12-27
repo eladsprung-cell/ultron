@@ -2,6 +2,9 @@
 
 [list_add]
 -> list=shopping
+en (add|put) {item:text} (to|on|in) (the|my) list
+->
+-> list=shopping
 en (shopping|grocery) list add {item:text}
 he (תוסיף|תוסיפי|תוסיפו|הוסף|הוסיפי|להוסיף|תרשום|תרשמי|רשום|רשמי|תכניס|תכניסי|תכתוב|תכתבי|כתוב|כתבי) [לי] {item:text} (לרשימה|ברשימה|לרשימה שלי)
 he (תוסיף|תוסיפי|תוסיפו|הוסף|הוסיפי|להוסיף|תרשום|תרשמי|רשום|רשמי|תכניס|תכניסי|תכתוב|תכתבי|כתוב|כתבי) [לי] לרשימה {item:text}
@@ -27,6 +30,10 @@ en (add|put) {item:text} (to|on|in) [the|my] list {list:name}
 he (תוסיף|תוסיפי|תוסיפו|הוסף|הוסיפי|להוסיף|תרשום|תרשמי|רשום|רשמי|תכניס|תכניסי) {item:text} (לרשימת|לרשימה|לרשימה של|לרשימה בשם) {list:name}
 
 [list_read]
+-> list=shopping
+en (whats|what is) on (the|my) list
+en (show|show me|read|read me|open) (the|my) list
+->
 -> list=shopping
 en [the|my] (shopping|grocery) list
 he (רשימת קניות|רשימת הקניות)

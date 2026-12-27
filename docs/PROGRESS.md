@@ -734,7 +734,7 @@ On 2026-12-26, on the computer: the 561 tests of the phone app (2 skipped) and t
 
 ## Third round of tests, while the phone test is open
 
-On 2026-12-26, on the computer: 588 tests, 0 failed, 2 skipped, and lint passed. Nothing here was tried on a phone.
+On 2026-12-26, on the computer: 590 tests, 0 failed, 2 skipped, and lint passed. Nothing here was tried on a phone.
 
 - **A recorded wake word** was woken by doors and music, as the built-in one was before 1.6.2. It now also learns from 27 minutes of room sounds: about nine times fewer false wakes. Later that day a small network was added: again five times fewer from loud sounds and eight times fewer from speech, with the same misses (`docs/WAKE_WORD.md`). The app's code gives the same numbers as the script that measured it.
 - **Plan my day:** an hour before 8:00 or an end after 22:00 was not respected. "Run at 7" became 8:00.
@@ -746,7 +746,9 @@ On 2026-12-26, on the computer: 588 tests, 0 failed, 2 skipped, and lint passed.
 - **"Remind me to call mom when I get home"** did not work, and in the other order Ultron only asked "when should I remind you?" at the door. Now the reminder comes there, once, and is then removed ("every time I get home" keeps it). Works for places, charging and Bluetooth, and needs the location "all the time" for places.
 - **A survey of 220 ordinary sentences** found words that were taken into a name: "weather in Tel Aviv tomorrow" looked for the city "Tel Aviv tomorrow", "call mom on speaker" for a person "mom on speaker" (now it calls on the loudspeaker), and "cancel tomorrow's alarm" found nothing. An alarm that repeats is not ended by "tomorrow's alarm" without a question.
 - **Calls on WhatsApp** (asked for on 2026-12-27), voice and video: "call Dani on WhatsApp", "video call Dani". **Not tested with WhatsApp itself.** It uses the call entry that WhatsApp writes in the phone's contacts, which WhatsApp does not document, so an update of WhatsApp can break it. Only people with such an entry can be called, no groups. Always asks first, on an unlocked phone.
-- **Still not possible:** skipping one day of an alarm that repeats.
+- **Skipping one day of an alarm** ("skip tomorrow's alarm", "don't wake me up tomorrow"). The other days stay. The list of alarms shows it, and switching the alarm off and on brings the day back. **Limited:** only the next time that the alarm rings can be skipped, not a day further away.
+- **"Call back" and "redial"** use the phone's own call list, only with phone history on. They ask first, and the name never goes to the AI. **"Open the WhatsApp chat with Dani"** only opens it. Neither was tested on a phone.
+- **A second survey, of 160 other sentences**, found more wrong meanings, now fixed: "call back mom" looked for a person "back mom", "change your voice" and "turn the volume down to 20" went to the smart lights, "add 3 tomatoes to the list" to a list called "the", and "turn on the boiler for half an hour" in Hebrew to a device with the time in its name. Also new: reminders of one day, "is there milk on my list", "how far is Haifa", "note to self", "how many cups in a liter".
 - **Help:** topics of two words, such as "free time", were never found.
 - New tests: `PlansAndFilesTest`, `FixWritingTest`, and events from a screenshot in `GeneralTest`, with an order hidden in the picture.
 - Drafts for 2.0.0: `release/notes/2.0.0.md` and two privacy lines in `release/INSTALL.md`.

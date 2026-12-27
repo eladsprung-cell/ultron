@@ -5,6 +5,10 @@ let off = (תכבה|תכבי|כבה|כבי|תבטל|תבטלי|בטל|בטלי|�
 
 [shabbat_times]
 -> part=start
+en when is <sabbath> [this week]
+he מתי [ה]שבת [השבוע]
+->
+-> part=start
 en (when|what time) (is|does|will) <sabbath> (start|begin|starts|begins|come in) [this week|today]
 en (when is|what time is) (candle lighting|candlelighting) [this week|today]
 en (when|what time) does <sabbath> (start|begin) in {city:name}

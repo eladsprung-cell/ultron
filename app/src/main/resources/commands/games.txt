@@ -44,6 +44,11 @@ en (end|stop|quit|finish) [the|this] game
 he (סיים|סיימי|תסיים|תסיימי|תפסיק|תפסיקי|עצור|עצרי) את המשחק
 
 [games_open]
+en (lets|let us) play (a game|something)
+en i want to play [a game]
+he (בוא|בואי) נשחק [משחק|משהו]
+he (אני רוצה|רוצה|בא לי) לשחק [משחק|משהו]
+->
 en (open|show) [me] [the] games [screen]
 en what games do you (have|know)
 en which games do you (have|know)

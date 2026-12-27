@@ -18,6 +18,9 @@ he (תחשב|תחשבי|חשב|חשבי) [לי] {expression:text}
 he (תפתור|תפתרי|פתור|פתרי) [לי] [את] התרגיל {expression:text}
 
 [unit_convert]
+-> amount=1
+en how many {to:text} (are|are there|) in (a|an|one) {from:text}
+->
 en how many {to:text} (are|are there) in {amount:number} {from:text}
 en convert the units {amount:number} {from:text} to {to:text}
 he כמה {to:text} (יש|נכנסים) ב{amount:number} {from:text}
@@ -46,6 +49,9 @@ he (תחלק|תחלקי|חלק|חלקי) [חשבון של] {amount:number} [שק
 he כמה כל אחד משלם על {amount:number} [שקל|שקלים] בין {people:number} [אנשים]
 
 [tip_amount]
+en (add|put) [a|an] {percent:number} (percent|%) tip (to|on) {amount:number}
+en {percent:number} (percent|%) tip on {amount:number}
+->
 en how much [should i] tip [on|for] {amount:number}
 en (whats|what is) the tip (on|for) {amount:number}
 en (calculate|work out) [a|the] {percent:number} (percent|%) tip (on|for) {amount:number}
@@ -413,6 +419,8 @@ he (<open>|<show>) [לי] [את] (כל האפליקציות|מגירת האפל�
 he איפה כל האפליקציות
 
 [screen_read]
+en read [me] (what is|whats) on (my|the) screen [aloud|out loud]
+->
 en read this (page|article|text) [aloud|out loud|to me]
 he (תקריא|תקריאי|הקרא|הקריאי) [לי] את (הכתבה|העמוד|הטקסט) [הזה|הזאת]
 en read (the screen|this screen|whats on the screen|what is on the screen) [aloud|out loud|to me]
@@ -592,6 +600,9 @@ he (מעכשיו|תמיד) (תנווט|תנווטי|נווט|נווטי) עם (�
 he (תשתמש|תשתמשי) ב(גוגל מפות|גוגל מפס|google maps) לניווט
 
 [update_check]
+en update ultron
+he (תעדכן|תעדכני) את (עצמך|אולטרון)
+->
 en (check for|is there|are there) (an update|updates|a new version|any updates) [of ultron|for ultron|to ultron]
 en update yourself
 he (יש|האם יש) (גרסה חדשה|עדכון|עדכון חדש) [של אולטרון|לאולטרון]
@@ -692,6 +703,12 @@ en (clear|delete|remove) [the|all] (completed|finished|done) tasks
 he <delete> [את] המשימות (שבוצעו|שסיימתי|שהושלמו|שסומנו)
 
 [list_find]
+-> list=shopping
+en is there [any] {item:name} on (my|the) [shopping] list
+en is {item:name} on (my|the) list
+he (האם|) יש {item:name} (ברשימה|ברשימת הקניות)
+he (האם|) {item:name} (נמצא|נמצאת|מופיע|מופיעה) ברשימה
+->
 -> list=shopping
 en is {item:name} on (my|the) shopping list
 en do i have {item:name} on (my|the) shopping list

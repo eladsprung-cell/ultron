@@ -5,6 +5,8 @@ data class Token(val word: String, val start: Int, val end: Int)
 
 private val WORD = Regex("""[ap]\.m\b\.?|[\p{L}\p{M}'’‘"״׳]+|\d+(?:[.:,/]\d+)*|%""", RegexOption.IGNORE_CASE)
 private val DROPPED = Regex("""[\p{M}'’‘"״׳]""")
+/** "Thursday's alarm" is about Thursday. "Thursdays" stays, because it is every Thursday. */
+private val OF_DAY = Regex("""^((?:sun|mon|tues|wednes|thurs|fri|satur)day)['’]s$""")
 internal const val PREFIXES = "בלהומשכ"
 
 internal fun String.isHebrew() = isNotEmpty() && this[0] in 'א'..'ת'
@@ -19,7 +21,7 @@ fun tokenize(text: String): List<Token> {
         val word = when (match.value.lowercase().take(3)) {
             "a.m" -> "am"
             "p.m" -> "pm"
-            else -> match.value.lowercase().replace(DROPPED, "")
+            else -> match.value.lowercase().replace(OF_DAY, "$1").replace(DROPPED, "")
         }
         if (word.isEmpty()) continue
         val last = tokens.lastOrNull()

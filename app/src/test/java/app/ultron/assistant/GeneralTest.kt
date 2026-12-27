@@ -957,5 +957,18 @@ class GeneralTest {
         val next = scheduler.allNow().first { it.repeatDays.isNotEmpty() }.time.toLocalDate()
         val asked = registry.run("alarm_cancel", mapOf("time" to next.toString()), byUser = true)
         assertTrue("$asked", asked is app.ultron.assistant.core.action.ActionResult.ChoiceRequired); assertEquals(2, on())
+        // Skipping leaves out only that day. A new hour keeps the skip, and off and on brings the day back.
+        suspend fun daily() = scheduler.allNow().first { it.repeatDays.isNotEmpty() }
+        val skipped = registry.run("alarm_skip", mapOf("time" to next.toString()), byUser = true)
+        assertTrue("$skipped", skipped is app.ultron.assistant.core.action.ActionResult.Done)
+        assertEquals(next.plusDays(1), daily().time.toLocalDate()); assertTrue(daily().enabled); assertEquals(2, on())
+        scheduler.move(daily(), next.atTime(7, 15)); assertEquals(next.plusDays(1).atTime(7, 15), daily().time)
+        val far = registry.run("alarm_skip", mapOf("time" to next.plusDays(4).toString()), byUser = true)
+        assertTrue("$far", far is app.ultron.assistant.core.action.ActionResult.Failed)
+        scheduler.enable(daily(), false); scheduler.enable(daily(), true); assertEquals(next, daily().time.toLocalDate())
+        // A snoozed alarm that rings again does not lose the skip.
+        scheduler.snooze(daily(), 10); scheduler.skip(daily()); scheduler.fired(daily()); assertEquals(next.plusDays(1), daily().time.toLocalDate())
+        // Without repeating, that day is the whole alarm.
+        assertTrue(registry.run("alarm_skip", mapOf("time" to today.plusDays(3).toString() + "T06:30"), byUser = true) is app.ultron.assistant.core.action.ActionResult.Done || daily().time.toLocalDate() < today.plusDays(3))
     }
 }

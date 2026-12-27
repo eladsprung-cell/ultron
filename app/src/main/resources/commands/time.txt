@@ -170,6 +170,13 @@ he (תוסיף|תוסיפי|תשים|תשימי|תקבע|תקבעי|תיצור|�
 he תזכורת {time:time} {text:text}
 
 [reminder_list]
+en (show|show me|what are|read|read me) my reminders (for|on) {day:when}
+en what reminders do i have (for|on) {day:when}
+en what reminders do i have {day:when}
+he (אילו|איזה|מה) תזכורות יש לי (ל|ב){day:when}
+he (אילו|איזה|מה) תזכורות יש לי {day:when}
+he (מה|תראה לי|תראי לי) (התזכורות שלי|התזכורות) (ל|של |ב){day:when}
+->
 he (תראה|תראי|הצג|הציגי) [לי] תזכורות
 en (show|show me|list|read|read me|what are|open|check) [the|my] reminders
 en do i have any reminders
@@ -187,3 +194,14 @@ he (תבטל|תבטלי|בטל|בטלי|תמחק|תמחקי|מחק|מחקי|תס
 [reminder_cancel_all]
 en (cancel|delete|remove|clear) (all|all the|all my) reminders
 he (תבטל|תבטלי|בטל|בטלי|תמחק|תמחקי|מחק|מחקי) את כל התזכורות
+
+[alarm_skip]
+en skip [the|my] [next] alarm
+en skip [the|my] {time:when} alarm
+en skip [the|my] alarm (for|on|of) {time:when}
+en (dont|do not) wake me [up] {time:when}
+en no alarm {time:when}
+he (תדלג|תדלגי|דלג|דלגי) על (השעון המעורר|השעון|ההשכמה) [הבא|הבאה]
+he (תדלג|תדלגי|דלג|דלגי) על (השעון המעורר|השעון|ההשכמה) (של |ב){time:when}
+he (אל תעיר|אל תעירי) אותי {time:when}
+he בלי (שעון מעורר|השכמה) {time:when}

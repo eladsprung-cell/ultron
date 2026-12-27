@@ -1,5 +1,10 @@
 package app.ultron.assistant.actions
 
+import app.ultron.assistant.core.settings.SettingsStore
+import app.ultron.assistant.core.messages.chatLink
+import app.ultron.assistant.core.messages.ChatApp
+import app.ultron.assistant.core.calls.CallKind
+import app.ultron.assistant.core.calls.CallHistory
 import app.ultron.assistant.core.phone.findWhatsApp
 import app.ultron.assistant.core.phone.AppCall
 import android.provider.ContactsContract
@@ -243,7 +248,19 @@ class CallActions @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val contacts: Contacts,
     private val deviceState: app.ultron.assistant.core.action.DeviceState,
+    private val history: CallHistory? = null,
+    private val settings: SettingsStore? = null,
 ) : ActionGroup {
+    private suspend fun lastCall(arguments: Arguments): Preparation {
+        if (settings?.current()?.phoneHistory != true) return rejected("כדי לדעת מי התקשר צריך להפעיל את היסטוריית הטלפון: הגדרות > תוספות חכמות.", "To know who called, turn on phone history: Settings > Smart extras.")
+        val out = arguments.textOrNull("direction") == "out"
+        val call = history?.since(0)?.firstOrNull { (it.kind == CallKind.OUT) == out } ?: return rejected("לא מצאתי שיחה כזו ברשימת השיחות של הטלפון.", "I found no such call in the phone's list.")
+        if (call.number.none(Char::isDigit)) return rejected("השיחה האחרונה הייתה ממספר חסוי, אז אי אפשר לחזור אליה.", "The last call came from a hidden number, so it cannot be called back.")
+        val end = call.number.filter(Char::isDigit).takeLast(9)
+        val name = call.name ?: (if (deviceState.isGranted(AppPermission.CONTACTS)) contacts.all().firstOrNull { it.number.filter(Char::isDigit).takeLast(9) == end }?.name else null) ?: call.number
+        return Preparation.Ready(mapOf("contact" to name, "number" to call.number), LocalizedText("להתקשר אל $name?", "Call $name?"))
+    }
+
     private suspend fun choose(arguments: Arguments): Preparation {
         val wanted = arguments.text("contact")
         val loud = arguments.values["speaker"] == true
@@ -271,7 +288,7 @@ class CallActions @Inject constructor(
 
     private suspend fun chooseWhatsApp(arguments: Arguments): Preparation {
         val wanted = arguments.text("contact"); val video = arguments.values["video"] == true
-        fun values(one: AppCall) = mapOf<String, Any>("contact" to one.name, "row" to one.row, "type" to one.type, "app" to one.app)
+        fun values(one: AppCall) = mapOf<String, Any>("contact" to one.name, "row" to one.row, "type" to one.type, "app" to one.app, "phone" to one.number)
         fun question(name: String) = if (video) LocalizedText("להתחיל שיחת וידאו עם $name בוואטסאפ?", "Video call $name on WhatsApp?") else LocalizedText("להתקשר אל $name בוואטסאפ?", "Call $name on WhatsApp?")
         val found = contacts.findWhatsApp(wanted, video)
         return when {
@@ -301,6 +318,23 @@ class CallActions @Inject constructor(
             val name = chosen.text("contact")
             if (started) done("מתקשר אל $name בוואטסאפ.", "Calling $name on WhatsApp.")
             else failed("וואטסאפ לא קיבל את הבקשה, אז לא התקשרתי. אפשר לומר \"תתקשר ל$name\" לשיחה רגילה.", "WhatsApp did not accept this, so I did not call. You can say \"call $name\" for a normal call.")
+        },
+        action(
+            "call_back", "חיוג לשיחה האחרונה", "Calls back the last person who called, or calls the last dialed number again",
+            text("direction", "לאן", "in for the last person who called, out for the last number the user dialed", required = false),
+            permissions = setOf(AppPermission.PHONE, AppPermission.CALL_LOG), unlock = true, confirm = true, prepare = ::lastCall,
+        ) {
+            // Who called is private, so the AI does not hear the name.
+            dial(context, it.text("contact"), it.text("number")).let { done -> if (done is ActionResult.Done) done.copy(isPrivate = true) else done }
+        },
+        action(
+            "whatsapp_chat", "פתיחת צ'אט בוואטסאפ", "Opens the WhatsApp chat with a contact. Sends nothing", text("contact", "שם", "A contact's name"),
+            permissions = setOf(AppPermission.CONTACTS), unlock = true, prepare = { arguments ->
+                when (val found = chooseWhatsApp(arguments)) { is Preparation.Choose -> found.copy(question = LocalizedText("איזה צ'אט לפתוח?", "Which chat should I open?")); else -> found }
+            },
+        ) {
+            val name = it.text("contact")
+            if (context.launch(chatLink(ChatApp.WHATSAPP, it.text("phone"), null).setPackage(it.text("app")))) done("זה הצ'אט עם $name.", "Here is the chat with $name.") else NotOpened
         },
         action("find_phone", "איפה הטלפון", "Rings loudly, vibrates and flashes until stopped, so the user can find the phone") {
             RingService.find(context)

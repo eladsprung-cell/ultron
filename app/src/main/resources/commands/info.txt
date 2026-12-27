@@ -77,6 +77,10 @@ he <go> אל {place:text}
 he איך (מגיעים|אני מגיע|אני מגיעה|להגיע) ל{place:text}
 
 [travel_time]
+en how far [away] is {place:text}
+en (is there|hows the|how is the) traffic (to|on the way to) {place:text}
+he (כמה רחוק|מה המרחק) (ל|עד |אל ){place:text}
+->
 en how long (does it take|will it take|is the drive|to drive) to [get to] {place:text}
 en (travel time|driving time) to {place:text}
 en (hows|how is) the traffic to {place:text}
@@ -129,6 +133,8 @@ he <put> [את] {title:text} (ביומן|ליומן) {time:when}
 he <put> [את] {title:text} {time:when} (ביומן|ליומן)
 
 [calendar_move]
+he (תזיז|תזיזי|הזז|הזיזי|תעביר|תעבירי) את (הפגישה|האירוע) {event:text} ל{time:time}
+->
 en (move|reschedule) [the|my] (meeting|event|appointment) {event:text} to {time:time}
 he (תזיז|תזיזי|הזז|הזיזי|תעביר|תעבירי) את (הפגישה|האירוע) {event:text} {time:time}
 

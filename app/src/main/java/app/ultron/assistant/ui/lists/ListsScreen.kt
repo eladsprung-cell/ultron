@@ -1,5 +1,7 @@
 package app.ultron.assistant.ui.lists
 
+import app.ultron.assistant.core.action.LocalizedText
+import app.ultron.assistant.core.schedule.skips
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -159,6 +161,7 @@ private fun Alarms(alarms: List<Scheduled>, viewModel: ListsViewModel) {
                     val days = alarm.repeatDays
                     val hint = if (days.isEmpty()) Say.moment(alarm.time, LocalDate.now()) else Say.days(days)
                     if (alarm.enabled || days.isNotEmpty()) Hint(hint.inLanguage(screenLanguage()))
+                    if (alarm.enabled && alarm.skips(java.time.LocalDateTime.now())) Hint(LocalizedText("מדלג. הפעם הבאה: ${Say.moment(alarm.time, LocalDate.now()).hebrew}", "Skipping. Next: ${Say.moment(alarm.time, LocalDate.now()).english}").inLanguage(screenLanguage()))
                 }
                 Switch(alarm.enabled, { viewModel.enable(alarm, it) })
                 IconButton({ viewModel.delete(alarm) }) { Icon(painterResource(R.drawable.ic_delete), stringResource(R.string.delete)) }

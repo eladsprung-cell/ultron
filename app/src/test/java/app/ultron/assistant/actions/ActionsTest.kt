@@ -101,6 +101,28 @@ class ActionsTest {
         assertNull(lastIntent())
     }
 
+    @Test fun `calling back asks first, and only with phone history on`() = runTest {
+        fun call(name: String?, number: String, kind: app.ultron.assistant.core.calls.CallKind, at: Long) = app.ultron.assistant.core.calls.PastCall(name, number, kind, at, 0)
+        val history = app.ultron.assistant.FakeCallHistory(listOf(call(null, "+972503333333", app.ultron.assistant.core.calls.CallKind.MISSED, 5), call("Noa", "050-9", app.ultron.assistant.core.calls.CallKind.OUT, 9)))
+        val settings = SettingsStore(FakePreferences())
+        val back = registry(CallActions(testContext(), people, device, history, settings))
+        assertTrue(back.run("call_back", emptyMap()).english().contains("phone history"))
+        settings.update { it.copy(phoneHistory = true) }
+        val asked = back.run("call_back", emptyMap()) as ActionResult.ConfirmationRequired
+        assertEquals("Call אמא?", asked.pending.question.english); assertNull(lastIntent())
+        assertTrue("who called stays off the AI", (back.confirm(asked.pending) as ActionResult.Done).isPrivate); assertEquals("tel", lastIntent()!!.scheme)
+        assertEquals("Call Noa?", (back.run("call_back", mapOf("direction" to "out")) as ActionResult.ConfirmationRequired).pending.question.english)
+        history.calls = listOf(call(null, "", app.ultron.assistant.core.calls.CallKind.IN, 20))
+        assertTrue(back.run("call_back", emptyMap()).english().contains("hidden number"))
+    }
+
+    @Test fun `a WhatsApp chat opens without sending`() = runTest {
+        people.onWhatsApp = listOf(app.ultron.assistant.core.phone.AppCall("אמא", "972503333333", 7, "vnd.android.cursor.item/vnd.com.whatsapp.voip.call", "com.whatsapp"))
+        assertTrue(calls.run("whatsapp_chat", mapOf("contact" to "אמא")) is ActionResult.Done)
+        val intent = lastIntent()!!
+        assertEquals("https://wa.me/972503333333", intent.dataString); assertEquals("com.whatsapp", intent.`package`)
+    }
+
     @Test fun `two people with the same name are offered`() = runTest {
         val choice = (calls.run("call_contact", mapOf("contact" to "Dani")) as ActionResult.ChoiceRequired).pending
         assertEquals(2, choice.options.size)

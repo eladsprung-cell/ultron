@@ -1,5 +1,6 @@
 package app.ultron.assistant.actions
 
+import app.ultron.assistant.core.schedule.skips
 import android.content.Context
 import app.ultron.assistant.core.action.ActionGroup
 import app.ultron.assistant.core.action.ActionResult
@@ -129,7 +130,21 @@ class AlarmActions @Inject constructor(
         val moment = Say.moment(time, scheduler.localNow().toLocalDate())
         val repeat = repeatDays
         val at = if (repeat.isEmpty()) moment else Say.days(repeat).let { LocalizedText("${it.hebrew} ב-${Say.time(time)}", "${it.english} at ${Say.time(time)}") }
-        return if (label.isBlank()) at else LocalizedText("$label, ${at.hebrew}", "$label, ${at.english}")
+        val full = if (skips(scheduler.localNow())) LocalizedText("${at.hebrew}, והפעם הבאה היא ${moment.hebrew}", "${at.english}, and the next time is ${moment.english}") else at
+        return if (label.isBlank()) full else LocalizedText("$label, ${full.hebrew}", "$label, ${full.english}")
+    }
+
+    private suspend fun skip(alarms: List<Scheduled>): ActionResult {
+        if (alarms.isEmpty()) return failed("אין שעון מעורר כזה.", "There is no such alarm.")
+        val today = scheduler.localNow().toLocalDate()
+        val told = alarms.map { alarm ->
+            val left = Say.moment(alarm.time, today)
+            val next = if (alarm.repeatDays.isEmpty()) null else scheduler.skip(alarm)
+            if (next == null) scheduler.enable(alarm, false)
+            val again = next?.let { Say.moment(it.time, today) }
+            LocalizedText("השעון לא יצלצל ${left.hebrew}." + again?.let { " הוא יצלצל שוב ${it.hebrew}." }.orEmpty(), "The alarm will not ring ${left.english}." + again?.let { " It rings again ${it.english}." }.orEmpty())
+        }
+        return done(told.joinToString(" ") { it.hebrew }, told.joinToString(" ") { it.english })
     }
 
     override val actions: List<UltronAction> = listOf(
@@ -152,16 +167,39 @@ class AlarmActions @Inject constructor(
                     0 -> rejected("אין שעון מעורר כזה.", "There is no such alarm.")
                     // "Cancel tomorrow's alarm" must not quietly end the alarm of every other day.
                     1 -> if (day != null && found[0].repeatDays.isNotEmpty()) Preparation.Choose(
-                        LocalizedText("השעון הזה מצלצל שוב ושוב, ואי אפשר לדלג רק על יום אחד. לכבות אותו לגמרי?", "This alarm repeats, and I cannot skip only one day. Switch it off completely?"),
-                        listOf(Choice(found[0].said(), mapOf("id" to found[0].id))),
+                        LocalizedText("השעון הזה מצלצל שוב ושוב. לדלג רק על היום הזה, או לכבות אותו לגמרי?", "This alarm repeats. Skip only that day, or switch it off completely?"),
+                        listOf(
+                            Choice(LocalizedText("רק היום הזה", "Only that day"), mapOf("id" to found[0].id, "skip" to true)),
+                            Choice(LocalizedText("לכבות לגמרי", "Off completely"), mapOf("id" to found[0].id)),
+                        ),
                     ) else Preparation.Ready(mapOf("id" to found[0].id))
                     else -> Preparation.Choose(LocalizedText("איזה שעון מעורר?", "Which alarm?"), found.map { Choice(Say.time(it.time) + if (it.label.isBlank()) "" else " · ${it.label}", mapOf("id" to it.id)) })
                 }
             },
         ) {
-            scheduler.find((it.values.getValue("id") as Number).toLong())?.let { alarm -> scheduler.enable(alarm, false) }
+            val alarm = scheduler.find((it.values.getValue("id") as Number).toLong())
+            if (it.values["skip"] == true && alarm != null) return@action skip(listOf(alarm))
+            alarm?.let { one -> scheduler.enable(one, false) }
             done("כיביתי את השעון המעורר.", "The alarm is off.")
         },
+        action(
+            "alarm_skip", "דילוג על שעון מעורר", "Leaves out one coming day of an alarm. A repeating alarm rings again on its other days",
+            text("time", "איזה יום", "The day, such as 2026-12-31, and the alarm's time if the user said one. The next alarm when left out", required = false),
+            prepare = { arguments ->
+                val said = arguments.textOrNull("time"); val hour = arguments.time()
+                val day = said?.let { runCatching { java.time.LocalDate.parse(it.take(10)) }.getOrNull() } ?: alarms().minOfOrNull { it.time.toLocalDate() }
+                val hours = { alarm: Scheduled -> hour == null || alarm.time.minute == hour.minute && alarm.time.hour % 12 == hour.hour % 12 }
+                val all = alarms().filter { it.time.toLocalDate() == day && hours(it) }.sortedBy { it.time }
+                // Without a day, only the first one.
+                val found = if (said == null) all.take(1) else all
+                val later = alarms().any { hours(it) && day != null && day.dayOfWeek in it.repeatDays && it.time.toLocalDate() < day }
+                when {
+                    found.isNotEmpty() -> Preparation.Ready(mapOf("ids" to found.joinToString(",") { "${it.id}" }))
+                    later -> rejected("אני יכול לדלג רק על הפעם הבאה שהשעון מצלצל, והיא לפני היום הזה.", "I can skip only the next time the alarm rings, and that is before this day.")
+                    else -> rejected("אין שעון מעורר ביום הזה.", "There is no alarm on that day.")
+                }
+            },
+        ) { chosen -> skip(chosen.text("ids").split(',').mapNotNull { scheduler.find(it.toLong()) }) },
         action(
             "alarm_change", "שינוי שעת השעון המעורר", "Moves an alarm to another time", text("to", "לאיזו שעה", "The new time, such as 2026-12-31T07:00"),
             text("time", "השעה הנוכחית", "The alarm's time now, if the user said one", required = false),
@@ -227,10 +265,10 @@ class ReminderActions @Inject constructor(private val scheduler: Scheduler) : Ac
             if (every != null) done("אזכיר ${every.hebrew} ב-${Say.time(planned.time)}: $text", "I will remind you ${every.english} at ${Say.time(planned.time)}: $text")
             else done("אזכיר ${moment.hebrew}: $text", "I will remind you ${moment.english}: $text")
         },
-        action("reminder_list", "אילו תזכורות יש", "Tells the user their reminders. The content is shown only on the phone", unlock = true) {
-            val today = scheduler.localNow().toLocalDate()
-            val all = reminders().map { reminder -> reminder.label to Say.moment(reminder.time, today) }
-            if (all.isEmpty()) done("אין תזכורות.", "There are no reminders.")
+        action("reminder_list", "אילו תזכורות יש", "Tells the user their reminders. The content is shown only on the phone", text("day", "איזה יום", "Only the reminders of this day, such as 2026-12-31", required = false), unlock = true) {
+            val today = scheduler.localNow().toLocalDate(); val day = it.textOrNull("day")?.take(10)
+            val all = reminders().filter { reminder -> day == null || reminder.time.toLocalDate().toString() == day }.map { reminder -> reminder.label to Say.moment(reminder.time, today) }
+            if (all.isEmpty()) done(if (day == null) "אין תזכורות." else "אין תזכורות ליום הזה.", if (day == null) "There are no reminders." else "There are no reminders for that day.")
             else ActionResult.Done(
                 LocalizedText(all.joinToString("\n") { (text, at) -> "$text, ${at.hebrew}." }, all.joinToString("\n") { (text, at) -> "$text, ${at.english}." }),
                 isPrivate = true,

@@ -25,6 +25,10 @@ he (תשים|תשימי|תכוון|תכווני|שים|שימי|תדליק|תד�
 
 [volume_set]
 -> stream=media
+en (increase|raise|lower|decrease|reduce|turn up|turn down|bring) [the|my] (volume|sound|media volume|music volume) to {percent:number} [percent|%]
+en (turn|bring|put) [the|my] (volume|sound) (up|down) to {percent:number} [percent|%]
+->
+-> stream=media
 he (תשים|תשימי|שים|שימי|תגדיר|תגדירי|תכוון|תכווני) [את ה]עוצמה (|על |ל){percent:number} [אחוז|אחוזים|%]
 he עוצמה (|על |ל){percent:number} [אחוז|אחוזים|%]
 en (set|change|put|turn|make) [the|my] (volume|sound|media volume|music volume) [to|at|on] {percent:number} [percent|%]
@@ -56,6 +60,9 @@ en (set|change|put|turn) [the|my] notification[s] volume [to|at] {percent:number
 he (תשים|תשימי|שים|שימי|תכוון|תכווני) [את] עוצמת ההתראות (ל|על |ב){percent:number} [אחוז|אחוזים|%]
 
 [volume_up]
+en (speak|talk) (louder|up)
+he (תדבר|תדברי|דבר|דברי) (חזק יותר|יותר חזק|בקול רם יותר)
+->
 en (sound|music) (up|louder)
 en more (volume|sound)
 he (תגביר|תגבירי|הגבר|הגבירי|תעלה|תעלי|העלה|העלי) [קצת] [את] (העוצמה|עוצמה|העצמה|קול)
@@ -69,6 +76,9 @@ he (תגביר|תגבירי|תגבירו|הגבר|הגבירי|להגביר|תע
 he (תגביר|תגבירי|הגבר|הגבירי|יותר חזק|יותר חזק בבקשה|תעשה יותר חזק|תעשי יותר חזק)
 
 [volume_down]
+en (speak|talk) (quieter|more quietly|softer)
+he (תדבר|תדברי|דבר|דברי) (חלש יותר|יותר חלש|בשקט יותר|יותר בשקט)
+->
 en volume down (a bit|a little)
 en (sound|music) (down|quieter) [a bit|a little]
 en less (volume|sound)

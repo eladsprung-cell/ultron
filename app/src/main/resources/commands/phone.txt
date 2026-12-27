@@ -284,6 +284,11 @@ en (clear|empty|erase) [the|my] clipboard
 he (תנקה|תנקי|נקה|נקי|תרוקן|תרוקני|תמחק|תמחקי) [את] (הלוח|לוח ההעתקה|הקליפבורד)
 
 [call_contact]
+en (call|phone|ring) back {contact:name}
+en (call|phone|ring) {contact:name} back
+he (תתקשר|תתקשרי|התקשר|התקשרי) (חזרה|בחזרה) ל{contact:name}
+he (תתקשר|תתקשרי|התקשר|התקשרי) ל{contact:name} (חזרה|בחזרה)
+->
 en (call|phone|dial|ring) {contact:name}
 en (make a|make|place a) (call|phone call) to {contact:name}
 en give {contact:name} a call
@@ -383,6 +388,11 @@ he (איזה טלפון|איזה מכשיר|איזה דגם) (זה|יש לי)
 he איזו גרסת אנדרואיד [יש לי|זו|זאת]
 
 [open_screen]
+-> screen=settings/voice
+en (change|choose|pick) [your|the|my] voice
+en (open|show) [the] voice settings
+he (תחליף|תחליפי|החלף|החליפי|תשנה|תשני|שנה|שני) [את] [ה](קול|קול שלך)
+->
 -> screen=lists
 en (open|show|show me|go to) [my|the] lists
 he (תפתח|תפתחי|תראה לי|תראי לי|הצג|הציגי) [את] (הרשימות|הרשימות שלי|כל הרשימות)
@@ -446,3 +456,23 @@ he [אולטרון] (תלחץ|תלחצי) על (שלח|שליחה)
 en toggle the flashlight
 en switch the flashlight
 he (תחליף|תחליפי|החלף) [את] מצב הפנס
+
+[call_back]
+-> direction=in
+en call back
+en call (him|her|them|the last caller|whoever called|the person who called) [back]
+en (return|call back) (the|that|my) (last call|call|missed call|last missed call|last caller)
+he (תתקשר|תתקשרי|התקשר|התקשרי|תחזור|תחזרי) (אליו|אליה|אליהם) [חזרה|בחזרה]
+he (תתקשר|תתקשרי|התקשר|התקשרי|תחזור|תחזרי|תחייג|תחייגי) (לשיחה האחרונה|לשיחה שלא נענתה|למי שהתקשר|למי שהתקשרה)
+he (תתקשר|תתקשרי|התקשר|התקשרי|תחייג|תחייגי) (חזרה|בחזרה)
+-> direction=out
+en redial
+en (call|dial|redial) the last number [i (called|dialed)] [again]
+he (תחייג|תחייגי|חייג|חייגי|תתקשר|תתקשרי) (למספר האחרון|שוב למספר האחרון)
+he חיוג חוזר
+
+[whatsapp_chat]
+en (open|show|show me|go to) [the|my] (whatsapp|whats app) (chat|conversation) with {contact:name}
+en (open|show|show me|go to) [the|my] (chat|conversation) with {contact:name} (on|in) (whatsapp|whats app)
+he (תפתח|תפתחי|פתח|פתחי|תראה לי|תראי לי) [את] (הצ'אט|צ'אט|הצאט|צאט|השיחה|ההתכתבות) (עם |של ){contact:name} (בוואטסאפ|בווטסאפ)
+he (תפתח|תפתחי|פתח|פתחי) [את] (הוואטסאפ|וואטסאפ|הווטסאפ) (עם |של ){contact:name}

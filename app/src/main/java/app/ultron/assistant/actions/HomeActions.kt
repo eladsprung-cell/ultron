@@ -143,15 +143,16 @@ class HomeActions @Inject constructor(private val hub: SmartHub, private val pho
         order("home_vacuum", "שואב אבק", "Starts, pauses or docks a robot vacuum", Feature.CLEAN, text("what", "start, pause או dock", "start, pause or dock")) { arguments -> arguments.text("what").takeIf { it in setOf("start", "pause", "dock") }?.let { Order(Feature.CLEAN, it) } },
         order("home_press", "הפעלת סצנה, תסריט או כפתור", "Runs a scene, script or button of Home Assistant", Feature.PRESS) { Order(Feature.PRESS, "on") },
         action(
-            "home_power_minutes", "הדלקה לזמן קצוב", "Turns a Switcher water heater or plug on for some minutes", device, number("minutes", "דקות", "Minutes"), permissions = needed,
+            "home_power_minutes", "הדלקה לזמן קצוב", "Turns a Switcher water heater or plug on for some minutes", device, number("minutes", "דקות", "Minutes", required = false), number("seconds", "שניות", "The same in seconds, instead of minutes", required = false), permissions = needed,
             prepare = { arguments ->
+                val minutes = (arguments.numberOrNull("minutes") ?: arguments.numberOrNull("seconds")?.div(60))?.toInt() ?: 0
                 val found = if (hub.anyConnected()) hub.find(arguments.text("device"), Feature.POWER).devices else emptyList()
                 val fits = found.filter { it.source == HubSource.SWITCHER && it.kind == DeviceKind.BOILER }
                 when {
                     found.isEmpty() -> Preparation.NotUnderstood(nothing)
-                    fits.size != 1 -> rejected("רק דוד של סוויצ'ר יודע להידלק לזמן קצוב. אפשר לבקש ממני להדליק, ולהוסיף טיימר.", "Only a Switcher water heater can turn itself off after a time. I can turn it on and set a timer for you.")
-                    arguments.number("minutes").toInt() !in 1..180 -> rejected("אפשר בין דקה ל-180 דקות.", "Between 1 and 180 minutes, please.")
-                    else -> Preparation.Ready(mapOf("keys" to fits.single().key, "value" to "on:${arguments.number("minutes").toInt()}"))
+                    fits.size != 1 -> rejected("רק דוד של סוויצ'ר יודע להידלק לזמן קצוב. אפשר לומר \"תדליק\", ואחר כך \"תכבה בעוד שעה\" עם שם המכשיר.", "Only a Switcher water heater can turn itself off after a time. Say \"turn it on\" with the device's name, and then \"turn it off in an hour\" with its name.")
+                    minutes !in 1..180 -> rejected("אפשר בין דקה ל-180 דקות.", "Between 1 and 180 minutes, please.")
+                    else -> Preparation.Ready(mapOf("keys" to fits.single().key, "value" to "on:$minutes"))
                 }
             },
         ) { chosen -> execute(listOf(chosen.text("keys")), Order(Feature.POWER, chosen.text("value"))) },

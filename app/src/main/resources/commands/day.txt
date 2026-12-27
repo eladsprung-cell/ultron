@@ -51,6 +51,9 @@ en how many times did {contact:name} call [me] yesterday
 he כמה פעמים {contact:name} (התקשר|התקשרה) [אליי|אלי] אתמול
 
 [history_callers]
+en who called [me]
+he מי (התקשר|התקשרה|התקשרו) (אליי|אלי)
+->
 en who called [me] today
 he מי (התקשר|התקשרה|התקשרו) [אליי|אלי] היום
 -> event=meeting

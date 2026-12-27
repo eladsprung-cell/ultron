@@ -77,8 +77,16 @@ class Scheduler @Inject constructor(
 
     /** Moves an alarm or a reminder. Null when the time has already passed. */
     suspend fun move(item: Scheduled, time: LocalDateTime): Scheduled? {
-        val next = nextTime(time, item.repeatDays, localNow()) ?: return null
+        // A day that is skipped stays skipped when the hour changes.
+        val from = if (item.skips(localNow())) item.time.toLocalDate().atStartOfDay().minusNanos(1) else localNow()
+        val next = nextTime(time, item.repeatDays, from) ?: return null
         return item.copy(local = next.toString(), at = next.toMillis(), enabled = true, snoozed = false).also { change(it) }
+    }
+
+    /** Leaves out the next time of a repeating alarm. The days after it stay. Switching it off and on brings the day back. */
+    suspend fun skip(item: Scheduled): Scheduled? {
+        val next = nextTime(item.time, item.repeatDays, item.time)?.takeIf { it > item.time } ?: return null
+        return item.copy(local = next.toString(), at = if (item.snoozed) item.at else next.toMillis()).also { change(it) }
     }
 
     suspend fun snooze(item: Scheduled, minutes: Long) =
@@ -95,7 +103,7 @@ class Scheduler @Inject constructor(
      * the user stopping this one.
      */
     suspend fun fired(item: Scheduled) {
-        val next = if (item.kind == Kind.TIMER) null else item.repeatDays.takeIf { it.isNotEmpty() }?.let { nextTime(item.time, it, localNow()) }
+        val next = if (item.kind == Kind.TIMER) null else item.repeatDays.takeIf { it.isNotEmpty() }?.let { nextTime(item.time, it, maxOf(localNow(), item.time.minusNanos(1))) }
         when {
             next != null -> change(item.copy(local = next.toString(), at = next.toMillis(), snoozed = false))
             item.kind == Kind.ALARM -> change(item.copy(enabled = false, snoozed = false))
