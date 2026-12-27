@@ -219,6 +219,8 @@ en countdown from {number:number}
 he (תספור|תספרי|ספור|ספרי) (לאחור|אחורה) מ{number:number}
 
 [alphabet_say]
+-> language=he
+he (תגיד|תגידי) לי את (האלפבית|האלף בית)
 -> language=en
 en (say|recite|tell me|sing) the [english] alphabet
 en say the abc

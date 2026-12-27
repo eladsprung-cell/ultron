@@ -38,6 +38,12 @@ he (תצלם|תצלמי|צלם|צלמי|תקליט|תקליטי) (סרטון|ו�
 he (תפתח|תפתחי|פתח|פתחי) מצלמת (וידאו|וידיאו)
 
 [open_settings]
+-> page=sound
+he (תשנה|תשני|תחליף|תחליפי) [את|לי את] [ה]צלצול [של הטלפון]
+en change [my|the] ringtone
+-> page=battery
+en battery saver [on|off]
+en (turn on|turn off|enable|disable) [the] battery saver
 -> page=main
 en settings
 he [ה]הגדרות
@@ -109,6 +115,8 @@ en (open|change) [the] default apps [settings]
 he (תפתח|תפתחי|פתח|פתחי|תשנה|תשני) [את] אפליקציות ברירת [ה]מחדל
 
 [open_connection]
+-> kind=wifi
+he (תדליק|תדליקי|תפעיל|תפעילי|תכבה|תכבי|הדלק|הדליקי|הפעל|הפעילי|כבה|כבי|תנתק|תנתקי|תחבר|תחברי) [את] [ה](ווייפיי|וייפיי|ויי פיי|וויפיי|ווי פי|אינטרנט אלחוטי)
 -> kind=wifi
 en (wifi|wi-fi) (on|off)
 he (תדליק|תדליקי|תפעיל|תפעילי|תכבה|תכבי|הדלק|הדליקי|הפעל|הפעילי|כבה|כבי|תנתק|תנתקי|תפתח|תפתחי) [את] [ה](וויי פיי|ויי פיי|ווי פי|וי פי|ווייפיי|ואי פי)
@@ -298,6 +306,8 @@ he (תמצא|תמצאי|מצא|מצאי|תצלצל ל|תצלצלי ל|תאתר|�
 he (אני לא מוצא|אני לא מוצאת|לא מוצא|לא מוצאת|איבדתי) את (הטלפון|הפלאפון|הנייד) [שלי]
 
 [capabilities]
+he (אתה יכול|את יכולה) לעזור [לי]
+en (what are you capable of|how can you help [me])
 en what can (you|i) (do|ask|say) [you]
 en (what are|show me|show|list) (your|all your|the|all) (commands|abilities|features|capabilities)
 en what (do you know how to do|are you able to do|else can you do)

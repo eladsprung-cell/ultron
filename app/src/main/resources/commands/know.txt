@@ -143,6 +143,19 @@ he כמה קלידים יש (בפסנתר|לפסנתר)
 -> what=guitar_strings
 en how many strings (does a guitar have|are on a guitar|are there on a guitar)
 he כמה מיתרים יש (בגיטרה|לגיטרה)
+-> what=tallest_building
+en [whats|what is|which is] [the] tallest building [in the world|on earth]
+he (מה|מהו) (הבניין|המגדל) הכי גבוה [בעולם]
+-> what=eiffel_tower
+en how (tall|high) is the eiffel tower
+he (כמה גבוה|מה הגובה של) מגדל אייפל
+-> what=light_bulb
+en who invented the (light bulb|lightbulb)
+he מי המציא את (הנורה|נורת החשמל)
+-> what=world_people
+en how many people (are there|are|live) (in the world|on earth)
+en (whats|what is) the world population
+he כמה (אנשים|בני אדם) (יש|חיים) בעולם
 -> what=tallest_mountain
 en (whats|what is|which is) the (tallest|highest) mountain [in the world|on earth]
 he (מה|מהו|איזה) ההר (הכי גבוה|הגבוה ביותר|הגבוה) [בעולם]
@@ -204,6 +217,7 @@ he (כמה|מה) (רחוקה השמש|המרחק לשמש|המרחק אל השמ
 en (how big is the earth|whats the circumference of the earth|what is the circumference of the earth)
 he מה (היקף כדור הארץ|ההיקף של כדור הארץ)
 -> what=light_speed
+en [the] speed of light
 en (whats|what is) the speed of light
 en how fast is light
 he (מה|מהי) (מהירות האור|המהירות של האור)
@@ -224,6 +238,8 @@ he (באיזו טמפרטורה|מתי|בכמה מעלות) (מים קופאים
 en (whats|what is) [the] normal body temperature
 he מה (חום הגוף התקין|חום גוף תקין|חום הגוף הרגיל|חום גוף רגיל)
 -> what=body_bones
+en how many bones (in|does) (the|a) human body [have]
+en how many bones are (in|there in) the human body
 en how many bones (are|are there|do we have|does a person have|do humans have) [in] [the human body|the body|a human]
 he כמה עצמות יש (בגוף|לאדם|בגוף האדם|לנו)
 -> what=teeth
@@ -385,6 +401,9 @@ he (תגיד|תגידי) [לי] משהו מצחיק
 he (אתה|את) (מכיר|מכירה|יודע|יודעת) (בדיחה|בדיחות)
 
 [fun_fact]
+en (teach me something|surprise me|say something smart|tell me something new)
+he (תלמד אותי משהו|תלמדי אותי משהו|תפתיע אותי|תפתיעי אותי) [חדש]
+he (תגיד|תגידי) [לי] משהו (חכם|מעניין)
 en (fact|random fact|interesting fact)
 he (עובדה|עובדה מעניינת)
 en (tell|give) me [a|an|another] [fun|interesting|random] fact

@@ -126,3 +126,9 @@ joke_tell: בדיחה | joke
 timer_start: timer for pasta | טיימר לפסטה | טיימר לביצים רכות
 volume_up: דבר בקול רם יותר | speak up
 weekday_of: איזה יום יהיה ה-1 בינואר
+game_start: תבחן אותי באנגלית | quiz me on opposites
+ringer_mode: set phone to vibrate
+open_connection: תפעיל וייפיי
+fun_fact: תפתיע אותי | teach me something
+general_fact: speed of light | כמה גבוה מגדל אייפל
+memory_list: where did i put my keys | איפה שמתי את המפתחות

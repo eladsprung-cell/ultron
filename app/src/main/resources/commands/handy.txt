@@ -891,6 +891,8 @@ he (קוראים לי|השם שלי הוא|שמי) {_who:text}
 he (תקרא|תקראי) לי {_who:text}
 
 [memory_list]
+en where did i (put|leave) [my|the] {query:text}
+he איפה (שמתי|הנחתי|השארתי|החבאתי) [את] {query:text}
 -> query=קוראים השם שמי
 he (איך קוראים לי|מה השם שלי|מה שמי)
 -> query=name

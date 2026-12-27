@@ -37,6 +37,19 @@ he <nplay> (חידון|משחק) (בירות|ערי בירה)
 he חידון (בירות|ערי בירה|גאוגרפיה)
 he (תבחן|תבחני|תשאל|תשאלי) אותי (על בירות|על הבירות|על ערי בירה|בגאוגרפיה)
 he <nplay> חידון (בירות|ערי בירה) עם {players:text}
+-> game=english
+en <play> [a|the] (english quiz|english words quiz|english game)
+en (quiz|test) me (on|in) english [words]
+he <nplay> (חידון|משחק) (אנגלית|באנגלית|מילים באנגלית)
+he חידון (אנגלית|באנגלית|מילים באנגלית)
+he (תבחן|תבחני|תשאל|תשאלי) אותי (באנגלית|מילים באנגלית|על מילים באנגלית)
+he (אני רוצה|בוא|בואי) (ללמוד|נלמד) (אנגלית|מילים באנגלית)
+-> game=opposites
+en <play> [a|the] opposites (quiz|game)
+en (quiz|test) me on opposites
+he <nplay> (חידון|משחק) [ה]הפכים
+he חידון הפכים
+he (תבחן|תבחני|תשאל|תשאלי) אותי (על הפכים|הפכים)
 -> game=number
 en guess the number
 en <play> guess the number

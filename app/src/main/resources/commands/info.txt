@@ -5,6 +5,8 @@ let play = (תנגן|תנגני|נגן|נגני|תשמיע|תשמיעי|תפעי
 let go = (נווט|נווטי|תנווט|תנווטי|לנווט|קח אותי|קחי אותי|תיקח אותי|תיקחי אותי)
 
 [weather]
+he כמה (חם|קר) (היום|עכשיו|בחוץ)
+en how (hot|cold|warm) is it [today|outside|now]
 en (whats|what is) the temperature [outside|now|today]
 en (whats the|what is the|) temperature in {city:text}
 he (כמה מעלות|מה הטמפרטורה) [יש] ב{city:text}

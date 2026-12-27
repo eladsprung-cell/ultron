@@ -79,3 +79,106 @@ snd | mouse | Squeak! | עכבר | צִיק צִיק!
 snd | wolf | Awoo! | זאב | אאוּוּ!
 snd | goat | Meh! | עז | מֶה!
 snd | crow | Caw! | עורב | קרע קרע!
+
+# en | English (other right answers after a comma) | Hebrew. For the English quiz.
+en | dog | כלב
+en | cat | חתול
+en | bird | ציפור
+en | fish | דג
+en | horse | סוס
+en | cow | פרה
+en | butterfly | פרפר
+en | turtle | צב
+en | rabbit | ארנב
+en | lion | אריה
+en | apple | תפוח
+en | banana | בננה
+en | strawberry | תות
+en | watermelon | אבטיח
+en | lemon | לימון
+en | grapes, grape | ענבים
+en | bread | לחם
+en | milk | חלב
+en | cheese | גבינה
+en | egg | ביצה
+en | sugar | סוכר
+en | salt | מלח
+en | water | מים
+en | juice | מיץ
+en | house, home | בית
+en | door | דלת
+en | window | חלון
+en | table | שולחן
+en | chair | כיסא
+en | bed | מיטה
+en | kitchen | מטבח
+en | key | מפתח
+en | book | ספר
+en | pencil | עיפרון
+en | school | בית ספר
+en | teacher | מורה
+en | friend | חבר
+en | family | משפחה
+en | brother | אח
+en | sister | אחות
+en | mother, mom, mum | אמא
+en | father, dad | אבא
+en | grandmother, grandma | סבתא
+en | boy | ילד
+en | girl | ילדה
+en | head | ראש
+en | hand | יד
+en | leg | רגל
+en | eye | עין
+en | ear | אוזן
+en | nose | אף
+en | mouth | פה
+en | heart | לב
+en | sun | שמש
+en | moon | ירח
+en | star | כוכב
+en | sky | שמיים
+en | rain | גשם
+en | snow | שלג
+en | wind | רוח
+en | tree | עץ
+en | flower | פרח
+en | sea | ים
+en | mountain | הר
+en | river | נהר
+en | forest | יער
+en | car | מכונית
+en | train | רכבת
+en | airplane, plane, aeroplane | מטוס
+en | bicycle, bike | אופניים
+en | ship | אונייה
+en | shirt | חולצה
+en | shoes, shoe | נעליים
+en | hat | כובע
+en | umbrella | מטרייה
+en | clock | שעון קיר
+en | phone, telephone | טלפון
+en | gift, present | מתנה
+en | music | מוזיקה
+en | song | שיר
+en | game | משחק
+en | money | כסף
+en | city | עיר
+en | street | רחוב
+en | hospital | בית חולים
+en | doctor | רופא
+en | winter | חורף
+en | summer | קיץ
+en | spring | אביב
+en | autumn, fall | סתיו
+en | birthday | יום הולדת
+en | holiday, vacation | חופשה
+en | dream | חלום
+en | question | שאלה
+en | answer | תשובה
+en | bridge | גשר
+en | scissors | מספריים
+en | candle | נר
+en | spoon | כף
+en | fork | מזלג
+en | knife | סכין

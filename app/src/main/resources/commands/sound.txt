@@ -207,6 +207,10 @@ he (תשאיר|תשאירי|השאר|השאירי) את המסך (דלוק|דו�
 he (תשים|תשימי|תשנה|תשני) [את] (זמן כיבוי המסך|כיבוי המסך|זמן קצוב למסך) ל{seconds:duration}
 
 [ringer_mode]
+-> mode=vibrate
+en (set|put|switch) [the|my] phone (to|on) vibrate
+-> mode=silent
+en (set|put|switch) [the|my] phone (to|on) silent
 -> mode=normal
 he (תוריד|תורידי|תוציא|תוציאי) (משקט|מרטט|ממצב שקט|ממצב רטט|מהשקט)
 -> mode=silent

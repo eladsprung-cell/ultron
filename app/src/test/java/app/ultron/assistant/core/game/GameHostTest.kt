@@ -180,6 +180,13 @@ class GameHostTest {
         host.start(GameKind.CAPITALS, Level.FAMILY, emptyList(), each = 1)
         val country = Regex("""capital of (.+?)\?""").find(host.state.value!!.last.english)!!.groupValues[1]
         assertTrue("1 out of 1" in host.hear(app.ultron.assistant.core.know.Countries.find(country)!!.capital.english)!!.english)
+        host.start(GameKind.ENGLISH, Level.FAMILY, emptyList(), each = 1)
+        val hebrew = Regex("""איך אומרים (.+?) באנגלית""").find(host.state.value!!.last.hebrew)!!.groupValues[1]
+        val words = app.ultron.assistant.core.know.WordPlay.english(); assertEquals(words.size, words.map { it.second }.toSet().size)
+        assertTrue("1 מתוך 1" in host.hear("it is " + words.first { it.second == hebrew }.first.last())!!.hebrew)
+        host.start(GameKind.OPPOSITES, Level.FAMILY, emptyList(), each = 1)
+        val word = Regex("""opposite of (.+?)\?""").find(host.state.value!!.last.english)!!.groupValues[1]
+        assertTrue("1 out of 1" in host.hear(app.ultron.assistant.core.know.WordPlay.opposites(word).last())!!.english)
         host.start(GameKind.NUMBER, Level.FAMILY, emptyList())
         var low = 1; var high = 100
         while (host.active) {

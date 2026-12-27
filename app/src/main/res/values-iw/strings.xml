@@ -950,6 +950,8 @@
     <string name="game_trivia">טריוויה</string>
     <string name="game_math">חידון חשבון</string>
     <string name="game_capitals">חידון ערי בירה</string>
+    <string name="game_english">חידון מילים באנגלית</string>
+    <string name="game_opposites">חידון הפכים</string>
     <string name="game_number">ניחוש מספר</string>
     <string name="game_guess">הניחוש שלך</string>
     <string name="game_dare">אמת או חובה</string>
