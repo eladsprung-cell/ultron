@@ -17,6 +17,7 @@ import app.ultron.assistant.core.action.failed
 import app.ultron.assistant.core.action.rejected
 import app.ultron.assistant.core.action.text
 import app.ultron.assistant.core.brain.Brain
+import app.ultron.assistant.core.brain.KeySentences
 import app.ultron.assistant.core.brain.Summarizer
 import app.ultron.assistant.core.chat.SpokenTexts
 import app.ultron.assistant.core.control.AppSearch
@@ -227,15 +228,17 @@ class ControlActions @Inject constructor(
             done("על זה. אפשר לעצור בכל רגע.", "On it. You can stop me at any time.")
         },
         action(
-            "screen_summary", "סיכום המסך", "Sums up what is on the screen now. The result is shown only on the phone", permissions = needed, internet = true, unlock = true,
-            prepare = { askedForCloud(it.values, "כדי לסכם, הטקסט שעל המסך נשלח ל-Gemini. קודים מוסתרים. מותר?", "To sum it up, the text on the screen is sent to Gemini. Codes are hidden. Allow this?") },
+            "screen_summary", "סיכום המסך", "Sums up what is on the screen now. The result is shown only on the phone", permissions = needed, unlock = true,
+            // Without Gemini the phone picks the main sentences itself.
+            prepare = { if (!brain.cloudReady || !device.isOnline()) Preparation.Ready(it.values) else askedForCloud(it.values, "כדי לסכם, הטקסט שעל המסך נשלח ל-Gemini. קודים מוסתרים. מותר?", "To sum it up, the text on the screen is sent to Gemini. Codes are hidden. Allow this?") },
         ) { chosen ->
-            if (!allowed(chosen)) return@action done("בסדר, לא שלחתי כלום.", "All right, I sent nothing.")
+            val cloud = allowed(chosen) && brain.cloudReady && device.isOnline()
             val view = view() ?: return@action failed("אני לא רואה את המסך הזה.", "I cannot see this screen.")
             Safety.screen(view, context.packageName)?.let { return@action failed(it.hebrew, it.english) }
             if (view.items.sumOf { it.label.length } < 20) return@action failed("אין על המסך הזה מספיק טקסט.", "There is not enough text on this screen.")
-            val said = summarizer.summarize("the text of a phone screen", AppTasks.describeScreen(view), texts.screenLanguage)
-                ?: return@action failed("לא הצלחתי להגיע ל-Gemini.", "I could not reach Gemini.")
+            val said = (if (!cloud) null else summarizer.summarize("the text of a phone screen", AppTasks.describeScreen(view), texts.screenLanguage))
+                ?: KeySentences.of(view.items.joinToString("\n") { it.label })?.let { return@action ActionResult.Done(LocalizedText("${KeySentences.NOTE.hebrew}\n\n$it", "${KeySentences.NOTE.english}\n\n$it"), isPrivate = true) }
+                ?: return@action failed("לא הצלחתי לסכם את המסך הזה בלי Gemini.", "I could not sum up this screen without Gemini.")
             ActionResult.Done(LocalizedText(said, said), isPrivate = true)
         },
         action("app_search", "חיפוש בתוך אפליקציה", "Searches inside an app, such as Wolt or Waze, and only shows the results. It never orders, pays or books", text("app", "באיזו אפליקציה", "The name of the app"), text("query", "מה לחפש", "The words to look for"), internet = true, unlock = true, prepare = prepare@{ arguments ->

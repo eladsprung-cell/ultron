@@ -61,6 +61,7 @@ class HandyActionsTest {
         val people = FakeContacts(ContactNumber("Dani", "050-1111111", "Mobile", false))
         val tools = registry(PhoneToolActions(testContext(), people, PlaceFinder { Place("", 32.1, 34.8) }, PlaceBook(testContext()), LinkOpener { address, _ -> opened += address; true }, NoScreen(), ScreenControl(), app.ultron.assistant.FakeCallPhone(), FakeDevice()))
         assertTrue(tools.run("parking_find").english().startsWith("I have no parking place saved"))
+        tools.run("parking_note", mapOf("note" to "floor 3")); assertEquals("without a location only the words", "You said the car is parked: floor 3.", tools.run("parking_find").english()); assertTrue(opened.isEmpty())
         tools.run("parking_save")
         tools.run("parking_find")
         assertEquals("https://www.google.com/maps/dir/?api=1&destination=32.1,34.8&travelmode=walking", opened.last())

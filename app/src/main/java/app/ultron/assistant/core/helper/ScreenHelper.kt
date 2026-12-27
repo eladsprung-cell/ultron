@@ -161,7 +161,7 @@ class ScreenHelper @Inject constructor(
                 summarizer.summarize("the text of a screen", OfferRules.forCloud(offer.text), language, if (offer.kind == OfferKind.EXPLAIN) "Explain simply what the message means and what it asks for, in at most four short sentences." else "Summarize it in at most five short sentences.")?.let { HelperPanel(offer.kind, it) }
                     // Without internet, a key or an answer from Google, the phone does what it can and says so.
                     ?: if (offer.kind != OfferKind.SUMMARIZE) null else KeySentences.of(offer.text)?.let {
-                        HelperPanel(offer.kind, (if (language == Language.HEBREW) "המשפטים העיקריים, כפי שהטלפון בחר בלי Gemini:" else "The main sentences, picked by the phone without Gemini:") + "\n\n" + it)
+                        HelperPanel(offer.kind, KeySentences.NOTE.inLanguage(language) + "\n\n" + it)
                     }
             }
             OfferKind.REPLY -> work(offer) {

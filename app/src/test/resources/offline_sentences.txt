@@ -260,3 +260,10 @@ game_start: guess my number | חשבתי על מספר | bulls and cows | בול
 game_start: נחש את המספר שלי | חידון אוכלוסייה | quiz me on population
 saved_go: open the website i saved | open the pizza website i saved | תפתח את האתר ששמרתי | תפתח לי את הקישור של הפיצה ששמרתי
 screen_save: remember this website | תשמור את האתר הזה
+event_alert: remind me about the meeting 10 minutes before | תזכיר לי עשר דקות לפני הפגישה | תזכיר לי חצי שעה לפני התור לרופא | תעיר אותי שעה לפני הפגישה | wake me an hour before my meeting | remind me 20 minutes before the dentist | תזכיר לי לצאת עשר דקות לפני הפגישה | remind me to leave 10 minutes before the meeting
+wake_pause: אל תקשיב לי שעה | turn off the wake word for an hour
+note_read: מה הפתקים שלי
+parking_note: אני חניתי בקומה שלוש | i parked on level 3 | הרכב חונה ברחוב הרצל
+list_read: מה יש לי לקנות
+alarm_list: באיזו שעה השעון שלי
+weather: מה הסיכוי לגשם | what's the chance of rain tomorrow
