@@ -4,6 +4,15 @@ let nplay = (בוא נשחק|בואי נשחק|בוא נשחק ב|נשחק|תת�
 
 [game_start]
 -> game=trivia
+en (trivia|quiz me|quiz)
+he (טריוויה|חידון|תשאל אותי חידון|תשאלי אותי חידון|תבחן אותי|תבחני אותי)
+-> game=truth_or_dare
+en truth or dare
+he אמת או חובה
+-> game=i_think
+en (20|twenty) questions
+he (20|עשרים) שאלות
+-> game=trivia
 en <play> [a game of|some] trivia
 en <play> [a game of|some] trivia with {players:text}
 en <play> trivia with {questions:number} questions
@@ -28,6 +37,19 @@ he <nplay> (חידון|משחק) (בירות|ערי בירה)
 he חידון (בירות|ערי בירה|גאוגרפיה)
 he (תבחן|תבחני|תשאל|תשאלי) אותי (על בירות|על הבירות|על ערי בירה|בגאוגרפיה)
 he <nplay> חידון (בירות|ערי בירה) עם {players:text}
+-> game=english
+en <play> [a|the] (english quiz|english words quiz|english game)
+en (quiz|test) me (on|in) english [words]
+he <nplay> (חידון|משחק) (אנגלית|באנגלית|מילים באנגלית)
+he חידון (אנגלית|באנגלית|מילים באנגלית)
+he (תבחן|תבחני|תשאל|תשאלי) אותי (באנגלית|מילים באנגלית|על מילים באנגלית)
+he (אני רוצה|בוא|בואי) (ללמוד|נלמד) (אנגלית|מילים באנגלית)
+-> game=opposites
+en <play> [a|the] opposites (quiz|game)
+en (quiz|test) me on opposites
+he <nplay> (חידון|משחק) [ה]הפכים
+he חידון הפכים
+he (תבחן|תבחני|תשאל|תשאלי) אותי (על הפכים|הפכים)
 -> game=number
 en guess the number
 en <play> guess the number
@@ -76,6 +98,12 @@ en i want to play [a game]
 he (בוא|בואי) נשחק [משחק|משהו]
 he (אני רוצה|רוצה|בא לי) לשחק [משחק|משהו]
 ->
+en (lets|let us) play [a game]
+en play a game [with me]
+en i want to play [a game]
+he (בוא נשחק|בואי נשחק) [משחק|במשהו]
+he (אני רוצה|בא לי) לשחק [משחק|במשהו]
+he משחקים
 en (open|show) [me] [the] games [screen]
 en what games do you (have|know)
 en which games do you (have|know)

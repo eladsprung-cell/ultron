@@ -7,6 +7,7 @@ import app.ultron.assistant.core.chat.parseYesNo
 import app.ultron.assistant.core.command.parseNumber
 import app.ultron.assistant.core.command.words
 import app.ultron.assistant.core.know.Countries
+import app.ultron.assistant.core.know.WordPlay
 import app.ultron.assistant.core.names.NameMatcher
 import app.ultron.assistant.core.persona.Mood
 import app.ultron.assistant.core.persona.Personality
@@ -24,6 +25,8 @@ enum class GameKind(val title: LocalizedText) {
     TRUTH_OR_DARE(LocalizedText("אמת או חובה", "Truth or Dare")),
     MATH(LocalizedText("חידון חשבון", "Math quiz")),
     CAPITALS(LocalizedText("חידון ערי בירה", "Capitals quiz")),
+    ENGLISH(LocalizedText("חידון מילים באנגלית", "English words quiz")),
+    OPPOSITES(LocalizedText("חידון הפכים", "Opposites quiz")),
     /** A number from 1 to 100, with "higher" and "lower". */
     NUMBER(LocalizedText("ניחוש מספר", "Guess the number")),
     /** Ultron thinks of something and the players ask. */
@@ -32,7 +35,7 @@ enum class GameKind(val title: LocalizedText) {
     YOU_THINK(LocalizedText("20 שאלות: אולטרון מנחש", "20 Questions: Ultron guesses")),
     ;
     /** Questions with one right answer, and points. */
-    val quiz get() = this == TRIVIA || this == MATH || this == CAPITALS
+    val quiz get() = this == TRIVIA || this == MATH || this == CAPITALS || this == ENGLISH || this == OPPOSITES
 }
 
 data class Player(val name: String, val score: Int = 0)
@@ -90,8 +93,8 @@ class GameHost internal constructor(private val seen: Seen, private val random: 
                 val length = if (questions == 1) t("שאלה אחת", "one question") else t("$questions שאלות", "$questions questions")
                 t("משחקים טריוויה, ${length.hebrew}. אפשר לומר \"דלג\" או \"סיים את המשחק\".", "Let's play trivia, ${length.english}. You can say \"skip\" or \"end the game\".") + nextTrivia()
             }
-            GameKind.MATH, GameKind.CAPITALS -> {
-                deck = ArrayDeque(if (kind == GameKind.MATH) List(questions) { sum() } else capitals().shuffled(random).take(questions))
+            GameKind.MATH, GameKind.CAPITALS, GameKind.ENGLISH, GameKind.OPPOSITES -> {
+                deck = ArrayDeque(when (kind) { GameKind.MATH -> List(questions) { sum() }; GameKind.CAPITALS -> capitals(); GameKind.ENGLISH -> englishWords(); else -> opposites() }.shuffled(random).take(questions))
                 mutable.value = mutable.value!!.copy(questions = deck.size)
                 t("${kind.title.hebrew}, ${deck.size} שאלות. אפשר לומר \"דלג\" או \"סיים את המשחק\".", "${kind.title.english}, ${deck.size} questions. You can say \"skip\" or \"end the game\".") + nextTrivia()
             }
@@ -112,7 +115,7 @@ class GameHost internal constructor(private val seen: Seen, private val random: 
     fun stop(): LocalizedText {
         val now = mutable.value ?: return t("אין משחק פתוח.", "No game is on.")
         val told = when (now.kind) {
-            GameKind.TRIVIA, GameKind.MATH, GameKind.CAPITALS -> scores(now)
+            GameKind.TRIVIA, GameKind.MATH, GameKind.CAPITALS, GameKind.ENGLISH, GameKind.OPPOSITES -> scores(now)
             GameKind.NUMBER -> t("המספר היה $hidden.", "The number was $hidden.")
             GameKind.I_THINK -> secret?.let { t("זה היה ${it.name.hebrew}.", "It was: ${it.name.english}.") }
             else -> null
@@ -190,6 +193,13 @@ class GameHost internal constructor(private val seen: Seen, private val random: 
     }
 
     private fun capitals() = QUIZ_COUNTRIES.mapNotNull { code -> Countries.all.firstOrNull { it.code == code } }.map { Trivia(t("מה הבירה של ${it.name.hebrew}?", "What is the capital of ${it.name.english}?"), listOf(it.capital.hebrew), listOf(it.capital.english)) }
+
+    /** The answer is the English word in both languages, because this quiz is for learning English. */
+    private fun englishWords() = WordPlay.english().map { (right, hebrew) -> Trivia(t("איך אומרים $hebrew באנגלית?", "What is $hebrew in English?"), right, right) }
+
+    private fun opposites() = WordPlay.pairs().map { (one, other) ->
+        Trivia(t("מה ההפך של ${one.hebrew}?", "What is the opposite of ${one.english}?"), (listOf(other.hebrew) + WordPlay.opposites(one.hebrew)).distinct(), (listOf(other.english) + WordPlay.opposites(one.english)).distinct())
+    }
 
     // Guess the number
 

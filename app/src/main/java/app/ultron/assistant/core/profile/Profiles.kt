@@ -48,7 +48,7 @@ val KID_CHOICES = listOf(
     "music_play", "music_pause", "music_next", "music_previous", "translate", "open_camera", "list_add", "list_read", "find_phone", "open_app",
     "calculate", "unit_convert", "coin_flip", "dice_roll", "random_number", "pick_one", "spell_word", "world_time", "days_until", "weekday_of", "hebrew_date", "jewish_holiday", "moon_phase", "who_are_you", "game_start",
     "country_fact", "capital_of", "general_fact", "element_fact", "month_days", "leap_year", "days_between", "number_write", "joke_tell", "fun_fact", "riddle_tell", "riddle_answer", "small_talk", "kind_word", "emergency_numbers",
-    "time_from_now", "time_left", "time_between", "time_difference", "age_exact", "date_part", "average_of", "prime_check", "factorial_of", "fraction_of", "percent_is", "word_play", "opposite_of", "animal_sound", "fun_pick", "color_pick", "team_split", "country_list", "count_aloud", "alphabet_say",
+    "time_from_now", "time_left", "time_between", "time_difference", "age_exact", "date_part", "average_of", "prime_check", "number_compare", "factorial_of", "fraction_of", "percent_is", "word_play", "opposite_of", "animal_sound", "fun_pick", "color_pick", "team_split", "country_list", "count_aloud", "alphabet_say",
 )
 private val KID_ALWAYS = setOf("ring_stop", "kids_off", "task_stop", "game_stop", "story_tell", "big_text")
 /** What came later stays off until a parent turns it on. */

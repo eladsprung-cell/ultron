@@ -143,6 +143,19 @@ he כמה קלידים יש (בפסנתר|לפסנתר)
 -> what=guitar_strings
 en how many strings (does a guitar have|are on a guitar|are there on a guitar)
 he כמה מיתרים יש (בגיטרה|לגיטרה)
+-> what=tallest_building
+en [whats|what is|which is] [the] tallest building [in the world|on earth]
+he (מה|מהו) (הבניין|המגדל) הכי גבוה [בעולם]
+-> what=eiffel_tower
+en how (tall|high) is the eiffel tower
+he (כמה גבוה|מה הגובה של) מגדל אייפל
+-> what=light_bulb
+en who invented the (light bulb|lightbulb)
+he מי המציא את (הנורה|נורת החשמל)
+-> what=world_people
+en how many people (are there|are|live) (in the world|on earth)
+en (whats|what is) the world population
+he כמה (אנשים|בני אדם) (יש|חיים) בעולם
 -> what=tallest_mountain
 en (whats|what is|which is) the (tallest|highest) mountain [in the world|on earth]
 he (מה|מהו|איזה) ההר (הכי גבוה|הגבוה ביותר|הגבוה) [בעולם]
@@ -204,6 +217,7 @@ he (כמה|מה) (רחוקה השמש|המרחק לשמש|המרחק אל השמ
 en (how big is the earth|whats the circumference of the earth|what is the circumference of the earth)
 he מה (היקף כדור הארץ|ההיקף של כדור הארץ)
 -> what=light_speed
+en [the] speed of light
 en (whats|what is) the speed of light
 en how fast is light
 he (מה|מהי) (מהירות האור|המהירות של האור)
@@ -224,6 +238,8 @@ he (באיזו טמפרטורה|מתי|בכמה מעלות) (מים קופאים
 en (whats|what is) [the] normal body temperature
 he מה (חום הגוף התקין|חום גוף תקין|חום הגוף הרגיל|חום גוף רגיל)
 -> what=body_bones
+en how many bones (in|does) (the|a) human body [have]
+en how many bones are (in|there in) the human body
 en how many bones (are|are there|do we have|does a person have|do humans have) [in] [the human body|the body|a human]
 he כמה עצמות יש (בגוף|לאדם|בגוף האדם|לנו)
 -> what=teeth
@@ -372,6 +388,8 @@ en (whats|what is) the (number of|number for|phone number of) eran
 he מה (המספר|הטלפון|מספר הטלפון) של ערן מוקד
 
 [joke_tell]
+en joke
+he בדיחה
 en (tell|give) me [a|another] [good|funny|new] joke
 en (another|one more) joke
 en (make me laugh|say something funny)
@@ -383,6 +401,11 @@ he (תגיד|תגידי) [לי] משהו מצחיק
 he (אתה|את) (מכיר|מכירה|יודע|יודעת) (בדיחה|בדיחות)
 
 [fun_fact]
+en (teach me something|surprise me|say something smart|tell me something new)
+he (תלמד אותי משהו|תלמדי אותי משהו|תפתיע אותי|תפתיעי אותי) [חדש]
+he (תגיד|תגידי) [לי] משהו (חכם|מעניין)
+en (fact|random fact|interesting fact)
+he (עובדה|עובדה מעניינת)
 en (tell|give) me [a|an|another] [fun|interesting|random] fact
 en (tell me something interesting|another fact|fun fact)
 he <give> [לי] [עוד] עובדה [מעניינת|מגניבה|אקראית]
@@ -390,6 +413,8 @@ he <give> [לי] משהו מעניין
 he עוד עובדה
 
 [riddle_tell]
+en riddle [me]
+he חידה
 en (tell|give|ask) me [a|another] riddle
 en (another|one more) riddle
 he <give> [לי] [עוד] חידה
@@ -414,6 +439,45 @@ he <give> [לי] (מוטיבציה|קצת מוטיבציה|השראה|משפט �
 he (תעודד|תעודדי|תן השראה ל|תדרבן|תדרבני) אותי
 
 [small_talk]
+-> what=feeling
+en (how do you feel|how are you feeling|do you have feelings|do you have emotions)
+he (איך אתה מרגיש|איך את מרגישה|יש לך רגשות)
+-> what=doing
+en (what are you doing|what are you up to)
+he (מה אתה עושה|מה את עושה|מה אתה עושה עכשיו)
+-> what=home
+en (where do you live|where are you from|where are you)
+he (איפה אתה גר|איפה את גרה|מאיפה אתה|איפה אתה נמצא)
+-> what=color
+en (whats|what is) your (favorite|favourite) (color|colour)
+he מה הצבע (האהוב|שאתה אוהב) [עליך|עלייך]
+-> what=food
+en ((whats|what is) your (favorite|favourite) food|do you eat|are you hungry)
+he (מה האוכל האהוב עליך|מה האוכל האהוב עלייך|אתה אוכל|אתה רעב)
+-> what=sleep
+en (do you sleep|do you ever sleep|are you sleeping|are you asleep|are you tired)
+he (אתה ישן|את ישנה|אתה אף פעם לא ישן|אתה עייף)
+-> what=friends
+en (do you have friends|do you have a girlfriend|do you have a family|are you married)
+he (יש לך חברים|יש לך חברה|יש לך משפחה|אתה נשוי)
+-> what=others
+en (do you know (siri|alexa|google assistant|bixby|jarvis)|are you better than (siri|alexa|google|google assistant|bixby|chatgpt))
+he ((אתה מכיר|את מכירה) את (סירי|אלקסה|ביקסבי|גארביס|ג'רוויס)|(אתה יותר טוב|אתה טוב יותר) מ(סירי|אלקסה|ביקסבי)|מי יותר טוב אתה או (סירי|אלקסה|ביקסבי))
+-> what=spying
+en (are you (recording|spying on|listening to|watching) me|do you (record|spy on) me)
+he ((אתה|את) (מקליט|מקליטה|מרגל אחריי|מרגלת אחריי|מאזין לי|עוקב אחריי) [אותי|כל הזמן])
+-> what=saving
+en (do you (save|keep|store|remember) (what i say|my conversations|our conversations|everything i say))
+he ((אתה|את) (שומר|שומרת) (מה שאני אומר|מה שאני אומרת|את השיחות|את השיחות שלי|הכול))
+-> what=back
+en (im home|im back|i am home|i am back)
+he (הגעתי הביתה|חזרתי הביתה|אני בבית|חזרתי)
+-> what=ok
+en (ok|okay|cool|great|awesome|nice|wow|perfect|haha|lol)
+he (סבבה|אוקיי|אוקי|מגניב|וואו|יופי|אחלה|מעולה|מצוין|חחח|חח|חחחח)
+-> what=happy
+en (im|i am) (happy|so happy|excited)
+he אני (שמח|שמחה|מאושר|מאושרת|מתרגש|מתרגשת)
 -> what=here
 en (can you hear me|are you there|do you hear me|are you listening)
 he (אתה שומע אותי|את שומעת אותי|אתה שם|את שם|אתה שומע|אתה מקשיב|הלו|אתה פה|אתה כאן)

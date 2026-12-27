@@ -955,6 +955,8 @@
     <string name="game_trivia">Trivia</string>
     <string name="game_math">Math quiz</string>
     <string name="game_capitals">Capitals quiz</string>
+    <string name="game_english">English words quiz</string>
+    <string name="game_opposites">Opposites quiz</string>
     <string name="game_number">Guess the number</string>
     <string name="game_guess">Your guess</string>
     <string name="game_dare">Truth or Dare</string>

@@ -48,6 +48,7 @@ he (תסכם|תסכמי|סכם|סכמי) [לי] [את] ההתראות
 he (מה חדש|יש משהו חדש)
 
 [messages_read]
+he (תפתח|תפתחי|תראה לי|תראי לי) [את] (ההודעות|ההודעה) (מ|של ){from:name}
 en read [me] my [new] messages
 en read [me] [the|my] [new|last|latest] (message|messages) from {from:name}
 en [are there|do i have|did i get] any [new] (message|messages) from {from:name}

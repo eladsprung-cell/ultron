@@ -14,7 +14,7 @@ internal object WakeHours {
     )
     private const val CLOCK = 12
     private const val NAP = 6L
-    private val WAKE = Regex("""\bwake\b|תעיר|תעורר|להעיר""", RegexOption.IGNORE_CASE)
+    private val WAKE = Regex("""\b(?:wake|awake|get up)\b|תעיר|תעורר|להעיר|לקום|להתעורר""", RegexOption.IGNORE_CASE)
     /** "Every evening" is read as "every day", so its half of the day is still open. */
     private val EACH = Regex("""\b(?:every|each)\s+(morning|evening|night)\b|כל\s+(בוקר|ערב|לילה)""", RegexOption.IGNORE_CASE)
 

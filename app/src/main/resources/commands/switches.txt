@@ -9,12 +9,12 @@ let turnoff = (turn off|switch off|disable|deactivate)
 en <turnon> [the|my] (wifi|wi-fi|wireless)
 en (wifi|wi-fi|wireless) on
 en turn [the|my] (wifi|wi-fi|wireless) on
-he <on> [את] (הוויפי|הוואיפי|הויפי|הואיפי|הווייפיי|הwifi|הwi-fi|וויפי|ויפי|וואיפי|ווייפיי|ואי פי|wifi|wi-fi|האינטרנט האלחוטי|וויי פיי|ויי פיי|ווי פי|וי פי|הוויי פיי|הווי פי)
+he <on> [את] (וייפיי|וויפיי|הוויפי|הוואיפי|הויפי|הואיפי|הווייפיי|הwifi|הwi-fi|וויפי|ויפי|וואיפי|ווייפיי|ואי פי|wifi|wi-fi|האינטרנט האלחוטי|וויי פיי|ויי פיי|ווי פי|וי פי|הוויי פיי|הווי פי)
 -> kind=wifi, on=false
 en <turnoff> [the|my] (wifi|wi-fi|wireless)
 en (wifi|wi-fi|wireless) off
 en turn [the|my] (wifi|wi-fi|wireless) off
-he <off> [את] (הוויפי|הוואיפי|הויפי|הואיפי|הווייפיי|הwifi|הwi-fi|וויפי|ויפי|וואיפי|ווייפיי|ואי פי|wifi|wi-fi|האינטרנט האלחוטי|וויי פיי|ויי פיי|ווי פי|וי פי|הוויי פיי|הווי פי)
+he <off> [את] (וייפיי|וויפיי|הוויפי|הוואיפי|הויפי|הואיפי|הווייפיי|הwifi|הwi-fi|וויפי|ויפי|וואיפי|ווייפיי|ואי פי|wifi|wi-fi|האינטרנט האלחוטי|וויי פיי|ויי פיי|ווי פי|וי פי|הוויי פיי|הווי פי)
 -> kind=mobile_data, on=true
 en <turnon> [the|my] (mobile data|cellular|cellular data|data)
 en (mobile data|cellular|cellular data|data) on

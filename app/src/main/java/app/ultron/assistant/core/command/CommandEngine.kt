@@ -99,13 +99,21 @@ class CommandEngine @Inject constructor() {
     /** [sure] is false when a word was corrected. Then [text] is what was understood, and the user is asked first. */
     data class Guess(val call: ActionCall, val sure: Boolean, val text: String = call.said)
 
+    /** "Wake me at 7 and at 7:30" and "שעון מעורר ל-7 ול-8": the words before the first hour belong to both. */
+    private fun twoAlarms(text: String, now: LocalDateTime): List<ActionCall>? {
+        val found = TWO_HOURS.matchEntire(text.trim()) ?: return null
+        val (start, first, second, day) = found.destructured
+        val calls = listOf(first, second).map { hour -> (one("$start$hour$day", now) ?: return null).call }
+        return calls.takeIf { both -> both.all { it.id == "alarm_set" } && both[0].arguments["time"] != both[1].arguments["time"] }
+    }
+
     private fun commands(text: String, now: LocalDateTime): List<ActionCall> {
         val whole = one(text, now)
         // "Open YouTube and turn on the flashlight" also fits "open {name}". Two clear commands win
         // over a strange name or item. A reminder that ends with its own words keeps its "and".
         if (whole != null && !whole.splittable) return listOf(whole.call)
         val split = split(text, now)
-        return split ?: listOfNotNull(whole?.call)
+        return split ?: twoAlarms(text, now) ?: listOfNotNull(whole?.call)
     }
 
     /** "Call mom and then open the map" is two parts. */
@@ -225,6 +233,7 @@ class CommandEngine @Inject constructor() {
         private val CALENDAR = Regex("""\b(?:calendar|(?:meeting|event) (?:called|named))\b|יומן|לו"?ז""", RegexOption.IGNORE_CASE)
         private val EVENT = Regex("""\b(?:meeting|appointment|interview|lunch|dinner|event|checkup|check-up)\b|(?:^|\s)(?:פגישה|פגישת|ישיבה|ישיבת|תור|אירוע|ראיון)(?:\s|$)""", RegexOption.IGNORE_CASE)
         private val NOT_MEMORY = Regex("""\banswers\b|\bwho my\b|התשובות|מי ז""", RegexOption.IGNORE_CASE)
+        val TWO_HOURS = Regex("""(\D+?)(\d{1,2}(?::\d\d)?(?: ?[ap]m| בבוקר| בערב)?) ?(?:,? and (?:at |for |another at )?|,? ו(?:גם )?[לב]?-?)(\d{1,2}(?::\d\d)?(?: ?[ap]m| בבוקר| בערב)?)((?: tomorrow| מחר| every day| כל יום)?)[.!]?""", RegexOption.IGNORE_CASE)
         val ABOUT = Regex("""\s(?:about|regarding|על|בקשר ל|לגבי)(?!\p{L})""", RegexOption.IGNORE_CASE)
         val THANKS = Regex("""[\s,.!?](?:please|thanks|thank you|בבקשה|תודה)[\s,.!?]*$""", RegexOption.IGNORE_CASE)
         val SPEAKER = Regex("""^\s*(?:תנגן|תנגני|נגן|נגני) ב""")

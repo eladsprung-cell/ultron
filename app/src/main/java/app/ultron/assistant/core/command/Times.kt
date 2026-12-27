@@ -52,7 +52,21 @@ private data class Said(val hour: Int, val minute: Int, val certain: Boolean)
 data class SaidTime(val time: LocalDateTime, val onlyDay: Boolean)
 
 /** Reads a day and a time in any order. Returns null when any word does not fit. */
-fun parseTime(input: List<String>, now: LocalDateTime): LocalDateTime? = readTime(input, now)?.time
+fun parseTime(input: List<String>, now: LocalDateTime): LocalDateTime? = nextWeek(input, now) ?: readTime(input, now)?.time
+
+private val NEXT_WEEK = listOf(listOf("next", "week"), listOf("שבוע", "הבא"), listOf("בשבוע", "הבא"), listOf("לשבוע", "הבא"))
+
+/** "Next week", "next week at 10" and "ביום ראשון בשבוע הבא". The week starts on Sunday. */
+private fun nextWeek(input: List<String>, now: LocalDateTime): LocalDateTime? {
+    val at = input.indices.firstOrNull { i -> NEXT_WEEK.any { it == input.drop(i).take(2) } } ?: return null
+    val rest = input.take(at) + input.drop(at + 2)
+    val week = now.toLocalDate().plusDays(7)
+    if (rest.isEmpty()) return week.atTime(9, 0)
+    val found = readTime(rest, week.atStartOfDay()) ?: return null
+    if (rest.indices.none { WEEKDAYS.at(rest.map { word -> word.removePrefix("ב") }, it) != null }) return found.time.takeIf { it.toLocalDate() == week }
+    val sunday = now.toLocalDate().with(TemporalAdjusters.next(DayOfWeek.SUNDAY))
+    return sunday.with(TemporalAdjusters.nextOrSame(found.time.dayOfWeek)).atTime(found.time.toLocalTime())
+}
 
 /** Reads what the phrases or the AI gave: "2026-12-23T17:00", "2026-12-23" for a whole day, or words. */
 fun saidTime(text: String, now: LocalDateTime): SaidTime? =
@@ -159,6 +173,10 @@ private fun date(words: List<String>, position: Int, now: LocalDateTime): Pair<L
         val month = words.getOrNull(at)?.let { MONTHS[listOf(it.removePrefix("ל").removePrefix("ב"))] ?: MONTHS[listOf(it)] }
         val year = yearAt(at + 1)
         build(day, month, year)?.let { return it to 2 + ordinal + if (year != null) 1 else 0 }
+    }
+    // "ב-15 לחודש" and "on the 15th".
+    if (day != null && day in 1..31 && (following in setOf("לחודש", "בחודש") || following in setOf("st", "nd", "rd", "th"))) {
+        (0L..12L).firstNotNullOfOrNull { ahead -> runCatching { now.toLocalDate().withDayOfMonth(1).plusMonths(ahead).withDayOfMonth(day) }.getOrNull()?.takeIf { it > now.toLocalDate() } }?.let { return it to 2 }
     }
     val month = MONTHS[listOf(word)]
     if (month != null && following?.toIntOrNull() != null) {

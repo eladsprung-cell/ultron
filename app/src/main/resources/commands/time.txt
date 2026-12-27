@@ -2,6 +2,36 @@
 
 [timer_start]
 he טיימר (|ל|של |על ){seconds:duration} (ל|בשם |עבור ){name:text}
+-> name=pasta,seconds=540
+en [set|start] [a] timer for pasta
+en [set|start] [a] pasta timer
+-> name=פסטה,seconds=540
+he [תשים|תשימי|שים|שימי|תפעיל|תפעילי] [לי] טיימר לפסטה
+-> name=rice,seconds=1080
+en [set|start] [a] timer for rice
+en [set|start] [a] rice timer
+-> name=אורז,seconds=1080
+he [תשים|תשימי|שים|שימי|תפעיל|תפעילי] [לי] טיימר לאורז
+-> name=eggs,seconds=600
+en [set|start] [a] timer for (eggs|boiled eggs|hard boiled eggs)
+en [set|start] [a] (eggs|boiled eggs|hard boiled eggs) timer
+-> name=ביצים קשות,seconds=600
+he [תשים|תשימי|שים|שימי|תפעיל|תפעילי] [לי] טיימר ל(ביצים|ביצים קשות|ביצה קשה)
+-> name=soft eggs,seconds=360
+en [set|start] [a] timer for soft boiled eggs
+en [set|start] [a] soft boiled eggs timer
+-> name=ביצים רכות,seconds=360
+he [תשים|תשימי|שים|שימי|תפעיל|תפעילי] [לי] טיימר ל(ביצים רכות|ביצה רכה)
+-> name=tea,seconds=240
+en [set|start] [a] timer for tea
+en [set|start] [a] tea timer
+-> name=תה,seconds=240
+he [תשים|תשימי|שים|שימי|תפעיל|תפעילי] [לי] טיימר לתה
+-> name=potatoes,seconds=1200
+en [set|start] [a] timer for potatoes
+en [set|start] [a] potatoes timer
+-> name=תפוחי אדמה,seconds=1200
+he [תשים|תשימי|שים|שימי|תפעיל|תפעילי] [לי] טיימר לתפוחי אדמה
 -> name=nap
 en (i want to|im going to|let me|) (nap|take a nap) for {seconds:duration}
 -> name=תנומה
@@ -81,6 +111,8 @@ he (תראה|תראי|הצג|הציגי|תפתח|תפתחי) [לי] [את] הט�
 he (מה מצב הטיימר|אילו טיימרים יש|איזה טיימרים יש|איזה טיימרים פועלים)
 
 [alarm_set]
+he (אני|) (רוצה|צריך|צריכה|חייב|חייבת) (לקום|להתעורר) (|ב|בשעה ){time:time}
+en (make sure i am|make sure im) (up|awake) (at|by) {time:time}
 en (set|create|make|add|turn on|start) (an|my|a new|) alarm
 en (turn on|set) the alarm clock
 he (תשים|תשימי|שים|שימי|תכוון|תכווני|תקבע|תקבעי|תגדיר|תגדירי|תפעיל|תפעילי|הפעל|הפעילי|תדליק|תדליקי) [לי] (שעון מעורר|השכמה)
@@ -136,6 +168,7 @@ he (יש לי|האם יש לי) (שעון מעורר|השכמה)
 he (אילו|איזה) (שעונים מעוררים|השכמות) יש [לי]
 
 [alarm_snooze]
+he (תדחה|תדחי|דחה|דחי) את (השעון|השעון המעורר|ההשכמה) (ב|ל){seconds:duration}
 en snooze [the alarm|it]
 en (snooze|snooze the alarm|snooze it) for {seconds:duration}
 en (five|5) more minutes
@@ -178,6 +211,11 @@ he (מה מראה|כמה מראה|מה מצב|תראה את|תראי את|כמה
 he כמה זמן [רץ|עובד|עבר ב] הסטופר
 
 [reminder_set]
+en (dont|do not) let me forget to {text:text} {time:time}
+en (dont|do not) let me forget to {text:text}
+en remind me {time:time} {text:text}
+he (אל תיתן|אל תתן|אל תיתני|אל תתני) לי לשכוח {text:text} {time:time}
+he (אל תיתן|אל תתן|אל תיתני|אל תתני) לי לשכוח {text:text}
 en reminder {time:time} (to|about|that|) {text:text}
 en reminder (to|about) {text:text} {time:time}
 he תזכורת {time:time} {text:text}

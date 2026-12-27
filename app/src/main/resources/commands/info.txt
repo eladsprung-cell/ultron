@@ -20,6 +20,8 @@ he [האם] (ירד|יירד|יהיה) גשם [היום]
 he [האם] (ירד|יירד|יהיה) גשם {day:when}
 he [האם] [אני] (צריך|צריכה) (מטריה|מעיל|ז'קט|סוודר) [היום]
 he [האם] [אני] (צריך|צריכה) (מטריה|מעיל|ז'קט|סוודר) {day:when}
+he כמה (חם|קר) (היום|עכשיו|בחוץ)
+en how (hot|cold|warm) is it [today|outside|now]
 en (whats|what is) the temperature [outside|now|today]
 en (whats the|what is the|) temperature in {city:text}
 he (כמה מעלות|מה הטמפרטורה) [יש] ב{city:text}
@@ -156,6 +158,11 @@ he (תתחיל|תתחילי|התחל|התחילי|תפתח|תפתחי|פתח|פ�
 he (שיחה מתורגמת|מצב תרגום)
 
 [calendar_read]
+he מה (הלוז|הלו"ז|הלו״ז|לוח הזמנים) שלי {day:when}
+-> day=today
+he מה (הלוז|הלו"ז|הלו״ז|לוח הזמנים) שלי
+en (whats|what is) my (schedule|agenda)
+->
 en what do i have [on|for] {day:when}
 en (whats|what is) (on|for) [my] {day:when}
 he מה יש לי {day:when}

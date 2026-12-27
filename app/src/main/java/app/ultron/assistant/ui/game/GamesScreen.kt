@@ -89,7 +89,7 @@ fun GamesScreen(onBack: () -> Unit, viewModel: GamesViewModel = hiltViewModel())
         val now = game
         val words = now?.last ?: said
         if (now != null || words != null || busy) Panel {
-            if (now != null) SectionTitle(when (now.kind) { GameKind.TRIVIA -> R.string.game_trivia; GameKind.MATH -> R.string.game_math; GameKind.CAPITALS -> R.string.game_capitals; GameKind.NUMBER -> R.string.game_number; GameKind.TRUTH_OR_DARE -> R.string.game_dare; else -> R.string.game_twenty })
+            if (now != null) SectionTitle(when (now.kind) { GameKind.TRIVIA -> R.string.game_trivia; GameKind.MATH -> R.string.game_math; GameKind.CAPITALS -> R.string.game_capitals; GameKind.ENGLISH -> R.string.game_english; GameKind.OPPOSITES -> R.string.game_opposites; GameKind.NUMBER -> R.string.game_number; GameKind.TRUTH_OR_DARE -> R.string.game_dare; else -> R.string.game_twenty })
             Text(if (busy) stringResource(R.string.game_busy) else words?.inLanguage(language).orEmpty(), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.titleMedium)
             if (now != null) {
                 if (now.kind.quiz) Hint(now.players.joinToString(" · ") { "${it.name.ifEmpty { "★" }} ${it.score}" })
@@ -119,6 +119,8 @@ fun GamesScreen(onBack: () -> Unit, viewModel: GamesViewModel = hiltViewModel())
             BigButton(R.string.game_trivia, enabled = ready) { viewModel.start(GameKind.TRIVIA, Level.FAMILY, players) }
             BigButton(R.string.game_math, enabled = ready) { viewModel.start(GameKind.MATH, Level.FAMILY, players) }
             BigButton(R.string.game_capitals, enabled = ready) { viewModel.start(GameKind.CAPITALS, Level.FAMILY, players) }
+            BigButton(R.string.game_english, enabled = ready) { viewModel.start(GameKind.ENGLISH, Level.FAMILY, players) }
+            BigButton(R.string.game_opposites, enabled = ready) { viewModel.start(GameKind.OPPOSITES, Level.FAMILY, players) }
             BigButton(R.string.game_number, enabled = ready) { viewModel.start(GameKind.NUMBER, Level.FAMILY, players) }
             BigButton(R.string.game_i_think, enabled = ready) { viewModel.start(GameKind.I_THINK, Level.FAMILY, players) }
             BigButton(R.string.game_you_think, enabled = ready) { viewModel.start(GameKind.YOU_THINK, Level.FAMILY, players) }

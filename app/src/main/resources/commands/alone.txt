@@ -50,6 +50,22 @@ he לקנות {item:text}
 en (good night|goodnight)
 he (לילה טוב|אני הולך לישון|אני הולכת לישון)
 
+[small_talk]
+-> what=sad
+en (im|i am) (sad|lonely|angry|upset|stressed|down)
+he אני (עצוב|עצובה|לבד|בודד|בודדה|כועס|כועסת|עצבני|עצבנית|לחוץ|לחוצה|מבואס|מבואסת)
+-> what=sick
+en (im|i am) (sick|ill)
+en i have a (headache|stomachache|fever|cold)
+he אני (חולה|לא מרגיש טוב|לא מרגישה טוב)
+he (יש לי|כואב לי) (כאב ראש|כאב בטן|חום|הראש|הבטן|הגרון)
+-> what=wrong
+en (thats|that is) (wrong|not right|not what i meant)
+en (youre|you are) wrong
+en i (dont|do not) understand
+he (זה|) לא נכון
+he (טעית|לא לזה התכוונתי|לא הבנתי|לא הבנת)
+
 [open_app]
 en show me {app:name}
 en (turn on|put on) {app:name}

@@ -70,7 +70,7 @@ object Sums {
         val asked = ASK.find(text)
         val rest = if (asked != null) text.substring(asked.range.last + 1) else text
         val inWords = WORDS.any { it.first.containsMatchIn(rest) }
-        if ((asked != null || inWords) && value(rest) != null) return ActionCall("calculate", mapOf("expression" to rest.trim())).also { it.said = text }
+        if ((asked != null || inWords || TYPED.matches(rest.trim())) && value(rest) != null) return ActionCall("calculate", mapOf("expression" to rest.trim())).also { it.said = text }
         perOne(rest.trim().trimEnd('?', '.'), asked != null)?.let { return it.also { call -> call.said = text } }
         FEET.matchEntire(rest.trim().trimEnd('?', '.'))?.let { height ->
             val (feet, inches, to) = height.destructured
@@ -86,7 +86,7 @@ object Sums {
 
     /** "כמה דקות יש בשעה", "how many metres are there in 3 miles", and "a mile in km" after "how much is". */
     private fun perOne(said: String, asked: Boolean): ActionCall? {
-        val found = IN_ONE.matchEntire(said)
+        val found = IS_SO_MANY.matchEntire(said)?.takeIf { Units.find(it.groupValues[1]) != null } ?: IN_ONE.matchEntire(said)
         val (to, amount, from) = when {
             found != null -> found.groupValues.drop(1).let { (to, amount, from) -> Triple(to, amount, from) }
             asked -> ONE_IN.matchEntire(said)?.groupValues?.let { Triple(it[2], "", it[1]) } ?: return null
@@ -96,6 +96,10 @@ object Sums {
         if (first == null || second == null || first.kind != second.kind) return null
         return ActionCall("unit_convert", mapOf("amount" to (if (amount.isBlank()) 1.0 else parseNumber(amount.trim().lowercase().split(' ')) ?: return null), "from" to from, "to" to to))
     }
+    /** "12 / 4", as it is typed. "12/4" without spaces is a date, and "050-1234567" a phone number. */
+    private val TYPED = Regex("""[\d.,]+(?:(?: ?[+*×÷^] ?| [-/] )[\d.,]+)+ ?=?\??""")
+    /** "How many days is 72 hours", "כמה קילו זה 150 פאונד". */
+    private val IS_SO_MANY = Regex("""(?:how many|כמה) ([\p{L}'"״׳ ]+?) (?:is|are|זה|הם|יש ב) ?(\d[\d.,]*) ([\p{L}'"״׳ ]+)""", RegexOption.IGNORE_CASE)
     private val IN_ONE = Regex("""(?:how many|כמה) ([\p{L}'"״׳ ]+?)(?: are there| are| is| יש| נכנסים| נכנסות)? (?:in |ב-?)(?:an? |one )?(\d[\d.,]* )?([\p{L}'"״׳ ]+)""", RegexOption.IGNORE_CASE)
     private val ONE_IN = Regex("""(?:an? |one )?([\p{L}'"״׳ ]+?) (?:in |to |ב-?)([\p{L}'"״׳ ]+)""", RegexOption.IGNORE_CASE)
 
@@ -115,7 +119,7 @@ object Units {
         unit(UnitKind.LENGTH, 1.0, "מטר", "metres", "m", "meter", "meters", "metre", "מטרים"),
         unit(UnitKind.LENGTH, 1000.0, "קילומטר", "kilometres", "km", "kilometer", "kilometers", "kilometre", "קילומטרים", "קמ"),
         unit(UnitKind.LENGTH, 0.0254, "אינץ'", "inches", "inch", "אינץ", "אינצים"),
-        unit(UnitKind.LENGTH, 0.3048, "רגל", "feet", "foot", "ft", "רגליים"),
+        unit(UnitKind.LENGTH, 0.3048, "רגל", "feet", "foot", "ft", "רגליים", "פיט"),
         unit(UnitKind.LENGTH, 0.9144, "יארד", "yards", "yard", "יארדים"),
         unit(UnitKind.LENGTH, 1609.344, "מייל", "miles", "mile", "מיילים"),
         unit(UnitKind.WEIGHT, 0.001, "גרם", "grams", "g", "gram", "גרמים"),

@@ -106,4 +106,33 @@ class WonderActionsTest {
         assertEquals("message_send", one("text mom I'm on my way").id)
         assertEquals("message_send", one("תשלח לדני שאני בדרך").id)
     }
+
+    @Test fun `which number is bigger`() = runTest {
+        assertEquals("0.9 is bigger than 0.11.", ask("which is bigger 0.9 or 0.11").second)
+        assertEquals("0.5 גדול מ-0.3333333333.", registry.run("number_compare", mapOf("first" to "1/3", "second" to "0.5")).let { (it as ActionResult.Done).message!!.hebrew })
+        // Two cities are no numbers: somebody else may know.
+        assertTrue(registry.run("number_compare", mapOf("first" to "Haifa", "second" to "Eilat")) is ActionResult.NotUnderstood)
+        assertEquals("125000", engine.parse("כמה זה מיליון חלקי 8", now).single().let { app.ultron.assistant.core.handy.Sums.show(app.ultron.assistant.core.handy.Sums.value(it.arguments["expression"].toString())!!) })
+        assertTrue("a phone number is no sum", engine.parse("050-1234567", now).none { it.id == "calculate" }); assertTrue(engine.parse("12/4", now).none { it.id == "calculate" })
+    }
+
+    @Test fun `next week, the 15th, and two alarms`() {
+        fun times(text: String) = engine.parse(text, now).map { it.arguments["time"] }
+        // It is Sunday, December 27.
+        assertEquals(listOf("2027-01-03T09:00"), times("תזכיר לי שבוע הבא לקבוע תור"))
+        assertEquals(listOf("2027-01-05T10:00"), times("תזכיר לי ביום שלישי בשבוע הבא בעשר לקנות מתנה"))
+        assertEquals(listOf("2027-01-15T09:00"), times("remind me on the 15th to pay rent"))
+        assertEquals(listOf("2027-01-31T09:00"), engine.parse("remind me on the 31st to pay rent", LocalDateTime.of(2027, 1, 30, 9, 0)).map { it.arguments["time"] })
+        assertEquals(listOf("2026-12-28T07:00", "2026-12-28T07:30"), times("wake me up at 7 and 7:30"))
+        assertEquals(listOf("2026-12-28T07:00", "2026-12-28T08:00"), times("שים שעון מעורר ל7 בבוקר ול8 בבוקר"))
+        assertEquals("in the morning", listOf("2026-12-28T08:00"), times("אני רוצה לקום בשמונה"))
+    }
+
+    @Test fun `free hours of a day`() {
+        val day = now.toLocalDate(); fun at(hour: Int, minute: Int = 0) = day.atTime(hour, minute)
+        val busy = listOf(at(14) to at(15), at(9) to at(10, 30), at(10) to at(11))
+        assertEquals(listOf(at(8) to at(9), at(11) to at(14), at(15) to at(22)), gaps(busy, day.atStartOfDay(), day))
+        assertEquals("only what is left of today", listOf(at(13) to at(14), at(15) to at(22)), gaps(busy, at(13), day))
+        assertEquals(emptyList<Any>(), gaps(listOf(at(7) to at(23)), day.atStartOfDay(), day))
+    }
 }
