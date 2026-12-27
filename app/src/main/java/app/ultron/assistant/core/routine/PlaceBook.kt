@@ -21,6 +21,11 @@ class PlaceBook @Inject constructor(@ApplicationContext context: Context) {
     fun delete(name: String) = set(places.value.filter { it.name != name })
     fun set(all: List<Place>) { file.edit { putString("all", write(all)) }; places.value = all }
 
+    /** What the user said about where the car is, such as "floor 3", for a car park without location. */
+    val parkingNote: String? get() = file.getString("parking_note", null)
+    val parkedAt: Long get() = file.getLong("parked_at", 0)
+    fun parked(note: String?) = file.edit { putString("parking_note", note); putLong("parked_at", System.currentTimeMillis()) }
+
     fun find(name: String): Place? = NameMatcher.find(name, places.value) { place -> listOf(place.name) + HOME.filter { place.name.lowercase() in it }.flatten() }.firstOrNull()
 
     companion object {

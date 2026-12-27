@@ -880,3 +880,31 @@ en (show|read) [me] my notes
 en what are my notes
 he (מה|מהם) (הפתקים|ההערות) שלי
 he (תראה|תראי|תקריא|תקריאי) לי את (הפתקים|ההערות) שלי
+
+[parking_note]
+en i (parked|am parked) [the car|my car] (on|in|at) [the] {note:text}
+en (my|the) car is parked (on|in|at) [the] {note:text}
+he [אני] (חניתי|חונה|החניתי) [את הרכב|את האוטו] ב{note:text}
+he (הרכב|האוטו) [שלי] (חונה|עומד) ב{note:text}
+
+[list_read]
+-> list=shopping
+he מה (יש לי|צריך|אני צריך|אני צריכה|עליי|נשאר|נשאר לי) לקנות
+en what do i (have|still have|still need) to buy
+
+[list_check]
+-> list=shopping
+he סיימתי לקנות [את] [ה]{item:name}
+
+[alarm_list]
+->
+he (באיזו שעה|באיזה שעה|לאיזו שעה|לאיזה שעה|מתי) (השעון|השעון המעורר|ההשכמה) [שלי]
+
+[weather]
+->
+he (מה הסיכוי|כמה אחוז סיכוי) (לגשם|שירד גשם) [היום]
+en (whats|what is|what are) the (chance|chances) of rain [today]
+-> day=מחר
+he (מה הסיכוי|כמה אחוז סיכוי) (לגשם|שירד גשם) מחר
+-> day=tomorrow
+en (whats|what is|what are) the (chance|chances) of rain tomorrow

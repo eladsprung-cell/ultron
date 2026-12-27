@@ -100,10 +100,25 @@ class PhoneToolActions @Inject constructor(
         },
         action("parking_save", "שמירת מקום החניה", "Remembers where the car is parked", permissions = here) {
             val place = finder.precise() ?: return@action noPlace
-            places.save(place.copy(name = PARKING)); done("שמרתי איפה הרכב חונה. אפשר לומר גם: תזכיר לי בעוד שעה לעצור את תשלום החניה.", "I saved where the car is. You can also say: remind me in an hour to stop the parking payment.")
+            places.save(place.copy(name = PARKING)); places.parked(null); done("שמרתי איפה הרכב חונה. אפשר לומר גם: תזכיר לי בעוד שעה לעצור את תשלום החניה.", "I saved where the car is. You can also say: remind me in an hour to stop the parking payment.")
         },
-        action("parking_find", "איפה הרכב", "Shows the way on foot to the parked car", unlock = true) {
-            val place = places.places.value.find { one -> one.name == PARKING } ?: return@action failed("לא שמרתי מקום חניה. כשחונים אומרים: \"תזכור איפה חניתי\".", "I have no parking place saved. When you park, say: \"Save my parking spot\".")
+        action("parking_note", "איפה חניתי, במילים", "Remembers where the car is in the user's words, such as floor 3, row B", text("note", "איפה", "For example floor 3")) {
+            val note = it.text("note").trim()
+            // The place on the map belongs to this parking only when it is new. There is often no location under the ground.
+            val fresh = System.currentTimeMillis() - places.parkedAt < 3_600_000
+            val allowed = context.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (!fresh) (if (allowed) finder.precise() else null)?.let { here -> places.save(here.copy(name = PARKING)) } ?: places.delete(PARKING)
+            places.parked(note)
+            done("רשמתי שהרכב חונה: $note.", "Noted. The car is parked: $note.")
+        },
+        action("parking_find", "איפה הרכב", "Shows the way on foot to the parked car, and what the user said about the place", unlock = true) {
+            val note = places.parkingNote
+            val place = places.places.value.find { one -> one.name == PARKING }
+            if (note != null) {
+                if (place != null) links.open("https://www.google.com/maps/dir/?api=1&destination=${place.latitude},${place.longitude}&travelmode=walking", emptyList())
+                return@action ActionResult.Done(LocalizedText("אמרת שהרכב חונה: $note.", "You said the car is parked: $note."), isPrivate = true)
+            }
+            if (place == null) return@action failed("לא שמרתי מקום חניה. כשחונים אומרים: \"תזכור איפה חניתי\".", "I have no parking place saved. When you park, say: \"Save my parking spot\".")
             link("https://www.google.com/maps/dir/?api=1&destination=${place.latitude},${place.longitude}&travelmode=walking", "זאת הדרך לרכב.", "Here is the way to the car.")
         },
         action("open_website", "פתיחת אתר", "Opens a website by its address", text("site", "כתובת", "The address, such as ynet.co.il"), internet = true, unlock = true) {
