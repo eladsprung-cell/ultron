@@ -38,7 +38,7 @@ class KnowActions @Inject constructor(private val now: Now, private val treats: 
     override val actions: List<UltronAction> = listOf(
         action(
             "country_fact", "מידע על מדינה", "The capital, currency, main languages, continent or dialing code of a country, without internet",
-            text("place", "מדינה", "The country"), text("what", "מה", "One of: capital, currency, language, continent, dialing, flag"),
+            text("place", "מדינה", "The country"), text("what", "מה", "One of: capital, currency, language, continent, dialing, flag, population"),
         ) {
             val country = Countries.find(it.text("place")) ?: return@action unknown(it.text("place"))
             val name = country.name
@@ -50,6 +50,7 @@ class KnowActions @Inject constructor(private val now: Now, private val treats: 
                 "language" -> Countries.languages(country)?.let { said -> done("השפות העיקריות ב${name.hebrew}: ${said.hebrew}.", "Main languages in ${name.english}: ${said.english}.") } ?: unknown(name.hebrew)
                 "continent" -> Countries.continent(country).let { place -> done("${name.hebrew} נמצאת ב${place.hebrew}.", "${name.english} is in ${place.english}.") }
                 "flag" -> ActionResult.Done(LocalizedText("הדגל של ${name.hebrew}: ${Countries.flag(country)}", "The flag of ${name.english}: ${Countries.flag(country)}"))
+                "population" -> app.ultron.assistant.core.know.Handbook.people(country)?.let { count -> done("ב${name.hebrew} חיים בערך ${count.hebrew} איש, נכון ל-2024 לפי הבנק העולמי.", "About ${count.english} people lived in ${name.english} in 2024, by the World Bank.") } ?: unknown(name.hebrew)
                 "dialing" -> done("הקידומת של ${name.hebrew} היא +${country.dialing}.", "The dialing code of ${name.english} is +${country.dialing}.")
                 else -> unknown(it.text("place"))
             }

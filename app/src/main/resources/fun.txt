@@ -210,3 +210,33 @@ fact | The national animal of Scotland is the unicorn. | החיה הלאומית
 fact | A snail has thousands of tiny teeth. | לחילזון יש אלפי שיניים זעירות.
 fact | Venus is the hottest planet, although Mercury is closer to the sun. | נוגה הוא כוכב הלכת החם ביותר, למרות שכוכב חמה קרוב יותר לשמש.
 riddle | What can fill a room but takes no space? | Light. | מה יכול למלא חדר ולא תופס מקום? | אור.
+workout | Three rounds: 10 squats, 10 push-ups on the knees or the toes, and a 20 second plank. Rest a minute between rounds. | שלושה סבבים: 10 סקוואטים, 10 שכיבות סמיכה על הברכיים או על הרגליים, ופלאנק של 20 שניות. דקה מנוחה בין סבב לסבב.
+workout | Four minutes: a minute of marching in place, a minute of squats, a minute of arm circles, and a minute of calf raises. | ארבע דקות: דקה הליכה במקום, דקה סקוואטים, דקה סיבובי ידיים ודקה עליות על קצות האצבעות.
+workout | For the back and neck: slow shoulder rolls, 5 to each side, then reach up tall for 10 seconds, three times. | לגב ולצוואר: סיבובי כתפיים איטיים, 5 לכל כיוון, ואז להתמתח גבוה למעלה 10 שניות, שלוש פעמים.
+workout | For the stomach: 10 slow crunches, a 20 second plank and 10 leg raises. Twice. | לבטן: 10 כפיפות בטן איטיות, פלאנק של 20 שניות ו-10 הרמות רגליים. פעמיים.
+workout | Go for a brisk walk: 5 minutes out and 5 minutes back. | הליכה מהירה: 5 דקות לכיוון אחד ו-5 דקות חזרה.
+tease | You asked your phone to insult you. I think that says enough. | ביקשת מהטלפון לרדת עליך. נראה לי שזה אומר הכול.
+tease | I would tease you, but your browser history got there first. | הייתי צוחק עליך, אבל היסטוריית החיפושים כבר עשתה את זה.
+tease | I have seen loading screens with more energy. | ראיתי מסכי טעינה עם יותר אנרגיה.
+tease | You are like a software update: always at the worst moment, and nobody knows what changed. | יש לך משהו מעדכון תוכנה: תמיד ברגע הכי לא מתאים, ואף אחד לא יודע מה השתנה.
+tease | Even your alarm clock needs three tries with you. | אפילו השעון המעורר צריך איתך שלושה ניסיונות.
+word | Lantern. | פנס.
+word | Bridge. | גשר.
+word | Cloud. | ענן.
+word | Pepper. | פלפל.
+word | Compass. | מצפן.
+word | Violin. | כינור.
+word | Desert. | מדבר.
+word | Ladder. | סולם.
+word | Rocket. | רקטה.
+word | Mirror. | מראה.
+word | Island. | אי.
+word | Pencil. | עיפרון.
+word | Thunder. | רעם.
+word | Garden. | גינה.
+word | Whale. | לווייתן.
+word | Window. | חלון.
+word | Lemon. | לימון.
+word | Castle. | טירה.
+word | River. | נהר.
+word | Button. | כפתור.

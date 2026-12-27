@@ -28,7 +28,7 @@ class Fun @Inject constructor() {
     /** Sayings and tongue twisters belong to their language. */
     fun pick(kind: String): LocalizedText? = when (kind) {
         "proverb", "twister" -> LocalizedText(next("$kind he")[0], next("$kind en")[0])
-        "rather", "ask", "meal", "todo", "pet", "magic", "dare", "fortune" -> pair(kind)
+        "rather", "ask", "meal", "todo", "pet", "magic", "dare", "fortune", "workout", "tease", "word" -> pair(kind)
         else -> null
     }
 
