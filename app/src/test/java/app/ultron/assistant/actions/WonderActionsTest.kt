@@ -208,4 +208,21 @@ class WonderActionsTest {
         assertEquals("XIV = 14", ask("what is XIV").second)
         for (text in listOf("what is IIII", "what is a mix", "WhatsApp")) assertTrue(text, engine.parse(text, now).none { it.id == "number_work" })
     }
+
+    @Test fun `distances between cities are right`() {
+        fun far(from: String, to: String) = app.ultron.assistant.core.know.Cities.let { it.kilometers(it.find(from)!!, it.find(to)!!) }
+        assertEquals(82.0, far("Haifa", "תל אביב"), 4.0)
+        assertEquals(5_570.0, far("New York", "london?"), 20.0)
+        assertEquals(3_280.0, far("תל אביב", "פריז"), 40.0)
+        assertEquals(16_990.0, far("London", "Sydney"), 60.0)
+    }
+
+    @Test fun `national days keep away from Shabbat`() {
+        fun day(name: String, from: String) = app.ultron.assistant.core.handy.Dates.holiday(name, java.time.LocalDate.parse(from))!!.second.toString()
+        // As they were in Israel in 2023, 2024 and 2025.
+        assertEquals(listOf("2023-04-26", "2024-05-14", "2025-05-01"), listOf("2023-01-01", "2024-01-01", "2025-01-01").map { day("יום העצמאות", it) })
+        assertEquals(listOf("2023-04-25", "2024-05-13", "2025-04-30"), listOf("2023-01-01", "2024-01-01", "2025-01-01").map { day("Memorial Day", it) })
+        assertEquals(listOf("2023-04-18", "2024-05-06", "2025-04-24"), listOf("2023-01-01", "2024-01-01", "2025-01-01").map { day("Holocaust Day", it) })
+        assertEquals("2027-01-01", day("new year", "2026-12-27"))
+    }
 }

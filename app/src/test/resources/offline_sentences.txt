@@ -191,3 +191,8 @@ reminder_change: תעביר את התזכורת לשש | move my reminder to 6 p
 timer_start: שים לי טיימר לפסטה 9 דקות
 translate: תתרגם לאנגלית אני רעב | translate to spanish good morning
 music_next: תעביר לשיר הבא
+city_distance: how far is haifa from tel aviv | מה המרחק בין חיפה לאילת | כמה קילומטרים יש בין תל אביב לירושלים
+jewish_holiday: when is independence day | מתי יום העצמאות
+calendar_delete: cancel my 3 pm meeting | תבטל את הפגישה הבאה
+calendar_move: move my meeting to 4 | תזיז את הפגישה לארבע
+recording_play: play my last recording | תשמיע את ההקלטה האחרונה

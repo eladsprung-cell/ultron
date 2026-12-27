@@ -8,6 +8,7 @@ import android.icu.util.ULocale
 import app.ultron.assistant.core.action.LocalizedText
 import app.ultron.assistant.core.names.NameMatcher
 import java.time.Instant
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
@@ -103,8 +104,31 @@ object Dates {
         }?.let { LocalizedText(it.first, it.second) }
     }
 
+    private val JANUARY = Regex("""(?:the )?new year(?:'?s)?(?: day)?|(?:ה?שנה |ראש השנה )?האזרחית(?: החדשה)?|השנה החדשה הלועזית""", RegexOption.IGNORE_CASE)
+    /** Their dates move so that they do not touch Shabbat, so they are asked day by day. */
+    private val NATIONAL = listOf("""עצמאות|independence day""", """השואה|holocaust""", """הזיכרון|memorial day""").map { Regex(it, RegexOption.IGNORE_CASE) }
+
+    /** Israel moves these days away from Shabbat. */
+    internal fun national(day: LocalDate): LocalizedText? {
+        fun moved(month: Int, number: Int, shift: (DayOfWeek) -> Long) = (-2L..2L).any { off ->
+            day.minusDays(off).let { real -> calendar(real).let { it.get(HebrewCalendar.MONTH) == month && it.get(HebrewCalendar.DAY_OF_MONTH) == number } && shift(real.dayOfWeek) == off }
+        }
+        val independence: (DayOfWeek) -> Long = { when (it) { DayOfWeek.FRIDAY -> -1; DayOfWeek.SATURDAY -> -2; DayOfWeek.MONDAY -> 1; else -> 0 } }
+        return when {
+            moved(HebrewCalendar.NISAN, 27) { when (it) { DayOfWeek.FRIDAY -> -1; DayOfWeek.SUNDAY -> 1; else -> 0 } } -> LocalizedText("יום השואה", "Holocaust Remembrance Day")
+            moved(HebrewCalendar.IYAR, 5, independence) -> LocalizedText("יום העצמאות", "Independence Day")
+            moved(HebrewCalendar.IYAR, 4) { independence(it.plus(1)) } -> LocalizedText("יום הזיכרון", "Memorial Day")
+            else -> null
+        }
+    }
+
     /** The next first day of a holiday, counting today. */
     fun holiday(name: String, today: LocalDate): Pair<LocalizedText, LocalDate>? {
+        // In Hebrew "ראש השנה" is the Jewish one, and in English "New Year" is January 1.
+        if (JANUARY.matches(name.trim())) return LocalizedText("השנה האזרחית החדשה", "New Year") to LocalDate.of(if (today.dayOfYear == 1) today.year else today.year + 1, 1, 1)
+        NATIONAL.find { it.containsMatchIn(name) }?.let { asked ->
+            return (0L..400L).asSequence().map(today::plusDays).mapNotNull { day -> national(day)?.takeIf { asked.containsMatchIn(it.hebrew) }?.let { it to day } }.first()
+        }
         val found = NameMatcher.find(name, HOLIDAYS) { listOf(it.name.hebrew, it.name.english) + it.words }.firstOrNull() ?: return null
         return found.name to next(found, today)
     }

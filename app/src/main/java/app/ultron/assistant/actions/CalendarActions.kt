@@ -38,7 +38,11 @@ class CalendarActions @Inject constructor(private val box: CalendarBox, private 
         val now = scheduler.localNow()
         val wanted = arguments.numberOrNull("id")?.toLong()
         val name = arguments.text("event")
-        val matching = box.between(now, now.plusDays(90)).filter { if (wanted != null) it.id == wanted else it.title.contains(name, ignoreCase = true) }.distinctBy { it.id }
+        val coming = box.between(now, now.plusDays(90))
+        val matching = coming.filter { if (wanted != null) it.id == wanted else it.title.contains(name, ignoreCase = true) }
+            .ifEmpty { if (wanted == null) byTime(name, coming, now) else emptyList() }
+            // "My meeting with Dan" and "הפגישה עם דני" are called after the person.
+            .ifEmpty { WITH.replace(name, "").takeIf { wanted == null && it != name && it.isNotBlank() }?.let { bare -> coming.filter { it.title.contains(bare, ignoreCase = true) }.ifEmpty { byTime(bare, coming, now) } }.orEmpty() }.distinctBy { it.id }
         // A pick from the list runs at once, so only events that may be changed are offered.
         val found = if (matching.size > 1) matching.filter { !it.repeats && it.canChange }.ifEmpty { listOf(matching.first()) } else matching
         val event = found.singleOrNull() ?: return if (found.isEmpty()) rejected("לא מצאתי ביומן אירוע כזה ב-90 הימים הקרובים.", "I found no such event in the next 90 days.")
@@ -49,6 +53,18 @@ class CalendarActions @Inject constructor(private val box: CalendarBox, private 
         if (event.repeats) return rejected("זה אירוע שחוזר על עצמו. משנים אותו באפליקציית היומן, כדי לא לשנות את כולם בטעות.", "This event repeats. Change it in the calendar app, so that not all of them change by mistake.")
         if (!event.canChange) return rejected("היומן הזה לקריאה בלבד.", "This calendar is read-only.")
         return Preparation.Ready(arguments.values + ("id" to event.id.toDouble()), question(event))
+    }
+
+    private val WITH = Regex("""^(?:with|about|of|at|on|של|עם|על)\s+|['’]s$""", RegexOption.IGNORE_CASE)
+
+    /** "My next meeting", "my 3 pm meeting" and "tomorrow's meeting": no title, but a time. */
+    private fun byTime(said: String, coming: List<CalendarEvent>, now: LocalDateTime): List<CalendarEvent> {
+        val events = coming.filter { !it.allDay && it.start > now }.sortedBy { it.start }
+        if (said == "next") return events.take(1)
+        val at = saidTime(said, now) ?: return emptyList()
+        if (at.onlyDay) return events.filter { it.start.toLocalDate() == at.time.toLocalDate() }
+        // "At 3" is three in the afternoon or at night, whichever is in the calendar within a day.
+        return events.filter { it.start == at.time || it.start < now.plusDays(1) && it.start.minute == at.time.minute && it.start.hour % 12 == at.time.hour % 12 }
     }
 
     private suspend fun chosen(arguments: Arguments): CalendarEvent? {

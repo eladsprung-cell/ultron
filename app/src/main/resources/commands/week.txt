@@ -387,3 +387,51 @@ en turn [the] (screen brightness|brightness|screen) up
 
 [call_contact]
 en (call|phone|dial|ring) {contact:name} on (speaker|the speaker|speakerphone)
+
+[city_distance]
+en how far is {to:text} from {from:text}
+en how far is it from {from:text} to {to:text}
+en (whats|what is) the distance (between|from) {from:text} (and|to) {to:text}
+en how many (kilometers|km) (between|from) {from:text} (and|to) {to:text}
+he [מה|מהו] [ה]מרחק (בין |מ){from:text} ל{to:text}
+he כמה (קילומטרים|קילומטר|ק״מ|קמ) (יש |)(בין |מ){from:text} ל{to:text}
+he כמה רחוק[ה] {to:text} מ{from:text}
+
+[jewish_holiday]
+-> name=Independence Day
+en (when is|how many days until|how long until) (independence day|israeli independence day|yom haatzmaut)
+-> name=יום העצמאות
+he (מתי|מתי יוצא|מתי חל|כמה זמן עד|כמה ימים עד) (יום העצמאות|עצמאות)
+-> name=New Year
+en when is (new year|the new year|new years|new years day)
+-> name=השנה האזרחית
+he (מתי|מתי מתחילה|כמה זמן עד) (השנה האזרחית|ראש השנה האזרחית|השנה האזרחית החדשה)
+-> name=Memorial Day
+en (when is|how many days until) (memorial day|yom hazikaron)
+-> name=יום הזיכרון
+he (מתי|מתי יוצא|מתי חל|כמה זמן עד|כמה ימים עד) יום הזיכרון
+-> name=Holocaust Day
+en when is (holocaust day|holocaust remembrance day|yom hashoah)
+-> name=יום השואה
+he (מתי|מתי יוצא|מתי חל) יום השואה
+
+[calendar_delete]
+-> event=next
+en (delete|cancel|remove) my next (meeting|event|appointment)
+he (מחק|מחקי|תמחק|תמחקי|בטל|בטלי|תבטל|תבטלי) את (הפגישה הבאה|האירוע הבא) [שלי]
+->
+en (delete|cancel|remove) [the|my] {event:text} (meeting|appointment)
+he (מחק|מחקי|תמחק|תמחקי|בטל|בטלי|תבטל|תבטלי) את (הפגישה|האירוע) (של|ב){event:text}
+
+[calendar_move]
+-> event=next
+en (move|reschedule|push) my [next] (meeting|appointment) to {time:time}
+he (תזיז|תזיזי|הזז|הזיזי|תעביר|תעבירי|תדחה|תדחי|דחה|דחי) את (הפגישה|הפגישה הבאה|הפגישה שלי) ל{time:time}
+->
+en (move|reschedule|push) [the|my] {event:text} (meeting|appointment) to {time:time}
+he (תזיז|תזיזי|הזז|הזיזי|תעביר|תעבירי|תדחה|תדחי|דחה|דחי) את (הפגישה|האירוע) (של|ב){event:text} ל{time:time}
+
+[recording_play]
+en play [me] (my|the) (last|latest) (recording|voice recording|voice memo)
+en play (my|the) recording
+he (תשמיע|תשמיעי|תנגן|תנגני|תפעיל|תפעילי|השמע|השמיעי) [לי] [את] ההקלטה [האחרונה] [שלי]

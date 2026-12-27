@@ -3,6 +3,7 @@ package app.ultron.assistant.actions
 import android.net.wifi.WifiManager
 import android.bluetooth.BluetoothManager
 import android.content.Context
+import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.BatteryManager
@@ -28,9 +29,12 @@ import app.ultron.assistant.core.phone.PhoneSound
 import app.ultron.assistant.core.phone.Recording
 import app.ultron.assistant.core.phone.RecorderService
 import app.ultron.assistant.core.phone.Torch
+import app.ultron.assistant.core.phone.launch
 import app.ultron.assistant.core.speech.Say
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.LocalDateTime
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -154,6 +158,12 @@ class DeviceActions @Inject constructor(
             RecorderService.start(context)
             if (withTimeoutOrNull(5_000) { recording.started.filterNotNull().first() } != true) return@action failed("לא הצלחתי להתחיל להקליט. אולי המיקרופון תפוס.", "I could not start recording. The microphone may be busy.")
             done("מקליט. לסיום אומרים \"תעצור את ההקלטה\".", "Recording. Say \"stop recording\" to finish.")
+        },
+        action("recording_play", "השמעת ההקלטה האחרונה", "Plays the last recording that Ultron made", unlock = true) {
+            if (recording.running.value) return@action failed("עכשיו אני מקליט. קודם אומרים \"תעצור את ההקלטה\".", "I am recording now. First say \"stop recording\".")
+            val last = withContext(Dispatchers.IO) { RecorderService.last(context) } ?: return@action failed("לא מצאתי הקלטה שלי.", "I found no recording of mine.")
+            val player = Intent(Intent.ACTION_VIEW).setDataAndType(last, "audio/mp4").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            if (context.launch(player)) done("זו ההקלטה האחרונה.", "Here is the last recording.") else failed("אין בטלפון אפליקציה שמנגנת את זה.", "No app on this phone plays it.")
         },
         action("recording_stop", "סיום הקלטה", "Stops the recording and saves it") {
             if (!recording.running.value) return@action failed("אין הקלטה פעילה.", "Nothing is being recorded.")

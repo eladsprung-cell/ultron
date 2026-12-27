@@ -11,6 +11,7 @@ import app.ultron.assistant.core.action.number
 import app.ultron.assistant.core.action.text
 import app.ultron.assistant.core.command.saidTime
 import app.ultron.assistant.core.info.InfoTexts
+import app.ultron.assistant.core.know.Cities
 import app.ultron.assistant.core.know.Everyday
 import app.ultron.assistant.core.schedule.Now
 import app.ultron.assistant.core.speech.Say
@@ -39,6 +40,12 @@ class DayActions @Inject constructor(private val now: Now) : ActionGroup {
                 val hours = Everyday.SLEEP.joinToString(", ") { minutes -> Say.time(time.minusMinutes(minutes + Everyday.FALLING_ASLEEP)) }
                 done("כדי לקום ב-${Say.time(time)}, שעות נוחות לישון: $hours. זו הערכה לפי מחזורי שינה של 90 דקות.", "To wake up at ${Say.time(time)}, good times to go to sleep are $hours. This is an estimate by sleep cycles of 90 minutes.")
             }
+        },
+        action("city_distance", "מרחק בין ערים", "The distance in a straight line between two well-known cities", text("from", "מאיפה", "A city"), text("to", "לאן", "A city")) {
+            val from = Cities.find(it.text("from")); val to = Cities.find(it.text("to"))
+            if (from == null || to == null || from === to) return@action ActionResult.NotUnderstood(LocalizedText("אני לא מכיר את אחת הערים האלה.", "I do not know one of these cities."))
+            val far = Cities.kilometers(from, to).let { km -> if (km < 100) km.roundToLong() else (km / 10).roundToLong() * 10 }
+            done("בין ${from.name.hebrew} ל${to.name.hebrew} יש בערך $far קילומטר בקו אווירי. בדרך זה יותר.", "${from.name.english} and ${to.name.english} are about $far kilometers apart in a straight line. By road it is more.")
         },
         action("pace_speed", "קצב ומהירות", "The speed and the pace of a run, a walk or a ride", number("km", "קילומטרים", "The distance in kilometers"), number("seconds", "שניות", "How long it took, in seconds")) {
             val km = it.number("km"); val seconds = it.number("seconds")
