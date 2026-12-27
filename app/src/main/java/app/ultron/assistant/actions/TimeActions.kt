@@ -242,8 +242,16 @@ class AlarmActions @Inject constructor(
                 }
             },
         ) {
-            val to = runCatching { LocalDateTime.parse(it.text("to")) }.getOrNull() ?: return@action failed("לא הבנתי את השעה.", "I did not understand the time.")
-            val moved = scheduler.find((it.values.getValue("id") as Number).toLong())?.let { alarm -> scheduler.move(alarm, to) } ?: return@action failed("השעה הזו כבר עברה.", "That time has already passed.")
+            val said = it.text("to")
+            val alarm = scheduler.find((it.values.getValue("id") as Number).toLong())
+            val to = runCatching { LocalDateTime.parse(said) }.getOrNull() ?: runCatching { java.time.LocalTime.parse(said.removePrefix("~")) }.getOrNull()?.let { hour ->
+                // An hour alone: the day stays, and so does the morning or evening when it was not said.
+                val before = (alarm?.time ?: scheduler.localNow()).toLocalTime().toSecondOfDay()
+                fun far(one: java.time.LocalTime) = Math.abs(one.toSecondOfDay() - before).let { gap -> minOf(gap, 86_400 - gap) }
+                val right = if (said.startsWith("~")) listOf(hour, hour.plusHours(12)).minByOrNull(::far)!! else hour
+                generateSequence((alarm?.time ?: scheduler.localNow()).toLocalDate().atTime(right)) { day -> day.plusDays(1) }.first { day -> day > scheduler.localNow() }
+            } ?: return@action failed("לא הבנתי את השעה.", "I did not understand the time.")
+            val moved = alarm?.let { one -> scheduler.move(one, to) } ?: return@action failed("השעה הזו כבר עברה.", "That time has already passed.")
             moved.said().let { said -> done("השעון המעורר יצלצל ${said.hebrew}.", "The alarm will ring ${said.english}.") }
         },
         action("alarm_cancel_all", "כיבוי כל השעונים המעוררים", "Switches all alarms off. They stay in the list") {

@@ -195,6 +195,40 @@ class GameHostTest {
         }
     }
 
+    @Test fun `Ultron finds every number of a player in seven guesses`() {
+        val host = host()
+        for (mine in 1..100) {
+            var said = host.start(GameKind.MY_NUMBER, Level.FAMILY, emptyList()).english; var tries = 0
+            while (host.active) {
+                val guess = said.substringAfterLast("Is it ").substringBefore('?').toInt(); tries++
+                said = host.hear(if (guess < mine) (if (mine % 2 == 0) "higher" else "נמוך מדי") else if (guess > mine) (if (mine % 2 == 0) "יותר נמוך" else "too high") else "כן")!!.english
+            }
+            assertTrue("$mine: $said", tries <= 7 && ("found it" in said || "first guess" in said))
+        }
+        host.start(GameKind.MY_NUMBER, Level.FAMILY, emptyList())
+        assertTrue("higher or lower" in host.hear("no")!!.english); assertNull(host.hear("what time is it", isCommand = true))
+        repeat(9) { if (host.active) host.hear("higher") }
+        assertFalse(host.active)
+    }
+
+    @Test fun `the secret code is counted right`() {
+        val host = host()
+        host.start(GameKind.CODE, Level.FAMILY, emptyList())
+        assertTrue("four different" in host.hear("1123")!!.english); assertNull(host.hear("open the camera", isCommand = true))
+        // Every code that fits all the answers so far, until one is left.
+        var left = (0..9999).map { "%04d".format(it) }.filter { it.toSet().size == 4 }
+        while (host.active) {
+            val guess = left.first(); val said = host.hear(if (left.size % 2 == 0) guess else guess.toList().joinToString(" "))!!.english
+            if (said.startsWith("Correct")) break
+            val (right, near) = if ("none" in said) 0 to 0 else Regex("""(\d) in the right place, (\d)""").find(said)!!.destructured.let { (a, b) -> a.toInt() to b.toInt() }
+            left = left.filter { one -> val same = one.indices.count { one[it] == guess[it] }; same == right && one.count { it in guess } - same == near }
+            assertTrue(said, left.isNotEmpty())
+        }
+        assertFalse(host.active)
+        host.start(GameKind.PEOPLE, Level.FAMILY, emptyList())
+        assertTrue(host.state.value!!.last.english.contains("Which has more people"))
+    }
+
     @Test fun `the hidden word, letter by letter`() {
         val host = host()
         host.start(GameKind.WORD, Level.FAMILY, emptyList())

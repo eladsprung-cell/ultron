@@ -113,9 +113,16 @@ class HandyActionsTest {
         scheduler.plan(Kind.ALARM, LocalDateTime.of(2026, 12, 23, 7, 0))
         scheduler.plan(Kind.ALARM, LocalDateTime.of(2026, 12, 23, 9, 0))
         assertTrue(alarms.run("alarm_change", mapOf("to" to "2026-12-23T08:00")) is ActionResult.ChoiceRequired)
+        assertEquals("only the hour was said", "The alarm will ring tomorrow at 8:00.", alarms.run("alarm_change", mapOf("time" to "2026-12-23T07:00", "to" to "~08:00")).english())
+        alarms.run("alarm_change", mapOf("time" to "2026-12-23T08:00", "to" to "07:00"))
         assertEquals("The alarm will ring tomorrow at 8:00.", alarms.run("alarm_change", mapOf("time" to "2026-12-23T07:00", "to" to "2026-12-23T08:00")).english())
         assertEquals(listOf(8, 9), scheduler.allNow().filter { it.kind == Kind.ALARM }.map { it.time.hour }.sorted())
         assertTrue(alarms.run("alarm_change", mapOf("time" to "2026-12-23T09:00", "to" to "2026-12-22T08:00")).english().contains("already passed"))
+        // The day and the half of the day come from the alarm itself, and an hour that has passed is the next day.
+        val friday = scheduler.plan(Kind.ALARM, LocalDateTime.of(2026, 12, 25, 18, 30))!!; val soon = scheduler.plan(Kind.ALARM, LocalDateTime.of(2026, 12, 22, 11, 15))!!
+        alarms.run("alarm_change", mapOf("time" to "2026-12-22T18:30", "to" to "~08:00")); alarms.run("alarm_change", mapOf("time" to "2026-12-22T11:15", "to" to "~08:00"))
+        assertEquals(LocalDateTime.of(2026, 12, 25, 20, 0), scheduler.find(friday.id)!!.time); assertEquals(LocalDateTime.of(2026, 12, 23, 8, 0), scheduler.find(soon.id)!!.time)
+        scheduler.delete(friday.id); scheduler.delete(soon.id)
         timers.run("timer_start", mapOf("seconds" to 600.0, "name" to "pasta"))
         now += 300_000
         timers.run("timer_restart", mapOf("name" to "pasta"))

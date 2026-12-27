@@ -64,24 +64,46 @@ internal object WakeHours {
 
     private val DINNER = Regex("""\bdinner\b|ארוחת ערב""", RegexOption.IGNORE_CASE)
 
-    /** Nobody has a meeting at five in the morning, or moves an alarm to the evening without saying so. */
+    private val TARGET = Regex("""(?:^|\s)(?:to\s|ל-?)""", RegexOption.IGNORE_CASE)
+
+    /**
+     * "Move my 7 am alarm to 8": "am" belongs to the old hour, and says that the new one is in the morning too. Without a day the alarm
+     * keeps its own, so only the hour goes on: "08:00", or "~08:00" when the half of the day is still open. Then the alarm itself tells.
+     */
+    private fun alarm(found: Grammar.Match, text: String): Grammar.Match {
+        val call = found.call
+        val to = (call.arguments["to"] as? String)?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() } ?: return found
+        val from = (call.arguments["time"] as? String)?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() }
+        val cut = TARGET.findAll(text).lastOrNull()?.range?.first ?: 0
+        val named = DAY.containsMatchIn(text.substring(cut))
+        val value = when {
+            CERTAIN.containsMatchIn(text.substring(cut)) -> if (named) return found else hour(to.hour, to.minute)
+            from != null && CERTAIN.containsMatchIn(text.substring(0, cut)) -> hour(to.hour % CLOCK + if (from.hour >= CLOCK) CLOCK else 0, to.minute).let { if (named) "${to.toLocalDate()}T$it" else it }
+            named -> to.withHour(if (to.hour % CLOCK in 4..11) to.hour % CLOCK else to.hour).toString()
+            else -> "~" + hour(to.hour % CLOCK, to.minute)
+        }
+        return found.with(call.copy(arguments = call.arguments + ("to" to value)))
+    }
+
+    private fun hour(hour: Int, minute: Int) = "%02d:%02d".format(java.util.Locale.ROOT, hour, minute)
+
+    /** Nobody has a meeting at five in the morning. */
     private fun one(found: Grammar.Match, text: String, now: LocalDateTime): Grammar.Match {
         val call = found.call
-        val name = if (call.id == "alarm_change") "to" else "time"
+        if (call.id == "alarm_change") return alarm(found, text)
+        val name = "time"
         val time = (call.arguments[name] as? String)?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() } ?: return found
         val said = listOf("event", "title").mapNotNull { call.arguments[it] as? String }.fold(text) { all, words -> all.replace(words, " ") }
         val certain = CERTAIN.containsMatchIn(said)
         val hour = time.hour % CLOCK
         val right = when {
             certain -> time.hour
-            call.id == "alarm_change" -> if (hour in 4..11) hour else time.hour
             hour in 1..6 || DINNER.containsMatchIn(text) -> hour + CLOCK
             // The hour alone was said, so its half of the day only came from the clock now.
             call.id == "calendar_move" && !DAY.containsMatchIn(said) -> if (hour == 0) CLOCK else hour
             else -> time.hour
         }
-        // "Move my alarm to 8", said at ten: eight in the morning is tomorrow.
-        val fixed = time.withHour(right).let { if (call.id == "alarm_change" && it <= now) it.plusDays(1) else it }
+        val fixed = time.withHour(right)
         val value = if (call.id == "calendar_move" && !DAY.containsMatchIn(said)) "%02d:%02d".format(java.util.Locale.ROOT, fixed.hour, fixed.minute) else fixed.toString()
         return if (value == call.arguments[name]) found else found.with(call.copy(arguments = call.arguments + (name to value)))
     }

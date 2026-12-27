@@ -448,6 +448,7 @@ Line by line: `docs/V2_CHECK.md`. Version 2.0.0 waits for the user's phone repor
 | Seventh round (1.6.11) | working | `HandbookActions` and `Handbook`: `season_left`, `shape_area`, `food_calories` (`foods.txt`: 50 foods, USDA SR Legacy, exact names only), `card_pick`, population in `country_fact` (`people.txt`: World Bank 2024, 191 countries). Workouts, friendly teasing and random words in `fun.txt`. Not tried on a phone |
 | Eighth round (1.6.12) | working | `EventWords` (the day of a meeting stays with its time), `another` and `musicAnd` in `CommandEngine`, several devices in one order (`SmartHub.find`: every part must be found), `timer_change`, the weekend in `calendar_read`. Tested with simulated devices and calendars. Not tried on a phone or in a real smart home |
 | Ninth round (1.6.13) | working | Half as 50 percent for brightness and volume, `reminder_days`, `reminder_months` (`Scheduled.seconds` below 0 counts months), `timesADay`, `alarm_left`, `country_compare` and `areas.txt` (GeoNames). Tested with a simulated clock, also over a change of the clocks. Not tried on a phone |
+| Tenth round (1.6.14) | working | A moved alarm keeps its day and half of the day (`WakeHours.alarm`, "~08:00" means the half was not said), `forMe` ("תוריד לי את"), games `MY_NUMBER`, `CODE` and `PEOPLE`. Not tried on a phone |
 | Alerts notice a meeting that was just added | working | Before, up to an hour late. With all alerts off the phone is no longer woken for them |
 
 ## Stage 21 - General abilities (2.1.0, not released)

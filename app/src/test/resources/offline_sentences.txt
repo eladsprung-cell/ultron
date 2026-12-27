@@ -248,3 +248,13 @@ open_camera: תפתח את המצלמה הקדמית
 music_seek: תריץ את השיר קדימה 30 שניות
 alarm_left: how long can i sleep
 open_camera: open the front camera
+brightness_set: turn the brightness all the way down | תוריד את הבהירות למינימום
+volume_down: זה חזק מדי
+answer_language: דבר עברית | speak hebrew | talk to me in english
+volume_down: תוריד לי את הצלצול
+calendar_move: move the meeting to 5
+currency: 100 דולר בשקלים
+hebrew_date: התאריך העברי
+ringer_mode: mute the ringtone | תשתיק את הצלצול
+game_start: guess my number | חשבתי על מספר | bulls and cows | בול פגיעה
+game_start: נחש את המספר שלי | חידון אוכלוסייה | quiz me on population

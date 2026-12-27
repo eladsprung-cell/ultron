@@ -959,6 +959,12 @@
     <string name="game_opposites">Opposites quiz</string>
     <string name="game_series">What comes next</string>
     <string name="game_continents">Continents quiz</string>
+    <string name="game_my_number">Ultron guesses your number</string>
+    <string name="game_code">Bulls and cows</string>
+    <string name="game_people">Which country has more people</string>
+    <string name="game_higher">Higher</string>
+    <string name="game_lower">Lower</string>
+    <string name="game_correct">Correct</string>
     <string name="game_number">Guess the number</string>
     <string name="game_guess">Your guess</string>
     <string name="game_dare">Truth or Dare</string>

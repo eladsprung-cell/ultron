@@ -956,6 +956,12 @@
     <string name="game_opposites">חידון הפכים</string>
     <string name="game_series">מה המספר הבא</string>
     <string name="game_continents">חידון יבשות</string>
+    <string name="game_my_number">אולטרון מנחש מספר</string>
+    <string name="game_code">בול פגיעה</string>
+    <string name="game_people">איפה יש יותר אנשים</string>
+    <string name="game_higher">יותר גבוה</string>
+    <string name="game_lower">יותר נמוך</string>
+    <string name="game_correct">נכון</string>
     <string name="game_number">ניחוש מספר</string>
     <string name="game_guess">הניחוש שלך</string>
     <string name="game_dare">אמת או חובה</string>
