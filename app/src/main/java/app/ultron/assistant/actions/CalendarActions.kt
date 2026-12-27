@@ -63,8 +63,17 @@ class CalendarActions @Inject constructor(private val box: CalendarBox, private 
     private fun title(arguments: Arguments) = arguments.text("title").let { said -> if (said.startsWith("עם ")) "פגישה $said" else if (said.startsWith("with ", true)) "Meeting $said" else said }
 
     override val actions = listOf(
-        action("calendar_read", "מה ביומן", "Reads the events of a day", text("day", "יום", "For example today, tomorrow, Sunday", required = false), permissions = needed, unlock = true) { arguments ->
+        action("calendar_read", "מה ביומן", "Reads the events of a day", text("day", "יום", "For example today, tomorrow, Sunday, or week for the coming 7 days", required = false), permissions = needed, unlock = true) { arguments ->
             val now = scheduler.localNow()
+            if (arguments.textOrNull("day")?.trim()?.lowercase() in WEEK) {
+                val coming = box.between(now, now.toLocalDate().plusDays(7).atStartOfDay()).sortedBy { it.start }
+                if (coming.isEmpty()) return@action done("אין אירועים ב-7 הימים הקרובים.", "There are no events in the next 7 days.")
+                val days = coming.groupBy { maxOf(it.start.toLocalDate(), now.toLocalDate()) }.toSortedMap().map { (date, events) ->
+                    val name = moment(date.atTime(12, 0)).let { LocalizedText(it.hebrew.substringBefore(" ב-"), it.english.substringBefore(" at ")) }
+                    LocalizedText("${name.hebrew}:\n" + events.joinToString("\n") { "• ${texts.event(it).hebrew}" }, "${name.english}:\n" + events.joinToString("\n") { "• ${texts.event(it).english}" })
+                }
+                return@action ActionResult.Done(LocalizedText(days.joinToString("\n") { it.hebrew }, days.joinToString("\n") { it.english }), isPrivate = true)
+            }
             val day = arguments.textOrNull("day")?.let { time(it) ?: return@action failed("לא הבנתי את היום.", "I did not understand the day.") }?.toLocalDate() ?: now.toLocalDate()
             val (from, to) = day.wholeDay()
             val events = box.between(if (day == now.toLocalDate()) now else from, to)

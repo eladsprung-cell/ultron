@@ -124,10 +124,12 @@ class DateActions @Inject constructor(private val now: Now, private val info: In
             val when_ = inDays(ChronoUnit.DAYS.between(today(), day))
             done("${name.hebrew}: ${full(day).hebrew}, ${when_.hebrew}. מתחיל בערב שלפני.", "${name.english}: ${full(day).english}, ${when_.english}. It starts the evening before.")
         },
-        action("sun_times", "זריחה ושקיעה", "When the sun rises and sets today, where the phone is", permissions = setOf(AppPermission.LOCATION)) {
+        action("sun_times", "זריחה ושקיעה", "When the sun rises and sets, where the phone is", number("days", "בעוד כמה ימים", "0 is today, 1 is tomorrow", required = false), permissions = setOf(AppPermission.LOCATION)) {
             val place = info.place(null, Language.HEBREW) ?: return@action failed("לא הצלחתי למצוא את המיקום.", "I could not find the location.")
-            val sun = Dates.sun(today(), place.latitude, place.longitude, ZoneId.systemDefault()) ?: return@action failed("היום השמש לא זורחת או לא שוקעת כאן.", "Today the sun does not rise or set here.")
-            done("זריחה ב-${sun.first}, שקיעה ב-${sun.second}.", "Sunrise at ${sun.first}, sunset at ${sun.second}.")
+            val after = (it.numberOrNull("days") ?: 0.0).toLong().coerceIn(0, 366)
+            val sun = Dates.sun(today().plusDays(after), place.latitude, place.longitude, ZoneId.systemDefault()) ?: return@action failed("ביום הזה השמש לא זורחת או לא שוקעת כאן.", "On that day the sun does not rise or set here.")
+            val name = when (after) { 0L -> LocalizedText("", ""); 1L -> LocalizedText("מחר: ", "Tomorrow: "); else -> full(today().plusDays(after)).let { day -> LocalizedText("${day.hebrew}: ", "${day.english}: ") } }
+            done("${name.hebrew}זריחה ב-${sun.first}, שקיעה ב-${sun.second}.", "${name.english}Sunrise at ${sun.first}, sunset at ${sun.second}.")
         },
         action("moon_phase", "מצב הירח", "What the moon looks like tonight") {
             val phase = Dates.moon(Instant.ofEpochMilli(now.millis())); val full = Dates.daysToFullMoon(phase)

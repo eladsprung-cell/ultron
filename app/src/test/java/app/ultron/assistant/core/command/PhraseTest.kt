@@ -19,7 +19,7 @@ class PhraseTest {
             "text" -> if (action == "calendar_add") (if (hebrew) "פגישה כחולה" else "blue meeting") else if (hebrew) "דבר כחול" else "blue thing"
             "name" -> if (hebrew) "זורבה" else "zorba"
             "number" -> "40"
-            "duration" -> if (hebrew) "5 דקות" else "5 minutes"
+            "duration", "span" -> if (hebrew) "5 דקות" else "5 minutes"
             "time" -> "7:30"
             "when" -> if (hebrew) "מחר" else "tomorrow"
             "days" -> if (hebrew) "כל יום" else "every day"

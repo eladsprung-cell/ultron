@@ -50,6 +50,12 @@ class Scheduler @Inject constructor(
         return save(Scheduled(kind = kind, label = label, local = next.toString(), at = next.toMillis(), days = days.sorted().joinToString(",") { it.name }))
     }
 
+    /** A reminder that comes back every [seconds] during the day, until it is deleted. */
+    suspend fun planEvery(seconds: Long, label: String): Scheduled {
+        val next = nextInDay(localNow(), seconds)
+        return save(Scheduled(kind = Kind.REMINDER, label = label, local = next.toString(), at = next.toMillis(), seconds = seconds))
+    }
+
     suspend fun pause(timer: Scheduled) = change(timer.copy(pausedMillis = timer.remaining(now.millis())))
     suspend fun resume(timer: Scheduled) = change(timer.copy(at = now.millis() + timer.remaining(now.millis()), pausedMillis = null))
     suspend fun addTime(timer: Scheduled, seconds: Long) = change(
@@ -88,7 +94,7 @@ class Scheduler @Inject constructor(
      * the user stopping this one.
      */
     suspend fun fired(item: Scheduled) {
-        val next = if (item.kind == Kind.TIMER) null else item.repeatDays.takeIf { it.isNotEmpty() }?.let { nextTime(item.time, it, localNow()) }
+        val next = if (item.kind == Kind.TIMER) null else if (item.kind == Kind.REMINDER && item.seconds > 0) nextInDay(localNow(), item.seconds) else item.repeatDays.takeIf { it.isNotEmpty() }?.let { nextTime(item.time, it, localNow()) }
         when {
             next != null -> change(item.copy(local = next.toString(), at = next.toMillis(), snoozed = false))
             item.kind == Kind.ALARM -> change(item.copy(enabled = false, snoozed = false))

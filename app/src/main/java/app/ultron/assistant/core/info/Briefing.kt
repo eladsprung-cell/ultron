@@ -39,6 +39,27 @@ class InfoTexts @Inject constructor(
         else LocalizedText("מקור: $source, עודכן ${said.hebrew}.", "Source: $source, updated ${said.english}.")
     }
 
+    /** One short line for each of the coming days. */
+    fun week(place: Place, found: Fetched<Forecast>): LocalizedText? {
+        val today = scheduler.localNow().toLocalDate()
+        val days = found.value.days.filter { it.date >= today }.ifEmpty { return null }
+        fun line(day: DayWeather, name: LocalizedText): LocalizedText {
+            val sky = Weather.describe(day.code)
+            val rain = day.rain?.takeIf { it >= 20 }
+            return LocalizedText(
+                "${name.hebrew}: ${sky.hebrew}, ${day.low} עד ${day.high} מעלות" + (rain?.let { ", סיכוי לגשם $it אחוז" }.orEmpty()) + ".",
+                "${name.english}: ${sky.english}, ${day.low} to ${day.high} degrees" + (rain?.let { ", $it percent chance of rain" }.orEmpty()) + ".",
+            )
+        }
+        val lines = days.map { line(it, when (it.date) { today -> LocalizedText("היום", "Today"); today.plusDays(1) -> LocalizedText("מחר", "Tomorrow"); else -> Say.day(it.date.dayOfWeek) }) }
+        val note = sourceNote(Weather.SOURCE, found)
+        val title = place.name.takeIf { it.isNotEmpty() }
+        return LocalizedText(
+            (title?.let { "$it:\n" }.orEmpty()) + lines.joinToString("\n") { it.hebrew } + "\n" + note.hebrew,
+            (title?.let { "$it:\n" }.orEmpty()) + lines.joinToString("\n") { it.english } + "\n" + note.english,
+        )
+    }
+
     fun weather(place: Place, found: Fetched<Forecast>, day: Int, short: Boolean = false): LocalizedText? {
         val today = scheduler.localNow().toLocalDate()
         // A saved forecast still knows the coming days, but its "now" is over.

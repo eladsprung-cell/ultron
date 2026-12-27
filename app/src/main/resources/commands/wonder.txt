@@ -138,7 +138,6 @@ en (what sound|what noise) does (a|an|the|) {animal:text} make
 en what does (a|an|the) {animal:text} say
 en (make|do) (the sound of|a sound like) (a|an|the|) {animal:text}
 he (איזה קול|איזה רעש|מה הקול ש) (עושה|משמיע|משמיעה) {animal:text}
-he (איך|מה) (עושה|עושים) (פרה|כלב|חתול|כבשה|ברווז|תרנגול|תרנגולת|סוס|חמור|חזיר|צפרדע|אריה|דבורה|נחש|ינשוף|ציפור|עכבר|זאב|עז|עורב)
 ->
 en (make|do) an animal (sound|noise)
 he (תעשה|תעשי) (קול|רעש) של חיה

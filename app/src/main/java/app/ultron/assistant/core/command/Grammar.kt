@@ -11,6 +11,8 @@ enum class SlotType {
     /** The name of an app, a contact or a list. */
     NAME,
     NUMBER, DURATION, TIME, DAYS,
+    /** A duration of less than a day: "every hour", but not "every day". */
+    SPAN,
     /** A day with or without an hour. */
     WHEN;
 
@@ -18,6 +20,7 @@ enum class SlotType {
         TEXT, NAME -> original.trim().ifEmpty { null }
         NUMBER -> parseNumber(words)
         DURATION -> parseDuration(words)?.toDouble()
+        SPAN -> parseDuration(words)?.takeIf { it < 86_400 }?.toDouble()
         TIME -> parseTime(words, now)?.withNano(0)?.toString()
         WHEN -> readTime(words, now)?.let { if (it.onlyDay) it.time.toLocalDate().toString() else it.time.withNano(0).toString() }
         DAYS -> parseDays(words)?.joinToString(",") { it.name }

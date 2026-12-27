@@ -52,6 +52,15 @@ class CommandEngineTest {
         check("תענה לו שלום", call("message_reply", "message" to "שלום"))
     }
 
+    @Test fun `every hour is not every day`() {
+        check("תזכיר לי לשתות כל שעה", call("reminder_every", "text" to "לשתות", "seconds" to 3600.0))
+        val days = "MONDAY,TUESDAY,WEDNESDAY,THURSDAY,FRIDAY,SATURDAY,SUNDAY"
+        for (said in listOf("תזכיר לי לקחת כדור כל יום בשמונה", "תזכיר לי כל יום בשמונה לקחת כדור"))
+            CommandEngine().parse(said, LocalDateTime.of(2026, 12, 22, 10, 0)).single().let { assertEquals(said, listOf("reminder_set", "לקחת כדור", days), listOf(it.id, it.arguments["text"], it.arguments["days"])) }
+        check("tell mom that I'm late", call("message_send", "contact" to "mom", "message" to "I'm late"))
+        check("tell dad I love him", call("message_send", "contact" to "dad", "message" to "I love him"))
+    }
+
     @Test fun `understands durations`() {
         check("טיימר לדקה", timer(60))
         check("timer for 1 minute", timer(60))

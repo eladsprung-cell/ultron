@@ -180,7 +180,7 @@ class CommandEngine @Inject constructor() {
     private companion object {
         const val MOST_LETTERS = 1_500; const val MOST_WORDS = 150; const val MOST_LOOSE = 7
         val WORD_FOR_WORD = setOf("message_send", "friend_send", "message_reply", "voice_note_send", "email_write", "screen_type", "say_text", "translate", "share_text", "send_text", "spell_word", "web_search", "youtube_search", "music_search", "own_app_play", "own_app_search", "calendar_add")
-        val FILES = listOf("phone", "sound", "time", "lists", "messages", "control", "saved", "helper", "teach", "transit", "games", "wonder", "info", "home", "offline", "routines", "handy", "ownapps", "friends", "know")
+        val FILES = listOf("phone", "sound", "time", "lists", "messages", "control", "saved", "helper", "teach", "transit", "games", "wonder", "info", "home", "offline", "routines", "handy", "ownapps", "friends", "know", "week")
 
         /** Between two commands: "and", "then", a comma, or a Hebrew ו at the start of a word. */
         val JOINT = Regex("""\s*(?:,|;|\.)\s+(?:and |then |and then |ואז |אחר כך )?|\s+(?:and then|and|then|ואז|ואחר כך)\s+|\s+ו(?=[א-ת]{3})""", RegexOption.IGNORE_CASE)
@@ -259,7 +259,7 @@ internal class Speller(known: Collection<Set<String>>) {
 }
 
 private val SAMPLES = mapOf(
-    SlotType.NUMBER to ("50" to "50"), SlotType.DURATION to ("5 דקות" to "5 minutes"), SlotType.TIME to ("7:30" to "7:30"),
+    SlotType.NUMBER to ("50" to "50"), SlotType.DURATION to ("5 דקות" to "5 minutes"), SlotType.SPAN to ("5 דקות" to "5 minutes"), SlotType.TIME to ("7:30" to "7:30"),
     SlotType.DAYS to ("כל יום" to "every day"),
 )
 private val NAMED = mapOf(

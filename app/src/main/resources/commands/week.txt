@@ -1,0 +1,130 @@
+let tell = (תשלח|תשלחי|שלח|שלחי|לשלוח|תכתוב|תכתבי|כתוב|כתבי|לכתוב)
+
+[reminder_every]
+en remind me to {text:text} every {seconds:span}
+en remind me every {seconds:span} to {text:text}
+en every {seconds:span} remind me to {text:text}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי {text:text} כל {seconds:span}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי כל {seconds:span} {text:text}
+he כל {seconds:span} (תזכיר|תזכירי|תזכירו) לי {text:text}
+
+[reminder_set]
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי {text:text} {days:days} {time:time}
+en remind me to {text:text} {days:days} {time:time}
+
+[sun_times]
+-> days=1
+en (when is|what time is|when does the) (sunrise|sunset|sun rise|sun set) tomorrow
+en what time does the sun (rise|set|go down|come up) tomorrow
+en (sunrise|sunset) tomorrow
+he (מתי|באיזו שעה|באיזה שעה) (הזריחה|השקיעה|זריחה|שקיעה) מחר
+he (מתי|באיזו שעה|באיזה שעה) (השמש שוקעת|השמש זורחת|שוקעת השמש|זורחת השמש) מחר
+
+[date_after]
+-> days=7
+he (מה|איזה) (התאריך|תאריך) [יהיה] (בעוד|עוד) שבוע
+en (whats|what is|what will be) the date (in a week|next week|a week from now|a week from today)
+-> days=14
+he (מה|איזה) (התאריך|תאריך) [יהיה] (בעוד|עוד) שבועיים
+en (whats|what is|what will be) the date (in two weeks|two weeks from now)
+
+[open_settings]
+-> page=display
+en (make|set) [the] (text|font|letters) (bigger|larger|smaller)
+en (change|increase|decrease) [the] (text|font) size
+he (תגדיל|תגדילי|תקטין|תקטיני|תשנה|תשני) [לי] [את] (הגופן|הפונט|הטקסט|האותיות|הכתב|גודל הגופן|גודל הטקסט)
+
+[youtube_search]
+en open youtube and (search|search for|look for|find|play) {query:text}
+
+[animal_sound]
+he מה (עושה|עושים) [ה]{animal:text}
+
+[web_search]
+he (תחפש|תחפשי|חפש|חפשי) [לי] {query:text}
+
+[reminder_cancel]
+en (stop|quit) reminding me (to|about) {name:name}
+en (dont|do not) remind me (to|about) {name:name} [anymore|any more]
+he (תפסיק|תפסיקי|הפסק|הפסיקי) להזכיר לי {name:name}
+he אל (תזכיר|תזכירי) לי [יותר] {name:name}
+he אל (תזכיר|תזכירי) לי {name:name} יותר
+
+[weather]
+-> day=week
+en [show me|tell me|whats|what is|hows|how is] [the] weather [forecast] (this week|for the week|for this week|for the next week|next few days|for the next few days)
+en [whats|what is|show me] [the|this] (weekly forecast|weeks forecast|weekly weather|weeks weather)
+en [whats|what is|show me] the forecast (for the week|this week|for this week)
+en will it rain this week
+he [מה|איך|תראה לי את|תראי לי את] [יהיה] (מזג האוויר|מזג אוויר|התחזית|תחזית) (השבוע|לשבוע|לשבוע הקרוב|לימים הקרובים|בימים הקרובים|שבועית|השבועית)
+he (ירד|יירד|יהיה) גשם השבוע
+->
+he כמה (חם|קר) [יהיה] {day:when}
+he כמה מעלות [יהיה|יהיו] {day:when}
+en how (hot|cold|warm) (will it be|is it going to be|is it) {day:when}
+
+[calendar_read]
+-> day=week
+en (what do i have|whats on|what is on|what have i got) [on] (this week|for the week|in my calendar this week|on my calendar this week)
+en (whats|what is|show me) my (week|schedule this week|schedule for the week|agenda for the week|calendar this week)
+en how does my week look
+en what does my week look like
+he מה (יש לי|יש) [ביומן] (השבוע|השבוע ביומן|לשבוע הקרוב)
+he מה (הלוז|הלו"ז|הלו״ז|לוח הזמנים|התוכניות|התכניות) שלי (השבוע|לשבוע|לשבוע הקרוב)
+he איך (נראה|ייראה) השבוע שלי
+
+[timer_start]
+en (set|start|make|put) (a|an|) {seconds:duration} timer for [the|my] {name:text}
+he [תשים|תשימי|שים|שימי|תפעיל|תפעילי] [לי] טיימר {seconds:duration} ל{name:text}
+
+[list_add]
+he (תוסיף|תוסיפי|תוסיפו|הוסף|הוסיפי|להוסיף|תרשום|תרשמי|רשום|רשמי|תכניס|תכניסי) [לי] לרשימת {list:name} [את] {item:text}
+
+[open_connection]
+-> kind=airplane
+en (airplane|flight) mode (on|off)
+-> kind=wifi
+he (תפתח|תפתחי|פתח|פתחי) [את] [ה](הגדרות וויפיי|הגדרות wifi|הגדרות הרשת)
+
+[message_send]
+-> app=telegram
+he <tell> בטלגרם ל{contact:name} [ש]{message:text}
+en (text|message|tell) {contact:name} {message:text} on telegram
+-> app=whatsapp
+he <tell> (בוואטסאפ|בווטסאפ|בוואצאפ) ל{contact:name} {message:text}
+en (text|message|tell) {contact:name} {message:text} on whatsapp
+-> contact=mom
+en (tell|text|message) mom [that] {message:text}
+-> contact=mum
+en (tell|text|message) mum [that] {message:text}
+-> contact=my mom
+en (tell|text|message) my mom [that] {message:text}
+-> contact=my mum
+en (tell|text|message) my mum [that] {message:text}
+-> contact=dad
+en (tell|text|message) dad [that] {message:text}
+-> contact=my dad
+en (tell|text|message) my dad [that] {message:text}
+-> contact=my wife
+en (tell|text|message) my wife [that] {message:text}
+-> contact=my husband
+en (tell|text|message) my husband [that] {message:text}
+-> contact=my brother
+en (tell|text|message) my brother [that] {message:text}
+-> contact=my sister
+en (tell|text|message) my sister [that] {message:text}
+-> contact=my son
+en (tell|text|message) my son [that] {message:text}
+-> contact=my daughter
+en (tell|text|message) my daughter [that] {message:text}
+-> contact=grandma
+en (tell|text|message) grandma [that] {message:text}
+-> contact=grandpa
+en (tell|text|message) grandpa [that] {message:text}
+-> contact=my girlfriend
+en (tell|text|message) my girlfriend [that] {message:text}
+-> contact=my boyfriend
+en (tell|text|message) my boyfriend [that] {message:text}
+-> contact=my boss
+en (tell|text|message) my boss [that] {message:text}
+->

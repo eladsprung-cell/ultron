@@ -159,3 +159,11 @@ time_difference: מה ההפרש בין ישראל ללונדון
 pick_one: תבחר בשבילי בין פיצה להמבורגר
 general_fact: longest river | מה זה פאי | largest country in the world | boiling point of water
 animal_sound: איך עושה פרה
+reminder_every: remind me to drink water every hour | remind me every 2 hours to stretch | תזכיר לי לשתות מים כל שעה | תזכירי לי כל שעתיים לקום | תזכיר לי לשתות כל חצי שעה
+timer_start: set a 10 minute timer for the oven | טיימר 3 דקות לביצה
+list_add: תוסיף לרשימת טיול אוהל
+open_connection: airplane mode on
+reminder_set: תזכיר לי לקחת כדור כל יום בשמונה | תזכיר לי כל יום ראשון להוציא את הזבל | remind me to call mom every day at 8
+sun_times: מתי השקיעה מחר | when is sunset tomorrow
+date_after: איזה תאריך יהיה בעוד שבוע
+open_settings: תגדיל את הגופן | make the text bigger

@@ -16,6 +16,14 @@ object FollowUps {
         RegexOption.IGNORE_CASE,
     )
     private val CANCEL = Regex("""^(?:(?:no|actually|wait|לא|בעצם|רגע)[, ]+)*(?:(?:cancel|undo|scratch|forget|delete) (?:that|it|this)|undo|never ?mind that|(?:תבטל|תבטלי|בטל|בטלי|תמחק|תמחקי) (?:את )?(?:זה|אותו|אותה)|עזוב את זה|עזבי את זה)$""", RegexOption.IGNORE_CASE)
+    private val AGAIN_AND_AGAIN = setOf(
+        "joke_tell", "fun_fact", "riddle_tell", "trivia", "truth_or_dare", "kind_word", "coin_flip", "dice_roll", "random_number", "random_letter", "pick_one", "fun_pick", "color_pick", "team_split", "animal_sound",
+    )
+    /** "Another one", after a joke or a throw of the dice. */
+    private val MORE = Regex(
+        """^(?:(?:ok(?:ay)?|yes|haha|lol|אוקיי|כן|חחח*|יאללה)[, ]+)*(?:(?:tell me |give me )?(?:another|one more|another one|one more time|more|next|next one|again|do it again|flip again|roll again)|(?:תן לי |תני לי |ספר |ספרי )?(?:עוד|עוד אחת|עוד אחד|עוד פעם|שוב|הבאה?|אחת נוספת|אחרת?))(?:[, ]+(?:please|בבקשה))?$""",
+        RegexOption.IGNORE_CASE,
+    )
     private val PRONOUN_EN = Regex("""\b(call|phone|ring|text|message|tell|whatsapp|to) (?:him|her|them)\b""", RegexOption.IGNORE_CASE)
     private val PRONOUN_HE = Regex("""(?<=\s)(?:אליו|אליה|לו|לה)(?=\s|$)""")
     private val WITH_CONTACT = setOf("call_contact", "message_send", "contact_number")
@@ -32,6 +40,7 @@ object FollowUps {
             ?.let { seconds -> return listOf(ActionCall("timer_start", last.arguments + ("seconds" to seconds.toDouble()))) }
         // The answer to "what should I write?". It is still shown and asked about before it is sent.
         if (last.id == "message_send" && last.arguments["message"] == null) return listOf(ActionCall("message_send", last.arguments + ("message" to text.trim())))
+        if (last.id in AGAIN_AND_AGAIN && MORE.matches(said)) return listOf(ActionCall(last.id, last.arguments))
         MAKE_IT.find(said)?.let { found -> change(found.rest(), last, now)?.let { return it } }
         val about = ABOUT.find(said)?.rest()
         val day = (about ?: said).removePrefix("on ")

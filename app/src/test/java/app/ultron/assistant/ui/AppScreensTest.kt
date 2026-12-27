@@ -530,7 +530,7 @@ class AppScreensTest {
         val now = scheduler.localNow()
         val bad = mutableListOf<String>()
         var asked = 0
-        fun samples(phrase: app.ultron.assistant.core.command.Phrase) = Regex("""\{\w+:(\w+)}""").replace(phrase.sentences.first()) { mapOf("number" to "40", "duration" to "5 minutes", "time" to "7:30", "when" to "tomorrow", "days" to "every day")[it.groupValues[1]] ?: "zorba" }
+        fun samples(phrase: app.ultron.assistant.core.command.Phrase) = Regex("""\{\w+:(\w+)}""").replace(phrase.sentences.first()) { mapOf("number" to "40", "duration" to "5 minutes", "span" to "5 minutes", "time" to "7:30", "when" to "tomorrow", "days" to "every day")[it.groupValues[1]] ?: "zorba" }
         // Kids Mode blocks everything after it, and has its own test.
         commands.phrases.filter { it.action != "kids_on" && it.language == app.ultron.assistant.core.speech.Language.ENGLISH }.distinctBy { it.action }.forEach { phrase ->
             commands.parse(samples(phrase), now).forEach { call ->
