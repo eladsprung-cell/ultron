@@ -28,8 +28,12 @@ object MemoryCommandParser {
         Regex(START_HE + """(?:תשכח|תשכחי|תשכחו|שכח|שכחי) (?:את |מ|ש)?(.+)$"""),
     )
 
+    private val REMIND = Regex("""\bremember to remind me\b|(?:תזכור|תזכרי) להזכיר לי""", RegexOption.IGNORE_CASE)
+
     fun parse(input: String): ActionCall? {
         val text = input.trim().trimEnd('.', '!', '?').replace(Regex("""\s+"""), " ")
+        // "Remember to remind me to call dad" is a reminder.
+        if (REMIND.containsMatchIn(text)) return null
         match(remember, text)?.let { return ActionCall("memory_remember", mapOf("text" to withoutThat(it))) }
         match(recall, text)?.let { return ActionCall("memory_list", query(it)) }
         match(forget, text)?.let { return ActionCall("memory_forget", query(it)) }

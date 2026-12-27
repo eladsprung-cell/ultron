@@ -363,3 +363,145 @@ en turn [the] (screen brightness|brightness|screen) up
 
 [call_contact]
 en (call|phone|dial|ring) {contact:name} on (speaker|the speaker|speakerphone)
+
+[city_distance]
+en how far is {to:text} from {from:text}
+en how far is it from {from:text} to {to:text}
+en (whats|what is) the distance (between|from) {from:text} (and|to) {to:text}
+en how many (kilometers|km) (between|from) {from:text} (and|to) {to:text}
+he [מה|מהו] [ה]מרחק (בין |מ){from:text} ל{to:text}
+he כמה (קילומטרים|קילומטר|ק״מ|קמ) (יש |)(בין |מ){from:text} ל{to:text}
+he כמה רחוק[ה] {to:text} מ{from:text}
+
+[jewish_holiday]
+-> name=Independence Day
+en (when is|how many days until|how long until) (independence day|israeli independence day|yom haatzmaut)
+-> name=יום העצמאות
+he (מתי|מתי יוצא|מתי חל|כמה זמן עד|כמה ימים עד) (יום העצמאות|עצמאות)
+-> name=New Year
+en when is (new year|the new year|new years|new years day)
+-> name=השנה האזרחית
+he (מתי|מתי מתחילה|כמה זמן עד) (השנה האזרחית|ראש השנה האזרחית|השנה האזרחית החדשה)
+-> name=Memorial Day
+en (when is|how many days until) (memorial day|yom hazikaron)
+-> name=יום הזיכרון
+he (מתי|מתי יוצא|מתי חל|כמה זמן עד|כמה ימים עד) יום הזיכרון
+-> name=Holocaust Day
+en when is (holocaust day|holocaust remembrance day|yom hashoah)
+-> name=יום השואה
+he (מתי|מתי יוצא|מתי חל) יום השואה
+
+[calendar_delete]
+-> event=next
+en (delete|cancel|remove) my next (meeting|event|appointment)
+he (מחק|מחקי|תמחק|תמחקי|בטל|בטלי|תבטל|תבטלי) את (הפגישה הבאה|האירוע הבא) [שלי]
+->
+en (delete|cancel|remove) [the|my] {event:text} (meeting|appointment)
+he (מחק|מחקי|תמחק|תמחקי|בטל|בטלי|תבטל|תבטלי) את (הפגישה|האירוע) (של|ב){event:text}
+
+[calendar_move]
+-> event=next
+en (move|reschedule|push) my [next] (meeting|appointment) to {time:time}
+he (תזיז|תזיזי|הזז|הזיזי|תעביר|תעבירי|תדחה|תדחי|דחה|דחי) את (הפגישה|הפגישה הבאה|הפגישה שלי) ל{time:time}
+->
+en (move|reschedule|push) [the|my] {event:text} (meeting|appointment) to {time:time}
+he (תזיז|תזיזי|הזז|הזיזי|תעביר|תעבירי|תדחה|תדחי|דחה|דחי) את (הפגישה|האירוע) (של|ב){event:text} ל{time:time}
+
+[recording_play]
+en play [me] (my|the) (last|latest) (recording|voice recording|voice memo)
+en play (my|the) recording
+he (תשמיע|תשמיעי|תנגן|תנגני|תפעיל|תפעילי|השמע|השמיעי) [לי] [את] ההקלטה [האחרונה] [שלי]
+
+[alarm_cancel]
+he (תבטל|תבטלי|בטל|בטלי|תמחק|תמחקי|תכבה|תכבי) לי [את] (השעון המעורר|ההשכמה|השעון) [של מחר|למחר]
+he אל (תעיר|תעירי) אותי [מחר]
+en (dont|do not) wake me up [tomorrow]
+
+[volume_up]
+he (תרים|תרימי|תעלה|תעלי|תגביר|תגבירי) [קצת] [את] (הווליום|ווליום|הסאונד|הקול) [קצת]
+en (raise|bring up) the (volume|sound) [a bit|a little]
+
+[volume_down]
+he (תוריד|תורידי|תנמיך|תנמיכי|תחליש|תחלישי) [קצת] [את] (הווליום|ווליום|הסאונד|הקול) [קצת]
+
+[volume_set]
+-> stream=media,percent=100
+he (תגביר|תגבירי) (עד הסוף|למקסימום|הכי חזק)
+en turn it (all the way up|up all the way|up to the max)
+-> stream=media,percent=0
+he (תנמיך|תנמיכי) עד הסוף
+en turn it (all the way down|down all the way)
+
+[messages_read]
+he מה כתבו לי
+he מה שלחו לי
+
+[weather]
+-> day=tomorrow
+he איך יהיה מחר [בחוץ]
+he (קר|חם) מחר
+en (will it be|is it going to be) (cold|hot|warm) tomorrow
+
+[open_camera]
+-> mode=photo
+he (תצלם|תצלמי|צלם|צלמי)
+
+[waze_navigate]
+he (ווייז|וויז) (ל|אל ){place:text}
+en waze to {place:text}
+
+[open_connection]
+-> kind=mobile_data
+he (תפעיל|תפעילי|הפעל|תכבה|תכבי|כבה) [את] (נתונים|הנתונים|נתונים סלולריים|הנתונים הסלולריים|חבילת הגלישה|הגלישה)
+en turn (on|off) [my|the] (data|mobile data|cellular data|cell data)
+
+[battery_status]
+he (סוללה|בטרייה|מצב סוללה)
+
+[music_previous]
+he (קודם|שיר קודם)
+
+[alarm_set]
+en i (need|have|want) to (be up|wake up|get up) (by|at) {time:time}
+en i (need|have|want) to (be up|wake up|get up) {time:when}
+
+[alarm_cancel]
+en turn [the|my] alarm off
+
+[message_send]
+en send {contact:name} a (text|message) saying {message:text}
+
+[messages_read]
+en read [me] my [new] texts
+
+[music_play]
+en (unpause|unpause the music|unpause it)
+
+[open_connection]
+-> kind=airplane
+en (airplane|flight) mode
+
+[web_search]
+en google {query:text}
+
+[weather]
+en do i need a (jacket|coat|sweater) [today|outside]
+he (צריך|אני צריך|אני צריכה) (מעיל|סוודר|ז'קט) [היום|בחוץ]
+
+[calendar_next]
+en whens my next (event|meeting|appointment)
+
+[calendar_add]
+en add {title:text} {time:when}
+
+[memory_list]
+en what did i (ask|tell) you to remember
+
+[small_talk]
+-> what=never_mind
+en (go to sleep|stop listening|leave me alone|go away)
+he (לך לישון|לכי לישון|תפסיק להקשיב|תפסיקי להקשיב|עזוב אותי|עזבי אותי)
+
+[maps_search]
+en (google|search for|look for|search) {place:text} (near me|nearby|around here)
+he (תחפש|תחפשי|חפש|חפשי) [לי] {place:text} (לידי|בסביבה|קרוב אליי|באזור)

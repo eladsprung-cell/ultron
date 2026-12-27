@@ -38,6 +38,9 @@ object Slang {
         "gimme" to "give me", "lemme" to "let me", "wanna" to "want to", "gonna" to "going to", "gotta" to "have to", "hit me (?:up )?with" to "give me",
         "yo|dude|bro|bruh|man|mate|homie" to "", "real quick|quickly|asap" to "", "pls|plz" to "please", "tmrw|tmr|tomoz" to "tomorrow", "mins" to "minutes", "secs" to "seconds",
         "kill the (?=lights?|music|volume|alarm|timer)" to "turn off the ",
+        // Sounds of thinking, which the recognizer writes down.
+        "u+m+|u+h+|e+r+m|h+m+|אה+|אמ+|המ+|הממ+" to "",
+        "remember to remind me|make sure to remind me" to "remind me", "(?:אל תשכח|אל תשכחי|תזכור|תזכרי|תדאג|תדאגי|אתה יכול|את יכולה|אפשר) להזכיר לי|שלא אשכח" to "תזכיר לי", "(?:תדאג|תדאגי) ש(?:אקום|אתעורר)" to "תעיר אותי",
         "אחי|אחותי|גבר|נשמה|כפרה|כפרה עליך|מלך|יא מלך|יאללה|יאללה נו|נו|סבבה|אחלה|בקטנה|שנייה" to "", "פליז|בבקשה ממך" to "בבקשה", "דק" to "דקות",
         "זרוק לי|זרקי לי|תזרוק לי|תזרקי לי|תביא לי|תביאי לי|תן לי|תני לי" to "תגיד לי",
     ).map { (from, to) -> wordsOf(from).let { if (from.startsWith("kill")) Regex("""\bkill the (?=lights?|music|volume|alarm|timer)""", RegexOption.IGNORE_CASE) else it } to to }

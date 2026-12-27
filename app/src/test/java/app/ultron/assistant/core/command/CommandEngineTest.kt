@@ -118,6 +118,20 @@ class CommandEngineTest {
         val ten = LocalDateTime.of(2026, 12, 22, 10, 0)
         for (said in listOf("move my alarm to 8", "תזיז את השעון המעורר לשמונה")) assertEquals(said, "2026-12-23T08:00", CommandEngine().parse(said, ten).single().arguments["to"])
         assertEquals("2026-12-23T06:30", CommandEngine().parse("תעיר אותי כל יום חול בשש וחצי", ten).single().arguments["time"])
+        assertEquals("2026-12-23T07:00", CommandEngine().parse("תדאג שאקום בשבע", ten).single().arguments["time"])
+    }
+
+    @Test fun `a name ends where the message begins`() {
+        fun one(said: String) = CommandEngine().parse(said, LocalDateTime.of(2026, 12, 22, 10, 0)).single().let { listOf(it.id, it.arguments["contact"], it.arguments["app"], it.arguments["message"]) }
+        assertEquals(listOf("message_send", "אמא", "whatsapp", "אני כבר בא"), one("תשלח וואטסאפ לאמא אני כבר בא"))
+        assertEquals(listOf("message_send", "דני", "whatsapp", "אני בדרך"), one("תגיד לדני בוואטסאפ שאני בדרך"))
+        assertEquals(listOf("message_send", "דני", "whatsapp", null), one("תשלח לדני ווטסאפ"))
+        assertEquals(listOf("message_send", "דני כהן", null, null), one("תשלח הודעה לדני כהן"))
+        assertEquals(listOf("message_send", "אמא של דני", null, null), one("תשלח הודעה לאמא של דני"))
+        assertEquals(listOf("call_contact", "אמא", null, null), one("תתקשר לאמא שלי"))
+        assertEquals(listOf("call_contact", "mom", null, null), one("call my mom"))
+        assertEquals(listOf("message_send", "dan", "whatsapp", "i'm late"), one("whatsapp dan i'm late"))
+        assertEquals(listOf("message_send", "mom", null, "i'm on my way"), one("send mom a text saying i'm on my way"))
     }
 
     @Test fun `every Monday is one day, and a month has an end`() {

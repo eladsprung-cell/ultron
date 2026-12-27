@@ -159,6 +159,16 @@ class InfoTest {
         assertTrue(registry.run("calendar_delete", mapOf("event" to "gym"), byUser = true).english().startsWith("This event repeats"))
     }
 
+    @Test fun `a meeting can be named by its time`() = runTest {
+        suspend fun asked(id: String, vararg values: Pair<String, Any>) = (registry.run(id, mapOf(*values), byUser = true) as ActionResult.ConfirmationRequired).pending.question.english
+        assertEquals("Delete \"רופא שיניים\", today at 16:00?", asked("calendar_delete", "event" to "4 pm"))
+        assertEquals("Delete \"רופא שיניים\", today at 16:00?", asked("calendar_delete", "event" to "next"))
+        assertEquals("Delete \"רופא שיניים\", today at 16:00?", asked("calendar_delete", "event" to "עם רופא"))
+        assertEquals("Delete \"רופא שיניים\", today at 16:00?", asked("calendar_delete", "event" to "בארבע"))
+        assertEquals("Move \"רופא שיניים\" from today at 16:00 to today at 17:00?", asked("calendar_move", "event" to "next", "time" to "17:00"))
+        assertTrue(registry.run("calendar_delete", mapOf("event" to "5 pm"), byUser = true).english().startsWith("I found no such event"))
+    }
+
     @Test fun `an hour alone keeps the day of the event`() = runTest {
         val ask = registry.run("calendar_move", mapOf("event" to "meeting", "time" to "11:00"), byUser = true) as ActionResult.ConfirmationRequired
         assertEquals("Move \"Team meeting\" from tomorrow at 7:30 to tomorrow at 11:00?", ask.pending.question.english)

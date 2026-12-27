@@ -24,7 +24,8 @@ internal object That {
     /** "תענה לו שאני בדרך" is answered with "אני בדרך". */
     fun bare(value: String) = BEFORE.replace(value, "")
 
-    fun fix(found: Grammar.Match, said: String): Grammar.Match {
+    fun fix(match: Grammar.Match, said: String): Grammar.Match {
+        val found = WhoWords.fix(match)
         val call = found.call
         val key = (if (call.id == "email_write") listOf("text") else listOf("message", "about")).find { call.arguments[it] is String } ?: return found
         val value = call.arguments[key] as String

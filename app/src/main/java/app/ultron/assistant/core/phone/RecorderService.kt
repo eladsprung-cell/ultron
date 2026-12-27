@@ -113,6 +113,13 @@ class RecorderService : Service() {
 
     companion object {
         private const val STOP = "stop"
+        /** Without any permission Android shows an app only the sound files that it made itself. */
+        fun last(context: Context): Uri? {
+            val all = MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+            val mine = "${MediaStore.Audio.Media.DISPLAY_NAME} LIKE 'Ultron %' AND ${MediaStore.Audio.Media.RELATIVE_PATH} LIKE '${Environment.DIRECTORY_RECORDINGS}%'"
+            return context.contentResolver.query(all, arrayOf(MediaStore.Audio.Media._ID), mine, null, "${MediaStore.Audio.Media.DATE_ADDED} DESC")
+                ?.use { if (it.moveToFirst()) android.content.ContentUris.withAppendedId(all, it.getLong(0)) else null }
+        }
         fun start(context: Context) = ContextCompat.startForegroundService(context, Intent(context, RecorderService::class.java))
         fun stop(context: Context) { context.stopService(Intent(context, RecorderService::class.java)) }
     }

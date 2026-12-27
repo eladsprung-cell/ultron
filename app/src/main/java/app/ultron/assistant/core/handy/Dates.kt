@@ -8,6 +8,7 @@ import android.icu.util.ULocale
 import app.ultron.assistant.core.action.LocalizedText
 import app.ultron.assistant.core.names.NameMatcher
 import java.time.Instant
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
@@ -99,10 +100,10 @@ object Dates {
     /** The holiday on which buses and trains rest, when [day] is one or its eve. */
     fun restDay(day: LocalDate): LocalizedText? = JewishDays.yomTov(day) ?: JewishDays.yomTov(day.plusDays(1))
 
-    private val JANUARY = Regex("""(?:the )?new year(?:'?s)?(?: day)?|(?:ה?שנה )?האזרחית(?: החדשה)?|השנה החדשה הלועזית""", RegexOption.IGNORE_CASE)
     /** Their dates move so that they do not touch Shabbat, so they are asked day by day. */
     private val NATIONAL = listOf("""עצמאות|independence day""", """השואה|holocaust""", """הזיכרון|memorial day""").map { Regex(it, RegexOption.IGNORE_CASE) }
 
+    private val JANUARY = Regex("""(?:the )?new year(?:'?s)?(?: day)?|(?:ה?שנה |ראש השנה )?האזרחית(?: החדשה)?|השנה החדשה הלועזית""", RegexOption.IGNORE_CASE)
     /** The next first day of a holiday, counting today. */
     fun holiday(name: String, today: LocalDate): Pair<LocalizedText, LocalDate>? {
         // In Hebrew "ראש השנה" is the Jewish one, and in English "New Year" is January 1.
