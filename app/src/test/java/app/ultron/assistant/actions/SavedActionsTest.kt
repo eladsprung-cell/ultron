@@ -48,7 +48,8 @@ class SavedActionsTest {
     private val device = FakeDevice(online = false)
     private val saved = SavedItems(testContext(), database.saved(), profile, FakeTranslator(), device, CoroutineScope(Dispatchers.Unconfined))
     private val settings = SettingsStore(FakePreferences(), profile)
-    private val registry = ActionRegistry(SavedActions(testContext(), screen, saved, settings, Navigator()).actions.toSet(), device)
+    private val opened = mutableListOf<String>()
+    private val registry = ActionRegistry(SavedActions(testContext(), screen, saved, settings, Navigator(), { address, _ -> opened += address; true }).actions.toSet(), device)
     private fun screen(app: String, vararg labels: String) { view = ScreenView(app, "Instagram", labels.mapIndexed { i, it -> ScreenItem(i + 1, it) }) }
     private fun ActionResult.english() = when (this) { is ActionResult.Done -> message!!.english; is ActionResult.Failed -> reason.english; else -> toString() }
 
@@ -65,6 +66,17 @@ class SavedActionsTest {
         assertTrue("Something else belongs to the chat", registry.run("saved_find", mapOf("query" to "score of the game"), byUser = true) is ActionResult.NotUnderstood)
         registry.run("saved_undo", byUser = true)
         assertTrue(saved.allNow().isEmpty())
+    }
+
+    @Test fun `a saved website opens again`() = runBlocking {
+        assertTrue(registry.run("saved_go", byUser = true).english().contains("found no such website"))
+        view = ScreenView("com.android.chrome", "Chrome", listOf(ScreenItem(1, "best-pizza.co.il/menu", id = "url_bar", field = true), ScreenItem(2, "The best pizza in town")))
+        registry.run("screen_save", byUser = true)
+        screen("com.instagram.android", "Cafe Noa")
+        registry.run("screen_save", byUser = true)
+        assertEquals("Opening \"The best pizza in town\".", registry.run("saved_go", byUser = true).english())
+        registry.run("saved_go", mapOf("query" to "pizza"), byUser = true)
+        assertEquals(List(2) { "https://best-pizza.co.il/menu" }, opened)
     }
 
     @Test fun `a picture only on request, and it is deleted with the item`() = runBlocking {

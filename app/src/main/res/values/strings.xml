@@ -822,7 +822,6 @@
     <string name="helper_paused">Paused until %1$s</string>
     <string name="helper_hour">Pause for an hour</string>
     <string name="helper_tomorrow">Until tomorrow</string>
-    <string name="helper_yes">Yes</string>
     <string name="helper_no">Not now</string>
     <string name="helper_never">Don\'t offer this here again</string>
     <string name="helper_save_number">Save the number</string>
@@ -936,6 +935,7 @@
     <string name="look_again">New picture</string>
     <string name="look_save">Save</string>
     <string name="look_saved">Saved</string>
+    <string name="look_working">Gemini is looking at the picture. This can take up to half a minute.</string>
     <string name="look_note">The picture is deleted when you leave, unless you save it. He does not say who people are.</string>
     <string name="look_ask">What is this? Split it between 4</string>
     <string name="look_by_phone">Read on the phone</string>

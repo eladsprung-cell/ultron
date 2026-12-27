@@ -13,6 +13,9 @@ import app.ultron.assistant.core.action.ActionResult
 import app.ultron.assistant.core.command.CommandEngine
 import app.ultron.assistant.core.phone.AppFinder
 import app.ultron.assistant.core.phone.LinkVerb
+import app.ultron.assistant.core.control.Screen
+import app.ultron.assistant.core.control.ScreenItem
+import app.ultron.assistant.core.control.ScreenView
 import app.ultron.assistant.core.phone.OwnApps
 import app.ultron.assistant.core.settings.SettingsStore
 import kotlinx.coroutines.runBlocking
@@ -30,7 +33,14 @@ import org.robolectric.annotation.Config
 class OwnAppsTest {
     private val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>()
     private val settings = SettingsStore(FakePreferences())
-    private val registry = ActionRegistry(OwnAppActions(OwnApps(context, AppFinder(context)), settings).actions.toSet(), FakeDevice())
+    private var songs: List<ScreenItem> = emptyList()
+    private val tapped = mutableListOf<String>()
+    private var playing = false
+    private val screen = object : Screen by app.ultron.assistant.NoScreen() {
+        override fun read() = ScreenView("my.songs", "Songs", songs)
+        override fun tap(item: ScreenItem): Boolean { tapped += item.label; playing = true; return true }
+    }
+    private val registry = ActionRegistry(OwnAppActions(OwnApps(context, AppFinder(context)), settings, screen, context).also { it.stepMillis = 1; it.sound = { playing } }.actions.toSet(), FakeDevice())
     private val commands = CommandEngine()
 
     @Suppress("DEPRECATION")
@@ -64,6 +74,17 @@ class OwnAppsTest {
         sent()!!.let { assertEquals("my.free", it.`package`); assertEquals("Yellow & Blue=1", it.data!!.getQueryParameter("q")) }
         assertTrue(say("search for love in FreeMusicPlayer") is ActionResult.NotUnderstood) // It does not support that.
         assertNull(sent())
+    }
+
+    @Test fun `when the app only shows the song, he taps it and says that it plays only when it does`() {
+        install("my.songs", "Shirinush", listOf("play", "search"), "music")
+        songs = listOf(ScreenItem(1, "yellow", field = true), ScreenItem(2, "Buy Yellow"), ScreenItem(3, "Yellow Submarine and other songs"), ScreenItem(4, "Yellow"))
+        assertEquals("\"Yellow\" is playing in Shirinush.", (say("play Yellow in Shirinush") as ActionResult.Done).message!!.english)
+        assertEquals(listOf("Yellow"), tapped)
+        playing = false
+        songs = listOf(ScreenItem(1, "Settings"))
+        assertEquals("I asked Shirinush to play \"Yellow\".", (say("play Yellow in Shirinush") as ActionResult.Done).message!!.english)
+        assertEquals(1, tapped.size)
     }
 
     @Test fun `two runner games ask which one, one starts at once, and none explains`() {

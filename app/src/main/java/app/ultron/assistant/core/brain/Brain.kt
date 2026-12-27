@@ -24,6 +24,8 @@ data class BrainRequest(
     val onlyPhone: Boolean = false,
     /** The language that the user chose for every answer, or null for the language of the question. */
     val answerIn: app.ultron.assistant.core.speech.Language? = null,
+    /** A short summary. A small, fast model is good enough, and it does not use up the few free questions of the best one. */
+    val quick: Boolean = false,
     /** How to talk, for the model on the phone. The cloud gets it inside the instructions. */
     val manner: String = "",
 )

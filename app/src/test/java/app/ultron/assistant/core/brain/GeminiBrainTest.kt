@@ -108,8 +108,9 @@ class GeminiBrainTest {
         assertEquals(BrainError.REGION, errorOf { brain.reply(request) { _, _ -> "" }.toList() })
         json(200, "data: {\"promptFeedback\":{\"blockReason\":\"SAFETY\"}}\n\n")
         assertEquals(BrainError.BLOCKED, errorOf { brain.reply(request) { _, _ -> "" }.toList() })
-        repeat(2) { json(503, "busy") }
+        json(503, "busy")
         models()
+        json(503, "busy")
         assertEquals(BrainError.SERVER, errorOf { brain.reply(request) { _, _ -> "" }.toList() })
         server.close()
         assertEquals(BrainError.OFFLINE, errorOf { brain.reply(request) { _, _ -> "" }.toList() })
@@ -117,20 +118,45 @@ class GeminiBrainTest {
         assertEquals(BrainError.NO_KEY, errorOf { brain.reply(request) { _, _ -> "" }.toList() })
     }
 
-    @Test fun `an overloaded model is asked again`() {
+    private fun asked(count: Int) = List(count) { server.takeRequest().url.toString().substringAfterLast('/').substringBefore(':').substringBefore('?') }
+
+    @Test fun `an overloaded model is asked again when there is no other`() {
         json(503, """{"error":{"code":503,"message":"The model is overloaded.","status":"UNAVAILABLE"}}""")
+        models("gemini-3.8-flash", "gemini-4-carbon")
         chunks("""{"text":"Hi"}""")
         assertEquals(listOf(BrainEvent.Text("Hi")), replies())
-        repeat(2) { assertTrue("gemini-3.8-flash:" in server.takeRequest().url.toString()) }
+        assertEquals(listOf("gemini-3.8-flash", "models", "gemini-3.8-flash"), asked(3))
+    }
+
+    @Test fun `another model answers at once, and the next question does not wait for the overloaded one`() {
+        json(503, "busy")
+        models("gemini-3.8-flash", "gemini-3.5-flash-lite")
+        repeat(2) { chunks("""{"text":"Hi"}""") }
+        repeat(2) { assertEquals(listOf(BrainEvent.Text("Hi")), replies()) }
+        assertEquals(listOf("gemini-3.8-flash", "models", "gemini-3.5-flash-lite", "gemini-3.5-flash-lite"), asked(4))
+    }
+
+    @Test fun `a short summary uses the small model and saves the free questions of the best one`() {
+        models("gemini-3.8-flash", "gemini-3.5-flash-lite")
+        chunks("""{"text":"Short"}""")
+        assertEquals("Short", runBlocking { Summarizer(brain).summarize("a text", "Long", app.ultron.assistant.core.speech.Language.ENGLISH) })
+        assertEquals(listOf("models", "gemini-3.5-flash-lite"), asked(2))
+    }
+
+    @Test fun `the phone picks the main sentences itself`() {
+        val text = "The city opened a new train station near the old harbor on Monday. Weather was nice and people had some ice cream there too. The train station will serve forty trains every day, the city said. A dog was seen running around for a while in the sun. Residents of the harbor hope the train station brings more visitors to the city."
+        val short = KeySentences.of(text, 2)!!
+        assertTrue(short, short.startsWith("The city opened a new train station") && "ice cream" !in short && "dog" !in short)
+        assertEquals(null, KeySentences.of("Too short."))
     }
 
     @Test fun `a model that stays overloaded is replaced for one answer only, and never by a paid one`() {
-        repeat(2) { json(503, "busy") }
+        json(503, "busy")
         models("gemini-3.8-flash", "gemini-4-carbon", "gemini-3.1-pro-preview", "gemini-3.5-flash-lite", "gemini-4-hydrogen")
         json(503, "busy")
         chunks("""{"text":"Hi"}""")
         assertEquals(listOf(BrainEvent.Text("Hi")), replies())
-        repeat(3) { server.takeRequest() }
+        repeat(2) { server.takeRequest() }
         assertTrue("gemini-3.5-flash-lite:" in server.takeRequest().url.toString())
         assertTrue("gemini-4-hydrogen:" in server.takeRequest().url.toString())
         assertEquals("gemini-3.8-flash", runBlocking { settings.current().model })

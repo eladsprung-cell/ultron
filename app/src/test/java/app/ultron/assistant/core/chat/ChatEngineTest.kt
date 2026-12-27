@@ -158,6 +158,25 @@ class ChatEngineTest {
         assertEquals(3, ears.asked)
     }
 
+    @Test fun `players may think for long, and in the end he says that he stopped listening`() = test {
+        game.start(app.ultron.assistant.core.game.GameKind.TRIVIA, app.ultron.assistant.core.game.Level.FAMILY, listOf("Dani", "Noa"), each = 1)
+        val quiet = SpeechEvent.Failed(app.ultron.assistant.core.speech.SpeechError.NOTHING_HEARD)
+        val said = ArrayDeque(listOf(SpeechEvent.Final("bananas"), quiet, quiet, SpeechEvent.Final("no idea")))
+        ears.next = kotlinx.coroutines.flow.flow { emit(said.removeFirst()) }
+        engine.listen()
+        advanceUntilIdle()
+        assertFalse("Both answers were heard", game.active)
+        game.start(app.ultron.assistant.core.game.GameKind.TRIVIA, app.ultron.assistant.core.game.Level.FAMILY, emptyList(), each = 2)
+        var first = true
+        ears.next = kotlinx.coroutines.flow.flow { emit(if (first) SpeechEvent.Final("bananas") else quiet); first = false }
+        val before = ears.asked
+        engine.listen()
+        advanceUntilIdle()
+        assertEquals("It does not listen forever", 7, ears.asked - before)
+        assertTrue(game.active)
+        assertTrue(engine.state.value.reply!!, "stopped listening" in engine.state.value.reply!!)
+    }
+
     @Test fun `words in the wrong language are asked for once more, and never reach the AI`() = test {
         val said = ArrayDeque(listOf(SpeechEvent.Failed(app.ultron.assistant.core.speech.SpeechError.SAY_AGAIN, next = app.ultron.assistant.core.speech.Language.HEBREW), SpeechEvent.Final("מי היה ניוטון")))
         ears.next = kotlinx.coroutines.flow.flow { emit(said.removeFirst()) }

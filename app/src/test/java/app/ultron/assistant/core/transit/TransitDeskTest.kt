@@ -93,13 +93,14 @@ class TransitDeskTest {
     private val engine = CommandEngine()
 
     private fun ask(id: String, vararg arguments: Pair<String, Any>) = runBlocking { registry.run(id, mapOf(*arguments), byUser = true) }
-    private fun said(result: ActionResult): String = when (result) { is ActionResult.Done -> result.message!!.english; is ActionResult.Failed -> result.reason.english; is ActionResult.NotUnderstood -> result.reason.english; else -> "$result" }
+    private fun String.bare() = filterNot { it in '\u2066'..'\u2069' }
+    private fun said(result: ActionResult): String = when (result) { is ActionResult.Done -> result.message!!.english.bare(); is ActionResult.Failed -> result.reason.english; is ActionResult.NotUnderstood -> result.reason.english; else -> "$result" }
 
     @Test fun `near me, both directions, and never live without a position`() {
         val near = ask("bus_next") as ActionResult.Done
         assertTrue("The place of the user stays on the phone", near.isPrivate)
         val text = said(near)
-        assertTrue(text, "Line 5 towards Hashalom: in 10 minutes (08:10), from the timetable. Stop: Dekel/Zayit. Then at 08:40." in text)
+        assertTrue(text, "Line 5 towards עירייה: in 10 minutes (08:10), from the timetable. Stop: הדקל/הזית. Then at 08:40." in text)
         assertFalse(text, "live" in text)
         // The bus that ends here is not a bus to get on.
         assertEquals(1, text.lines().size)
@@ -138,7 +139,7 @@ class TransitDeskTest {
 
     @Test fun `stops with one name in two cities are a question`() {
         val choice = ask("bus_next", "stop" to "City Hall") as ActionResult.ChoiceRequired
-        assertEquals(listOf("City Hall, חולון", "City Hall, חיפה"), choice.pending.options.map { it.label.english })
+        assertEquals(listOf("העירייה, חולון", "העירייה, חיפה"), choice.pending.options.map { it.label.english.bare() })
         val text = said(runBlocking { registry.choose(choice.pending, choice.pending.options[1]) })
         assertTrue(text, "Line 9" in text)
         assertTrue(said(ask("bus_next", "stop" to "101")).startsWith("Line 5"))
@@ -147,7 +148,7 @@ class TransitDeskTest {
 
     @Test fun `trains, also on a weekend`() {
         val text = said(ask("train_next", "from" to "השלום", "to" to "Haifa"))
-        assertTrue(text, text.startsWith("From Hashalom to Haifa Center: in 50 minutes (08:50), from the timetable. Planned arrival at 09:50."))
+        assertTrue(text, text.startsWith("From השלום to חיפה מרכז: in 50 minutes (08:50), from the timetable. Planned arrival at 09:50."))
         time = at("2026-12-25T16:00")
         val weekend = said(ask("train_next", "from" to "השלום", "to" to "חיפה מרכז"))
         assertTrue(weekend, "Most lines do not run on Friday evening and Saturday" in weekend && "on Sunday at 8:50" in weekend.replace("08:50", "8:50"))
@@ -157,10 +158,10 @@ class TransitDeskTest {
         here = Place("", 32.03, 34.8)
         assertTrue(said(ask("my_bus")), "save line 5 as my bus" in said(ask("my_bus")))
         val sides = ask("my_bus_save", "line" to "five") as ActionResult.ChoiceRequired
-        assertEquals(listOf("Towards Dekel/Zayit, from City Hall", "Towards Hashalom, from City Hall"), sides.pending.options.map { it.label.english })
+        assertEquals(listOf("Towards דקל, from העירייה", "Towards עירייה, from העירייה"), sides.pending.options.map { it.label.english.bare() })
         assertTrue(runBlocking { registry.choose(sides.pending, sides.pending.options[0]) } is ActionResult.Done)
         assertEquals("5|103|דקל", runBlocking { settings.current().myBus })
-        assertTrue(said(ask("my_bus")), "Line 5 towards Dekel/Zayit: now, from the timetable. Stop: City Hall. Then at 08:20." in said(ask("my_bus")))
+        assertTrue(said(ask("my_bus")), "Line 5 towards דקל: now, from the timetable. Stop: העירייה. Then at 08:20." in said(ask("my_bus")))
     }
 
     @Test fun `leave now, moved by a live time, and cancelled`() = runBlocking {
@@ -170,7 +171,7 @@ class TransitDeskTest {
         assertEquals(true, hardware.check!!.second)
         time = at("2026-12-23T08:06")
         alerts.check()
-        assertTrue(box.shown.toString(), box.shown.single().let { it.first.startsWith("Leave now! Line 5 towards Hashalom at 08:10 (from the timetable)") && it.second })
+        assertTrue(box.shown.toString(), box.shown.single().let { it.first.bare().startsWith("Leave now! Line 5 towards עירייה at 08:10 (from the timetable)") && it.second })
         assertNull(alerts.alert.value); assertNull(hardware.check)
 
         time = at("2026-12-23T08:00"); ask("leave_alert", "line" to "5"); box.shown.clear()
@@ -181,12 +182,12 @@ class TransitDeskTest {
         val start = at("2026-12-23T08:10").atZone(ISRAEL).toInstant()
         time = at("2026-12-23T08:13"); seen = listOf(LivePosition(start.plusSeconds(180), 32.0, 34.8, start))
         alerts.check()
-        assertEquals("Changed: leave at 08:21. Line 5 towards Hashalom comes at 08:25 (live estimate)" to false, box.shown.single())
+        assertEquals("Changed: leave at 08:21. Line 5 towards עירייה comes at 08:25 (live estimate)" to false, box.shown.single().let { it.first.bare() to it.second })
         assertEquals(at("2026-12-23T08:21").atZone(ISRAEL).toInstant().toEpochMilli() to true, hardware.check)
         // The live position is gone: the plan counts again, and it is already time.
         time = at("2026-12-23T08:20"); seen = null
         alerts.check()
-        assertTrue(box.shown.last().first, box.shown.last().first.startsWith("Leave now! Line 5 towards Hashalom at 08:22 (from the timetable)"))
+        assertTrue(box.shown.last().first, box.shown.last().first.bare().startsWith("Leave now! Line 5 towards עירייה at 08:22 (from the timetable)"))
         alerts.set(departure, 1)
         assertTrue(ask("leave_alert_cancel") is ActionResult.Done)
         assertNull(hardware.check)

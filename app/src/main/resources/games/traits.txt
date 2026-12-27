@@ -22,6 +22,11 @@ nature | Is it a part of nature, but not an animal? | זה חלק מהטבע, א
 big | Is it bigger than a person? | זה יותר גדול מבן אדם? | \bbig(?:ger)?\b or \blarge(?:r)?\b or \bhuge\b or גדול or גדולה or ענק
 small | Does it fit in one hand? | זה נכנס ביד אחת? | \bsmall(?:er)?\b or \btiny\b or \bin (?:my|your|one|a) hand\b or \bhold\b or קטן or קטנה or ביד
 round | Is it round? | זה עגול? | \bround\b or \bball shaped\b or עגול or עגולה
-home | Is it usually found in a home? | זה נמצא בדרך כלל בבית? | \b(?:at|in a|in the|in my) (?:home|house|room|kitchen)\b or \bindoors?\b or \binside\b or \bfurniture\b or בבית or בחדר or במטבח or רהיט or במקרר
+home | Is it usually found in a home? | זה נמצא בדרך כלל בבית? | \b(?:at|in a|in the|in my) (?:home|house|room)\b or \bindoors?\b or \binside\b or \bfurniture\b or בבית or בחדר or רהיט or במקרר
 hot | Is it hot? | זה חם? | \bhot\b or \bwarm\b or (?<![א-ת])חם(?![א-ת]) or חמה
 cold | Is it cold? | זה קר? | \bcold\b or \bfrozen\b or \bice\b or (?<![א-ת])קר(?![א-ת]) or קרה or קפוא
+daily | Do people use it every day? | משתמשים בזה כל יום? | \bdaily\b or \bevery ?day\b or \bday to day\b or \buse(?:d)? (?:it )?(?:a lot|often)\b or \bregularly\b or כל יום or יומיום or יום יום or ביומיום or יומיומי or יומי or הרבה פעמים
+kitchen | Is it usually in the kitchen? | זה נמצא בדרך כלל במטבח? | \bkitchen\b or \bcook(?:ing)?\b or במטבח or מבשלים or לבישול
+expensive | Is it expensive? | זה יקר? | \bexpensive\b or \bcosts? (?:a lot|much)\b or (?<![א-ת])יקר(?![א-ת]) or (?<![א-ת])יקרה(?![א-ת]) or עולה הרבה
+screen | Does it have a screen? | יש לזה מסך? | \bscreen\b or \bdisplay\b or (?<![א-ת])מסך(?![א-ת])
+wild | Does it live in the wild? | זה חי בטבע הפראי? | \bwild\b or \bjungle\b or \bforest\b or \bafrica\b or \bzoo\b or ג'ונגל or ביער or פראי or פראית or גן חיות or אפריקה

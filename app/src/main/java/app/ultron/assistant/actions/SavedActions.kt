@@ -17,6 +17,7 @@ import app.ultron.assistant.core.action.failed
 import app.ultron.assistant.core.action.rejected
 import app.ultron.assistant.core.action.text
 import app.ultron.assistant.core.control.Block
+import app.ultron.assistant.core.control.LinkOpener
 import app.ultron.assistant.core.control.Screen
 import app.ultron.assistant.core.permission.AppPermission
 import app.ultron.assistant.core.phone.launch
@@ -45,6 +46,7 @@ class SavedActions @Inject constructor(
     private val saved: SavedItems,
     private val settings: SettingsStore,
     private val navigator: Navigator,
+    private val links: LinkOpener,
 ) : ActionGroup {
     override val actions: List<UltronAction> = listOf(
         action(
@@ -91,11 +93,27 @@ class SavedActions @Inject constructor(
             context.openUltron()
             done("הנה מה ששמרת.", "Here is what you saved.")
         },
+        action(
+            "saved_go", "פתיחת אתר ששמרת", "Opens a website or link that the user saved from the screen earlier", text("query", "איזה אתר", "Words about the saved website. Empty for the last one", required = false), unlock = true,
+            prepare = { arguments ->
+                when {
+                    !settings.current().saveScreens -> turnedOff()
+                    site(arguments.textOrNull("query")) == null -> Preparation.Rejected(LocalizedText("לא מצאתי אתר כזה במה ששמרת. כדי לשמור אתר, פותחים אותו ואומרים: היי אולטרון, תזכור את זה.", "I found no such website in what you saved. To save one, open it and say: Hey Ultron, remember this."))
+                    else -> Preparation.Ready(arguments.values)
+                }
+            },
+        ) { arguments ->
+            val item = site(arguments.textOrNull("query"))
+            val link = item?.link?.takeIf { it.startsWith("https://", true) || it.startsWith("http://", true) } ?: return@action ActionResult.Failed(nothing)
+            if (links.open(link, emptyList())) ActionResult.Done(LocalizedText("פותח את \"${item.title}\".", "Opening \"${item.title}\"."), isPrivate = true) else failed("לא נמצא דפדפן שפותח את זה.", "There is no browser that opens this.")
+        },
         action("saved_undo", "ביטול השמירה האחרונה", "Deletes what was saved from the screen a moment ago", unlock = true) {
             val last = saved.card.value ?: saved.allNow().firstOrNull()?.takeIf { System.currentTimeMillis() - it.savedAt < JUST_NOW }
             if (last == null) failed("לא שמרתי שום דבר בדקות האחרונות.", "I saved nothing in the last few minutes.") else { saved.delete(last); done("ביטלתי את השמירה.", "Removed it.") }
         },
     )
+
+    private suspend fun site(query: String?) = if (query == null) saved.allNow().firstOrNull { it.link != null } else saved.find("link $query").firstOrNull { it.link != null }
 
     private companion object {
         const val JUST_NOW = 10 * 60_000L

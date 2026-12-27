@@ -134,7 +134,7 @@ class GameHost internal constructor(private val seen: Seen, private val random: 
             GameKind.TRUTH_OR_DARE -> t("משחקים אמת או חובה, ברמת ${level.title.hebrew}. תמיד מותר לומר \"דלג\".", "Let's play truth or dare, level ${level.title.english}. You can always say \"skip\".") + truthOrDare()
             GameKind.I_THINK -> {
                 secret = GameData.things.random(random)
-                t("חשבתי על משהו. יש 20 שאלות של כן ולא. למשל: זה בעל חיים? אפשר גם לומר \"אני מוותר\".", "I am thinking of something. You have 20 yes or no questions. For example: is it an animal? You can also say \"I give up\".")
+                t("חשבתי על משהו. יש 20 שאלות של כן ולא. למשל: זה בעל חיים? אפשר גם לומר \"אני מוותר\". ואם רוצים שאני אנחש, אומרים \"תנחש אתה\".", "I am thinking of something. You have 20 yes or no questions. For example: is it an animal? You can also say \"I give up\". If you want me to guess instead, say \"you guess\".")
             }
             GameKind.YOU_THINK -> t("צריך לחשוב על חיה, חפץ, אוכל או משהו בטבע, ולא לגלות לי. עונים כן, לא או לא בטוח.", "Think of an animal, an object, a food or something in nature, and do not tell me. Answer yes, no or not sure.") + nextGuess()
         }
@@ -167,6 +167,7 @@ class GameHost internal constructor(private val seen: Seen, private val random: 
         val reply = when {
             SCORE.containsMatchIn(said) -> if (now.kind.quiz) scores(now) else t("במשחק הזה אין ניקוד.", "There is no score in this game.")
             AGAIN.matches(said) -> question ?: now.last
+            now.kind == GameKind.I_THINK && YOU_GUESS.containsMatchIn(said) -> start(GameKind.YOU_THINK, now.level, emptyList())
             now.kind == GameKind.NUMBER -> number(said, now, isCommand)
             now.kind == GameKind.MY_NUMBER -> myNumber(said, now)
             now.kind == GameKind.CODE -> code(said, now, isCommand)
@@ -470,6 +471,7 @@ class GameHost internal constructor(private val seen: Seen, private val random: 
         private val HIGHER = Regex("""\b(?:higher|bigger|more|larger|up)\b|גבוה|גדול|למעלה|יותר מזה""", RegexOption.IGNORE_CASE)
         private val LOWER = Regex("""\b(?:lower|smaller|less|down)\b|נמוך|קטן|למטה|פחות""", RegexOption.IGNORE_CASE)
         private val GIVE_UP = Regex("""\bgive up\b|what (?:is|was) it$|(?<![א-ת])(?:מוותר|מוותרת|מוותרים|נכנע|נכנעת|תגלה לי|תגלי לי)(?![א-ת])""", RegexOption.IGNORE_CASE)
+        private val YOU_GUESS = Regex("""^(?:no,? )?(?:you guess|you should guess|you try to guess|guess mine|i want you to guess|you ask|i will think|i'll think|let me think of something)\b|(?<![א-ת])(?:תנחש אתה|אתה תנחש|אתה מנחש|אני אחשוב|תנחשי את|אני רוצה שתנחש)(?![א-ת])""", RegexOption.IGNORE_CASE)
         private val UNSURE = Regex("""\b(?:not sure|maybe|sometimes|don't know|do not know|depends|kind of|sort of)\b|לא בטוח|אולי|לפעמים|לא יודע|תלוי|בערך|חלקית""", RegexOption.IGNORE_CASE)
         private val STARTS_YES = Regex("""^(?:yes|yeah|yep|correct|right|exactly|כן|נכון|בדיוק)(?![\p{L}])""", RegexOption.IGNORE_CASE)
         private val STARTS_NO = Regex("""^(?:no|nope|wrong|not|לא|ממש לא|טעות)(?![\p{L}])""", RegexOption.IGNORE_CASE)

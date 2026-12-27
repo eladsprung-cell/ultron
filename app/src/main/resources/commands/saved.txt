@@ -1,11 +1,11 @@
 # Saving from the screen, and finding it later. The format is explained in Grammar.kt.
 let remember = (תזכור|תזכרי|תזכרו|זכור|זכרי|תשמור|תשמרי|תשמרו|שמור|שמרי|לשמור)
-let this = (זה|זאת|את זה|את זאת|את מה שעל המסך|את מה שיש על המסך|את המסך [הזה]|את הדף הזה|את הפוסט הזה|את המקום הזה|את הקישור הזה|את המוצר הזה)
+let this = (זה|זאת|את זה|את זאת|את מה שעל המסך|את מה שיש על המסך|את המסך [הזה]|את הדף הזה|את האתר הזה|את הפוסט הזה|את המקום הזה|את הקישור הזה|את המוצר הזה)
 let find = (תמצא|תמצאי|מצא|מצאי|תחפש|תחפשי|חפש|חפשי|תראה לי|תראי לי|לחפש|למצוא)
 let that = (ההוא|ההיא|ההם|הזה|הזאת)
 
 [screen_save]
-en (remember|save|keep) (this|the screen|this screen|this page|this post|this place|this link|this product|this restaurant) [for me|for later]
+en (remember|save|keep) (this|the screen|this screen|this page|this site|this website|this post|this place|this link|this product|this restaurant) [for me|for later]
 en (remember|save|keep) (whats|what is) on (my|the) screen
 he <remember> <this> [בשבילי|לאחר כך|לי]
 -> picture=true
@@ -33,6 +33,13 @@ he מה שמרתי מ{query:text}
 he מה שמרתי ב{query:text}
 he <find> (בשמורים|במה ששמרתי|בדברים ששמרתי) [את] {query:text}
 he <find> [את] {query:text} (בשמורים|במה ששמרתי)
+
+[saved_go]
+en (open|go to|show me) (that|the saved|my saved) (website|web site|site|webpage|link) [again]
+en (open|go to|show me) the (website|web site|site|webpage|page|link) [that] i saved [again]
+en (open|go to|show me) the {query:text} (website|web site|site|webpage|page|link) [that] i saved
+he (תפתח|תפתחי|פתח|פתחי|תראה|תראי) [לי] [שוב] את (האתר|הקישור|הלינק|הדף) (ששמרתי|השמור|ההוא|האחרון ששמרתי)
+he (תפתח|תפתחי|פתח|פתחי|תראה|תראי) [לי] [שוב] את (האתר|הקישור|הלינק|הדף) (של |על ){query:text} ששמרתי
 
 [saved_open]
 en (open|show|show me) [my|the] saved (things|items|screen|list)

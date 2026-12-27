@@ -6,6 +6,7 @@ import app.ultron.assistant.core.control.RequestCounter
 import app.ultron.assistant.core.security.ApiKeyStore
 import app.ultron.assistant.core.settings.SettingsStore
 import java.io.IOException
+import java.net.SocketTimeoutException
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.concurrent.ConcurrentHashMap
@@ -51,12 +52,16 @@ class GeminiBrain @Inject constructor(
     internal var retryMillis = 1_000L
     private val client = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
-        .readTimeout(60, TimeUnit.SECONDS)
+        // A model that is silent this long is overloaded, and another one answers sooner.
+        .readTimeout(SILENT_SECONDS, TimeUnit.SECONDS)
         .build()
 
     /** Models whose free limit is used up, and until when. Asking them again would only waste time. */
     private val resting = ConcurrentHashMap<String, Long>()
     private fun rests(key: String, model: String) = (resting["${key.hashCode()} $model"] ?: 0) > System.currentTimeMillis()
+    /** Overloaded a moment ago. Others are asked first for a while. */
+    private val busy = ConcurrentHashMap<String, Long>()
+    private fun isBusy(model: String) = (busy[model] ?: 0) > System.currentTimeMillis()
     private var known: Triple<String, Long, List<BrainModel>>? = null
 
     /** The list hardly ever changes, so it is not loaded again for every question. */
@@ -64,7 +69,8 @@ class GeminiBrain @Inject constructor(
         known?.takeIf { it.first == key && System.currentTimeMillis() - it.second < 60 * 60_000 }?.third
             ?: listModels(key).also { known = Triple(key, System.currentTimeMillis(), it) }
 
-    private suspend fun awake(key: String, busy: String) = otherModels(knownModels(key).filterNot { rests(key, it.id) }, busy)
+    private suspend fun awake(key: String, instead: String) = otherModels(knownModels(key).filterNot { rests(key, it.id) || isBusy(it.id) }, instead)
+    private suspend fun quickModel(key: String): String? = try { smallModel(knownModels(key).filterNot { rests(key, it.id) || isBusy(it.id) }) } catch (_: BrainException) { null }
 
     override val ready get() = keys.hasKey.value
 
@@ -79,8 +85,9 @@ class GeminiBrain @Inject constructor(
         act: suspend (String, Map<String, Any>) -> String,
     ): Flow<BrainEvent> = flow {
         val key = key()
-        var model = settings.current().model ?: chooseModel(key, emptySet())
+        var model = (if (request.quick) quickModel(key) else null) ?: settings.current().model ?: chooseModel(key, emptySet())
         if (rests(key, model)) model = awake(key, model).firstOrNull() ?: throw BrainException(BrainError.LIMIT)
+        else if (isBusy(model)) model = try { awake(key, model).firstOrNull() } catch (_: BrainException) { null } ?: model
         val unusable = mutableSetOf<String>()
         val contents = JSONArray(request.turns.map { content(if (it.fromUser) "user" else "model", *listOfNotNull(textPart(Secrets.hide(it.text)), it.picture?.let(::picturePart)).toTypedArray()) })
 
@@ -116,8 +123,8 @@ class GeminiBrain @Inject constructor(
     }.flowOn(Dispatchers.IO)
 
     /**
-     * Google asks to try again when a model is overloaded, and then to use another one. Each model also has its
-     * own free limit. The change is for this answer only, and paid models are never tried.
+     * An overloaded model often stays so for minutes, so another one is asked at once, and the first one again only
+     * at the end. Each model also has its own free limit. The change is for this answer only, and paid models are never tried.
      */
     private suspend fun FlowCollector<BrainEvent>.streamPatiently(key: String, model: String, body: JSONObject, mayChange: Boolean, changed: (String) -> Unit): Answer {
         var spoke = false
@@ -128,16 +135,7 @@ class GeminiBrain @Inject constructor(
             if (spoke || e.error !in PASSING) throw e
             e
         }
-        if (problem.error == BrainError.SERVER) {
-            delay(retryMillis + Random.nextLong(retryMillis / 4 + 1))
-            try {
-                return out.stream(key, model, body)
-            } catch (e: BrainException) {
-                if (spoke || e.error !in PASSING) throw e
-            }
-        }
-        if (!mayChange) throw problem
-        val others = try { awake(key, model) } catch (_: BrainException) { throw problem }
+        val others = if (!mayChange) emptyList() else try { awake(key, model) } catch (_: BrainException) { emptyList() }
         for (other in others) {
             try {
                 return out.stream(key, other, body).also { changed(other) }
@@ -147,7 +145,9 @@ class GeminiBrain @Inject constructor(
                 // Not for this key. The next one may be.
             }
         }
-        throw problem
+        if (problem.error != BrainError.SERVER) throw problem
+        delay(retryMillis + Random.nextLong(retryMillis / 4 + 1))
+        return out.stream(key, model, body)
     }
 
     private suspend fun key() = keys.read() ?: throw BrainException(BrainError.NO_KEY)
@@ -239,6 +239,11 @@ class GeminiBrain @Inject constructor(
                 if (!response.isSuccessful) throw failure(response.code, errorBody(response), key, model)
                 read(response)
             }
+        } catch (e: SocketTimeoutException) {
+            currentCoroutineContext().ensureActive()
+            ErrorLog.note("gemini too slow ${model.orEmpty()}")
+            model?.let { busy[it] = System.currentTimeMillis() + BUSY_MILLIS }
+            throw BrainException(if (model == null) BrainError.OFFLINE else BrainError.SERVER, e)
         } catch (e: IOException) {
             currentCoroutineContext().ensureActive()
             throw BrainException(BrainError.OFFLINE, e)
@@ -280,7 +285,7 @@ class GeminiBrain @Inject constructor(
             code == 429 -> BrainException(BrainError.LIMIT)
             // The same request would be refused again, so this is a fault in Ultron and not a passing problem.
             code in 400..499 && code != 408 -> BrainException(BrainError.REJECTED)
-            else -> BrainException(BrainError.SERVER)
+            else -> BrainException(BrainError.SERVER).also { if (model != null) busy[model] = System.currentTimeMillis() + BUSY_MILLIS }
         }
     }
 
@@ -335,6 +340,8 @@ class GeminiBrain @Inject constructor(
     private companion object {
         /** Stops an AI that keeps asking for actions without answering. */
         const val MAX_ROUNDS = 5
+        const val SILENT_SECONDS = 20L
+        const val BUSY_MILLIS = 3 * 60_000L
         val CALIFORNIA: ZoneId = ZoneId.of("America/Los_Angeles")
         val PASSING = setOf(BrainError.SERVER, BrainError.LIMIT)
         val BLOCKED = setOf("SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII")
@@ -351,6 +358,9 @@ private val MODEL_NAME = Regex("""gemini-(?:(\d+)(?:\.(\d+))?-)?(flash|flash-lit
 private val FAMILIES = listOf("flash", "flash-lite", "hydrogen", "helium", "pro", "neon", "carbon")
 private val PAID = setOf("pro", "neon", "carbon")
 private fun family(id: String) = MODEL_NAME.matchEntire(id)?.groupValues?.get(3)
+
+/** The small free model, for short summaries. */
+internal fun smallModel(ranked: List<BrainModel>): String? = ranked.map { it.id }.firstOrNull { family(it) == "flash-lite" }
 
 /** Up to two free models of other kinds, because models of one kind are often busy together. */
 internal fun otherModels(ranked: List<BrainModel>, busy: String): List<String> {

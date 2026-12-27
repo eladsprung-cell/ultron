@@ -99,8 +99,10 @@ class HelperWindow @Inject constructor(
             }
             launch {
                 screen.content.conflate().collect {
-                    delay(helper.pause())
+                    // Only until the screen stands still. The rest comes after the look, so a new message is seen at once.
+                    delay(SETTLE_MILLIS)
                     if (settings.current().helperOn) withContext(Dispatchers.Default) { helper.look() }
+                    delay(helper.pause())
                 }
             }
             launch {
@@ -146,7 +148,7 @@ class HelperWindow @Inject constructor(
         service.serviceInfo = info
     }
 
-    private companion object { const val SECONDS = 9 }
+    private companion object { const val SECONDS = 15; const val SETTLE_MILLIS = 400L }
 }
 
 /** The notification that shows that the helper is on. */
@@ -194,15 +196,15 @@ class HelperReceiver : BroadcastReceiver() {
 
 @Composable
 internal fun Bubble(offer: Offer, accept: () -> Unit, save: () -> Unit, never: () -> Unit, close: () -> Unit) = Surface(
-    Modifier.padding(8.dp).width(236.dp), shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface, shadowElevation = 6.dp,
+    Modifier.padding(8.dp).width(288.dp), shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface, shadowElevation = 6.dp,
 ) {
     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        val hebrew = screenLanguage() == Language.HEBREW
-        Text(if (hebrew) offer.kind.hebrew else offer.kind.english, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleSmall)
+        val language = screenLanguage()
+        Text(offer.kind.question.inLanguage(language), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium)
         val time = offer.time?.time?.format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT))
-        Text(offer.value.let { if (offer.kind == OfferKind.CALL || offer.kind == OfferKind.TRACK) "\u2066$it\u2069" else it }, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content))
+        Text(offer.value.let { if (offer.kind == OfferKind.CALL || offer.kind == OfferKind.TRACK) "\u2066$it\u2069" else "\u201C$it\u201D" }, maxLines = 4, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content))
         if (time != null) Hint(time)
-        Button(accept, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.helper_yes)) }
+        Button(accept, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(offer.kind.button.inLanguage(language)) }
         if (offer.kind == OfferKind.CALL) OutlinedButton(save, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.helper_save_number)) }
         TextButton(close, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.helper_no)) }
         TextButton(never, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.helper_never)) }

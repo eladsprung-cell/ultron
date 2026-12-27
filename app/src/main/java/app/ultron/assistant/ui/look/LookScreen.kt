@@ -1,5 +1,13 @@
 package app.ultron.assistant.ui.look
 
+import kotlinx.coroutines.delay
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.relocation.BringIntoViewRequester
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -199,14 +207,21 @@ internal fun LookContent(state: PictureState, hearing: LookHearing, problem: Int
         }
     }
     val language = app.ultron.assistant.ui.lists.screenLanguage()
-    state.asking?.let { Text(it, style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content)); LinearProgressIndicator(Modifier.fillMaxWidth()) }
+    // The keyboard hides half of the screen, so whatever is new is brought into view.
+    val news = remember { BringIntoViewRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(state.asking, state.answers.size, state.problem) { if (state.asking != null) keyboard?.hide(); if (state.asking != null || state.problem != null || state.answers.isNotEmpty()) { delay(200); news.bringIntoView() } }
+    Spacer(Modifier.bringIntoViewRequester(news))
+    state.asking?.let { Text(it, style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content)); LinearProgressIndicator(Modifier.fillMaxWidth()); Hint(stringResource(R.string.look_working)) }
     state.problem?.let { Text(it.inLanguage(language), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error) }
     if (hearing.listening) Text(hearing.heard.ifEmpty { stringResource(R.string.core_listening) }, color = MaterialTheme.colorScheme.primary)
     hearing.error?.let { Text(stringResource(it.message()), color = MaterialTheme.colorScheme.error) }
     var text by rememberSaveable { mutableStateOf("") }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
         OutlinedTextField(
-            text, { text = it }, Modifier.weight(1f).heightIn(min = 56.dp), placeholder = { Hint(stringResource(R.string.look_ask)) }, maxLines = 4,
+            text, { text = it }, Modifier.weight(1f).heightIn(min = 56.dp), placeholder = { Hint(stringResource(R.string.look_ask)) }, singleLine = true,
+            // The key of the keyboard sends, instead of starting a new line.
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send), keyboardActions = KeyboardActions(onSend = { if (text.isNotBlank()) { ask(text.trim(), false); text = "" } }),
             textStyle = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content), shape = RoundedCornerShape(28.dp),
         )
         val typed = text.isNotBlank()

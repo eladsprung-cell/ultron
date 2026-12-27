@@ -119,6 +119,16 @@ class GameHostTest {
         assertFalse(dog.active)
     }
 
+    @Test fun `twenty questions knows daily things, and can change sides`() {
+        val host = host()
+        host.start(GameKind.I_THINK, Level.FAMILY, emptyList())
+        for (question in listOf("is it something I use on a daily basis", "do you use it every day?", "is it expensive", "is it in the kitchen", "זה משהו שמשתמשים בו ביומיום?", "זה יקר?")) assertFalse(question, host.hear(question)!!.english.contains("cannot answer"))
+        assertTrue(host.hear("no, you guess")!!.english.contains("Question 1"))
+        assertEquals(GameKind.YOU_THINK, host.state.value!!.kind)
+        host.start(GameKind.I_THINK, Level.FAMILY, emptyList())
+        assertTrue(host.hear("תנחש אתה")!!.hebrew.contains("שאלה 1"))
+    }
+
     @Test fun `twenty questions ends after twenty`() {
         val host = host()
         host.start(GameKind.I_THINK, Level.FAMILY, emptyList())
