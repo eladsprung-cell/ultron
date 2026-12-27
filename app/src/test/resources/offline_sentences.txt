@@ -203,7 +203,7 @@ calendar_delete: cancel my 3 pm meeting | תבטל את הפגישה הבאה
 calendar_move: move my meeting to 4 | תזיז את הפגישה לארבע
 recording_play: play my last recording | תשמיע את ההקלטה האחרונה
 alarm_set: אה תעיר אותי מחר בשבע | תדאג שאקום בשבע
-alarm_cancel: אל תעיר אותי מחר | תבטל לי את השעון של מחר
+alarm_cancel: תבטל לי את השעון של מחר
 reminder_set: אל תשכח להזכיר לי לקנות לחם | שלא אשכח להתקשר לסבתא מחר
 volume_set: תגביר עד הסוף
 weather: איך יהיה מחר

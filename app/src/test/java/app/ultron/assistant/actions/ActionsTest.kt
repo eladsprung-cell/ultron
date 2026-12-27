@@ -223,6 +223,25 @@ class ActionsTest {
         assertTrue(actions.run("list_add", mapOf("list" to "camping", "item" to "tent")) is ActionResult.NotUnderstood)
     }
 
+    @Test fun `an alarm that repeats is never ended quietly because of tomorrow`() = runTest {
+        val today = LocalDateTime.of(2026, 12, 27, 5, 0)
+        val clock = today.atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val scheduler = Scheduler(FakeScheduleDao(), FakeAlarmClock(), FakeNotifier()) { clock }
+        val alarms = registry(AlarmActions(testContext(), scheduler, app.ultron.assistant.core.schedule.Ringing()))
+        val engine = app.ultron.assistant.core.command.CommandEngine()
+        val sentences = listOf("תבטל את השעון של מחר", "תבטל לי את השעון של מחר", "cancel tomorrow's alarm")
+        suspend fun say(sentence: String) = engine.parse(sentence, today).single().let { alarms.run(it.id, it.arguments, byUser = true) }
+        // The next ring is today at 6:30, and tomorrow is a later one.
+        alarms.run("alarm_set", mapOf("time" to "2026-12-27T06:30", "days" to java.time.DayOfWeek.entries.joinToString(",") { it.name }), byUser = true)
+        sentences.forEach { val asked = say(it); assertTrue("$it: $asked", asked is ActionResult.ChoiceRequired); assertTrue(it, scheduler.allNow().single().enabled) }
+        // One that rings once, on another day, is left alone.
+        scheduler.enable(scheduler.allNow().single(), false)
+        alarms.run("alarm_set", mapOf("time" to "2026-12-27T08:00"), byUser = true)
+        sentences.forEach { assertTrue(it, say(it) is ActionResult.Failed) }
+        alarms.run("alarm_set", mapOf("time" to "2026-12-28T07:00"), byUser = true)
+        assertTrue(say(sentences.first()) is ActionResult.Done); assertEquals("2026-12-27T08:00", scheduler.allNow().single { it.enabled }.time.toString())
+    }
+
     @Test fun `timers are found by name`() = runTest {
         var now = 0L
         val scheduler = Scheduler(FakeScheduleDao(), FakeAlarmClock(), FakeNotifier()) { now }
