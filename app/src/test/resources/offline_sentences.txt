@@ -193,3 +193,7 @@ dice_roll: roll a 20 sided die
 general_fact: מהירות האור | החיה הכי מהירה
 word_play: how many letters in banana | reverse hello
 small_talk: תצחק | beatbox | will you marry me
+reminder_change: תעביר את התזכורת לשש | move my reminder to 6 pm | תדחה את התזכורת של הזבל למחר
+timer_start: שים לי טיימר לפסטה 9 דקות
+translate: תתרגם לאנגלית אני רעב | translate to spanish good morning
+music_next: תעביר לשיר הבא

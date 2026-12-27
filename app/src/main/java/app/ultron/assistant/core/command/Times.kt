@@ -182,6 +182,13 @@ private val FIXED_DAYS: Map<List<String>, Pair<Int, Int>> = mapOf(
     "חג המולד" to (12 to 25), "סילבסטר" to (12 to 31), "הסילבסטר" to (12 to 31), "האלווין" to (10 to 31), "ולנטיין" to (2 to 14), "ולנטיינס" to (2 to 14), "ולנטיינס דיי" to (2 to 14), "אחד באפריל" to (4 to 1),
 ).mapKeys { it.key.split(' ') }
 
+/** How many months ahead, and whether it is the last day or the first one. */
+private val MONTH_EDGES: Map<List<String>, Pair<Long, Boolean>> = mapOf(
+    "end month" to (0L to true), "end this month" to (0L to true), "last day month" to (0L to true), "סוף החודש" to (0L to true), "סוף חודש" to (0L to true),
+    "end next month" to (1L to true), "סוף החודש הבא" to (1L to true), "סוף חודש הבא" to (1L to true),
+    "beginning next month" to (1L to false), "start next month" to (1L to false), "תחילת החודש הבא" to (1L to false), "תחילת חודש הבא" to (1L to false), "ראשון לחודש הבא" to (1L to false), "ראשון לחודש" to (1L to false),
+).mapKeys { it.key.split(' ') }
+
 private fun date(words: List<String>, position: Int, now: LocalDateTime): Pair<LocalDate, Int>? {
     fun build(day: Int?, month: Int?, year: Int? = null): LocalDate? {
         if (day == null || month == null) return null
@@ -193,6 +200,11 @@ private fun date(words: List<String>, position: Int, now: LocalDateTime): Pair<L
     /** "May 14 1948". */
     fun yearAt(at: Int): Int? = words.getOrNull(at)?.takeIf { it.length == 4 }?.toIntOrNull()?.takeIf { it in 1800..2199 }
     FIXED_DAYS.at(words, position)?.let { (day, used) -> build(day.second, day.first)?.let { return it to used } }
+    // "At the end of the month", "בתחילת החודש הבא". Small words were already taken out.
+    MONTH_EDGES.at(words, position)?.let { (edge, used) ->
+        val month = now.toLocalDate().withDayOfMonth(1).plusMonths(edge.first)
+        return (if (edge.second) month.plusMonths(1).minusDays(1) else month) to used
+    }
     val word = words[position]
     Regex("""(\d{1,2})[/.](\d{1,2})(?:[/.](\d{2,4}))?""").matchEntire(word)?.destructured?.let { (day, month, year) ->
         build(day.toInt(), month.toInt(), year.toIntOrNull()?.let { if (it < 100) 2000 + it else it })?.let { return it to 1 }
@@ -231,6 +243,8 @@ private fun clock(words: List<String>, position: Int): Pair<Said, Int>? {
             else -> Said(hour, minute, hour > 12 || hour == 0) to used
         }
     }
+    // "כל יום שני" is Monday. The hour is called "שתיים".
+    if (word == "שני") return null
     if (word == "midnight" || word == "חצות") return Said(0, 0, true) to 1
     Regex("""(\d{1,2}):(\d{2})""").matchEntire(word)?.destructured?.let { (h, m) ->
         if (h.toInt() > 23 || m.toInt() > 59) return null

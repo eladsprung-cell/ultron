@@ -276,3 +276,90 @@ he אני (הולך|הולכת) לישון
 
 [animal_sound]
 en (bark|sound|talk|act) like (a|an) {animal:text}
+
+[reminder_change]
+en (change|move|postpone|reschedule|push) [the|my] reminder to {to:when}
+en (push|postpone) [the|my] {name:name} reminder to {to:when}
+he (תזיז|תזיזי|הזז|הזיזי|תעביר|תעבירי|תשנה|תשני|תדחה|תדחי|דחה|דחי) [את] (התזכורת|תזכורת) ל{to:when}
+
+[timer_start]
+he (שים|שימי|תשים|תשימי|תפעיל|תפעילי|הפעל|הפעילי) [לי] טיימר ל{name:name} [של] {seconds:duration}
+
+[music_next]
+he (תעביר|תעבירי|העבר|העבירי|תעבור|תעברי|עבור|עברי) לשיר הבא
+
+[unit_convert]
+-> from=פרנהייט,to=צלזיוס
+he (כמה|מה) (זה|הם) {amount:number} [מעלות] פרנהייט
+-> from=fahrenheit,to=celsius
+en (whats|what is) {amount:number} [degrees] fahrenheit
+-> from=צלזיוס,to=פרנהייט
+he (כמה|מה) (זה|הם) {amount:number} [מעלות] צלזיוס
+
+[list_clear]
+-> list=shopping
+he (סיימתי|גמרתי) (לקנות|את הקניות) [ו](תנקה|תנקי|תרוקן|תרוקני|תמחק|תמחקי) את הרשימה
+en (im|i am) done shopping clear the list
+
+[message_send]
+-> app=whatsapp
+he <tell> הודעה ל{contact:name} (בוואטסאפ|בווטסאפ|בוואצאפ) {message:text}
+-> app=telegram
+he <tell> הודעה ל{contact:name} בטלגרם {message:text}
+
+[calendar_read]
+he מה יש לי {day:when} (ביומן|בלוז)
+he מה (קורה|מתוכנן) לי {day:when}
+
+[translate]
+-> to=אנגלית
+he (תרגם|תרגמי|תתרגם|תתרגמי) [לי] לאנגלית {text:text}
+-> to=english
+en translate (to|into) english {text:text}
+-> to=עברית
+he (תרגם|תרגמי|תתרגם|תתרגמי) [לי] לעברית {text:text}
+-> to=hebrew
+en translate (to|into) hebrew {text:text}
+-> to=ערבית
+he (תרגם|תרגמי|תתרגם|תתרגמי) [לי] לערבית {text:text}
+-> to=arabic
+en translate (to|into) arabic {text:text}
+-> to=רוסית
+he (תרגם|תרגמי|תתרגם|תתרגמי) [לי] לרוסית {text:text}
+-> to=russian
+en translate (to|into) russian {text:text}
+-> to=ספרדית
+he (תרגם|תרגמי|תתרגם|תתרגמי) [לי] לספרדית {text:text}
+-> to=spanish
+en translate (to|into) spanish {text:text}
+-> to=צרפתית
+he (תרגם|תרגמי|תתרגם|תתרגמי) [לי] לצרפתית {text:text}
+-> to=french
+en translate (to|into) french {text:text}
+-> to=גרמנית
+he (תרגם|תרגמי|תתרגם|תתרגמי) [לי] לגרמנית {text:text}
+-> to=german
+en translate (to|into) german {text:text}
+-> to=איטלקית
+he (תרגם|תרגמי|תתרגם|תתרגמי) [לי] לאיטלקית {text:text}
+-> to=italian
+en translate (to|into) italian {text:text}
+
+[home_status]
+he האם [ה]{device:name} (דלוק|דלוקה|פועל|פועלת|עובד|עובדת)
+he [ה]{device:name} (דלוק|דלוקה|דולק|דולקת)
+en did i leave [the] {device:name} on
+he (השארתי|שכחתי) את {device:name} (דלוק|דלוקה|דולק|דולקת|פתוח|פתוחה)
+
+[music_status]
+en (who sings|who is singing|who sang) (this|this song)
+he מי (שר|שרה) את (זה|השיר הזה|השיר)
+
+[brightness_down]
+en turn [the] (screen brightness|brightness|screen) down
+
+[brightness_up]
+en turn [the] (screen brightness|brightness|screen) up
+
+[call_contact]
+en (call|phone|dial|ring) {contact:name} on (speaker|the speaker|speakerphone)
