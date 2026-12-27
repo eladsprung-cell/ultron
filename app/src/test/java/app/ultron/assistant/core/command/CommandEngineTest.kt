@@ -121,6 +121,25 @@ class CommandEngineTest {
         assertEquals("2026-12-23T07:00", CommandEngine().parse("תדאג שאקום בשבע", ten).single().arguments["time"])
     }
 
+    @Test fun `a meeting is written for the day that was said`() {
+        fun event(said: String) = CommandEngine().parse(said, LocalDateTime.of(2026, 12, 22, 10, 0)).single().let { listOf(it.id, it.arguments["title"], it.arguments["time"]) }
+        assertEquals(listOf("calendar_add", "meeting with dan", "2026-12-23T15:00"), event("schedule a meeting with dan tomorrow at 3"))
+        assertEquals(listOf("calendar_add", "meeting with dan", "2026-12-24T10:00"), event("schedule a meeting with dan on thursday at 10"))
+        assertEquals(listOf("calendar_add", "lunch with dan", "2026-12-23T13:00"), event("add lunch with dan tomorrow at 1"))
+        assertEquals(listOf("calendar_add", "פגישה עם דני", "2026-12-23T15:00"), event("קבע פגישה עם דני מחר בשלוש"))
+    }
+
+    @Test fun `a second alarm, and a color that is none`() {
+        fun all(said: String) = CommandEngine().parse(said, LocalDateTime.of(2026, 12, 22, 10, 0)).map { it.id to (it.arguments["time"] ?: it.arguments["query"]) }
+        val both = listOf<Pair<String, Any?>>("alarm_set" to "2026-12-23T07:00", "alarm_set" to "2026-12-23T08:00")
+        assertEquals(both, all("set an alarm for 7 am and another one for 8 am")); assertEquals(both, all("שים שעון לשבע בבוקר ועוד אחד לשמונה בבוקר"))
+        assertEquals(listOf<Pair<String, Any?>>("volume_down" to null, "music_search" to "jazz"), all("turn the volume down and play jazz"))
+        assertEquals(listOf("music_search", "volume_up"), all("play jazz and turn the volume up").map { it.first }); assertEquals(listOf("music_play", "volume_up"), all("play some music and turn the volume up").map { it.first })
+        assertEquals(listOf("music_search"), all("play stop and stare by onerepublic").map { it.first }); assertEquals(listOf("current_time", "weather"), all("מה השעה ומה מזג האוויר").map { it.first })
+        for (said in listOf("set a timer for 5 minutes and another one for 10", "טיימר לחמש דקות ועוד אחד לעשר דקות")) assertEquals(said, listOf<Any?>(300.0, 600.0), CommandEngine().parse(said, LocalDateTime.of(2026, 12, 22, 10, 0)).map { it.arguments["seconds"] })
+        assertEquals("home_color", all("set the lamp to light blue").single().first)
+    }
+
     @Test fun `a name ends where the message begins`() {
         fun one(said: String) = CommandEngine().parse(said, LocalDateTime.of(2026, 12, 22, 10, 0)).single().let { listOf(it.id, it.arguments["contact"], it.arguments["app"], it.arguments["message"]) }
         assertEquals(listOf("message_send", "אמא", "whatsapp", "אני כבר בא"), one("תשלח וואטסאפ לאמא אני כבר בא"))

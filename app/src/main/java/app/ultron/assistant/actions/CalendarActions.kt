@@ -87,11 +87,15 @@ class CalendarActions @Inject constructor(private val box: CalendarBox, private 
     private val event = text("event", "שם האירוע", "A word from the name of the event")
 
     override val actions = listOf(
-        action("calendar_read", "מה ביומן", "Reads the events of a day", text("day", "יום", "For example today, tomorrow, Sunday, or week for the coming 7 days", required = false), permissions = needed, unlock = true) { arguments ->
+        action("calendar_read", "מה ביומן", "Reads the events of a day", text("day", "יום", "For example today, tomorrow, Sunday, weekend, or week for the coming 7 days", required = false), permissions = needed, unlock = true) { arguments ->
             val now = scheduler.localNow()
-            if (arguments.textOrNull("day")?.trim()?.lowercase() in WEEK) {
-                val coming = box.between(now, now.toLocalDate().plusDays(7).atStartOfDay()).sortedBy { it.start }
-                if (coming.isEmpty()) return@action done("אין אירועים ב-7 הימים הקרובים.", "There are no events in the next 7 days.")
+            val asked = arguments.textOrNull("day")?.trim()?.lowercase()
+            if (asked in WEEK || asked == "weekend") {
+                val today = now.toLocalDate(); val weekend = asked == "weekend"
+                // Friday and Saturday. On Saturday, what is left of it.
+                val friday = if (today.dayOfWeek == java.time.DayOfWeek.SATURDAY) today.minusDays(1) else today.with(java.time.temporal.TemporalAdjusters.nextOrSame(java.time.DayOfWeek.FRIDAY))
+                val coming = (if (weekend) box.between(maxOf(now, friday.atStartOfDay()), friday.plusDays(2).atStartOfDay()) else box.between(now, today.plusDays(7).atStartOfDay())).sortedBy { it.start }
+                if (coming.isEmpty()) return@action if (weekend) done("אין אירועים בסוף השבוע.", "There are no events on the weekend.") else done("אין אירועים ב-7 הימים הקרובים.", "There are no events in the next 7 days.")
                 val days = coming.groupBy { maxOf(it.start.toLocalDate(), now.toLocalDate()) }.toSortedMap().map { (date, events) ->
                     val name = moment(date.atTime(12, 0)).let { LocalizedText(it.hebrew.substringBefore(" ב-"), it.english.substringBefore(" at ")) }
                     LocalizedText("${name.hebrew}:\n" + events.joinToString("\n") { "• ${texts.event(it).hebrew}" }, "${name.english}:\n" + events.joinToString("\n") { "• ${texts.event(it).english}" })
