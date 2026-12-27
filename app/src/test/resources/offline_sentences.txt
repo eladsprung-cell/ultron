@@ -225,3 +225,7 @@ general_fact: כמה אנשים יש בעולם
 fun_pick: insult me | תן לי אימון | תן לי מילה אקראית | שובר שיניים
 tip_amount: כמה טיפ על 200 שקל
 timer_start: טיימר פומודורו
+timer_change: תשנה את הטיימר לעשר דקות | change the timer to 10 minutes
+timer_start: timer for three quarters of an hour
+calendar_read: מה התוכניות שלי לסוף השבוע | what do i have this weekend
+calendar_add: book a dentist appointment tuesday at 10 | put mom's birthday on march 5 in my calendar

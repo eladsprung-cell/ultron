@@ -208,6 +208,8 @@ class ActionsTest {
         timers.run("timer_start", mapOf("seconds" to 420.0))
         now = 60_000
         assertEquals("pasta: 9 minutes left. 6 minutes left.", timers.run("timer_status").english())
+        timers.run("timer_change", mapOf("seconds" to 1_200.0, "name" to "pasta"))
+        assertTrue("pasta: 20 minutes left" in timers.run("timer_status").english())
         assertTrue(timers.run("timer_cancel") is ActionResult.ChoiceRequired)
         timers.run("timer_cancel", mapOf("name" to "pasta"))
         assertEquals("", scheduler.timers().single().label)

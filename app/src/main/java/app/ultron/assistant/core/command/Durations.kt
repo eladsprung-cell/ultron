@@ -24,6 +24,7 @@ fun parseDuration(words: List<String>): Long? {
             cleaned == listOf("half", "an") || cleaned == listOf("half", "a") || cleaned == listOf("חצי") -> 0.5
             cleaned == listOf("quarter", "of", "an") || cleaned == listOf("a", "quarter", "of", "an") -> 0.25
             cleaned == listOf("שלושת", "רבעי") -> 0.75
+            cleaned == listOf("three", "quarters", "of", "an") || cleaned == listOf("three", "quarters", "of", "a") -> 0.75
             else -> parseNumber(cleaned)
         }
     }

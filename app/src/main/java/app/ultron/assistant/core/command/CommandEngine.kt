@@ -85,7 +85,15 @@ class CommandEngine @Inject constructor() {
         return calls.takeIf { both -> both.all { it.id == "alarm_set" } && both[0].arguments["time"] != both[1].arguments["time"] }
     }
 
-    private fun commands(text: String, now: LocalDateTime): List<ActionCall> {
+    /** "An alarm for 7 and another one for 8": the second one is said in full, so that both are understood. */
+    private fun another(text: String): String {
+        ANOTHER.matchEntire(text)?.destructured?.let { (first, kind, time) -> return "$first and set ${if (kind.lowercase() == "alarm") "an alarm" else "a timer"} for $time" }
+        ANOTHER_HE.matchEntire(text)?.destructured?.let { (first, kind, time) -> return "$first ו${if (kind == "שעון") "תפעיל שעון מעורר" else "תפעיל טיימר"} ל$time" }
+        return text
+    }
+
+    private fun commands(said: String, now: LocalDateTime): List<ActionCall> {
+        val text = another(said)
         coolRoom(text, now)?.let { return it }
         val whole = one(text, now)
         // "Open YouTube and turn on the flashlight" also fits "open {name}". Two clear commands win
@@ -119,11 +127,13 @@ class CommandEngine @Inject constructor() {
             else if (first?.call?.id == "message_send" && to.lowercase() in NOBODY) matched(text, now, skip + "message_send")
             // "קבע לי תור לרופא מחר" is for the calendar, and "תוסיף חלב מחר" is not.
             else if (first?.call?.id == "calendar_add" && !CALENDAR.containsMatchIn(text) && !EVENT.containsMatchIn(text)) matched(text, now, skip + "calendar_add")
+            // "Turn the volume down and play jazz": this is no color. "Light blue" is.
+            else if (first?.call?.id == "home_color" && first.call.arguments["color"].toString().let { color -> color.count { it == ' ' } > 1 || color.any(Char::isDigit) }) matched(text, now, skip + "home_color")
             else first
         }
         // "תנגן בסלון" is a speaker at home, when there is one with that name. Otherwise it is asked for the next meaning.
         val speaker = if (found?.call?.id == "music_search" && SPEAKER.containsMatchIn(text)) matched(text, now, skip + "music_search")?.takeIf { it.call.id == "home_play" } else null
-        return (speaker ?: found)?.let { WakeHours.fix(withWords(That.fix(it, text)), text, now) }
+        return (speaker ?: found)?.let { WakeHours.fix(EventWords.fix(withWords(That.fix(it, text)), text, now), text, now) }
     }
 
     /** `Send Mom "I'm on my way"` and "write to Dani: call me": the words are marked. The question before sending shows both. */
@@ -164,7 +174,8 @@ class CommandEngine @Inject constructor() {
         for (joint in JOINT.findAll(text)) {
             val first = one(text.substring(0, joint.range.first), now) ?: continue
             val rest = text.substring(joint.range.last + 1)
-            val others = commands(rest, now).ifEmpty { continue }
+            // "Play jazz" alone can be a game or an app. After "turn the volume down and" it is music.
+            val others = commands(rest, now).ifEmpty { PLAY.matchEntire(rest.trim())?.let { listOf(ActionCall("music_search", mapOf("query" to it.groupValues[1])).also { call -> call.said = rest }) } ?: continue }
             return listOf(first.call) + others
         }
         return null
@@ -192,6 +203,9 @@ class CommandEngine @Inject constructor() {
         val SUM = Regex("""\s*\d[\d.,]*(?:\s*[+*×]\s*\d[\d.,]*)+\s*""")
 
         val TWO_HOURS = Regex("""(\D+?)(\d{1,2}(?::\d\d)?(?: ?[ap]m| בבוקר| בערב)?) ?(?:,? and (?:at |for |another at )?|,? ו(?:גם )?[לב]?-?)(\d{1,2}(?::\d\d)?(?: ?[ap]m| בבוקר| בערב)?)((?: tomorrow| מחר| every day| כל יום)?)[.!]?""", RegexOption.IGNORE_CASE)
+        val ANOTHER = Regex("""(.*\b(alarm|timer)\b.*?),? and (?:another|one more)(?: one| alarm| timer)? (?:for|at) (.+)""", RegexOption.IGNORE_CASE)
+        val ANOTHER_HE = Regex("""(.*(שעון|טיימר).*?) ו(?:עוד|גם)(?: אחד| אחת)? ל-?(.+)""")
+        val PLAY = Regex("""play ([^,.;]{2,60})""", RegexOption.IGNORE_CASE)
         val QUOTED = Regex("""([^:"“”״]+?)(?:: ?| ?["“”״])(.+?)["“”״]?""")
         val NOTHING = setOf("up", "your", "you", "back", "again", "me", "השיר", "השיר הזה", "שיר", "the song", "this song")
         val CALENDAR = Regex("""\b(?:calendar|(?:meeting|event) (?:called|named))\b|יומן|לו"?ז""", RegexOption.IGNORE_CASE)

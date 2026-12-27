@@ -99,6 +99,13 @@ class TimerActions @Inject constructor(private val scheduler: Scheduler, private
             scheduler.addTime(it.timer() ?: return@action ActionResult.Failed(None), more)
             Say.duration(more).let { said -> done("הוספתי ${said.hebrew}.", "Added ${said.english}.") }
         },
+        action("timer_change", "שינוי הזמן של טיימר", "Changes how much time is left on a running timer", number("seconds", "שניות", "How much time should be left, in seconds"), name, prepare = ::choose) {
+            val wanted = it.number("seconds").toLong()
+            if (wanted !in 1..86_400L * 7) return@action failed("טיימר יכול להיות עד שבוע.", "A timer can be up to a week long.")
+            val timer = it.timer() ?: return@action ActionResult.Failed(None)
+            scheduler.addTime(timer, wanted - (timer.remaining(now.millis()) + 999) / 1_000)
+            Say.duration(wanted).let { said -> done("שיניתי. נשארו ${said.hebrew}.", "Changed. ${said.english} left.") }
+        },
         action("timer_restart", "טיימר מחדש", "Starts a running timer again from its full length", name, prepare = ::choose) {
             val timer = it.timer() ?: return@action ActionResult.Failed(None)
             scheduler.delete(timer.id)

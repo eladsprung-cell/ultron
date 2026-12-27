@@ -626,3 +626,25 @@ he מי (היוצר|המפתח|הבורא) שלך
 he (טיימר פומודורו|פומודורו)
 -> seconds=1500,name=Pomodoro
 en (pomodoro|pomodoro timer|a pomodoro timer)
+
+[timer_change]
+he (תשנה|תשני|שנה|שני|תעדכן|תעדכני) [את] הטיימר ל{seconds:duration}
+en change (the|my) timer to {seconds:duration}
+
+[calendar_read]
+-> day=weekend
+en (whats|what is) (on|in) my (calendar|schedule|agenda) (this|for the|on the) weekend
+en what (are my plans|do i have|am i doing) (this|for the|on the) weekend
+he מה (התוכניות|התכניות) שלי (לסוף השבוע|בסוף השבוע|לסופש|בסופש)
+he מה יש לי (ביומן|) (בסוף השבוע|בסופש)
+
+[calendar_add]
+en (book|make|schedule|set up) (a|an) {title:text} appointment (for|on|) {time:when}
+en (book|make) an appointment {title:text} {time:when}
+en put {title:text} {time:when} (in|on) my calendar
+
+[volume_up]
+en turn (the volume|my volume|the sound|the music) up [a bit|a little]
+
+[volume_down]
+en turn (the volume|my volume|the sound|the music) down [a bit|a little]
