@@ -121,7 +121,7 @@ class CommandEngine @Inject constructor() {
         }
         // "תנגן בסלון" is a speaker at home, when there is one with that name. Otherwise it is asked for the next meaning.
         val speaker = if (found?.call?.id == "music_search" && SPEAKER.containsMatchIn(text)) matched(text, now, skip + "music_search")?.takeIf { it.call.id == "home_play" } else null
-        return (speaker ?: found)?.let { WakeHours.fix(withWords(it), text, now) }
+        return (speaker ?: found)?.let { WakeHours.fix(withWords(That.fix(it, text)), text, now) }
     }
 
     /** `Send Mom "I'm on my way"` and "write to Dani: call me": the words are marked. The question before sending shows both. */

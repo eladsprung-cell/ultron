@@ -42,6 +42,16 @@ class CommandEngineTest {
         check("reply I am on my way", call("message_reply", "message" to "I am on my way"))
     }
 
+    @Test fun `a message keeps its first letter when it begins with the Hebrew that`() {
+        fun send(message: String) = call("message_send", "contact" to "דני", "message" to message)
+        check("תגיד לדני שלום", send("שלום"))
+        check("תשלח הודעה לדני שמח לשמוע", send("שמח לשמוע"))
+        check("תגידי לדני ששכחתי את המפתח", send("שכחתי את המפתח"))
+        check("תגיד לדני שאני מאחר", send("אני מאחר"))
+        check("תענה לדני שלום", call("message_reply", "contact" to "דני", "message" to "שלום"))
+        check("תענה לו שלום", call("message_reply", "message" to "שלום"))
+    }
+
     @Test fun `understands durations`() {
         check("טיימר לדקה", timer(60))
         check("timer for 1 minute", timer(60))
