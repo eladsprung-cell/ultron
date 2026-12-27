@@ -81,6 +81,26 @@ class ActionsTest {
         assertEquals("tel:050-3333333", intent.dataString!!.replace("%2D", "-"))
     }
 
+    @Test fun `a WhatsApp call asks first, and goes to the row that WhatsApp wrote`() = runTest {
+        fun row(name: String, id: Long, kind: String = "voip") = app.ultron.assistant.core.phone.AppCall(name, "97250$id", id, "vnd.android.cursor.item/vnd.com.whatsapp.$kind.call", "com.whatsapp")
+        assertTrue(calls.run("call_whatsapp", mapOf("contact" to "אמא")).english().startsWith("WhatsApp has not saved anyone"))
+        people.onWhatsApp = listOf(row("אמא", 7), row("אמא", 8, "video"), row("Dani Cohen", 9), row("Dani Levi", 10))
+        val asked = calls.run("call_whatsapp", mapOf("contact" to "אמא")) as ActionResult.ConfirmationRequired
+        assertEquals("Call אמא on WhatsApp?", asked.pending.question.english)
+        assertNull(lastIntent())
+        calls.confirm(asked.pending)
+        val intent = lastIntent()!!
+        assertEquals("content://com.android.contacts/data/7", intent.dataString)
+        assertEquals("com.whatsapp", intent.`package`); assertEquals("vnd.android.cursor.item/vnd.com.whatsapp.voip.call", intent.type)
+        val video = calls.run("call_whatsapp", mapOf("contact" to "אמא", "video" to true)) as ActionResult.ConfirmationRequired
+        assertEquals("Video call אמא on WhatsApp?", video.pending.question.english)
+        calls.confirm(video.pending)
+        assertEquals("content://com.android.contacts/data/8", lastIntent()!!.dataString)
+        assertEquals(2, (calls.run("call_whatsapp", mapOf("contact" to "Dani")) as ActionResult.ChoiceRequired).pending.options.size)
+        assertTrue(calls.run("call_whatsapp", mapOf("contact" to "Zorba")).english().contains("could not find Zorba"))
+        assertNull(lastIntent())
+    }
+
     @Test fun `two people with the same name are offered`() = runTest {
         val choice = (calls.run("call_contact", mapOf("contact" to "Dani")) as ActionResult.ChoiceRequired).pending
         assertEquals(2, choice.options.size)

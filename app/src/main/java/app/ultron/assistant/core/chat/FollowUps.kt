@@ -17,7 +17,7 @@ object FollowUps {
     private val CANCEL = Regex("""^(?:(?:no|actually|wait|לא|בעצם|רגע)[, ]+)*(?:(?:cancel|undo|scratch|forget|delete) (?:that|it|this)|undo|never ?mind that|(?:תבטל|תבטלי|בטל|בטלי|תמחק|תמחקי) (?:את )?(?:זה|אותו|אותה)|עזוב את זה|עזבי את זה)$""", RegexOption.IGNORE_CASE)
     private val PRONOUN_EN = Regex("""\b(call|phone|ring|text|message|tell|whatsapp|to) (?:him|her|them)\b""", RegexOption.IGNORE_CASE)
     private val PRONOUN_HE = Regex("""(?<=\s)(?:אליו|אליה|לו|לה)(?=\s|$)""")
-    private val WITH_CONTACT = setOf("call_contact", "message_send", "contact_number")
+    private val WITH_CONTACT = setOf("call_contact", "call_whatsapp", "message_send", "contact_number")
 
     /** Null when the sentence stands on its own. An empty list means that it points at something Ultron cannot take back. */
     fun read(text: String, last: ActionCall?, now: LocalDateTime = LocalDateTime.now()): List<ActionCall>? {

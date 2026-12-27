@@ -1,5 +1,9 @@
 package app.ultron.assistant.actions
 
+import app.ultron.assistant.core.phone.findWhatsApp
+import app.ultron.assistant.core.phone.AppCall
+import android.provider.ContactsContract
+import android.content.ContentUris
 import app.ultron.assistant.core.action.OpenGate
 import app.ultron.assistant.core.action.Gate
 import android.accessibilityservice.AccessibilityService
@@ -22,6 +26,7 @@ import app.ultron.assistant.core.action.UltronAction
 import app.ultron.assistant.core.action.action
 import app.ultron.assistant.core.action.done
 import app.ultron.assistant.core.action.flag
+import app.ultron.assistant.core.action.rejected
 import app.ultron.assistant.core.action.failed
 import app.ultron.assistant.core.action.text
 import app.ultron.assistant.core.permission.AppPermission
@@ -264,6 +269,20 @@ class CallActions @Inject constructor(
         }
     }
 
+    private suspend fun chooseWhatsApp(arguments: Arguments): Preparation {
+        val wanted = arguments.text("contact"); val video = arguments.values["video"] == true
+        fun values(one: AppCall) = mapOf<String, Any>("contact" to one.name, "row" to one.row, "type" to one.type, "app" to one.app)
+        fun question(name: String) = if (video) LocalizedText("להתחיל שיחת וידאו עם $name בוואטסאפ?", "Video call $name on WhatsApp?") else LocalizedText("להתקשר אל $name בוואטסאפ?", "Call $name on WhatsApp?")
+        val found = contacts.findWhatsApp(wanted, video)
+        return when {
+            found.size == 1 -> Preparation.Ready(values(found[0]), question(found[0].name))
+            found.isNotEmpty() -> Preparation.Choose(LocalizedText("למי להתקשר בוואטסאפ?", "Who should I call on WhatsApp?"), found.take(6).map { Choice("${it.name} · ${it.number}", values(it)) })
+            contacts.whatsApp(video).isEmpty() -> rejected("וואטסאפ לא שמר אנשים באנשי הקשר של הטלפון. צריך שהוא יהיה מותקן, עם הרשאה לאנשי הקשר.", "WhatsApp has not saved anyone in the phone's contacts. It must be installed, with permission for the contacts.")
+            else -> Relation.unknown(wanted)?.let { Preparation.Rejected(it) }
+                ?: rejected("לא מצאתי את $wanted בין אנשי הקשר שיש להם וואטסאפ. אפשר לומר \"תתקשר ל$wanted\" לשיחה רגילה.", "I could not find $wanted among your contacts with WhatsApp. You can say \"call $wanted\" for a normal call.")
+        }
+    }
+
     override val actions = listOf(
         action(
             "call_contact", "שיחת טלפון", "Calls a contact or a phone number", text("contact", "שם או מספר", "A contact's name, or a number"),
@@ -271,6 +290,17 @@ class CallActions @Inject constructor(
             permissions = setOf(AppPermission.PHONE), unlock = true, confirm = true, prepare = ::choose,
         ) { chosen ->
             dial(context, chosen.text("contact"), chosen.text("number"), chosen.values["speaker"] == true)
+        },
+        action(
+            "call_whatsapp", "שיחת וואטסאפ", "Calls a contact through WhatsApp, with voice or video", text("contact", "שם", "A contact's name"),
+            flag("video", "וידאו", "True for a video call", required = false),
+            permissions = setOf(AppPermission.CONTACTS, AppPermission.PHONE), unlock = true, internet = true, confirm = true, prepare = ::chooseWhatsApp,
+        ) { chosen ->
+            val row = ContentUris.withAppendedId(ContactsContract.Data.CONTENT_URI, (chosen.values.getValue("row") as Number).toLong())
+            val started = context.launch(Intent(Intent.ACTION_VIEW).setDataAndType(row, chosen.text("type")).setPackage(chosen.text("app")))
+            val name = chosen.text("contact")
+            if (started) done("מתקשר אל $name בוואטסאפ.", "Calling $name on WhatsApp.")
+            else failed("וואטסאפ לא קיבל את הבקשה, אז לא התקשרתי. אפשר לומר \"תתקשר ל$name\" לשיחה רגילה.", "WhatsApp did not accept this, so I did not call. You can say \"call $name\" for a normal call.")
         },
         action("find_phone", "איפה הטלפון", "Rings loudly, vibrates and flashes until stopped, so the user can find the phone") {
             RingService.find(context)

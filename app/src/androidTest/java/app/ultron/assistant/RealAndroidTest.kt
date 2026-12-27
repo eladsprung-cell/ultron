@@ -1,14 +1,18 @@
 package app.ultron.assistant
 
+import android.content.ContentUris
+import android.content.ContentValues
 import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Looper
+import android.provider.ContactsContract
 import android.util.Log
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import androidx.test.platform.app.InstrumentationRegistry
 import app.ultron.assistant.core.command.examples
 import app.ultron.assistant.core.language.AppLanguage
+import app.ultron.assistant.core.phone.whatsAppRows
 import app.ultron.assistant.core.speech.Language
 import app.ultron.assistant.ui.nav.ALL_SCREENS
 import app.ultron.assistant.ui.wake.WakeActivity
@@ -66,6 +70,24 @@ class RealAndroidTest {
         val broken = actions.flatMap { id -> Language.entries.mapNotNull { language -> commands.examples(id, language).firstOrNull()?.let { id to it } } }
             .filter { (_, sentence) -> say(sentence).let { it.startsWith("Something went wrong") || it.startsWith("משהו השתבש") } }
         assertEquals(emptyList<Any>(), broken)
+    }
+
+    /** WhatsApp itself is not here, but the row that it writes for a call is read from Android's real contacts. */
+    @Test fun a_whatsapp_call_is_found_in_the_contacts() {
+        for (permission in listOf("READ_CONTACTS", "WRITE_CONTACTS")) android.uiAutomation.grantRuntimePermission(app.packageName, "android.permission.$permission")
+        val resolver = app.contentResolver
+        val person = checkNotNull(resolver.insert(ContactsContract.RawContacts.CONTENT_URI, ContentValues()))
+        fun row(type: String, value: String) = checkNotNull(resolver.insert(ContactsContract.Data.CONTENT_URI, ContentValues().apply {
+            put(ContactsContract.Data.RAW_CONTACT_ID, ContentUris.parseId(person)); put(ContactsContract.Data.MIMETYPE, type); put(ContactsContract.Data.DATA1, value)
+        }))
+        try {
+            row(ContactsContract.CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE, "Zorba Test")
+            val call = row("vnd.android.cursor.item/vnd.com.whatsapp.voip.call", "972500000000@s.whatsapp.net")
+            val found = app.whatsAppRows(video = false).single { it.name == "Zorba Test" }
+            assertEquals(ContentUris.parseId(call), found.row)
+            assertEquals("972500000000" to "com.whatsapp", found.number to found.app)
+            assertTrue(app.whatsAppRows(video = true).none { it.name == "Zorba Test" })
+        } finally { resolver.delete(person, null, null) }
     }
 
     /** Only the first half. The workflow then restarts the phone and waits for the ringing. */

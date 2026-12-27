@@ -2,7 +2,9 @@ package app.ultron.assistant.core.phone
 
 import android.content.Context
 import android.provider.ContactsContract.CommonDataKinds.Phone
+import android.provider.ContactsContract.Data
 import android.telephony.PhoneNumberUtils
+import app.ultron.assistant.core.messages.ChatApp
 import app.ultron.assistant.core.names.NameMatcher
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -11,11 +13,16 @@ import kotlinx.coroutines.withContext
 
 data class ContactNumber(val name: String, val number: String, val type: String, val isDefault: Boolean)
 
+/** A person's row in the phone's contacts that starts a call in another app. The app wrote it there itself. */
+data class AppCall(val name: String, val number: String, val row: Long, val type: String, val app: String)
+
 /** Looks up phone numbers. Tests replace this with their own people. */
 interface Contacts {
     suspend fun all(): List<ContactNumber>
     /** The contact that the user calls "my brother". */
     suspend fun known(said: String): String? = null
+    /** Who can be called with WhatsApp, as WhatsApp itself wrote it in the contacts. */
+    suspend fun whatsApp(video: Boolean): List<AppCall> = emptyList()
 }
 
 class AndroidContacts @Inject constructor(@param:ApplicationContext private val context: Context, private val relatives: app.ultron.assistant.core.names.Relatives) : Contacts {
@@ -34,12 +41,39 @@ class AndroidContacts @Inject constructor(@param:ApplicationContext private val 
         }
         found
     }
+
+    override suspend fun whatsApp(video: Boolean) = withContext(Dispatchers.IO) { context.whatsAppRows(video) }
+}
+
+/** What WhatsApp wrote in the contacts so that they can start a call. */
+internal fun Context.whatsAppRows(video: Boolean): List<AppCall> {
+    val kind = if (video) "video.call" else "voip.call"
+    val types = ChatApp.WHATSAPP.packages.associateBy { "vnd.android.cursor.item/vnd.$it.$kind" }
+    val found = mutableListOf<AppCall>()
+    contentResolver.query(
+        Data.CONTENT_URI, arrayOf(Data._ID, Data.DISPLAY_NAME, Data.MIMETYPE, Data.DATA1), "${Data.MIMETYPE} IN (${types.keys.joinToString { "?" }})", types.keys.toTypedArray(), null,
+    )?.use { rows ->
+        while (rows.moveToNext()) {
+            val type = rows.getString(2) ?: continue
+            // "972501234567@s.whatsapp.net"
+            found += AppCall(rows.getString(1) ?: continue, rows.getString(3).orEmpty().substringBefore('@').filter(Char::isDigit), rows.getLong(0), type, types[type] ?: continue)
+        }
+    }
+    // With both WhatsApp and WhatsApp Business, the normal one is used.
+    return found.sortedBy { ChatApp.WHATSAPP.packages.indexOf(it.app) }.distinctBy { it.name to it.number }
 }
 
 /** A spoken number such as "050 123 4567", or null when it is a name. */
 fun asPhoneNumber(text: String): String? {
     val digits = text.filter { it.isDigit() || it == '+' || it == '*' || it == '#' }
     return digits.takeIf { it.length >= 3 && text.none(Char::isLetter) }
+}
+
+/** The people that WhatsApp can call and that fit [wanted]. */
+suspend fun Contacts.findWhatsApp(wanted: String, video: Boolean): List<AppCall> {
+    val people = whatsApp(video).groupBy { it.name }
+    val known = known(wanted)
+    return (listOfNotNull(known?.takeIf(people::containsKey)).ifEmpty { NameMatcher.find(known ?: wanted, people.keys.toList()) { listOf(it) } }).flatMap(people::getValue)
 }
 
 /** The numbers that fit [wanted]. One entry per number, and only the default one of a person who has a default. */

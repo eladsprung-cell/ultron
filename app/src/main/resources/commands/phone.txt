@@ -294,6 +294,23 @@ he (שיחה|שיחת טלפון) (אל |עם |ל){contact:name}
 en (call|phone|dial|ring) {contact:name} on [the] (speaker|speakerphone|loudspeaker)
 he (תתקשר|תתקשרי|התקשר|התקשרי|להתקשר|תחייג|תחייגי|חייג|חייגי) (אל |)ל{contact:name} (ברמקול|על רמקול|עם רמקול)
 
+[call_whatsapp]
+en (call|phone|ring|dial) {contact:name} (on|in|with|through|via|using|over) [the] (whatsapp|whats app)
+en (whatsapp|whats app) call [to|with] {contact:name}
+en (make|start|place) a (whatsapp|whats app) call (to|with) {contact:name}
+he (תתקשר|תתקשרי|התקשר|התקשרי|להתקשר|תחייג|תחייגי|חייג|חייגי|תצלצל|תצלצלי) (אל |)ל{contact:name} (בוואטסאפ|בווטסאפ|בוואצאפ|דרך וואטסאפ|דרך הוואטסאפ|דרך ווטסאפ)
+he [תתחיל|תתחילי|תעשה|תעשי] (שיחת וואטסאפ|שיחת ווטסאפ|שיחה בוואטסאפ|שיחה בווטסאפ) (עם |אל |ל){contact:name}
+-> video=true
+en video call [to|with] {contact:name}
+en video call [to|with] {contact:name} (on|in|with|through|via|using|over) (whatsapp|whats app)
+en (make|start|place) a [whatsapp] video call (to|with) {contact:name}
+en (call|phone|ring) {contact:name} (on|with|by) video
+en (whatsapp|whats app) video call [to|with] {contact:name}
+he [תתחיל|תתחילי|תעשה|תעשי] (שיחת וידאו|שיחת וידיאו) (עם |אל |ל){contact:name}
+he [תתחיל|תתחילי|תעשה|תעשי] (שיחת וידאו|שיחת וידיאו) (עם |אל |ל){contact:name} (בוואטסאפ|בווטסאפ|בוואצאפ)
+he [תתחיל|תתחילי|תעשה|תעשי] (שיחת וידאו|שיחת וידיאו) (בוואטסאפ|בווטסאפ) (עם |אל |ל){contact:name}
+he (תתקשר|תתקשרי|התקשר|התקשרי|להתקשר|תחייג|תחייגי|חייג|חייגי|תצלצל|תצלצלי) (אל |)ל{contact:name} (בווידאו|בוידאו|בשיחת וידאו)
+
 [open_dialer]
 en (open|show) [the] (dialer|keypad|dial pad|phone app)
 he (תפתח|תפתחי|פתח|פתחי) [את] (החייגן|המקשים|לוח החיוג|חייגן|אפליקציית הטלפון)
