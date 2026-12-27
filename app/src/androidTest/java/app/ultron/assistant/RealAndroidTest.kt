@@ -10,6 +10,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import app.ultron.assistant.core.command.examples
 import app.ultron.assistant.core.language.AppLanguage
 import app.ultron.assistant.core.speech.Language
+import app.ultron.assistant.core.speech.isStopWord
 import app.ultron.assistant.ui.nav.ALL_SCREENS
 import app.ultron.assistant.ui.wake.WakeActivity
 import java.io.File
@@ -64,7 +65,9 @@ class RealAndroidTest {
         val commands = app.commands
         val actions = commands.phrases.map { it.action }.distinct().filter { it != "kids_on" }.filterIndexed { i, _ -> i % parts == part }
         val broken = actions.flatMap { id -> Language.entries.mapNotNull { language -> commands.examples(id, language).firstOrNull()?.let { id to it } } }
-            .filter { (_, sentence) -> say(sentence).let { it.startsWith("Something went wrong") || it.startsWith("משהו השתבש") } }
+            // "Stop" alone is done without an answer. ChatEngineTest checks what it does.
+            .filter { (_, sentence) -> !isStopWord(sentence) || run { main { engine.open(null); engine.send(sentence, spoken = true) }; Thread.sleep(500); engine.state.value.failed } }
+            .filter { (_, sentence) -> isStopWord(sentence) || say(sentence).let { it.startsWith("Something went wrong") || it.startsWith("משהו השתבש") } }
         assertEquals(emptyList<Any>(), broken)
     }
 

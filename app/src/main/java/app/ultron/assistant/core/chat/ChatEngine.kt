@@ -167,8 +167,9 @@ class ChatEngine @Inject constructor(
         }
         // "Stop" alone stops whatever is going on, and is not a message.
         if (isStopWord(text)) {
+            val music = nothingToStop
             stop()
-            stopRinging()
+            stopRinging(music)
             return
         }
         startAnswer { handle(text, spoken) }
@@ -207,6 +208,7 @@ class ChatEngine @Inject constructor(
 
     /** A [followUp] nobody asked for ends quietly when nobody speaks. */
     private fun listen(feed: AudioFeed?, followUp: Boolean) {
+        val music = nothingToStop
         listenJob?.cancel()
         // A spoken yes or no belongs to the open question, so its job must keep waiting.
         if (confirmation == null) answerJob?.cancel()
@@ -220,7 +222,7 @@ class ChatEngine @Inject constructor(
                 ears.listen(options).collect { event ->
                     when (event) {
                         SpeechEvent.Ready -> if (feed != null) Speed.listeningStarted()
-                        SpeechEvent.Cancelled -> stopRinging()
+                        SpeechEvent.Cancelled -> stopRinging(music)
                         is SpeechEvent.Partial -> mutableState.update { it.copy(heard = event.text) }
                         is SpeechEvent.Failed -> if (event.next != null) again = event.next else if (!followUp) mutableState.update { it.copy(speechError = event.error, missingHearing = if (models == null) emptyList() else event.missing) }
                         is SpeechEvent.Final -> if (!followUp || !isGoodbye(event.text) && isForUltron(event.text)) {
@@ -256,10 +258,14 @@ class ChatEngine @Inject constructor(
         speaker.stop()
     }
 
-    private fun stopRinging() {
+    /** Then "stop" alone is meant for the music. */
+    private val nothingToStop get() = answerJob?.isActive != true && !speaking.value && !ringing.state.value.active
+
+    private fun stopRinging(music: Boolean) {
         if (ringing.state.value.active) scope.launch { actions.run("ring_stop") }
         // Also ends a task that Ultron is doing in another app.
         scope.launch { actions.run("task_stop") }
+        if (music) scope.launch { actions.run("stop_now") }
     }
 
     fun retry() {
