@@ -56,6 +56,14 @@ class Scheduler @Inject constructor(
         return save(Scheduled(kind = Kind.REMINDER, label = label, local = next.toString(), at = next.toMillis(), seconds = seconds))
     }
 
+    /** A reminder every [days] days at the same hour, also in the summer, when the clocks change. */
+    suspend fun planDays(days: Int, first: LocalDateTime, label: String): Scheduled =
+        save(Scheduled(kind = Kind.REMINDER, label = label, local = first.toString(), at = first.toMillis(), seconds = days * DAY))
+
+    /** A reminder every [months] months, on the day of the month of [first]: up to the 28th, which every month has. */
+    suspend fun planMonths(months: Int, first: LocalDateTime, label: String): Scheduled =
+        save(Scheduled(kind = Kind.REMINDER, label = label, local = first.toString(), at = first.toMillis(), seconds = -months.toLong()))
+
     suspend fun pause(timer: Scheduled) = change(timer.copy(pausedMillis = timer.remaining(now.millis())))
     suspend fun resume(timer: Scheduled) = change(timer.copy(at = now.millis() + timer.remaining(now.millis()), pausedMillis = null))
     suspend fun addTime(timer: Scheduled, seconds: Long) = change(
@@ -94,7 +102,7 @@ class Scheduler @Inject constructor(
      * the user stopping this one.
      */
     suspend fun fired(item: Scheduled) {
-        val next = if (item.kind == Kind.TIMER) null else if (item.kind == Kind.REMINDER && item.seconds > 0) nextInDay(localNow(), item.seconds) else item.repeatDays.takeIf { it.isNotEmpty() }?.let { nextTime(item.time, it, localNow()) }
+        val next = if (item.kind == Kind.TIMER) null else if (item.kind == Kind.REMINDER && item.seconds < 0) nextMonths(item.time, -item.seconds, localNow()) else if (item.kind == Kind.REMINDER && item.seconds >= DAY) nextDays(item.time, item.seconds / DAY, localNow()) else if (item.kind == Kind.REMINDER && item.seconds > 0) nextInDay(localNow(), item.seconds) else item.repeatDays.takeIf { it.isNotEmpty() }?.let { nextTime(item.time, it, localNow()) }
         when {
             next != null -> change(item.copy(local = next.toString(), at = next.toMillis(), snoozed = false))
             item.kind == Kind.ALARM -> change(item.copy(enabled = false, snoozed = false))

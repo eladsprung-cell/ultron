@@ -659,3 +659,148 @@ en add [a|an] {title:text} {time:when} to my calendar
 
 [message_send]
 en send {contact:name} a (message|text) {message:text}
+
+[reminder_days]
+-> days=2
+en remind me (every|once every) (second|other|two) (day|days) to {text:text}
+en remind me to {text:text} (every|once every) (second|other|two) (day|days)
+en (every|once every) (second|other|two) (day|days) remind me to {text:text}
+en remind me (every|once every) (second|other|two) (day|days) at {time:time} to {text:text}
+en remind me to {text:text} (every|once every) (second|other|two) (day|days) at {time:time}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי פעם ביומיים {text:text}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי {text:text} פעם ביומיים
+he פעם ביומיים (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי {text:text}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי פעם ביומיים ב{time:time} {text:text}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי {text:text} פעם ביומיים ב{time:time}
+-> weeks=1
+en remind me (every week|once a week|weekly) to {text:text}
+en remind me to {text:text} (every week|once a week|weekly)
+en (every week|once a week|weekly) remind me to {text:text}
+en remind me (every week|once a week|weekly) at {time:time} to {text:text}
+en remind me to {text:text} (every week|once a week|weekly) at {time:time}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי (כל שבוע|פעם בשבוע) {text:text}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי {text:text} (כל שבוע|פעם בשבוע)
+he (כל שבוע|פעם בשבוע) (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי {text:text}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי (כל שבוע|פעם בשבוע) ב{time:time} {text:text}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי {text:text} (כל שבוע|פעם בשבוע) ב{time:time}
+-> weeks=2
+en remind me (every|once every) (second|other|two) (week|weeks) to {text:text}
+en remind me to {text:text} (every|once every) (second|other|two) (week|weeks)
+en (every|once every) (second|other|two) (week|weeks) remind me to {text:text}
+en remind me (every|once every) (second|other|two) (week|weeks) at {time:time} to {text:text}
+en remind me to {text:text} (every|once every) (second|other|two) (week|weeks) at {time:time}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי (כל שבועיים|פעם בשבועיים) {text:text}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי {text:text} (כל שבועיים|פעם בשבועיים)
+he (כל שבועיים|פעם בשבועיים) (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי {text:text}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי (כל שבועיים|פעם בשבועיים) ב{time:time} {text:text}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי {text:text} (כל שבועיים|פעם בשבועיים) ב{time:time}
+->
+en remind me every {days:number} days to {text:text}
+en remind me to {text:text} every {days:number} days
+en every {days:number} days remind me to {text:text}
+en remind me every {days:number} days at {time:time} to {text:text}
+en remind me to {text:text} every {days:number} days at {time:time}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי כל {days:number} ימים {text:text}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי {text:text} כל {days:number} ימים
+he כל {days:number} ימים (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי {text:text}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי כל {days:number} ימים ב{time:time} {text:text}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי {text:text} כל {days:number} ימים ב{time:time}
+->
+en remind me every {weeks:number} weeks to {text:text}
+en remind me to {text:text} every {weeks:number} weeks
+en every {weeks:number} weeks remind me to {text:text}
+en remind me every {weeks:number} weeks at {time:time} to {text:text}
+en remind me to {text:text} every {weeks:number} weeks at {time:time}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי כל {weeks:number} שבועות {text:text}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי {text:text} כל {weeks:number} שבועות
+he כל {weeks:number} שבועות (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי {text:text}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי כל {weeks:number} שבועות ב{time:time} {text:text}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי {text:text} כל {weeks:number} שבועות ב{time:time}
+
+[reminder_days]
+-> days=2
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי כל יומיים {text:text}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי {text:text} כל יומיים
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי כל יומיים ב{time:time} {text:text}
+
+[country_compare]
+en (which country is|whos) (bigger|larger) {first:text} or {second:text}
+en (whats|what is|which is|which country is|whos) smaller {first:text} or {second:text}
+en is {first:text} smaller than {second:text}
+en (which country|which|who) has (more|fewer|less) people {first:text} or {second:text}
+en compare {first:text} (and|to|with) {second:text}
+he (מה|מי|איזו מדינה|איזה מדינה) (יותר גדולה|גדולה יותר|יותר קטנה|קטנה יותר) {first:text} או {second:text}
+he (איפה|באיזו מדינה|באיזה מדינה) יש יותר (אנשים|תושבים) ב{first:text} או ב{second:text}
+he (איפה|באיזו מדינה|באיזה מדינה) (גרים|חיים) יותר אנשים ב{first:text} או ב{second:text}
+
+[country_fact]
+-> what=area
+en (how big|how large) is {place:text}
+en (whats|what is) the (area|size) of {place:text}
+he (מה|מהו) (השטח|הגודל) של {place:text}
+he כמה (גדולה|גדול) {place:text}
+
+[word_play]
+-> what=morse
+en morse code (for|of) {text:text}
+en {text:text} in morse
+he {text:text} (במורס|בקוד מורס)
+
+[number_compare]
+en whats (bigger|larger|greater|more) {first:text} or {second:text}
+
+[reminder_months]
+-> months=1
+en remind me (every month|once a month|monthly) to {text:text}
+en remind me to {text:text} (every month|once a month|monthly)
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי (כל חודש|פעם בחודש) {text:text}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי {text:text} (כל חודש|פעם בחודש)
+-> months=2
+en remind me every (two|second|other) (month|months) to {text:text}
+en remind me to {text:text} every (two|second|other) (month|months)
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי (כל חודשיים|פעם בחודשיים) {text:text}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי {text:text} (כל חודשיים|פעם בחודשיים)
+->
+en remind me every {months:number} months to {text:text}
+en remind me to {text:text} every {months:number} months
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי כל {months:number} חודשים {text:text}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי {text:text} כל {months:number} חודשים
+-> months=1
+en remind me [on] the {day:number} of (every|each) month to {text:text}
+en remind me to {text:text} [on] the {day:number} of (every|each) month
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי (ב|ב-){day:number} (לכל חודש|בכל חודש) {text:text}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי {text:text} (ב|ב-){day:number} (לכל חודש|בכל חודש)
+-> months=1,day=1
+en remind me [on] the first (day of|of) (every|each) month to {text:text}
+en remind me to {text:text} [on] the first (day of|of) (every|each) month
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי (באחד לחודש|בראשון לחודש|בתחילת כל חודש|באחד לכל חודש|בכל תחילת חודש) {text:text}
+he (תזכיר|תזכירי|תזכירו|הזכר|הזכירי|להזכיר) לי {text:text} (באחד לחודש|בראשון לחודש|בתחילת כל חודש|באחד לכל חודש)
+
+[reminder_list]
+en (whats|what is|when is) my next reminder
+he (מה|מהי|מתי) התזכורת (הבאה|הקרובה) [שלי]
+
+[alarm_left]
+en how (long|much time) (until|till|before|is left until|do i have until) (my|the|the next|my next) alarm
+en how (long|much|many hours) (can i sleep|do i have to sleep|until i wake up|until i have to wake up|do i get to sleep)
+en how much sleep (will|do|can) i get
+he (כמה זמן|כמה שעות) (עד|נשאר עד|נשארו עד|יש עד) (השעון המעורר|השעון|ההשכמה|שאני קם|שאני קמה)
+he כמה (זמן|שעות) (יש לי|נשאר לי|נשארו לי|אני יכול|אני יכולה) (לישון|שינה)
+he כמה (אני אישן|שעות אני אישן|שעות שינה) [הלילה]
+
+[open_camera]
+-> mode=photo
+en (open|start) [the] (front|selfie) camera
+he (תפתח|תפתחי|פתח|פתחי|תפעיל|תפעילי) [לי] [את] (המצלמה הקדמית|מצלמה קדמית|מצלמת הסלפי)
+->
+
+[music_seek]
+he (תריץ|תריצי|הרץ|הריצי) את (השיר|הסרטון|הסרט|הפודקאסט) קדימה {seconds:duration}
+-> back=true
+he (תריץ|תריצי|הרץ|הריצי) את (השיר|הסרטון|הסרט|הפודקאסט) אחורה {seconds:duration}
+->
+
+[translate]
+-> to=hebrew
+he מה זה (אומר|) בעברית {text:text}
+he מה (הפירוש|התרגום) בעברית של {text:text}

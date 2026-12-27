@@ -73,6 +73,14 @@ class CommandEngineTest {
         assertEquals(listOf("calendar_add", "עם דני", "2026-12-23T15:00"), event("קבע פגישה עם דני מחר בשלוש"))
     }
 
+    @Test fun `half is fifty percent, and twice a day is two reminders`() {
+        fun all(said: String) = CommandEngine().parse(said, LocalDateTime.of(2026, 12, 22, 10, 0))
+        for (said in listOf("set brightness to half", "תוריד את הבהירות לחצי")) assertEquals(said, 50.0, all(said).single().arguments["percent"])
+        for ((said, text) in listOf("remind me twice a day to take my pill" to "take my pill", "תזכיר לי פעמיים ביום לקחת כדור" to "לקחת כדור")) {
+            assertEquals(said, listOf("2026-12-22T09:00", "2026-12-22T20:00"), all(said).map { it.arguments["time"] }); assertEquals(setOf<Any?>(text), all(said).map { it.arguments["text"] }.toSet())
+        }
+    }
+
     @Test fun `a second alarm, and a color that is none`() {
         fun all(said: String) = CommandEngine().parse(said, LocalDateTime.of(2026, 12, 22, 10, 0)).map { it.id to (it.arguments["time"] ?: it.arguments["query"]) }
         val both = listOf<Pair<String, Any?>>("alarm_set" to "2026-12-23T07:00", "alarm_set" to "2026-12-23T08:00")

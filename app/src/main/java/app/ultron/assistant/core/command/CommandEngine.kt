@@ -93,6 +93,15 @@ class CommandEngine @Inject constructor() {
         return calls.takeIf { it[0].id == it[1].id }
     }
 
+    /** "Remind me twice a day to take my pill": a reminder for every time, so that each can be moved or deleted. */
+    private fun timesADay(text: String, now: LocalDateTime): List<ActionCall>? {
+        val found = TIMES_A_DAY.find(text) ?: return null
+        val hours = if (Regex("""twice|two|פעמיים""", RegexOption.IGNORE_CASE).containsMatchIn(found.value)) listOf(9, 20) else listOf(8, 14, 20)
+        val rest = text.removeRange(found.range).replace(Regex("""\s+"""), " ").trim()
+        val base = one(rest, now)?.call?.takeIf { it.id == "reminder_set" && "time" !in it.arguments } ?: return null
+        return hours.map { hour -> ActionCall(base.id, base.arguments + mapOf("time" to now.toLocalDate().atTime(hour, 0).toString(), "days" to java.time.DayOfWeek.entries.joinToString(",") { it.name })).also { it.said = text } }
+    }
+
     /** "A timer for 5 minutes and another one for 10" means 10 minutes. */
     private fun withUnit(time: String, first: String) = if (UNIT.containsMatchIn(time)) time else UNIT.findAll(first).lastOrNull()?.let { "$time ${it.value}" } ?: time
 
@@ -110,6 +119,7 @@ class CommandEngine @Inject constructor() {
 
     private fun commands(text: String, now: LocalDateTime): List<ActionCall> {
         another(text, now)?.let { return it }
+        timesADay(text, now)?.let { return it }
         musicAnd(text, now)?.let { return it }
         coolRoom(text, now)?.let { return it }
         val whole = one(text, now)
@@ -222,6 +232,7 @@ class CommandEngine @Inject constructor() {
         val TWO_HOURS = Regex("""(\D+?)(\d{1,2}(?::\d\d)?(?: ?[ap]m| בבוקר| בערב)?) ?(?:,? and (?:at |for |another at )?|,? ו(?:גם )?[לב]?-?)(\d{1,2}(?::\d\d)?(?: ?[ap]m| בבוקר| בערב)?)((?: tomorrow| מחר| every day| כל יום)?)[.!]?""", RegexOption.IGNORE_CASE)
         val ANOTHER = Regex("""(.*\b(alarm|timer)\b.*?),? and (?:another|one more)(?: one| alarm| timer)? (?:for|at) (.+)""", RegexOption.IGNORE_CASE)
         val ANOTHER_HE = Regex("""(.*(שעון|טיימר).*?) ו(?:עוד|גם)(?: אחד| אחת)? ל-?(.+)""")
+        val TIMES_A_DAY = Regex("""\b(?:twice|two times|three times|3 times|2 times) (?:a|per|every) day\b|(?:פעמיים|שלוש פעמים|3 פעמים) (?:ביום|כל יום)""", RegexOption.IGNORE_CASE)
         val UNIT = Regex("""\b(?:seconds?|minutes?|hours?)\b|שניות|דקות|שעות""", RegexOption.IGNORE_CASE)
         val PLAYS = Regex("""^(?:play|put on|תנגן|תנגני|נגן|נגני|שים|שימי|תשים|תשימי)\s""", RegexOption.IGNORE_CASE)
         val WITH_MUSIC = listOf("volume_", "flashlight_", "brightness_", "timer_", "home_")

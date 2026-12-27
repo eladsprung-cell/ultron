@@ -10,7 +10,15 @@ import java.time.format.TextStyle
 /** Turns durations and times into natural words, for answers that are also read aloud. */
 object Say {
     /** "Every hour", "every 2 hours". */
-    fun every(seconds: Long): LocalizedText = duration(seconds).let { LocalizedText("כל ${it.hebrew}", "every " + it.english.removePrefix("1 ")) }
+    /** Below 0 it counts months: see Scheduled.seconds. */
+    fun every(seconds: Long): LocalizedText = if (seconds < 0) when (seconds) {
+        -1L -> LocalizedText("כל חודש", "every month"); -2L -> LocalizedText("כל חודשיים", "every two months"); -12L -> LocalizedText("כל שנה", "every year")
+        else -> LocalizedText("כל ${-seconds} חודשים", "every ${-seconds} months")
+    } else if (seconds >= 86_400) when (val days = seconds / 86_400) {
+        1L -> LocalizedText("כל יום", "every day"); 2L -> LocalizedText("כל יומיים", "every two days")
+        7L -> LocalizedText("כל שבוע", "every week"); 14L -> LocalizedText("כל שבועיים", "every two weeks")
+        else -> if (days % 7 == 0L) LocalizedText("כל ${days / 7} שבועות", "every ${days / 7} weeks") else LocalizedText("כל $days ימים", "every $days days")
+    } else duration(seconds).let { LocalizedText("כל ${it.hebrew}", "every " + it.english.removePrefix("1 ")) }
 
     fun duration(seconds: Long): LocalizedText {
         val hours = seconds / 3_600

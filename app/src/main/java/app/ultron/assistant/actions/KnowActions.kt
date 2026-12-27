@@ -37,8 +37,30 @@ class KnowActions @Inject constructor(private val now: Now, private val treats: 
 
     override val actions: List<UltronAction> = listOf(
         action(
+            "country_compare", "השוואה בין שתי מדינות", "Says which of two countries is larger and which has more people, without internet",
+            text("first", "מדינה ראשונה", "The first country"), text("second", "מדינה שנייה", "The second country"),
+        ) {
+            val one = Countries.find(it.text("first")) ?: return@action unknown(it.text("first"))
+            val other = Countries.find(it.text("second")) ?: return@action unknown(it.text("second"))
+            val book = app.ultron.assistant.core.know.Handbook
+            val parts = listOfNotNull(
+                book.areaRatio(one, other)?.let { ratio ->
+                    val (large, small) = if (ratio >= 1) one to other else other to one
+                    if (ratio in 0.94..1.06) LocalizedText("השטח של ${one.name.hebrew} ושל ${other.name.hebrew} כמעט זהה, בערך ${book.area(one)} קילומטרים רבועים.", "${one.name.english} and ${other.name.english} are almost the same size, about ${book.area(one)} square kilometres.")
+                    else LocalizedText("השטח של ${large.name.hebrew} גדול יותר: בערך ${book.area(large)} קילומטרים רבועים, לעומת ${book.area(small)} ב${small.name.hebrew}.", "${large.name.english} is larger: about ${book.area(large)} square kilometres, and ${small.name.english} has ${book.area(small)}.")
+                },
+                book.peopleRatio(one, other)?.let { ratio ->
+                    val (large, small) = if (ratio >= 1) one to other else other to one
+                    val many = book.people(large)!!; val few = book.people(small)!!
+                    if (ratio in 0.98..1.02) LocalizedText("מספר התושבים כמעט זהה, בערך ${many.hebrew}.", "They have almost the same number of people, about ${many.english}.")
+                    else LocalizedText("יותר אנשים חיים ב${large.name.hebrew}: ${many.hebrew}, לעומת ${few.hebrew} ב${small.name.hebrew}.", "More people live in ${large.name.english}: ${many.english}, and ${few.english} in ${small.name.english}.")
+                },
+            )
+            if (one == other || parts.isEmpty()) unknown(it.text("second")) else done(parts.joinToString(" ") { part -> part.hebrew }, parts.joinToString(" ") { part -> part.english })
+        },
+        action(
             "country_fact", "מידע על מדינה", "The capital, currency, main languages, continent or dialing code of a country, without internet",
-            text("place", "מדינה", "The country"), text("what", "מה", "One of: capital, currency, language, continent, dialing, flag, population"),
+            text("place", "מדינה", "The country"), text("what", "מה", "One of: capital, currency, language, continent, dialing, flag, population, area"),
         ) {
             val country = Countries.find(it.text("place")) ?: return@action unknown(it.text("place"))
             val name = country.name
@@ -50,6 +72,7 @@ class KnowActions @Inject constructor(private val now: Now, private val treats: 
                 "language" -> Countries.languages(country)?.let { said -> done("השפות העיקריות ב${name.hebrew}: ${said.hebrew}.", "Main languages in ${name.english}: ${said.english}.") } ?: unknown(name.hebrew)
                 "continent" -> Countries.continent(country).let { place -> done("${name.hebrew} נמצאת ב${place.hebrew}.", "${name.english} is in ${place.english}.") }
                 "flag" -> ActionResult.Done(LocalizedText("הדגל של ${name.hebrew}: ${Countries.flag(country)}", "The flag of ${name.english}: ${Countries.flag(country)}"))
+                "area" -> app.ultron.assistant.core.know.Handbook.area(country)?.let { size -> done("השטח של ${name.hebrew} הוא בערך $size קילומטרים רבועים.", "${name.english} covers about $size square kilometres.") } ?: unknown(name.hebrew)
                 "population" -> app.ultron.assistant.core.know.Handbook.people(country)?.let { count -> done("ב${name.hebrew} חיים בערך ${count.hebrew} איש, נכון ל-2024 לפי הבנק העולמי.", "About ${count.english} people lived in ${name.english} in 2024, by the World Bank.") } ?: unknown(name.hebrew)
                 "dialing" -> done("הקידומת של ${name.hebrew} היא +${country.dialing}.", "The dialing code of ${name.english} is +${country.dialing}.")
                 else -> unknown(it.text("place"))
