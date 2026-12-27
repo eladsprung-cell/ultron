@@ -1,6 +1,7 @@
 package app.ultron.assistant.actions
 
 import android.content.Context
+import app.ultron.assistant.core.command.saidTime
 import app.ultron.assistant.core.action.ActionGroup
 import app.ultron.assistant.core.action.ActionResult
 import app.ultron.assistant.core.action.Arguments
@@ -264,15 +265,24 @@ class ReminderActions @Inject constructor(private val scheduler: Scheduler) : Ac
             )
         },
         action(
-            "reminder_change", "הזזת תזכורת", "Moves a reminder to another time", text("name", "איזו תזכורת", "Words from the reminder"), text("to", "מתי", "The new time, such as 2026-12-31T07:00"), unlock = true,
+            "reminder_change", "הזזת תזכורת", "Moves a reminder to another time", text("to", "לאיזו שעה", "The new time, such as 2026-12-31T07:00"),
+            text("name", "איזו תזכורת", "Words from the reminder. Leave out when there is only one", required = false), unlock = true,
             prepare = { arguments ->
-                val found = NameMatcher.find(arguments.text("name"), reminders()) { listOf(it.label) }.firstOrNull()
-                if (found == null) rejected("לא מצאתי תזכורת כזו.", "I could not find such a reminder.") else Preparation.Ready(mapOf("id" to found.id, "to" to arguments.text("to")))
+                val wanted = arguments.textOrNull("name")
+                val all = reminders().filter { it.seconds == 0L }
+                val found = if (wanted == null) all else NameMatcher.find(wanted, all) { listOf(it.label) }
+                fun values(one: Scheduled) = mapOf("id" to one.id, "to" to arguments.text("to"))
+                when (found.size) {
+                    0 -> rejected("לא מצאתי תזכורת כזו.", "I could not find such a reminder.")
+                    1 -> Preparation.Ready(values(found[0]))
+                    else -> Preparation.Choose(LocalizedText("איזו תזכורת?", "Which reminder?"), found.map { Choice("${it.label} · ${Say.time(it.time)}", values(it)) })
+                }
             },
         ) {
-            val to = runCatching { LocalDateTime.parse(it.text("to")) }.getOrNull() ?: return@action failed("לא הבנתי את השעה.", "I did not understand the time.")
-            val moved = scheduler.find((it.values.getValue("id") as Number).toLong())?.let { reminder -> scheduler.move(reminder, to) } ?: return@action failed("השעה הזו כבר עברה.", "That time has already passed.")
-            Say.moment(moved.time, scheduler.localNow().toLocalDate()).let { said -> done("אזכיר ${said.hebrew}: ${moved.label}", "I will remind you ${said.english}: ${moved.label}") }
+            val to = saidTime(it.text("to"), scheduler.localNow()) ?: return@action failed("לא הבנתי את השעה.", "I did not understand the time.")
+            // "To tomorrow" keeps the hour.
+            val moved = scheduler.find((it.values.getValue("id") as Number).toLong())?.let { one -> scheduler.move(one, if (to.onlyDay) to.time.toLocalDate().atTime(one.time.toLocalTime()) else to.time) } ?: return@action failed("השעה הזו כבר עברה.", "That time has already passed.")
+            Say.moment(moved.time, scheduler.localNow().toLocalDate()).let { at -> done("אזכיר ${at.hebrew}: ${moved.label}", "I will remind you ${at.english}: ${moved.label}") }
         },
         action(
             "reminder_cancel", "מחיקת תזכורת", "Deletes a reminder", text("name", "איזו תזכורת", "Words from the reminder. Leave out for the newest one", required = false),

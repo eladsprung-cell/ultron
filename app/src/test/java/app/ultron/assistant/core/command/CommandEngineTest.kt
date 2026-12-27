@@ -64,6 +64,17 @@ class CommandEngineTest {
         assertEquals("home_power", CommandEngine().parse("תדליק את הדוד", LocalDateTime.of(2026, 12, 22, 10, 0)).single().id)
     }
 
+    @Test fun `every Monday is one day, and a month has an end`() {
+        val now = LocalDateTime.of(2026, 12, 22, 10, 0)
+        fun one(said: String) = CommandEngine().parse(said, now).single().also { assertEquals(said, "reminder_set", it.id) }.arguments
+        for (said in listOf("תזכיר לי כל יום שני לזרוק את הזבל", "תזכיר לי לזרוק את הזבל כל יום שני", "תזכיר לי כל יום שני בשמונה לזרוק את הזבל", "remind me every monday to take out the trash"))
+            assertEquals(said, "MONDAY", one(said)["days"])
+        for (said in listOf("תזכיר לי בסוף החודש לשלם ארנונה", "remind me at the end of the month to pay rent")) assertEquals(said, "2026-12-31T09:00", one(said)["time"])
+        assertEquals("2027-01-01T09:00", one("תזכיר לי בתחילת החודש הבא לשלם ארנונה")["time"])
+        assertEquals(mapOf("name" to "הזבל", "to" to "2026-12-23"), CommandEngine().parse("תדחה את התזכורת על הזבל למחר", now).single().arguments)
+        assertEquals("2026-12-22T14:00", one("תזכיר לי היום בשתיים לזרוק את הזבל")["time"])
+    }
+
     @Test fun `every hour is not every day`() {
         check("תזכיר לי לשתות כל שעה", call("reminder_every", "text" to "לשתות", "seconds" to 3600.0))
         val days = "MONDAY,TUESDAY,WEDNESDAY,THURSDAY,FRIDAY,SATURDAY,SUNDAY"

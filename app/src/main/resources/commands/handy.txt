@@ -729,10 +729,10 @@ he <change> [את] (השעון המעורר|השעון|ההשכמה) ל{to:time}
 he <change> [את] (השעון המעורר|השעון|ההשכמה) מ{time:time} ל{to:time}
 
 [reminder_change]
-en (change|move|postpone|reschedule) (my|the) reminder (to|about|for) {name:name} to {to:time}
-en (change|move|postpone|reschedule) (my|the) {name:name} reminder to {to:time}
-en remind me (about|of) {name:name} at {to:time} instead
-he (<change>|תדחה|תדחי|דחה|דחי) [את] (התזכורת|תזכורת) (על |של ){name:name} ל{to:time}
+en (change|move|postpone|reschedule) (my|the) reminder (to|about|for) {name:name} to {to:when}
+en (change|move|postpone|reschedule) (my|the) {name:name} reminder to {to:when}
+en remind me (about|of) {name:name} at {to:when} instead
+he (<change>|תדחה|תדחי|דחה|דחי) [את] (התזכורת|תזכורת) (על |של ){name:name} ל{to:when}
 
 [calendar_next]
 en (whats|what is) next (on|in) my (calendar|schedule|agenda)
