@@ -160,9 +160,10 @@ class AlarmActions @Inject constructor(
             "alarm_cancel", "כיבוי שעון מעורר", "Switches an alarm off. It stays in the list",
             text("time", "השעה", "The alarm's time, or its day such as 2026-12-31, if the user said one", required = false),
             prepare = { arguments ->
-                val day = arguments.textOrNull("time")?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() }
+                // The phrases on the phone say "tomorrow", and Gemini gives the date.
+                val day = arguments.textOrNull("time")?.let { if (it == "tomorrow") scheduler.localNow().toLocalDate().plusDays(1) else runCatching { java.time.LocalDate.parse(it) }.getOrNull() }
                 val wanted = arguments.time()
-                val all = alarms().filter { day == null || it.time.toLocalDate() == day }
+                val all = alarms().filter { day == null || it.time.toLocalDate() == day || it.time.toLocalDate() < day && day.dayOfWeek in it.repeatDays }
                 // "The seven o'clock alarm" can be 7 in the morning or in the evening.
                 val found = if (wanted == null) all else all.filter { it.time.minute == wanted.minute && it.time.hour % 12 == wanted.hour % 12 }
                 when (found.size) {

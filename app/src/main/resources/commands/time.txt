@@ -144,8 +144,10 @@ he (תעיר|תעירי) אותי {days:days} (ב|בשעה ){time:time}
 he (תעיר|תעירי) אותי (ב|בשעה ){time:time} {days:days}
 
 [alarm_cancel]
-he (תבטל|תבטלי|בטל|בטלי|תמחק|תמחקי|מחק|מחקי|תכבה|תכבי) [את] (השעון המעורר|ההשכמה|השעון) (של|ל) מחר
+-> time=tomorrow
+he (תבטל|תבטלי|בטל|בטלי|תמחק|תמחקי|מחק|מחקי|תכבה|תכבי) [את] (השעון המעורר|ההשכמה|השעון) (של מחר|למחר|ל מחר)
 en (cancel|delete|remove|turn off) (tomorrows alarm|the alarm for tomorrow|my alarm for tomorrow)
+->
 en (cancel|delete|remove|turn off|disable) [the|my] alarm
 en (cancel|delete|remove|turn off|disable) [the|my] {time:time} alarm
 en (cancel|delete|remove|turn off|disable) [the|my] alarm (for|at) {time:time}
