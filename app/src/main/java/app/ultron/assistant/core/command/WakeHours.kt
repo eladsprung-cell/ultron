@@ -48,6 +48,12 @@ internal object WakeHours {
         return found.with(call.copy(arguments = call.arguments + ("time" to fixed.toString())))
     }
 
+    /** The answer to "for what time?": "seven" is the next morning, unless that is only a nap away. */
+    fun answer(time: LocalDateTime, said: String, now: LocalDateTime): LocalDateTime {
+        if (CERTAIN.containsMatchIn(said) || time <= now.plusHours(NAP) || time.hour % CLOCK !in 4..11) return time
+        return time.withHour(time.hour % CLOCK).let { if (it <= now) it.plusDays(1) else it }
+    }
+
     /** A day in the sentence. Without one, "move the meeting to 11" keeps the day of the meeting. */
     private val DAY = Regex("""\b(?:today|tonight|tomorrow|next|week|(?:sun|mon|tues|wednes|thurs|fri|satur)day|january|february|march|april|may|june|july|august|september|october|november|december)\b|\bin (?:a|an|\d+)\b|\d[/.-]\d|היום|הערב|הלילה|מחר|יום|שבוע|בעוד|עוד|(?:ינואר|פברואר|מרץ|אפריל|מאי|יוני|יולי|אוגוסט|ספטמבר|אוקטובר|נובמבר|דצמבר)""", RegexOption.IGNORE_CASE)
 

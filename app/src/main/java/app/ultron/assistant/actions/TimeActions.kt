@@ -71,8 +71,9 @@ class TimerActions @Inject constructor(private val scheduler: Scheduler, private
     private suspend fun Arguments.timer() = scheduler.find((values.getValue("id") as Number).toLong())
 
     override val actions: List<UltronAction> = listOf(
-        action("timer_start", "הפעלת טיימר", "Starts a timer. Several can run together", number("seconds", "שניות", "Length in seconds"), name, permissions = EXACT) {
-            val seconds = it.number("seconds").toLong()
+        action("timer_start", "הפעלת טיימר", "Starts a timer. Several can run together", number("seconds", "שניות", "Length in seconds. Leave out if the user did not say it", required = false), name, permissions = EXACT) {
+            // The next sentence, "ten minutes", is the answer: see FollowUps.
+            val seconds = it.numberOrNull("seconds")?.toLong() ?: return@action done("לכמה זמן?", "For how long?")
             if (seconds !in 1..86_400L * 7) return@action failed("טיימר יכול להיות עד שבוע.", "A timer can be up to a week long.")
             val said = scheduler.startTimer(seconds, it.textOrNull("name").orEmpty()).said()
             done("טיימר: ${said.hebrew}.", "Timer: ${said.english}.")
@@ -150,7 +151,22 @@ class AlarmActions @Inject constructor(
     }
 
     override val actions: List<UltronAction> = listOf(
-        action("alarm_set", "שעון מעורר", "Sets an alarm that rings until stopped", time, days, name, permissions = EXACT) {
+        action(
+            "alarm_set", "שעון מעורר", "Sets an alarm that rings until stopped", text("time", "תאריך ושעה", "Local date and time, such as 2026-12-31T07:00. Leave out if the user did not say it", required = false), days, name, permissions = EXACT,
+            prepare = { arguments ->
+                // "Turn on the alarm" can be one that is saved and off.
+                val off = if (arguments.textOrNull("time") != null) emptyList() else scheduler.allNow().filter { it.kind == Kind.ALARM && !it.enabled }.take(4)
+                if (off.isEmpty()) Preparation.Ready(arguments.values)
+                else Preparation.Choose(LocalizedText("איזה שעון מעורר?", "Which alarm?"), off.map { Choice(Say.time(it.time) + if (it.label.isBlank()) "" else " · ${it.label}", mapOf("id" to it.id)) } + Choice(LocalizedText("שעה אחרת", "Another time"), arguments.values))
+            },
+        ) {
+            it.numberOrNull("id")?.let { id ->
+                val saved = scheduler.find(id.toLong()) ?: return@action failed("אין שעון מעורר כזה.", "There is no such alarm.")
+                scheduler.enable(saved, true)
+                return@action (scheduler.find(id.toLong()) ?: saved).said().let { said -> done("השעון המעורר יצלצל ${said.hebrew}.", "The alarm will ring ${said.english}.") }
+            }
+            // The next sentence, "at seven", is the answer: see FollowUps.
+            if (it.textOrNull("time") == null) return@action done("לאיזו שעה?", "For what time?")
             val time = it.time() ?: return@action failed("לא הבנתי את השעה.", "I did not understand the time.")
             val alarm = scheduler.plan(Kind.ALARM, time, it.days(), it.textOrNull("name").orEmpty())
                 ?: return@action failed("השעה הזו כבר עברה.", "That time has already passed.")

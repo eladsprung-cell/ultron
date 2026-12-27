@@ -171,6 +171,8 @@ he (מחק|מחקי|תמחק|תמחקי|תוריד|תורידי) [את] {event:t
 
 [music_play]
 en (play|put on) [me] some music
+he <play> [לי] שיר
+->
 he (המשך|המשיכי|תמשיך|תמשיכי) מוזיקה
 en (play|resume|continue|start) [the|my|some] music
 en (resume|continue) [the] song
@@ -217,6 +219,11 @@ he מה (מתנגן|השיר הזה|מנגן|מתנגן עכשיו)
 he איזה שיר (זה|מתנגן|מנגן)
 
 [music_search]
+en play {query:text} by {artist:text}
+en put on {query:text} by {artist:text}
+he <play> [לי] שיר של {query:text}
+he <play> [לי] [את] השיר {query:text} של {artist:text}
+->
 en play (the song|the artist|the album|the playlist|my playlist|songs by|music by) {query:text}
 en play my {query:text} playlist
 en (play|put on) [me] some {query:text}

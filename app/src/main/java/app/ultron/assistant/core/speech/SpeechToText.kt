@@ -26,7 +26,9 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 
-enum class SpeechError { NO_PERMISSION, NOT_AVAILABLE, NOTHING_HEARD, OFFLINE, LANGUAGE_MISSING, BUSY, FAILED }
+enum class SpeechError { NO_PERMISSION, NOT_AVAILABLE, NOTHING_HEARD, OFFLINE, LANGUAGE_MISSING, BUSY, FAILED,
+    /** The words made no sense in this language, and the phone cannot check the other one with the same sound. */
+    SAY_AGAIN }
 
 sealed interface SpeechEvent {
     data object Ready : SpeechEvent
@@ -35,7 +37,7 @@ sealed interface SpeechEvent {
     /** The user said only "Stop" / "עצור". */
     data object Cancelled : SpeechEvent
     /** [missing] are the languages that need a small download before they work without internet. */
-    data class Failed(val error: SpeechError, val missing: List<Language> = emptyList()) : SpeechEvent
+    data class Failed(val error: SpeechError, val missing: List<Language> = emptyList(), /** With SAY_AGAIN: the language he listens in next. */ val next: Language? = null) : SpeechEvent
 }
 
 data class ListenOptions(val language: SpeechLanguage, val fallback: Language, val silenceSeconds: Int, val feed: AudioFeed? = null,
@@ -45,6 +47,8 @@ data class ListenOptions(val language: SpeechLanguage, val fallback: Language, v
     val waitSeconds: Int? = null,
     /** Without internet: which of the phone's recognizers to ask. Null when there is internet. */
     val offline: app.ultron.assistant.core.offline.OfflineEar? = null,
+    /** Words that make no sense may be asked for once more. Not when they answer a question: "Dani" is a good answer. */
+    val mayAskAgain: Boolean = false,
 )
 
 /** Turns speech into text. Stage 10 adds an offline engine beside the Android one. */
@@ -61,6 +65,23 @@ private val GOODBYES = setOf("thanks", "thank you", "no thanks", "no thank you",
 internal fun isGoodbye(text: String) = text.lowercase().filter { it.isLetter() || it == ' ' }.trim() in GOODBYES
 
 internal fun isStopWord(text: String) = text.lowercase().filter { it.isLetter() || it == ' ' }.trim() in STOP_WORDS
+
+internal enum class AfterError { OTHER_CODE, RETRY, MICROPHONE, FAIL }
+
+/**
+ * A short problem of the network or of the speech service says nothing about our sound, so it is asked again with the same sound.
+ * Only what is left means that this recognizer takes no sound from an app, and then the user talks to it directly.
+ */
+internal fun afterError(error: Int, ownSound: Boolean, retried: Boolean, otherCode: Boolean): AfterError = when {
+    error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED || error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE -> if (otherCode) AfterError.OTHER_CODE else AfterError.FAIL
+    // The phone's speech service sometimes drops the connection, often after an update.
+    !retried && (error in PASSING || ownSound && error in ONLINE) -> AfterError.RETRY
+    error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT || error in ONLINE || error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> AfterError.FAIL
+    ownSound -> AfterError.MICROPHONE
+    else -> AfterError.FAIL
+}
+private val PASSING = setOf(SpeechRecognizer.ERROR_SERVER_DISCONNECTED, SpeechRecognizer.ERROR_RECOGNIZER_BUSY, SpeechRecognizer.ERROR_CLIENT)
+private val ONLINE = setOf(SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT, SpeechRecognizer.ERROR_SERVER)
 
 /** One way to ask the recognizer. Later entries are tried when the phone rejects earlier ones. */
 internal data class Attempt(val tag: String, val switchLanguages: Boolean)
@@ -173,30 +194,28 @@ class AndroidSpeechToText @Inject constructor(@param:ApplicationContext private 
                     }
 
                     override fun onError(error: Int) {
-                        val languageProblem = error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED ||
-                            error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE
-                        when {
-                            heard.isNotBlank() -> finish(ended(heard))
-                            // Not every recognizer accepts sound from an app. The user can still talk to it directly.
-                            feed != null && error != SpeechRecognizer.ERROR_NO_MATCH && error != SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> {
+                        if (heard.isNotBlank()) return finish(ended(heard))
+                        when (afterError(error, ownSound = feed != null, retried, otherCode = waiting.size > 1)) {
+                            AfterError.OTHER_CODE -> {
+                                waiting.removeAt(0)
+                                feed?.again()
+                                start()
+                            }
+                            AfterError.RETRY -> {
+                                retried = true
+                                launch {
+                                    delay(RETRY_MILLIS)
+                                    feed?.again()
+                                    start()
+                                }
+                            }
+                            AfterError.MICROPHONE -> {
                                 feed?.refused = true
                                 feed?.close()
                                 feed = null
                                 start()
                             }
-                            // The phone's speech service sometimes drops the connection, often after an update. Asking again helps.
-                            !retried && error in PASSING -> {
-                                retried = true
-                                launch {
-                                    delay(RETRY_MILLIS)
-                                    start()
-                                }
-                            }
-                            languageProblem && waiting.size > 1 -> {
-                                waiting.removeAt(0)
-                                start()
-                            }
-                            else -> finish(SpeechEvent.Failed(error.toSpeechError()))
+                            AfterError.FAIL -> finish(SpeechEvent.Failed(error.toSpeechError()))
                         }
                     }
                 })
@@ -262,7 +281,6 @@ class AndroidSpeechToText @Inject constructor(@param:ApplicationContext private 
     private companion object {
         const val RESULT_WAIT_MILLIS = 2_500L
         const val RETRY_MILLIS = 400L
-        val PASSING = setOf(SpeechRecognizer.ERROR_SERVER_DISCONNECTED, SpeechRecognizer.ERROR_RECOGNIZER_BUSY, SpeechRecognizer.ERROR_CLIENT)
         const val NOBODY_MILLIS = 6_000L
         const val PAUSE_MILLIS = 900
         const val CONTINUOUS_WAIT_MILLIS = 4_000L

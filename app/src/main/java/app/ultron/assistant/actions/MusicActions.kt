@@ -53,11 +53,12 @@ class MusicActions @Inject constructor(private val players: Players, private val
         },
         action(
             "music_search", "ניגון שיר או פלייליסט", "Asks a music app to play a song, artist or playlist", text("query", "מה לנגן", "The song, artist or playlist"),
-            text("app", "אפליקציה", "spotify or youtube music. The phone's default when left out", required = false), unlock = true,
+            text("app", "אפליקציה", "spotify or youtube music. The phone's default when left out", required = false), text("artist", "אמן", "The artist, if the user said one", required = false), unlock = true,
         ) { arguments ->
+            val query = listOfNotNull(arguments.text("query"), arguments.textOrNull("artist")).joinToString(" ")
             val app = when (arguments.textOrNull("app")?.lowercase()?.replace(" ", "")) { null -> null; "spotify", "ספוטיפיי", "ספוטיפי" -> "com.spotify.music"; else -> "com.google.android.apps.youtube.music" }
             // Android does not tell whether the app found it, so Ultron does not claim that it did.
-            if (players.search(arguments.text("query"), app)) done("ביקשתי מאפליקציית המוזיקה לנגן \"${arguments.text("query")}\".", "I asked the music app to play \"${arguments.text("query")}\".")
+            if (players.search(query, app)) done("ביקשתי מאפליקציית המוזיקה לנגן \"${query}\".", "I asked the music app to play \"${query}\".")
             else failed("לא מצאתי אפליקציית מוזיקה שמקבלת בקשה כזו.", "I found no music app that accepts this.")
         },
     )

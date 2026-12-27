@@ -860,3 +860,7 @@ he (תעבור|תעברי|עבור|עברי) לאנגלית
 -> language=auto
 en (speak|answer|reply) [to me] in (the language i speak|my language|the same language|both languages)
 he (תענה|תעני|תדבר|תדברי|ענה|דבר) [לי|אליי|איתי] (בשפה שלי|בשפה שאני מדבר|בשפה שאני מדברת|באותה שפה|בשתי השפות)
+
+# After the smart home: "תנגן בסלון" is a speaker there.
+[music_search]
+he (תנגן|תנגני|נגן|נגני|תשמיע|תשמיעי) [לי] [את] {query:text}

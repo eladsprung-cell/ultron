@@ -129,6 +129,7 @@
     <string name="speech_err_offline">There is no internet, and a small file is missing to hear you without it. Typing works.</string>
     <string name="speech_err_language">Speech recognition on this phone does not have this language installed.</string>
     <string name="speech_err_busy">Speech recognition is busy. Try again in a moment.</string>
+    <string name="speech_err_again">I did not get the words. Say it again: now I listen in the other language.</string>
     <string name="speech_err_failed">Speech recognition failed. Try again.</string>
     <string name="chat_hello">How can I help?</string>
     <string name="chat_hello_hint">Tap the circle to speak, or type below.</string>
@@ -1047,7 +1048,8 @@
     <string name="hear_hebrew">Hebrew</string>
     <string name="hear_english">English</string>
     <string name="wake_note_title">The permanent notification</string>
-    <string name="wake_note_how">Android shows a notification while Ultron listens, and an app cannot remove it by itself. It never appears on the lock screen. To hide it completely, tap the button and turn it off there. \"Hey Ultron\" keeps working.</string>
+    <string name="wake_note_none">There is none: Ultron is the phone\'s assistant, so Android lets him listen without it. The green microphone dot is Android\'s own and stays.</string>
+    <string name="wake_note_how">Without the permanent notification: choose Ultron as the phone\'s assistant, above. Android shows a notification while Ultron listens, and an app cannot remove it by itself. It never appears on the lock screen. To hide it completely, tap the button and turn it off there. \"Hey Ultron\" keeps working.</string>
     <string name="wake_note_hidden">The notification is hidden, and \"Hey Ultron\" keeps working. To pause it, use the switch at the top of this page.</string>
     <string name="wake_note_open">Hide the notification</string>
     <string name="abilities_title">Abilities</string>

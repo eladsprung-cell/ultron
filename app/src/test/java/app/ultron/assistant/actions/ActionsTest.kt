@@ -136,7 +136,7 @@ class ActionsTest {
 
     private val outbox = FakeMessageSender()
     private val alerts = FakeAlerts(listOf(Alert("k", "com.whatsapp", "WhatsApp", "Noa", listOf(AlertLine("Noa", "Coming?", 5)), canReply = true, isMessage = true)))
-    private val notes = VoiceNotes(NoRecorder(), FakeSpeaker(), Wake(testContext()), ScreenControl(), FakeEars(), SettingsStore(FakePreferences()), AndroidSpokenTexts(testContext()), CoroutineScope(Dispatchers.Unconfined))
+    private val notes = VoiceNotes(NoRecorder(), FakeSpeaker(), Wake(testContext()) { error("not used") }, ScreenControl(), FakeEars(), SettingsStore(FakePreferences()), AndroidSpokenTexts(testContext()), CoroutineScope(Dispatchers.Unconfined))
     private val sending get() = registry(SendActions(people, alerts, outbox, FakeChatMessageDao(), notes, device))
 
     @Test fun `a message is sent only after a yes, with the right words`() = runTest {

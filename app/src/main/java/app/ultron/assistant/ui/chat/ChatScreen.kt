@@ -321,4 +321,5 @@ fun SpeechError.message() = when (this) {
     SpeechError.LANGUAGE_MISSING -> R.string.speech_err_language
     SpeechError.BUSY -> R.string.speech_err_busy
     SpeechError.FAILED -> R.string.speech_err_failed
+    SpeechError.SAY_AGAIN -> R.string.speech_err_again
 }

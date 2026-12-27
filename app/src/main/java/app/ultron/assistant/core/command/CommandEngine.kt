@@ -146,7 +146,9 @@ class CommandEngine @Inject constructor() {
 
     /** "Add a meeting with Dana tomorrow at 10" is for the calendar. Without the word calendar, only what is certainly an event. */
     private fun match(text: String, now: LocalDateTime, skip: Set<String>): Grammar.Match? {
-        val found = matched(text, now, skip) ?: return null
+        var found = matched(text, now, skip) ?: return null
+        // "תנגן בסלון" is a speaker at home, when there is one with that name. Otherwise it is asked for the next meaning.
+        if (found.call.id == "music_search" && SPEAKER.containsMatchIn(text)) matched(text, now, skip + "music_search")?.takeIf { it.call.id == "home_play" }?.let { found = it }
         val event = found.call.id != "calendar_add" || CALENDAR.containsMatchIn(text) || EVENT.containsMatchIn(found.call.arguments["title"] as? String ?: "")
         if (!event) return matched(text, now, skip + "calendar_add")
         // "Tell Mom I am late" is a message. "Tell me a joke" is not.
@@ -155,7 +157,17 @@ class CommandEngine @Inject constructor() {
     }
 
     private fun matched(text: String, now: LocalDateTime, skip: Set<String>): Grammar.Match? {
-        val asSaid = grammar.match(text, now, skip) ?: grammar.match(withoutPoliteness(text), now, skip)
+        val usual = matchedAsSaid(text, now, skip)
+        // "תדליק שעון מעורר" is no lamp of the smart home.
+        val clock = usual != null && usual.call.id.startsWith("home_") && Plainer.isClock(usual.call.arguments["device"]?.toString().orEmpty())
+        if (usual != null && !clock) return usual
+        return Plainer.of(withoutPoliteness(text))?.let { matchedAsSaid(it, now, skip) }?.takeUnless { it.call.id.startsWith("home_") && clock } ?: usual
+    }
+
+    private fun matchedAsSaid(text: String, now: LocalDateTime, skip: Set<String>): Grammar.Match? {
+        val direct = grammar.match(text, now, skip)
+        // "תדליק את הפנס בבקשה": the "please" is no part of a name. Only what goes to another person keeps it.
+        val asSaid = if (direct != null && (direct.call.id in WORD_FOR_WORD || !THANKS.containsMatchIn(text))) direct else grammar.match(withoutPoliteness(text), now, skip) ?: direct
         // What goes to another person or into a text field stays exactly as it was said.
         if (asSaid != null && asSaid.call.id in WORD_FOR_WORD) return asSaid
         val plain = Slang.plain(Curses.withoutEmphasis(text))
@@ -207,12 +219,15 @@ class CommandEngine @Inject constructor() {
         private val CALENDAR = Regex("""\b(?:calendar|(?:meeting|event) (?:called|named))\b|יומן|לו"?ז""", RegexOption.IGNORE_CASE)
         private val EVENT = Regex("""\b(?:meeting|appointment|interview|lunch|dinner|event|checkup|check-up)\b|(?:^|\s)(?:פגישה|פגישת|ישיבה|ישיבת|תור|אירוע|ראיון)(?:\s|$)""", RegexOption.IGNORE_CASE)
         private val NOT_MEMORY = Regex("""\banswers\b|\bwho my\b|התשובות|מי ז""", RegexOption.IGNORE_CASE)
+        val THANKS = Regex("""[\s,.!?](?:please|thanks|thank you|בבקשה|תודה)[\s,.!?]*$""", RegexOption.IGNORE_CASE)
+        val SPEAKER = Regex("""^\s*(?:תנגן|תנגני|נגן|נגני) ב""")
+
         val PARKED = Regex("park|חני|חונה", RegexOption.IGNORE_CASE)
         val BIRTHDAY = Regex("my birthday|הולדת שלי", RegexOption.IGNORE_CASE)
 
         val POLITE_START = Regex(
             """^(?:(?:hey|hi|ok|okay|ultron|please|(?:can|could|would|will) you(?: please)?|i want you to|i need you to|go ahead and|just|""" +
-                """היי|הי|אוקיי|אולטרון|בבקשה|(?:אתה|את) (?:יכול|יכולה)|תוכל|תוכלי|אפשר|בוא|בואי|נא)(?=[\s,.!:-])[\s,.!:-]*|(?:אני רוצה|אני צריך|אני צריכה) ש)""",
+                """היי|הי|אוקיי|אולטרון|בבקשה|(?:אתה|את) (?:יכול|יכולה)|תוכל|תוכלי|אפשר|בוא|בואי|נא|אחי|אח שלי|גבר|תקשיב|תקשיבי|טוב|אז)(?=[\s,.!:-])[\s,.!:-]*|(?:אני רוצה|אני צריך|אני צריכה) ש(?!עון|יר|קט))""",
             RegexOption.IGNORE_CASE,
         )
         val POLITE_END = Regex(

@@ -121,6 +121,25 @@ class CommandEngineTest {
         check("טיימר לדקה ועשרים שניות", timer(80))
     }
 
+    @Test fun `Hebrew as people say it, from a friend's report`() {
+        fun alarm(time: String) = call("alarm_set", "time" to time)
+        check("תפעיל שעון מעורר", call("alarm_set"))
+        check("תדליק את השעון המעורר", call("alarm_set"))
+        check("תפעיל טיימר", call("timer_start"))
+        listOf("אתה יכול לשים לי שעון מעורר לשבע בבוקר", "אני צריך שעון מעורר לשבע בבוקר", "תעשה לי שעון מעורר לשבע בבוקר", "תעזור לי לשים שעון מעורר לשבע בבוקר", "אח שלי תדליק שעון מעורר לשבע בבוקר", "אני רוצה שעון מעורר לשבע בבוקר")
+            .forEach { check(it, alarm("2026-12-23T07:00")) }
+        check("תבטל את השעון מעורר", call("alarm_cancel"))
+        check("תדליק את הפנס בבקשה", call("flashlight_on"))
+        check("turn on the flashlight please", call("flashlight_on"))
+        check("אתה יכול לשלוח הודעה לדני שאני מאחר", call("message_send", "contact" to "דני", "message" to "אני מאחר"))
+        check("אתה מוכן להעיר אותי בשש", alarm("2026-12-23T06:00"))
+        check("wake me up at 2", alarm("2026-12-22T14:00"))
+        check("תשים שיר של עומר אדם", call("music_search", "query" to "עומר אדם"))
+        check("play Hey Jude by the Beatles", call("music_search", "query" to "Hey Jude", "artist" to "the Beatles"))
+        check("תעלה את המזגן בשתי מעלות", call("home_temperature_change", "device" to "המזגן", "degrees" to 2.0, "down" to false))
+        check("turn the AC down by 3 degrees", call("home_temperature_change", "device" to "AC", "degrees" to 3.0, "down" to true))
+    }
+
     @Test fun `understands times`() {
         fun alarm(time: String) = call("alarm_set", "time" to time)
         check("תעיר אותי בשבע", alarm("2026-12-23T07:00"))

@@ -83,6 +83,8 @@ he (תנקה|תנקי|נקה|נקי|תמחק|תמחקי|מחק|תסיר|תסיר
 he (תנקה|תנקי|נקה|נקי|תמחק|תמחקי|מחק|תסיר|תסירי|לנקות) [את] ההתראות (מ|של ){from:name}
 
 [message_send]
+he <tell> [הודעת|הודעה ב] (וואטסאפ|ווטסאפ|וואצאפ|ווצאפ) ל{contact:name} (שאומר|שאומרת|עם הטקסט) {message:text}
+->
 en (send|write) [a] [text] message to {contact:name} (saying|that says|that) {message:text}
 en (send|write) a text to {contact:name} (saying|that says|that) {message:text}
 en send {contact:name} a (text|message) {message:text}

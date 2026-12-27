@@ -3,6 +3,9 @@
 [timer_start]
 he טיימר (|ל|של |על ){seconds:duration} (ל|בשם |עבור ){name:text}
 ->
+en (set|start|create|make) (a|an|the|another|my|) timer
+he (תשים|תשימי|שים|שימי|תפעיל|תפעילי|הפעל|הפעילי|תגדיר|תגדירי|תתחיל|תתחילי|תדליק|תדליקי) [לי] [את ה]טיימר
+he טיימר
 en (set|start|put|create|make|run|give me) (a|the|my|another|) timer (for|to|of|on|) {seconds:duration}
 he (תשים|תשימי|שים|שימי|תפעיל|תפעילי|הפעל|הפעילי|תגדיר|תגדירי|תתחיל|תתחילי|התחל|התחילי|תעשה|תעשי|עשה|עשי|תוסיף|תוסיפי) [לי] [את ה]טיימר {seconds:duration}
 en (set|start|create|make|run|begin) (a|the|another|) timer for {seconds:duration}
@@ -65,6 +68,11 @@ he (תראה|תראי|הצג|הציגי|תפתח|תפתחי) [לי] [את] הט�
 he (מה מצב הטיימר|אילו טיימרים יש|איזה טיימרים יש|איזה טיימרים פועלים)
 
 [alarm_set]
+en (set|create|make|add|turn on|start) (an|my|a new|) alarm
+en (turn on|set) the alarm clock
+he (תשים|תשימי|שים|שימי|תכוון|תכווני|תקבע|תקבעי|תגדיר|תגדירי|תפעיל|תפעילי|הפעל|הפעילי|תדליק|תדליקי) [לי] (שעון מעורר|השכמה)
+he (תפעיל|תפעילי|הפעל|הפעילי|תדליק|תדליקי|הדלק|הדליקי) את השעון המעורר
+he שעון מעורר
 en (put|set) (a|an|the|my|) alarm (for|at|on|) {time:time}
 en i (need|have|want) to (wake up|get up) (at|by) {time:time}
 en alarm (for|at|) {time:time} {days:days}
@@ -91,8 +99,8 @@ he (תעיר|תעירי) אותי (ב|בשעה ){time:time} {days:days}
 en (cancel|delete|remove|turn off|disable) [the|my] alarm
 en (cancel|delete|remove|turn off|disable) [the|my] {time:when} alarm
 en (cancel|delete|remove|turn off|disable) [the|my] alarm (for|at) {time:when}
-he (תבטל|תבטלי|בטל|בטלי|תמחק|תמחקי|מחק|מחקי|תכבה|תכבי|כבה|כבי) [את] (השעון המעורר|ההשכמה|השעון|המעורר)
-he (תבטל|תבטלי|בטל|בטלי|תמחק|תמחקי|מחק|מחקי|תכבה|תכבי) [את] (השעון המעורר|ההשכמה|השעון) (של |ל|ב|של השעה ){time:when}
+he (תבטל|תבטלי|בטל|בטלי|תמחק|תמחקי|מחק|מחקי|תכבה|תכבי|כבה|כבי) [את] (השעון המעורר|השעון מעורר|שעון מעורר|ההשכמה|השעון|המעורר)
+he (תבטל|תבטלי|בטל|בטלי|תמחק|תמחקי|מחק|מחקי|תכבה|תכבי) [את] (השעון המעורר|השעון מעורר|ההשכמה|השעון) (של |ל|ב|של השעה ){time:when}
 
 [alarm_cancel_all]
 en (cancel|delete|remove|turn off|clear) (all|all the|all my) alarms

@@ -92,6 +92,16 @@ class PersonaTest {
     private val weather = ActionCall("weather", mapOf("day" to "today"))
     private val timer = ActionCall("timer_start", mapOf("seconds" to 300.0))
 
+    @Test fun `for what time, and for how long`() {
+        val alarm = ActionCall("alarm_set", emptyMap()); val open = ActionCall("timer_start", emptyMap())
+        fun time(said: String) = FollowUps.read(said, alarm, now)?.single()?.arguments?.get("time").toString().takeLast(5)
+        listOf("שבע", "בשבע", "7", "at 7", "seven", "בשבע בבוקר").forEach { assertEquals(it, "07:00", time(it)) }
+        assertEquals("19:00", time("בשבע בערב"))
+        listOf("10 minutes", "for 10 minutes", "עשר דקות", "לעשר דקות").forEach { assertEquals(it, 600.0, FollowUps.read(it, open, now)?.single()?.arguments?.get("seconds")) }
+        assertNull(FollowUps.read("what is the capital of France", alarm, now))
+        assertEquals(emptyList<ActionCall>(), FollowUps.read("cancel that", alarm, now))
+    }
+
     @Test fun `tomorrow continues the weather`() {
         listOf("and tomorrow?", "what about tomorrow?", "tomorrow").forEach { assertEquals(it, "tomorrow", FollowUps.read(it, weather, now)?.single()?.arguments?.get("day")) }
         listOf("ומחר?", "מה עם מחר?", "ומה לגבי מחר").forEach { assertEquals(it, "מחר", FollowUps.read(it, weather, now)?.single()?.arguments?.get("day")) }

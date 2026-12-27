@@ -38,6 +38,7 @@ he (תפתח|תפתחי|פתח|פתחי) מצלמת (וידאו|וידיאו)
 en [take] (a|) selfie
 en [take] (a|) selfie in {seconds:duration}
 he (סלפי|תצלם סלפי|תצלמי סלפי|צלם סלפי|צלמי סלפי|תעשה סלפי|תעשי סלפי)
+he (תצלם|תצלמי|צלם|צלמי) (אותי|אותנו)
 he (סלפי|תצלם סלפי|תצלמי סלפי|צלם סלפי|צלמי סלפי) (בעוד|עוד) {seconds:duration}
 -> mode=photo, side=back
 en take (a|) (photo|picture)

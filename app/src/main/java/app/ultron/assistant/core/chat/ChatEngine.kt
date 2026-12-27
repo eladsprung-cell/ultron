@@ -284,7 +284,8 @@ class ChatEngine @Inject constructor(
         listenJob = scope.launch {
             mutableState.update { it.copy(listening = true, heard = "", reply = if (followUp) it.reply else null, speechError = null, missingHearing = emptyList(), comingHearing = emptyList(), failed = false) }
             val current = settings.current()
-            val options = ListenOptions(current.speechLanguage, texts.screenLanguage, current.silenceSeconds, feed, waitSeconds = (if (game?.listens == true) maxOf(current.followUpSeconds, GAME_SECONDS) else current.followUpSeconds).takeIf { followUp })
+            val options = ListenOptions(current.speechLanguage, texts.screenLanguage, current.silenceSeconds, feed, waitSeconds = (if (game?.listens == true) maxOf(current.followUpSeconds, GAME_SECONDS) else current.followUpSeconds).takeIf { followUp }, mayAskAgain = confirmation == null && !followUp)
+            var again: Language? = null
             try {
                 app.ultron.assistant.core.speech.Whisper.begin()
                 ears.listen(options).collect { event ->
@@ -292,7 +293,7 @@ class ChatEngine @Inject constructor(
                         SpeechEvent.Ready -> if (feed != null) Speed.listeningStarted()
                         SpeechEvent.Cancelled -> stopRinging()
                         is SpeechEvent.Partial -> mutableState.update { it.copy(heard = event.text) }
-                        is SpeechEvent.Failed -> if (!followUp) mutableState.update { it.copy(speechError = event.error, missingHearing = if (models == null) emptyList() else event.missing) }
+                        is SpeechEvent.Failed -> if (event.next != null) again = event.next else if (!followUp) mutableState.update { it.copy(speechError = event.error, missingHearing = if (models == null) emptyList() else event.missing) }
                         is SpeechEvent.Final -> if (!followUp || !isGoodbye(event.text) && isForUltron(event.text)) {
                             if (feed != null) who?.listenTo(feed.heard())
                             whispered = current.whisperMode && withContext(kotlinx.coroutines.Dispatchers.Default) { app.ultron.assistant.core.speech.Whisper.end() }
@@ -303,6 +304,15 @@ class ChatEngine @Inject constructor(
             } finally {
                 feed?.close()
                 mutableState.update { it.copy(listening = false, heard = "") }
+            }
+            // The recognizer hears one language at a time, and this was probably the other one.
+            again?.let { next ->
+                val ask = SayAgain.inLanguage(next)
+                mutableState.update { it.copy(reply = ask) }
+                say(ask)
+                speaker.awaitQuiet()
+                delay(ECHO_MILLIS)
+                scope.launch { listen() }
             }
         }
     }
@@ -832,6 +842,7 @@ class ChatEngine @Inject constructor(
     private fun languageOf(text: String) = answersIn ?: spokenIn(text)
 
     companion object {
+        private val SayAgain = LocalizedText("לא הבנתי. אפשר לומר שוב, בעברית?", "I did not get that. Can you say it again, in English?")
         private const val HIDDEN = "•••"
         private val FOR_OTHERS = Regex("message|send|reply|sms|mail|dictat|note|translate|friend|type|write|post")
         private val DONT_ASK = Regex("""\b(?:don'?t|do not|stop) ask(?:ing)?\b|(?:אל תשאל|אל תשאלי|לא לשאול|תפסיק לשאול|תפסיקי לשאול)""", RegexOption.IGNORE_CASE)

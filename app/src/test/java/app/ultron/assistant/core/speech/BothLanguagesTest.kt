@@ -26,7 +26,8 @@ class BothLanguagesTest {
     private val microphone = object : Microphone {
         override fun sound() = flow { while (true) { emit(ShortArray(1_600)); emit(if (loud) voice else ShortArray(1_600)); delay(1) } }
     }
-    private val both = BothLanguages(testContext(), microphone, CommandEngine()).also { it.sdk = 36 }
+    private val both = BothLanguages(testContext(), microphone, CommandEngine()).also { it.sdk = 36; it.hebrewPhone = false }
+    private var mayAsk = true
     private val asked = mutableListOf<SpeechLanguage>()
 
     /** A recognizer that writes the same sound differently in each language. */
@@ -39,7 +40,7 @@ class BothLanguagesTest {
             emit(if (text == null) SpeechEvent.Failed(SpeechError.NOTHING_HEARD) else SpeechEvent.Final(text))
         }
     }
-    private fun listen(one: (ListenOptions) -> Flow<SpeechEvent>, feed: AudioFeed? = null) = runBlocking { both.listen(ListenOptions(SpeechLanguage.AUTO, Language.ENGLISH, 2, feed), one).toList() }
+    private fun listen(one: (ListenOptions) -> Flow<SpeechEvent>, feed: AudioFeed? = null) = runBlocking { both.listen(ListenOptions(SpeechLanguage.AUTO, Language.ENGLISH, 2, feed, mayAskAgain = mayAsk), one).toList() }
     private fun said(english: String?, hebrew: String?) = (listen(hears(english, hebrew)).single() as SpeechEvent.Final).text
 
     @Test fun `Hebrew on a phone with English screens, from the user's report`() {
@@ -73,7 +74,8 @@ class BothLanguagesTest {
     }
 
     @Test fun `a recognizer that takes no sound still works`() {
-        assertEquals(listOf(SpeechEvent.Final("masha")), listen(hears("masha", "מה השעה", refuse = true)))
+        // Twice, because once can be a slow moment.
+        repeat(2) { assertTrue(listen(hears("why is it so", "וואי איז", refuse = true)).single() is SpeechEvent.Final) }
         asked.clear()
         assertEquals(listOf(SpeechEvent.Final("hello")), listen({ options -> flow { asked += options.language; assertEquals(null, options.feed); emit(SpeechEvent.Final("hello")) } }))
         assertEquals(listOf(SpeechLanguage.AUTO), asked)
@@ -82,12 +84,56 @@ class BothLanguagesTest {
     @Test fun `a recognizer that never answers the second time does not hold up the answer for long`() {
         var times = 0
         val began = System.nanoTime()
-        assertEquals(listOf(SpeechEvent.Final("masha")), listen({ flow { if (times++ > 0) awaitCancellation(); delay(30); emit(SpeechEvent.Final("masha")) } }))
+        assertEquals(listOf(SpeechEvent.Failed(SpeechError.SAY_AGAIN, next = Language.HEBREW)), listen({ flow { if (times++ > 0) awaitCancellation(); delay(30); emit(SpeechEvent.Final("masha")) } }))
         assertTrue(System.nanoTime() - began < 8_000_000_000)
     }
 
     @Test fun `only a loud sound counts as speech`() {
         assertTrue(someoneSpoke(List(10) { if (it > 5) voice else ShortArray(1_600) }))
         assertFalse(someoneSpoke(List(10) { ShortArray(1_600) { 40 } }))
+    }
+
+    @Test fun `one hiccup does not switch Hebrew off, from a friend's report`() {
+        listen(hears("why is it so", "וואי איז", refuse = true))
+        assertEquals("תשים שעון מעורר לשבע", said("tasim shaon", "תשים שעון מעורר לשבע"))
+    }
+
+    @Test fun `without a second look he asks once to say it again, in the other language`() {
+        repeat(2) { listen(hears("why is it so", "וואי איז", refuse = true)) }
+        val alone = { options: ListenOptions -> flow { asked += options.language; emit(SpeechEvent.Final(if (options.fallback == Language.HEBREW) "תדליק את הפנס" else "tadlik at pan")) } }
+        assertEquals(listOf(SpeechEvent.Failed(SpeechError.SAY_AGAIN, next = Language.HEBREW)), listen(alone))
+        assertEquals(listOf(SpeechEvent.Final("תדליק את הפנס")), listen(alone))
+        assertEquals(listOf(SpeechEvent.Final("תדליק את הפנס")), listen(alone))
+    }
+
+    @Test fun `a name that he does not know is asked about only once`() {
+        repeat(2) { listen(hears("why is it so", "וואי איז", refuse = true)) }
+        val name = { _: ListenOptions -> flow<SpeechEvent> { emit(SpeechEvent.Final("Albert Einstein")) } }
+        mayAsk = false // It answers a question of Ultron's.
+        assertEquals(listOf(SpeechEvent.Final("Albert Einstein")), listen(name))
+        mayAsk = true
+        assertTrue(listen(name).single() is SpeechEvent.Failed)
+        assertEquals(listOf(SpeechEvent.Final("Albert Einstein")), listen(name))
+    }
+
+    @Test fun `a phone with Hebrew starts in Hebrew, also with English screens`() {
+        assertEquals(Language.ENGLISH, both.first(Language.ENGLISH))
+        both.hebrewPhone = true
+        assertEquals(Language.HEBREW, both.first(Language.ENGLISH))
+    }
+
+    @Test fun `only a real refusal opens the microphone`() {
+        fun after(error: Int, retried: Boolean = false, otherCode: Boolean = false) = afterError(error, ownSound = true, retried, otherCode)
+        listOf(android.speech.SpeechRecognizer.ERROR_NETWORK, android.speech.SpeechRecognizer.ERROR_SERVER, android.speech.SpeechRecognizer.ERROR_RECOGNIZER_BUSY).forEach { assertEquals(AfterError.RETRY, after(it)) }
+        assertEquals(AfterError.FAIL, after(android.speech.SpeechRecognizer.ERROR_NETWORK, retried = true))
+        assertEquals(AfterError.OTHER_CODE, after(android.speech.SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED, otherCode = true))
+        assertEquals(AfterError.MICROPHONE, after(android.speech.SpeechRecognizer.ERROR_AUDIO))
+        assertEquals(AfterError.FAIL, after(android.speech.SpeechRecognizer.ERROR_NO_MATCH))
+    }
+
+    @Test fun `a recognizer that failed gets the whole sound again`() {
+        val feed = AudioFeed(List(3) { shortArrayOf(it.toShort()) }).also { it.close() }
+        fun read() = runBlocking { feed.sound().toList().size }
+        assertEquals(3, read()); assertEquals(0, read()); feed.again(); assertEquals(3, read())
     }
 }
