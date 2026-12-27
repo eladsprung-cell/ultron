@@ -147,6 +147,10 @@ class CommandEngine @Inject constructor() {
     /** "Add a meeting with Dana tomorrow at 10" is for the calendar. Without the word calendar, only what is certainly an event. */
     private fun match(text: String, now: LocalDateTime, skip: Set<String>): Grammar.Match? {
         var found = matched(text, now, skip) ?: return null
+        // "תן לי שם לכלב" has the letter י after a ל. One letter is nobody's name.
+        // "Message Dani about the movie" asks for words that Ultron cannot write by himself.
+        val to = found.call.arguments["contact"]?.toString().orEmpty().trim()
+        if (found.call.id == "message_send" && (to.length == 1 || "message" !in found.call.arguments && ABOUT.containsMatchIn(to))) return matched(text, now, skip + "message_send")
         // "תנגן בסלון" is a speaker at home, when there is one with that name. Otherwise it is asked for the next meaning.
         if (found.call.id == "music_search" && SPEAKER.containsMatchIn(text)) matched(text, now, skip + "music_search")?.takeIf { it.call.id == "home_play" }?.let { found = it }
         // "מה זה אומר serendipity" asks for a meaning and teaches nothing.
@@ -209,7 +213,7 @@ class CommandEngine @Inject constructor() {
         val WORD_FOR_WORD = setOf("contact_save", "message_send", "message_invite", "friend_send", "message_reply", "voice_note_send", "email_write", "screen_type", "say_text", "translate", "share_text", "send_text", "spell_word", "web_search", "youtube_search", "day_plan", "name_say", "note_add", "app_search", "music_search", "own_app_play", "own_app_search", "calendar_add")
         private val NEXT = Regex("""(?:next|go on|the next one|הבא|הבאה|הלאה|תמשיך|תמשיכי)[.!]?""", RegexOption.IGNORE_CASE)
         private val YEARLY = Regex("birthday|anniversary|the date of|התאריך של|יום ה?הולדת|יום ה?(?:שנה|נישואים|נישואין)", RegexOption.IGNORE_CASE)
-        val FILES = listOf("tones", "page", "everyday", "moment", "evening", "day", "phone", "sound", "time", "general", "shabbat", "drive", "switches", "mind", "lists", "messages", "control", "saved", "helper", "teach", "transit", "games", "info", "home", "offline", "routines", "handy", "ownapps", "friends", "know", "notes", "chats", "later", "ask")
+        val FILES = listOf("tones", "page", "everyday", "moment", "evening", "day", "phone", "sound", "time", "general", "shabbat", "drive", "switches", "mind", "lists", "messages", "control", "saved", "helper", "teach", "transit", "games", "wonder", "info", "home", "offline", "routines", "handy", "ownapps", "friends", "know", "notes", "chats", "later", "ask")
 
         /** Between two commands: "and", "then", a comma, or a Hebrew ו at the start of a word. */
         val JOINT = Regex("""\s*(?:,|;|\.)\s+(?:and |then |and then |ואז |אחר כך )?|\s+(?:and then|and|then|ואז|ואחר כך)\s+|\s+ו(?=[א-ת]{3})""", RegexOption.IGNORE_CASE)
@@ -221,6 +225,7 @@ class CommandEngine @Inject constructor() {
         private val CALENDAR = Regex("""\b(?:calendar|(?:meeting|event) (?:called|named))\b|יומן|לו"?ז""", RegexOption.IGNORE_CASE)
         private val EVENT = Regex("""\b(?:meeting|appointment|interview|lunch|dinner|event|checkup|check-up)\b|(?:^|\s)(?:פגישה|פגישת|ישיבה|ישיבת|תור|אירוע|ראיון)(?:\s|$)""", RegexOption.IGNORE_CASE)
         private val NOT_MEMORY = Regex("""\banswers\b|\bwho my\b|התשובות|מי ז""", RegexOption.IGNORE_CASE)
+        val ABOUT = Regex("""\s(?:about|regarding|על|בקשר ל|לגבי)(?!\p{L})""", RegexOption.IGNORE_CASE)
         val THANKS = Regex("""[\s,.!?](?:please|thanks|thank you|בבקשה|תודה)[\s,.!?]*$""", RegexOption.IGNORE_CASE)
         val SPEAKER = Regex("""^\s*(?:תנגן|תנגני|נגן|נגני) ב""")
 

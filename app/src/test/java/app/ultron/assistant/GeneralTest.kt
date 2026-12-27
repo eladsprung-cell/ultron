@@ -793,12 +793,12 @@ class GeneralTest {
     @Test fun `a general question is asked once, and its answer is there without internet`() {
         var asked = 0
         fakeBrain.script = { asked++; emit(app.ultron.assistant.core.brain.BrainEvent.Answering(false)); emit(app.ultron.assistant.core.brain.BrainEvent.Text("Shakespeare.")) }
-        type("Who wrote Hamlet"); type("Who wrote Hamlet"); assertEquals("off", 2, asked)
+        type("Who wrote Moby Dick"); type("Who wrote Moby Dick"); assertEquals("off", 2, asked)
         runBlocking { settings.update { it.copy(keepAnswers = true) } }
-        type("Who wrote Hamlet"); assertEquals(3, asked)
-        type("Who wrote Hamlet?").let { assertTrue(it, "Shakespeare." in it) }; assertEquals("from the phone", 3, asked)
+        type("Who wrote Moby Dick"); assertEquals(3, asked)
+        type("Who wrote Moby Dick?").let { assertTrue(it, "Shakespeare." in it) }; assertEquals("from the phone", 3, asked)
         type("what is the weather on the moon like today"); type("what is the weather on the moon like today"); assertTrue("never saved", asked >= 3)
-        type("forget the saved answers"); val before = asked; type("Who wrote Hamlet"); assertEquals(before + 1, asked)
+        type("forget the saved answers"); val before = asked; type("Who wrote Moby Dick"); assertEquals(before + 1, asked)
     }
 
     @Test fun `a clash is said before anything is added, and the other event is never moved`() {

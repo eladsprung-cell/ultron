@@ -46,6 +46,14 @@ object Countries {
         "NA" -> LocalizedText("אמריקה הצפונית", "North America"); "SA" -> LocalizedText("אמריקה הדרומית", "South America"); else -> LocalizedText("אוקיאניה", "Oceania")
     }
 
+    fun continentCode(said: String): String? = when (plain(said)) {
+        "europe", "אירופה" -> "EU"; "asia", "אסיה" -> "AS"; "africa", "אפריקה" -> "AF"; "north america", "אמריקה הצפונית", "צפון אמריקה" -> "NA"
+        "south america", "אמריקה הדרומית", "דרום אמריקה" -> "SA"; "oceania", "אוקיאניה" -> "OC"; else -> null
+    }
+
+    /** The flag as a picture character, made of the two letters of the country. */
+    fun flag(country: Country): String = country.code.map { String(Character.toChars(0x1F1E6 + (it - 'A'))) }.joinToString("")
+
     /** Where one word would be only half of the answer. */
     fun capitalNote(country: Country): LocalizedText? = when (country.code) {
         "ZA" -> LocalizedText("שם הממשלה. הפרלמנט בקייפטאון, ובית המשפט העליון לערעורים בבלומפונטיין.", "The government sits there. Parliament is in Cape Town, and the Supreme Court of Appeal in Bloemfontein.")

@@ -38,7 +38,7 @@ class KnowActions @Inject constructor(private val now: Now, private val treats: 
     override val actions: List<UltronAction> = listOf(
         action(
             "country_fact", "מידע על מדינה", "The capital, currency, main languages, continent or dialing code of a country, without internet",
-            text("place", "מדינה", "The country"), text("what", "מה", "One of: capital, currency, language, continent, dialing"),
+            text("place", "מדינה", "The country"), text("what", "מה", "One of: capital, currency, language, continent, dialing, flag"),
         ) {
             val country = Countries.find(it.text("place")) ?: return@action unknown(it.text("place"))
             val name = country.name
@@ -49,6 +49,7 @@ class KnowActions @Inject constructor(private val now: Now, private val treats: 
                 "currency" -> Countries.currency(country).let { money -> done("${name.hebrew}: ${money.hebrew} (${country.currency}).", "${name.english}: ${money.english} (${country.currency}).") }
                 "language" -> Countries.languages(country)?.let { said -> done("השפות העיקריות ב${name.hebrew}: ${said.hebrew}.", "Main languages in ${name.english}: ${said.english}.") } ?: unknown(name.hebrew)
                 "continent" -> Countries.continent(country).let { place -> done("${name.hebrew} נמצאת ב${place.hebrew}.", "${name.english} is in ${place.english}.") }
+                "flag" -> ActionResult.Done(LocalizedText("הדגל של ${name.hebrew}: ${Countries.flag(country)}", "The flag of ${name.english}: ${Countries.flag(country)}"))
                 "dialing" -> done("הקידומת של ${name.hebrew} היא +${country.dialing}.", "The dialing code of ${name.english} is +${country.dialing}.")
                 else -> unknown(it.text("place"))
             }
@@ -126,7 +127,7 @@ class KnowActions @Inject constructor(private val now: Now, private val treats: 
         action("riddle_tell", "חידה", "Asks a riddle") { treats.riddle().question.let { asked -> done("${asked.hebrew}\nכדי לשמוע את הפתרון, אומרים \"מה התשובה\".", "${asked.english}\nTo hear the answer, say \"what is the answer\".") } },
         action("riddle_answer", "פתרון החידה", "Tells the answer of the last riddle") { treats.solve()?.let { ActionResult.Done(it.answer) } ?: ActionResult.NotUnderstood(LocalizedText("אין חידה פתוחה. אפשר לבקש \"תן לי חידה\".", "There is no open riddle. You can ask \"give me a riddle\".")) },
         action("kind_word", "מילה טובה", "Says something kind, or something that helps to get going", text("what", "מה", "compliment or push", required = false)) { ActionResult.Done(if (it.textOrNull("what") == "push") treats.push() else treats.kindWord()) },
-        action("small_talk", "ברכות ודיבור קטן", "Answers a greeting, a thank you or a small question about Ultron", text("what", "מה", "hello, how, thanks, morning, evening, night, bye, love, age, maker, sorry, never_mind, bored or sing")) {
+        action("small_talk", "ברכות ודיבור קטן", "Answers a greeting, a thank you or a small question about Ultron", text("what", "מה", "hello, how, thanks, morning, evening, night, bye, love, age, maker, sorry, never_mind, bored, sing, praise, insult, birthday, my_birthday, holiday, shabbat, week, new_year, appetite, bless, hungry, tired, awake, relax or here")) {
             when (it.text("what")) {
                 "hello" -> listOf(LocalizedText("שלום. במה אפשר לעזור?", "Hello. What can I do for you?"), LocalizedText("היי. אני כאן.", "Hi. I am here.")).random().let { said -> ActionResult.Done(said) }
                 "how" -> listOf(LocalizedText("הכול פועל כמו שצריך. מה איתך?", "All systems are running. How about you?"), LocalizedText("מצוין, תודה. במה אפשר לעזור?", "Very well, thank you. What can I do for you?")).random().let { said -> ActionResult.Done(said) }
@@ -141,6 +142,21 @@ class KnowActions @Inject constructor(private val now: Now, private val treats: 
                 "never_mind" -> done("בסדר.", "All right.")
                 "bored" -> done("אפשר לבקש ממני בדיחה, חידה, עובדה מעניינת או משחק.", "You can ask me for a joke, a riddle, an interesting fact or a game.")
                 "sing" -> done("אני לא יודע לשיר, אבל אני יכול לנגן שיר: \"תנגן\" ושם השיר.", "I cannot sing, but I can play a song: say \"play\" and its name.")
+                "praise" -> listOf(LocalizedText("תודה, נעים לשמוע.", "Thank you, that is good to hear."), LocalizedText("תודה. אני משתדל.", "Thank you. I do my best.")).random().let { said -> ActionResult.Done(said) }
+                "insult" -> done("אפשר לומר לי מה לא עבד, ואנסה שוב.", "Tell me what went wrong and I will try again.")
+                "birthday" -> done("תודה! יום הולדת שמח גם למי שחוגג היום.", "Thank you! And happy birthday to whoever is celebrating today.")
+                "my_birthday" -> done("מזל טוב! שתהיה שנה טובה ומלאה בדברים טובים.", "Happy birthday! May it be a wonderful year.")
+                "holiday" -> done("חג שמח!", "Happy holiday!")
+                "shabbat" -> done("שבת שלום!", "Shabbat shalom!")
+                "week" -> done("שבוע טוב!", "Have a good week!")
+                "new_year" -> done("שנה טובה!", "Happy new year!")
+                "appetite" -> done("בתיאבון!", "Enjoy your meal!")
+                "bless" -> done("תודה, אבל אני לא מתקרר.", "Thank you, but I do not catch colds.")
+                "hungry" -> treats.pick("meal")!!.let { meal -> done("רעיון לאוכל: ${meal.hebrew}", "An idea for food: ${meal.english}") }
+                "tired" -> done("אולי כדאי לנוח קצת. אפשר לומר \"תעיר אותי בעוד 20 דקות\".", "Maybe rest a little. You can say \"wake me up in 20 minutes\".")
+                "awake" -> done("כדאי להניח את הטלפון ולהחשיך את החדר. אפשר גם לומר לי \"תרגיל נשימה\".", "Put the phone away and make the room dark. You can also say \"breathing exercise\".")
+                "relax" -> done("ננשום יחד. לשאוף לאט, ארבע שניות. להחזיק ארבע שניות. לנשוף לאט, שש שניות. לחזור על זה חמש פעמים.", "Let us breathe together. Breathe in slowly for four seconds. Hold for four seconds. Breathe out slowly for six seconds. Do it five times.")
+                "here" -> done("כן, אני שומע.", "Yes, I can hear you.")
                 "sorry" -> done("הכול בסדר.", "No problem at all.")
                 else -> ActionResult.NotUnderstood(LocalizedText("לא הבנתי.", "I did not understand."))
             }

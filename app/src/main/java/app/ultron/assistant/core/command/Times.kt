@@ -129,6 +129,13 @@ private fun relative(words: List<String>): Long? = when (words[0]) {
     else -> if (words.last() == "now" && words.getOrNull(words.size - 2) == "from") parseDuration(words.dropLast(2)) else null
 }
 
+/** Days with the same date every year, as month and day. */
+private val FIXED_DAYS: Map<List<String>, Pair<Int, Int>> = mapOf(
+    "christmas" to (12 to 25), "christmas day" to (12 to 25), "christmas eve" to (12 to 24), "new years eve" to (12 to 31), "new years day" to (1 to 1), "new years" to (1 to 1), "new year" to (1 to 1),
+    "halloween" to (10 to 31), "valentines day" to (2 to 14), "april fools" to (4 to 1), "april fools day" to (4 to 1),
+    "חג המולד" to (12 to 25), "סילבסטר" to (12 to 31), "הסילבסטר" to (12 to 31), "האלווין" to (10 to 31), "ולנטיין" to (2 to 14), "ולנטיינס" to (2 to 14), "ולנטיינס דיי" to (2 to 14), "אחד באפריל" to (4 to 1),
+).mapKeys { it.key.split(' ') }
+
 private fun date(words: List<String>, position: Int, now: LocalDateTime): Pair<LocalDate, Int>? {
     fun build(day: Int?, month: Int?, year: Int? = null): LocalDate? {
         if (day == null || month == null) return null
@@ -139,6 +146,7 @@ private fun date(words: List<String>, position: Int, now: LocalDateTime): Pair<L
     }
     /** "May 14 1948". */
     fun yearAt(at: Int): Int? = words.getOrNull(at)?.takeIf { it.length == 4 }?.toIntOrNull()?.takeIf { it in 1800..2199 }
+    FIXED_DAYS.at(words, position)?.let { (day, used) -> build(day.second, day.first)?.let { return it to used } }
     val word = words[position]
     Regex("""(\d{1,2})[/.](\d{1,2})(?:[/.](\d{2,4}))?""").matchEntire(word)?.destructured?.let { (day, month, year) ->
         build(day.toInt(), month.toInt(), year.toIntOrNull()?.let { if (it < 100) 2000 + it else it })?.let { return it to 1 }
@@ -221,6 +229,10 @@ fun parseDays(words: List<String>): List<DayOfWeek>? {
     val text = words.joinToString(" ")
     return when (text) {
         "every day", "daily", "כל יום", "יומי" -> DayOfWeek.entries
+        "every day except saturday", "every day but saturday", "every day except shabbat", "כל יום חוץ משבת", "כל יום חוץ מיום שבת" -> DayOfWeek.entries - DayOfWeek.SATURDAY
+        "every day except friday and saturday", "every day except the weekend", "כל יום חוץ משישי שבת", "כל יום חוץ משישי ושבת", "כל יום חוץ מסוף שבוע" -> WORK_WEEK
+        "every day except sunday", "every day but sunday", "כל יום חוץ מראשון", "כל יום חוץ מיום ראשון" -> DayOfWeek.entries - DayOfWeek.SUNDAY
+        "every day except friday", "every day but friday", "כל יום חוץ משישי", "כל יום חוץ מיום שישי" -> DayOfWeek.entries - DayOfWeek.FRIDAY
         "every morning", "every evening", "every night", "כל בוקר", "כל ערב", "כל לילה" -> DayOfWeek.entries
         "weekdays", "on weekdays", "every weekday" -> WORK_WEEK_EN
         "בימי חול", "ימי חול", "בימים א עד ה", "ימים א עד ה", "בימי השבוע" -> WORK_WEEK

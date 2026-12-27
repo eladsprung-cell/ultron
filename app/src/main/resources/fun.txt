@@ -77,3 +77,97 @@ push | Done is better than perfect. | עדיף גמור ממושלם.
 push | You have come through every hard day so far. | כל הימים הקשים עד היום כבר מאחוריך.
 push | The best time to start was yesterday. The second best is now. | הזמן הכי טוב להתחיל היה אתמול. השני הכי טוב הוא עכשיו.
 push | Pick the hardest thing, do it first, and the rest of the day is easy. | כדאי להתחיל בדבר הכי קשה, ואחריו כל היום קל.
+# Sayings, tongue twisters and small questions. Those with both languages: English and then Hebrew.
+proverb he | לא דוחים למחר מה שאפשר לעשות היום.
+proverb he | אם אין אני לי, מי לי? (הלל הזקן)
+proverb he | טובים השניים מן האחד. (קהלת)
+proverb he | איזהו עשיר? השמח בחלקו. (פרקי אבות)
+proverb he | סוף מעשה במחשבה תחילה.
+proverb he | החיים והמוות ביד הלשון. (משלי)
+proverb he | לא הביישן למד, ולא הקפדן מלמד. (פרקי אבות)
+proverb he | אל תסתכל בקנקן אלא במה שיש בו. (פרקי אבות)
+proverb he | מים שקטים חודרים עמוק.
+proverb he | כל ההתחלות קשות.
+proverb he | איזהו חכם? הלומד מכל אדם. (פרקי אבות)
+proverb he | התפוח לא נופל רחוק מהעץ.
+proverb en | Better late than never.
+proverb en | Actions speak louder than words.
+proverb en | A stitch in time saves nine.
+proverb en | Every cloud has a silver lining.
+proverb en | Many hands make light work.
+proverb en | You cannot judge a book by its cover.
+proverb en | Where there is a will, there is a way.
+proverb en | Two heads are better than one.
+proverb en | The early bird catches the worm.
+proverb en | Rome was not built in a day.
+proverb en | Practice makes perfect.
+proverb en | Still waters run deep.
+twister he | שרה שרה שיר שמח, שיר שמח שרה שרה.
+twister he | גנן גידל דגן בגן, דגן גדול גדל בגן.
+twister he | אישה נעלה נעלה נעלה, נעלה את הדלת בפני בעלה.
+twister he | שישה שישים ישישים שישבו על שישים כיסאות.
+twister he | צב צהוב צבע צלחת צהובה בצבע צהוב.
+twister en | She sells seashells by the seashore.
+twister en | Peter Piper picked a peck of pickled peppers.
+twister en | How much wood would a woodchuck chuck, if a woodchuck could chuck wood?
+twister en | Red lorry, yellow lorry, red lorry, yellow lorry.
+twister en | Six slippery snails slid slowly seaward.
+rather | Would you rather fly or be invisible? | מה עדיף: לעוף או להיות רואה ואינו נראה?
+rather | Would you rather live by the sea or in the mountains? | מה עדיף: לגור ליד הים או בהרים?
+rather | Would you rather never eat sweets again or never eat anything salty? | מה עדיף: בלי מתוקים לתמיד או בלי מלוחים לתמיד?
+rather | Would you rather travel to the past or to the future? | מה עדיף: לנסוע לעבר או לעתיד?
+rather | Would you rather talk to animals or speak every language? | מה עדיף: לדבר עם חיות או לדעת את כל השפות?
+rather | Would you rather have a week without a phone or a week without music? | מה עדיף: שבוע בלי טלפון או שבוע בלי מוזיקה?
+rather | Would you rather always be ten minutes late or an hour early? | מה עדיף: תמיד לאחר בעשר דקות או תמיד להקדים בשעה?
+rather | Would you rather have summer all year or winter all year? | מה עדיף: קיץ כל השנה או חורף כל השנה?
+rather | Would you rather be the best at sport or the best at music? | מה עדיף: להצטיין בספורט או במוזיקה?
+rather | Would you rather explore space or the deep sea? | מה עדיף: לחקור את החלל או את מעמקי הים?
+ask | What made you smile today? | מה העלה לך חיוך היום?
+ask | If you could learn one thing in a minute, what would it be? | לו אפשר היה ללמוד דבר אחד בדקה, מה זה היה?
+ask | Which place in the world would you like to see first? | איזה מקום בעולם היית רוצה לראות קודם?
+ask | What is the best advice you ever got? | מה העצה הכי טובה שקיבלת?
+ask | Which song could you hear a hundred times? | איזה שיר אפשר לשמוע מאה פעם?
+ask | What would you do with one more hour every day? | מה היה קורה עם עוד שעה בכל יום?
+ask | Who would you like to have dinner with? | עם מי היה כיף לאכול ארוחת ערב?
+ask | What are you proud of this week? | במה יש לך גאווה מהשבוע הזה?
+meal | Shakshuka with fresh bread. | שקשוקה עם לחם טרי.
+meal | Pasta with tomato sauce. | פסטה ברוטב עגבניות.
+meal | A big salad with an egg. | סלט גדול עם ביצה.
+meal | Rice with vegetables. | אורז עם ירקות.
+meal | An omelette and a salad. | חביתה וסלט.
+meal | Lentil soup. | מרק עדשים.
+meal | Hummus with pita and vegetables. | חומוס עם פיתה וירקות.
+meal | Oven-baked potatoes with a dip. | תפוחי אדמה בתנור עם מטבל.
+meal | A toasted sandwich with cheese. | טוסט עם גבינה.
+meal | Couscous with vegetable soup. | קוסקוס עם מרק ירקות.
+meal | Stir-fried noodles. | אטריות מוקפצות.
+meal | Home-made pizza. | פיצה ביתית.
+todo | A twenty-minute walk outside. | הליכה של עשרים דקות בחוץ.
+todo | Call someone you have not talked to for a while. | לדבר עם מישהו שמזמן לא דיברתם.
+todo | Tidy one drawer. Only one. | לסדר מגירה אחת. רק אחת.
+todo | Read ten pages of a book. | לקרוא עשרה עמודים בספר.
+todo | Draw something, even badly. | לצייר משהו, גם אם יוצא עקום.
+todo | Cook something new. | לבשל משהו חדש.
+todo | Delete old pictures from the phone. | למחוק תמונות ישנות מהטלפון.
+todo | Play trivia with me. Say "let's play trivia". | לשחק איתי טריוויה. אומרים "בוא נשחק טריוויה".
+todo | Learn five words in a new language. | ללמוד חמש מילים בשפה חדשה.
+todo | Watch the sunset. Ask me when it is. | לראות את השקיעה. אפשר לשאול אותי מתי היא.
+pet | Shadow | צל
+pet | Luna | לונה
+pet | Coffee | קפה
+pet | Rocket | רקטה
+pet | Biscuit | עוגייה
+pet | Pixel | פיקסל
+pet | Lucky | לאקי
+pet | Olive | זית
+pet | Pepper | פלפל
+pet | Cookie | קוקי
+magic | Yes. | כן.
+magic | No. | לא.
+magic | It looks good. | זה נראה טוב.
+magic | Better not. | עדיף שלא.
+magic | Definitely. | בהחלט.
+magic | Not today. | לא היום.
+magic | Ask again later. | כדאי לשאול שוב אחר כך.
+magic | I doubt it. | אני בספק.
+magic | Go for it. | קדימה.

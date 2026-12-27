@@ -89,6 +89,10 @@ en (pick|choose|think of|give me|say) a [random] number
 he (תבחר|תבחרי|תגיד|תגידי|תן לי|תני לי|תגריל|תגרילי) מספר [אקראי]
 
 [pick_one]
+en (choose|pick) (someone|somebody|one|one person) (from|of|out of) {options:text}
+en who (goes|starts|is) first {options:text}
+he (תבחר|תבחרי|בחר|בחרי|תגריל|תגרילי) [לי] (מישהו|מישהי|אחד|אחת|שם) (מתוך |מבין |מ){options:text}
+he מי (מתחיל|מתחילה|ראשון) {options:text}
 en (choose|pick|decide) between {options:text}
 en (choose|decide|pick) for me [between] {options:text}
 he (תבחר|תבחרי|בחר|בחרי|תחליט|תחליטי|החלט|החליטי) בשבילי [בין] {options:text}
@@ -127,9 +131,10 @@ he <say> [לי] מה השעה ב{city:text}
 he בעוד כמה ימים {date:when}
 en how many days (until|till|to|before|left until) {date:when}
 en (count|count the) days (until|till|to) {date:when}
-en how (long|far) (is it|is it until|until) {date:when}
+en how (long|far) is it until {date:when}
+en how far (is|is it to) {date:when}
 he כמה ימים (נשארו|נשאר|יש|נותרו) [עד] {date:when}
-he כמה ימים (עד|ל){date:when}
+he כמה ימים (עד |ל){date:when}
 he [תספור|תספרי] עוד כמה (ימים|זמן) [זה] {date:when}
 
 [date_after]
@@ -138,6 +143,15 @@ en (whats|what is|what will be) the date tomorrow
 en what (day|date) is it tomorrow
 en what date is tomorrow
 he (מה התאריך מחר|איזה תאריך מחר|איזה יום מחר|מה התאריך של מחר)
+-> days=-1
+en (whats|what is|what was) (the date yesterday|yesterdays date)
+en what day was [it] yesterday
+he (מה היה התאריך|מה התאריך|איזה תאריך היה|איזה יום היה) אתמול
+-> days=1
+en (whats|what is|what will be) (the date tomorrow|tomorrows date)
+he (מה|מה יהיה) התאריך (מחר|של מחר)
+-> days=2
+he (מה|מה יהיה) התאריך (מחרתיים|של מחרתיים)
 ->
 en what (date|day) (is|will it be) in {days:number} days
 en what (date|day) is {days:number} days from (now|today)
@@ -151,6 +165,10 @@ en what day is it tomorrow
 he איזה יום [יהיה] מחרתיים
 
 [weekday_of]
+en when is {date:when}
+en what day is {date:when}
+he מתי (יוצא|חל|יוצא השנה|חל השנה) {date:when}
+he מתי {date:when}
 en (what|which) day of the week is {date:when}
 en (what|which) weekday is {date:when}
 en (what|which) day is {date:when}
@@ -450,6 +468,7 @@ he איפה כל האפליקציות
 [screen_read]
 en read [me] (what is|whats) on (my|the) screen [aloud|out loud]
 ->
+he (תקרא|תקראי) [לי] [את] (המסך|מה שעל המסך|מה שכתוב על המסך)
 en read this (page|article|text) [aloud|out loud|to me]
 he (תקריא|תקריאי|הקרא|הקריאי) [לי] את (הכתבה|העמוד|הטקסט) [הזה|הזאת]
 en read (the screen|this screen|whats on the screen|what is on the screen) [aloud|out loud|to me]
@@ -634,6 +653,8 @@ he (תשתמש|תשתמשי) ב(גוגל מפות|גוגל מפס|google maps) �
 en update ultron
 he (תעדכן|תעדכני) את (עצמך|אולטרון)
 ->
+he (תבדוק|תבדקי|בדוק|בדקי) (עדכונים|אם יש עדכון חדש)
+he (תעדכן|תעדכני) את (עצמך|האפליקציה|אולטרון)
 en (check for|is there|are there) (an update|updates|a new version|any updates) [of ultron|for ultron|to ultron]
 en update yourself
 he (יש|האם יש) (גרסה חדשה|עדכון|עדכון חדש) [של אולטרון|לאולטרון]
@@ -641,6 +662,8 @@ he (תבדוק|תבדקי|בדוק|בדקי) אם יש (גרסה חדשה|עדכ
 he (תתעדכן|תתעדכני)
 
 [app_version]
+he (מה|איזו|איזה) (גרסת האפליקציה|גרסה יש לי|גרסת אולטרון|הגרסה)
+en (whats|what is|which) the [app] version
 en (what|which) version (are you|is this|do you have|of ultron is this)
 en (whats|what is) your version
 he (איזו|איזה|מה) (גרסה אתה|גרסה את|הגרסה שלך|גרסה זאת|גרסה זו)
@@ -781,6 +804,11 @@ he (תנגן|תנגני|נגן|נגני|תשמיע|תשמיעי) [את] השיר
 he (תחזור|תחזרי|חזור|חזרי) לתחילת (השיר|הסרטון|הפרק)
 
 [music_seek]
+en skip {seconds:duration}
+he (תריץ|תריצי|הרץ|הריצי|תקפוץ|תקפצי|קפוץ|קפצי) קדימה {seconds:duration}
+-> back=true
+he (תריץ|תריצי|הרץ|הריצי|תקפוץ|תקפצי|קפוץ|קפצי) אחורה {seconds:duration}
+->
 -> seconds=30
 en (skip|jump|go|fast) (forward|ahead)
 he (תקפוץ|תקפצי|קפוץ|קפצי|תריץ|תריצי|הרץ|הריצי) קדימה
@@ -879,3 +907,14 @@ he (תענה|תעני|תדבר|תדברי|ענה|דבר) [לי|אליי|איתי
 # After the smart home: "תנגן בסלון" is a speaker there.
 [music_search]
 he (תנגן|תנגני|נגן|נגני|תשמיע|תשמיעי) [לי] [את] {query:text}
+
+[memory_remember]
+-> text=*
+en my name is {_who:text}
+he (קוראים לי|השם שלי הוא|שמי) {_who:text}
+
+[memory_list]
+-> query=קוראים השם שמי
+he (איך קוראים לי|מה השם שלי|מה שמי)
+-> query=name
+en (whats|what is) my name

@@ -181,3 +181,5 @@ email_write | תשלח מייל לדנה שאני מאחר | Send an email to Da
 home_brightness | תשים את האור בסלון על 50 אחוז | Set the living room lights to 50 percent
 days_between | כמה ימים יש בין 1 במאי ל-15 ביוני | How many days are between May 1 and June 15
 star_sign | מה המזל של 5 במאי | What zodiac sign is May 5
+time_left | כמה זמן עד 6 בערב | How long until 6 pm
+age_exact | בן כמה אני אם נולדתי ב-3 במאי 2010 | How old am I if I was born on May 3 2010

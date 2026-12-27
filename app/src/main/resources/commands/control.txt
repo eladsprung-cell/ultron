@@ -41,6 +41,8 @@ he (תסכם|תסכמי|סכם|סכמי|לסכם) [לי] [את] (מה יש על 
 he מה (יש|כתוב|רואים) (על המסך|במסך)
 
 [youtube_search]
+he (תראה|תראי) לי (סרטון|סרטונים) (של|על) {query:text}
+en show me (videos|a video) (of|about) {query:text}
 en search [for] {query:text} on youtube
 en search youtube for {query:text}
 en search [on|in] youtube {query:text}
@@ -93,6 +95,10 @@ he איפה יש {place:text} (פתוח|פתוחה|קרוב אליי|קרובה 
 he איפה (ה|יש ){place:text} (הכי קרוב|הכי קרובה|הקרוב|הקרובה) [אליי]
 ->
 en (find|search for|look for|search|show me) {place:text} (on|in) (google maps|maps|the map)
+en {place:text} (nearby|near me|around me|around here)
+en (where is|wheres|find) the (nearest|closest) {place:text}
+he {place:text} (קרוב|קרובה|קרובים|קרובות|בסביבה|לידי|בקרבת מקום)
+he איפה (יש|) {place:text} (הקרוב|הקרובה|הכי קרוב|הכי קרובה) [אליי|אלי]
 en (find|show me|where are the nearest|where is the nearest) {place:text} (nearby|near me|around me|around here)
 he <find> [לי] [את] {place:text} (במפה|במפות|בגוגל מפות|במפות גוגל)
 he <find> [לי] {place:text} (בסביבה|קרוב|קרובה|קרובים|באזור)

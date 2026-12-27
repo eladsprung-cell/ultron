@@ -241,6 +241,8 @@ class Grammar(phrases: List<Phrase>) {
                 .filter { first.startsWith(it.prefix) && first.length > it.prefix.length }
             for ((_, same) in slots.groupBy { Triple(it.prefix, it.name, it.type) }) {
                 val slot = same.first()
+                // "ארוחת ערב ביום שישי": this evening is part of the name, not of the time.
+                if (slot.type == SlotType.WHEN && tokens.getOrNull(position - 1)?.word in MEAL) continue
                 val next = same.mapTo(LinkedHashSet()) { it.next }
                 for (end in position + 1..tokens.size) {
                     val words = listOf(first.drop(slot.prefix.length)) + tokens.subList(position + 1, end).map { it.word }
@@ -263,5 +265,6 @@ class Grammar(phrases: List<Phrase>) {
 
     private companion object {
         const val MAX_WORDS = 40
+        val MEAL = setOf("ארוחת", "ארוחות")
     }
 }

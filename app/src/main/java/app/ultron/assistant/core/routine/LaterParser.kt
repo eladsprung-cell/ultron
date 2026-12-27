@@ -28,7 +28,7 @@ object LaterParser {
     /** "Set the volume at half", "tap on the last one". */
     private val NO_CLOCK = Regex("^(?:at|on|in) (?:a )?(?:half|(?:(?:the|this|that)(?: \\w+)?|last|next|other|\\w+(?:st|nd|rd|th)) one)$", RegexOption.IGNORE_CASE)
 
-    fun isTimed(id: String) = TIMED.containsMatchIn(id)
+    fun isTimed(id: String) = TIMED.containsMatchIn(id) || id == "time_from_now"
 
     fun read(said: String, now: LocalDateTime, understand: (String) -> List<ActionCall>): SaidLater? {
         val text = said.trim().trimEnd('.', '!')

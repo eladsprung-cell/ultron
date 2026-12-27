@@ -57,6 +57,8 @@ internal object WakeHours {
     /** A day in the sentence. Without one, "move the meeting to 11" keeps the day of the meeting. */
     private val DAY = Regex("""\b(?:today|tonight|tomorrow|next|week|(?:sun|mon|tues|wednes|thurs|fri|satur)day|january|february|march|april|may|june|july|august|september|october|november|december)\b|\bin (?:a|an|\d+)\b|\d[/.-]\d|היום|הערב|הלילה|מחר|יום|שבוע|בעוד|עוד|(?:ינואר|פברואר|מרץ|אפריל|מאי|יוני|יולי|אוגוסט|ספטמבר|אוקטובר|נובמבר|דצמבר)""", RegexOption.IGNORE_CASE)
 
+    private val DINNER = Regex("""\bdinner\b|ארוחת ערב""", RegexOption.IGNORE_CASE)
+
     /** Nobody has a meeting at five in the morning, or moves an alarm to the evening without saying so. */
     private fun one(found: Grammar.Match, text: String): Grammar.Match {
         val call = found.call
@@ -68,7 +70,7 @@ internal object WakeHours {
         val right = when {
             certain -> time.hour
             call.id == "alarm_change" -> if (hour in 4..11) hour else time.hour
-            hour in 1..6 -> hour + CLOCK
+            hour in 1..6 || DINNER.containsMatchIn(text) -> hour + CLOCK
             // The hour alone was said, so its half of the day only came from the clock now.
             call.id == "calendar_move" && !DAY.containsMatchIn(said) -> if (hour == 0) CLOCK else hour
             else -> time.hour

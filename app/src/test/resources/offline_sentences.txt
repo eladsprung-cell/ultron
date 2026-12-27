@@ -86,3 +86,36 @@ date_after: איזה יום מחר
 discount_price: what is 20% off 150 | 100 שקל פחות 20 אחוז
 tip_amount: what's a 15% tip on 80
 storage_status: כמה מקום פנוי יש לי
+time_from_now: what time will it be in 3 hours | מה תהיה השעה בעוד 3 שעות
+time_left: how long until 6 pm | כמה זמן עד שש | how many weeks until july 1 | כמה שבועות עד 1 ביולי | how many minutes until midnight
+time_between: how many hours between 9 am and 5 pm | כמה שעות יש בין 9 ל-17
+time_difference: what is the time difference between Israel and New York | מה הפרש השעות בין ישראל לניו יורק
+age_exact: how old am I if I was born on May 3 2010 | בן כמה אני אם נולדתי ב-3 במאי 2010
+date_part: what month is it | what year is it | איזה חודש עכשיו | איזו עונה עכשיו
+date_after: what was the date yesterday | איזה יום היה אתמול | מה התאריך מחר
+days_until: how many days until christmas | כמה ימים עד סילבסטר
+average_of: what is the average of 5 7 and 9 | מה הממוצע של 5 7 ו-9
+prime_check: is 97 a prime number | האם 97 ראשוני
+factorial_of: 5 factorial | כמה זה 5 עצרת
+fraction_of: what is a third of 90 | כמה זה רבע מ-200 | כמה זה חצי מ-37
+percent_is: what percent is 20 of 80 | כמה אחוז זה 20 מתוך 80
+vat: how much is 100 plus vat | כמה זה 250 ועוד מע"מ | 100 שקל בלי מעמ
+unit_convert: 5 feet 10 in cm | how tall is 6 feet in cm
+word_play: what is the gematria of שלום | גימטריה של אהבה | איך אומרים שלום במורס | how do you say sos in morse code | reverse the word hello | כמה אותיות יש במילה אולטרון
+opposite_of: what is the opposite of hot | מה ההפך של חם
+animal_sound: what sound does a cow make | איזה קול עושה פרה
+fun_pick: tell me a proverb | תן לי פתגם | give me a tongue twister | would you rather | תשאל אותי שאלה | what should I eat | מה לבשל היום | תן לי שם לכלב | כן או לא
+color_pick: pick a color | תבחר צבע
+team_split: split us into 2 teams Dan Mia Tom Noa | תחלק אותנו לשתי קבוצות דני נועה רון מאיה
+country_list: which countries are in South America | כמה מדינות יש בעולם | תן לי מדינה באפריקה
+country_fact: where is France | איפה נמצאת צרפת | flag of brazil | מה הדגל של יפן
+count_aloud: count to 10 | תספור לאחור מ-5
+alphabet_say: say the alphabet | תגיד את האלף בית
+phone_check: is bluetooth on | is the flashlight on | הבלוטוס דלוק | מה הבהירות
+game_start: quiz me on capitals | תבחן אותי בלוח הכפל | guess the number | משחק ניחוש מספר
+small_talk: good job | כל הכבוד | שבת שלום | happy birthday | אני רעב | תרגיל נשימה | are you there
+alarm_set: wake me up at 7 every day except saturday | שעון מעורר לשש ורבע בבוקר כל יום חוץ משבת
+timer_add: תוסיף 5 דקות
+timer_start: טיימר לביצים 8 דקות | nap for 20 minutes | start a pomodoro
+music_next: תעבור שיר
+memory_remember: my name is Dan | קוראים לי דן

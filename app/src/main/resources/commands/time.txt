@@ -2,6 +2,17 @@
 
 [timer_start]
 he טיימר (|ל|של |על ){seconds:duration} (ל|בשם |עבור ){name:text}
+-> name=nap
+en (i want to|im going to|let me|) (nap|take a nap) for {seconds:duration}
+-> name=תנומה
+he (אני הולך|אני הולכת|אני רוצה|) (לנמנם|לתפוס תנומה|לישון תנומה) (|של |ל){seconds:duration}
+->
+he טיימר ל{name:text} {seconds:duration}
+-> seconds=1500
+en (start|begin|set) [a] pomodoro [timer]
+en pomodoro
+he פומודורו
+he (תתחיל|תתחילי|תפעיל|תפעילי|תשים|תשימי) [לי] פומודורו
 ->
 en (set|start|create|make) (a|an|the|another|my|) timer
 he (תשים|תשימי|שים|שימי|תפעיל|תפעילי|הפעל|הפעילי|תגדיר|תגדירי|תתחיל|תתחילי|תדליק|תדליקי) [לי] [את ה]טיימר
@@ -47,6 +58,8 @@ he (תמשיך|תמשיכי|המשך|המשיכי|תחדש|תחדשי|חדש|ח�
 he (תמשיך|תמשיכי|המשך|המשיכי) [את] (הטיימר|טיימר) (של |ל){name:name}
 
 [timer_add]
+he (תוסיף|תוסיפי|הוסף|הוסיפי) [עוד] {seconds:duration}
+en add [another] {seconds:duration}
 en add {seconds:duration} to [the|my] timer
 en (extend|lengthen) [the|my] timer by {seconds:duration}
 en add {seconds:duration} to [the|my] {name:name} timer
@@ -73,6 +86,7 @@ en (turn on|set) the alarm clock
 he (תשים|תשימי|שים|שימי|תכוון|תכווני|תקבע|תקבעי|תגדיר|תגדירי|תפעיל|תפעילי|הפעל|הפעילי|תדליק|תדליקי) [לי] (שעון מעורר|השכמה)
 he (תפעיל|תפעילי|הפעל|הפעילי|תדליק|תדליקי|הדלק|הדליקי) את השעון המעורר
 he שעון מעורר
+he (שעון מעורר|השכמה) (|ל|ב|לשעה |בשעה ){time:time} {days:days}
 en (put|set) (a|an|the|my|) alarm (for|at|on|) {time:time}
 en i (need|have|want) to (wake up|get up) (at|by) {time:time}
 en alarm (for|at|) {time:time} {days:days}
@@ -107,6 +121,10 @@ en (cancel|delete|remove|turn off|clear) (all|all the|all my) alarms
 he (תבטל|תבטלי|בטל|בטלי|תמחק|תמחקי|מחק|מחקי|תכבה|תכבי) את כל (השעונים המעוררים|השעונים|ההשכמות|המעוררים)
 
 [alarm_list]
+en is my alarm (set|on)
+en is there an alarm [set] [for tomorrow]
+he (יש|יש לי|האם יש) (שעון מעורר|השכמה|שעון) (למחר|מחר|למחר בבוקר|פעיל|מופעל)
+he השעון המעורר (דלוק|פעיל|מופעל|מכוון)
 en what alarms do i have [set]
 he (אילו|איזה) שעונים יש [לי]
 en (show|show me|list|what are|open|check) [the|my] alarms

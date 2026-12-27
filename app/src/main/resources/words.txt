@@ -1,0 +1,81 @@
+# opp = opposites, English twice and then Hebrew. snd = the sound of an animal: English name, sound, Hebrew name, sound.
+opp | hot | cold | חם | קר
+opp | big | small | גדול | קטן
+opp | tall | short | גבוה | נמוך
+opp | long | short | ארוך | קצר
+opp | fast | slow | מהיר | איטי
+opp | happy | sad | שמח | עצוב
+opp | good | bad | טוב | רע
+opp | new | old | חדש | ישן
+opp | young | old | צעיר | זקן
+opp | light | dark | מואר | חשוך
+opp | light | heavy | קל | כבד
+opp | easy | hard | פשוט | מסובך
+opp | open | closed | פתוח | סגור
+opp | up | down | למעלה | למטה
+opp | in | out | בפנים | בחוץ
+opp | right | left | ימין | שמאל
+opp | day | night | יום | לילה
+opp | rich | poor | עשיר | עני
+opp | strong | weak | חזק | חלש
+opp | full | empty | מלא | ריק
+opp | clean | dirty | נקי | מלוכלך
+opp | wet | dry | רטוב | יבש
+opp | loud | quiet | רועש | שקט
+opp | beautiful | ugly | יפה | מכוער
+opp | brave | cowardly | אמיץ | פחדן
+opp | early | late | מוקדם | מאוחר
+opp | first | last | ראשון | אחרון
+opp | true | false | נכון | לא נכון
+opp | truth | lie | אמת | שקר
+opp | love | hate | אהבה | שנאה
+opp | war | peace | מלחמה | שלום
+opp | win | lose | לנצח | להפסיד
+opp | buy | sell | לקנות | למכור
+opp | begin | end | התחלה | סוף
+opp | start | stop | להתחיל | לעצור
+opp | laugh | cry | לצחוק | לבכות
+opp | near | far | קרוב | רחוק
+opp | wide | narrow | רחב | צר
+opp | thick | thin | עבה | דק
+opp | deep | shallow | עמוק | רדוד
+opp | sweet | bitter | מתוק | מר
+opp | soft | hard | רך | קשה
+opp | smooth | rough | חלק | מחוספס
+opp | cheap | expensive | זול | יקר
+opp | safe | dangerous | בטוח | מסוכן
+opp | always | never | תמיד | אף פעם
+opp | everything | nothing | הכל | כלום
+opp | everyone | no one | כולם | אף אחד
+opp | alive | dead | חי | מת
+opp | friend | enemy | חבר | אויב
+opp | smart | stupid | חכם | טיפש
+opp | polite | rude | מנומס | גס
+opp | lazy | hard-working | עצלן | חרוץ
+opp | north | south | צפון | דרום
+opp | east | west | מזרח | מערב
+opp | summer | winter | קיץ | חורף
+opp | black | white | שחור | לבן
+opp | question | answer | שאלה | תשובה
+opp | success | failure | הצלחה | כישלון
+opp | remember | forget | לזכור | לשכוח
+snd | cow | Moo! | פרה | מוּ!
+snd | dog | Woof! | כלב | הב הב!
+snd | cat | Meow! | חתול | מיאו!
+snd | sheep | Baa! | כבשה | מֶה!
+snd | duck | Quack! | ברווז | גע גע!
+snd | rooster | Cock-a-doodle-doo! | תרנגול | קוקוריקו!
+snd | chicken | Cluck cluck! | תרנגולת | קרקור: קו קו קו!
+snd | horse | Neigh! | סוס | היהיהי!
+snd | donkey | Hee-haw! | חמור | אי-אה!
+snd | pig | Oink! | חזיר | אוינק!
+snd | frog | Ribbit! | צפרדע | קווה קווה!
+snd | lion | Roar! | אריה | רְרְר!
+snd | bee | Buzz! | דבורה | זזזז!
+snd | snake | Hiss! | נחש | סססס!
+snd | owl | Hoo hoo! | ינשוף | הוּ הוּ!
+snd | bird | Tweet tweet! | ציפור | ציף ציף!
+snd | mouse | Squeak! | עכבר | צִיק צִיק!
+snd | wolf | Awoo! | זאב | אאוּוּ!
+snd | goat | Meh! | עז | מֶה!
+snd | crow | Caw! | עורב | קרע קרע!

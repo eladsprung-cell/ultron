@@ -950,6 +950,10 @@
     <string name="games_players">שחקנים</string>
     <string name="games_players_note">שמות עם פסיקים ביניהם. ריק פירושו שחקן אחד.</string>
     <string name="game_trivia">טריוויה</string>
+    <string name="game_math">חידון חשבון</string>
+    <string name="game_capitals">חידון ערי בירה</string>
+    <string name="game_number">ניחוש מספר</string>
+    <string name="game_guess">הניחוש שלך</string>
     <string name="game_dare">אמת או חובה</string>
     <string name="game_twenty">20 שאלות</string>
     <string name="game_i_think">20 שאלות: אולטרון חושב על משהו</string>

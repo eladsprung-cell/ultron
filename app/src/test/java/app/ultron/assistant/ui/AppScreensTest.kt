@@ -747,7 +747,7 @@ class AppScreensTest {
     }
 
     @Test fun `every phrase has a real action, and every action has phrases`() {
-        val memory = setOf("memory_remember", "memory_list", "memory_forget")
+        val memory = setOf("memory_forget")
         assertEquals(commands.phrases.map { it.action }.toSet(), registry.definitions.map { it.id }.toSet() - memory - "cannot_do" - "if_then_create" - "later_add" - "promise_remind" - "did_you_mean" - "message_schedule")
     }
 
