@@ -138,3 +138,13 @@ phone_switch: תפעיל וייפיי
 fun_fact: תפתיע אותי | teach me something
 general_fact: speed of light | כמה גבוה מגדל אייפל
 memory_list: where did i put my keys | איפה שמתי את המפתחות
+calculate: 12 squared | כמה זה 3 בריבוע
+unit_convert: קילו וחצי בגרמים | 5 ק"מ במיילים
+reminder_set: תזכיר לי כל יום ראשון להוציא זבל | remind me in half an hour | תזכיר לי עוד חצי שעה
+open_app: כנס לפייסבוק
+number_work: round 3.7 | תעגל 3.7 | gcd of 12 and 18 | what is XIV | מה זה 0.75 בשבר | sin of 30
+unit_convert: כמה גרם זה קילו
+game_start: בוא נשחק איש תלוי | hangman
+country_fact: currency of japan | language of brazil
+pick_one: מי מתחיל | who goes first
+days_since: כמה ימים עברו מאז 1 בינואר | how many days since january 1

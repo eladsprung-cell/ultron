@@ -250,6 +250,8 @@ class Grammar(phrases: List<Phrase>) {
                     // A message goes out as it was written: "are you coming?" keeps its question mark, and an emoji stays.
                     val stop = if (end == tokens.size && slot.name == "message") maxOf(tokens[end - 1].end, text.trimEnd(' ', '.', '"', '”').length) else tokens[end - 1].end
                     val original = text.substring(from, stop).trimStart('-', ' ', '־')
+                    // "כל יום ראשון" is every Sunday, and not every day at a time called Sunday.
+                    if (slot.type == SlotType.TIME && "days" in values && namesWeekday(words)) continue
                     val value = slot.type.read(words, original, now) ?: continue
                     visit(
                         next, end, values + (slot.name to value), exact,

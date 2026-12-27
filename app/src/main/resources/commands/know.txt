@@ -2,6 +2,12 @@
 let give = (תגיד|תגידי|ספר|ספרי|תספר|תספרי|תן|תני|יש לך)
 
 [country_fact]
+-> what=currency
+en [the] currency (of|in) {place:text}
+he (המטבע|הכסף) של {place:text}
+-> what=language
+en [the] (language|official language) (of|in) {place:text}
+he (השפה|השפה הרשמית) (של |ב){place:text}
 -> what=continent
 en where is {place:text}
 en is {place:text} in (europe|asia|africa|north america|south america)
@@ -157,6 +163,8 @@ en how many people (are there|are|live) (in the world|on earth)
 en (whats|what is) the world population
 he כמה (אנשים|בני אדם) (יש|חיים) בעולם
 -> what=tallest_mountain
+en how (high|tall) is [mount] everest
+he (מה הגובה של|מה גובה|כמה גבוה) (האוורסט|הר האוורסט|אוורסט)
 en (whats|what is|which is) the (tallest|highest) mountain [in the world|on earth]
 he (מה|מהו|איזה) ההר (הכי גבוה|הגבוה ביותר|הגבוה) [בעולם]
 -> what=deepest_ocean
@@ -338,6 +346,8 @@ he (בן|בת) כמה (מי שנולד|מי שנולדה|מישהו שנולד|�
 he מי שנולד ב{year:number} בן כמה [הוא]
 
 [star_sign]
+he (איזה מזל אני|מה המזל שלי) אם נולדתי ב{date:when}
+en what (sign|star sign|zodiac sign) am i if i was born on {date:when}
 en (what|which) (zodiac sign|star sign|sign) is {date:when}
 en (whats|what is) the (zodiac sign|star sign|sign) (of|for) {date:when}
 he מה המזל של {date:when}
@@ -388,6 +398,9 @@ en (whats|what is) the (number of|number for|phone number of) eran
 he מה (המספר|הטלפון|מספר הטלפון) של ערן מוקד
 
 [joke_tell]
+en [tell me] [a] (dad joke|bad joke)
+en (knock knock|make me laugh)
+he [ספר לי|תספר לי|תספרי לי] (בדיחת קרש|בדיחת אבא|בדיחה גרועה)
 en joke
 he בדיחה
 en (tell|give) me [a|another] [good|funny|new] joke
@@ -429,6 +442,9 @@ he (תגיד|תגידי|תגלה|תגלי) [לי] [את] (התשובה|הפתר�
 he (אני מוותר|אני מוותרת|מוותרים)
 
 [kind_word]
+-> what=compliment
+en (tell me something nice|say something nice)
+he (תגיד|תגידי) לי (משהו יפה|משהו נחמד|מחמאה)
 -> what=compliment
 en (give me|say) (a compliment|something nice|something kind)
 en compliment me
@@ -558,6 +574,8 @@ he מי (יצר|בנה|תכנת|המציא|עשה) אותך
 en (sorry|im sorry)
 he (סליחה|מצטער|מצטערת|אני מצטער|אני מצטערת)
 -> what=never_mind
+en (shut up|be quiet|hush|stop talking|cancel)
+he (שקט|שתוק|תשתוק|תשתקי|תהיה בשקט|תהיי בשקט|תפסיק לדבר|תפסיקי לדבר|די)
 en (never mind|nevermind)
 he (לא משנה|עזוב|עזבי|תבטל|תבטלי|לא חשוב)
 -> what=sing

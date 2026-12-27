@@ -35,6 +35,7 @@ calendar_find | מתי הפגישה עם הרופא | When is the meeting with t
 calendar_move | תזיז את הפגישה עם הרופא למחר ב-17:00 | Move the meeting with the doctor to tomorrow at 5 pm
 calendar_rename | שנה את השם של הפגישה ערב סרט לערב משחקים | Rename the meeting movie night to game night
 jewish_day | האם מחר יש חג | Is tomorrow a Jewish holiday
+days_since | כמה ימים עברו מאז 1 במאי | How many days since May 1
 days_until | כמה ימים נשארו עד 1 במאי | How many days until May 1
 weekday_of | באיזה יום יוצא 1 במאי | What day of the week is May 1
 date_keep | יום השנה שלנו הוא 1 במאי | My wedding anniversary is on May 1

@@ -1,6 +1,10 @@
 # Silence until a meeting ends, a screen that stays on, an earlier topic, fixing a text, declining with a message.
 
 [silence_until]
+en (do not disturb|dnd|silence|be quiet) (for|) {seconds:duration}
+en (do not disturb|dnd) until {time:when}
+he [תפעיל|תפעילי] (אל תפריע|נא לא להפריע) (ל|במשך |למשך ){seconds:duration}
+he [תפעיל|תפעילי] (אל תפריע|נא לא להפריע) עד [שעה|השעה] {time:when}
 en (dont|do not) disturb me for {seconds:duration}
 en (dont|do not) disturb me until {time:when}
 he (אל תפריע|אל תפריעי) לי {seconds:duration}

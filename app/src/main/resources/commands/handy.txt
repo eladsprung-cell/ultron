@@ -82,6 +82,7 @@ he (תטיל|תטילי|הטל|הטילי|תזרוק|תזרקי|זרוק|זרק�
 he (תטיל|תטילי|הטל|הטילי|תזרוק|תזרקי|זרוק|זרקי) [לי] {dice:number} קוביות
 
 [random_number]
+he (תגיד|תגידי) [לי] מספר (בין |מ){from:number} (ל|עד |ועד ){to:number}
 -> from=1
 en random number (up to|to) {to:number}
 en (pick|choose|give me|say) a [random] number up to {to:number}
@@ -99,6 +100,11 @@ en (pick|choose|think of|give me|say) a [random] number
 he (תבחר|תבחרי|תגיד|תגידי|תן לי|תני לי|תגריל|תגרילי) מספר [אקראי]
 
 [pick_one]
+-> options=השחקן הראשון או השחקן השני
+he (מי מתחיל|מי ראשון|מי מתחילה)
+-> options=the first player or the second player
+en (who goes first|who starts)
+->
 en (choose|pick) (someone|somebody|one|one person) (from|of|out of) {options:text}
 en who (goes|starts|is) first {options:text}
 he (תבחר|תבחרי|בחר|בחרי|תגריל|תגרילי) [לי] (מישהו|מישהי|אחד|אחת|שם) (מתוך |מבין |מ){options:text}
@@ -150,12 +156,20 @@ he כמה ימים (נשארו|נשאר|יש|נותרו) [עד] {date:when}
 he כמה ימים (עד |ל){date:when}
 he [תספור|תספרי] עוד כמה (ימים|זמן) [זה] {date:when}
 
+[days_since]
+en how many days [have passed|passed|has it been] since {date:when}
+en how long [has it been] since {date:when}
+he כמה (ימים|זמן) (עברו|עבר|חלפו|חלף) (מאז |מ){date:when}
+
 [date_after]
 -> days=1
 en (whats|what is|what will be) the date tomorrow
 en what (day|date) is it tomorrow
 en what date is tomorrow
 he (מה התאריך מחר|איזה תאריך מחר|איזה יום מחר|מה התאריך של מחר)
+-> past=true
+en what (date|day) was [it] {days:number} days ago
+he (מה היה התאריך|איזה תאריך היה|איזה יום היה) לפני {days:number} ימים
 -> days=-1
 en (whats|what is|what was) (the date yesterday|yesterdays date)
 en what day was [it] yesterday
@@ -508,6 +522,7 @@ he איפה כל האפליקציות
 [screen_read]
 en read [me] (what is|whats) on (my|the) screen [aloud|out loud]
 ->
+he (תקרא|תקראי) לי [את] (מה שכתוב|מה שכתוב פה|מה שכתוב כאן|מה כתוב פה)
 he (תקרא|תקראי) [לי] [את] (המסך|מה שעל המסך|מה שכתוב על המסך)
 en read this (page|article|text) [aloud|out loud|to me]
 he (תקריא|תקריאי|הקרא|הקריאי) [לי] את (הכתבה|העמוד|הטקסט) [הזה|הזאת]

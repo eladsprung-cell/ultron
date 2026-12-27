@@ -10,6 +10,14 @@ import java.util.Locale
 object WrittenNumbers {
     private val ROMAN = listOf(1000 to "M", 900 to "CM", 500 to "D", 400 to "CD", 100 to "C", 90 to "XC", 50 to "L", 40 to "XL", 10 to "X", 9 to "IX", 5 to "V", 4 to "IV", 1 to "I")
     /** Null outside 1 to 3999, where there is no usual way to write it. */
+    /** 14 for "XIV". Null for what is not written the usual way, such as "IIII", or is no number at all. */
+    fun fromRoman(text: String): Long? {
+        val digits = text.trim().uppercase().map { mapOf('I' to 1L, 'V' to 5L, 'X' to 10L, 'L' to 50L, 'C' to 100L, 'D' to 500L, 'M' to 1000L)[it] ?: return null }
+        if (digits.isEmpty()) return null
+        val value = digits.indices.sumOf { i -> if (digits.drop(i + 1).firstOrNull()?.let { it > digits[i] } == true) -digits[i] else digits[i] }
+        return value.takeIf { roman(it) == text.trim().uppercase() }
+    }
+
     fun roman(number: Long): String? {
         if (number !in 1..3999) return null
         var left = number.toInt()

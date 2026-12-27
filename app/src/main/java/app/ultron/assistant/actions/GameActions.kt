@@ -28,14 +28,14 @@ class GameActions @Inject constructor(
 ) : ActionGroup {
     override val actions: List<UltronAction> = listOf(
         action(
-            "game_start", "התחלת משחק", "Starts a game that Ultron hosts: trivia, a math quiz, a capitals quiz, an English words quiz, an opposites quiz, guess the number, truth or dare, or 20 questions",
-            text("game", "משחק: trivia, math, capitals, english, opposites, number, truth_or_dare, i_think, you_think", "One of: trivia, math, capitals, english, opposites, number (guess a number), truth_or_dare, i_think (Ultron thinks of something), you_think (Ultron guesses)"),
+            "game_start", "התחלת משחק", "Starts a game that Ultron hosts: trivia, a math quiz, a capitals quiz, an English words quiz, an opposites quiz, guess the number, the hidden word, truth or dare, or 20 questions",
+            text("game", "משחק: trivia, math, capitals, english, opposites, number, word, truth_or_dare, i_think, you_think", "One of: trivia, math, capitals, english, opposites, number (guess a number), word (guess a hidden word by letters, like hangman), truth_or_dare, i_think (Ultron thinks of something), you_think (Ultron guesses)"),
             text("players", "שמות השחקנים", "Names of the players, with commas", required = false),
             text("level", "רמה: family, friends, spicy", "Only for truth or dare: family, friends or spicy", required = false),
             number("questions", "כמה שאלות לכל שחקן", "Trivia questions for each player, 1 to 20", required = false),
             prepare = prepare@{ arguments ->
                 if (!settings.current().games) return@prepare rejected("המשחקים כבויים: הגדרות > תוספות חכמות.", "Games are off: Settings > Smart extras.")
-                if (kind(arguments.text("game")) == null) return@prepare Preparation.NotUnderstood(LocalizedText("אני מנחה טריוויה, חידון חשבון, חידון ערי בירה, חידון אנגלית, חידון הפכים, ניחוש מספר, אמת או חובה ו-20 שאלות.", "I host trivia, a math quiz, a capitals quiz, an English words quiz, an opposites quiz, guess the number, truth or dare, and 20 questions."))
+                if (kind(arguments.text("game")) == null) return@prepare Preparation.NotUnderstood(LocalizedText("אני מנחה טריוויה, חידון חשבון, חידון ערי בירה, חידון אנגלית, חידון הפכים, ניחוש מספר, המילה הנסתרת, אמת או חובה ו-20 שאלות.", "I host trivia, a math quiz, a capitals quiz, an English words quiz, an opposites quiz, guess the number, the hidden word, truth or dare, and 20 questions."))
                 val level = arguments.textOrNull("level")
                 if (level != null && level(level) == null) return@prepare Preparation.NotUnderstood(LocalizedText("הרמות הן משפחה, חברים ונועז.", "The levels are family, friends and spicy."))
                 if (gate.kids && level != null && level(level) != Level.FAMILY) rejected("במצב ילדים יש רק רמת משפחה.", "In Kids Mode there is only the Family level.") else Preparation.Ready(arguments.values)
@@ -64,6 +64,7 @@ class GameActions @Inject constructor(
             "number", "מספר" -> GameKind.NUMBER
             "truth_or_dare", "אמת_או_חובה" -> GameKind.TRUTH_OR_DARE
             "i_think", "20_questions", "twenty_questions", "20_שאלות" -> GameKind.I_THINK
+            "word", "hangman", "hidden_word", "איש_תלוי", "מילה" -> GameKind.WORD
             "you_think" -> GameKind.YOU_THINK
             else -> null
         }

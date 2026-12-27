@@ -92,6 +92,9 @@ he (תנקה|תנקי|נקה|נקי|תמחק|תמחקי|מחק|תסיר|תסיר
 he (תנקה|תנקי|נקה|נקי|תמחק|תמחקי|מחק|תסיר|תסירי|לנקות) [את] ההתראות (מ|של ){from:name}
 
 [message_send]
+-> app=whatsapp
+en (send|write) [a] (whatsapp|whatsapp message) to {contact:name}
+->
 en (send|write) {contact:name} a [text] message (saying|that says|that) {message:text}
 en (text|message|write to) {contact:name}
 -> app=whatsapp

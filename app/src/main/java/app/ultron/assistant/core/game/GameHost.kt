@@ -29,6 +29,8 @@ enum class GameKind(val title: LocalizedText) {
     OPPOSITES(LocalizedText("חידון הפכים", "Opposites quiz")),
     /** A number from 1 to 100, with "higher" and "lower". */
     NUMBER(LocalizedText("ניחוש מספר", "Guess the number")),
+    /** A hidden word, one letter at a time. */
+    WORD(LocalizedText("המילה הנסתרת", "The hidden word")),
     /** Ultron thinks of something and the players ask. */
     I_THINK(LocalizedText("20 שאלות: אולטרון חושב על משהו", "20 Questions: Ultron thinks of something")),
     /** A player thinks of something and Ultron asks. */
@@ -77,6 +79,8 @@ class GameHost internal constructor(private val seen: Seen, private val random: 
     private var asking: Trait? = null
     private var guess: Thing? = null
     private var hidden = 0
+    private var word: LocalizedText? = null
+    private val letters = LinkedHashSet<Char>()
     private val known = LinkedHashMap<String, Double>()
     private val ruledOut = mutableSetOf<Thing>()
 
@@ -84,8 +88,8 @@ class GameHost internal constructor(private val seen: Seen, private val random: 
         val players = names.distinct().take(MOST_PLAYERS).ifEmpty { listOf("") }.map(::Player)
         heardAt = clock()
         trivia = null; card = null; secret = null; asking = null; guess = null; question = null
-        known.clear(); ruledOut.clear()
-        val questions = if (kind.quiz) each.coerceIn(1, 20) * players.size else 20
+        known.clear(); ruledOut.clear(); letters.clear()
+        val questions = if (kind.quiz) each.coerceIn(1, 20) * players.size else if (kind == GameKind.WORD) MOST_MISSES else 20
         mutable.value = GameState(kind, level, players, questions = questions, last = kind.title)
         val opening = when (kind) {
             GameKind.TRIVIA -> {
@@ -102,6 +106,11 @@ class GameHost internal constructor(private val seen: Seen, private val random: 
                 hidden = random.nextInt(1, 101)
                 t("חשבתי על מספר מ-1 עד 100. מה הניחוש?", "I am thinking of a number from 1 to 100. What is your guess?")
             }
+            GameKind.WORD -> {
+                val new = hiddenWords().random(random).also { word = it }
+                t("חשבתי על מילה. אומרים אות, או את כל המילה, ומותר לטעות עד ${MOST_MISSES - 1} פעמים.", "I am thinking of a word. Say a letter, or the whole word. You may be wrong ${MOST_MISSES - 1} times.") +
+                    t("${letterCount(new.hebrew)} אותיות: ${masked(new.hebrew)}", "${letterCount(new.english)} letters: ${masked(new.english)}")
+            }
             GameKind.TRUTH_OR_DARE -> t("משחקים אמת או חובה, ברמת ${level.title.hebrew}. תמיד מותר לומר \"דלג\".", "Let's play truth or dare, level ${level.title.english}. You can always say \"skip\".") + truthOrDare()
             GameKind.I_THINK -> {
                 secret = GameData.things.random(random)
@@ -117,6 +126,7 @@ class GameHost internal constructor(private val seen: Seen, private val random: 
         val told = when (now.kind) {
             GameKind.TRIVIA, GameKind.MATH, GameKind.CAPITALS, GameKind.ENGLISH, GameKind.OPPOSITES -> scores(now)
             GameKind.NUMBER -> t("המספר היה $hidden.", "The number was $hidden.")
+            GameKind.WORD -> word?.let { t("המילה הייתה ${it.hebrew}.", "The word was ${it.english}.") }
             GameKind.I_THINK -> secret?.let { t("זה היה ${it.name.hebrew}.", "It was: ${it.name.english}.") }
             else -> null
         }
@@ -137,6 +147,7 @@ class GameHost internal constructor(private val seen: Seen, private val random: 
             SCORE.containsMatchIn(said) -> if (now.kind.quiz) scores(now) else t("במשחק הזה אין ניקוד.", "There is no score in this game.")
             AGAIN.matches(said) -> question ?: now.last
             now.kind == GameKind.NUMBER -> number(said, now, isCommand)
+            now.kind == GameKind.WORD -> letter(said, now, isCommand)
             now.kind.quiz -> trivia(said, now, mood, isCommand)
             now.kind == GameKind.TRUTH_OR_DARE -> truthOrDare(said, now)
             now.kind == GameKind.I_THINK -> answer(said, now, mood, isCommand)
@@ -212,6 +223,38 @@ class GameHost internal constructor(private val seen: Seen, private val random: 
         if (guess == hidden) { end(); return if (asked == 1) t("נכון, בניחוש הראשון!", "Correct, with the first guess!") else t("נכון! המספר היה $guess, אחרי $asked ניחושים.", "Correct! The number was $guess, after $asked guesses.") }
         mutable.value = now.copy(asked = asked)
         return if (hidden > guess) t("יותר גבוה מ-$guess.", "Higher than $guess.") else t("יותר נמוך מ-$guess.", "Lower than $guess.")
+    }
+
+    // The hidden word
+
+    /** The Hebrew and the English word are of the same thing, and each is guessed with letters of its own language. */
+    private fun hiddenWords() = GameData.things.map { it.name }.filter { one -> listOf(one.hebrew, one.english).all { it.length in 3..10 && it.all(Char::isLetter) } }
+
+    private fun letterCount(word: String) = word.count(Char::isLetter)
+    private fun masked(word: String) = word.map { if (plain(it) in letters) it.uppercaseChar().toString() else "–" }.joinToString(" ")
+
+    private fun letter(said: String, now: GameState, isCommand: Boolean): LocalizedText? {
+        val both = word ?: return null
+        if (GIVE_UP.containsMatchIn(said)) return t("המילה הייתה ${both.hebrew}.", "The word was ${both.english}.").also { end() }
+        val short = words(said).filterNot { it in LETTER_WORDS }.joinToString(" ")
+        val hebrew = short.any { it in 'א'..'ת' }
+        val target = if (hebrew) both.hebrew else both.english
+        val won = t("נכון! המילה היא ${both.hebrew}.", "Correct! The word is ${both.english}.")
+        if (short == target.lowercase()) { end(); return won }
+        val one = plain(LETTER_NAMES[short] ?: short.singleOrNull()?.takeIf(Char::isLetter) ?: ' ')
+        if (one == ' ' && (isCommand || short.isEmpty() || ' ' in short)) return if (isCommand) null else t("צריך אות אחת או מילה אחת.", "Say one letter or one word.")
+        if (one != ' ' && !letters.add(one)) return t("האות הזו כבר נאמרה. ${masked(both.hebrew)}", "That letter was already said. ${masked(both.english)}")
+        val found = if (one == ' ') 0 else target.count { plain(it) == one }
+        if (found > 0) {
+            if (target.all { plain(it) in letters }) { end(); return won }
+            return t("יש! ${masked(both.hebrew)}", "Yes! ${masked(both.english)}")
+        }
+        val asked = now.asked + 1
+        mutable.value = now.copy(asked = asked)
+        if (asked >= MOST_MISSES) { end(); return t("לא, ונגמרו הטעויות. המילה הייתה ${both.hebrew}.", "No, and that was the last chance. The word was ${both.english}.") }
+        val left = MOST_MISSES - asked
+        val chances = if (left == 1) t("זה הניסיון האחרון.", "This is the last chance.") else t("נשארו $left ניסיונות.", "$left chances left.")
+        return t("לא.", "No.") + chances + t(masked(both.hebrew), masked(both.english))
     }
 
     // Truth or Dare
@@ -310,6 +353,14 @@ class GameHost internal constructor(private val seen: Seen, private val random: 
     internal companion object {
         const val FORGET_MILLIS = 15 * 60_000L
         const val MOST_PLAYERS = 8
+        const val MOST_MISSES = 7
+        private val LETTER_WORDS = setOf("the", "letter", "is", "it", "there", "an", "אות", "האות", "יש", "זה")
+        private val LETTER_NAMES = mapOf(
+            "אלף" to 'א', "בית" to 'ב', "גימל" to 'ג', "דלת" to 'ד', "הא" to 'ה', "וו" to 'ו', "ואו" to 'ו', "זין" to 'ז', "חית" to 'ח', "טית" to 'ט', "יוד" to 'י', "כף" to 'כ', "למד" to 'ל', "מם" to 'מ',
+            "נון" to 'נ', "סמך" to 'ס', "עין" to 'ע', "פא" to 'פ', "צדי" to 'צ', "צדיק" to 'צ', "קוף" to 'ק', "ריש" to 'ר', "שין" to 'ש', "תו" to 'ת', "תיו" to 'ת', "bee" to 'b', "sea" to 'c', "see" to 'c', "tea" to 't', "you" to 'u', "why" to 'y', "are" to 'r', "oh" to 'o', "eye" to 'i',
+        )
+        /** A letter at the end of a Hebrew word is the same letter. */
+        private fun plain(letter: Char) = when (letter) { 'ך' -> 'כ'; 'ם' -> 'מ'; 'ן' -> 'נ'; 'ף' -> 'פ'; 'ץ' -> 'צ'; else -> letter.lowercaseChar() }
         /** Countries that many people know, each with one capital that nobody argues about. */
         val QUIZ_COUNTRIES = "FR GB DE IT ES PT GR AT BE PL CZ HU SE NO DK FI IE RU UA RO BG TR EG JO JP CN KR TH IN VN US CA MX CU BR AR PE CL CO AU NZ KE ET MA IS HR RS CH".split(' ')
         private fun t(hebrew: String, english: String) = LocalizedText(hebrew, english)

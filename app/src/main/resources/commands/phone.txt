@@ -6,6 +6,7 @@ en (show me|open|show) my (photos|pictures|gallery)
 -> app=גלריה
 he (תראה לי|תראי לי|תפתח|תפתחי) את התמונות [שלי]
 ->
+he (כנס|כנסי|היכנס|היכנסי) ל{app:name}
 en (open|launch|start|run|go to) [the] {app:name} [app]
 he (תפתח|תפתחי|תפתחו|פתח|פתחי|לפתוח) [לי] [את] {app:name}
 he (תפתח|תפתחי|פתח|פתחי) [לי] [את] (אפליקציית|האפליקציה|אפליקציה) {app:name}
@@ -297,6 +298,8 @@ en (call|phone|ring) {contact:name} back
 he (תתקשר|תתקשרי|התקשר|התקשרי) (חזרה|בחזרה) ל{contact:name}
 he (תתקשר|תתקשרי|התקשר|התקשרי) ל{contact:name} (חזרה|בחזרה)
 ->
+en (call|phone|ring) {contact:name} on (mobile|his mobile|her mobile|his cell|her cell)
+he (תתקשר|תתקשרי|התקשר|התקשרי|תחייג|תחייגי|חייג|חייגי) ל{contact:name} (בנייד|לנייד|בסלולרי|לסלולרי)
 en (call|phone|dial|ring) {contact:name}
 en (make a|make|place a) (call|phone call) to {contact:name}
 en give {contact:name} a call
@@ -331,6 +334,7 @@ en (open|show) [the] (dialer|keypad|dial pad|phone app)
 he (תפתח|תפתחי|פתח|פתחי) [את] (החייגן|המקשים|לוח החיוג|חייגן|אפליקציית הטלפון)
 
 [find_phone]
+he (תצלצל|תצלצלי) ב(טלפון|פלאפון|נייד)
 en where is my phone
 en (wheres|where are you|find) my phone
 en (find|locate|ring) (my|the) (phone|device|mobile)
@@ -383,6 +387,7 @@ he איזה יום [היום|היום בשבוע]
 he (תגיד|תגידי) [לי] (מה התאריך|איזה יום היום)
 
 [storage_status]
+en (free|available) (storage|space)
 en how much (storage|space|free space|memory) (do i have|is left|is free|do i have left)
 en (check|check my|whats my|show my) (storage|free space)
 he כמה (מקום|אחסון|זיכרון) (פנוי|נשאר|יש|נשאר פנוי) [לי|בטלפון|לי בטלפון]
@@ -472,6 +477,16 @@ en [ultron] send [it|the message|this message|this|the text|now]
 en [ultron] press send
 he [אולטרון] (תשלח|תשלחי|שלח|שלחי) [את זה|את ההודעה|הודעה זו|את הטקסט|עכשיו]
 he [אולטרון] (תלחץ|תלחצי) על (שלח|שליחה)
+
+[flashlight_signal]
+-> sos=true
+en [flash|blink|signal] sos [with the (flashlight|torch)]
+en (flash|blink|signal) (an|the) sos [signal]
+he (תאותת|תאותתי|תהבהב|תהבהבי) sos [בפנס|עם הפנס]
+he sos בפנס
+->
+en (blink|flash|strobe) [the] (flashlight|torch)
+he (תהבהב|תהבהבי|תאותת|תאותתי) (בפנס|עם הפנס)
 
 [flashlight_toggle]
 en toggle the flashlight
