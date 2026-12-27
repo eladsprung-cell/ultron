@@ -33,6 +33,15 @@ class CommandEngineTest {
         check("מה את יודעת לעשות?", call("capabilities"))
     }
 
+    @Test fun `a name is not part of the answer`() {
+        check("תענה לדני כן", call("message_reply", "contact" to "דני", "message" to "כן"))
+        check("תענה לדני שאני בדרך", call("message_reply", "contact" to "דני", "message" to "אני בדרך"))
+        check("תענה לו שאני בדרך", call("message_reply", "message" to "אני בדרך"))
+        check("תענה כן", call("message_reply", "message" to "כן"))
+        check("reply yes to dan", call("message_reply", "message" to "yes", "contact" to "dan"))
+        check("reply I am on my way", call("message_reply", "message" to "I am on my way"))
+    }
+
     @Test fun `understands durations`() {
         check("טיימר לדקה", timer(60))
         check("timer for 1 minute", timer(60))

@@ -38,9 +38,9 @@ he (תענה|תעני|ענה|עני|תשיב|תשיבי|להשיב|לענות) (
 en (reply|answer|respond) [with] {message:text}
 en (reply|answer|respond) to {contact:name} (that|saying|with) {message:text}
 en (reply|answer|respond) to {contact:name} {message:text}
-he (תענה|תעני|ענה|עני|תשיב|תשיבי|להשיב|לענות) [לו|לה|להם] {message:text}
 he (תענה|תעני|ענה|עני|תשיב|תשיבי|להשיב|לענות) ל{contact:name} ש{message:text}
 he (תענה|תעני|ענה|עני|תשיב|תשיבי) ל{contact:name} (|עם |:){message:text}
+he (תענה|תעני|ענה|עני|תשיב|תשיבי|להשיב|לענות) [לו|לה|להם] {message:text}
 
 [notifications_dismiss]
 he (תנקה|תנקי|נקה|נקי) התראות
