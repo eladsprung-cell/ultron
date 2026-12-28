@@ -240,7 +240,7 @@
     <string name="privacy_talk">Your personality choice, strong language and follow-up time are saved on the phone, for each person. After a spoken answer, the microphone opens again for the time you chose. What does not sound like a request is dropped and not saved. A question goes to Gemini like any other. For the living core, only the loudness is used, and it is never saved.</string>
     <string name="privacy_share_memories">Let the cloud brain use my memories</string>
     <string name="privacy_share_memories_note">Off by default. When on, all your memories are sent with every message, so answers can use them.</string>
-    <string name="accessibility_description">Ultron uses this for commands such as \"go back\", \"scroll down\" and \"copy\", and only when you ask. It never reads or fills in passwords. You can switch it off at any time.</string>
+    <string name="accessibility_description">Ultron uses this for commands such as \"go back\", \"scroll down\" and \"copy\", and only when you ask. When the wake word is on, this also lets Ultron listen for it without a permanent notification. The listening stays on the phone. Ultron never reads or fills in passwords. You can switch it off at any time.</string>
     <string name="ring_timer">Timer</string>
     <string name="ring_alarm">Alarm</string>
     <string name="ring_reminder">Reminder</string>
@@ -333,9 +333,10 @@
     <string name="wake_quiet_from">From %1$d:00</string>
     <string name="wake_quiet_to">To %1$d:00</string>
     <string name="wake_assistant_title">Always on</string>
-    <string name="wake_assistant_on">Ultron is the phone\'s assistant, so Android lets it listen again by itself after a restart or after closing it.</string>
-    <string name="wake_assistant_off">Not set up yet. Android lets only the phone\'s digital assistant turn the microphone on again by itself. Until Ultron is chosen, you may have to tap a notification after a restart, or when the phone closes Ultron.</string>
-    <string name="wake_assistant_note">The button opens Android\'s settings. Choose the digital assistant app, and then Ultron. It replaces the current assistant, such as Gemini or Bixby, also on its button or gesture. You can change it back at any time.</string>
+    <string name="wake_assistant_on">Set up. Android lets Ultron listen without a notification, and start again by itself after a restart or after closing it.</string>
+    <string name="wake_assistant_off">Not set up yet. Turn on Ultron in the accessibility settings, or choose Ultron as the phone\'s assistant. One of them is enough to listen without a notification and to come back after a restart.</string>
+    <string name="wake_assistant_note">The accessibility service also lets Ultron press buttons and read the screen when you ask. The second button opens Android\'s settings: choose the digital assistant app, and then Ultron. It replaces the current assistant, such as Gemini or Bixby, also on its button or gesture. You can change both back at any time.</string>
+    <string name="wake_control_open">Turn on in accessibility</string>
     <string name="wake_assistant_open">Choose Ultron as the assistant</string>
     <string name="dictation">Dictation</string>
     <string name="settings_dictation_hint">Write by voice in any app</string>
@@ -1074,7 +1075,7 @@
     <string name="wake_note_why">Tap to see how to remove this for good.</string>
     <string name="wake_note_remove">Remove it</string>
     <string name="wake_advice_title">Remove the \"Listening\" notification</string>
-    <string name="wake_advice">Android shows it because Ultron is not the phone\'s digital assistant now. Tap the button, open the digital assistant app, and choose Ultron. He then listens without a notification. He replaces Gemini or Bixby on the button, and you can change it back.</string>
+    <string name="wake_advice">Android shows it while an ordinary app listens. There are two ways to remove it. Simplest: turn on Ultron in the accessibility settings. Your phone\'s assistant stays as it is. Or: choose Ultron as the digital assistant, and he replaces Gemini or Bixby on the button.</string>
     <string name="wake_advice_close">Leave it</string>
     <string name="extras_modes">Modes that switch by themselves</string>
     <string name="extras_modes_note">Ultron notices what is going on and answers accordingly. If you correct a mode twice, he turns it off.</string>

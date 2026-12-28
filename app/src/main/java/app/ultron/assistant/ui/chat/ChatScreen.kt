@@ -336,6 +336,7 @@ internal fun NotificationAdvice(close: () -> Unit) {
         app.ultron.assistant.ui.components.Panel {
             app.ultron.assistant.ui.components.SectionTitle(R.string.wake_advice_title)
             Text(stringResource(R.string.wake_advice))
+            BigButton(R.string.wake_control_open) { context.openSettings(android.content.Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
             BigButton(R.string.wake_assistant_open) { if (!context.launch(app.ultron.assistant.core.wake.assistantSettings())) context.openSettings(android.content.Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) }
             androidx.compose.material3.TextButton(close) { Text(stringResource(R.string.wake_advice_close)) }
         }

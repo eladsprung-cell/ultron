@@ -168,7 +168,8 @@ class UltronAccessibilityService : AccessibilityService() {
         taught.begin()
         scope.launch { apps.get().watch(control.changes) }
         scope.launch { trail.get().watch(control.changes) { control.root?.packageName?.toString() } }
-        // After a restart, this connection is what lets the wake word come back without a tap.
+        // This connection lets the wake word listen without a notification, and come back after a restart without a tap.
+        wake.controlReady()
         scope.launch { if (settings.current().wakeOn) wake.start() }
     }
     override fun onUnbind(intent: android.content.Intent?): Boolean {
@@ -181,6 +182,7 @@ class UltronAccessibilityService : AccessibilityService() {
         helper.detach()
         teach.detach()
         control.service = null
+        wake.controlGone()
         return false
     }
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {

@@ -119,6 +119,7 @@ internal fun AlwaysOn(assistant: Boolean) = Panel {
     SectionTitle(R.string.wake_assistant_title)
     Text(stringResource(if (assistant) R.string.wake_assistant_on else R.string.wake_assistant_off))
     if (!assistant) {
+        BigButton(R.string.wake_control_open) { context.openSettings(android.content.Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
         Hint(stringResource(R.string.wake_assistant_note))
         BigButton(R.string.wake_assistant_open) { if (!context.launch(assistantSettings())) context.openSettings(android.content.Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) }
     }
