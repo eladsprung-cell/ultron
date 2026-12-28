@@ -433,3 +433,5 @@ timer_status: מתי נגמר הטיימר | is the timer done
 alarm_list: מתי השעון מצלצל | when does my alarm go off
 list_clear: תאפס את הרשימה | delete everything on my list
 fun_pick: תקלל אותי | curse me
+mode_now: באיזה מצב אתה | what mode are you in
+auto_modes: תכבה את המצבים האוטומטיים | turn off automatic modes

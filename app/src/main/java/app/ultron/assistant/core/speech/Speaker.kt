@@ -45,6 +45,8 @@ enum class VoiceStatus { READY, NEEDS_DOWNLOAD, NOT_SUPPORTED, NO_ENGINE }
 /** [word] is the number of the word in [text] that is being said now. */
 data class Spoken(val text: String, val word: Int)
 private val NothingSpoken: StateFlow<Spoken?> = MutableStateFlow(null)
+/** How loud and how fast an answer is. */
+enum class Manner(internal val volume: Float, internal val rate: Float) { NORMAL(1f, 1f), SOFT(0.5f, 0.94f), LOUD(1f, 0.96f) }
 
 /** Speaks text aloud, one piece after another. */
 interface Speaker {
@@ -61,6 +63,9 @@ interface Speaker {
     /** Only for the answer that is said again. */
     var slow: Boolean
         get() = false
+        set(_) = Unit
+    var manner: Manner
+        get() = Manner.NORMAL
         set(_) = Unit
     fun say(text: String)
     fun stop()
@@ -95,6 +100,9 @@ class AndroidSpeaker @Inject constructor(
     override var calm = false
     @Volatile override var whisper = false
     @Volatile override var slow = false
+    override var manner = Manner.NORMAL
+    /** The volume before it was raised, and what it was raised to. */
+    private var raised: Pair<Int, Int>? = null
     override val speaking: StateFlow<Boolean> = mutableSpeaking
 
     private val mutableSpoken = MutableStateFlow<Spoken?>(null)
@@ -152,6 +160,7 @@ class AndroidSpeaker @Inject constructor(
             val tts = engine() ?: if (own.name.value == null) return else null
             mutableSpeaking.value = true
             audio.requestAudioFocus(focus)
+            if (manner == Manner.LOUD) raise(audio)
             while (waiting.isNotEmpty()) {
                 val text = waiting.removeFirst()
                 val now = app.ultron.assistant.core.persona.PersonaVoices.dress(settings.current())
@@ -171,6 +180,7 @@ class AndroidSpeaker @Inject constructor(
             val me = kotlin.coroutines.coroutineContext[kotlinx.coroutines.Job]
             if (worker == null || worker === me) {
                 audio.abandonAudioFocusRequest(focus)
+                lower(audio)
                 quiet()
             }
         }
@@ -194,7 +204,7 @@ class AndroidSpeaker @Inject constructor(
         if (language != Language.ENGLISH || settings.englishVoice != OwnVoice.ID || own.name.value == null) return false
         val character = if (calm) Personality.SERIOUS else settings.personality
         val pieces = Pieces()
-        val rate = settings.speechRate * character.rate * (if (whisper) 0.92f else 1f) * if (slow) 0.65f else 1f
+        val rate = settings.speechRate * character.rate * (if (whisper) 0.92f else manner.rate) * if (slow) 0.65f else 1f
         val pitch = (character.pitch * settings.voicePitch * (if (settings.voiceDeep) DEEP else 1f) * if (whisper) 0.94f else 1f).coerceIn(0.4f, 2f)
         VoiceLevel.prepare()
         return coroutineScope {
@@ -211,6 +221,22 @@ class AndroidSpeaker @Inject constructor(
         }
     }
 
+    /** Three steps louder while he speaks in noise, but never close to the loudest. */
+    private fun raise(audio: AudioManager) {
+        if (raised != null) return
+        val now = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
+        val wanted = (now + 3).coerceAtMost(audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC) * 85 / 100)
+        // Do Not Disturb may forbid it. Then he speaks as usual.
+        if (now > 0 && wanted > now && runCatching { audio.setStreamVolume(AudioManager.STREAM_MUSIC, wanted, 0) }.isSuccess) raised = now to wanted
+    }
+
+    /** Not when the user changed the volume in the meantime. */
+    private fun lower(audio: AudioManager) {
+        val (before, wanted) = raised ?: return
+        raised = null
+        if (audio.getStreamVolume(AudioManager.STREAM_MUSIC) == wanted) runCatching { audio.setStreamVolume(AudioManager.STREAM_MUSIC, before, 0) }
+    }
+
     private suspend fun speak(tts: TextToSpeech, language: Language, text: String, settings: UltronSettings) {
         var chosen = settings.voice(language)?.let { name -> tts.allVoices().find { it.name == name } }
         settings.voice(language)?.let { name -> if (chosen == null && settings.personaVoices && name != OwnVoice.ID && missed.add(name)) waiting += app.ultron.assistant.core.action.LocalizedText("הקול של האישיות הזו לא נמצא בטלפון, אז אני מדבר בקול הרגיל.", "The voice of this personality is not on the phone, so I speak with the usual one.").inLanguage(language) }
@@ -223,7 +249,7 @@ class AndroidSpeaker @Inject constructor(
         // Without a voice for this language, silence is better than unreadable noise.
         if (!ready) return
         val character = if (calm) Personality.SERIOUS else settings.personality
-        val rate = settings.speechRate * character.rate * (if (whisper) 0.92f else 1f) * if (slow) 0.65f else 1f
+        val rate = settings.speechRate * character.rate * (if (whisper) 0.92f else manner.rate) * if (slow) 0.65f else 1f
         val pitch = character.pitch * settings.voicePitch * (if (settings.voiceDeep) DEEP else 1f) * if (whisper) 0.94f else 1f
         val said = phrases(text, settings)
         fun dress(one: Phrase) { tts.setSpeechRate((rate * one.rate).coerceAtLeast(0.2f)); tts.setPitch((pitch * one.pitch).coerceIn(0.4f, 2f)) }
@@ -232,7 +258,7 @@ class AndroidSpeaker @Inject constructor(
         if (settings.robotic || settings.voiceEcho || human > 0) if (speakChanged(tts, said, settings.robotic, settings.voiceEcho, human, ::dress)) return
         said.forEach { one ->
             dress(one)
-            utter(tts, one.text.length) { id -> tts.speak(one.text, TextToSpeech.QUEUE_ADD, Bundle().apply { if (whisper) putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, QUIET) }, id) }
+            utter(tts, one.text.length) { id -> tts.speak(one.text, TextToSpeech.QUEUE_ADD, Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, if (whisper) QUIET else manner.volume) }, id) }
             if (one.pause > 0) utter(tts, 0) { id -> tts.playSilentUtterance(one.pause.toLong(), TextToSpeech.QUEUE_ADD, id) }
         }
     }
@@ -310,7 +336,7 @@ class AndroidSpeaker @Inject constructor(
                     val least = AudioTrack.getMinBufferSize(pieces.rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT).coerceAtLeast(2_048)
                     track = AudioTrack.Builder().setAudioAttributes(attributes).setAudioFormat(format).setTransferMode(AudioTrack.MODE_STREAM).setBufferSizeInBytes(least * 2).build()
                     effect = VoiceEffect(pieces.rate, robotic, echo, human)
-                    if (whisper) track.setVolume(QUIET)
+                    track.setVolume(if (whisper) QUIET else manner.volume)
                     if (pitch != 1f) runCatching { track.playbackParams = android.media.PlaybackParams().setPitch(pitch).setSpeed(1f) }
                     track.play()
                     VoiceLevel.begin()

@@ -93,10 +93,10 @@ class Wake @Inject constructor(@param:ApplicationContext private val context: Co
     fun start(): Boolean {
         if (!mayListen()) return false
         if (quiet) {
-            val shown = withNotification
+            val before = withNotification
             withNotification = false
             loop.get().start()
-            if (shown) context.stopService(Intent(context, WakeService::class.java))
+            if (before) context.stopService(Intent(context, WakeService::class.java))
             return true
         }
         return status.value.running || startService()
@@ -121,7 +121,13 @@ class Wake @Inject constructor(@param:ApplicationContext private val context: Co
     /** Android's own service for the assistant is running. It is there to listen for a wake word, so no notification is needed. */
     @Volatile private var assistant = false
     /** [WakeService] is the one that listens. */
-    @Volatile internal var withNotification = false
+    val shown = MutableStateFlow(false)
+    internal var withNotification by shown::value
+    /** The user swiped the notification away. It does not come back while the same service goes on. */
+    @Volatile internal var dismissed = false
+    /** The advice in the chat about removing the notification was closed. */
+    val adviceClosed = MutableStateFlow(file.getBoolean("advice_closed", false))
+    fun closeAdvice() { adviceClosed.value = true; file.edit { putBoolean("advice_closed", true) } }
     /** This phone gives its assistant only silence. Asked again after every update of the phone. */
     private var blockedHere
         get() = file.getString("quiet_blocked", null) == Build.FINGERPRINT
@@ -175,8 +181,7 @@ class Wake @Inject constructor(@param:ApplicationContext private val context: Co
             .setAutoCancel(true)
         // As the phone's assistant, Ultron comes back without this tap. That is worth saying here.
         if (!isDefaultAssistant(context)) {
-            val always = Intent(context, UltronActivity::class.java).putExtra(UltronActivity.EXTRA_ALWAYS_ON, true)
-            notification.addAction(0, words.getString(R.string.wake_always), PendingIntent.getActivity(context, 12, always, PendingIntent.FLAG_IMMUTABLE))
+            notification.addAction(0, words.getString(R.string.wake_always), alwaysOn(context))
         }
         context.getSystemService(NotificationManager::class.java).notify(ASK_ID, notification.build())
     }
@@ -359,6 +364,7 @@ class WakeService : Service() {
                 return START_NOT_STICKY
             }
             PAUSE -> wake.togglePause()
+            DISMISSED -> { wake.dismissed = true; return START_STICKY }
         }
         if ((!loop.active || notes == null) && !start()) {
             stopSelf()
@@ -384,28 +390,33 @@ class WakeService : Service() {
             return true
         }
         notes = scope.launch { wake.status.distinctUntilChangedBy { it.paused }.drop(1).collect { showNotification() } }
+        wake.dismissed = false
         wake.withNotification = true
         loop.start()
         return true
     }
 
-    private fun showNotification() = getSystemService(NotificationManager::class.java).notify(ID, notification())
+    /** Every pause used to bring back a notification that the user had swiped away. */
+    private fun showNotification() { if (!wake.dismissed) getSystemService(NotificationManager::class.java).notify(ID, notification()) }
 
     private fun notification(): Notification {
         val words = inAppLanguage()
         val paused = wake.status.value.paused?.takeIf { it != PauseReason.BUSY }
+        val assistant = isDefaultAssistant(this)
         fun button(action: String) = PendingIntent.getService(this, action.hashCode(), Intent(this, WakeService::class.java).setAction(action), PendingIntent.FLAG_IMMUTABLE)
         return NotificationCompat.Builder(words, Wake.channel(this, words))
             .setSmallIcon(R.drawable.ic_mic)
             .setContentTitle(words.getString(if (paused == null) R.string.wake_listening else paused.label))
-            .setContentText(words.getString(R.string.wake_private))
-            .setContentIntent(openApp(this))
+            .setContentText(words.getString(if (assistant) R.string.wake_private else R.string.wake_note_why))
+            .setContentIntent(if (assistant) openApp(this) else alwaysOn(this))
+            .setDeleteIntent(button(DISMISSED))
             .setOngoing(true)
             .setSilent(true)
             .setVisibility(NotificationCompat.VISIBILITY_SECRET) // Never on the lock screen.
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .addAction(0, words.getString(if (paused == PauseReason.USER) R.string.timer_resume else R.string.timer_pause), button(PAUSE))
             .addAction(0, words.getString(R.string.ring_stop), button(STOP))
+            .apply { if (!assistant) addAction(0, words.getString(R.string.wake_note_remove), alwaysOn(this@WakeService)) }
             .build()
     }
 
@@ -421,8 +432,12 @@ class WakeService : Service() {
         const val ID = 10
         const val STOP = "stop"
         const val PAUSE = "pause"
+        const val DISMISSED = "dismissed"
     }
 }
+
+/** Opens the page where Ultron becomes the phone's assistant, which is the only way to listen without a notification. */
+private fun alwaysOn(context: Context) = PendingIntent.getActivity(context, 12, Intent(context, UltronActivity::class.java).putExtra(UltronActivity.EXTRA_ALWAYS_ON, true), PendingIntent.FLAG_IMMUTABLE)
 
 val PauseReason.label: Int
     @StringRes get() = when (this) {

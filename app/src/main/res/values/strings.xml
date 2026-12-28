@@ -1069,6 +1069,17 @@
     <string name="wake_note_none">There is none: Ultron is the phone\'s assistant, so Android lets him listen without it. The green microphone dot is Android\'s own and stays.</string>
     <string name="wake_note_how">Without the permanent notification: choose Ultron as the phone\'s assistant, above. Android shows a notification while Ultron listens, and an app cannot remove it by itself. It never appears on the lock screen. To hide it completely, tap the button and turn it off there. \"Hey Ultron\" keeps working.</string>
     <string name="wake_note_hidden">The notification is hidden, and \"Hey Ultron\" keeps working. To pause it, use the switch at the top of this page.</string>
+    <string name="wake_note_why">Tap to see how to remove this for good.</string>
+    <string name="wake_note_remove">Remove it</string>
+    <string name="wake_advice_title">Remove the \"Listening\" notification</string>
+    <string name="wake_advice">Android shows it because Ultron is not the phone\'s digital assistant now. Tap the button, open the digital assistant app, and choose Ultron. He then listens without a notification. He replaces Gemini or Bixby on the button, and you can change it back.</string>
+    <string name="wake_advice_close">Leave it</string>
+    <string name="extras_modes">Modes that switch by themselves</string>
+    <string name="extras_modes_note">Ultron notices what is going on and answers accordingly. If you correct a mode twice, he turns it off.</string>
+    <string name="mode_meeting">Meeting: an event in the calendar and a silenced phone. He answers only on the screen</string>
+    <string name="mode_noise">Noise, such as a shower: he speaks louder</string>
+    <string name="mode_night">Night, from 23:00 to 6:00: he speaks softly</string>
+    <string name="privacy_modes">Only when he is about to answer, Ultron checks the hour, whether an event is on now, whether the phone is silenced, and how loud the room is. He does not read the name of the event. The loudness is one number that stays in memory. Nothing is sent.</string>
     <string name="wake_note_open">Hide the notification</string>
     <string name="abilities_title">Abilities</string>
     <string name="abilities_hint">One name for several things</string>

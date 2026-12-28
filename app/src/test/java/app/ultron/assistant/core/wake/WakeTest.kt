@@ -50,14 +50,41 @@ class WakeTest {
     @Test fun `over the phone's own music a second model hears more`() {
         assertEquals(0, wakes("hey_ultron", sound("over_music"), 1f))
         fun heard(name: String, playing: Boolean) = WakeFeatures(model("mel"), model("embedding")).use { features ->
-            MusicEar(WakePhrases.BUILT_IN, 1f) { WakeModel(it, model("${it.id}_music")) }.use { ear ->
-                ear.playing = playing
+            ExtraEar(WakePhrases.BUILT_IN, { WakeDecision.threshold(1f, it.withMusic!!) }) { WakeModel(it, model("${it.id}_music")) }.use { ear ->
+                ear.needed = playing
                 sound(name).count { chunk -> features.add(chunk)?.let(ear::woke) != null }
             }
         }
         assertEquals(1, heard("over_music", true))
         assertEquals("not used without music", 0, heard("over_music", false))
         listOf("other", "room_door", "room_yawn", "room_cymbal").forEach { assertEquals(it, 0, heard(it, true)) }
+    }
+
+    /** A running tap (Speech Commands, CC BY 4.0) with the phrase in it, which the usual model does not hear. */
+    @Test fun `in steady noise a third model hears more`() {
+        assertEquals(0, wakes("hey_ultron", sound("over_water"), 1f))
+        fun heard(name: String, noisy: Boolean) = WakeFeatures(model("mel"), model("embedding")).use { features ->
+            ExtraEar(WakePhrases.BUILT_IN, { it.inNoise }) { WakeModel(it, model("${it.id}_noise")) }.use { ear ->
+                ear.needed = noisy
+                features.neverWait = noisy
+                sound(name).count { chunk -> features.add(chunk)?.let(ear::woke) != null }
+            }
+        }
+        assertEquals(1, heard("over_water", true))
+        assertEquals("not used in a quiet room", 0, heard("over_water", false))
+        listOf("other", "room_door", "room_yawn", "room_cymbal").forEach { assertEquals(it, 0, heard(it, true)) }
+    }
+
+    @Test fun `only noise that goes on counts as noise`() {
+        val steady = SteadyNoise()
+        repeat(3) { assertFalse(steady.add(300f)) }
+        assertTrue(steady.add(300f))
+        assertTrue("a little quieter", steady.add(60f))
+        assertFalse(steady.add(10f))
+        // Speech: loud words with quiet between them.
+        repeat(20) { assertFalse(steady.add(if (it % 3 == 0) 15f else 900f)) }
+        // Right after a start there is nothing to judge by.
+        assertFalse(SteadyNoise().run { add(0f); add(5_000f) })
     }
 
     @Test fun `the phone calculates the same scores as the training`() {

@@ -57,6 +57,12 @@ class WakeFeatures(mel: ByteArray, embedding: ByteArray) : AutoCloseable {
 
     init { reset() }
 
+    /** How loud the room is when nobody speaks. */
+    val roomLevel get() = floor
+
+    /** In steady noise a voice may be no louder than the room, so waiting for something louder would miss it. Costs battery. */
+    var neverWait = false
+
     /** Forgets everything heard so far. */
     fun reset() {
         samples.fill(0f)
@@ -75,7 +81,8 @@ class WakeFeatures(mel: ByteArray, embedding: ByteArray) : AutoCloseable {
         lines.copyInto(lines, 0, new.size)
         for (i in new.indices) lines[lines.size - new.size + i] = new[i] / 10 + 2
         missing = min(missing + 1, STEPS)
-        if (isQuiet(chunk)) return null
+        // Always asked, because it also learns how loud the room is.
+        if (isQuiet(chunk) && !neverWait) return null
 
         embeddings.copyInto(embeddings, 0, missing * EMBEDDING)
         val batch = FloatArray(missing * LINES * BANDS)

@@ -69,6 +69,12 @@ internal class Motion {
     /** Goes from 1 to 0 during a celebration. */
     var party = 0f
     private var phase = 0f
+    /** The ball of points: how far it turned, and how much of each state it shows, so that one flows into the next. */
+    var spin = 0f
+    var think = 0f
+    var speak = 0f
+    var broken = 0f
+    private var haste = 1f
 
     fun step(millis: Long, state: CoreState, speed: Float, loud: Float) {
         turn = (turn + millis / state.turnMillis.toFloat() * speed).mod(1f)
@@ -79,6 +85,13 @@ internal class Motion {
         level = if (loud > level) level + (loud - level) * 0.6f else level + (loud - level) * (millis / 140f).coerceAtMost(1f)
         flare = (flare - millis / 1_600f).coerceAtLeast(0f)
         party = (party - millis / 3_200f).coerceAtLeast(0f)
+        val ease = (millis / 260f).coerceAtMost(1f)
+        fun toward(now: Float, goal: Boolean) = now + ((if (goal) 1f else 0f) - now) * ease
+        think = toward(think, state == CoreState.THINKING)
+        speak = toward(speak, state == CoreState.SPEAKING)
+        broken = toward(broken, state == CoreState.ERROR)
+        haste += ((when (state) { CoreState.THINKING -> 6f; CoreState.LISTENING -> 2.2f; CoreState.SPEAKING -> 1.6f; CoreState.ERROR -> 0.3f; else -> 1f }) - haste) * ease
+        spin = (spin + millis / 26_000f * speed * haste).mod(1f)
         frame++
     }
 }

@@ -99,7 +99,10 @@ class WakeListener @Inject constructor(@param:ApplicationContext private val con
     @SuppressLint("MissingPermission") // Whoever starts it checks.
     suspend fun listen(chosen: Set<String>, sensitivity: Float, events: WakeEvents, /** The phrase that the user recorded, from the settings. */ ownWake: String = "", keepGoing: () -> Boolean = { true }): Boolean = withContext(Dispatchers.IO) {
         val models = phrases.all.value.filter { it.id in chosen }.map<WakePhrase, WakeScorer>(phrases::load) + listOfNotNull(own.model(ownWake))
-        val music = MusicEar(phrases.all.value.filter { it.id in chosen }, sensitivity, phrases::loadForMusic)
+        val mine = phrases.all.value.filter { it.id in chosen }
+        val music = ExtraEar(mine, { one -> one.withMusic?.let { WakeDecision.threshold(sensitivity, it) } }, phrases::loadForMusic)
+        val noise = ExtraEar(mine, { it.inNoise }, phrases::loadForNoise)
+        val steady = SteadyNoise()
         val features = phrases.features()
         var microphone: AudioRecord? = null
         var feed: AudioFeed? = null
@@ -132,10 +135,14 @@ class WakeListener @Inject constructor(@param:ApplicationContext private val con
                 if (now - checkedAt > 1_000) {
                     checkedAt = now
                     // Takes the phone's own music out of the sound. Without music it stays off, so that nothing else changes.
-                    music.playing = audio.isMusicActive
-                    if (music.playing != (echo?.enabled == true)) {
+                    music.needed = audio.isMusicActive
+                    // Not while the phone plays something: then the noise may be its own sound.
+                    noise.needed = steady.add(features.roomLevel) && !music.needed
+                    features.neverWait = noise.needed
+                    if (steady.level > 0 && !music.needed) app.ultron.assistant.core.situation.Ambient.heard(steady.level)
+                    if (music.needed != (echo?.enabled == true)) {
                         if (echo == null && AcousticEchoCanceler.isAvailable()) echo = AcousticEchoCanceler.create(microphone.audioSessionId)
-                        echo?.enabled = music.playing
+                        echo?.enabled = music.needed
                     }
                     val quiet = microphone.activeRecordingConfiguration?.isClientSilenced == true
                     if (quiet != silenced) {
@@ -158,8 +165,8 @@ class WakeListener @Inject constructor(@param:ApplicationContext private val con
                 val heard = features.add(chunk) ?: continue
                 val scores = models.associateWith { it.score(heard) }
                 events.onScores(scores.mapKeys { it.key.info })
-                val overMusic = music.woke(heard)
-                val woke = scores.filter { (model, score) -> decisions.getValue(model).add(score) }.maxByOrNull { it.value }?.key?.info ?: overMusic ?: continue
+                val extra = music.woke(heard) ?: noise.woke(heard)
+                val woke = scores.filter { (model, score) -> decisions.getValue(model).add(score) }.maxByOrNull { it.value }?.key?.info ?: extra ?: continue
                 feed = AudioFeed(recent.toList()).also { events.onWake(woke, it) }
                 recent.clear()
             }
@@ -170,6 +177,7 @@ class WakeListener @Inject constructor(@param:ApplicationContext private val con
             microphone?.release()
             models.forEach(WakeScorer::close)
             music.close()
+            noise.close()
             features.close()
         }
     }

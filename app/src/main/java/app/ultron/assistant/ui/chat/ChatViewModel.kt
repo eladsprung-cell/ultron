@@ -28,7 +28,11 @@ class ChatViewModel @Inject constructor(
     settings: app.ultron.assistant.core.settings.SettingsStore,
     val desk: HudDesk,
     scheduler: app.ultron.assistant.core.schedule.Scheduler,
+    private val wake: app.ultron.assistant.core.wake.Wake,
 ) : ViewModel() {
+    /** The permanent notification is there, and the user was not told yet how to remove it. */
+    val notificationAdvice = kotlinx.coroutines.flow.combine(wake.shown, wake.adviceClosed) { shown, closed -> shown && !closed }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+    fun closeAdvice() = wake.closeAdvice()
     val state: StateFlow<ChatState> = engine.state
     val speaking: StateFlow<Boolean> = engine.speaking
     val spoken get() = engine.spoken

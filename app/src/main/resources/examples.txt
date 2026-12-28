@@ -204,3 +204,5 @@ metronome_start | תפעיל מטרונום על 120 | Metronome at 120
 interval_start | טיימר אימון 40 שניות עבודה 20 שניות מנוחה 5 סיבובים | start a workout timer 40 seconds on 20 seconds off 5 rounds
 metronome_stop | תפסיק את המטרונום | Stop the metronome
 letter_next | מה האות אחרי ל | What letter comes after M
+mode_now | באיזה מצב אתה | What mode are you in
+auto_modes | תכבה את המצבים האוטומטיים | Turn off automatic modes

@@ -94,6 +94,8 @@ data class ChatState(
     val modelChange: BrainEvent.ModelChanged? = null,
     /** Pictures beside answers, by the number of the message. Only until the app is closed. */
     val cards: Map<Long, AnswerCard> = emptyMap(),
+    /** What Ultron noticed around the user, which changes how he answers. */
+    val situation: app.ultron.assistant.core.situation.Situation? = null,
 )
 
 /** A question only the user can answer. Without [options] it is a yes or no question. */
@@ -143,6 +145,7 @@ class ChatEngine @Inject constructor(
     private val festivals: app.ultron.assistant.core.looks.Festivals? = null,
     private val callName: app.ultron.assistant.core.persona.CallName? = null,
     private val kept: app.ultron.assistant.core.brain.KeptAnswers? = null,
+    private val situations: app.ultron.assistant.core.situation.Situations? = null,
 ) {
     /** What the last command was about, for "and tomorrow?". */
     private var topic: ActionCall? = null
@@ -452,7 +455,10 @@ class ChatEngine @Inject constructor(
     private suspend fun handle(text: String, spoken: Boolean) {
         startOverForNewPerson()
         readAnswerLanguage()
-        val speak = spoken || remote == null && settings.current().speakTypedReplies
+        val situation = if (actions.kids || remote != null) null else situations?.now()?.takeIf { it != app.ultron.assistant.core.situation.Situation.MEETING || !driving.on.value }
+        speaker.manner = situation?.manner ?: app.ultron.assistant.core.speech.Manner.NORMAL
+        mutableState.update { it.copy(situation = situation) }
+        val speak = (spoken || remote == null && settings.current().speakTypedReplies) && situation != app.ultron.assistant.core.situation.Situation.MEETING
         val mood = mood(text)
         mind?.heard(text, spoken, spokenIn(text))
         if (game?.active == true) game.hear(text, mood, actions.kids, commands.think { parse(text) }.isNotEmpty())?.let { said -> return play(text, said, speak, spoken) }
@@ -590,6 +596,7 @@ class ChatEngine @Inject constructor(
             // Only a small thing that went well gets a remark. After a question, an error or something private, the plain words stay alone.
             val reply = run { if (result is ActionResult.Done && !result.isPrivate && actions.find(call.id)?.needsConfirmation == false && call.id != "personality_set" && !call.id.startsWith("game")) callName?.around(plain, language, mood) ?: character?.around(plain, language, mood) ?: persona.done(call.id, plain, language, mood) else plain
             }.let { said -> if (result is ActionResult.Done) (celebrations?.after(call.id, call.arguments, mood) ?: festivals?.line(mood))?.let { "$said ${it.inLanguage(language)}" } ?: said else said }
+                .let { said -> if (result is ActionResult.Done) situations?.corrected(call.id)?.let { "$said ${it.inLanguage(language)}" } ?: said else said }
             val shared = (result as? ActionResult.Done)?.shared == true && !actions.isLocked()
             if (shared) chats.shareWithCloud(message)
             val shown = chats.add(conversation, fromUser = false, text = reply, localOnly = !shared)

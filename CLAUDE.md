@@ -92,6 +92,7 @@ Answers the user gave after Prompt 0:
 - Stage 37: `KeptAnswers.lasts` decides what may be saved, and says no when in doubt. A scheduled message is an `IfThen` of the kind TIME with text (`scheduled`), is never offered to the AI, and every change needs a new yes. Stories are ready-made parts in `Stories.kt`, never AI. Phone numbers in phrases are `{x:text}`, because a number loses its first zero.
 - Stages 25-37 were built first and tested later. What was and was not tested is at the end of `docs/PROGRESS.md`. All tests must pass before any release.
 - The wake word is heard by `WakeLoop`. As the phone's assistant it runs in Android's assistant service, without a notification. `WakeService`, with one, is only for when Ultron is not the assistant or the phone gives silence.
+- `ExtraEar` runs extra wake models only during the phone's own music or steady noise. `Situations` (meeting, noise, night) is asked only right before an answer, and two corrections turn a mode off.
 - A permanent notification is used only while a charging or battery routine, the screen helper, a followed ride or "receive at once" from a connected friend is on.
 - Reading notifications on a locked phone is off until the user chooses otherwise.
 - Only `ActionRegistry` creates confirmations, and only the user's own yes completes them. The AI cannot.

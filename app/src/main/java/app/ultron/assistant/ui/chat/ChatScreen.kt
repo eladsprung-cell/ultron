@@ -69,6 +69,8 @@ import app.ultron.assistant.core.offline.hearingModel
 import app.ultron.assistant.core.offline.megabytes
 import app.ultron.assistant.core.speech.Language
 import app.ultron.assistant.core.speech.SpeechError
+import app.ultron.assistant.core.phone.launch
+import app.ultron.assistant.core.phone.openSettings
 import app.ultron.assistant.ui.components.BigButton
 import app.ultron.assistant.ui.components.Hint
 import app.ultron.assistant.ui.core.CoreState
@@ -107,6 +109,8 @@ fun ChatScreen(openHistory: () -> Unit, openPermissions: () -> Unit, openCamera:
         app.ultron.assistant.ui.core.Subtitles(viewModel.spoken, state.replyIsPrivate, Modifier.padding(horizontal = 16.dp))
         Notices(state, viewModel::clearNotices)
         MissingHearing(state, viewModel::fetchHearing)
+        val advice by viewModel.notificationAdvice.collectAsStateWithLifecycle()
+        if (advice && !app.ultron.assistant.core.wake.isDefaultAssistant(androidx.compose.ui.platform.LocalContext.current)) NotificationAdvice(viewModel::closeAdvice)
         state.question?.let { QuestionCard(it, viewModel::answerQuestion) }
         if (state.missing.isNotEmpty()) Box(Modifier.padding(horizontal = 16.dp)) { BigButton(R.string.open_permissions, onClick = openPermissions) }
         InputRow(busy, viewModel::send, viewModel::stop, listen, openCamera.takeIf { looks })
@@ -322,4 +326,18 @@ fun SpeechError.message() = when (this) {
     SpeechError.BUSY -> R.string.speech_err_busy
     SpeechError.FAILED -> R.string.speech_err_failed
     SpeechError.SAY_AGAIN -> R.string.speech_err_again
+}
+
+/** Why "Listening" stays among the notifications, and the one way that Android gives to remove it. */
+@Composable
+internal fun NotificationAdvice(close: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+        app.ultron.assistant.ui.components.Panel {
+            app.ultron.assistant.ui.components.SectionTitle(R.string.wake_advice_title)
+            Text(stringResource(R.string.wake_advice))
+            BigButton(R.string.wake_assistant_open) { if (!context.launch(app.ultron.assistant.core.wake.assistantSettings())) context.openSettings(android.content.Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) }
+            androidx.compose.material3.TextButton(close) { Text(stringResource(R.string.wake_advice_close)) }
+        }
+    }
 }
