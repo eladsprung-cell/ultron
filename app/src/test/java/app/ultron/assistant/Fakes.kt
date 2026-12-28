@@ -297,6 +297,14 @@ class FakePlayers(var playing: app.ultron.assistant.core.music.Playing? = null) 
     override fun now() = playing
     override fun press(key: app.ultron.assistant.core.music.MusicKey) = playing != null && pressed.add(key)
     override fun search(query: String, app: String?) = false
+    /** The buttons that the player shows: id and name. */
+    var buttons = emptyList<Pair<String, String>>()
+    val chosen = mutableListOf<String>()
+    override fun button(which: app.ultron.assistant.core.music.PlayerButton): app.ultron.assistant.core.music.Pressed = when {
+        playing == null -> app.ultron.assistant.core.music.Pressed.NO_PLAYER
+        else -> which.find(buttons)?.let { chosen += buttons[it].first; app.ultron.assistant.core.music.Pressed.DONE }
+            ?: if (which == app.ultron.assistant.core.music.PlayerButton.LIKE && app.ultron.assistant.core.music.PlayerButton.alreadyLiked(buttons)) app.ultron.assistant.core.music.Pressed.ALREADY else app.ultron.assistant.core.music.Pressed.MISSING
+    }
 }
 
 class FakePictureReader(var words: String = "") : app.ultron.assistant.core.look.PictureReader {

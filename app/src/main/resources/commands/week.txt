@@ -2387,3 +2387,84 @@ en (wake me|wake me up) {seconds:duration} earlier tomorrow
 en tomorrow (wake me|wake me up) {seconds:duration} earlier
 he (תעיר|תעירי) אותי מחר {seconds:duration} (יותר מוקדם|מוקדם יותר)
 he מחר (תעיר|תעירי) אותי {seconds:duration} (יותר מוקדם|מוקדם יותר)
+
+[music_button]
+-> button=shuffle
+en (shuffle|mix) [the|my|these|this] (music|songs|playlist|album)
+en (turn on|turn off|toggle) shuffle [mode]
+en shuffle (on|off|play|mode)
+he (תערבב|תערבבי|ערבב|ערבבי) [לי] [את] (השירים|המוזיקה|הפלייליסט|האלבום)
+he (תפעיל|תפעילי|הפעל|תכבה|תכבי) [את ה|]ערבוב [שירים]
+he (תפעיל|תפעילי|תשים|תשימי) מצב (אקראי|ערבוב)
+-> button=repeat
+en (loop|put on repeat) (this|the) (song|track)
+en (play|put) (this|the) (song|track) on (repeat|loop)
+en (turn on|turn off|toggle) repeat [mode]
+he (תשים|תשימי|שים|שימי|תנגן|תנגני) [את] השיר [הזה] (בלופ|בלולאה|בחזרה|על חזרה)
+he (תפעיל|תפעילי) (לופ|לולאה|חזרה על השיר)
+-> button=like
+en (like|save|favorite|heart) this (song|track)
+en add this (song|track) to (my favorites|my liked songs|my library|favorites)
+he (תעשה|תעשי|תן|תני|שים|תשים|תשימי) לייק לשיר [הזה]
+he (תסמן|תסמני) ש(אני אוהב|אני אוהבת|אהבתי) את השיר [הזה]
+he (תשמור|תשמרי|שמור|שמרי) [לי] את השיר [הזה] [במועדפים|בספרייה]
+he (תוסיף|תוסיפי|הוסף) את השיר [הזה] (למועדפים|לספרייה|לשירים שאהבתי)
+
+[youtube_play]
+->
+he (תשים|תשימי|שים|שימי|תנגן|תנגני|תפעיל|תפעילי) [לי] [את] {query:text} ביוטיוב
+he (תשים|תשימי|שים|שימי|תנגן|תנגני|תפעיל|תפעילי) [לי] (שיר|שירים|מוזיקה) של {query:text} ביוטיוב
+
+[emergency_dial]
+-> service=ambulance
+en (he|she|someone|my dad|my mom|my father|my mother|my grandfather|my grandmother|my baby|my child) (is not|isnt|stopped) breathing
+en (he|she|someone|my dad|my mom|my father|my mother|my grandfather|my grandmother|my baby|my child) (fainted|collapsed|passed out|is unconscious|is choking|is having a heart attack|is having a stroke)
+en (i am|im|i think i am|i think im) having (a heart attack|a stroke)
+en (i need|we need|call|get) (a doctor now|medical help|paramedics|the paramedics)
+en its a medical emergency
+he (הוא|היא|מישהו|מישהי|אבא|אמא|סבא|סבתא|אבא שלי|אמא שלי|התינוק|הילד|הילדה) (לא נושם|לא נושמת|הפסיק לנשום|הפסיקה לנשום|התעלף|התעלפה|התמוטט|התמוטטה|נחנק|נחנקת|מחוסר הכרה|מחוסרת הכרה)
+he (יש לי|יש לו|יש לה|אני חושב שיש לי|אני חושבת שיש לי) (התקף לב|שבץ|אירוע מוחי)
+he (תזמין|תזמיני|תביא|תביאי) (עזרה רפואית|מדא|מגן דוד אדום)
+he (תתקשר|תתקשרי|תחייג|תחייגי) (לאמבולנס|למדא|לעזרה רפואית) (מהר|עכשיו|דחוף)
+-> service=police
+en (someone|somebody|a burglar) (broke in|is breaking in|broke into my house|is in my house)
+en (there is|theres) (an intruder|a burglar|a robber) [in (the|my) house]
+en (i was|i am being|im being|i have been) (robbed|attacked)
+he (פרצו|פורצים) (לי|לנו) (הביתה|לבית|לדירה)
+he יש (פורץ|גנב|פורצים|גנבים) [בבית|בדירה]
+he (שדדו|תקפו|תוקפים|שודדים) (אותי|אותנו)
+he (תתקשר|תתקשרי|תחייג|תחייגי) למשטרה (מהר|עכשיו|דחוף)
+-> service=fire
+en (there is|theres) a fire [in (the|my) (house|kitchen|building|apartment)]
+en (the|my) (house|kitchen|building|apartment) is on fire
+en (there is|theres|i smell) (a gas leak|gas)
+he יש (שריפה|אש|שרפה) [בבית|בדירה|במטבח|בבניין]
+he (הבית|הדירה|המטבח|הבניין) (נשרף|נשרפת|בוער|בוערת|עולה באש)
+he יש (ריח של גז|ריח גז|דליפת גז) [בבית|בדירה|במטבח]
+
+[emergency_numbers]
+->
+en (i need|i want|we need) help [now|please]
+he (אני צריך|אני צריכה|אנחנו צריכים) עזרה [עכשיו|דחוף|דחופה]
+he הצילו
+
+[find_phone]
+->
+en (i lost|i cant find) my phone
+he (הטלפון שלי נעלם|איבדתי את הטלפון|אני לא מוצא את הטלפון|אני לא מוצאת את הטלפון) [שלי]
+
+[open_settings]
+-> page=storage
+en (i have no|there is no|theres no|im out of|i am out of) (space|storage) [left] [on my phone]
+en clean [up] my phone
+he (אין לי|נגמר לי|לא נשאר לי) [ה]מקום [בטלפון]
+he (תנקה|תנקי|תפנה|תפני) [לי] (את הטלפון|מקום בטלפון)
+
+[battery_status]
+->
+he הסוללה [שלי] (נגמרת|עומדת להיגמר|כמעט נגמרה)
+
+[alarm_set]
+->
+en i (have|need) to (wake|get) up early [tomorrow]
+he אני (צריך|צריכה|חייב|חייבת) לקום מוקדם [מחר]

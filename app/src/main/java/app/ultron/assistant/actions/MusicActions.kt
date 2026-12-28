@@ -11,7 +11,9 @@ import app.ultron.assistant.core.action.done
 import app.ultron.assistant.core.action.failed
 import app.ultron.assistant.core.action.text
 import app.ultron.assistant.core.music.MusicKey
+import app.ultron.assistant.core.music.PlayerButton
 import app.ultron.assistant.core.music.Players
+import app.ultron.assistant.core.music.Pressed
 import app.ultron.assistant.core.permission.AppPermission
 import javax.inject.Inject
 
@@ -38,6 +40,24 @@ class MusicActions @Inject constructor(private val players: Players, private val
         },
         key("music_previous", "השיר הקודם", "Goes back to the previous song", MusicKey.PREVIOUS, LocalizedText("השיר הקודם.", "Previous song.")),
         action("music_restart", "השיר מההתחלה", "Plays the song again from its beginning", permissions = needed) { if (players.seek(0)) done("מההתחלה.", "From the beginning.") else cannot },
+        action(
+            "music_button", "ערבוב, חזרה או לייק", "Presses the shuffle, repeat or like button of the app that is playing, if it has one. Limited: each app decides which buttons it shows",
+            text("button", "כפתור", "shuffle, repeat or like"), permissions = needed,
+        ) {
+            val which = PlayerButton.entries.firstOrNull { one -> one.name.equals(it.text("button"), ignoreCase = true) } ?: return@action cannot
+            val app = players.now()?.app.orEmpty()
+            when (players.button(which)) {
+                Pressed.NO_PLAYER -> failed("אין כרגע נגן פתוח. קודם פותחים אפליקציית מוזיקה.", "No player is open now. Open a music app first.")
+                Pressed.MISSING -> failed("$app לא נותן לי את הכפתור הזה.", "$app does not give me that button.")
+                Pressed.ALREADY -> done("השיר כבר שמור אצלך ב-$app.", "This song is already saved in $app.")
+                // The app does not say whether it is on or off now, so Ultron does not either.
+                Pressed.DONE -> when (which) {
+                    PlayerButton.SHUFFLE -> done("לחצתי על ערבוב ב-$app.", "I pressed shuffle in $app.")
+                    PlayerButton.REPEAT -> done("לחצתי על חזרה ב-$app.", "I pressed repeat in $app.")
+                    PlayerButton.LIKE -> done("סימנתי שאהבת את השיר, ב-$app.", "I liked the song in $app.")
+                }
+            }
+        },
         action("music_seek", "קפיצה קדימה או אחורה", "Jumps forward or back in a song, a video or a podcast", number("seconds", "שניות", "Seconds. Below zero goes back"), flag("back", "אחורה", "True to go back", required = false), permissions = needed) {
             val seconds = it.number("seconds") * if (it.values["back"] == true) -1 else 1; val (at, length) = players.position() ?: return@action cannot
             if (!players.seek((at + (seconds * 1000).toLong()).coerceIn(0, length))) cannot else Say.duration(kotlin.math.abs(seconds).toLong()).let { said -> if (seconds < 0) done("${said.hebrew} אחורה.", "Back ${said.english}.") else done("${said.hebrew} קדימה.", "Forward ${said.english}.") }
