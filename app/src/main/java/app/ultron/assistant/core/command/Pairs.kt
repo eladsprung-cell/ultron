@@ -72,7 +72,7 @@ internal object Pairs {
     /** "Set two timers for 5 and 10 minutes", and "שים שני טיימרים, 5 דקות ו-10 דקות". The unit may be said once, at the end. */
     private fun manyTimers(text: String, one: (String) -> ActionCall?): List<ActionCall>? {
         val rest = MANY.matchEntire(text.trim().trimEnd('.', '!', '?'))?.groupValues?.drop(1)?.firstOrNull { it.isNotEmpty() } ?: return null
-        val parts = rest.split(Regex(""",\s*(?:and |ו-?)?| and | ו-?(?=\S)""", RegexOption.IGNORE_CASE)).map { it.trim() }.filter { it.isNotEmpty() }
+        val parts = rest.split(Regex(""",\s*(?:and |ו-?)?| and | ו-?(?=\S)""", RegexOption.IGNORE_CASE)).map { it.trim().replace(ONE_FOR, "") }.filter { it.isNotEmpty() }
         val unit = parts.lastOrNull().orEmpty().substringAfter(' ', "")
         if (parts.size !in 2..5 || unit.isEmpty()) return null
         val hebrew = unit.any { it in 'א'..'ת' }
@@ -138,6 +138,8 @@ internal object Pairs {
     private val ABOUT_THEM = Regex("""(?<!\p{L})(?:he|she|they|his|her|their|him|them|i|הוא|היא|הם|הן|שלו|שלה|שלהם|לו|לה|להם)(?!\p{L})""", RegexOption.IGNORE_CASE)
     private val TIMERS = Regex("""(.*(?:timer|טיימר).*?),? (?:and |ו)((?:a |another )?(?:[\p{L}]+ )?(?:timer|טיימר) .+)""", RegexOption.IGNORE_CASE)
     private val ALARMS = Regex("""(?:please )?(?:(?:set|make|put|create|give) (?:me )?)?(?:(?:two|three|four|\d|some|a few|several) )?alarms (?:at|for) (.+)|(?:(?:תשים|תשימי|שים|שימי|תכוון|תכווני|כוון|תפעיל|תפעילי|תגדיר|תעשה|תעשי) (?:לי )?)?(?:(?:שני|שתי|שלושה|שלוש|ארבעה|כמה|\d) )?(?:שעונים מעוררים|שעונים|השכמות|אזעקות),? (.+)""", RegexOption.IGNORE_CASE)
+    /** "Two timers, one for 5 and one for 10 minutes". */
+    private val ONE_FOR = Regex("""^(?:(?:the )?(?:one|another|another one|other|second|first|third) (?:for|of|is) |(?:אחד|אחת|השני|שני|עוד אחד|הראשון) (?:של |ל-?))""", RegexOption.IGNORE_CASE)
     private val MANY = Regex("""(?:(?:set|start|make|create|put) )?(?:me )?(?:two|three|four|2|3|4) timers,? (?:for |of |at )?(.+)||(?:(?:שים|שימי|תשים|תשימי|תפעיל|תפעילי|הפעל|הפעילי) )?(?:לי )?(?:שני|שלושה|שתי|ארבעה|2|3|4) טיימרים,? (?:של |ל-?)?(.+)""", RegexOption.IGNORE_CASE)
     private val READ_IT = Regex(""",? (?:and (?:then )?read (?:it|the list|it back)(?: to me)?|ו(?:אז )?(?:תקרא|תקראי|תקריא|תקריאי) (?:לי )?(?:אותה|את הרשימה)(?: לי)?)[.!]?$""", RegexOption.IGNORE_CASE)
     private val AND = Regex(""",? and |,? ו(?:גם )?(?=[א-ת\d])""", RegexOption.IGNORE_CASE)

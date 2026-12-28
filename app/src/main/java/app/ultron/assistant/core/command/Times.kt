@@ -39,7 +39,10 @@ private val MONTHS = table(
 )
 private val DAY_STARTS = (DAYS_AHEAD.keys + WEEKDAYS.keys).map { it.first() }.toSet()
 private val WORK_WEEK = listOf(DayOfWeek.SUNDAY, DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY)
-private val WORK_WEEK_EN = listOf(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY)
+/** In Israel people work from Sunday to Thursday, in any language. Tests set the zone. */
+internal var homeZone: () -> String = { java.time.ZoneId.systemDefault().id }
+internal fun inIsrael() = homeZone() in setOf("Asia/Jerusalem", "Asia/Tel_Aviv", "Israel")
+private fun workWeekEnglish() = if (inIsrael()) WORK_WEEK else listOf(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY)
 
 private fun <T> Map<List<String>, T>.at(words: List<String>, position: Int): Pair<T, Int>? =
     entries.filter { (names, _) -> words.size >= position + names.size && words.subList(position, position + names.size) == names }
@@ -343,7 +346,7 @@ fun parseDays(words: List<String>): List<DayOfWeek>? {
         "every day except sunday", "every day but sunday", "כל יום חוץ מראשון", "כל יום חוץ מיום ראשון" -> DayOfWeek.entries - DayOfWeek.SUNDAY
         "every day except friday", "every day but friday", "כל יום חוץ משישי", "כל יום חוץ מיום שישי" -> DayOfWeek.entries - DayOfWeek.FRIDAY
         "every morning", "every evening", "every night", "כל בוקר", "כל ערב", "כל לילה" -> DayOfWeek.entries
-        "weekdays", "on weekdays", "every weekday" -> WORK_WEEK_EN
+        "weekdays", "on weekdays", "every weekday", "work days", "on work days" -> workWeekEnglish()
         "בימי חול", "ימי חול", "כל יום חול", "לכל יום חול", "כל יום עבודה", "בימי עבודה", "ימי עבודה", "באמצע השבוע", "בימים א עד ה", "ימים א עד ה", "בימי השבוע" -> WORK_WEEK
         "weekends", "on weekends", "every weekend", "כל סוף שבוע", "בסופי שבוע" -> listOf(DayOfWeek.FRIDAY, DayOfWeek.SATURDAY)
         else -> {

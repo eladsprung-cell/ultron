@@ -11,15 +11,20 @@ import java.util.Locale
 internal object Repeats {
     private val START = Regex("""(?:please )?(?:remind me|wake me|set (?:me )?an? (?:alarm|reminder)|every (?:day|morning|evening|night))(?!\p{L}).*|(?:(?:תזכיר|תזכירי|הזכר|הזכירי) לי|(?:תעיר|תעירי) אותי|(?:(?:תשים|תשימי|שים|שימי|תכוון|תכווני) )(?:לי )?(?:שעון|תזכורת|השכמה)|כל (?:יום|בוקר|ערב|לילה))(?!\p{L}).*""", RegexOption.IGNORE_CASE)
 
-    fun plain(text: String, now: LocalDateTime): String {
-        if (!START.matches(text.trim())) return text
+    /** "שעון לשבע כל יום חוץ משבת" has no verb, and "wake me at 7 except on weekends" does not say "every day". */
+    private val NO_VERB = Regex("""^(שעון(?: מעורר)?|השכמה|תזכורת|alarm|reminder) (?=(?:[לב]|for |at ).*(?:כל (?:יום|בוקר|ערב)|חוץ מ|בימי|ימי|every|except|weekdays|weekends))""", RegexOption.IGNORE_CASE)
+    private val NO_EVERY = Regex("""^((?:wake me|set (?:me )?an? alarm|(?:תעיר|תעירי) אותי|(?:תשים|תשימי|שים|שימי) (?:לי )?שעון) (?:(?!every |כל ).)*?),? (?=(?:except|but not) |חוץ מ)""", RegexOption.IGNORE_CASE)
+
+    fun plain(said: String, now: LocalDateTime): String {
+        val text = said.trim().replace(NO_VERB) { found -> if (found.value[0] in 'א'..'ת') "תשים ${found.value}" else "set an ${found.value}" }.replace(NO_EVERY) { found -> found.groupValues[1] + if (found.value.any { it in 'א'..'ת' }) " כל יום " else " every day " }
+        if (!START.matches(text)) return said
         return except(text) ?: monthly(text) ?: before(text, now) ?: text
     }
 
     private val DAYS_HE = listOf("ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת")
     private const val HE = "(?:(?:מ|ל|ב)?(?:ה?ימי? |יום )?ב?(?:ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת)|(?:מ|ל|ב)?סופי? ה?שבוע|(?:מ|ל|ב)?סופ[\"״]?ש)"
     private const val EN = "(?:sun|mon|tues|wednes|thurs|fri|satur)days?|shabbat|(?:the )?weekends?"
-    private val EXCEPT_HE = Regex("""^(.*?)כל (יום|בוקר|ערב|לילה)(?! (?:ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת))(.*?),? (?:חוץ|מלבד|פרט) ($HE(?:(?:,| )? ?ו?$HE)*)(?!\p{L})(.*)$""")
+    private val EXCEPT_HE = Regex("""^(.*?)(?:(?<=\s)ל)?כל (יום|בוקר|ערב|לילה)(?! (?:ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת))(.*?),? (?:חוץ|מלבד|פרט) ($HE(?:(?:,| )? ?ו?$HE)*)(?!\p{L})(.*)$""")
     private val EXCEPT_EN = Regex("""^(.*?)every ?(day|morning|evening|night)(.*?),? (?:except|besides|but not|but)(?: for)?(?: on)? ((?:$EN)(?:(?:,| and|, and)? (?:on )?(?:$EN))*)(?!\p{L})(.*)$""", RegexOption.IGNORE_CASE)
 
     private fun except(text: String): String? {
@@ -33,7 +38,7 @@ internal object Repeats {
         }
         EXCEPT_EN.matchEntire(text)?.destructured?.let { (start, part, middle, without, end) ->
             val said = without.lowercase()
-            val not = DayOfWeek.entries.filter { it.name.lowercase() in said || it == DayOfWeek.SATURDAY && "shabbat" in said || it.value > 5 && "weekend" in said }
+            val not = DayOfWeek.entries.filter { it.name.lowercase() in said || it == DayOfWeek.SATURDAY && "shabbat" in said || "weekend" in said && (if (inIsrael()) it == DayOfWeek.FRIDAY || it == DayOfWeek.SATURDAY else it.value > 5) }
             val left = listOf(DayOfWeek.SUNDAY).plus(DayOfWeek.entries - DayOfWeek.SUNDAY).filter { it !in not }.ifEmpty { return null }
             val (time, rest) = timeFirst("$middle $end")
             val half = if (time.isEmpty() || Regex("""[ap]\.?m""", RegexOption.IGNORE_CASE).containsMatchIn(time)) "" else when (part.lowercase()) { "morning" -> " am"; "evening", "night" -> " pm"; else -> "" }

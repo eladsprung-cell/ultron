@@ -517,3 +517,9 @@ emergency_numbers: אני צריך עזרה | i need help | הצילו
 open_settings: אין לי מקום בטלפון
 battery_status: הסוללה שלי נגמרת
 alarm_set: אני צריך לקום מוקדם מחר
+reminder_set: תזכיר לי שיש לי מחר רופא בשמונה | תזכיר לי לקנות מחר חלב | יש לי מחר רופא בשמונה תזכיר לי שעה לפני | remind me i have a test on sunday
+alarm_set: יש לי טיסה ביום ראשון בשש בבוקר תעיר אותי בשלוש | שעון לשבע בבוקר כל יום חוץ משבת | can you maybe set an alarm for 7 please
+flashlight_on: אולטרון בבקשה תוכל אולי להדליק לי את הפנס
+weather: מה הולך עם מזג האוויר | check the weather for tomorrow
+current_time: שכחתי מה השעה
+music_pause: די עם המוזיקה

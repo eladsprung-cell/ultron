@@ -2,6 +2,8 @@ package app.ultron.assistant.core.chat
 
 import app.ultron.assistant.core.action.ActionCall
 import app.ultron.assistant.core.command.WakeHours
+import app.ultron.assistant.core.command.parseDuration
+import app.ultron.assistant.core.command.parseNumber
 import app.ultron.assistant.core.command.parseTime
 import app.ultron.assistant.core.command.words
 import app.ultron.assistant.core.handy.Dates
@@ -31,6 +33,13 @@ object GoesOn {
         "מה", "מי", "איך", "למה", "מתי", "איפה", "כמה", "איזה", "אתה", "את", "אני", "אנחנו", "הוא", "היא", "הם", "עכשיו", "אז", "זה", "איתו", "איתה", "איתי", "איתך", "לך", "לי", "כן", "לא", "היום", "מחר",
     )
     private const val MOST_WORDS = 5
+    private val SET = setOf("timer_start", "alarm_set", "reminder_set", "list_add")
+    private val NEVER_MIND = Regex("""cancel|(?:actually|wait|oh)[, ]+(?:no|cancel|don'?t)|no[, ]+(?:actually|cancel)|on second thought[, ]+(?:no|don'?t)|take it (?:off|back)|תבטל|תבטלי|בטל|בטלי|(?:בעצם|רגע)[, ]+(?:לא|תבטל|תבטלי|אל)|לא[, ]+(?:בעצם|תבטל|תבטלי)|(?:תוריד|תורידי|תוציא|תוציאי) (?:את זה|אותו|אותה)""", RegexOption.IGNORE_CASE)
+    private val ADD = Regex("""(?:(?:and|ok|now|אוקיי|עכשיו)[, ]+)*(?:add|give (?:it|me)|תוסיף|תוסיפי|תן|תני)(?: another| עוד| לזה עוד| לזה)? (.+?)(?: more)?""", RegexOption.IGNORE_CASE)
+    private val TOO = Regex(""",? (?:too|as well|also|גם כן|גם)$""", RegexOption.IGNORE_CASE)
+    /** "Remind me to buy milk" and then "also bread": these verbs go with another thing. */
+    private val TAKES_A_THING = setOf("buy", "get", "bring", "take", "order", "pack", "call", "pay", "לקנות", "להביא", "לקחת", "להזמין", "לארוז", "להוציא", "לשלם", "להתקשר")
+    private val OWN_VERB = Regex("""(?:buy|get|bring|take|order|pack|call|pay|send|clean|wash|water|feed|check|close|open|turn|go|do|make|cook|eat|drink|write|read|fix|return|pick|ask|tell|book|visit|walk) .+|ל\p{L}{2,}ת(?: .+)?|ל(?!חם|ימונ|בנ)\p{L}{2,} (?:את|ל|ב|עם|על).*""", RegexOption.IGNORE_CASE)
 
     /** Read before anything else, because these words alone would mean something else, or nothing. */
     fun first(text: String, last: ActionCall?): List<ActionCall>? {
@@ -41,6 +50,14 @@ object GoesOn {
             return switched(last, on = word == "on" || word.startsWith("תד") || word.startsWith("הד") || word.startsWith("תפ"))?.let(::listOf)
         }
         Corrections.first(text, last)?.let { return it }
+        // A single "cancel" right after something was set is about that. A reminder asks before it is deleted.
+        if (NEVER_MIND.matches(said) && last.id in SET && (last.id == "list_add" || "time" in last.arguments || "seconds" in last.arguments)) return FollowUps.undo(last).ifEmpty { null }
+        if (last.id == "timer_start" || last.id == "timer_add") ADD.matchEntire(said)?.let { found ->
+            val before = (last.arguments["seconds"] as? Number)?.toLong() ?: return@let
+            val unit = if (before % 3_600 == 0L) 3_600 else if (before % 60 == 0L) 60 else 1
+            val seconds = parseDuration(words(found.groupValues[1]))?.toDouble() ?: parseNumber(words(found.groupValues[1]))?.let { it * unit } ?: return@let
+            return listOf(ActionCall("timer_add", mapOf("seconds" to seconds)))
+        }
         if (last.id in STEPS && MORE.matches(said)) return listOf(ActionCall(last.id, last.arguments))
         if (last.id in NEW_EACH_TIME && ANOTHER.matches(said)) return listOf(ActionCall(last.id, last.arguments))
         if (last.id == "calculate") SUM.matchEntire(said)?.let { found ->
@@ -63,7 +80,7 @@ object GoesOn {
         if (last == null || text.length > 80) return null
         val said = text.trim().trimEnd('?', '.', '!', ' ')
         Corrections.after(text, last, now)?.let { return it }
-        val rest = AND.matchEntire(said)?.groupValues?.get(1)?.trim() ?: return null
+        val rest = AND.matchEntire(said)?.groupValues?.get(1)?.replace(TOO, "")?.trim() ?: return null
         val spoken = words(rest)
         if (spoken.isEmpty() || spoken.size > MOST_WORDS || spoken[0] in OTHER) return null
         fun new(vararg change: Pair<String, Any>) = listOf(ActionCall(last.id, last.arguments + change))
@@ -77,6 +94,14 @@ object GoesOn {
             "unit_convert" -> known(Units::find)?.takeIf { into }?.let { new("to" to it) }
             "translate" -> if (into && spoken.size <= 2) new("to" to bare(rest)[1]) else null
             "list_add" -> new("item" to rest)
+            // "Also bread" keeps the verb and the time of the reminder before it.
+            "reminder_set" -> if ("time" !in last.arguments) null else (last.arguments["text"] as? String)?.let { before ->
+                val verb = before.substringBefore(' ')
+                if (OWN_VERB.matches(rest)) new("text" to rest) else if (verb.lowercase() in TAKES_A_THING && ' ' in before && parseTime(spoken, now) == null) new("text" to "$verb $rest") else null
+            }
+            // "And mom": the same words to one more person. The question before sending shows the name and the words.
+            "message_send" -> bare(rest).last().takeIf { spoken.size <= 2 && "message" in last.arguments && (rest.none { it in 'א'..'ת' } || rest.startsWith("ל") && rest.length > 2) }
+                ?.let { name -> listOf(ActionCall("message_send", last.arguments - "number" + ("contact" to name.removePrefix("my ")))) }
             "home_power" -> bare(rest).last().let { new("device" to it) }
             "alarm_set" -> parseTime(words(rest.removePrefix("another ").removePrefix("one ").removePrefix("at ").removePrefix("for ").removePrefix("אחד ").removePrefix("ב").removePrefix("ל")), now)
                 ?.let { time ->
