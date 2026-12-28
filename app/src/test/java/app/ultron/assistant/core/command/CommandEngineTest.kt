@@ -372,4 +372,10 @@ class CommandEngineTest {
         for (said in listOf("don't call mom", "do not set a timer for 5 minutes", "don't delete the shopping list and don't call dan", "never open whatsapp", "אל תתקשר לאמא", "אל תמחק את הרשימה", "אל תשלח את ההודעה לדני", "אל תפתח את הדלת", "אל תבטל את הטיימר"))
             assertEquals(said, emptyList<String>(), CommandEngine().parse(said, now).map { it.id }.filter { it != "small_talk" })
     }
+
+    @Test fun `the thing of the first room is meant in the second one too`() {
+        fun devices(said: String) = CommandEngine().parse(said, LocalDateTime.of(2026, 12, 22, 10, 0)).map { "${it.arguments["on"]} ${it.arguments["device"]}" }
+        assertEquals(listOf("true האור בסלון", "false האור במטבח"), devices("תדליק את האור בסלון ותכבה במטבח"))
+        assertEquals(listOf("true האור בסלון", "false הטלוויזיה"), devices("תדליק את האור בסלון ותכבה את הטלוויזיה"))
+    }
 }

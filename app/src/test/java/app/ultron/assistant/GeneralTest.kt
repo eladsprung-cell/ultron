@@ -977,7 +977,7 @@ class GeneralTest {
 
     @Test fun `how long is left for the pasta is about the timer`() {
         type("טיימר לפסטה 9 דקות")
-        type("כמה זמן נשאר לפסטה").let { assertTrue(it, "פסטה" in it && "דקות" in it && "אין" !in it) }
+        type("כמה זמן נשאר לפסטה").let { assertTrue(it, "פסטה: נשארו" in it) }
     }
 
     @Test fun `answers stay in the language that was asked for`() {
