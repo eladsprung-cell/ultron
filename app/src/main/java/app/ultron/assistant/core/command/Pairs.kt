@@ -6,7 +6,7 @@ import java.time.LocalDateTime
 /** Two commands in one sentence, where the second one leaves out words that the first one already said. [one] understands a single command. */
 internal object Pairs {
     fun find(text: String, now: LocalDateTime, one: (String) -> ActionCall?): List<ActionCall>? =
-        (twoTimes(text, now, one) ?: timers(text, one) ?: manyTimers(text, one) ?: listAndRead(text, one) ?: days(text, one) ?: twoPeople(text, one) ?: sameVerb(text, one))?.onEach { it.said = text }
+        (twoTimes(text, now, one) ?: timers(text, one) ?: manyTimers(text, one) ?: listAndRead(text, one) ?: days(text, one) ?: twoPeople(text, one) ?: sameVerb(text, one) ?: twoQuestions(text, one))?.onEach { it.said = text }
 
     /** "Ask Mom when dinner is": the question goes on as it was said. With "he" or "if" it would need other words, so that is left to the AI. */
     fun question(text: String): ActionCall? {
@@ -86,6 +86,16 @@ internal object Pairs {
         val (verb, first, second) = (VERB_HE.matchEntire(text) ?: VERB.matchEntire(text))?.destructured ?: return null
         return listOf("$verb $first", "$verb $second").map { said -> one(said)?.takeUnless { it.id.startsWith("home_") || it.id == "open_app" || it.id == "message_send" } ?: return null }.takeIf { it[0] != it[1] }
     }
+
+    /** "What's the time and the weather", "מה השעה והתאריך". */
+    private fun twoQuestions(text: String, one: (String) -> ActionCall?): List<ActionCall>? {
+        val (ask, first, second) = (QUESTIONS.matchEntire(text.trim().trimEnd('?', '.')) ?: QUESTIONS_HE.matchEntire(text.trim().trimEnd('?', '.')))?.destructured ?: return null
+        return listOf(first, second).map { said -> one("$ask $said")?.takeIf { it.id in ASKED } ?: return null }.takeIf { it[0].id != it[1].id }
+    }
+
+    private val QUESTIONS = Regex("""((?:what['’]?s|what is|tell me|give me) the) (.+?) and (?:the )?(.+)""", RegexOption.IGNORE_CASE)
+    private val QUESTIONS_HE = Regex("""(מה) (ה\S+) ו(ה\S+|מזג .+)""")
+    private val ASKED = setOf("current_time", "current_date", "weather", "hebrew_date", "battery_status", "news", "news_read")
 
     private val ASK = Regex("""(?:ask (\S+(?: \S+)?)|(?:תשאל|תשאלי|שאל|שאלי) את (\S+(?: \S+)?)) ((?:when|where|what|why|how|which|who|מתי|איפה|מה|למה|איך|כמה|איזה|איזו|מי)(?: .+)?)""", RegexOption.IGNORE_CASE)
     private val ABOUT_THEM = Regex("""(?<!\p{L})(?:he|she|they|his|her|their|him|them|i|הוא|היא|הם|הן|שלו|שלה|שלהם|לו|לה|להם)(?!\p{L})""", RegexOption.IGNORE_CASE)

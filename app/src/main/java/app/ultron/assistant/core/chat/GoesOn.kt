@@ -14,7 +14,7 @@ import java.time.LocalDateTime
 /** More short sentences about the last command: "turn it off", "times 2", "and in London?", "and eggs". Everything is read on the phone. */
 object GoesOn {
     private val SWITCH = Regex(
-        """(?:(?:and|now|ok|okay|please|then|עכשיו|אז|אוקיי|בבקשה)[, ]+)*(?:(?:turn|switch|shut) (?:it|that|them) (?:back )?(on|off)|(?:turn|switch|shut) (?:back )?(on|off) (?:it|that|them)|ו?(תדליק|תדליקי|הדלק|תפעיל|תפעילי|תכבה|תכבי|כבה|כבי) """ +
+        """(?:(?:and|now|ok|okay|please|then|thanks|thank you|great|עכשיו|אז|אוקיי|בבקשה|תודה|יופי|מעולה)[, ]+)*(?:(?:turn|switch|shut) (?:it|that|them) (?:back )?(on|off)|(?:turn|switch|shut) (?:back )?(on|off) (?:it|that|them)|ו?(תדליק|תדליקי|הדלק|תפעיל|תפעילי|תכבה|תכבי|כבה|כבי) """ +
             """(?:את זה|אותו|אותה|אותם|אותן)(?: חזרה| בחזרה| שוב)?)(?: again| now| please| עכשיו| בבקשה)*""", RegexOption.IGNORE_CASE,
     )
     private val MORE = Regex("""(?:(?:and|ok|okay|yes|please|כן|אוקיי)[, ]+)*(?:(?:a )?(?:bit|little|little bit) more|even more|more|again|some more|עוד|עוד קצת|עוד טיפה|עוד פעם|עוד יותר|יותר|שוב)(?: please| בבקשה)?""", RegexOption.IGNORE_CASE)

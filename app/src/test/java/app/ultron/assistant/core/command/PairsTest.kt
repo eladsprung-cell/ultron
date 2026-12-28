@@ -53,6 +53,13 @@ class PairsTest {
         ).let { all -> assertEquals(all.entries.joinToString("\n") { "${it.key} -> ${it.value}" }, all.keys.joinToString("\n") { "$it -> ${said(it)}" }) }
     }
 
+    @Test fun `two questions in one sentence`() {
+        fun ids(said: String) = CommandEngine().parse(said, java.time.LocalDateTime.of(2026, 12, 22, 10, 0)).map { it.id }
+        for (said in listOf("what's the time and the weather", "מה השעה ומזג האוויר")) assertEquals(said, listOf("current_time", "weather"), ids(said))
+        for (said in listOf("what's the time and date", "מה השעה והתאריך")) assertEquals(said, listOf("current_time", "current_date"), ids(said))
+        assertEquals(listOf("call_contact"), ids("go ahead and call mom")); assertEquals(listOf("flashlight_on", "open_app"), ids("first turn on the flashlight then open spotify"))
+    }
+
     @Test fun `several timers in one sentence`() {
         fun seconds(said: String) = CommandEngine().parse(said, java.time.LocalDateTime.of(2026, 12, 22, 10, 0)).map { if (it.id == "timer_start") (it.arguments["seconds"] as Number).toInt() else -1 }
         for (said in listOf("set two timers for 5 and 10 minutes", "שים שני טיימרים, 5 דקות ו10 דקות", "שים שני טיימרים של 5 ו-10 דקות", "two timers for 5 minutes and 10 minutes")) assertEquals(said, listOf(300, 600), seconds(said))

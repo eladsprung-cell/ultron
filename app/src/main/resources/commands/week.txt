@@ -1669,3 +1669,20 @@ en is (my|the) (phone silent|phone muted|ringer on|ringer off)
 he [האם] הטלפון [שלי] (על|ב) (שקט|רטט|השתקה|מצב שקט|מצב רטט)
 he [האם] הטלפון [שלי] (מושתק|בשקט|ברטט)
 he [האם] הצלצול (פועל|דלוק|כבוי)
+
+[timer_start]
+-> name=nap
+en i want to (sleep|nap|rest) for {seconds:duration}
+en im (going to|gonna) (sleep|nap|rest) for {seconds:duration}
+en (nap|power nap) for {seconds:duration}
+en i need a {seconds:duration} nap
+-> name=תנומה
+he אני (רוצה|הולך|הולכת) (לישון|לנוח|לנמנם) {seconds:duration}
+he (תנומה|שנת צהריים) (של|) {seconds:duration}
+->
+en set [me] {seconds:duration} on the timer
+en a timer for {seconds:duration}
+
+[alarm_set]
+->
+en an alarm (for|at) {time:time}
