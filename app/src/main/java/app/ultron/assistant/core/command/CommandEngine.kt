@@ -9,6 +9,7 @@ import app.ultron.assistant.core.persona.Curses
 import app.ultron.assistant.core.persona.Slang
 import app.ultron.assistant.core.memory.MemoryCommandParser
 import app.ultron.assistant.core.speech.Language
+import app.ultron.assistant.core.lists.Groceries
 import java.time.LocalDateTime
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
@@ -234,9 +235,15 @@ class CommandEngine @Inject constructor() {
         }
         TimeRange.parse(text, now) { said -> match(said, now, emptySet())?.call }?.let { return Found(it, splittable = false) }
         Pairs.question(text)?.let { return Found(it, splittable = true) }
-        val match = match(text, now, emptySet()) ?: return null
+        val match = match(missing(text) ?: text, now, emptySet()) ?: return null
         // "Open my game and start it" is one request: "it" is no app.
         return Found(match.call.also { it.said = text }, match.splittable && match.call.id !in setOf("own_app_start", "pair_open", "call_decline_text"))
+    }
+
+    /** "אין חלב" belongs on the shopping list. "אין אינטרנט" and "אין בעיה" do not, so it has to be something that is bought. */
+    private fun missing(text: String): String? {
+        val item = MISSING.matchEntire(text.trim().trimEnd('.', '!'))?.groupValues?.drop(1)?.firstOrNull { it.isNotEmpty() }?.takeIf(Groceries::has) ?: return null
+        return if (item.any { it in 'א'..'ת' }) "תוסיף $item לרשימת הקניות" else "add $item to my shopping list"
     }
 
     /** "Add a meeting with Dana tomorrow at 10" is for the calendar. Without the word calendar, only what is certainly an event. */
@@ -356,6 +363,8 @@ class CommandEngine @Inject constructor() {
         private val NEXT = Regex("""(?:next|go on|the next one|הבא|הבאה|הלאה|תמשיך|תמשיכי)[.!]?""", RegexOption.IGNORE_CASE)
         private val YEARLY = Regex("birthday|anniversary|the date of|התאריך של|יום ה?הולדת|יום ה?(?:שנה|נישואים|נישואין)", RegexOption.IGNORE_CASE)
         val FILES = listOf("tones", "page", "everyday", "moment", "evening", "day", "phone", "sound", "time", "general", "shabbat", "drive", "switches", "mind", "lists", "messages", "control", "saved", "helper", "teach", "transit", "games", "wonder", "info", "home", "offline", "routines", "handy", "ownapps", "friends", "know", "week", "notes", "chats", "later", "ask")
+        /** "אין חלב", "there are no eggs left". */
+        private val MISSING = Regex("""(?:אין|נגמרו?|נגמרה|חסרה?|חסרים)(?: לנו| לי)?(?: בבית)? ה?(\S.*?)(?: בבית)?|(?:there(?:['’]?s| is| are)|we have|i have) no (\S.*?)(?: left| at home)?""", RegexOption.IGNORE_CASE)
         private val PICTURE = Regex("""(?:^|\s)(?:את )?ה?(?:תמונה|תמונות|סרטון|סרטונים|קובץ|מסמך|צילום מסך)(?:\s|$)|(?:^|\s)(?:pictures?|photos?|videos?|file|document|screenshot)(?:\s|$)""", RegexOption.IGNORE_CASE)
         private val NAMES = listOf("contact", "message", "text", "item", "query", "title", "place", "name", "note", "device", "city")
         private val ANY_NAME = setOf("home_power", "open_app", "timer_start", "music_search")

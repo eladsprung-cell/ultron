@@ -158,6 +158,17 @@ class HubTest {
         assertTrue(result, "Done: ג'וני" in result && "not confirmed it: תקרה" in result)
     }
 
+    /** "Turn it off in half an hour" was sent at once when the device was still found. */
+    @Test fun `an order for later is never carried out now`() = runTest {
+        home()
+        val registry = registry(hub())
+        for (said in listOf("האור בסלון בעוד חצי שעה", "all the lights in half an hour", "all the lights in 20 minutes")) {
+            val result = registry.run("home_power", mapOf("device" to said, "on" to false), byUser = true)
+            assertTrue(said + result, result is ActionResult.Failed && "did nothing now" in text(result))
+        }
+        assertTrue(net.posts.toString(), net.posts.none { "turn_off" in it.first })
+    }
+
     @Test fun `opening the house always needs an unlocked phone and a yes`() = runTest {
         home()
         val registry = registry(hub())

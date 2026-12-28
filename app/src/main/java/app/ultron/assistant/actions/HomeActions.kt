@@ -49,7 +49,9 @@ class HomeActions @Inject constructor(private val hub: SmartHub, private val pho
         id, hebrew, english, device, *more, permissions = needed, unlock = alwaysAsk, confirm = true,
         prepare = { arguments ->
             val order = make(arguments)
-            if (!hub.anyConnected()) Preparation.NotUnderstood(NotConnected)
+            // "Turn the boiler off in half an hour" must not turn it off now.
+            if (LATER.containsMatchIn(arguments.text("device"))) rejected("לא עשיתי דבר עכשיו. אפשר להגיד: \"בעוד חצי שעה תכבה את הדוד\".", "I did nothing now. Try: \"in half an hour, turn off the boiler\".")
+            else if (!hub.anyConnected()) Preparation.NotUnderstood(NotConnected)
             else if (order == null) rejected("לא הבנתי את הערך.", "I did not understand the value.")
             else hub.find(arguments.text("device"), feature).let { found ->
                 // The device is there, but it cannot do this. That is not the same as "no such device".
@@ -245,6 +247,7 @@ class HomeActions @Inject constructor(private val hub: SmartHub, private val pho
     companion object {
         private val TV_ONLY = setOf(Feature.VOLUME, Feature.STEP, Feature.MUTE, Feature.CHANNEL, Feature.APP)
         private val NotConnected = LocalizedText("עוד לא חיברת מכשירים. עושים את זה בלשונית בית.", "No devices are connected yet. You do that in the Home tab.")
+        private val LATER = Regex("""(?:^|\s)בעוד\s|\bin (?:\d+|an?|half|one|two|three|five|ten|twenty|thirty) (?:an? )?(?:minutes?|hours?|half)\b|\bafter \d+ (?:minutes|hours)""", RegexOption.IGNORE_CASE)
         val COLORS = mapOf(
             setOf("red", "אדום") to "#FF0000", setOf("green", "ירוק") to "#00FF00", setOf("blue", "כחול") to "#0000FF", setOf("yellow", "צהוב") to "#FFD000", setOf("orange", "כתום") to "#FF7000",
             setOf("purple", "violet", "סגול") to "#8000FF", setOf("pink", "ורוד") to "#FF4FA0", setOf("white", "לבן") to "#FFFFFF", setOf("turquoise", "cyan", "טורקיז", "תכלת") to "#00D0D0", setOf("warm white", "warm", "חם", "לבן חם") to "#FFB060",

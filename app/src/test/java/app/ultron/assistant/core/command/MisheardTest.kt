@@ -41,6 +41,22 @@ class MisheardTest {
         assertTrue(one("תשלח לאמא תמונה")?.id != "message_send")
     }
 
+    @Test fun `what is missing at home goes on the list, and nothing else does`() {
+        for (said in listOf("אין חלב", "נגמר החלב", "there is no milk")) assertEquals(said, "list_add", one(said)?.id)
+        for (said in listOf("אין אינטרנט", "אין בעיה", "אין מצב", "אין סיכוי", "נגמר לי הכוח", "there is no problem", "there is no internet")) assertTrue(said, one(said)?.id != "list_add")
+        assertEquals("המזגן בסלון", one("תקרר את הסלון")?.arguments?.get("device")); assertEquals("הדוד", one("תחמם את המים")?.arguments?.get("device"))
+        assertEquals("home_close", one("תוריד קצת את התריס")?.id)
+    }
+
+    @Test fun `several alarms and several things to buy`() {
+        fun times(said: String) = engine.parse(said, now).also { calls -> assertTrue(said, calls.all { it.id == "alarm_set" }) }.map { it.arguments["time"].toString().takeLast(5) }
+        for (said in listOf("set alarms at 7 and 7:30", "set two alarms at 7 and 7:30", "תשים שני שעונים בשבע ובשבע וחצי", "שעונים בשבע ושבע וחצי")) assertEquals(said, listOf("07:00", "07:30"), times(said))
+        assertEquals(listOf("timer_cancel", "alarm_cancel"), engine.parse("cancel the timer and the alarm", now).map { it.id })
+        for (said in listOf("תתקשר לאמא ותשים רמקול", "תתקשר לאמא על רמקול")) assertEquals(said, "אמא", one(said)?.arguments?.get("contact"))
+        assertEquals(listOf("חלב", "ביצים", "לחם"), app.ultron.assistant.core.lists.splitItems("חלב ביצים ולחם")); assertEquals(listOf("milk", "eggs", "bread"), app.ultron.assistant.core.lists.splitItems("milk eggs and bread"))
+        assertEquals("one thing", listOf("שוקולד חלב"), app.ultron.assistant.core.lists.splitItems("שוקולד חלב")); assertEquals(listOf("גבינה צהובה", "לחם"), app.ultron.assistant.core.lists.splitItems("גבינה צהובה ולחם"))
+    }
+
     @Test fun `what makes sense is left alone`() {
         assertEquals("flashlight_off", one("turn off the flashlight")?.id)
         assertEquals("home_power", one("תדליק תנור")?.id)

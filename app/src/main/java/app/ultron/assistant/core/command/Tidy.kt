@@ -4,7 +4,7 @@ import app.ultron.assistant.core.action.ActionCall
 
 /** Small words that belong to the sentence and not to the name in it: "תוסיף לי חלב", "call Mom now", "open up WhatsApp". */
 internal object Tidy {
-    private val AT_ONCE = Regex("""[\s,]+(?:right now|now|immediately|asap|please|on (?:the )?(?:loud)?speaker|עכשיו|מיד|בבקשה|דחוף|(?:ב|על )רמקול)$""", RegexOption.IGNORE_CASE)
+    private val AT_ONCE = Regex("""[\s,]+(?:right now|now|immediately|asap|please|on (?:the )?(?:loud)?speaker|עכשיו|מיד|בבקשה|דחוף|(?:ב|על )רמקול|(?:ו?(?:תשים|תשימי|שים|תפעיל|תפעילי|תעביר) )(?:אותו |אותה |את זה )?(?:על |ל|ב)?רמקול|and (?:put|turn) (?:it |her |him |the call )?on (?:the )?speaker)$""", RegexOption.IGNORE_CASE)
     private val LOUD = Regex("""speaker$|רמקול$""", RegexOption.IGNORE_CASE)
     private val NUMBER = Regex("""^(?:ה?מספר|the number|number)\s+(?=[\d+*])""", RegexOption.IGNORE_CASE)
     private val THAT = Regex("""\s+(?:that|saying|to say|and say)$""", RegexOption.IGNORE_CASE)

@@ -94,3 +94,4 @@ internal fun splitItems(text: String): List<String> =
             if (word.length > 2 && word[0] == 'ו' && STARTS_WITH_VAV.none(word::startsWith) && !text.trim().startsWith(word)) word.drop(1) else word
         }
         .filter { it.isNotBlank() }
+        .let(Groceries::apart)

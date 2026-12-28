@@ -2149,3 +2149,66 @@ he (<show>|<say>) [לי] [את] כתובת האייפי [שלי]
 he (תראה|תראי|הצג|תציג|תציגי) [לי] [את] (היומן|לוח השנה|הלוז) [שלי|להיום|של היום]
 en show [me] (my|the) calendar
 ->
+
+[list_add]
+-> list=shopping
+he (תקנה|תקני|לקנות) {item:text}
+->
+
+[alarm_list]
+he (באיזה|באיזו|לאיזה|לאיזו) שעה (קבעתי|כיוונתי|שמתי) [את] (שעון|השעון|השעון המעורר|שעון מעורר)
+en what time (is my alarm|did i set my alarm for|did i set the alarm)
+
+[alarm_set]
+he (תעיר|תעירי) אותי [לעבודה|לבית ספר|ללימודים|לצבא|לטיסה]
+en wake me up [for work|for school|for my flight]
+
+[games_open]
+he (תשחק|תשחקי) (איתי|אתי) [במשהו|משחק]
+en play with me
+
+[fun_pick]
+-> what=meal
+he מה כדאי לי (לאכול|לבשל|להכין) [היום|עכשיו|לארוחת ערב|לארוחת צהריים]
+->
+
+[tip_amount]
+he טיפ {percent:number} (אחוז|אחוזים|%) על {amount:number}
+he טיפ {percent:number} (אחוז|אחוזים|%) (מ|על ){amount:number}
+
+[recording_start]
+he (תקליט|תקליטי) הודעה [קולית לעצמי|לעצמי]
+
+[train_next]
+en when is the train to {to:text}
+en when is the train from {from:text} to {to:text}
+
+[fraction_of]
+-> parts=3
+en [whats|what is|how much is] (a|one) third of {amount:number}
+-> parts=4
+en [whats|what is|how much is] (a|one) (quarter|fourth) of {amount:number}
+-> parts=5
+en [whats|what is|how much is] (a|one) fifth of {amount:number}
+-> parts=10
+en [whats|what is|how much is] (a|one) tenth of {amount:number}
+->
+
+[memory_list]
+-> query=birthday
+en how old am i
+en (when is|whats|what is) my birthday
+-> query=יום הולדת
+he בן כמה אני
+he בת כמה אני
+he מתי (יום ההולדת|היומולדת|היום הולדת) שלי
+->
+
+[cooking_weight]
+-> unit=tablespoon,amount=1
+he כמה (גרם|גרמים) (זה|יש ב|שוקלת) (כף|כף אחת) [של] {item:name}
+-> unit=teaspoon,amount=1
+he כמה (גרם|גרמים) (זה|יש ב|שוקלת) (כפית|כפית אחת) [של] {item:name}
+-> unit=cup,amount=1
+he כמה (גרם|גרמים) (זה|יש ב|שוקלת) (כוס|כוס אחת) [של] {item:name}
+->
