@@ -416,6 +416,8 @@ class AppScreensTest {
             if (link == R.string.games_title) {
                 tap(R.string.game_tic)
                 waitFor(text(R.string.game_give_up))
+                // The opening sentence is longer than "one moment" and pushes the board down, so it has to be there before the tap.
+                waitFor("1, 2, 3", part = true)
                 val five = compose.onNode(hasText("5") and hasClickAction())
                 compose.mainClock.autoAdvance = true
                 try { five.performScrollTo() } finally { compose.mainClock.autoAdvance = false }
