@@ -68,7 +68,12 @@ class DeviceActions @Inject constructor(
     }
 
     override val actions: List<UltronAction> = listOf(
-        action("flashlight_on", "הדלקת הפנס", "Turns the flashlight on") { if (torch.set(true)) done("הפנס דולק.", "The flashlight is on.") else TorchBusy },
+        action("flashlight_on", "הדלקת הפנס", "Turns the flashlight on", number("seconds", "לכמה שניות", "Turns itself off after this many seconds. Leave it out to keep it on", required = false)) { arguments ->
+            val seconds = arguments.numberOrNull("seconds")?.toInt()
+            if (seconds == null) { if (torch.set(true)) done("הפנס דולק.", "The flashlight is on.") else TorchBusy }
+            else if (seconds !in 1..3_600) failed("אפשר עד שעה.", "Up to an hour, please.")
+            else if (torch.setFor(seconds)) Say.duration(seconds.toLong()).let { done("הפנס דולק, ויכבה בעוד ${it.hebrew}.", "The flashlight is on, and turns off in ${it.english}.") } else TorchBusy
+        },
         action("flashlight_off", "כיבוי הפנס", "Turns the flashlight off") { if (torch.set(false)) done("הפנס כבוי.", "The flashlight is off.") else TorchBusy },
         action("flashlight_signal", "הבהוב בפנס", "Blinks the flashlight a few times, the SOS sign, or a word in Morse code", flag("sos", "אות SOS", "True for the SOS sign", required = false), text("text", "מילה", "A short word to blink in Morse code", required = false)) {
             val word = it.textOrNull("text")

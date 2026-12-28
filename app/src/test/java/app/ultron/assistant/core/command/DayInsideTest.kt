@@ -66,4 +66,26 @@ class DayInsideTest {
         assertEquals(600.0, engine.parse("let me sleep 10 more minutes", now).single().arguments["seconds"])
         assertEquals("alarm_set", engine.parse("i'm going to take a nap wake me in 30 minutes", now).single().id)
     }
+
+    /** It rang at nine, with "at 5" in its words. */
+    @Test fun `an hour after the words belongs to the day before them`() {
+        for ((said, wanted) in mapOf(
+            "remind me tomorrow to call mom at 5" to "reminder_set 2026-12-23T17:00 call mom", "תזכיר לי מחר להתקשר לאמא בחמש" to "reminder_set 2026-12-23T17:00 להתקשר לאמא",
+            "remind me on sunday to send the report at 10 am" to "reminder_set 2026-12-27T10:00 send the report", "תזכיר לי מחר לקנות חלב בסופר" to "reminder_set 2026-12-23T09:00 לקנות חלב בסופר",
+            "can you remind me in like 10 minutes to check the oven" to "reminder_set 2026-12-22T10:10 check the oven",
+            // Two things, each with an hour of its own. With one hour they stay one reminder.
+            "remind me to call mom at 5 and to buy milk at 6" to "reminder_set 2026-12-22T17:00 call mom, reminder_set 2026-12-22T18:00 buy milk",
+            "remind me tomorrow to call mom at 5 and to buy milk at 6" to "reminder_set 2026-12-23T17:00 call mom, reminder_set 2026-12-23T18:00 buy milk",
+            "תזכיר לי להתקשר לאמא בחמש ולקנות חלב בשש" to "reminder_set 2026-12-22T17:00 להתקשר לאמא, reminder_set 2026-12-22T18:00 לקנות חלב",
+            "תזכיר לי לקנות חלב ולהתקשר לאמא בחמש" to "reminder_set 2026-12-22T17:00 לקנות חלב ולהתקשר לאמא",
+            "don't let me sleep past 8" to "alarm_set 2026-12-23T08:00", "אל תתן לי לישון אחרי שמונה" to "alarm_set 2026-12-23T08:00",
+        )) assertEquals(said, wanted, read(said))
+    }
+
+    @Test fun `the flashlight for a while, and music with a volume`() {
+        for (said in listOf("turn on the flashlight for 5 minutes", "תדליק פנס לחמש דקות")) assertEquals(said, 300.0, engine.parse(said, now).single().takeIf { it.id == "flashlight_on" }?.arguments?.get("seconds"))
+        assertEquals("flashlight_on", engine.parse("turn on the flashlight for half an hour", now).single().id)
+        assertEquals("home_power_minutes", engine.parse("turn on the boiler for half an hour", now).single().id)
+        assertEquals(listOf("music_play", "volume_set"), engine.parse("play some music and turn the volume up to 50", now).map { it.id })
+    }
 }

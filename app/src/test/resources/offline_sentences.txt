@@ -527,3 +527,5 @@ calendar_add: יש לי תור לרופא שיניים ביום שלישי בא�
 volume_down: תוריד קצת | קצת יותר שקט
 percent_of: כמה זה 15% טיפ על 230 שקל | how much is a 15 percent tip on 80
 storage_status: כמה דיסק פנוי יש לי
+reminder_set: תזכיר לי מחר להתקשר לאמא בחמש | תזכיר לי עשר דקות לפני חמש לצאת | remind me in like 10 minutes to check the oven
+flashlight_on: תדליק פנס לחמש דקות | turn on the flashlight for 5 minutes

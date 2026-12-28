@@ -2487,3 +2487,13 @@ he איכות [ה]אוויר [היום|עכשיו]
 he (מה|איך) איכות האוויר ב{city:text}
 he (יש|האם יש) [הרבה] (אבק|אובך|זיהום אוויר|זיהום) [באוויר|בחוץ] [היום|עכשיו]
 he (האוויר נקי|האוויר מזוהם) [היום|עכשיו|בחוץ]
+
+[flashlight_on]
+en (turn on|switch on|put on) [the|my] (flashlight|torch|light on my phone) for {seconds:duration}
+en (flashlight|torch) for {seconds:duration}
+he (תדליק|תדליקי|תפעיל|תפעילי|הדלק|הדליקי) [לי] [את] [ה]פנס (ל|למשך ){seconds:duration}
+he פנס (ל|למשך ){seconds:duration}
+
+[volume_set]
+-> stream=media
+en turn [the|my] volume (up|down) to {percent:number} [percent|%]
