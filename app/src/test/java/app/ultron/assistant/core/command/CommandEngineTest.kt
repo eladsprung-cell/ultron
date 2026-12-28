@@ -293,4 +293,10 @@ class CommandEngineTest {
         assertEquals("youtube_search", engine.parse("search youtube cats").single().id)
         assertEquals("youtube_search", engine.parse("תחפש יוטיוב חתולים").single().id)
     }
+
+    @Test fun `a sentence with do not never runs the command`() {
+        val now = LocalDateTime.of(2026, 12, 22, 10, 0)
+        for (said in listOf("don't call mom", "do not set a timer for 5 minutes", "don't delete the shopping list and don't call dan", "never open whatsapp", "אל תתקשר לאמא", "אל תמחק את הרשימה", "אל תשלח את ההודעה לדני", "אל תפתח את הדלת", "אל תבטל את הטיימר"))
+            assertEquals(said, emptyList<String>(), CommandEngine().parse(said, now).map { it.id }.filter { it != "small_talk" })
+    }
 }

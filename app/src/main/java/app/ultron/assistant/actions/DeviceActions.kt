@@ -110,9 +110,14 @@ class DeviceActions @Inject constructor(
         action("volume_mute", "השתקת המדיה", "Mutes music and videos") { sound.mute(true); done("השתקתי.", "Muted.") },
         action("volume_unmute", "ביטול ההשתקה", "Unmutes music and videos") { sound.mute(false); done("הקול חזר.", "The sound is back.") },
         action("volume_status", "מה עוצמת הקול", "Tells the media volume") { volume(sound.percent()) },
-        action("phone_check", "האם משהו דלוק בטלפון", "Tells if Wi-Fi, Bluetooth or the flashlight is on, or how bright the screen is", text("what", "מה", "wifi, bluetooth, flashlight or brightness")) {
+        action("phone_check", "האם משהו דלוק בטלפון", "Tells if Wi-Fi, Bluetooth or the flashlight is on, or how bright the screen is", text("what", "מה", "wifi, bluetooth, flashlight, ringer or brightness")) {
             fun state(name: LocalizedText, on: Boolean) = done("${name.hebrew} ${if (on) "דלוק" else "כבוי"}.", "${name.english} is ${if (on) "on" else "off"}.")
             when (it.text("what")) {
+                "ringer" -> when (context.getSystemService(android.media.AudioManager::class.java).ringerMode) {
+                    android.media.AudioManager.RINGER_MODE_SILENT -> done("הטלפון על שקט.", "The phone is on silent.")
+                    android.media.AudioManager.RINGER_MODE_VIBRATE -> done("הטלפון על רטט.", "The phone is on vibrate.")
+                    else -> done("הצלצול פועל.", "The ringer is on.")
+                }
                 "wifi" -> state(LocalizedText("ה-Wi-Fi", "Wi-Fi"), context.applicationContext.getSystemService(WifiManager::class.java).isWifiEnabled)
                 "bluetooth" -> context.getSystemService(BluetoothManager::class.java)?.adapter?.let { radio -> state(LocalizedText("הבלוטות'", "Bluetooth"), radio.isEnabled) } ?: failed("אין בלוטות' בטלפון הזה.", "This phone has no Bluetooth.")
                 "flashlight" -> state(LocalizedText("הפנס", "The flashlight"), torch.isOn)

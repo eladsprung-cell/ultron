@@ -134,9 +134,9 @@ class DateActions @Inject constructor(private val now: Now, private val info: In
             val count = ChronoUnit.DAYS.between(today(), day)
             done("${full(day).hebrew}: ${inDays(count).hebrew}.", "${full(day).english}: ${inDays(count).english}.")
         },
-        action("date_after", "איזה תאריך יהיה בעוד כמה ימים", "The date a number of days from now, or before now", number("days", "ימים", "How many days"), flag("past", "לפני", "True for days ago", required = false)) {
+        action("date_after", "איזה תאריך יהיה בעוד כמה ימים", "The date a number of days from now, or before now", number("days", "ימים", "How many days"), flag("past", "לפני", "True for days ago", required = false), text("unit", "יחידה", "week, month or year, when it is not days", required = false)) {
             val days = it.number("days") * if (it.values["past"] == true) -1 else 1; if (kotlin.math.abs(days) > 40_000) return@action failed("זה רחוק מדי.", "That is too far.")
-            val day = full(today().plusDays(days.toLong())); done("${day.hebrew}.", "${day.english}.")
+            val day = full(when (it.textOrNull("unit")) { "week" -> today().plusWeeks(days.toLong()); "month" -> today().plusMonths(days.toLong()); "year" -> today().plusYears(days.toLong().coerceIn(-1_000, 1_000)); else -> today().plusDays(days.toLong()) }); done("${day.hebrew}.", "${day.english}.")
         },
         action("days_since", "כמה ימים עברו מתאריך", "Counts the days that have passed since a date", date) {
             // "January 1" alone is read as the next one. What has passed is the one before it.

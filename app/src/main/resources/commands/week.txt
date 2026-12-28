@@ -1627,8 +1627,6 @@ en give the timer {seconds:duration} more
 
 [timer_start]
 en timer for [the|my] {name:text} {seconds:duration}
-en {name:text} timer {seconds:duration}
-en {name:text} timer for {seconds:duration}
 
 [ringer_mode]
 -> mode=normal
@@ -1672,3 +1670,74 @@ he (תראה|תראי|תקרא|תקראי) הודעות מ{from:name}
 [battery_time_left]
 he כמה זמן (נשאר|נותר|יש) (לסוללה|בסוללה)
 en how long (will|does) (my|the) battery (last|have left)
+
+[small_talk]
+-> what=never_mind
+en (dont|do not|never) (call|phone|text|message|send|play|open|close|turn|switch|start|stop|set|cancel|delete|remove|add|lock|unlock|remind|write|read|show|tell|say|search|touch|change) {_x:text}
+en (dont|do not) (call|send|play|stop|remind me|do that|do it|do anything)
+he אל (תתקשר|תתקשרי|תשלח|תשלחי|תנגן|תנגני|תפתח|תפתחי|תסגור|תסגרי|תדליק|תדליקי|תכבה|תכבי|תפעיל|תפעילי|תפסיק|תפסיקי|תעצור|תעצרי|תשים|תשימי|תבטל|תבטלי|תמחק|תמחקי|תוריד|תורידי|תוסיף|תוסיפי|תנעל|תנעלי|תזכיר|תזכירי|תכתוב|תכתבי|תקרא|תקראי|תגיד|תגידי|תחפש|תחפשי|תיגע|תיגעי|תשנה|תשני) {_x:text}
+he אל (תתקשר|תתקשרי|תשלח|תשלחי|תנגן|תנגני|תפסיק|תפסיקי|תעשה את זה|תעשי את זה|תעשה כלום|תעשי כלום)
+en i changed my mind
+he (שיניתי|שניתי) את (דעתי|הדעה|הדעה שלי)
+
+[reminder_set]
+->
+en (dont|do not) forget to {text:text}
+en (dont|do not) let me forget to {text:text}
+he אל (תשכח|תשכחי) (להזכיר לי |){text:text}
+
+[alarm_list]
+en (did i set|have i set|do i have|is there) an alarm [set] [for] [today|tomorrow|tonight]
+en [at] what time is my alarm [set for] [tomorrow|today]
+he [האם] (יש לי|יש|הגדרתי|שמתי|כיוונתי) (שעון מעורר|שעון|השכמה) [מחר|למחר|היום|להיום|למחר בבוקר]
+he (באיזו שעה|באיזה שעה|מתי) (השעון שלי|השעון המעורר שלי|השעון המעורר|ההשכמה) [מחר|היום]
+he (השעון שלי|השעון המעורר שלי|השעון המעורר) (דלוק|פועל|מוכן|מכוון)
+
+[next_alarm]
+he (באיזו שעה|באיזה שעה|מתי) אני (קם|קמה|מתעורר|מתעוררת|צריך לקום|צריכה לקום) [מחר|היום|מחר בבוקר]
+en when do i [have to|need to] (get up|wake up) [tomorrow]
+
+[reminder_list]
+en (do i have|are there|have i got) any reminders [for] [today|tomorrow]
+he [האם] יש לי תזכורות [היום|להיום|מחר|למחר]
+
+[list_find]
+-> list=shopping
+en is [there] {item:name} (on|in) (my|the) list
+en do i have {item:name} on (my|the) list
+he [האם] יש {item:name} ברשימה
+he האם {item:name} ברשימה
+
+[calendar_read]
+en is there anything (on|in) my calendar [on|for] {day:when}
+he [האם] יש לי משהו (ביומן|בלוז) {day:when}
+
+[fraction_of]
+-> parts=4,times=3
+en [whats|what is|how much is] (three quarters|three fourths) of {amount:number}
+he [כמה זה|מה זה] (שלושה רבעים|שלושת רבעי) מ{amount:number}
+he [כמה זה|מה זה] (שלושה רבעים|שלושת רבעי) (של|) {amount:number}
+-> parts=3,times=2
+en [whats|what is|how much is] two thirds of {amount:number}
+he [כמה זה|מה זה] (שני שליש|שני שלישים|שתי שליש) מ{amount:number}
+he [כמה זה|מה זה] (שני שליש|שני שלישים|שתי שליש) של {amount:number}
+
+[date_after]
+-> unit=week
+en (whats|what is|what will be|what will) (the date|the day) [be] in {days:number} weeks
+en what (day|date) (is it|will it be|is) in {days:number} weeks
+he (מה|איזה) (התאריך|תאריך|יום) [יהיה] (בעוד|עוד) {days:number} שבועות
+-> unit=month
+en (whats|what is|what will be|what will) (the date|the day) [be] in {days:number} months
+he (מה|איזה) (התאריך|תאריך|יום) [יהיה] (בעוד|עוד) {days:number} חודשים
+->
+en what (day|date) (is it|will it be|is) in {days:number} days
+en (whats|what is|what will be) the date in {days:number} days
+
+[phone_check]
+-> what=ringer
+en is (my|the) phone (on|in) (silent|vibrate|mute|silent mode|vibrate mode)
+en is (my|the) (phone silent|phone muted|ringer on|ringer off)
+he [האם] הטלפון [שלי] (על|ב) (שקט|רטט|השתקה|מצב שקט|מצב רטט)
+he [האם] הטלפון [שלי] (מושתק|בשקט|ברטט)
+he [האם] הצלצול (פועל|דלוק|כבוי)
