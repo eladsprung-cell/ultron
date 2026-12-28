@@ -1241,3 +1241,76 @@ en remind me [on] [the] {day:number} [day] of (every|each) month to {text:text}
 en remind me to {text:text} [on] [the] {day:number} [day] of (every|each) month
 -> months=1, day=1
 en remind me [on] the (first|1st) [day] of (every|each) month to {text:text}
+
+[volume_down]
+he (חלש יותר|יותר חלש|קצת חלש יותר|יותר נמוך|נמוך יותר)
+
+[volume_up]
+he (חזק יותר|יותר חזק|קצת חזק יותר|עוד קצת חזק)
+
+[music_search]
+-> query=מוזיקה רגועה
+he (תשים|תשימי|שים|שימי|תנגן|תנגני|תפעיל|תפעילי|נגן|נגני) [לי] (מוזיקה רגועה|מוזיקה שקטה|משהו רגוע|שירים רגועים|מוזיקה להירגע)
+-> query=מוזיקה לריכוז
+he (תשים|תשימי|שים|שימי|תנגן|תנגני|תפעיל|תפעילי|נגן|נגני) [לי] (מוזיקה לריכוז|מוזיקה ללימודים|מוזיקה ללמוד)
+-> query=מוזיקה למסיבה
+he (תשים|תשימי|שים|שימי|תנגן|תנגני|תפעיל|תפעילי|נגן|נגני) [לי] (מוזיקה למסיבה|מוזיקה שמחה|שירים שמחים|משהו שמח|מוזיקה קצבית|משהו קצבי)
+-> query=מוזיקה לאימון
+he (תשים|תשימי|שים|שימי|תנגן|תנגני|תפעיל|תפעילי|נגן|נגני) [לי] (מוזיקה לאימון|מוזיקה לריצה|מוזיקה לכושר)
+-> query=workout music
+en play [some|me|me some] (workout|gym|running) music
+-> query=party music
+en play [some|me|me some] (party|happy|upbeat) (music|songs)
+-> query=focus music
+en play [some|me|me some] (focus|study|studying|concentration) music
+
+[weather]
+-> day=saturday
+he (מה|איך) [יהיה] (מזג האוויר|מזג אוויר) ב{city:text} (בסוף השבוע|בסופש|לסוף השבוע|לסופש)
+en (whats|what is|how is|hows|what will) the weather [be] [like] in {city:text} (this|on the|at the|for the) weekend
+->
+he (מה|איך) [יהיה] (מזג האוויר|מזג אוויר) ב{city:text} {day:when}
+en (whats|what is|how is|hows|what will) the weather [be] [like] in {city:text} [on] {day:when}
+
+[memory_list]
+he מה (אמרתי|ביקשתי) (לך לזכור|ממך לזכור)
+he מה (אתה זוכר|את זוכרת|רשמתי|ביקשתי שתזכור)
+
+[open_connection]
+-> kind=wifi
+he (תפתח|תפתחי|פתח|פתחי) [את] [ה]הגדרות [ה](ווי פיי|וואי פיי|אינטרנט)
+
+[alarm_set]
+en i (need|want|would like) an alarm (for|at) {time:time}
+en have an alarm (for|at) {time:time}
+
+[list_read]
+-> list=shopping
+he (תקרא|תקראי|קרא|קראי|תגיד|תגידי) [לי] [את] (רשימת הקניות|רשימת קניות|הרשימה|מה ברשימה|מה יש ברשימה)
+he מה (חסר|חסר לנו) בבית
+-> list=tasks
+he (תקרא|תקראי|קרא|קראי|תגיד|תגידי) [לי] [את] (רשימת המשימות|המשימות|המשימות שלי)
+
+[list_check]
+-> list=shopping, item=everything
+he (קניתי|קנינו) [את] (הכל|הכול|כל הרשימה|הכל ברשימה)
+en i (bought|got) (everything|it all|all of it) [on the list]
+-> list=tasks, item=everything
+he (סיימתי|עשיתי) את כל המשימות
+en i (finished|did|completed) (all my tasks|everything on my to do list)
+-> list=tasks
+he סיימתי (ל|עם ){item:name}
+en i (finished|completed) {item:name}
+
+[list_count]
+-> list=shopping
+he כמה (דברים|פריטים|מוצרים) [יש] (ברשימה|ברשימת הקניות)
+en how many (things|items) are [there] on (the|my) [shopping|grocery] list
+-> list=tasks
+he כמה משימות (יש לי|נשארו|נשארו לי)
+en how many tasks (do i have|are left|do i have left)
+
+[list_share]
+-> list=shopping
+he (תשלח|תשלחי|שלח|שלחי) [את] (הרשימה|רשימת הקניות) ל{_who:name}
+en send (the|my) [shopping|grocery] list to {_who:name}
