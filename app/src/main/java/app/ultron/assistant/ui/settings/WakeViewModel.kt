@@ -49,7 +49,8 @@ class WakeViewModel @Inject constructor(
     fun missing() = listOf(AppPermission.MICROPHONE, AppPermission.NOTIFICATIONS, AppPermission.OVERLAY, AppPermission.BATTERY, AppPermission.FULL_SCREEN)
         .filterNot(permissions::isGranted)
 
-    fun isAssistant() = isDefaultAssistant(context)
+    /** Ultron may listen without a notification: as the assistant, or through the accessibility service. */
+    fun isAssistant() = isDefaultAssistant(context) || wake.alwaysOn
 
     fun change(change: (UltronSettings) -> UltronSettings) { viewModelScope.launch { store.update(change) } }
 

@@ -120,6 +120,11 @@ class Wake @Inject constructor(@param:ApplicationContext private val context: Co
 
     /** Android's own service for the assistant is running. It is there to listen for a wake word, so no notification is needed. */
     @Volatile private var assistant = false
+    /**
+     * The accessibility service is connected. Android passes its own right to the microphone on to it (BIND_INCLUDE_CAPABILITIES),
+     * so listening needs no notification either, and the phone keeps its own assistant.
+     */
+    @Volatile private var control = false
     /** [WakeService] is the one that listens. */
     val shown = MutableStateFlow(false)
     internal var withNotification by shown::value
@@ -128,17 +133,23 @@ class Wake @Inject constructor(@param:ApplicationContext private val context: Co
     /** The advice in the chat about removing the notification was closed. */
     val adviceClosed = MutableStateFlow(file.getBoolean("advice_closed", false))
     fun closeAdvice() { adviceClosed.value = true; file.edit { putBoolean("advice_closed", true) } }
-    /** This phone gives its assistant only silence. Asked again after every update of the phone. */
+    /** This phone gives only silence in that way. Kept for each of the two ways, and asked again after every update of the phone. */
+    private fun blockedAs(way: String) = file.getString(way, null) == Build.FINGERPRINT
     private var blockedHere
-        get() = file.getString("quiet_blocked", null) == Build.FINGERPRINT
-        set(value) = file.edit { if (value) putString("quiet_blocked", Build.FINGERPRINT) else remove("quiet_blocked") }
+        get() = blockedAs(way)
+        set(value) = way.let { file.edit { if (value) putString(it, Build.FINGERPRINT) else remove(it) } }
+    private val way get() = if (assistant) "quiet_blocked" else "quiet_blocked_control"
     /** The switch to the notification is only a try, until something is heard there. */
     private var trying = false
     /** Nothing is heard in either way, for example because the microphone is switched off for all apps. */
     private var deaf = false
 
     /** Listening needs no notification now. */
-    internal val quiet get() = assistant && !blockedHere
+    internal val quiet get() = (assistant || control) && !blockedHere
+    /** One of the two ways is set up. */
+    val alwaysOn get() = assistant || control
+    /** For diagnostics. */
+    val how get() = when { !status.value.running -> "not running"; withNotification -> "with the notification"; assistant -> "as the assistant"; control -> "through accessibility"; else -> "without a service" }
     val hasNotification get() = withNotification
 
     fun assistantReady() { assistant = true }
@@ -146,7 +157,20 @@ class Wake @Inject constructor(@param:ApplicationContext private val context: Co
     /** The user chose another assistant. */
     fun assistantGone() {
         assistant = false
-        if (status.value.running && !withNotification) { loop.get().stop(); if (!startService()) askToStart(R.string.wake_stopped_by_android) }
+        goOn()
+    }
+
+    fun controlReady() { control = true }
+
+    /** The user switched the accessibility service off. */
+    fun controlGone() {
+        control = false
+        goOn()
+    }
+
+    /** One of the two ways without a notification ended. The other one may still be there. */
+    private fun goOn() {
+        if (status.value.running && !withNotification && !quiet) { loop.get().stop(); if (!startService()) askToStart(R.string.wake_stopped_by_android) }
     }
 
     internal fun heard() { trying = false; deaf = false }
@@ -382,7 +406,7 @@ class WakeService : Service() {
             runCatching { ServiceCompat.startForeground(this, ID, notification(), if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) ServiceInfo.FOREGROUND_SERVICE_TYPE_SHORT_SERVICE else 0) }
             return false
         }
-        if (wake.quiet) { // The assistant became ready in the meantime, and listens by itself.
+        if (wake.quiet) { // The assistant or the accessibility service became ready in the meantime, and listens by itself.
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
             wake.start()
             stopSelf()

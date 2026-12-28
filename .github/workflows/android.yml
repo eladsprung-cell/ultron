@@ -46,6 +46,10 @@ jobs:
           cache: gradle
       - name: Tests, lint and debug build
         run: bash .github/gradle.sh :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --continue
+      # The short log hides what a test left behind for the next one.
+      - name: The whole story of each failed test
+        if: failure()
+        run: grep -rlE '<failure|<error' app/build/test-results/testDebugUnitTest --include=*.xml | while read -r file; do echo "== $file"; grep -aE -A200 '<failure|<error' "$file" | grep -aE 'failure|error|Exception|Error|Suppressed|Caused|app\.ultron' | cut -c1-300 | head -n 80; done
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
@@ -140,6 +144,22 @@ jobs:
           adb root && sleep 5
           adb shell am instrument -w -e restart yes -e class app.ultron.assistant.RealAndroidTest#the_wake_word_is_switched_on app.ultron.assistant.test/androidx.test.runner.AndroidJUnitRunner | tee wake.txt
           grep -qE '^OK \([1-9]' wake.txt
+          # First without being the assistant: only the accessibility service is on.
+          adb shell settings put secure enabled_accessibility_services app.ultron.assistant/app.ultron.assistant.core.phone.UltronAccessibilityService
+          adb shell settings put secure accessibility_enabled 1
+          adb shell am start -W -n app.ultron.assistant/.MainActivity
+          listens
+          adb shell input keyevent HOME && sleep 40
+          listens
+          adb shell input keyevent SLEEP && sleep 90
+          listens
+          adb shell kill -9 $(adb shell pidof app.ultron.assistant) && sleep 3
+          listens
+          recording | tee wake-accessibility.txt
+          adb shell input keyevent WAKEUP
+          adb shell settings delete secure enabled_accessibility_services
+          adb shell am force-stop app.ultron.assistant
+          # And now as the assistant.
           adb shell cmd role add-role-holder android.app.role.ASSISTANT app.ultron.assistant
           adb shell am start -W -n app.ultron.assistant/.MainActivity
           listens
