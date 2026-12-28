@@ -234,6 +234,7 @@ class CommandEngine @Inject constructor() {
             return Found(memory, splittable = false)
         }
         TimeRange.parse(text, now) { said -> match(said, now, emptySet())?.call }?.let { return Found(it, splittable = false) }
+        Asking.read(text)?.let { return Found(it.also { call -> call.said = text }, splittable = false) }
         Pairs.question(text)?.let { return Found(it, splittable = true) }
         val match = match(missing(text) ?: text, now, emptySet()) ?: return null
         // "Open my game and start it" is one request: "it" is no app.
@@ -359,7 +360,7 @@ class CommandEngine @Inject constructor() {
 
     private companion object {
         const val MOST_LETTERS = 1_500; const val MOST_WORDS = 150; const val MOST_LOOSE = 7
-        val WORD_FOR_WORD = setOf("contact_save", "message_send", "message_invite", "friend_send", "message_reply", "voice_note_send", "email_write", "screen_type", "say_text", "translate", "share_text", "send_text", "spell_word", "web_search", "youtube_search", "day_plan", "name_say", "note_add", "app_search", "music_search", "own_app_play", "own_app_search", "calendar_add")
+        val WORD_FOR_WORD = setOf("contact_save", "list_send", "message_send", "message_invite", "friend_send", "message_reply", "voice_note_send", "email_write", "screen_type", "say_text", "translate", "share_text", "send_text", "spell_word", "web_search", "youtube_search", "day_plan", "name_say", "note_add", "app_search", "music_search", "own_app_play", "own_app_search", "calendar_add")
         private val NEXT = Regex("""(?:next|go on|the next one|הבא|הבאה|הלאה|תמשיך|תמשיכי)[.!]?""", RegexOption.IGNORE_CASE)
         private val YEARLY = Regex("birthday|anniversary|the date of|התאריך של|יום ה?הולדת|יום ה?(?:שנה|נישואים|נישואין)", RegexOption.IGNORE_CASE)
         val FILES = listOf("tones", "page", "everyday", "moment", "evening", "day", "phone", "sound", "time", "general", "shabbat", "drive", "switches", "mind", "lists", "messages", "control", "saved", "helper", "teach", "transit", "games", "wonder", "info", "home", "offline", "routines", "handy", "ownapps", "friends", "know", "week", "notes", "chats", "later", "ask")

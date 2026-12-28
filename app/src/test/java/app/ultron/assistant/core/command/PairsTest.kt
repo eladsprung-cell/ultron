@@ -36,7 +36,9 @@ class PairsTest {
     }
 
     @Test fun `a question about somebody needs other words, so it is not sent as it was said`() {
-        listOf("ask dan where he is", "ask dan if he is coming", "תשאל את דני איפה הוא", "תשאל את דני אם הוא בא", "ask me what is new").forEach { said -> assertEquals(said, 0, engine.parse(said, now).count { it.id == "message_send" }) }
+        mapOf("ask dan where he is" to "where are you?", "ask dan if he is coming" to "are you coming?", "תשאל את דני איפה הוא" to "איפה אתה?", "תשאל את דני אם הוא בא" to "אתה בא?")
+            .forEach { (said, sent) -> assertEquals(said, sent, engine.parse(said, now).single { it.id == "message_send" }.arguments["message"]) }
+        listOf("ask me what is new", "ask dan why she left him").forEach { said -> assertEquals(said, 0, engine.parse(said, now).count { it.id == "message_send" }) }
     }
 
     @Test fun `eleven and twelve are two words in Hebrew`() {

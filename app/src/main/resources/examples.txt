@@ -162,6 +162,7 @@ practice_remove | תמחק את ההרגל לקרוא | Delete the habit of read
 bluetooth_connect | תתחבר לאוזניות | Connect to my headphones
 bluetooth_disconnect | תתנתק מהאוזניות | Disconnect from my headphones
 list_create | תיצור לי רשימת טיול | Create a camping list
+list_send | תשלח לאמא את רשימת הקניות | Send Mom the shopping list
 event_follow | תשאל אותי אחר כך איך היה הראיון | Ask me later how the interview went
 who_is | אח שלי זה דני | My brother is Dani
 wake_pause | תפסיק להקשיב ל-30 דקות | Stop listening for 30 minutes

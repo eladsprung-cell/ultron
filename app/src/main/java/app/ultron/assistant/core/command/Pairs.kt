@@ -12,7 +12,7 @@ internal object Pairs {
     fun question(text: String): ActionCall? {
         val found = ASK.matchEntire(text.trim().trimEnd('?', '.', '!'))?.groupValues ?: return null
         val name = found[1] + found[2]; val words = found[3]
-        if (ABOUT_THEM.containsMatchIn(words) || name.lowercase().substringBefore(' ') in setOf("me", "us", "him", "her", "them", "yourself", "google", "gemini", "for")) return null
+        if (ABOUT_THEM.containsMatchIn(words) || name.lowercase().substringBefore(' ') in setOf("me", "us", "him", "her", "them", "yourself", "google", "gemini", "for", "גוגל", "גימיני", "ג'ימיני", "ג׳ימיני")) return null
         return ActionCall("message_send", mapOf("contact" to name, "message" to "$words?")).also { it.said = text }
     }
 

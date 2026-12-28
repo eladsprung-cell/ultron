@@ -22,6 +22,10 @@ internal object Tidy {
         val said = found.call.arguments
         when (found.call.id) {
             "music_search" -> {
+                val query = said["query"].toString()
+                // "The last album of" and "a playlist of" are words to search for too.
+                val kind = when { query.startsWith("של ") && "פלייליסט" in text -> "פלייליסט " + query.removePrefix("של "); (query.startsWith("האחרון") || query.startsWith("החדש")) && "אלבום" in text -> "האלבום $query"; (query.startsWith("האחרון") || query.startsWith("החדש")) && "שיר" in text -> "השיר $query"; else -> null }
+                if (kind != null) return found.with(found.call.copy(arguments = said + ("query" to kind)))
                 val clean = said.mapValues { (key, value) -> if (value is String && key in setOf("query", "artist")) value.replace(PLEASE, "").removePrefix("את ").removePrefix("me ") else value }
                 val any = "artist" !in clean && "app" !in clean && ANY_MUSIC.matches(clean["query"].toString())
                 return if (any) found.with(ActionCall("music_play", emptyMap())) else if (clean == said) found else found.with(found.call.copy(arguments = clean))

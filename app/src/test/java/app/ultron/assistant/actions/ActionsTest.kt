@@ -160,7 +160,8 @@ class ActionsTest {
     private val outbox = FakeMessageSender()
     private val alerts = FakeAlerts(listOf(Alert("k", "com.whatsapp", "WhatsApp", "Noa", listOf(AlertLine("Noa", "Coming?", 5)), canReply = true, isMessage = true)))
     private val notes = VoiceNotes(NoRecorder(), FakeSpeaker(), Wake(testContext()) { error("not used") }, ScreenControl(), FakeEars(), SettingsStore(FakePreferences()), AndroidSpokenTexts(testContext()), CoroutineScope(Dispatchers.Unconfined))
-    private val sending get() = registry(SendActions(people, alerts, outbox, FakeChatMessageDao(), notes, device))
+    private val basket = app.ultron.assistant.core.lists.Lists(app.ultron.assistant.FakeListDao())
+    private val sending get() = registry(SendActions(people, alerts, outbox, FakeChatMessageDao(), notes, device, basket))
 
     @Test fun `a message is sent only after a yes, with the right words`() = runTest {
         val asked = sending.run("message_send", mapOf("contact" to "אמא", "message" to "אני בדרך", "app" to "sms"), byUser = true)
@@ -169,6 +170,16 @@ class ActionsTest {
         assertTrue(outbox.sent.isEmpty())
         sending.confirm(choice)
         assertEquals(ChatApp.SMS to "אני בדרך", outbox.sent.single().let { it.first to it.third })
+    }
+
+    @Test fun `a list is sent only after its words were shown`() = runTest {
+        assertTrue(sending.run("list_send", mapOf("contact" to "אמא", "list" to "shopping"), byUser = true).english().contains("empty"))
+        basket.add("shopping", "חלב, לחם")
+        val asked = sending.run("list_send", mapOf("contact" to "אמא", "list" to "shopping", "app" to "sms"), byUser = true) as ActionResult.ConfirmationRequired
+        assertTrue("- חלב\n- לחם" in asked.pending.question.hebrew)
+        assertTrue(outbox.sent.isEmpty())
+        sending.confirm(asked.pending)
+        assertEquals("רשימת קניות:\n- חלב\n- לחם", outbox.sent.single().third)
     }
 
     @Test fun `a message without words asks what to write, and words that follow the name are the message`() = runTest {

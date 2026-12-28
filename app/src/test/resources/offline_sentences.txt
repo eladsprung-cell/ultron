@@ -330,7 +330,7 @@ alarm_set: i need an alarm for 6 am
 list_read: תקרא את רשימת הקניות | תקרא לי את המשימות
 list_check: קניתי את הכל | i bought everything | סיימתי להתקשר לבנק
 list_count: כמה דברים יש ברשימה | how many things are on my list | כמה משימות נשארו לי
-list_share: תשלח את הרשימה לאמא | send the list to mom
+list_send: תשלח את הרשימה לאמא | send the list to mom
 alarm_set: תעיר אותי | תעיר אותנו בשבע | תכוון לי את השעון לשש וחצי | יש מצב שתעיר אותי בשבע | תדאג שאני אקום בשבע
 alarm_cancel: תבטל את השכמה של מחר
 reminder_set: שים תזכורת למחר בחמש לקנות חלב | תעשה לי תזכורת למחר בחמש | אני צריך לזכור לקנות חלב מחר
@@ -509,3 +509,10 @@ reminder_months: תזכיר לי כל חודש ב-10 לשלם ועד בית
 time_difference: כמה שעות הפרש עם ניו יורק
 time_left: כמה שבועות עד יולי
 world_time: מה השעה בלונדון כשפה שמונה
+list_send: תשלח לאמא את רשימת הקניות | share the shopping list with mom
+message_send: תשאל את דני אם הוא בא הערב | ask dani if he's coming tonight
+list_read: מה עוד חסר ברשימה
+music_restart: שים שוב את השיר הזה
+music_seek: תדלג קדימה 30 שניות
+news: תשים חדשות
+weather: יורד גשם היום | is it raining
