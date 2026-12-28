@@ -235,6 +235,11 @@ internal object Common {
         Rule("""(?:תפתח|תפתחי|פתח) (?:את )?(?:ה)?(?:ווייז|וייז|וויז|ויז) (ל\S.*)""", "נווט $1", setOf("navigate"), instead = setOf("open_app")),
         Rule("""(?:תפתח|תפתחי|פתח) (?:את )?(?:ה)?(?:ווייז|וייז|וויז|ויז) (?:הביתה|לבית)""", "קח אותי הביתה", setOf("waze_home"), instead = setOf("open_app")),
         Rule("""(?:ל|אל )מסך הבית""", "מסך הבית", setOf("go_home")),
+        Rule("""(?:מה זה אומר |מה (?:ה?פירוש|המשמעות) (?:של )?(?:המילה )?|מה אומרת (?:המילה )?)(?!(?:asap|lol|omg|btw|fyi|idk|imo|imho|brb|tldr|diy|faq|rsvp|yolo|fomo|afaik)$)([a-z][a-z '-]{3,})""", "תתרגם $1 לעברית", setOf("translate"), setOf("open_app", "know_about")),
+        // "Until July" is until its first day.
+        Rule("""(how (?:many|long) (?:days |weeks |months )?(?:(?:are |is it )?left )?(?:until|till|to|before)) (january|february|march|april|may|june|july|august|september|october|november|december)""", "$1 $2 1", setOf("days_until", "time_left")),
+        Rule("""(כמה (?:ימים|שבועות|חודשים|זמן) (?:(?:נשארו|נשאר|יש|נותרו) )?(?:עד|ל)) ?(ינואר|פברואר|מרץ|אפריל|מאי|יוני|יולי|אוגוסט|ספטמבר|אוקטובר|נובמבר|דצמבר)""", "$1 1 ב$2", setOf("days_until", "time_left")),
+        Rule("""(?:תמיר|תמירי|המר|המירי) לי (\d.*)""", "תמיר $1", setOf("currency", "unit_convert")),
         Rule("""what(?: does|['’]?s| is) (?:the word )?([א-ת][א-ת '"]*?) mean(?: in english)?""", "translate $1 to english", setOf("translate")),
         Rule("""(?:תספר|תספרי|ספר|ספרי|תגיד|תגידי)(?: לי)? משהו (?:מצחיק|משעשע)|(?:עוד )?בדיחה(?: טובה)?""", "ספר לי בדיחה", setOf("joke_tell")),
         Rule("""tell (?:a|us a|another) joke|(?:have you )?got (?:any|a) (?:good )?jokes?|i want (?:to hear )?a joke""", "tell me a joke", setOf("joke_tell")),

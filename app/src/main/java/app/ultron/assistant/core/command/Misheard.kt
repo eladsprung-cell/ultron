@@ -18,7 +18,7 @@ internal object Misheard {
         rule("""^(open|launch|start) you tube$""", "$1 youtube"),
         rule("""^(open|launch|start) insta gram$""", "$1 instagram"),
         rule("""^(remind me (?:to|too|two)) by (?=\p{L})""", "remind me to buy "),
-        rule("""^remind me (?:too|two) (?=\p{L})""", "remind me to "),
+        rule("""^remind me (?:too|two) (?!(?:hours?|minutes?|days?|weeks?|months?) )(?=\p{L})""", "remind me to "),
         rule("""^(תזכיר|תזכירי|תעיר|תעירי) (לי|אותי) (?:מכר|מחאר|מאחר) (?=[לב])""", "$1 $2 מחר "),
         rule("""(?<!\p{L})(ה?)(?:שון|שאון|שעונ) (ה?מעורר)(?!\p{L})""", "$1שעון $2"),
     )

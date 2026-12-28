@@ -351,7 +351,7 @@ class CommandEngineTest {
             "My brightness in the morning is coffee", "כמה עולה סוללה לרכב?", "Write a poem about going home",
             "תכתוב שיר על מסך הבית", "What should I paste on the wall?", "Can you explain how Bluetooth works?",
             "אני אוהב את הצליל של הגשם", 
-            "מה זה אומר serendipity", "It is time to go", "The list of kings of England", "רשימת מלכי ישראל", "Silence is golden", "שתיקה שווה זהב",
+            "מה זה אומר LOL", "It is time to go", "The list of kings of England", "רשימת מלכי ישראל", "Silence is golden", "שתיקה שווה זהב",
             "I will call you later", "אני אתקשר אליך אחר כך", "He said turn on the flashlight", "הוא אמר תדליק את הפנס",
         ).forEach { check(it) }
     }

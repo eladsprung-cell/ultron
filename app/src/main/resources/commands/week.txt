@@ -1362,6 +1362,7 @@ en if (it is|its) {time:time} in {city:text} what time is it here
 en (what is|whats) {time:time} in {city:text} (here|in my time|my time)
 he מה השעה (כאן|פה|אצלי|אצלנו|בישראל) כשב{city:text} {time:time}
 he (אם|כש) ב{city:text} {time:time} מה השעה (כאן|פה|אצלי|אצלנו|בישראל)
+he אם (עכשיו|השעה|) {time:time} ב{city:text} מה השעה (כאן|פה|אצלי|אצלנו|בישראל)
 
 [flashlight_on]
 ->

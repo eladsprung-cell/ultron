@@ -19,6 +19,9 @@ he כמה דקות [יש|נשארו|נשאר|נותרו] [לי] (עד |עד ל|�
 -> unit=weeks
 en how many weeks [are there|are left|left] (until|till|to) {date:when}
 he כמה שבועות [יש|נשארו|נשאר|נותרו] [לי] (עד |עד ל|ל){date:when}
+-> unit=months
+en how many months [are there|are left|left] (until|till|to) {date:when}
+he כמה חודשים [יש|נשארו|נשאר|נותרו] [לי] (עד |עד ל|ל){date:when}
 
 [time_between]
 en how (long|many hours|much time) [is it|are there|is there] (from|between) {from:text} (to|and|until|till) {to:text}
@@ -31,6 +34,10 @@ en (whats|what is) the time difference between {from:text} and {to:text}
 en (whats|what is) the time difference (with|to) {from:text}
 he (מה|כמה) הפרש השעות (בין |של |מ){from:text} (ל|לבין ){to:text}
 he (מה|כמה) הפרש השעות (עם|מול) {from:text}
+he כמה שעות הפרש [יש] [לנו] (עם |מול |ל){from:text}
+he כמה שעות הפרש [יש] בין {from:text} (ל|לבין ){to:text}
+en how many hours [of] difference [is there|are there] (with|to) {from:text}
+en how many hours (ahead|behind) is {from:text}
 
 [date_part]
 -> what=season

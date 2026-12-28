@@ -504,3 +504,8 @@ memory_list: how old am i | when is my birthday | בן כמה אני | מתי י
 cooking_weight: כמה גרם זה כף סוכר | כמה גרם זה כוס קמח
 answer_length: תענה בקצרה
 mode_set: אני ממהר | אני בפגישה | הילדים ישנים | תחזור למצב רגיל | i'm in a hurry | answer only on the screen
+alarm_set: תעיר אותי כל בוקר בשבע חוץ משבת | wake me every day at 7 except saturday
+reminder_months: תזכיר לי כל חודש ב-10 לשלם ועד בית
+time_difference: כמה שעות הפרש עם ניו יורק
+time_left: כמה שבועות עד יולי
+world_time: מה השעה בלונדון כשפה שמונה
