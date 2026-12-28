@@ -176,6 +176,7 @@ web_search | תחפש בגוגל מתכון לחומוס | Google hummus recipe
 images_search | תחפש תמונות של חתולים | Search for pictures of cats
 wikipedia_search | תחפש בוויקיפדיה את אלברט איינשטיין | Search Wikipedia for Albert Einstein
 music_search | תשים מוזיקה של הביטלס | Play music by the Beatles
+music_button | תערבב את השירים | Shuffle my music
 sports | מה התוצאה של מכבי חיפה | What's the score of Maccabi Haifa
 chat_find | תמצא את השיחה על הטיול | Find the chat about the trip
 alarm_cancel | תבטל את השעון המעורר של 7:30 | Cancel the 7:30 alarm

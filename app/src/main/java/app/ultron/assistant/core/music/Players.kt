@@ -28,6 +28,8 @@ interface Players {
     fun position(): Pair<Long, Long>? = null
     fun seek(to: Long): Boolean = false
     fun speed(times: Float): Boolean = false
+    /** Presses a button of the player's own, such as shuffle. Android has no such command for every app, but each app may show its buttons. */
+    fun button(which: PlayerButton): Pressed = Pressed.MISSING
     /** Likes what is playing, with the player's own way of doing it. False when the app offers none to Android. */
     fun like(): Boolean = false
     /** Another episode, from the list that the player shows to Android. False when it shows none, because "next" is often only a jump of 30 seconds in podcasts. */
@@ -89,6 +91,15 @@ class AndroidPlayers @Inject constructor(@param:ApplicationContext private val c
         return context.packageManager.getLaunchIntentForPackage(name)?.let { context.launch(it) } == true
     }
 
+    override fun button(which: PlayerButton): Pressed {
+        val player = controller() ?: return Pressed.NO_PLAYER
+        val shown = player.playbackState?.customActions.orEmpty()
+        val index = which.find(shown.map { it.action to it.name?.toString().orEmpty() })
+        if (index == null) return if (which == PlayerButton.LIKE && PlayerButton.alreadyLiked(shown.map { it.action to it.name?.toString().orEmpty() })) Pressed.ALREADY else Pressed.MISSING
+        player.transportControls.sendCustomAction(shown[index], null)
+        return Pressed.DONE
+    }
+
     override fun press(key: MusicKey): Boolean {
         val controls = controller()?.transportControls ?: return false
         when (key) {
@@ -105,5 +116,24 @@ class AndroidPlayers @Inject constructor(@param:ApplicationContext private val c
             .putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*").putExtra(SearchManager.QUERY, query)
             .setPackage(app).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         return runCatching { context.startActivity(request) }.isSuccess
+    }
+}
+
+enum class Pressed { DONE, ALREADY, MISSING, NO_PLAYER }
+
+/** What music apps call their own buttons, by the name for the app and by the name on the screen, in English and in Hebrew. */
+enum class PlayerButton(private val words: Regex) {
+    SHUFFLE(Regex("shuffle|ערבוב|ערבב|אקראי", RegexOption.IGNORE_CASE)),
+    REPEAT(Regex("repeat|loop|חזרה|חזור על|לולאה", RegexOption.IGNORE_CASE)),
+    LIKE(Regex("like|heart|favou?rite|thumbs?[ _-]?up|collection|library|אהבתי|לייק|מועדפים|לספרייה|לספריה", RegexOption.IGNORE_CASE));
+
+    /** The place of the button in the list. Each one is its id and its name. */
+    fun find(shown: List<Pair<String, String>>): Int? = shown.indexOfFirst { (id, name) -> (words.containsMatchIn(id) || words.containsMatchIn(name)) && (this != LIKE || !NOT_LIKE.containsMatchIn(id) && !NOT_LIKE.containsMatchIn(name)) }.takeIf { it >= 0 }
+
+    companion object {
+        private val NOT_LIKE = Regex("dislike|unlike|un[ _-]?(?:heart|favou?rite)|thumbs?[ _-]?down|remove|delete|לא אהבתי|הסר|ביטול", RegexOption.IGNORE_CASE)
+        private val REMOVE = Regex("unlike|un[ _-]?(?:heart|favou?rite)|remove.*(?:collection|library|like|favou?rite)|הסר.*(?:ספריי?ה|מועדפים|אהבתי)", RegexOption.IGNORE_CASE)
+        /** Only a button that takes the like away means that it is there. */
+        fun alreadyLiked(shown: List<Pair<String, String>>) = shown.any { (id, name) -> REMOVE.containsMatchIn(id) || REMOVE.containsMatchIn(name) }
     }
 }

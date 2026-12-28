@@ -519,3 +519,12 @@ weather: יורד גשם היום | is it raining
 sun_alarm: תעיר אותי בזריחה | wake me at sunrise | תזכיר לי חצי שעה לפני השקיעה להדליק אור
 time_shift: תעיר אותי מחר חצי שעה מאוחר יותר
 stopwatch_status: כמה זמן עבר בסטופר
+music_button: תערבב את השירים | shuffle my music | תשים את השיר הזה בלופ
+music_like: like this song | תעשה לייק לשיר
+youtube_play: תשים שירים של עומר אדם ביוטיוב
+weekday_of: איזה יום יהיה 14 במאי
+emergency_dial: יש שריפה | there's a fire | someone broke in | סבא התעלף | he is not breathing | פרצו לי הביתה | יש ריח של גז
+emergency_numbers: אני צריך עזרה | i need help | הצילו
+open_settings: אין לי מקום בטלפון
+battery_status: הסוללה שלי נגמרת
+alarm_set: אני צריך לקום מוקדם מחר
