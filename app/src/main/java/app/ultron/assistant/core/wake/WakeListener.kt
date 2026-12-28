@@ -136,6 +136,7 @@ class WakeListener @Inject constructor(@param:ApplicationContext private val con
                     checkedAt = now
                     // Takes the phone's own music out of the sound. Without music it stays off, so that nothing else changes.
                     music.needed = audio.isMusicActive
+                    if (music.needed) app.ultron.assistant.core.situation.Ambient.music()
                     // Not while the phone plays something: then the noise may be its own sound.
                     noise.needed = steady.add(features.roomLevel) && !music.needed
                     features.neverWait = noise.needed

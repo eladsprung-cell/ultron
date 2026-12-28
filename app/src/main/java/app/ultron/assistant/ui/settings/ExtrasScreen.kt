@@ -33,7 +33,7 @@ fun ExtrasScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: Assistan
             SwitchRow(R.string.extras_modes, R.string.extras_modes_note, settings.autoModes) { on -> viewModel.change { it.copy(autoModes = on) } }
             if (settings.autoModes) app.ultron.assistant.core.situation.Situation.entries.forEach { mode ->
                 SwitchRow(
-                    when (mode) { app.ultron.assistant.core.situation.Situation.MEETING -> R.string.mode_meeting; app.ultron.assistant.core.situation.Situation.NOISE -> R.string.mode_noise; app.ultron.assistant.core.situation.Situation.NIGHT -> R.string.mode_night },
+                    when (mode) { app.ultron.assistant.core.situation.Situation.MEETING -> R.string.mode_meeting; app.ultron.assistant.core.situation.Situation.NOISE -> R.string.mode_noise; app.ultron.assistant.core.situation.Situation.NIGHT -> R.string.mode_night; app.ultron.assistant.core.situation.Situation.HURRY -> R.string.mode_hurry; app.ultron.assistant.core.situation.Situation.MUSIC -> R.string.mode_music },
                     null, mode.name !in settings.modesOff,
                 ) { on -> viewModel.change { it.copy(modesOff = it.modesOff - "${mode.name}?" - mode.name + if (on) emptySet() else setOf(mode.name)) } }
             }

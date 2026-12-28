@@ -1940,6 +1940,43 @@ en (what|which) mode is (on|active) [now]
 he באיזה מצב (אתה|את) [עכשיו]
 he איזה מצב (פעיל|דולק) [עכשיו]
 
+[mode_set]
+-> mode=hurry
+en (answer|reply|respond) [me] (briefly|short|shortly|in short)
+en (answer|reply) in one sentence
+en (be|keep it) (brief|short) [please]
+en give me short answers
+en (im|i am) in a (hurry|rush)
+he (תענה|תעני|ענה) [לי] (בקצרה|קצר|בקיצור|במשפט אחד)
+he (תהיה|תהיי) (קצר|קצרה)
+he (תן|תני) [לי] תשובות קצרות
+he קצר ולעניין
+he אני (ממהר|ממהרת)
+-> mode=meeting
+en (im|i am) in a (meeting|lecture|class)
+en (answer|reply) only on [the] screen
+en (dont|do not) (talk|speak) [just] show me
+he אני ב(פגישה|ישיבה|הרצאה|שיעור)
+he (תענה|תעני) [לי] רק על המסך
+he (אל תדבר|אל תדברי) רק (תראה|תראי) לי
+-> mode=noise
+en (im|i am) in the shower
+en its (noisy|loud) here
+he אני במקלחת
+he (רועש|רועש מאוד|רועש לי) (פה|כאן)
+-> mode=night
+en (speak|talk) (quietly|softly)
+en whisper [to me]
+en (everyone is|everybody is|the kids are|the baby is) (sleeping|asleep)
+he (תלחש|תלחשי) [לי]
+he (כולם|הילדים|הילד|הילדה|התינוק|התינוקת) (ישנים|ישן|ישנה)
+-> mode=normal
+en (go|return) back to normal [mode]
+en (go|return) to normal mode
+en [you can] answer (normally|as usual)
+he (תחזור|תחזרי) למצב רגיל
+he (תענה|תעני) (כרגיל|רגיל)
+
 [auto_modes]
 -> on=true
 en turn on [the] (automatic|auto) modes

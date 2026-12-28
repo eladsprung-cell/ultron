@@ -587,6 +587,29 @@ class ChatEngineTest {
         assertNotNull(engine.state.value.reply)
     }
 
+    @Test fun `a song changes without a word, and a cut off answer makes the next ones brief`() = test {
+        val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val modes = app.ultron.assistant.core.situation.Situations(context, settings, app.ultron.assistant.FakeCalendar(), device, app.ultron.assistant.FakeEarbuds()).apply { time = { java.time.LocalDateTime.of(2026, 12, 28, 12, 0) }; playing = { false } }
+        val songs = ActionRegistry(setOf(action("music_next", "הבא", "Next song") { done("השיר הבא.", "Next song.") }), device)
+        val engine = ChatEngine(
+            ChatRepository(dao), brain, commands, ActionPicker(commands, songs), songs, memories, settings, ears, speaker,
+            object : VoiceInterrupt { override suspend fun awaitVoice(): Boolean = awaitCancellation() }, texts, ringing, scope, situations = modes,
+        )
+        settings.update { it.copy(speakTypedReplies = true, autoModes = true) }
+        engine.send("next song")
+        advanceUntilIdle()
+        assertEquals("Next song.", engine.state.value.reply)
+        assertTrue(speaker.said.isEmpty())
+        engine.stop() // He was not speaking, so this is no hurry.
+        speaker.speaking.value = true
+        engine.stop(); assertFalse(modes.brief())
+        engine.stop(); assertTrue(modes.brief())
+        speaker.speaking.value = false
+        engine.send("What is the meaning of life?")
+        advanceUntilIdle()
+        assertTrue("in a hurry" in brain.requests.last().instructions)
+    }
+
     @Test fun `hard questions get time to think`() {
         fun hard(text: String) = ThinkHard.asked(app.ultron.assistant.core.brain.BrainTurn(true, text))
         listOf("תחשוב טוב ותגיד לי מה עדיף", "Solve this equation", "think hard about it", "a".repeat(301)).forEach { assertTrue(it, hard(it)) }

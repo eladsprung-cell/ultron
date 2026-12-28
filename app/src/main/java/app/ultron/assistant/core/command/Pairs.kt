@@ -95,6 +95,8 @@ internal object Pairs {
     /** "תוריד את הווליום ל-20 ואת הבהירות ל-30", and "turn off the wifi and the bluetooth". Devices at home keep their own words. */
     private fun sameVerb(text: String, one: (String) -> ActionCall?): List<ActionCall>? {
         val (verb, first, second) = (VERB_HE.matchEntire(text) ?: VERB.matchEntire(text))?.destructured ?: return null
+        // "Cancel the timer and stop the music" has a verb of its own.
+        if (verb.equals("cancel", ignoreCase = true) && !Regex("""(?:the|my|all) .+""", RegexOption.IGNORE_CASE).matches(second)) return null
         return listOf("$verb $first", "$verb $second").map { said -> one(said)?.takeUnless { it.id.startsWith("home_") || it.id == "open_app" || it.id == "message_send" } ?: return null }.takeIf { it[0] != it[1] }
     }
 

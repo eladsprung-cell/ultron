@@ -240,6 +240,7 @@ class ChatEngine @Inject constructor(
         listenJob?.cancel()
         // A spoken yes or no belongs to the open question, so its job must keep waiting.
         if (confirmation == null) answerJob?.cancel()
+        if (speaking.value) situations?.interrupted()
         speaker.stop()
         listenJob = scope.launch {
             mutableState.update { it.copy(listening = true, heard = "", reply = if (followUp) it.reply else null, speechError = null, missingHearing = emptyList(), comingHearing = emptyList(), failed = false) }
@@ -288,6 +289,7 @@ class ChatEngine @Inject constructor(
 
     /** Stops listening, thinking and speaking. Text that already arrived is kept. */
     fun stop() {
+        if (speaking.value) situations?.interrupted()
         listenJob?.cancel()
         answerJob?.cancel()
         speaker.stop()
@@ -486,12 +488,13 @@ class ChatEngine @Inject constructor(
             if (result is ActionResult.Done || wordless) remember(call)
             val plain = result?.let { texts.result(it, language) } ?: Cancelled.inLanguage(language)
             // Only a small thing that went well gets a remark. After a question, an error or something private, the plain words stay alone.
-            val said = if (result is ActionResult.Done && !result.isPrivate && actions.find(call.id)?.needsConfirmation == false && call.id != "personality_set" && !call.id.startsWith("game")) persona.done(call.id, plain, language, mood) else plain
+            val said = if (result is ActionResult.Done && !result.isPrivate && actions.find(call.id)?.needsConfirmation == false && situations?.brief() != true && call.id != "personality_set" && !call.id.startsWith("game")) persona.done(call.id, plain, language, mood) else plain
             val learned = if (result is ActionResult.Done) situations?.corrected(call.id)?.inLanguage(language) else null
             val reply = if (learned == null) said else "$said $learned"
             chats.add(conversation, fromUser = false, text = reply, localOnly = true)
             mutableState.update { it.copy(reply = reply, replyIsPrivate = result !is ActionResult.Done || result.isPrivate) }
-            if (speak) say(reply)
+            val silent = speak && result is ActionResult.Done && learned == null && calls.size == 1 && !actions.kids && situations?.wordless(call.id) == true
+            if (silent) mutableState.update { it.copy(situation = app.ultron.assistant.core.situation.Situation.MUSIC) } else if (speak) say(reply)
             if (result is ActionResult.PermissionsMissing) mutableState.update { it.copy(missing = it.missing + result.permissions) }
             // The timer that should be replaced is still there, so there must not be a second one.
             if (pointed != null && result !is ActionResult.Done) return
@@ -660,8 +663,9 @@ class ChatEngine @Inject constructor(
             .dropWhile { !it.fromUser }
             .map { BrainTurn(it.fromUser, it.text) }
         val facts = if (settings.current().shareMemories && !locked) memories.allNow().map { it.text } else emptyList()
+        val brief = situations?.brief() == true
         if (actions.kids) return BrainRequest(kidsInstructions(), turns, emptyList(), onlyPhone = true)
-        return BrainRequest(instructions(facts, manner(mood)), turns, fast = !ThinkHard.asked(turns.last()), actions = commands.think { picker.pick(turns.filter { it.fromUser }.takeLast(2).map { it.text }) }, manner = manner(mood))
+        return BrainRequest(instructions(facts, manner(mood) + if (brief) BRIEF else ""), turns, fast = !ThinkHard.asked(turns.last()), actions = commands.think { picker.pick(turns.filter { it.fromUser }.takeLast(2).map { it.text }) }, manner = manner(mood) + if (brief) BRIEF else "")
     }
 
     private fun say(text: String) = speaker.say(text)
@@ -683,6 +687,7 @@ class ChatEngine @Inject constructor(
     companion object {
         private val SayAgain = LocalizedText("לא הבנתי. אפשר לומר שוב, בעברית?", "I did not get that. Can you say it again, in English?")
         private const val HIDDEN = "•••"
+        private const val BRIEF = " The user is in a hurry now: answer in one short sentence, unless they ask for more."
         private const val MAX_CONTEXT_MESSAGES = 20
         private const val MAX_CONTEXT_LETTERS = 12_000
         private const val REVEAL_MILLIS = 400L
