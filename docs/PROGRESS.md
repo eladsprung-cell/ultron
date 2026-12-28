@@ -473,6 +473,7 @@ Line by line: `docs/V2_CHECK.md`. Version 2.0.0 waits for the user's phone repor
 | Thirtieth round (1.6.34) | working, not tested on a phone | "Five more minutes" snoozed for ten and is now five. WhatsApp after the name, "אל תפריע" alone, "did Mom answer me". |
 | Thirty-first round (1.6.35) | limited, not tested on a phone | A training timer (`Intervals`): beeps for work and rest, ticks before each change, tabata. It is one long sound, so it keeps the time. Limited: Android may silence it when Ultron is not on the screen. |
 | Thirty-second round (1.6.36) | working, not tested on a phone | "Another one" after a joke, a riddle, a fact or a coin. More small talk without internet: luck, cold, hot, a chat, what needs internet. |
+| Thirty-third round (1.6.37) | working, not tested on a phone | Every usual verb and noun for alarms, timers and reminders, also for cancelling an alarm (`Plainer.clock`). Measured on 14,062 made-up combinations of ordinary words: 50% of the Hebrew and 78% of the English alarm sentences were not understood before, and now all are. `ClockWordingTest` keeps a table of about 1,100 of them. |
 | Alerts notice a meeting that was just added | working | Before, up to an hour late. With all alerts off the phone is no longer woken for them |
 
 ## Stage 21 - General abilities (2.1.0, not released)

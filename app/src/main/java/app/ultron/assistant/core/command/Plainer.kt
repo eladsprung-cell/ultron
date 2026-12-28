@@ -27,6 +27,74 @@ internal object Plainer {
     /** An alarm clock or a timer is never a lamp. */
     fun isClock(text: String) = CLOCK.containsMatchIn(text)
 
+    /** Every way to say "make": "קבע", "הגדר", "תזמן", "תן". */
+    private val MAKERS = listOf(
+        "שים", "שימי", "תשים", "תשימי", "כוון", "כווני", "תכוון", "תכווני", "קבע", "קבעי", "תקבע", "תקבעי", "הפעל", "הפעילי", "תפעיל", "תפעילי", "עשה", "עשי", "תעשה", "תעשי", "צור", "צרי", "תיצור", "תיצרי", "תצור", "תצרי",
+        "הוסף", "הוסיפי", "תוסיף", "תוסיפי", "הדלק", "הדליקי", "תדליק", "תדליקי", "פתח", "פתחי", "תפתח", "תפתחי", "הגדר", "הגדירי", "תגדיר", "תגדירי", "תזמן", "תזמני", "התחל", "התחילי", "תתחיל", "תתחילי", "הרץ", "הריצי", "תריץ", "תריצי",
+        "תן", "תני", "הבא", "הביאי", "תביא", "תביאי", "רשום", "רשמי", "תרשום", "תרשמי", "העמד", "העמידי", "תעמיד", "תעמידי", "סדר", "סדרי", "תסדר", "תסדרי", "תכין", "תכיני",
+        "ליצור", "לתזמן", "להתחיל", "להריץ", "לתת", "להביא", "לרשום", "להעמיד", "לסדר", "להכין", "לעשות",
+    ).plus(DO.filterValues { it in setOf("תשים", "תקבע", "תגדיר", "תכוון", "תפעיל", "תדליק", "תוסיף", "תפתח") }.keys).joinToString("|")
+    private val ENDERS = listOf(
+        "בטל", "בטלי", "תבטל", "תבטלי", "לבטל", "מחק", "מחקי", "תמחק", "תמחקי", "למחוק", "כבה", "כבי", "תכבה", "תכבי", "לכבות", "הסר", "הסירי", "תסיר", "תסירי", "להסיר", "הורד", "הורידי", "תוריד", "תורידי", "להוריד",
+    ).joinToString("|")
+    private const val HOUR_WORDS = """אחת|שתיים|שתים|שלוש|ארבע|חמש|שש|שבע|שמונה|תשע|עשר|\d{1,2}(?::\d\d)?"""
+    private val NEW_CLOCK = Regex("""^(?:$MAKERS)\s+(?:לי\s+)?(?:את\s+)?ה?(שעון\s+ה?מעורר|שעון|התראה|אזעקה|השכמה|טיימר|תזכורת)(?:\s+(?:חדש|חדשה|אחד|אחת))?\s+(.+)$""")
+    private val OLD_CLOCK = Regex("""^(?:$ENDERS)\s+(?:לי\s+)?(?:את\s+)?ה?(שעון\s+ה?מעורר|שעון|התראה|אזעקה|השכמה|מעורר)(?:\s+(.+))?$""")
+    private val DAY_FIRST = Regex("""^ל?(מחר|מחרתיים|היום|הערב)\s+(?:ל|ב|לשעה\s+|בשעה\s+)(?=\S)(.+)$""")
+    private val OF_TOMORROW = Regex("""^(?:של\s+|ל|ב)?מחר(?:\s+בבוקר)?$""")
+    private val OF = Regex("""^(?:של\s+(?:ה?שעה\s+)?|לשעה\s+|בשעה\s+|ל-?\s?|ב-?\s?)""")
+
+    private val NEW_EN = Regex(
+        """^(?:set|start|create|make|put|add|give|get|schedule|turn on|switch on|enable|begin|run|open|i need|i want|i would like|i[’']?d like|i want to have)\s+(?:me\s+|up\s+|on\s+)*(?:a\s+|an\s+|the\s+|my\s+|another\s+|one more\s+)?(?:new\s+)?""" +
+            """(alarm clock|alarm|wake[- ]?up call|wake[- ]?up alarm|timer|reminder)\s+(.+)$""", RegexOption.IGNORE_CASE,
+    )
+    private val OLD_EN = Regex("""^(cancel|delete|remove|clear|turn off|switch off|shut off|get rid of|disable|kill|stop)\s+(?:the\s+|my\s+|an?\s+)?(alarm clock|alarm|wake[- ]?up call|wake[- ]?up alarm)(?:\s+(.+))?$""", RegexOption.IGNORE_CASE)
+    private val OF_TOMORROW_EN = Regex("""^(?:for |of |set for )?tomorrow(?:s| morning)?$""", RegexOption.IGNORE_CASE)
+    private val FROM_NOW = Regex("""^(?:for |in )?(.+) from(?: now)?$""", RegexOption.IGNORE_CASE)
+
+    /** "The eggs for 5 minutes". */
+    private val THING_FIRST = Regex("""^(?:the )?((?!(?:an?|one|two|three|four|five|six|seven|eight|nine|ten|half|\d+)\b)[a-z][a-z ]*?) for (.*\b(?:minutes?|seconds?|hours?|mins?|secs?)\b.*)$""", RegexOption.IGNORE_CASE)
+
+    private fun english(said: String): String? {
+        NEW_EN.matchEntire(said)?.destructured?.let { (thing, rest) ->
+            if (Regex("""\b(?:to|on|in) (?:my|the) (?:.+ )?(?:list|calendar|notes)\b""", RegexOption.IGNORE_CASE).containsMatchIn(rest)) return null
+            return when (thing.lowercase()) {
+                "timer" -> rest.replace(Regex("""^(?:for|of|to|on|at)\s+""", RegexOption.IGNORE_CASE), "").let { time -> "set a timer for " + (THING_FIRST.matchEntire(time)?.let { "${it.groupValues[2]} for ${it.groupValues[1]}" } ?: time) }
+                "reminder" -> "remind me " + rest.replace(Regex("""^for\s+(?=\d|(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|noon|midnight)\b)""", RegexOption.IGNORE_CASE), "at ").replace(Regex("""^for\s+""", RegexOption.IGNORE_CASE), "")
+                else -> "set an alarm " + (FROM_NOW.matchEntire(rest)?.let { "in ${it.groupValues[1]}" } ?: rest)
+            }
+        }
+        OLD_EN.matchEntire(said)?.destructured?.let { (end, _, rest) ->
+            // "Stop the alarm" is about the one that is ringing.
+            if (rest.isEmpty()) return if (end.lowercase() in setOf("stop", "kill")) "stop the alarm" else "cancel the alarm"
+            return "cancel the alarm for " + if (OF_TOMORROW_EN.matches(rest)) "tomorrow" else rest.replace(Regex("""^(?:that is |thats )?(?:set )?(?:for|at|of)\s+""", RegexOption.IGNORE_CASE), "")
+        }
+        return null
+    }
+
+    /**
+     * "קבע התראה למחר בשבע", "תזמן לי טיימר חדש חמש דקות" and "תסיר שעון של שבע" in the usual form, or null when the sentence is not
+     * about a clock or a reminder. It only counts when what comes out is really one of these.
+     */
+    fun clock(text: String): String? {
+        val said = text.trim().trimEnd('.', '!', '?')
+        if (said.firstOrNull()?.let { it in 'א'..'ת' } != true) return english(said)
+        NEW_CLOCK.matchEntire(said)?.destructured?.let { (thing, rest) ->
+            return when (thing) {
+                "טיימר" -> "תשים טיימר $rest"
+                "תזכורת" -> if (Regex("""(?:^|\s)(?:ל|מ|ב)(?:רשימ|קניות|יומן)""").containsMatchIn(rest)) null else "תזכיר לי " + rest
+                    .replace(Regex("""^ל(?=(?:מחר|מחרתיים|היום|הערב)(?:\s|$))"""), "").replace(Regex("""^ל(?=יום\s)"""), "ב").replace(Regex("""^ל[- ]?(?=(?:$HOUR_WORDS)(?:\s|$))"""), "ב")
+                else -> "תשים שעון מעורר " + rest.replace(Regex("""^לעוד\s"""), "בעוד ").replace(DAY_FIRST) { "ל${it.groupValues[1]} ב${it.groupValues[2]}" }
+            }
+        }
+        OLD_CLOCK.matchEntire(said)?.destructured?.let { (thing, rest) ->
+            // "תכבה את האזעקה" is the alarm system of the house.
+            if (rest.isEmpty()) return if (thing == "אזעקה" || thing == "התראה") null else "תבטל את השעון המעורר"
+            return "תבטל את השעון המעורר " + if (OF_TOMORROW.matches(rest)) "של מחר" else "של " + rest.replace(OF, "")
+        }
+        return null
+    }
+
     /** The usual form of [text], or null when it already has it. */
     fun of(text: String): String? {
         var said = text.trim().replace(HELP, "")

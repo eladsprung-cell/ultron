@@ -271,6 +271,7 @@ class CommandEngine @Inject constructor() {
 
     private fun matched(text: String, now: LocalDateTime, skip: Set<String>): Grammar.Match? {
         val usual = forMe(text, now, skip) ?: matchedAsSaid(text, now, skip)
+        if (usual == null || CLOCKS.none { usual.call.id.startsWith(it) } || usual.call.id == "timer_start" && NO_NAME.containsMatchIn(usual.call.arguments["name"]?.toString().orEmpty()) || usual.call.id == "alarm_cancel" && MORNING.containsMatchIn(text)) Plainer.clock(withoutPoliteness(text))?.let { matchedAsSaid(it, now, skip) }?.takeIf { it.call.id in FROM_CLOCK }?.let { return it }
         // "תדליק שעון מעורר" is no lamp of the smart home.
         val clock = usual != null && usual.call.id.startsWith("home_") && Plainer.isClock(usual.call.arguments["device"]?.toString().orEmpty())
         if (usual != null && !clock) return usual
@@ -356,6 +357,13 @@ class CommandEngine @Inject constructor() {
         val PLAY = Regex("""play ([^,.;]{2,60})""", RegexOption.IGNORE_CASE)
         val QUOTED = Regex("""([^:"“”״]+?)(?:: ?| ?["“”״])(.+?)["“”״]?""")
         val OUT_OF = Regex("""\bout of (?:time|patience|ideas|energy|money|cash|battery|space|storage|gas|fuel|breath|luck|town|office|the .+|here|bed|control|data)\W*$""", RegexOption.IGNORE_CASE)
+        /** What is about time already, and is never read again as an alarm. */
+        val CLOCKS = listOf("alarm_", "timer_", "reminder_", "stopwatch_", "time_", "ring_", "message_", "event_", "routine_", "sleep_")
+        /** "Set me a new timer": none of this is what the timer is for. */
+        val NO_NAME = Regex("""^(?:me|up|new|a|an|the|my|another)\b|\bfor$|^חדש""", RegexOption.IGNORE_CASE)
+        /** "The alarm of tomorrow morning" is any alarm of tomorrow, and not only the one at eight. */
+        val MORNING = Regex("""(?:tomorrow(?: morning)?|מחר(?: בבוקר)?)$""", RegexOption.IGNORE_CASE)
+        val FROM_CLOCK = setOf("alarm_set", "alarm_cancel", "timer_start", "reminder_set", "ring_stop")
         val NOTHING = setOf("my", "the last number", "the last item", "all apps", "all the apps", "up", "your", "you", "back", "again", "me", "השיר", "השיר הזה", "שיר", "the song", "this song")
         val CALENDAR = Regex("""^schedule\b|\b(?:session|workshop|lesson|practice|class)\b|\b(?:calendar|(?:meeting|event) (?:called|named))\b|יומן|לו"?ז""", RegexOption.IGNORE_CASE)
         val EVENT = Regex("""\b(?:meeting|appointment|interview|lunch|dinner|breakfast|event|visit|haircut|party|class|lesson|training|check-?up)\b|(?:^|\s)(?:פגישה|פגישת|ישיבה|ישיבת|תור|אירוע|ראיון|שיעור|חוג|מסיבה|מסיבת|תספורת|טיפול|בדיקה|בדיקת|אימון|ארוחת|מבחן)(?:\s|$)""", RegexOption.IGNORE_CASE)
