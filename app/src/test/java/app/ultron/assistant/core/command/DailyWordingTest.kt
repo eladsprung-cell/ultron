@@ -38,6 +38,10 @@ class DailyWordingTest {
         for (said in listOf("start the fan in the kitchen in 10 minutes", "stop the fan in the bedroom at 10", "תפעיל את המזגן בסלון בעוד עשר דקות")) assertTrue("$said is not for now", call(said)?.id != "home_power")
     }
 
+    @Test fun `a lamp can be closed later`() {
+        check("later_add", "תסגור|תכבה", "את האור בסלון|את המזגן|את התריס", "בעוד 5 דקות"); check("sleep_timer_set", "תסגור", "את יוטיוב", "בעוד 5 דקות")
+    }
+
     @Test fun brightness() {
         check("brightness_up", "תגביר|תעלה|תרים", "את הבהירות|את בהירות המסך|את התאורה של המסך", "|קצת"); check("brightness_down", "תנמיך|תוריד|תחליש", "את הבהירות|את בהירות המסך|את התאורה של המסך", "|קצת")
         check("brightness_set", "תשים|תקבע|תכוון|תרים", "את הבהירות|את בהירות המסך|את הבהירות של המסך", "על 50|ל50 אחוז|לחצי", mapOf("percent" to 50)); check("brightness_set", "set|change|turn|put", "the brightness|the screen brightness", "to maximum", mapOf("percent" to 100))

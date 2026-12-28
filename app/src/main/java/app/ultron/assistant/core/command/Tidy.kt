@@ -22,7 +22,7 @@ internal object Tidy {
         when (found.call.id) {
             "music_search" -> {
                 val clean = said.mapValues { (key, value) -> if (value is String && key in setOf("query", "artist")) value.replace(PLEASE, "").removePrefix("את ").removePrefix("me ") else value }
-                val any = "artist" !in clean && ANY_MUSIC.matches(clean["query"].toString())
+                val any = "artist" !in clean && "app" !in clean && ANY_MUSIC.matches(clean["query"].toString())
                 return if (any) found.with(ActionCall("music_play", emptyMap())) else if (clean == said) found else found.with(found.call.copy(arguments = clean))
             }
             // "מה הטמפרטורה בסלון" asks a sensor at home. No city has the name "the living room".

@@ -12,6 +12,8 @@ object MemoryCommandParser {
         Regex(START_HE + """(?:תזכור|תזכרי|תזכרו|זכור|זכרי|זכרו)(?: בבקשה)?[:,]? (?!(?:את )?(?:זה|זאת|מה ש(?:יש )?על המסך|(?:המסך|הדף|האתר|הפוסט|המקום|הקישור|המוצר)(?: הזה)?)(?: בשבילי| לאחר כך| לי| בבקשה| עם (?:תמונה|צילום מסך))?$|מתי |איך |מי |מה |איפה |למה )(.+)$"""),
         // "Write down that ..." is something to remember. "Write down milk" is for the shopping list.
         Regex(START_EN + """(?:write down|note) that (.+)$""", RegexOption.IGNORE_CASE),
+        Regex(START_EN + """(?:keep in mind|bear in mind|don['’]?t forget) that (.+)$""", RegexOption.IGNORE_CASE),
+        Regex(START_HE + """(?:תשמור|תשמרי|שמור|שמרי|אל תשכח|אל תשכחי)(?: לי)? (ש(?:ה\p{L}+|אני|אנחנו|יש|אין|הוא|היא|הם) .+)$"""),
         Regex(START_HE + """(?:תרשום|תרשמי|רשום|רשמי|תכתוב|תכתבי|כתוב|כתבי)(?: לי| לעצמי)? (ש(?:ה\p{L}+|אני|אנחנו|יש|אין|צריך|צריכה|הוא|היא|הם) .+)$"""),
     )
     private val recall = listOf(

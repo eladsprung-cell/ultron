@@ -6,6 +6,9 @@ en note to self {text:text}
 en (take|make|write) a note (that|saying) {text:text}
 he <write> [לי] (הערה|פתק) {text:text}
 en (take|make|write) a note {text:text}
+en (new note|create a note|create a new note|start a note|save a note|add a note) {text:text}
+he פתק חדש {text:text}
+he (תיצור|תיצרי|צור|צרי|תשמור|תשמרי|שמור|תפתח|תפתחי|פתח|תעשה|תעשי|תוסיף|תוסיפי|הוסף) [לי] פתק [חדש] {text:text}
 ->
 en (note|write down|save) (an|this|the|my) (idea|thought) (for|about) {topic:name} (that|saying) {text:text}
 en (note|write down|save) (an|this|the|my) (idea|thought) {text:text}

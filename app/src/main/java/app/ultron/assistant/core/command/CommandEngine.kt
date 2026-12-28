@@ -204,7 +204,8 @@ class CommandEngine @Inject constructor() {
         if (sendLater) app.ultron.assistant.core.messages.MessageLater.read(text, now)?.let { return Found(ActionCall("message_schedule", mapOf("said" to text)).also { it.said = text }, splittable = false) }
         IfThenParser.read(text, now, all = ifThen) { commands(it, now).isNotEmpty() }?.let { return Found(ActionCall("if_then_create", mapOf("rule" to text)).also { call -> call.said = text }, splittable = false) }
         // "Set an alarm for tomorrow at 8" and "stop the music in 30 minutes" have commands of their own.
-        if (match(text, now, emptySet())?.call?.let { LaterParser.isTimed(it.id) } != true) LaterParser.read(text, now) { commands(it, now) }?.let { return Found(ActionCall("later_add", mapOf("said" to text)).also { call -> call.said = text }, splittable = false) }
+        // "Close the living room light in 5 minutes" is about a lamp, and not about an app.
+        if (match(text, now, emptySet())?.call?.let { LaterParser.isTimed(it.id) && !(it.id == "sleep_timer_set" && Common.isAtHome(it.arguments["app"]?.toString().orEmpty())) } != true) LaterParser.read(text, now) { commands(it, now) }?.let { return Found(ActionCall("later_add", mapOf("said" to text)).also { call -> call.said = text }, splittable = false) }
         // "Remember where I parked" saves the place itself. Any other "remember" is a memory.
         if (PARKED.containsMatchIn(text)) match(text, now, emptySet())?.takeIf { it.call.id == "parking_save" }?.let { return Found(it.call.also { call -> call.said = text }, splittable = false) }
         if (BIRTHDAY.containsMatchIn(text)) match(text, now, emptySet())?.takeIf { it.call.id.startsWith("birthday_") }?.let { return Found(it.call.also { call -> call.said = text }, splittable = false) }

@@ -27,8 +27,8 @@ internal object Common {
     private const val WHERE_EN = """(?:for )?($DAY_EN(?: in .+)?|in (?!here\b|there\b|this\b|the (?:house|room)\b)\p{L}.*)"""
     /** A name ends where a level, a color, a mode or a time begins: "האור בסלון על 50", "the fan in the kitchen in 10 minutes". */
     private const val MORE = """\d|%| על | עד | אחוז| בעוד | בשעה | לשעה| לחצי| דקות| (?:ב|ל)(?:אדום|כחול|ירוק|צהוב|לבן|סגול|ורוד|כתום|תכלת|טורקיז|אחת|שתיים|שלוש|ארבע|חמש|שש|שבע|שמונה|תשע|עשר|בוקר|ערב|לילה|קירור|חימום|חצי)(?!\p{L})| (?:to|for|until|when|if|after|before|percent) | (?:now|later|tomorrow|tonight)(?!\p{L})| in (?:a|an|half|five|ten|twenty|thirty) | at (?:noon|midnight|one|two|three|four|five|six|seven|eight|nine|ten)(?!\p{L})"""
-    private const val PLACE = """(?: (?:ב|של )(?:(?!$MORE).)+)?"""
-    private const val PLACE_EN = """(?: (?:in|of|at) (?:(?!$MORE).)+)?"""
+    private const val PLACE = """(?:(?!$MORE) (?:ב|של )(?:(?!$MORE).)+)?"""
+    private const val PLACE_EN = """(?:(?!$MORE) (?:in|of|at) (?:(?!$MORE).)+)?"""
     private const val LIGHT = """(ה?(?:אור|אורות|מנורה|מנורות|נורה|נורות|תאורה)$PLACE)"""
     private const val LIGHT_EN = """((?:light|lights|lamp|lamps)$PLACE_EN)"""
     private const val COLOR = """אדום|כחול|ירוק|צהוב|לבן|סגול|ורוד|כתום|תכלת|טורקיז"""
@@ -38,11 +38,24 @@ internal object Common {
     private const val BLIND_EN = """((?:blind|blinds|shutter|shutters|curtain|curtains)$PLACE_EN)"""
     private const val BRIGHT = """(?:לי )?(?:את )?(?:ה?בהירות(?: של)?(?: ה?מסך)?|ה?תאורה של המסך|תאורת המסך)"""
     private const val BRIGHT_EN = """(?:the |my )?(?:screen |phone |display )?brightness"""
+    private const val ONLY_ON = """(?:הפעל|הפעילי|תפעיל|תפעילי|להפעיל|הדלק|הדליקי|תדליק|תדליקי|להדליק|תפתח|תפתחי|פתח|פתחי|חבר|תחבר|תחברי)"""
+    private const val ONLY_OFF = """(?:כבה|כבי|תכבה|תכבי|לכבות|סגור|סגרי|תסגור|תסגרי|לסגור|תפסיק|תפסיקי|נתק|נתקי|תנתק|תנתקי|לנתק|בטל|בטלי|תבטל|תבטלי|לבטל)"""
+    private const val WIFI = """ה? ?(?:wi-?fi|וו?יי? ?-?פיי?|וואי ?פיי?)"""
+    private const val BLUE = """ה? ?(?:bluetooth|בלוטו?ס|בלוטו?ת['’]?|בלו ?טות['’]?)"""
+    private const val SPOT = """(?:ה?נקודה ה?חמה|ה?הוטספוט|ה?נקודת גישה)"""
+    private const val PLANE = """(?:מצב )?(?:ה?טיסה|מטוס)"""
+    private const val NOT_NOW = """(?:מצב )?(?:נא לא להפריע|אל תפריע|אל תפריעו)"""
+    private const val QUIET = """(?:מצב )?(?:ה?שקט|שקטה|השתק|השתקה)"""
     private const val CAL_EN = """(?: (?:in|on|to|into) (?:my|the) calendar)?"""
+
+    private val AT_HOME = Regex("$LAMP|$LAMP_EN|$BLIND|$BLIND_EN", RegexOption.IGNORE_CASE)
+    fun isAtHome(name: String) = AT_HOME.matches(name.trim().removePrefix("the "))
 
     /** Any command may come out. */
     val ANY = emptySet<String>()
     private val CALENDAR = setOf("calendar_add"); private val READ = setOf("calendar_read"); private val WEATHER = setOf("weather"); private val HOME = setOf("home_power")
+    private val LINK = setOf("open_connection", "phone_switch", "open_settings"); private val RING = setOf("ringer_mode", "volume_mute"); private val DND = setOf("do_not_disturb")
+    private val GO = setOf("navigate", "waze_home", "waze_work")
     private val MUSIC = setOf("music_play", "music_search")
     private val MESSAGE = setOf("message_send"); private val VOLUME = setOf("volume_set")
 
@@ -119,7 +132,54 @@ internal object Common {
         Rule("""(?:change|skip|switch|go to|move to|next)(?: to)?(?: the| this)?(?: next)? (?:song|track)""", "next song", setOf("music_next")),
         Rule("""(?:hold|halt|freeze|kill|cut|shut off|stop|pause) (?:the |this )?(?:music|song|track)""", "pause the music", setOf("music_pause")),
         Rule("""(?:תכבה|תכבי|כבה|כבי|סגור|תסגור|תסגרי|תשהה|תשהי|השהה) (?:את )?(?:ה?מוזיקה|השיר|השירים)""", "תעצור את המוזיקה", setOf("music_pause")),
+        Rule("""$ONLY_ON (?:לי )?(?:את )?$WIFI""", "תדליק את הוויי פיי", LINK),
+        Rule("""$ONLY_OFF (?:לי )?(?:את )?$WIFI""", "תכבה את הוויי פיי", LINK),
+        Rule("""$ONLY_ON (?:לי )?(?:את )?$BLUE""", "תדליק את הבלוטוס", LINK),
+        Rule("""$ONLY_OFF (?:לי )?(?:את )?$BLUE""", "תכבה את הבלוטוס", LINK),
+        Rule("""$ONLY_ON (?:לי )?(?:את )?$SPOT""", "תדליק את הנקודה החמה", LINK),
+        Rule("""$ONLY_OFF (?:לי )?(?:את )?$SPOT""", "תכבה את הנקודה החמה", LINK),
+        Rule("""$ONLY_ON (?:לי )?(?:את )?$PLANE""", "תדליק את מצב טיסה", LINK),
+        Rule("""$ONLY_OFF (?:לי )?(?:את )?$PLANE""", "תכבה את מצב טיסה", LINK),
+        Rule("""(?:activate|start|connect|open|put on|enable) (?:the |my )?(wi-?fi|bluetooth|hotspot|airplane mode|flight mode|mobile data)""", "turn on $1", LINK),
+        Rule("""(?:deactivate|stop|close|kill|shut off|disconnect|cut) (?:the |my )?(wi-?fi|bluetooth|hotspot|airplane mode|flight mode|mobile data)""", "turn off $1", LINK),
+        Rule("""(?:$ONLY_ON|שים|שימי|תשים|תשימי|תעבור ל|תעברי ל) ?(?:את )?(?:הטלפון על )?$NOT_NOW""", "תפעיל נא לא להפריע", DND),
+        Rule("""$ONLY_OFF (?:את )?$NOT_NOW""", "תכבה נא לא להפריע", DND),
+        Rule("""(?:set|put on|start|use|go to) (?:the phone to |my phone to )?(?:do not disturb|dnd)(?: mode)?""", "turn on do not disturb", DND),
+        Rule("""(?:תעבור ל|תעברי ל|עבור ל|תעביר ל|תעבירי ל|$ONLY_ON |שים |תשים |תשימי |תשים על |שים על |שים את הטלפון על |תשים את הטלפון על |תעביר את הטלפון ל)(?:את )?$QUIET""", "תעביר למצב שקט", RING),
+        Rule("""(?:go silent|phone on silent|phone on mute|be silent mode|silent mode(?: on)?|silent mode please)""", "put my phone on silent", RING, setOf("call_contact")),
+        Rule("""silent mode off""", "turn off silent mode", setOf("ringer_mode", "volume_unmute")),
+        Rule("""turn (?:the |my )?ringer on|turn on (?:the |my )?ringer|ringer on""", "turn off silent mode", setOf("ringer_mode", "volume_unmute")),
+        Rule("""(?:כמה )?(?:ה?בטריי?ה|ה?סוללה)(?: שלי)?(?: נשארה| נשאר| יש| יש לי| נותרה)?|מה (?:ה?בטריי?ה|ה?סוללה)(?: שלי)?|(?:תבדוק|תבדקי|בדוק) (?:לי )?(?:את )?ה?(?:בטריי?ה|סוללה)|(?:האם )?(?:הטלפון|הפלאפון|המכשיר) (?:נטען|טוען|בטעינה)""", "כמה סוללה יש לי", setOf("battery_status")),
+        Rule("""(?:battery percentage|battery percent|how(?:[’']?s| is) (?:my|the) battery(?: doing)?|how much (?:charge|power|juice)(?: do i have| is left| have i got)(?: left)?|battery please)""", "how much battery do i have", setOf("battery_status")),
+        Rule("""(?:איזה|איזו|כמה) (?:ה)?שעה(?: עכשיו| אצלנו| זה| היא)?|(?:תגיד|תגידי) לי (?:את )?השעה|השעה|מה השעה (?:אצלנו|פה|כאן|בישראל)|(?:אתה |את )?(?:יודע|יודעת) מה השעה|יש לך שעה""", "מה השעה", setOf("current_time")),
+        Rule("""(?:do you know |any idea )?what time it is|(?:the )?(?:current )?time|what time is it (?:here|exactly|please)""", "what time is it", setOf("current_time")),
+        Rule("""(?:ב?איזה|מה) יום (?:אנחנו|זה|הוא|היום|נמצאים)|מה התאריך (?:של היום|הנוכחי|עכשיו)|איזה תאריך (?:זה|אנחנו)|(?:תגיד|תגידי) לי (?:את )?התאריך""", "מה התאריך", setOf("current_date")),
+        Rule("""(?:tell me |give me )?(?:the |today[’']?s )?date|which day (?:is it|is today)|what day (?:are we|is this)""", "what day is it", setOf("current_date")),
+        Rule("""(?:(?:תוביל|תובילי|קח|קחי|תיקח|תיקחי|תביא|תביאי|תנווט|תנווטי|נווט|תכוון|תכווני) (?:אותי|אותנו|לי)|איך (?:אני |אנחנו )?(?:מגיע|מגיעים|מגיעה|נוסע|נוסעת|נוסעים|להגיע|לנסוע|חוזר|חוזרת|חוזרים|אגיע)|(?:תתחיל|תתחילי|התחל|תפתח|תפתחי|פתח|תפעיל|הפעל|תעשה)(?: לי)? (?:ניווט|מסלול)|ניווט|מסלול|בואי? ניסע|ניסע|(?:תראה|תראי) לי (?:את )?ה?דרך|מה הדרך|(?:אני )?(?:רוצה|צריך|צריכה) (?:לנסוע|להגיע)) (ל.+|הביתה|אל .+)""", "תנווט $1", GO),
+        Rule("""(?:(?:give|show|get|find) me )?(?:the |a )?(?:directions|way|route|navigation) (?:to|for) (.+)""", "navigate to $1", GO),
+        Rule("""(?:guide me to|lead me to|direct me to|start navigation to|start navigating to|start driving to|start a route to|how can i get to|how to get to|what(?:[’']?s| is) the way to|i need directions to) (.+)""", "navigate to $1", GO),
+        Rule("""(?:i want to go|i need to go|i have to go|i[’']d like to go|let[’']?s go|let[’']?s drive|i want to drive|i need to get) (?:to )?(home|(?<=to )(?!sleep|bed|the bathroom|the toilet|the home screen|settings).+)""", "navigate to $1", GO),
+        Rule("""(?:קיבלתי|הגיעו|הגיעה)(?: לי)? (?:הודעות|הודעה)(?: חדשות| חדשה)?|(?:ה?הודעות|הודעה) (?:ה?חדשות|חדשה)|(?:תבדוק|תבדקי|תראה לי|תראי לי|בדוק) (?:את )?(?:ה?הודעות)(?: שלי| החדשות)?""", "יש לי הודעות", setOf("messages_read", "messages_missed")),
+        Rule("""(?:check|show|show me|open up|what are|let me hear) my (?:new )?(?:messages|texts)|did i get (?:any|a) (?:new )?(?:messages|message|texts|text)|have i got (?:any )?(?:messages|texts)""", "do i have any messages", setOf("messages_read", "messages_missed")),
+        Rule("""(?:איזה|אילו) התראות (?:יש|קיבלתי|הגיעו)(?: לי)?|מה (?:יש )?בהתראות""", "מה ההתראות שלי", setOf("messages_missed")),
+        Rule("""(?:תעיף|תעיפי|תוריד|תורידי|העף|תמחק|תמחקי|תעלים|תפנה) (?:לי )?(?:את )?(?:כל )?ה?התראות""", "תנקה את ההתראות", setOf("notifications_dismiss")),
+        Rule("""(?:delete|get rid of|remove|wipe|swipe away|clean) (?:all )?(?:of )?(?:my |the )?notifications""", "clear my notifications", setOf("notifications_dismiss")),
+        Rule("""בואי? (?:נצלם|נעשה תמונה)""", "תצלם תמונה", setOf("open_camera", "camera_shoot")),
+        Rule("""(?:the )?camera|(?:snap|shoot|grab) (?:a |me a )?(?:photo|picture|pic)|take a pic""", "take a photo", setOf("open_camera", "camera_shoot")),
+        Rule("""screen off|turn screen off|lock screen|lock it""", "lock the screen", setOf("lock_phone")),
+        Rule("""(?:ל|אל )מסך הבית""", "מסך הבית", setOf("go_home")),
+        Rule("""(?:תספר|תספרי|ספר|ספרי|תגיד|תגידי)(?: לי)? משהו (?:מצחיק|משעשע)|(?:עוד )?בדיחה(?: טובה)?""", "ספר לי בדיחה", setOf("joke_tell")),
+        Rule("""tell (?:a|us a|another) joke|(?:have you )?got (?:any|a) (?:good )?jokes?|i want (?:to hear )?a joke""", "tell me a joke", setOf("joke_tell")),
+        Rule("""(?:מה זה|כמה יוצא|כמה יוצאים|כמה עושה|כמה הם|כמה זה יוצא) (\d+(?:[.,]\d+)? ?(?:אחוז|אחוזים|%) ?(?:מ|של|מתוך).+)""", "כמה זה $1", setOf("percent_of", "calculate")),
+        Rule("""(dollars?|euros?|pounds?|usd|eur|gbp|shekels?|ils) (?:to|in) (dollars?|euros?|pounds?|usd|eur|gbp|shekels?|ils)""", "how much is 1 $1 in $2", setOf("currency")),
+        Rule("""(?:איך אומרים|מה זה) באנגלית (.+)""", "תתרגם $1 לאנגלית", setOf("translate")),
+        Rule("""איך אומרים (.+?)(?: ל| ב)אנגלית""", "תתרגם $1 לאנגלית", setOf("translate")),
+        Rule("""(?:how to say|say|how would you say|how do i say) (.+) (?:in|to) (hebrew|english|arabic|russian|french|spanish|german|italian)""", "translate $1 to $2", setOf("translate")),
+        Rule("""(?:תגגל|תגגלי|גגל|גגלי|לגגל|תעשה חיפוש על|תעשי חיפוש על|תחפש באינטרנט|חיפוש) (?:לי )?(?:את )?(.+)""", "תחפש בגוגל $1", setOf("web_search")),
+        Rule("""(?:look up|do a (?:google )?search (?:for|on)|search up|run a search for|search) (?!my |in |the phone|(?:it|this|that)$)(.+)""", "search the web for $1", setOf("web_search")),
+
         Rule("""(?:תפעיל|תפעילי|הפעל|הפעילי|תעלה|תעלי|תריץ|תריצי|הרץ|תראה לי|תראי לי|תראה|תראי|תעבור ל|תעברי ל|עבור ל|תיכנס|תיכנסי|היכנס|היכנסי|כנס|כנסי|להיכנס) ?(?:את |ל|אל )?($APPS)""", "תפתח $1", setOf("open_app")),
+        Rule("""play (spotify|youtube|youtube music)""", "open $1", setOf("open_app")),
         Rule("""(?:bring up|pull up|show me|switch to|load|load up|go into|hop on|fire up|jump to|take me to) (?:the |my )?($APPS_EN)(?: app)?""", "open $1", setOf("open_app")),
     )
 
@@ -133,7 +193,9 @@ internal object Common {
         val strange = understood == null || LOOSE.any { understood.startsWith(it) }
         val said = whole.replace(PLEASE, "").replace(TELL, "")
         val certain = understood in CERTAIN
-        for (rule in RULES) if (understood in rule.instead || strange && !(certain && rule.ids.isNotEmpty() && rule.ids.all { it.startsWith("home_") })) rule.said.matchEntire(said)?.let { found ->
+        // "Search for a song in Zorba" and "play it in Zorba" name an app of the user.
+        val inApp = understood?.startsWith("own_app_") == true && !PLEASE.containsMatchIn(original.trim().trimEnd('.', '!', '?'))
+        for (sentence in listOf(said, original.trim().trimEnd('.', '!', '?').replace(PLEASE, "")).distinct()) for (rule in RULES) if (understood in rule.instead || strange && !(certain && rule.ids.isNotEmpty() && rule.ids.all { it.startsWith("home_") }) && !(inApp && (rule.ids == MUSIC || "web_search" in rule.ids))) rule.said.matchEntire(sentence)?.let { found ->
             return NUMBER.replace(rule.usual) { found.groupValues[it.groupValues[1].toInt()] } to rule.ids
         }
         // "תנגן מוזיקה בבקשה" is no app with the name "בקשה", and "tell me what is on my list" asks what is on the list.

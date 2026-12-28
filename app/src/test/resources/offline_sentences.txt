@@ -420,3 +420,12 @@ call_contact: תעשה שיחה לאמא | give a call to mom
 flashlight_on: תאיר את הפנס | light up the torch
 volume_up: תרים את הווליום | crank up the volume
 list_add: תכתוב חלב ברשימה | throw milk on my shopping list
+navigate: תוביל אותי לחיפה | איך מגיעים לתל אביב | ניווט לדיזנגוף 50 | give me directions to the airport | let's go to the airport
+phone_switch: תפעיל בלוטוס | תסגור את הוויי פיי | activate wifi
+ringer_mode: תפעיל מצב שקט | go silent | phone on silent
+battery_status: כמה בטריה נשארה | תבדוק את הסוללה | how is my battery
+current_time: איזה שעה | current time
+current_date: איזה יום זה | tell me the date
+note_add: פתק חדש לקנות מתנה לדנה
+memory_remember: תשמור שהרכב בקומה 2 | keep in mind that my car is on level 2
+notifications_dismiss: תעיף את ההתראות | get rid of my notifications
