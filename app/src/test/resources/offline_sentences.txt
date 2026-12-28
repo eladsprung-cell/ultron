@@ -313,3 +313,5 @@ messages_read: תקרא לי מה דני כתב
 calendar_read: what do i have next week | מה יש לי בשבוע הבא
 calendar_find: when is my dentist appointment
 calendar_delete: תבטל את התור לרופא שיניים
+brightness_set: תנמיך את הבהירות לעשרים אחוז | תגביר את הבהירות לשמונים | dim the screen to 20 percent | turn the brightness down to 30
+reminder_months: remind me on the 1st of every month to pay rent | remind me on the 15th of each month to pay taxes

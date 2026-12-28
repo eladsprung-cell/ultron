@@ -12,6 +12,11 @@ internal object WakeHours {
         """\b(?:am|pm|a\.m|p\.m|morning|noon|midday|afternoon|evening|night|tonight|midnight)\b|\d\s*(?:am|pm)\b|(?<![:\d])(?:1[3-9]|2[0-3]|0\d)\b|בוקר|צהר|ערב|לילה|חצות|אחה|אחרי ה|לפנות""",
         RegexOption.IGNORE_CASE,
     )
+    /** "In seven hours" is counted from now, so it is never moved to a morning. */
+    private val COUNTED = Regex(
+        """\bin\s+(?:[\w.]+\s+){1,6}(?:hours?|hrs?|minutes?|mins?)\b|\bfrom now\b|(?<!\p{L})(?:בעוד|עוד)\s(?:\S+\s){0,4}(?:ו?שעה|ו?שעות|ו?שעתיים|ו?דקה|ו?דקות)(?!\p{L})""",
+        RegexOption.IGNORE_CASE,
+    )
     private const val CLOCK = 12
     private const val NAP = 6L
     private val WAKE = Regex("""\b(?:wake|awake|get up)\b|תעיר|תעורר|להעיר|לקום|להתעורר|אקום|אתעורר""", RegexOption.IGNORE_CASE)
@@ -32,6 +37,7 @@ internal object WakeHours {
         }
         val time = (call.arguments["time"] as? String)?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() } ?: return found
         val repeats = (call.arguments["days"] as? String).orEmpty().isNotEmpty()
+        if (!repeats && COUNTED.containsMatchIn(said)) return found
         // The next hour on the clock is never more than twelve hours away, so this is another day that was named.
         // Being woken is for a nap of a few hours, or for the next morning: "wake me at 6:30", said at ten in the morning.
         val otherDay = time > now.plusHours(if (alarm && WAKE.containsMatchIn(said)) NAP else CLOCK.toLong())
