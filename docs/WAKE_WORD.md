@@ -51,7 +51,7 @@ and 5.7 hours of real recorded speech in Hebrew and English (FLEURS) without the
 
 The user reported on 2026-12-27 that with music "Hey Ultron" worked 3 times of 5. No model had ever heard the phrase together with real songs.
 A second, larger model for each phrase was trained with it (`wakeword/music.py`). It hears more, but songs wake it more often, so the app uses it
-**only while the phone itself plays something**, next to the usual one (`MusicEar.kt`). Music from another device does not turn it on.
+**only while the phone itself plays something**, next to the usual one (`ExtraEar.kt`). Music from another device does not turn it on.
 
 About 200 test clips for each volume, with CC0 songs and mostly voices that training did not hear. The echo canceller of the phone is not a part of this.
 
@@ -65,6 +65,29 @@ About 200 test clips for each volume, with CC0 songs and mostly voices that trai
 - The false wakes come from 1.2 hours of songs, so they are 1 to 3 wakes and not an exact number. Similar phrases over music woke it in 11% of the clips (before: 7-8%).
 - At the middle sensitivity the limit is 0.97, and the misses at 10 dB went from 35% to 30% (English) and from 39% to 22% (Hebrew).
 - Loud music still hides the phrase about half of the time.
+
+## In a shower and other steady noise (1.6.45)
+
+The user asked on 2026-12-28 to be heard from the shower. A third model for each phrase was trained with water, rain, washing machines, vacuum cleaners
+and engines (`wakeword/noise.py`). It is used **only while the room is steadily loud**: about 60 decibels or more for four seconds, without a quiet moment
+(`SteadyNoise` in `ExtraEar.kt`), and not while the phone plays something. Its limit is high and the same for every sensitivity: 0.93 in English, 0.95 in Hebrew.
+
+Missed calls, 480 for each phrase, with computer voices and noises that were not used in training (ESC-50 fold 5 and a running tap):
+
+| Phrase, highest sensitivity | Voice 10 dB louder than the water | 5 dB louder | The same | 5 dB quieter |
+|---|---|---|---|---|
+| Hey Ultron, before | 36% | 43% | 48% | 74% |
+| Hey Ultron, now | 27% | 35% | 39% | 58% |
+| היי אולטרון, before | 34% | 44% | 54% | 75% |
+| היי אולטרון, now | 21% | 34% | 38% | 62% |
+
+- False wakes in 2 hours of noise, half of it with doors, dishes and dogs: none in English, one in Hebrew. Before: none.
+- Music from a TV or a speaker is steady and loud too. In 1.2 hours of songs: 2 wakes in English (before: 1), 1 or none in Hebrew (before: none).
+- Similar phrases in noise wake it in 10-14% of the clips (before: 7-10%).
+- In steady noise the part that saves battery is off, because it takes a voice in water for silence. So noise costs more battery. How much was not measured.
+- A first try heard more, but woke 2 to 7 times an hour in noise and up to 50 times with a lower limit. 15 hours of noise without the phrase fixed that.
+- This is only about waking up. The command after it is heard by the phone's own speech recognition, which was not measured in water.
+- ESC-50 allows only free use (CC BY-NC 3.0). The noises of Speech Commands are CC BY 4.0.
 
 ## Not measured
 
