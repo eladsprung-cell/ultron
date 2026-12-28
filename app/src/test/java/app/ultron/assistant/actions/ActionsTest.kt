@@ -250,6 +250,8 @@ class ActionsTest {
         timers.run("timer_start", mapOf("seconds" to 420.0))
         now = 60_000
         assertEquals("pasta: 9 minutes left. 6 minutes left.", timers.run("timer_status").english())
+        assertEquals("pasta: 9 minutes left.", timers.run("timer_status", mapOf("name" to "the pasta")).english())
+        assertEquals("an unknown name tells all", "pasta: 9 minutes left. 6 minutes left.", timers.run("timer_status", mapOf("name" to "eggs")).english())
         val reminders = registry(ReminderActions(scheduler))
         assertTrue("What should I remind you of" in reminders.run("reminder_set").english())
         assertTrue("No alarm" in reminders.run("alarm_left").english())

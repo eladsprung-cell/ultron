@@ -6,7 +6,7 @@ import java.time.LocalDateTime
 /** Two commands in one sentence, where the second one leaves out words that the first one already said. [one] understands a single command. */
 internal object Pairs {
     fun find(text: String, now: LocalDateTime, one: (String) -> ActionCall?): List<ActionCall>? =
-        (twoTimes(text, now, one) ?: timers(text, one) ?: listAndRead(text, one) ?: days(text, one) ?: twoPeople(text, one) ?: sameVerb(text, one))?.onEach { it.said = text }
+        (twoTimes(text, now, one) ?: timers(text, one) ?: manyTimers(text, one) ?: listAndRead(text, one) ?: days(text, one) ?: twoPeople(text, one) ?: sameVerb(text, one))?.onEach { it.said = text }
 
     /** "Ask Mom when dinner is": the question goes on as it was said. With "he" or "if" it would need other words, so that is left to the AI. */
     fun question(text: String): ActionCall? {
@@ -45,6 +45,16 @@ internal object Pairs {
         return listOf(first, second).map { one(it) ?: return null }.takeIf { both -> both.all { it.id == "timer_start" && "seconds" in it.arguments } }
     }
 
+    /** "Set two timers for 5 and 10 minutes", and "שים שני טיימרים, 5 דקות ו-10 דקות". The unit may be said once, at the end. */
+    private fun manyTimers(text: String, one: (String) -> ActionCall?): List<ActionCall>? {
+        val rest = MANY.matchEntire(text.trim().trimEnd('.', '!', '?'))?.groupValues?.drop(1)?.firstOrNull { it.isNotEmpty() } ?: return null
+        val parts = rest.split(Regex(""",\s*(?:and |ו-?)?| and | ו-?(?=\S)""", RegexOption.IGNORE_CASE)).map { it.trim() }.filter { it.isNotEmpty() }
+        val unit = parts.lastOrNull().orEmpty().substringAfter(' ', "")
+        if (parts.size !in 2..5 || unit.isEmpty()) return null
+        val hebrew = unit.any { it in 'א'..'ת' }
+        return parts.map { part -> (if (' ' in part) part else "$part $unit").let { time -> one(if (hebrew) "טיימר $time" else "timer for $time") }?.takeIf { it.id == "timer_start" && "seconds" in it.arguments } ?: return null }
+    }
+
     /** "Add milk to the list and read it to me". */
     private fun listAndRead(text: String, one: (String) -> ActionCall?): List<ActionCall>? {
         val added = one(READ_IT.find(text)?.let { text.substring(0, it.range.first) } ?: return null)?.takeIf { it.id == "list_add" } ?: return null
@@ -80,6 +90,7 @@ internal object Pairs {
     private val ASK = Regex("""(?:ask (\S+(?: \S+)?)|(?:תשאל|תשאלי|שאל|שאלי) את (\S+(?: \S+)?)) ((?:when|where|what|why|how|which|who|מתי|איפה|מה|למה|איך|כמה|איזה|איזו|מי)(?: .+)?)""", RegexOption.IGNORE_CASE)
     private val ABOUT_THEM = Regex("""(?<!\p{L})(?:he|she|they|his|her|their|him|them|i|הוא|היא|הם|הן|שלו|שלה|שלהם|לו|לה|להם)(?!\p{L})""", RegexOption.IGNORE_CASE)
     private val TIMERS = Regex("""(.*(?:timer|טיימר).*?),? (?:and |ו)((?:a |another )?(?:[\p{L}]+ )?(?:timer|טיימר) .+)""", RegexOption.IGNORE_CASE)
+    private val MANY = Regex("""(?:(?:set|start|make|create|put) )?(?:me )?(?:two|three|four|2|3|4) timers,? (?:for |of |at )?(.+)||(?:(?:שים|שימי|תשים|תשימי|תפעיל|תפעילי|הפעל|הפעילי) )?(?:לי )?(?:שני|שלושה|שתי|ארבעה|2|3|4) טיימרים,? (?:של |ל-?)?(.+)""", RegexOption.IGNORE_CASE)
     private val READ_IT = Regex(""",? (?:and (?:then )?read (?:it|the list|it back)(?: to me)?|ו(?:אז )?(?:תקרא|תקראי|תקריא|תקריאי) (?:לי )?(?:אותה|את הרשימה)(?: לי)?)[.!]?$""", RegexOption.IGNORE_CASE)
     private val AND = Regex(""",? and |,? ו(?:גם )?(?=[א-ת\d])""", RegexOption.IGNORE_CASE)
     private val WHEN = Regex("""^(?:at |on |tomorrow|the day after|מחר|מחרתיים|ביום |יום |ב-?\d)""", RegexOption.IGNORE_CASE)

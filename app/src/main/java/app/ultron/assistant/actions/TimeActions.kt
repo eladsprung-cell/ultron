@@ -114,11 +114,12 @@ class TimerActions @Inject constructor(private val scheduler: Scheduler, private
             val said = scheduler.startTimer(timer.seconds, timer.label).said()
             done("התחלתי מחדש: ${said.hebrew}.", "Started again: ${said.english}.")
         },
-        action("timer_status", "כמה זמן נשאר", "Tells how much time is left on the timers", name) { asked ->
+        action("timer_status", "כמה זמן נשאר", "Tells how much time is left on the timers", name) {
             val all = scheduler.timers()
-            // An unknown name is answered with all of them.
-            val timers = asked.textOrNull("name")?.let { wanted -> all.filter { it.label.contains(wanted, true) || it.label.isNotBlank() && wanted.contains(it.label, true) } }?.ifEmpty { null } ?: all
-            if (timers.isEmpty()) return@action ActionResult.Done(None)
+            // "How long until dinner" is no question about timers when none is set.
+            if (all.isEmpty()) return@action if (it.textOrNull("name") != null) ActionResult.NotUnderstood(None) else ActionResult.Done(None)
+            // Under another name than the timer has, all of them are told.
+            val timers = it.textOrNull("name")?.let { said -> all.filter { timer -> timer.label.contains(said, ignoreCase = true) || timer.label.isNotBlank() && said.contains(timer.label, ignoreCase = true) } }?.ifEmpty { null } ?: all
             val left = timers.map { timer -> timer.label to Say.duration((timer.remaining(now.millis()) + 999) / 1_000) }
             done(
                 "נשארו " + left.joinToString(". ") { (label, time) -> (if (label.isBlank()) "" else "$label: ") + time.hebrew } + ".",

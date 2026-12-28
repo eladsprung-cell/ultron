@@ -967,11 +967,17 @@ class GeneralTest {
         scheduler.move(daily(), next.atTime(7, 15)); assertEquals(next.plusDays(1).atTime(7, 15), daily().time)
         val far = registry.run("alarm_skip", mapOf("time" to next.plusDays(4).toString()), byUser = true)
         assertTrue("$far", far is app.ultron.assistant.core.action.ActionResult.Failed)
-        scheduler.enable(daily(), false); scheduler.enable(daily(), true); assertEquals(next, daily().time.toLocalDate())
+        scheduler.enable(daily(), false); scheduler.enable(daily(), true)
+        val back = today.atTime(7, 15).let { if (it > scheduler.localNow()) it else it.plusDays(1) }.toLocalDate(); assertEquals(back, daily().time.toLocalDate())
         // A snoozed alarm that rings again does not lose the skip.
-        scheduler.snooze(daily(), 10); scheduler.skip(daily()); scheduler.fired(daily()); assertEquals(next.plusDays(1), daily().time.toLocalDate())
+        scheduler.snooze(daily(), 10); scheduler.skip(daily()); scheduler.fired(daily()); assertEquals(back.plusDays(1), daily().time.toLocalDate())
         // Without repeating, that day is the whole alarm.
         assertTrue(registry.run("alarm_skip", mapOf("time" to today.plusDays(3).toString() + "T06:30"), byUser = true) is app.ultron.assistant.core.action.ActionResult.Done || daily().time.toLocalDate() < today.plusDays(3))
+    }
+
+    @Test fun `how long is left for the pasta is about the timer`() {
+        type("טיימר לפסטה 9 דקות")
+        type("כמה זמן נשאר לפסטה").let { assertTrue(it, "פסטה" in it && "דקות" in it && "אין" !in it) }
     }
 
     @Test fun `answers stay in the language that was asked for`() {

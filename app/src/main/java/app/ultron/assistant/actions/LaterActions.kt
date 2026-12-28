@@ -3,6 +3,7 @@ package app.ultron.assistant.actions
 import android.content.Context
 import android.content.Intent
 import androidx.core.net.toUri
+import app.ultron.assistant.core.speech.Say
 import app.ultron.assistant.core.Navigator
 import app.ultron.assistant.core.action.*
 import app.ultron.assistant.core.calendar.CalendarBox
@@ -41,7 +42,7 @@ import javax.inject.Inject
 private fun off(hebrew: String, english: String) = ActionResult.Failed(LocalizedText("קודם מפעילים את \"$hebrew\" בהגדרות > תוספות חכמות.", "First turn on \"$english\" in Settings > Smart extras."))
 
 /** How long is left until something. */
-class CountdownActions @Inject constructor(private val countdowns: Countdowns, private val settings: SettingsStore, private val calendar: CalendarBox, private val device: DeviceState) : ActionGroup {
+class CountdownActions @Inject constructor(private val countdowns: Countdowns, private val settings: SettingsStore, private val calendar: CalendarBox, private val device: DeviceState, private val scheduler: app.ultron.assistant.core.schedule.Scheduler) : ActionGroup {
     private val Off = off("ספירות לאחור", "Countdowns")
     private fun tell(one: Countdown) = Countdowns.left(one.at, countdowns.moment()).let { LocalizedText("${one.name}: ${it.hebrew}.", "${one.name}: ${it.english}.") }
 
@@ -65,6 +66,10 @@ class CountdownActions @Inject constructor(private val countdowns: Countdowns, p
         },
         action("countdown_read", "כמה זמן נשאר", "Tells how long is left until something, from the countdowns or the calendar", text("name", "למה", "What for. Leave out for all of them", required = false)) {
             val said = it.textOrNull("name")
+            // "כמה זמן נשאר לפסטה" is about the timer with that name, when one is running.
+            if (said != null) scheduler.timers().firstOrNull { timer -> timer.label.isNotBlank() && (timer.label.contains(said, true) || said.contains(timer.label, true)) }?.let { timer ->
+                val left = Say.duration((timer.remaining(System.currentTimeMillis()) + 999) / 1_000); return@action done("${timer.label}: נשארו ${left.hebrew}.", "${timer.label}: ${left.english} left.")
+            }
             // A question like this can also be for the AI.
             if (!settings.current().countdownsOn) return@action if (said == null) Off else ActionResult.NotUnderstood(Off.reason)
             if (said == null) {
