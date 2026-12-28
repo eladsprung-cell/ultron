@@ -155,6 +155,8 @@ class CommandEngine @Inject constructor() {
             if (first?.call?.id == "message_send" && (to.substringBefore(' ').length == 1 || "message" !in first.call.arguments && ABOUT.containsMatchIn(to))) matched(text, now, skip + "message_send")
             // "Shut up", "change your voice", "call back": none of these is a device or a person.
             else if (first != null && listOf("device", "contact").any { (first.call.arguments[it] as? String)?.lowercase() in NOTHING }) matched(text, now, skip + first.call.id)
+            // "Ten minutes before seven" is an hour, and no event has the name "seven".
+            else if (first?.call?.id == "event_alert" && saidTime(first.call.arguments["event"]?.toString().orEmpty().removePrefix("ב").removePrefix("at "), now)?.onlyDay == false) matched(text, now, skip + "event_alert")
             // "Call me boss" is a name for the user, and no contact.
             else if (first?.call?.id == "call_contact" && to.lowercase().startsWith("me ")) matched(text, now, skip + "call_contact")
             // "Tell Mom I am late" is a message. "Tell me a joke" is not.
@@ -269,7 +271,7 @@ class CommandEngine @Inject constructor() {
         val SHORT_ET = Regex("""(?<=\s)ת['’׳]ה?(?=[א-ת])""")
         val POLITE_START = Regex(
             """^(?:(?:hey|hi|ok|okay|ultron|please|(?:can|could|would|will) you(?: please)?|i want you to|i need you to|go ahead and|just|first of all|first|then|after that|""" +
-                """היי|הי|אוקיי|אולטרון|בבקשה|(?:אתה|את) (?:יכול|יכולה)|תוכל|תוכלי|אפשר|בוא|בואי|נא|אחי|אח שלי|גבר|תקשיב|תקשיבי|טוב|אז|קודם כל|קודם|אחרי זה|אחר כך|ואז)(?=[\s,.!:-])[\s,.!:-]*|(?:אני רוצה|אני צריך|אני צריכה) ש(?!עון|יר|קט))""",
+                """היי|הי|אוקיי|אולטרון|בבקשה|(?:אתה|את) (?:יכול|יכולה)|תוכל|תוכלי|אפשר|בוא|בואי|נא|אחי|אח שלי|גבר|תקשיב|תקשיבי|טוב|אז|אכפת לך|תעשה לי טובה|תעשי לי טובה|קודם כל|קודם|אחרי זה|אחר כך|ואז)(?=[\s,.!:-])[\s,.!:-]*|(?:אני רוצה|אני צריך|אני צריכה|יש מצב|בא לי) ש(?!עון|יר|קט))""",
             RegexOption.IGNORE_CASE,
         )
         val POLITE_END = Regex(
