@@ -1009,3 +1009,102 @@ he (תמחק|תמחקי|מחק|מחקי) את (הרשימה|כל הרשימה)
 [list_check]
 -> list=shopping
 he (תסמן|תסמני|סמן|סמני) ש(קניתי|קנינו) [את] [ה]{item:name}
+
+[price_compare]
+en (whats|what is|which is) (cheaper|a better deal|the better deal|better value) {count1:number} for {price1:number} or {count2:number} for {price2:number}
+he מה (יותר זול|זול יותר|משתלם יותר|יותר משתלם|עדיף) {count1:number} ב{price1:number} או {count2:number} ב{price2:number}
+
+[price_total]
+en how much (is|are) {count:number} (for|at) {price:number} each
+he כמה (זה|עולים|עולות|יוצא) {count:number} [יחידות] ב{price:number} (כל אחד|כל אחת|ליחידה)
+
+[change_due]
+en [how much|whats the|what is the] change (from|out of) {paid:number} for {price:number}
+en i paid {paid:number} for {price:number} (whats|what is|how much is) [the|my] change
+he כמה עודף (מקבלים|מגיע לי|מגיע|אקבל|לקבל) מ{paid:number} על {price:number}
+he (שילמתי|שילמנו|נתתי) {paid:number} על {price:number} כמה עודף [מגיע לי|לקבל]
+
+[savings_plan]
+en how much will i have if i save {amount:number} (a|every|each) month for {years:number} (years|year)
+en how much will i have if i save {amount:number} (a|every|each) month for {months:number} (months|month)
+he כמה [כסף] (יהיה לי|יצטבר לי|אצבור|אחסוך) אם (אחסוך|אשים בצד|אני חוסך|אני חוסכת) {amount:number} [שקל|שקלים] (בחודש|כל חודש) (במשך |ל|){years:number} שנים
+he כמה [כסף] (יהיה לי|יצטבר לי|אצבור|אחסוך) אם (אחסוך|אשים בצד|אני חוסך|אני חוסכת) {amount:number} [שקל|שקלים] (בחודש|כל חודש) (במשך |ל|){months:number} חודשים
+
+[fuel_need]
+en how much (fuel|gas|petrol) [do i need] for {km:number} (km|kilometers) at {per_liter:number} (km|kilometers) per liter
+en how much (fuel|gas|petrol) [do i need] for {km:number} (km|kilometers) at {per_liter:number} (km|kilometers) per liter and {price:number} a liter
+he כמה דלק [צריך] ל{km:number} (קילומטר|קילומטרים|קמ) [ברכב שעושה|אם הרכב עושה|עם] {per_liter:number} (קילומטר|קילומטרים|קמ) לליטר
+he כמה (עולה|יעלה) (דלק|הדלק) ל{km:number} (קילומטר|קילומטרים|קמ) [ברכב שעושה|אם הרכב עושה|עם] {per_liter:number} (קילומטר|קילומטרים|קמ) לליטר ו{price:number} שקל לליטר
+
+[time_sum]
+-> before=true
+en what time is {seconds:duration} before {time:time}
+he (מה השעה|איזו שעה זה|איזה שעה זה|מה זה) {seconds:duration} לפני {time:time}
+->
+en what time is {seconds:duration} after {time:time}
+he (מה השעה|איזו שעה זה|איזה שעה זה|מה זה) {seconds:duration} אחרי {time:time}
+
+[number_work]
+-> what=remainder
+en (whats|what is) the remainder of {numbers:text}
+he מה השארית של {numbers:text}
+-> what=factors
+en (whats the|what are the|) factors of {number:number}
+he [מה] (הגורמים|המחלקים|גורמים|מחלקים) של {number:number}
+-> what=square
+en is {number:number} a (perfect square|square number)
+he (האם|) {number:number} [הוא] (ריבוע שלם|מספר ריבועי)
+
+[average_of]
+->
+he הממוצע (של|בין) {numbers:text}
+
+[number_write]
+-> how=roman
+en roman (numeral|numerals|number) for {number:number}
+
+[shape_area]
+-> shape=rectangle
+en (whats|what is) the area of a room [of] {a:number} (by|times|x) {b:number}
+he [מה] [ה]שטח של [ה]חדר [של] {a:number} (על|כפול) {b:number}
+
+[reminder_set]
+->
+en (set|create|make|add) (a|a new|me a) reminder
+he (שים|שימי|תשים|תשימי|תוסיף|תוסיפי|תקבע|תקבעי|תיצור|תיצרי) [לי] תזכורת [חדשה]
+
+[alarm_set]
+->
+he (שים|שימי|תשים|תשימי|תוסיף|תוסיפי|תפעיל|תפעילי|תכוון|תכווני) [לי] (שעון|שעון מעורר)
+
+[volume_down]
+he (תעשה|תעשי) [קצת] (פחות חזק|יותר חלש|יותר בשקט)
+
+[ringer_mode]
+-> mode=silent
+he (תעשה|תעשי) (שיהיה שקט|שקט בטלפון)
+
+[alarm_snooze]
+he (תן|תני) לי עוד (חמש|5) דקות
+en give me (five|5) more minutes
+
+[weather]
+->
+he [האם] (כדאי|צריך|אני צריך|אני צריכה) (לקחת |ללבוש |)(מעיל|סוודר|ז׳קט|קפוצון)
+he [האם] יהיה (קר|חם) (בערב|בלילה|היום)
+en (should i take|do i need|should i wear) a (coat|jacket|sweater)
+en will it be (cold|hot|warm) (tonight|today|this evening)
+
+[connection_status]
+en (i have no|theres no|no) (signal|reception|internet)
+en [why is] (the|my) internet (is not working|isnt working|slow|so slow|not working)
+he אין [לי] (קליטה|אינטרנט|רשת)
+he [למה] האינטרנט [שלי] (לא עובד|איטי|נפל)
+
+[battery_status]
+he (נגמרת|עומדת להיגמר) לי הסוללה
+en my battery is (dying|low|almost dead)
+
+[messages_missed]
+he מישהו (חיפש|כתב|שלח לי|כתב לי) [אותי]
+en did anyone (text|message|write to|look for) me

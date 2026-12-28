@@ -289,3 +289,21 @@ answer_language: תעבור לעברית | switch to english
 small_talk: מה עושים כשמשעמם
 list_clear: תמחק את הרשימה
 list_check: תסמן שקניתי חלב
+price_compare: מה יותר זול 3 ב20 או 5 ב30 | what's cheaper 3 for 20 or 5 for 30
+change_due: כמה עודף מקבלים מ100 על 63.5 | change from 100 for 63.5 | שילמתי 100 על 63 כמה עודף
+savings_plan: כמה כסף יהיה לי אם אחסוך 200 שקל בחודש 3 שנים | how much will I have if I save 200 a month for 3 years
+fuel_need: כמה דלק צריך ל300 קילומטר עם 14 קילומטר לליטר | how much fuel for 300 km at 14 km per liter
+time_sum: מה השעה 3 שעות אחרי 14:30 | what time is 5 hours before 3 pm
+number_work: מה השארית של 17 חלקי 5 | factors of 60 | is 144 a perfect square
+average_of: הממוצע של 80 90 100
+number_write: roman numeral for 24
+reminder_set: שים לי תזכורת | set a reminder
+alarm_set: שים שעון
+open_app: נו תפתח כבר וואטסאפ
+volume_down: תעשה פחות חזק
+ringer_mode: תעשה שיהיה שקט
+alarm_snooze: תן לי עוד חמש דקות
+weather: כדאי לקחת מעיל | יהיה קר בערב
+connection_status: אין לי קליטה | למה האינטרנט איטי | האינטרנט לא עובד
+battery_status: נגמרת לי הסוללה
+messages_missed: מישהו חיפש אותי

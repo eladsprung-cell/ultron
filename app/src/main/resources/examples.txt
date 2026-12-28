@@ -92,6 +92,12 @@ routine_delete | תמחק את השגרה בוקר טוב | Delete the good morn
 calculate | תחשב לי 12 כפול 15 | Calculate 12 times 15
 percent_of | כמה זה 20 אחוז מ-150 | What's 20 percent of 150
 discount_price | כמה זה 200 עם 30 אחוז הנחה | What's 200 with a 30 percent off
+price_compare | מה יותר זול 3 ב-20 או 5 ב-30 | What's cheaper 3 for 20 or 5 for 30
+price_total | כמה זה 3 ב-49.90 כל אחד | How much is 3 at 49.90 each
+change_due | כמה עודף מקבלים מ-100 על 63.5 | Change from 100 for 63.5
+savings_plan | כמה כסף יהיה לי אם אחסוך 200 שקל בחודש 3 שנים | How much will I have if I save 200 a month for 3 years
+fuel_need | כמה דלק צריך ל-300 קילומטר עם 14 קילומטר לליטר | How much fuel for 300 km at 14 km per liter
+time_sum | מה השעה 3 שעות אחרי 14:30 | What time is 5 hours before 3 pm
 bill_split | תחלק חשבון של 200 שקל ל-4 אנשים | Split a bill of 200 shekels between 4 people
 random_number | מספר אקראי בין 1 ל-100 | Random number between 1 and 100
 pick_one | תבחר בשבילי בין פיצה לסושי | Choose between pizza and sushi

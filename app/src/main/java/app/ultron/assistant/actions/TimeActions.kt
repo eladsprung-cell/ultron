@@ -283,11 +283,12 @@ class ReminderActions @Inject constructor(private val scheduler: Scheduler) : Ac
 
     override val actions: List<UltronAction> = listOf(
         action(
-            "reminder_set", "תזכורת", "Shows a reminder at a set time", text("text", "מה להזכיר", "What to remind, in the user's words"),
+            "reminder_set", "תזכורת", "Shows a reminder at a set time", text("text", "מה להזכיר", "What to remind, in the user's words. Always give it", required = false),
             text("time", "מתי", "Local date and time, such as 2026-12-31T07:00. Leave out if the user did not say", required = false), days,
             permissions = setOf(AppPermission.EXACT_ALARMS, AppPermission.NOTIFICATIONS),
         ) {
-            val text = it.text("text").trim()
+            val text = it.textOrNull("text")?.trim().orEmpty()
+            if (text.isEmpty()) return@action failed("מה להזכיר ומתי? אפשר לומר למשל: תזכיר לי מחר בעשר להתקשר לרופא.", "What should I remind you of, and when? You can say: remind me tomorrow at ten to call the doctor.")
             if (it.textOrNull("time") == null) {
                 return@action failed(
                     "מתי להזכיר? אפשר לומר למשל: תזכיר לי מחר בעשר $text.",

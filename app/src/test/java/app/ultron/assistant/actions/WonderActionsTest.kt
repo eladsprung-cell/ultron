@@ -206,6 +206,9 @@ class WonderActionsTest {
         assertEquals("0.5.", ask("sin of 30").second); assertEquals("2.", ask("לוג של 100").first); assertTrue("no value" in ask("tan of 90").second)
         assertEquals("3/4", ask("מה זה 0.75 בשבר").first)
         assertEquals("XIV = 14", ask("what is XIV").second)
+        assertEquals("3, with 2 left over.", ask("what is the remainder of 17 divided by 5").second); assertEquals("The factors of 12: 1, 2, 3, 4, 6, 12.", ask("factors of 12").second)
+        assertEquals("Yes, 12 times 12.", ask("is 144 a perfect square").second); assertTrue(ask("is 50 a perfect square").second.startsWith("No."))
+        assertEquals("17:30.", ask("what time is 3 hours after 14:30").second); assertEquals("23:00, the day before.", ask("what time is 2 hours before 1 am").second)
         for (text in listOf("what is IIII", "what is a mix", "WhatsApp")) assertTrue(text, engine.parse(text, now).none { it.id == "number_work" })
     }
 

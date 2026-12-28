@@ -335,7 +335,7 @@ class CommandEngine @Inject constructor() {
         val BIRTHDAY = Regex("my birthday|הולדת שלי", RegexOption.IGNORE_CASE)
 
         /** "תזכיר לי בבקשה מחר ...", and "תדליק ת'פנס". */
-        val PLEASE_INSIDE = Regex("""^(\p{L}+ לי) בבקשה """)
+        val PLEASE_INSIDE = Regex("""^(\p{L}+ לי(?= בבקשה )|ת\p{L}+(?= כבר )) (?:בבקשה|כבר) """)
         val SHORT_ET = Regex("""(?<=\s)ת['’׳]ה?(?=[א-ת])""")
         val POLITE_START = Regex(
             """^(?:(?:hey|hi|ok|okay|ultron|please|(?:can|could|would|will) you(?: please)?|i want you to|i need you to|go ahead and|just|""" +
