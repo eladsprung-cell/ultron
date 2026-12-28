@@ -3,22 +3,28 @@ package app.ultron.assistant.ui.game
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -89,7 +95,7 @@ fun GamesScreen(onBack: () -> Unit, viewModel: GamesViewModel = hiltViewModel())
         val now = game
         val words = now?.last ?: said
         if (now != null || words != null || busy) Panel {
-            if (now != null) SectionTitle(when (now.kind) { GameKind.TRIVIA -> R.string.game_trivia; GameKind.MATH -> R.string.game_math; GameKind.CAPITALS -> R.string.game_capitals; GameKind.ENGLISH -> R.string.game_english; GameKind.OPPOSITES -> R.string.game_opposites; GameKind.SERIES -> R.string.game_series; GameKind.CONTINENTS -> R.string.game_continents; GameKind.NUMBER -> R.string.game_number; GameKind.MY_NUMBER -> R.string.game_my_number; GameKind.CODE -> R.string.game_code; GameKind.PEOPLE -> R.string.game_people; GameKind.WORD -> R.string.game_word; GameKind.TRUTH_OR_DARE -> R.string.game_dare; else -> R.string.game_twenty })
+            if (now != null) SectionTitle(when (now.kind) { GameKind.TRIVIA -> R.string.game_trivia; GameKind.MATH -> R.string.game_math; GameKind.CAPITALS -> R.string.game_capitals; GameKind.ENGLISH -> R.string.game_english; GameKind.OPPOSITES -> R.string.game_opposites; GameKind.SERIES -> R.string.game_series; GameKind.CONTINENTS -> R.string.game_continents; GameKind.NUMBER -> R.string.game_number; GameKind.MY_NUMBER -> R.string.game_my_number; GameKind.CODE -> R.string.game_code; GameKind.TIC -> R.string.game_tic; GameKind.PEOPLE -> R.string.game_people; GameKind.WORD -> R.string.game_word; GameKind.TRUTH_OR_DARE -> R.string.game_dare; else -> R.string.game_twenty })
             Text(if (busy) stringResource(R.string.game_busy) else words?.inLanguage(language).orEmpty(), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.titleMedium)
             if (now != null) {
                 if (now.kind.quiz) Hint(now.players.joinToString(" · ") { "${it.name.ifEmpty { "★" }} ${it.score}" })
@@ -105,6 +111,22 @@ fun GamesScreen(onBack: () -> Unit, viewModel: GamesViewModel = hiltViewModel())
                     BigButton(R.string.game_higher) { viewModel.answer("higher") }
                     BigButton(R.string.game_lower) { viewModel.answer("lower") }
                     BigButton(R.string.game_correct) { viewModel.answer("correct") }
+                } else if (now.board != null) {
+                    // The numbers go the same way in both languages, because they are also said aloud.
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        now.board.chunked(3).forEachIndexed { row, squares ->
+                            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+                                squares.forEachIndexed { column, one ->
+                                    val number = row * 3 + column + 1
+                                    val label = stringResource(R.string.game_square, number, if (one == ' ') stringResource(R.string.game_square_free) else if (one == 'X') "X" else "O")
+                                    OutlinedButton({ viewModel.answer("$number") }, Modifier.weight(1f).heightIn(min = 72.dp).semantics { contentDescription = label }, enabled = one == ' ') {
+                                        Text(if (one == ' ') "$number" else if (one == 'X') "✕" else "◯", style = if (one == ' ') MaterialTheme.typography.bodyMedium else MaterialTheme.typography.headlineMedium, color = when (one) { 'X' -> MaterialTheme.colorScheme.onSurface; 'O' -> MaterialTheme.colorScheme.primary; else -> MaterialTheme.colorScheme.onSurfaceVariant })
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    BigButton(R.string.game_give_up) { viewModel.answer("I give up") }
                 } else {
                     OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(if (now.kind.quiz) R.string.game_answer else if (now.kind == GameKind.NUMBER || now.kind == GameKind.CODE || now.kind == GameKind.WORD) R.string.game_guess else R.string.game_question)) }, singleLine = true)
                     BigButton(R.string.game_send, enabled = text.isNotBlank()) { viewModel.answer(text); text = "" }
@@ -130,6 +152,7 @@ fun GamesScreen(onBack: () -> Unit, viewModel: GamesViewModel = hiltViewModel())
             BigButton(R.string.game_number, enabled = ready) { viewModel.start(GameKind.NUMBER, Level.FAMILY, players) }
             BigButton(R.string.game_my_number, enabled = ready) { viewModel.start(GameKind.MY_NUMBER, Level.FAMILY, players) }
             BigButton(R.string.game_code, enabled = ready) { viewModel.start(GameKind.CODE, Level.FAMILY, players) }
+            BigButton(R.string.game_tic, enabled = ready) { viewModel.start(GameKind.TIC, Level.FAMILY, players) }
             BigButton(R.string.game_people, enabled = ready) { viewModel.start(GameKind.PEOPLE, Level.FAMILY, players) }
             BigButton(R.string.game_word, enabled = ready) { viewModel.start(GameKind.WORD, Level.FAMILY, players) }
             BigButton(R.string.game_i_think, enabled = ready) { viewModel.start(GameKind.I_THINK, Level.FAMILY, players) }

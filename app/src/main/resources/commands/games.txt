@@ -3,6 +3,12 @@ let play = (lets play|let us play|play|start|host)
 let nplay = (בוא נשחק|בואי נשחק|בוא נשחק ב|נשחק|תתחיל|תתחילי|תתחיל משחק|תשחק איתי|תשחקי איתי|שחק איתי)
 
 [game_start]
+-> game=tic
+en (tic tac toe|tic-tac-toe|noughts and crosses|x and o|xs and os)
+en <play> [a game of] (tic tac toe|tic-tac-toe|noughts and crosses|xs and os) [with me]
+he (איקס עיגול|איקס מיקס דריקס|איקס איקס עיגול)
+he <nplay> [ב](איקס עיגול|איקס מיקס דריקס) [איתי]
+he (תשחק|תשחקי|שחק|שחקי) [איתי] [ב](איקס עיגול|איקס מיקס דריקס)
 -> game=word
 en (hangman|the hidden word|hidden word)
 en <play> [a game of] (hangman|the hidden word|hidden word)
@@ -11,6 +17,7 @@ he <nplay> [ב](איש תלוי|המילה הנסתרת|מילה נסתרת|נח
 he (תחשוב|תחשבי) על מילה [ואני אנחש]
 -> game=trivia
 en (trivia|quiz me|quiz)
+he (תן|תני|תביא|תביאי) לי (טריוויה|שאלת טריוויה|שאלות טריוויה|חידון)
 he (טריוויה|חידון|תשאל אותי חידון|תשאלי אותי חידון|תבחן אותי|תבחני אותי)
 -> game=truth_or_dare
 en truth or dare

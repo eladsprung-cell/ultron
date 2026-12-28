@@ -964,6 +964,9 @@
     <string name="game_guess">הניחוש שלך</string>
     <string name="game_dare">אמת או חובה</string>
     <string name="game_twenty">20 שאלות</string>
+    <string name="game_tic">איקס עיגול</string>
+    <string name="game_square">משבצת %1$d, %2$s</string>
+    <string name="game_square_free">פנויה</string>
     <string name="game_word">המילה הנסתרת</string>
     <string name="game_i_think">20 שאלות: אולטרון חושב על משהו</string>
     <string name="game_you_think">20 שאלות: אולטרון מנחש</string>

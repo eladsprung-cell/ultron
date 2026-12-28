@@ -333,3 +333,9 @@ open_connection: תדליק ווי פיי
 ringer_mode: תשים מצב שקט | תעביר את הטלפון לרטט | תפעיל מצב שקט
 do_not_disturb: תשים מצב נא לא להפריע | תפסיק להפריע לי
 open_connection: תשים מצב טיסה
+game_start: תשחק איתי איקס עיגול | lets play tic tac toe | תן לי טריוויה
+number_work: double 48 | what's the circumference of a circle with radius 5 | מה המחלק המשותף הגדול ביותר של 12 ו18 | מה ההיקף של מלבן 4 על 6
+unit_convert: כמה זה 30 מעלות בפרנהייט | כמה מעלות זה 100 פרנהייט | how hot is 100 fahrenheit
+year_day: what day of the year is it
+year_left: כמה ימים נשארו לשנה
+time_here: when it's 9 pm in london what time is it here | מה השעה כאן כשבלונדון תשע בערב

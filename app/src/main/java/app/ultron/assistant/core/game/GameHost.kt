@@ -37,6 +37,8 @@ enum class GameKind(val title: LocalizedText) {
     MY_NUMBER(LocalizedText("אולטרון מנחש מספר", "Ultron guesses your number")),
     /** Bulls and cows: four different digits. */
     CODE(LocalizedText("בול פגיעה", "Bulls and cows")),
+    /** Squares 1 to 9. The player is X and begins. */
+    TIC(LocalizedText("איקס עיגול", "Tic-tac-toe")),
     PEOPLE(LocalizedText("איפה יש יותר אנשים", "Which country has more people")),
     /** A hidden word, one letter at a time. */
     WORD(LocalizedText("המילה הנסתרת", "The hidden word")),
@@ -51,8 +53,8 @@ enum class GameKind(val title: LocalizedText) {
 
 data class Player(val name: String, val score: Int = 0)
 
-/** What the screen shows. [last] is the last thing that Ultron said. */
-data class GameState(val kind: GameKind, val level: Level, val players: List<Player>, val turn: Int = 0, val asked: Int = 0, val questions: Int = 0, val last: LocalizedText)
+/** What the screen shows. [last] is the last thing that Ultron said. [board] is nine squares of tic-tac-toe: X, O or a space. */
+data class GameState(val kind: GameKind, val level: Level, val players: List<Player>, val turn: Int = 0, val asked: Int = 0, val questions: Int = 0, val last: LocalizedText, val board: String? = null)
 
 /** Leads the games. It gets every sentence while a game is on, and leaves alone what is not about the game. */
 @Singleton
@@ -126,6 +128,10 @@ class GameHost internal constructor(private val seen: Seen, private val random: 
                 code = (0..9).shuffled(random).take(4).joinToString("")
                 t("חשבתי על קוד של ארבע ספרות שונות. מנחשים ארבע ספרות, ואני אומר כמה במקום הנכון וכמה במקום אחר.", "I am thinking of a code of four different digits. Guess four digits, and I say how many are in the right place and how many are in another place.")
             }
+            GameKind.TIC -> {
+                mutable.value = mutable.value!!.copy(board = " ".repeat(9))
+                t("המשבצות ממוספרות מ-1 עד 9: השורה העליונה היא 1, 2, 3, והתחתונה 7, 8, 9. השחקן הוא איקס ומתחיל. איזו משבצת?", "The squares are numbered 1 to 9: the top row is 1, 2, 3 and the bottom row is 7, 8, 9. You are X and you begin. Which square?")
+            }
             GameKind.WORD -> {
                 val new = hiddenWords().random(random).also { word = it }
                 t("חשבתי על מילה. אומרים אות, או את כל המילה, ומותר לטעות עד ${MOST_MISSES - 1} פעמים.", "I am thinking of a word. Say a letter, or the whole word. You may be wrong ${MOST_MISSES - 1} times.") +
@@ -171,6 +177,7 @@ class GameHost internal constructor(private val seen: Seen, private val random: 
             now.kind == GameKind.NUMBER -> number(said, now, isCommand)
             now.kind == GameKind.MY_NUMBER -> myNumber(said, now)
             now.kind == GameKind.CODE -> code(said, now, isCommand)
+            now.kind == GameKind.TIC -> square(said, now, isCommand)
             now.kind == GameKind.WORD -> letter(said, now, isCommand)
             now.kind.quiz -> trivia(said, now, mood, isCommand)
             now.kind == GameKind.TRUTH_OR_DARE -> truthOrDare(said, now)
@@ -317,6 +324,37 @@ class GameHost internal constructor(private val seen: Seen, private val random: 
         val shown = guess.toList().joinToString(" ")
         return if (right + near == 0) t("$shown: אף ספרה לא נמצאת בקוד.", "$shown: none of these digits is in the code.") else t("$shown: $right במקום הנכון, $near במקום אחר.", "$shown: $right in the right place, $near in another place.")
     }
+
+    // Tic-tac-toe
+
+    private fun square(said: String, now: GameState, isCommand: Boolean): LocalizedText? {
+        val board = now.board ?: return null
+        if (GIVE_UP.containsMatchIn(said)) return t("בסדר, הפעם ניצחתי אני.", "All right, this one is mine.").also { end() }
+        val chosen = SQUARES.entries.firstOrNull { it.key.containsMatchIn(said) }?.value ?: words(said).firstNotNullOfOrNull { word -> parseNumber(listOf(word))?.takeIf { it in 1.0..9.0 && it % 1 == 0.0 }?.toInt() }
+        if (chosen == null) return if (isCommand) null else t("צריך מספר של משבצת, מ-1 עד 9.", "Say the number of a square, 1 to 9.")
+        val free = open(board)
+        if (chosen - 1 !in free) return t("משבצת $chosen תפוסה. פנויות: ${free.joinToString(", ") { "${it + 1}" }}.", "Square $chosen is taken. Free: ${free.joinToString(", ") { "${it + 1}" }}.")
+        val mine = board.with(chosen - 1, 'X')
+        if (won(mine, 'X')) { end(); return t("שלוש בשורה. ניצחון שלך!", "Three in a row. You win!") }
+        if (open(mine).isEmpty()) { end(); return t("הלוח מלא. תיקו!", "The board is full. It is a tie!") }
+        val reply = move(mine); val after = mine.with(reply, 'O')
+        val told = t("אני בוחר ב-${reply + 1}.", "I take ${reply + 1}.")
+        if (won(after, 'O')) { end(); return told + t("שלוש בשורה. ניצחתי!", "Three in a row. I win!") }
+        mutable.value = now.copy(asked = now.asked + 1, board = after)
+        return told + t("פנויות: ${open(after).joinToString(", ") { "${it + 1}" }}.", "Free: ${open(after).joinToString(", ") { "${it + 1}" }}.")
+    }
+
+    /** Wins when he can, and nearly always blocks. A game that nobody can win is no fun. */
+    private fun move(board: String): Int {
+        val free = open(board)
+        free.firstOrNull { won(board.with(it, 'O'), 'O') }?.let { return it }
+        free.firstOrNull { won(board.with(it, 'X'), 'X') }?.takeIf { random.nextInt(5) > 0 }?.let { return it }
+        return if (4 in free && random.nextInt(3) > 0) 4 else free.random(random)
+    }
+
+    private fun open(board: String) = board.indices.filter { board[it] == ' ' }
+    private fun won(board: String, who: Char) = LINES.any { line -> line.all { board[it] == who } }
+    private fun String.with(at: Int, who: Char) = replaceRange(at, at + 1, who.toString())
 
     // The hidden word
 
@@ -470,6 +508,14 @@ class GameHost internal constructor(private val seen: Seen, private val random: 
         private val TOO_HIGH = Regex("""\btoo (?:high|big)\b|(?:גבוה|גדול) (?:מדי|מידי)""", RegexOption.IGNORE_CASE)
         private val HIGHER = Regex("""\b(?:higher|bigger|more|larger|up)\b|גבוה|גדול|למעלה|יותר מזה""", RegexOption.IGNORE_CASE)
         private val LOWER = Regex("""\b(?:lower|smaller|less|down)\b|נמוך|קטן|למטה|פחות""", RegexOption.IGNORE_CASE)
+        private val LINES = listOf(listOf(0, 1, 2), listOf(3, 4, 5), listOf(6, 7, 8), listOf(0, 3, 6), listOf(1, 4, 7), listOf(2, 5, 8), listOf(0, 4, 8), listOf(2, 4, 6))
+        /** "The middle", "top left", "למעלה מימין". "The middle on the left" is square 4. */
+        private val SQUARES: Map<Regex, Int> = run {
+            val up = """(?:top|upper|למעלה|עליונה|עליון)"""; val down = """(?:bottom|lower|למטה|תחתונה|תחתון)"""; val middle = """(?:middle|center|centre|אמצע|האמצע|באמצע|אמצעית|מרכז|המרכז|במרכז)"""
+            val left = """(?:left|שמאל|משמאל|בשמאל|שמאלית|שמאלי)"""; val right = """(?:right|ימין|מימין|בימין|ימנית|ימני)"""
+            fun all(vararg parts: String) = Regex(parts.joinToString("") { "(?=.*(?<!\\p{L})(?:ה)?$it(?!\\p{L}))" }, RegexOption.IGNORE_CASE)
+            linkedMapOf(all(up, left) to 1, all(up, right) to 3, all(down, left) to 7, all(down, right) to 9, all(up) to 2, all(down) to 8, all(middle, left) to 4, all(middle, right) to 6, all(middle) to 5)
+        }
         private val GIVE_UP = Regex("""\bgive up\b|what (?:is|was) it$|(?<![א-ת])(?:מוותר|מוותרת|מוותרים|נכנע|נכנעת|תגלה לי|תגלי לי)(?![א-ת])""", RegexOption.IGNORE_CASE)
         private val YOU_GUESS = Regex("""^(?:no,? )?(?:you guess|you should guess|you try to guess|guess mine|i want you to guess|you ask|i will think|i'll think|let me think of something)\b|(?<![א-ת])(?:תנחש אתה|אתה תנחש|אתה מנחש|אני אחשוב|תנחשי את|אני רוצה שתנחש)(?![א-ת])""", RegexOption.IGNORE_CASE)
         private val UNSURE = Regex("""\b(?:not sure|maybe|sometimes|don't know|do not know|depends|kind of|sort of)\b|לא בטוח|אולי|לפעמים|לא יודע|תלוי|בערך|חלקית""", RegexOption.IGNORE_CASE)

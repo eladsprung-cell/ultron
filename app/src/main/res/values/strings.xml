@@ -967,6 +967,9 @@
     <string name="game_guess">Your guess</string>
     <string name="game_dare">Truth or Dare</string>
     <string name="game_twenty">20 Questions</string>
+    <string name="game_tic">Tic-tac-toe</string>
+    <string name="game_square">Square %1$d, %2$s</string>
+    <string name="game_square_free">free</string>
     <string name="game_word">The hidden word</string>
     <string name="game_i_think">20 Questions: Ultron thinks of something</string>
     <string name="game_you_think">20 Questions: Ultron guesses</string>

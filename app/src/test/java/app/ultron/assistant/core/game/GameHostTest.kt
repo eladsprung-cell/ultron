@@ -274,4 +274,30 @@ class GameHostTest {
         val place = app.ultron.assistant.core.know.Countries.all.first { it.name.english == name }.let(app.ultron.assistant.core.know.Countries::continent)
         assertTrue("1 מתוך 1" in host.hear(place.hebrew)!!.hebrew)
     }
+
+    @Test fun `tic-tac-toe is fair, and every square can be said`() {
+        val ends = mutableMapOf<String, Int>()
+        repeat(300) { seed ->
+            val host = host(seed); val dice = Random(seed + 1000)
+            host.start(GameKind.TIC, Level.FAMILY, emptyList())
+            var said = ""
+            while (host.active) {
+                val before = host.state.value!!.board!!
+                val free = before.indices.filter { before[it] == ' ' }
+                said = host.hear("${free.random(dice) + 1}")!!.english
+                host.state.value?.board?.let { board -> assertEquals(board.count { it == 'X' }, board.count { it == 'O' }) }
+            }
+            ends.merge(listOf("You win", "I win", "a tie").single { it in said }, 1, Int::plus)
+        }
+        assertEquals("$ends", 3, ends.size)
+        for ((said, square) in mapOf("the middle" to 5, "top left" to 1, "bottom right please" to 9, "למעלה מימין" to 3, "באמצע" to 5, "אמצע שמאל" to 4, "למטה" to 8, "seven" to 7, "שתיים" to 2)) {
+            val host = host(); host.start(GameKind.TIC, Level.FAMILY, emptyList()); host.hear(said)
+            assertEquals(said, square - 1, host.state.value!!.board!!.indexOf('X'))
+        }
+        val host = host(); host.start(GameKind.TIC, Level.FAMILY, emptyList())
+        host.hear("5"); val board = host.state.value!!.board
+        assertTrue("taken" in host.hear("5")!!.english); assertEquals(board, host.state.value!!.board)
+        assertNull(host.hear("turn on the flashlight", isCommand = true)); assertTrue("1 to 9" in host.hear("banana")!!.english)
+        host.hear("I give up"); assertFalse(host.active)
+    }
 }
