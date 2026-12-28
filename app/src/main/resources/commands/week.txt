@@ -1725,3 +1725,25 @@ he (תעלה|תעלי|תגביר|תגבירי) [את] (המזגן|הטמפרטו
 [maps_search]
 ->
 he איפה יש {place:text} (לידי|בסביבה|קרוב|באזור)
+
+[list_add]
+-> list=shopping
+en (i|we) (ran|have run|are|am) out of {item:name}
+en (were|im) out of {item:name}
+
+[list_remove]
+-> list=shopping
+en (cross|check|tick) off {item:name}
+
+[open_settings]
+-> page=storage
+en (free up|clear) [some] (space|storage) [on my phone]
+he (תפנה|תפני) [לי] (מקום|זיכרון) [בטלפון]
+
+[app_info]
+->
+en open [the] settings (for|of) {app:name}
+
+[screen_summary]
+->
+en (summarize|sum up) this [for me]

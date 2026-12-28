@@ -400,3 +400,8 @@ current_time: בוקר טוב מה השעה
 open_app: אוקיי עכשיו תפתח וואטסאפ
 volume_up: תגביר את המוזיקה קצת
 weather: יהיה חם בשבת | will it be cold on friday
+timer_start: תשים timer ל5 דקות
+alarm_set: set שעון מעורר לשבע
+reminder_set: remind me לקנות חלב
+flashlight_on: turn on הפנס
+list_add: we ran out of milk | i'm out of coffee
