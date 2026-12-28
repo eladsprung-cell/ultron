@@ -53,6 +53,14 @@ class PairsTest {
         ).let { all -> assertEquals(all.entries.joinToString("\n") { "${it.key} -> ${it.value}" }, all.keys.joinToString("\n") { "$it -> ${said(it)}" }) }
     }
 
+    @Test fun `several timers in one sentence`() {
+        fun seconds(said: String) = CommandEngine().parse(said, java.time.LocalDateTime.of(2026, 12, 22, 10, 0)).map { if (it.id == "timer_start") (it.arguments["seconds"] as Number).toInt() else -1 }
+        for (said in listOf("set two timers for 5 and 10 minutes", "שים שני טיימרים, 5 דקות ו10 דקות", "שים שני טיימרים של 5 ו-10 דקות", "two timers for 5 minutes and 10 minutes")) assertEquals(said, listOf(300, 600), seconds(said))
+        assertEquals(listOf(300, 600, 900), seconds("set 3 timers for 5, 10 and 15 minutes"))
+        for (nothing in listOf("two timers ,", "set two timers for .", "שני טיימרים ,")) seconds(nothing)
+        assertEquals(emptyList<Int>(), seconds("set two timers for me and dan").filter { it > 0 })
+    }
+
     @Test fun `one reminder at two hours is two reminders`() {
         val all = "MONDAY,TUESDAY,WEDNESDAY,THURSDAY,FRIDAY,SATURDAY,SUNDAY"
         mapOf(

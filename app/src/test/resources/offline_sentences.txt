@@ -363,3 +363,15 @@ counter_reset: תאפס את המונה | reset the counter
 metronome_start: תפעיל מטרונום על 120 | מטרונום | metronome at 100
 metronome_stop: תפסיק את המטרונום | stop the metronome
 letter_next: מה האות אחרי ל | what letter comes after m
+time_shift: תעיר אותי חצי שעה מאוחר יותר | wake me half an hour later | תעיר אותי רבע שעה מוקדם יותר
+timer_status: כמה זמן נשאר לפסטה | how long left on the pasta
+timer_add: תוסיף לטיימר עוד 5 דקות
+timer_start: timer for pasta 9 minutes
+ringer_mode: turn the ringer back on
+volume_up: turn up the ringtone
+volume_down: תנמיך את המדיה
+volume_set: תעשה עוצמה חמישים אחוז
+open_settings: dark mode on
+open_connection: תתחבר לאוזניות | connect to my headphones | פתח וויפי
+messages_read: תראה הודעות מאמא
+battery_time_left: כמה זמן נשאר לסוללה

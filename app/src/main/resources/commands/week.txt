@@ -1598,3 +1598,77 @@ en (what|which) letter (comes|is|goes) before [the letter] {letter:text}
 en (what is|whats|which is) the letter before {letter:text}
 he (מה|איזו|איזה) [היא] (האות|אות) (באה|שבאה|נמצאת|שנמצאת) לפני [האות] {letter:text}
 he (מה|איזו|איזה) [היא] (האות|אות) לפני [האות] {letter:text}
+
+[time_shift]
+-> kind=alarm
+en (wake me|wake me up|ring) {seconds:duration} later
+en (change|move|push|set) (my|the) alarm {seconds:duration} later
+en (change|move|push) (my|the) alarm (back|by) {seconds:duration}
+he (תעיר|תעירי) אותי {seconds:duration} (יותר מאוחר|מאוחר יותר)
+he (<change>|תדחה|תדחי) את (השעון המעורר|השעון|ההשכמה) {seconds:duration} (יותר מאוחר|מאוחר יותר|קדימה)
+-> kind=alarm,earlier=true
+en (wake me|wake me up|ring) {seconds:duration} earlier
+en (change|move|push|set) (my|the) alarm {seconds:duration} earlier
+he (תעיר|תעירי) אותי {seconds:duration} (יותר מוקדם|מוקדם יותר|קודם)
+he <change> את (השעון המעורר|השעון|ההשכמה) {seconds:duration} (יותר מוקדם|מוקדם יותר|אחורה)
+he (תקדים|תקדימי|הקדם|הקדימי) את (השעון המעורר|השעון|ההשכמה) ב{seconds:duration}
+
+[timer_status]
+en how (much time|long) (is|) (left|remaining) (for|on|until) [the|my] {name:text}
+en (how much time|how long) (left|remaining) (for|on) [the|my] {name:text} timer
+en how long until [the|my] {name:text} (is|are) (ready|done)
+he כמה זמן (נשאר|נותר|עוד יש) ל{name:text}
+he עוד כמה זמן (ה|){name:text} (מוכן|מוכנה|מוכנים|מוכנות)
+
+[timer_add]
+he (תוסיף|תוסיפי|הוסף|הוסיפי) לטיימר [עוד] {seconds:duration}
+he (תאריך|תאריכי|הארך|האריכי) את הטיימר ב{seconds:duration}
+en give the timer {seconds:duration} more
+
+[timer_start]
+en timer for [the|my] {name:text} {seconds:duration}
+en {name:text} timer {seconds:duration}
+en {name:text} timer for {seconds:duration}
+
+[ringer_mode]
+-> mode=normal
+en turn [the|my] (ringer|ringtone|ring) back on
+en unsilence (my|the) phone
+
+[volume_up]
+-> stream=ring
+en turn up [the|my] (ringtone|ringer|ring volume)
+-> stream=media
+he (תגביר|תגבירי|הגבר|הגבירי) את המדיה
+
+[volume_down]
+-> stream=ring
+en turn down [the|my] (ringtone|ringer|ring volume)
+-> stream=media
+he (תנמיך|תנמיכי|הנמך|הנמיכי) את המדיה
+
+[volume_set]
+-> stream=media
+he (תעשה|תעשי|תשים|תשימי|שים|שימי) (עוצמה|את העוצמה) [על|של] {percent:number} [אחוז]
+he (תעשה|תעשי|תשים|תשימי|שים|שימי) (עוצמה|את העוצמה) ל{percent:number} [אחוז]
+
+[open_settings]
+-> page=display
+en (dark|light) mode (on|off)
+en (enable|disable|activate) (dark|light) mode
+
+[open_connection]
+-> kind=bluetooth
+en connect [to] [my|the] (headphones|earbuds|headset|speaker|bluetooth headphones|bluetooth speaker)
+en (pair|connect) (my|the) (headphones|earbuds|headset|speaker)
+he (תתחבר|תתחברי|התחבר|התחברי) (לאוזניות|לרמקול) [שלי]
+he (תחבר|תחברי|חבר|חברי) את (האוזניות|הרמקול) [שלי]
+-> kind=wifi
+he (פתח|פתחי|תפתח|תפתחי) (וויפי|ויפי|וויפיי|וייפיי|את הוויפי|את הויפי)
+
+[messages_read]
+he (תראה|תראי|תקרא|תקראי) הודעות מ{from:name}
+
+[battery_time_left]
+he כמה זמן (נשאר|נותר|יש) (לסוללה|בסוללה)
+en how long (will|does) (my|the) battery (last|have left)
