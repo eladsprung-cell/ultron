@@ -99,6 +99,7 @@ class WakeListener @Inject constructor(@param:ApplicationContext private val con
     @SuppressLint("MissingPermission") // Whoever starts it checks.
     suspend fun listen(chosen: Set<String>, sensitivity: Float, events: WakeEvents, keepGoing: () -> Boolean = { true }): Boolean = withContext(Dispatchers.IO) {
         val models = phrases.all.value.filter { it.id in chosen }.map(phrases::load)
+        val music = MusicEar(phrases.all.value.filter { it.id in chosen }, sensitivity, phrases::loadForMusic)
         val features = phrases.features()
         var microphone: AudioRecord? = null
         var feed: AudioFeed? = null
@@ -131,9 +132,10 @@ class WakeListener @Inject constructor(@param:ApplicationContext private val con
                 if (now - checkedAt > 1_000) {
                     checkedAt = now
                     // Takes the phone's own music out of the sound. Without music it stays off, so that nothing else changes.
-                    if (audio.isMusicActive != (echo?.enabled == true)) {
+                    music.playing = audio.isMusicActive
+                    if (music.playing != (echo?.enabled == true)) {
                         if (echo == null && AcousticEchoCanceler.isAvailable()) echo = AcousticEchoCanceler.create(microphone.audioSessionId)
-                        echo?.enabled = audio.isMusicActive
+                        echo?.enabled = music.playing
                     }
                     val quiet = microphone.activeRecordingConfiguration?.isClientSilenced == true
                     if (quiet != silenced) {
@@ -156,8 +158,9 @@ class WakeListener @Inject constructor(@param:ApplicationContext private val con
                 val heard = features.add(chunk) ?: continue
                 val scores = models.associateWith { it.score(heard) }
                 events.onScores(scores.mapKeys { it.key.info })
-                val woke = scores.filter { (model, score) -> decisions.getValue(model).add(score) }.maxByOrNull { it.value } ?: continue
-                feed = AudioFeed(recent.toList()).also { events.onWake(woke.key.info, it) }
+                val overMusic = music.woke(heard)
+                val woke = scores.filter { (model, score) -> decisions.getValue(model).add(score) }.maxByOrNull { it.value }?.key?.info ?: overMusic ?: continue
+                feed = AudioFeed(recent.toList()).also { events.onWake(woke, it) }
                 recent.clear()
             }
             true
@@ -166,6 +169,7 @@ class WakeListener @Inject constructor(@param:ApplicationContext private val con
             echo?.release()
             microphone?.release()
             models.forEach(WakeModel::close)
+            music.close()
             features.close()
         }
     }

@@ -47,9 +47,28 @@ and 5.7 hours of real recorded speech in Hebrew and English (FLEURS) without the
 - The first models missed French and Arabic computer voices most in English (50% and 100%), and English voices in 0-21%. This was not measured again.
 - Lower sensitivity gives fewer false wakes and more misses. It can be changed in Settings.
 
+## Over music (1.6.18)
+
+The user reported on 2026-12-27 that with music "Hey Ultron" worked 3 times of 5. No model had ever heard the phrase together with real songs.
+A second, larger model for each phrase was trained with it (`wakeword/music.py`). It hears more, but songs wake it more often, so the app uses it
+**only while the phone itself plays something**, next to the usual one (`MusicEar.kt`). Music from another device does not turn it on.
+
+About 200 test clips for each volume, with CC0 songs and mostly voices that training did not hear. The echo canceller of the phone is not a part of this.
+
+| Highest sensitivity | Limit of the second model | Missed: voice 10 dB louder than the music | 5 dB louder | The same | 5 dB quieter | False wakes in an hour of songs |
+|---|---|---|---|---|---|---|
+| Hey Ultron, 1.6.17 | | 33.8% | 44.9% | 50.3% | 60.3% | 0.8 |
+| Hey Ultron, 1.6.18 | 0.90 | 22.2% | 33.8% | 38.2% | 54.8% | 2.4 |
+| היי אולטרון, 1.6.17 | | 34.0% | 45.2% | 56.3% | 67.5% | 0 |
+| היי אולטרון, 1.6.18 | 0.95 | 17.5% | 32.2% | 41.2% | 51.0% | 1.6 |
+
+- The false wakes come from 1.2 hours of songs, so they are 1 to 3 wakes and not an exact number. Similar phrases over music woke it in 11% of the clips (before: 7-8%).
+- At the middle sensitivity the limit is 0.97, and the misses at 10 dB went from 35% to 30% (English) and from 39% to 22% (Hebrew).
+- Loud music still hides the phrase about half of the time.
+
 ## Not measured
 
-Real people, children, music and TV, a real phone microphone, Bluetooth, battery use and 24 hours of listening.
+Real people, children, TV, music on the real phone, a real phone microphone, Bluetooth, battery use and 24 hours of listening.
 Real recordings of the user would improve the model more than anything else.
 
 ## Credits

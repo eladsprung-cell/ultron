@@ -12,6 +12,7 @@ import app.ultron.assistant.core.action.UltronAction
 import app.ultron.assistant.core.action.action
 import app.ultron.assistant.core.action.done
 import app.ultron.assistant.core.action.failed
+import app.ultron.assistant.core.action.flag
 import app.ultron.assistant.core.action.number
 import app.ultron.assistant.core.action.rejected
 import app.ultron.assistant.core.action.text
@@ -341,6 +342,28 @@ class ReminderActions @Inject constructor(private val scheduler: Scheduler) : Ac
             // "To tomorrow" keeps the hour.
             val moved = scheduler.find((it.values.getValue("id") as Number).toLong())?.let { one -> scheduler.move(one, if (to.onlyDay) to.time.toLocalDate().atTime(one.time.toLocalTime()) else to.time) } ?: return@action failed("השעה הזו כבר עברה.", "That time has already passed.")
             Say.moment(moved.time, scheduler.localNow().toLocalDate()).let { at -> done("אזכיר ${at.hebrew}: ${moved.label}", "I will remind you ${at.english}: ${moved.label}") }
+        },
+        action(
+            "time_shift", "דחייה או הקדמה", "Moves an alarm or a reminder by some time, later or earlier", text("kind", "סוג", "alarm or reminder"), number("seconds", "בכמה שניות", "How much later, in seconds"),
+            flag("earlier", "להקדים", "True to move it earlier", required = false), unlock = true,
+            prepare = { arguments ->
+                val alarm = arguments.text("kind") == "alarm"
+                val all = scheduler.allNow().filter { it.kind == (if (alarm) Kind.ALARM else Kind.REMINDER) && it.enabled && it.seconds == 0L }.sortedBy { it.time }
+                fun values(one: Scheduled) = arguments.values + ("id" to one.id)
+                when (all.size) {
+                    0 -> if (alarm) rejected("אין שעון מעורר כזה.", "There is no such alarm.") else rejected("לא מצאתי תזכורת כזו.", "I could not find such a reminder.")
+                    1 -> Preparation.Ready(values(all[0]))
+                    else -> Preparation.Choose(if (alarm) LocalizedText("איזה שעון מעורר?", "Which alarm?") else LocalizedText("איזו תזכורת?", "Which reminder?"), all.take(6).map { Choice(Say.time(it.time) + if (it.label.isBlank()) "" else " · ${it.label}", values(it)) })
+                }
+            },
+        ) {
+            val one = scheduler.find((it.values.getValue("id") as Number).toLong()) ?: return@action failed("זה כבר לא קיים.", "It is no longer there.")
+            val by = it.number("seconds").toLong().let { seconds -> if (it.values["earlier"] == true) -seconds else seconds }
+            val to = one.time.plusSeconds(by)
+            // One that repeats has fixed days, so it stays within its day.
+            if (one.days.isNotBlank() && to.toLocalDate() != one.time.toLocalDate()) return@action failed("זה חוזר בימים קבועים, ולכן אי אפשר להעביר אותו ליום אחר.", "It repeats on fixed days, so it cannot move to another day.")
+            val moved = scheduler.move(one, to) ?: return@action failed("השעה הזו כבר עברה.", "That time has already passed.")
+            Say.moment(moved.time, scheduler.localNow().toLocalDate()).let { at -> if (moved.kind == Kind.ALARM) done("השעון המעורר יצלצל ${at.hebrew}.", "The alarm will ring ${at.english}.") else done("אזכיר ${at.hebrew}: ${moved.label}", "I will remind you ${at.english}: ${moved.label}") }
         },
         action(
             "reminder_cancel", "מחיקת תזכורת", "Deletes a reminder", text("name", "איזו תזכורת", "Words from the reminder. Leave out for the newest one", required = false),

@@ -44,6 +44,20 @@ class WakeTest {
         for (phrase in WakePhrases.BUILT_IN) assertEquals("${phrase.name} still wakes", 1, wakes(phrase.id, sound(phrase.id), 1f))
     }
 
+    /** A song (CC0, from FSD50K) with the phrase in it, which the usual model does not hear. */
+    @Test fun `over the phone's own music a second model hears more`() {
+        assertEquals(0, wakes("hey_ultron", sound("over_music"), 1f))
+        fun heard(name: String, playing: Boolean) = WakeFeatures(model("mel"), model("embedding")).use { features ->
+            MusicEar(WakePhrases.BUILT_IN, 1f) { WakeModel(it, model("${it.id}_music")) }.use { ear ->
+                ear.playing = playing
+                sound(name).count { chunk -> features.add(chunk)?.let(ear::woke) != null }
+            }
+        }
+        assertEquals(1, heard("over_music", true))
+        assertEquals("not used without music", 0, heard("over_music", false))
+        listOf("other", "room_door", "room_yawn", "room_cymbal").forEach { assertEquals(it, 0, heard(it, true)) }
+    }
+
     @Test fun `the phone calculates the same scores as the training`() {
         val expected = checkNotNull(javaClass.getResourceAsStream("/wake/hey_ultron.txt")).bufferedReader().readText().trim().split(' ').map(String::toFloat)
         val found = scores("hey_ultron", sound("hey_ultron"))
