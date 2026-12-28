@@ -40,7 +40,7 @@ object SentenceEnd {
     /** Commands whose meaning did not change when more words came. */
     private val FAST = setOf(
         "flashlight_on", "flashlight_off", "music_next", "music_previous", "music_pause", "battery_status", "current_time", "current_date", "volume_mute", "volume_unmute", "lock_phone", "go_home", "go_back",
-        "screenshot", "timer_cancel", "timer_status", "timer_pause", "timer_resume", "coin_flip", "dice_roll", "joke_tell", "fun_fact", "open_camera", "camera_shoot", "where_am_i", "parking_find", "alarm_list", "reminder_list",
+        "take_screenshot", "timer_cancel", "timer_status", "timer_pause", "timer_resume", "coin_flip", "dice_roll", "joke_tell", "fun_fact", "open_camera", "camera_shoot", "where_am_i", "parking_find", "alarm_list", "reminder_list",
         "list_read", "notifications_dismiss", "find_phone", "volume_up", "volume_down", "open_connection", "phone_switch", "ringer_mode", "alarm_snooze", "brightness_up", "brightness_down",
     )
     /** After these words something always comes. */

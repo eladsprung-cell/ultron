@@ -2187,3 +2187,10 @@ en share (the|my) list
 [weekday_of]
 en (what|which) date is {date:when}
 en (whats|what is) the date (on|of) {date:when}
+
+[message_send]
+-> app=whatsapp
+he (תגיד|תגידי|תכתוב|תכתבי|תשלח|תשלחי) ל{contact:name} (בוואטסאפ|בווטסאפ|בוואצאפ|בווצאפ) ש{message:text}
+he (תגיד|תגידי|תכתוב|תכתבי|תשלח|תשלחי) ל{contact:name} (בוואטסאפ|בווטסאפ|בוואצאפ|בווצאפ) {message:text}
+en tell {contact:name} (on|in|over) whatsapp [that] {message:text}
+->

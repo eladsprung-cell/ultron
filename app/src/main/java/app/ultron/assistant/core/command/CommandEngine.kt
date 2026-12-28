@@ -64,8 +64,17 @@ class CommandEngine @Inject constructor() {
         val found = loose.match(plain, now, tried + "open_app")?.call
         if (found != null) return Guess(found.also { it.said = text }, sure = true)
         // A slip of the finger: "flashligt on". The user is asked, because it is a guess.
-        if (tried.all { it.startsWith("home_") }) for (fixed in speller.fixes(plain)) commands(fixed, now).singleOrNull()?.takeIf { it.id !in tried }?.let { return Guess(it, sure = false, fixed) }
+        if (tried.all { it.startsWith("home_") }) speller.fixes(plain).asSequence()
+            .mapNotNull { fixed -> commands(fixed, now).singleOrNull()?.takeIf { it.id !in tried && keepsNames(it, plain) }?.let { Guess(it, sure = false, fixed) } }
+            // "The flashlight" is clearer than a device with the name "flashligt".
+            .let { all -> all.firstOrNull { !isVague(it.call) } ?: all.firstOrNull() }?.let { return it }
         return loose.match(plain, now, tried)?.call?.let { Guess(it.also { call -> call.said = text }, sure = true) }
+    }
+
+    /** A correction is for the words of a command. It must not turn "לדני" into someone else, or change what is sent, written or bought. */
+    private fun keepsNames(call: ActionCall, said: String): Boolean {
+        val known = words(said).toSet()
+        return NAMES.mapNotNull { call.arguments[it] as? String }.all { name -> words(name).all { word -> word in known || known.any { it.endsWith(word) && it.length - word.length <= 2 } } }
     }
 
     /** [sure] is false when a word was corrected. Then [text] is what was understood, and the user is asked first. */
@@ -120,7 +129,7 @@ class CommandEngine @Inject constructor() {
     }
 
     private fun commands(said: String, now: LocalDateTime): List<ActionCall> {
-        val text = Spoken.heard(said)
+        val text = Spoken.heard(Misheard.always(said))
         val found = asSaid(text, now)
         // "Open what you do not know yet" has a "no" too, and is a command as it is.
         Spoken.corrected(text) { one(it, now)?.call }?.let { new -> if (found.isEmpty() || found[0].id == new.id) return listOf(new) }
@@ -128,8 +137,13 @@ class CommandEngine @Inject constructor() {
         if (found.isEmpty() || found[0].id in ANY_NAME) Spoken.begunTwice(text)?.let { once -> asSaid(once, now).ifEmpty { null } }?.let { return it }
         // "Set" with Hebrew words after it looks like a color of a lamp.
         if (found.isEmpty() || found.any { it.id.startsWith("home_") || it.id == "open_app" }) Mixed.hebrew(text)?.let { hebrew -> asSaid(hebrew, now).takeIf { calls -> calls.isNotEmpty() && calls.none { it.id in WORD_FOR_WORD && it.id != "music_search" } } }?.let { calls -> return calls.onEach { it.said = text } }
+        // "Sat a timer", "תדליק תפנס". A real device or app with such a name keeps its meaning, because then the correction finds nothing better.
+        if (found.isEmpty() || found.any(::isVague)) Misheard.fix(text)?.let { heard -> asSaid(heard, now).takeIf { calls -> calls.isNotEmpty() && calls.none(::isVague) } }?.let { return it }
         return found.ifEmpty { Spoken.cleaned(text)?.let { asSaid(it, now) }.orEmpty() }
     }
+
+    /** Almost any word can be the name of a device or an app. */
+    private fun isVague(call: ActionCall) = call.id.startsWith("home_") || call.id == "open_app" || call.id == "music_search"
 
     private fun asSaid(text: String, now: LocalDateTime): List<ActionCall> {
         another(text, now)?.let { return it }
@@ -165,6 +179,8 @@ class CommandEngine @Inject constructor() {
             // "Message Dani about the movie" asks for words that Ultron cannot write by himself.
             val to = first?.call?.arguments?.get("contact")?.toString().orEmpty().trim()
             if (first?.call?.id == "message_send" && (to.substringBefore(' ').length == 1 || "message" !in first.call.arguments && ABOUT.containsMatchIn(to))) matched(text, now, skip + "message_send")
+            // Ultron cannot attach a picture, and nobody is called "אמא תמונה".
+            else if (first?.call?.id == "message_send" && PICTURE.containsMatchIn(to)) matched(text, now, skip + "message_send")
             // "Shut up", "change your voice", "call back": none of these is a device or a person.
             else if (first != null && listOf("device", "contact").any { (first.call.arguments[it] as? String)?.lowercase() in NOTHING }) matched(text, now, skip + first.call.id)
             // "Ten minutes before seven" is an hour, and no event has the name "seven".
@@ -266,6 +282,8 @@ class CommandEngine @Inject constructor() {
     private companion object {
         const val MOST_LETTERS = 1_500; const val MOST_WORDS = 150; const val MOST_LOOSE = 7
         val WORD_FOR_WORD = setOf("message_send", "friend_send", "message_reply", "voice_note_send", "email_write", "screen_type", "say_text", "translate", "share_text", "send_text", "spell_word", "web_search", "youtube_search", "music_search", "own_app_play", "own_app_search", "calendar_add")
+        private val PICTURE = Regex("""(?:^|\s)(?:את )?ה?(?:תמונה|תמונות|סרטון|סרטונים|קובץ|מסמך|צילום מסך)(?:\s|$)|(?:^|\s)(?:pictures?|photos?|videos?|file|document|screenshot)(?:\s|$)""", RegexOption.IGNORE_CASE)
+        private val NAMES = listOf("contact", "message", "text", "item", "query", "title", "place", "name", "note", "device", "city")
         private val ANY_NAME = setOf("home_power", "open_app", "timer_start", "music_search")
         private val JUST_LIGHT = setOf("האור", "אור", "light", "lights")
         private val NOBODY = setOf("me", "us", "him", "her", "them", "it", "you", "the", "a", "everyone", "everybody", "someone", "people", "my", "your", "this", "that")
@@ -333,14 +351,13 @@ internal class Speller(known: Collection<Set<String>>) {
 
     /** The whole text with its strange words corrected, the most likely first. Empty when there is nothing to correct. */
     fun fixes(text: String): List<String> {
-        var texts = listOf(emptyList<String>())
-        var changed = false
+        // How many words were changed, and the words. The fewer, the more likely.
+        var texts = listOf(0 to emptyList<String>())
         words(text).forEach { word ->
             val near = if (word.length < SHORTEST || word in words || word.any(Char::isDigit)) emptyList() else near(word)
-            if (near.isNotEmpty()) changed = true
-            texts = texts.flatMap { start -> near.ifEmpty { listOf(word) }.map { start + it } }.take(MOST_TEXTS)
+            texts = texts.flatMap { (count, start) -> listOf(count to start + word) + near.map { count + 1 to start + it } }.sortedBy { it.first }.take(MOST_TEXTS)
         }
-        return if (changed) texts.map { it.joinToString(" ") } else emptyList()
+        return texts.filter { it.first > 0 }.map { it.second.joinToString(" ") }
     }
 
     private fun near(word: String): List<String> {
@@ -367,7 +384,7 @@ internal class Speller(known: Collection<Set<String>>) {
         return last[b.length]
     }
 
-    private companion object { const val SHORTEST = 4; const val LONG = 8; const val MOST_WORDS = 4; const val MOST_TEXTS = 12 }
+    private companion object { const val SHORTEST = 4; const val LONG = 8; const val MOST_WORDS = 4; const val MOST_TEXTS = 40 }
 }
 
 private val SAMPLES = mapOf(

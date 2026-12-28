@@ -1,0 +1,20 @@
+# What speech recognition really makes of a command, and what it must still become.
+flashlight_on: תדליג את הפנס | תדליק את הפנאס | תדליק תפנס | turn on the flash light | turn on the flashlite | turn on a flashlight
+flashlight_off: תכבה תפנס | turn of the flashlight
+timer_start: תשים טימר לחמש דקות | תשים תיימר לחמש דקות | תשים טיימר לחמש דקוט | sat a timer for five minutes | set a time for five minutes | set the timer 5 minutes | said a timer for five minutes
+alarm_set: תעיר אותי בשבה | תעיר אותי בשמונא | תאיר אותי בשבע | תעיר אותי בשבע בבוקור | תשים שון מעורר לשבע | תשים שעון מאורר לשבע | wake me app at seven | said an alarm for 7 | set in alarm for 7
+volume_up: תגביר תווליום | תגביר את הוולום | תגביר את הבוליום | volume app | turn it app | turn the volume app
+volume_down: תנמיך ת'מוזיקה | turn the volume dawn
+open_camera: תפתח ת'מצלמה
+list_add: תוסיף חלב לרשימת קניות | תוסף חלב לרשימת הקניות | טוסיף חלב לרשימת הקניות | at milk to the shopping list | ad milk to my shopping list | add milk to my shopping lest
+current_time: מה השאה | מה השע | מה השעא | what time his it | what's the thyme
+current_date: מה התריך
+weather: מה מזג אוויר | מה מזג האביר מחר | what's the whether | whats the whether tomorrow
+call_contact: תתקשר לדני | תתקשר עם דני | תתקשרי לדניאל | טתקשר לאמא | תיתקשר לאמא | cold mom | call my mom | call mum
+message_send: תשלח אודעה לדני שאני מאחר | תשלח הודאה לדני שאני מאחר
+reminder_set: תזכיר לי מחר לקנות חלאב | תזקיר לי מחר לקנות חלב | תזכיר לי מכר לקנות חלב | remind me too buy milk tomorrow | remind me to by milk tomorrow
+battery_status: כמה אחוז סולה | כמה בטריה
+music_next: תעביר שיר הבא | תאביר שיר | next sung | skip this sung
+music_pause: תעצור מוזיקה | תפסיק ת'שיר | paws the music | pause music
+ringer_mode: תשתיק טלפון
+music_play: play musik
