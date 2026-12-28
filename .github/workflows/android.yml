@@ -43,9 +43,30 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-          cache: gradle
+      - name: Libraries that were downloaded before
+        # Keyed by the list of libraries. "cache: gradle" also counts the app's version number, so every release began with nothing.
+        id: deps
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+            ~/.m2/repository
+          key: deps-tests-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            deps-tests-
+            deps-
       - name: Tests, lint and debug build
         run: bash .github/gradle.sh :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --continue
+      - name: Keep the libraries, also after a failure
+        if: always() && steps.deps.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+            ~/.m2/repository
+          key: ${{ job.status == 'success' && steps.deps.outputs.cache-primary-key || format('deps-tests-part-{0}-{1}', github.run_id, github.run_attempt) }}
       # The short log hides what a test left behind for the next one.
       - name: The whole story of each failed test
         if: failure()
@@ -68,9 +89,30 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-          cache: gradle
+      - name: Libraries that were downloaded before
+        # Keyed by the list of libraries. "cache: gradle" also counts the app's version number, so every release began with nothing.
+        id: deps
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+            ~/.m2/repository
+          key: deps-emulator-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            deps-emulator-
+            deps-
       - name: Build for the emulator
         run: bash .github/gradle.sh :app:assembleDebug :app:assembleDebugAndroidTest -PtestAbi=x86_64
+      - name: Keep the libraries, also after a failure
+        if: always() && steps.deps.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+            ~/.m2/repository
+          key: ${{ job.status == 'success' && steps.deps.outputs.cache-primary-key || format('deps-emulator-part-{0}-{1}', github.run_id, github.run_attempt) }}
       - uses: actions/upload-artifact@v7
         with:
           name: emulator-apks
@@ -233,7 +275,19 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-          cache: gradle
+      - name: Libraries that were downloaded before
+        # Keyed by the list of libraries. "cache: gradle" also counts the app's version number, so every release began with nothing.
+        id: deps
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+            ~/.m2/repository
+          key: deps-release-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            deps-release-
+            deps-
 
       - name: Build the signed APK
         if: steps.secrets.outputs.ready
