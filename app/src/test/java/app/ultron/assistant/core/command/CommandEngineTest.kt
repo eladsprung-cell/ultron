@@ -305,4 +305,12 @@ class CommandEngineTest {
         assertEquals(listOf("true האור בסלון", "false האור במטבח"), devices("תדליק את האור בסלון ותכבה במטבח"))
         assertEquals(listOf("true האור בסלון", "false הטלוויזיה"), devices("תדליק את האור בסלון ותכבה את הטלוויזיה"))
     }
+
+    @Test fun `five more minutes are five, and WhatsApp is no part of a name`() {
+        fun one(said: String) = CommandEngine().parse(said, LocalDateTime.of(2026, 12, 22, 10, 0)).single()
+        for ((said, seconds) in listOf("five more minutes" to 300.0, "עוד חמש דקות" to 300.0, "תן לי עוד חמש דקות לישון" to 300.0, "עוד עשר דקות" to 600.0, "עוד רבע שעה" to 900.0))
+            one(said).let { assertEquals(said, "alarm_snooze" to seconds, it.id to it.arguments["seconds"]) }
+        for (said in listOf("תשלח לדני וואטסאפ אני מגיע בחמש", "תשלח וואטסאפ לדני", "תשלח whatsapp לדני")) one(said).let { assertEquals(said, listOf("message_send", "דני", "whatsapp"), listOf(it.id, it.arguments["contact"], it.arguments["app"])) }
+        assertEquals("דני", one("תשלח לדני הודעה").arguments["contact"])
+    }
 }

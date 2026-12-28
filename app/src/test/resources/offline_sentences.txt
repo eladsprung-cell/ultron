@@ -397,3 +397,5 @@ alarm_set: set שעון מעורר לשבע
 reminder_set: remind me לקנות חלב
 flashlight_on: turn on הפנס
 list_add: we ran out of milk | i'm out of coffee
+do_not_disturb: אל תפריע
+list_read: מה המטלות שלי
