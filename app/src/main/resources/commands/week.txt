@@ -1361,3 +1361,32 @@ en if (it is|its) {time:time} in {city:text} what time is it here
 en (what is|whats) {time:time} in {city:text} (here|in my time|my time)
 he מה השעה (כאן|פה|אצלי|אצלנו|בישראל) כשב{city:text} {time:time}
 he (אם|כש) ב{city:text} {time:time} מה השעה (כאן|פה|אצלי|אצלנו|בישראל)
+
+[flashlight_on]
+->
+he (אני|) (רוצה|צריך|צריכה) [את] [ה]פנס
+he (תדליק|תדליקי|תפעיל|תפעילי) [לי] [את] [ה]פנס (של הטלפון|של הפלאפון|של המכשיר|בטלפון|רגע|לרגע|מהר)
+en i (want|need) [the|a] (flashlight|torch|light from my phone)
+
+[flashlight_off]
+he (תכבה|תכבי) [לי] [את] [ה]פנס (של הטלפון|של הפלאפון|של המכשיר|בטלפון)
+
+[alarm_cancel]
+->
+he (תבטל|תבטלי|בטל|בטלי|תמחק|תמחקי|תכבה|תכבי) [לי] [את] [ה]שעון [ה](מעורר|מעוררים)
+he (תבטל|תבטלי|בטל|בטלי) [לי] [את] [ה](השכמה|התעוררות)
+
+[alarm_set]
+he (תפתח|תפתחי|פתח|פתחי) [לי] שעון מעורר (ל|לשעה |בשעה |ב){time:time}
+
+[parking_save]
+he [אני] (חניתי|החניתי|חונה) (פה|כאן)
+
+[volume_up]
+->
+he עוד קצת [חזק]
+
+[small_talk]
+-> what=never_mind
+en (not now|no thanks|no thank you|one second|one moment|hold on|wait|wait a second|wait a minute|hang on)
+he (לא תודה|לא עכשיו|לא צריך|לא לא|רגע|רגע אחד|שנייה|שניה|שנייה אחת|תחכה|תחכי|תחכה רגע|תחכי רגע|חכה|חכי|חכה רגע|חכי רגע)

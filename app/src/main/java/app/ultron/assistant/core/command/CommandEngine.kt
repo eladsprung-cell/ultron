@@ -158,7 +158,17 @@ class CommandEngine @Inject constructor() {
         return null
     }
 
-    private fun commands(text: String, now: LocalDateTime): List<ActionCall> {
+    private fun commands(said: String, now: LocalDateTime): List<ActionCall> {
+        val text = Spoken.heard(said)
+        val found = asSaid(text, now)
+        // "Open what you do not know yet" has a "no" too, and is a command as it is.
+        Spoken.corrected(text) { one(it, now)?.call }?.let { new -> if (found.isEmpty() || found[0].id == new.id) return listOf(new) }
+        // "Turn on turn on the flashlight" looks like a device with the name "turn on the flashlight".
+        if (found.isEmpty() || found[0].id in ANY_NAME) Spoken.begunTwice(text)?.let { once -> asSaid(once, now).ifEmpty { null } }?.let { return it }
+        return found.ifEmpty { Spoken.cleaned(text)?.let { asSaid(it, now) }.orEmpty() }
+    }
+
+    private fun asSaid(text: String, now: LocalDateTime): List<ActionCall> {
         another(text, now)?.let { return it }
         timesADay(text, now)?.let { return it }
         musicAnd(text, now)?.let { return it }
@@ -266,7 +276,7 @@ class CommandEngine @Inject constructor() {
     private fun matchedAsSaid(text: String, now: LocalDateTime, skip: Set<String>): Grammar.Match? {
         val direct = grammar.match(text, now, skip)
         // "תדליק את הפנס בבקשה": the "please" is no part of a name. Only what goes to another person keeps it.
-        val asSaid = if (direct != null && (direct.call.id in WORD_FOR_WORD || !THANKS.containsMatchIn(text) && !PLEASE_INSIDE.containsMatchIn(text) && !SHORT_ET.containsMatchIn(text))) direct else grammar.match(withoutPoliteness(text), now, skip) ?: direct
+        val asSaid = if (direct != null && (direct.call.id in WORD_FOR_WORD || !THANKS.containsMatchIn(text) && !(direct.call.id in ANY_NAME && AT_ONCE.containsMatchIn(text)) && !PLEASE_INSIDE.containsMatchIn(text) && !SHORT_ET.containsMatchIn(text))) direct else grammar.match(withoutPoliteness(text), now, skip) ?: direct
         // What goes to another person or into a text field stays exactly as it was said.
         if (asSaid != null && asSaid.call.id in WORD_FOR_WORD) return asSaid
         val plain = Slang.plain(Curses.withoutEmphasis(text))
@@ -308,6 +318,7 @@ class CommandEngine @Inject constructor() {
         private val NEXT = Regex("""(?:next|go on|the next one|הבא|הבאה|הלאה|תמשיך|תמשיכי)[.!]?""", RegexOption.IGNORE_CASE)
         private val YEARLY = Regex("birthday|anniversary|the date of|התאריך של|יום ה?הולדת|יום ה?(?:שנה|נישואים|נישואין)", RegexOption.IGNORE_CASE)
         val FILES = listOf("tones", "page", "everyday", "moment", "evening", "day", "phone", "sound", "time", "general", "shabbat", "drive", "switches", "mind", "lists", "messages", "control", "saved", "helper", "teach", "transit", "games", "wonder", "info", "home", "offline", "routines", "handy", "ownapps", "friends", "know", "week", "notes", "chats", "later", "ask")
+        private val ANY_NAME = setOf("home_power", "open_app", "timer_start", "music_search")
 
         /** Between two commands: "and", "then", a comma, or a Hebrew ו at the start of a word. */
         val JOINT = Regex("""\s*(?:,|;|\.)\s+(?:and |then |and then |ואז |אחר כך )?|\s+(?:and then|and|then|ואז|ואחר כך)\s+|\s+ו(?=[א-ת]{3}|מה |מי )""", RegexOption.IGNORE_CASE)
@@ -336,6 +347,8 @@ class CommandEngine @Inject constructor() {
         val EVENT = Regex("""\b(?:meeting|appointment|interview|lunch|dinner|breakfast|event|visit|haircut|party|class|lesson|training|check-?up)\b|(?:^|\s)(?:פגישה|פגישת|ישיבה|ישיבת|תור|אירוע|ראיון|שיעור|חוג|מסיבה|מסיבת|תספורת|טיפול|בדיקה|בדיקת|אימון|ארוחת|מבחן)(?:\s|$)""", RegexOption.IGNORE_CASE)
         val ON_AND_DEGREES = Regex("""((?:turn on|switch on) (?:the )?|(?:תדליק|תדליקי|תפעיל|תפעילי|הדלק|הדליקי|הפעל|הפעילי) (?:את ה)?)(ac|air conditioner|מזגן(?: ב[\p{L} ]+?)?) (?:at |to |on |ל-?|על )(\d{2})(?: degrees| מעלות)?""", RegexOption.IGNORE_CASE)
         val ABOUT = Regex("""\s(?:about|regarding|על|בקשר ל|לגבי)(?!\p{L})""", RegexOption.IGNORE_CASE)
+        /** "Turn on the lamp now": no lamp has the name "lamp now". */
+        val AT_ONCE = Regex("""[\s,.!?](?:now|right now|quickly|עכשיו|מיד)[\s,.!?]*$""", RegexOption.IGNORE_CASE)
         val THANKS = Regex("""[\s,.!?](?:please|thanks|thank you|בבקשה|תודה)[\s,.!?]*$""", RegexOption.IGNORE_CASE)
         val SPEAKER = Regex("""^\s*(?:תנגן|תנגני|נגן|נגני) ב""")
 
@@ -346,12 +359,12 @@ class CommandEngine @Inject constructor() {
         val PLEASE_INSIDE = Regex("""^(\p{L}+ לי(?= בבקשה )|ת\p{L}+(?= כבר )) (?:בבקשה|כבר) """)
         val SHORT_ET = Regex("""(?<=\s)ת['’׳]ה?(?=[א-ת])""")
         val POLITE_START = Regex(
-            """^(?:(?:hey|hi|ok|okay|ultron|please|(?:can|could|would|will) you(?: please)?|i want you to|i need you to|go ahead and|just|first of all|first|then|after that|""" +
+            """^(?:(?:hey|hi|ok|okay|so|well|ultron|please|(?:can|could|would|will) you(?: please)?|i want you to|i need you to|go ahead and|just|first of all|first|then|after that|""" +
                 """היי|הי|אוקיי|אולטרון|בבקשה|(?:אתה|את) (?:יכול|יכולה)|תוכל|תוכלי|אפשר|בוא|בואי|נא|אחי|אח שלי|גבר|תקשיב|תקשיבי|טוב|אז|אכפת לך|תעשה לי טובה|תעשי לי טובה|קודם כל|קודם|אחרי זה|אחר כך|ואז)(?=[\s,.!:-])[\s,.!:-]*|(?:אני רוצה|אני צריך|אני צריכה|יש מצב|בא לי) ש(?!עון|יר|קט))""",
             RegexOption.IGNORE_CASE,
         )
         val POLITE_END = Regex(
-            """[\s,.!?]+(?:please|ultron|now|right now|thanks|thank you|for me|בבקשה|אולטרון|עכשיו|תודה|מיד)[\s,.!?]*$""",
+            """[\s,.!?]+(?:please|ultron|now|right now|thanks|thank you|for me|quickly|בבקשה|אולטרון|עכשיו|תודה|מיד)[\s,.!?]*$""",
             RegexOption.IGNORE_CASE,
         )
     }

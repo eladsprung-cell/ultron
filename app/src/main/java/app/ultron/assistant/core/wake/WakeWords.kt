@@ -3,7 +3,7 @@ package app.ultron.assistant.core.wake
 import java.time.LocalTime
 
 private val START = Regex(
-    """^\s*(?:(?:hey|hay|hi|hei|הי|היי|הייי|האי|אי)[\s,]+)?(?:ultron|altron|ultra on|ultran|tron|אולטרון|אולטרן|אלטרון|אולתרון|טרון|רון)(?=$|[\s,.!?])[\s,.!?]*""",
+    """^\s*(?:(?:hey|hay|hi|hei|הי|היי|הייי|האי|אי)[\s,]+(?:ultra(?: one| own)?|altra|altran|ultram|ultrun|all tron|el tron|אולטרה|אלטרה|אולטרו|אולטרום|אולטראון|אל טרון|עולטרון|הולטרון)(?=$|[\s,.!?])[\s,.!?]*|(?:(?:hey|hay|hi|hei|הי|היי|הייי|האי|אי)[\s,]+)?(?:ultron|altron|ultra on|ultran|tron|אולטרון|אולטרן|אלטרון|אולתרון|טרון|רון)(?=$|[\s,.!?])[\s,.!?]*)""",
     RegexOption.IGNORE_CASE,
 )
 
