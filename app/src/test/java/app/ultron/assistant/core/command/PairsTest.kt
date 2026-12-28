@@ -53,6 +53,34 @@ class PairsTest {
         ).let { all -> assertEquals(all.entries.joinToString("\n") { "${it.key} -> ${it.value}" }, all.keys.joinToString("\n") { "$it -> ${said(it)}" }) }
     }
 
+    @Test fun `one reminder at two hours is two reminders`() {
+        val all = "MONDAY,TUESDAY,WEDNESDAY,THURSDAY,FRIDAY,SATURDAY,SUNDAY"
+        mapOf(
+            "תזכיר לי כל יום בשמונה בבוקר ובשמונה בערב לקחת כדור" to "reminder_set{days=$all, text=לקחת כדור, time=2026-12-23T08:00} + reminder_set{days=$all, text=לקחת כדור, time=2026-12-22T20:00}",
+            "remind me every day at 8 am and 8 pm to take my pill" to "reminder_set{days=$all, text=take my pill, time=2026-12-23T08:00} + reminder_set{days=$all, text=take my pill, time=2026-12-22T20:00}",
+            "remind me tomorrow at 9 am and at 5 pm to call the bank" to "reminder_set{text=call the bank, time=2026-12-23T09:00} + reminder_set{text=call the bank, time=2026-12-23T17:00}",
+            "remind me at 5 pm to buy bread and milk" to "reminder_set{text=buy bread and milk, time=2026-12-22T17:00}",
+        ).let { m -> assertEquals(m.entries.joinToString("\n") { "${it.key} -> ${it.value}" }, m.keys.joinToString("\n") { "$it -> ${said(it)}" }) }
+    }
+
+    @Test fun `hours are said in many ways`() {
+        mapOf(
+            "wake me in seven hours" to "alarm_set{time=2026-12-22T17:00}",
+            "תעיר אותי בעוד שבע שעות" to "alarm_set{time=2026-12-22T17:00}",
+            "תעיר אותי בעוד 8 שעות" to "alarm_set{time=2026-12-22T18:00}",
+            "תעיר אותי בשבע ארבעים וחמש" to "alarm_set{time=2026-12-23T07:45}",
+            "תעיר אותי בשש ארבעים" to "alarm_set{time=2026-12-23T06:40}",
+            "תעיר אותי בשמונה אפס אפס" to "alarm_set{time=2026-12-23T08:00}",
+            "תעיר אותי בשבע אפס חמש" to "alarm_set{time=2026-12-23T07:05}",
+            "wake me at seven oh five" to "alarm_set{time=2026-12-23T07:05}",
+            "תעיר אותי בארבע לפנות בוקר" to "alarm_set{time=2026-12-23T04:00}",
+            "תזכיר לי בעשרים ושתיים לישון" to "reminder_set{text=לישון, time=2026-12-22T22:00}",
+            "תזכיר לי בעשרים ואחת ושלושים לראות סרט" to "reminder_set{text=לראות סרט, time=2026-12-22T21:30}",
+            "תזכיר לי בעוד עשרים ושלוש דקות לצאת" to "reminder_set{text=לצאת, time=2026-12-22T10:23}",
+            "תעיר אותי בשבע ועשרים ושלוש" to "alarm_set{time=2026-12-23T07:23}",
+        ).let { all -> assertEquals(all.entries.joinToString("\n") { "${it.key} -> ${it.value}" }, all.keys.joinToString("\n") { "$it -> ${said(it)}" }) }
+    }
+
     @Test fun `a meeting can have an end`() {
         mapOf(
             "schedule a meeting next thursday from 10 to 11" to listOf("Meeting", "T10:00", 60.0),

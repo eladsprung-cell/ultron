@@ -1171,3 +1171,15 @@ he (מחק|מחקי|תמחק|תמחקי|בטל|בטלי|תבטל|תבטלי) א�
 
 [calendar_move]
 he (תזיז|תזיזי|הזז|הזיזי|תעביר|תעבירי|תדחה|תדחי|דחה|דחי) את (הפגישה|האירוע|התור) (עם |אצל |ל|של ){event:text} ל{time:time}
+
+[brightness_set]
+he (תנמיך|תנמיכי|תגביר|תגבירי|הנמך|הגבר) [את] (הבהירות|בהירות המסך) ל{percent:number} [אחוז|אחוזים|%]
+en (turn|bring) [the|my] (brightness|screen brightness) (down|up) to {percent:number} [percent|%]
+en (dim|brighten|lower|raise) [the|my] (screen|brightness|screen brightness|display) to {percent:number} [percent|%]
+
+[reminder_months]
+-> months=1
+en remind me [on] [the] {day:number} [day] of (every|each) month to {text:text}
+en remind me to {text:text} [on] [the] {day:number} [day] of (every|each) month
+-> months=1, day=1
+en remind me [on] the (first|1st) [day] of (every|each) month to {text:text}

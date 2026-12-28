@@ -1,11 +1,12 @@
 package app.ultron.assistant.core.command
 
 import app.ultron.assistant.core.action.ActionCall
+import java.time.LocalDateTime
 
 /** Two commands in one sentence, where the second one leaves out words that the first one already said. [one] understands a single command. */
 internal object Pairs {
-    fun find(text: String, one: (String) -> ActionCall?): List<ActionCall>? =
-        (timers(text, one) ?: listAndRead(text, one) ?: days(text, one) ?: twoPeople(text, one) ?: sameVerb(text, one))?.onEach { it.said = text }
+    fun find(text: String, now: LocalDateTime, one: (String) -> ActionCall?): List<ActionCall>? =
+        (twoTimes(text, now, one) ?: timers(text, one) ?: listAndRead(text, one) ?: days(text, one) ?: twoPeople(text, one) ?: sameVerb(text, one))?.onEach { it.said = text }
 
     /** "Ask Mom when dinner is": the question goes on as it was said. With "he" or "if" it would need other words, so that is left to the AI. */
     fun question(text: String): ActionCall? {
@@ -13,6 +14,29 @@ internal object Pairs {
         val name = found[1] + found[2]; val words = found[3]
         if (ABOUT_THEM.containsMatchIn(words) || name.lowercase().substringBefore(' ') in setOf("me", "us", "him", "her", "them", "yourself", "google", "gemini", "for")) return null
         return ActionCall("message_send", mapOf("contact" to name, "message" to "$words?")).also { it.said = text }
+    }
+
+    /** "Remind me every day at 8 am and 8 pm to take my pill": two reminders with the same words. */
+    private fun twoTimes(text: String, now: LocalDateTime, one: (String) -> ActionCall?): List<ActionCall>? {
+        for (joint in AND.findAll(text)) {
+            val before = text.substring(0, joint.range.first).split(' '); val after = text.substring(joint.range.last + 1).trim().split(' ')
+            // "בשבע ועשרים" is one hour. A second one has its own "ב".
+            if (after[0].any { it in 'א'..'ת' } && !after[0].startsWith("ב")) continue
+            fun hour(words: List<String>) = readTime(words(words.joinToString(" ")), now)?.takeIf { !it.onlyDay } != null
+            val first = (minOf(4, before.size - 1) downTo 1).firstOrNull { hour(before.takeLast(it)) } ?: continue
+            val second = (minOf(4, after.size) downTo 1).firstOrNull { hour(after.take(it)) } ?: continue
+            val start = before.dropLast(first); val end = after.drop(second)
+            val at = if (after[0].any { it in 'א'..'ת' } || after[0].lowercase() == "at" || start.lastOrNull()?.lowercase() == "at") "" else "at "
+            val calls = listOf(before.takeLast(first), after.take(second)).mapIndexed { i, time -> one((start + (if (i == 1) at else "") + time + end).filter { it.isNotBlank() }.joinToString(" ") { it.trim() }) ?: return@mapIndexed null }
+            if (calls.any { it == null || it.id !in setOf("reminder_set", "alarm_set") || "time" !in it.arguments }) continue
+            val (a, b) = calls.filterNotNull()
+            if (a.id == b.id && a.arguments["text"] == b.arguments["text"] && a.arguments["days"] == b.arguments["days"] && a.arguments["time"] != b.arguments["time"]) {
+                // "Tomorrow at 9 am and at 5 pm": the day was said once, for both.
+                val day = LocalDateTime.parse(a.arguments["time"].toString()); val later = LocalDateTime.parse(b.arguments["time"].toString())
+                return listOf(a, if ("days" !in a.arguments && later < day) b.copy(arguments = b.arguments + ("time" to day.toLocalDate().atTime(later.toLocalTime()).toString())) else b)
+            }
+        }
+        return null
     }
 
     /** "טיימר לביצים 6 דקות וטיימר לפסטה 10 דקות". */

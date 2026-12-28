@@ -164,7 +164,7 @@ class CommandEngine @Inject constructor() {
         musicAnd(text, now)?.let { return it }
         coolRoom(text, now)?.let { return it }
         lightFor(text, now)?.let { return it }
-        Pairs.find(text) { one(it, now)?.call }?.let { return it }
+        Pairs.find(text, now) { one(it, now)?.call }?.let { return it }
         val whole = one(text, now)
         // "Open YouTube and turn on the flashlight" also fits "open {name}". Two clear commands win
         // over a strange name or item. A reminder that ends with its own words keeps its "and".

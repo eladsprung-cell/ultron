@@ -4,6 +4,9 @@ import app.ultron.assistant.core.action.ActionCall
 import app.ultron.assistant.core.speech.Language
 import java.time.LocalDateTime
 
+/** "15th" is the words "15" and "th". It is a number only in a phrase that asks for one: "at 5th avenue" is no hour. */
+private val ORDINAL = setOf("st", "nd", "rd", "th")
+
 /** What a {slot} in a phrase may contain. */
 enum class SlotType {
     /** Any words. Joined words such as "milk and eggs" stay together. */
@@ -18,7 +21,7 @@ enum class SlotType {
 
     fun read(words: List<String>, original: String, now: LocalDateTime): Any? = when (this) {
         TEXT, NAME -> original.trim().ifEmpty { null }
-        NUMBER -> parseNumber(words)
+        NUMBER -> parseNumber(if (words.size == 2 && words[1] in ORDINAL && words[0].all(Char::isDigit)) words.take(1) else words)
         DURATION -> parseDuration(words)?.toDouble()
         SPAN -> parseDuration(words)?.takeIf { it < 86_400 }?.toDouble()
         TIME -> parseTime(words, now)?.withNano(0)?.toString()

@@ -7,13 +7,13 @@ import java.time.LocalTime
 import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
 
-private enum class Part(val hour: Int) { MORNING(8), NOON(12), AFTERNOON(16), EVENING(19), NIGHT(21) }
+private enum class Part(val hour: Int) { MORNING(8), NOON(12), AFTERNOON(16), EVENING(19), NIGHT(21), DAWN(4) }
 
 private fun <T> table(vararg entries: Pair<String, T>): Map<List<String>, T> =
     entries.flatMap { (names, value) -> names.split('|').map { it.split(' ') to value } }.toMap()
 
 private val PARTS = table(
-    "morning|בבוקר|בוקר" to Part.MORNING,
+    "morning|בבוקר|בוקר" to Part.MORNING, "לפנות בוקר|לפנות הבוקר" to Part.DAWN,
     "noon|midday|בצהריים|צהריים|בצהרים|צהרים" to Part.NOON,
     "afternoon|אחר הצהריים|אחרי הצהריים|אחר הצהרים|אחהצ" to Part.AFTERNOON,
     "evening|בערב|ערב" to Part.EVENING,
@@ -99,20 +99,38 @@ fun saidTime(text: String, now: LocalDateTime): SaidTime? =
 private val TEN_MORE = mapOf("אחת" to 11, "שתים" to 12, "שתיים" to 12, "שלוש" to 13, "ארבע" to 14, "חמש" to 15, "שש" to 16, "שבע" to 17, "שמונה" to 18, "תשע" to 19)
 private fun tenMore(word: String): Pair<String, Int>? = (0..minOf(2, word.length)).firstNotNullOfOrNull { cut -> TEN_MORE[word.drop(cut)]?.takeIf { word.take(cut).all { it in "בלהומ" } }?.let { word.take(cut) to it } }
 
+private val TWENTY_MORE = mapOf("ואחת" to 21, "ושתיים" to 22, "ושתים" to 22, "ושלוש" to 23)
+
+/** "אחת עשרה" is 11, and "עשרים ושתיים" is 22. With the small words before it, such as "ב". */
+private fun twoWords(word: String?, next: String?): String? = when {
+    word == null || next == null -> null
+    next == "עשרה" -> tenMore(word)?.let { it.first + it.second }
+    next in TWENTY_MORE && word.length in 5..6 && word.endsWith("עשרים") && word[0] in "בלהע" -> word.removeSuffix("עשרים") + TWENTY_MORE[next]
+    else -> null
+}
+
 /** Whether [next] belongs to the hour before it: "אחת עשרה" is eleven, and not one o'clock and ten. */
-internal fun isTeen(word: String?, next: String?) = next == "עשרה" && word != null && tenMore(word) != null
+internal fun isTeen(word: String?, next: String?) = twoWords(word, next) != null
 
 /** "באחת עשרה" as "ב11". */
 private fun joinTeens(input: List<String>): List<String> = buildList {
     var i = 0
     while (i < input.size) {
-        if (isTeen(input[i], input.getOrNull(i + 1))) { val (prefix, hour) = tenMore(input[i])!!; add(prefix + hour); i += 2 } else add(input[i++])
+        val joined = twoWords(input[i], input.getOrNull(i + 1))
+        add(joined ?: input[i]); i += if (joined == null) 1 else 2
     }
 }
 
+private val SHABBAT_ENDS = setOf("מוצאי", "במוצאי", "למוצאי", "מוצש", "במוצש")
+private val PARTS_SAID = setOf("בערב", "בלילה")
+
 fun readTime(said: List<String>, now: LocalDateTime): SaidTime? {
     if (said.isEmpty()) return null
-    val input = joinTeens(said)
+    val input = joinTeens(said).let { all ->
+        // Shabbat is always over at nine in the evening, in summer too.
+        val at = all.indexOfFirst { it in SHABBAT_ENDS }
+        if (at < 0 || all[at].endsWith("מוצאי") && all.getOrNull(at + 1) != "שבת") all else all.take(at) + "שבת" + (if (all.any(PARTS_SAID::contains)) emptyList() else listOf("בלילה")) + all.drop(at + if (all[at].endsWith("מוצאי")) 2 else 1)
+    }
     relative(input)?.let { return SaidTime(now.plusSeconds(it).truncatedTo(ChronoUnit.MINUTES).let { t -> if (it % 60 == 0L && it >= 60) t else now.plusSeconds(it) }, false) }
 
     monthsAhead(input, now)?.let { return SaidTime(it.truncatedTo(ChronoUnit.MINUTES), false) }
@@ -174,7 +192,7 @@ private fun known(word: String) = PARTS.keys.any { it.first() == word } || word 
 
 private fun resolveHour(said: Said, part: Part?, otherDay: Boolean): Int? = when {
     said.certain -> said.hour
-    part == Part.MORNING -> said.hour % 12
+    part == Part.MORNING || part == Part.DAWN -> said.hour % 12
     part == Part.NOON -> if (said.hour in 10..12) said.hour else said.hour + 12
     part == Part.AFTERNOON || part == Part.EVENING -> said.hour % 12 + 12
     part == Part.NIGHT -> if (said.hour == 12) 0 else if (said.hour < 5) said.hour else said.hour + 12
@@ -203,8 +221,11 @@ private val FIXED_DAYS: Map<List<String>, Pair<Int, Int>> = mapOf(
 private val MONTH_EDGES: Map<List<String>, Pair<Long, Boolean>> = mapOf(
     "end month" to (0L to true), "end this month" to (0L to true), "last day month" to (0L to true), "סוף החודש" to (0L to true), "סוף חודש" to (0L to true),
     "end next month" to (1L to true), "סוף החודש הבא" to (1L to true), "סוף חודש הבא" to (1L to true),
+    "beginning month" to (1L to false), "start month" to (1L to false), "תחילת החודש" to (1L to false), "תחילת חודש" to (1L to false),
     "beginning next month" to (1L to false), "start next month" to (1L to false), "תחילת החודש הבא" to (1L to false), "תחילת חודש הבא" to (1L to false), "ראשון לחודש הבא" to (1L to false), "ראשון לחודש" to (1L to false),
 ).mapKeys { it.key.split(' ') }
+
+private val MIDDLE = listOf("middle month", "mid month", "אמצע החודש", "אמצע חודש").associate { it.split(' ') to 15 }
 
 private fun date(words: List<String>, position: Int, now: LocalDateTime): Pair<LocalDate, Int>? {
     fun build(day: Int?, month: Int?, year: Int? = null): LocalDate? {
@@ -218,6 +239,7 @@ private fun date(words: List<String>, position: Int, now: LocalDateTime): Pair<L
     fun yearAt(at: Int): Int? = words.getOrNull(at)?.takeIf { it.length == 4 }?.toIntOrNull()?.takeIf { it in 1800..2199 }
     FIXED_DAYS.at(words, position)?.let { (day, used) -> build(day.second, day.first)?.let { return it to used } }
     // "At the end of the month", "בתחילת החודש הבא". Small words were already taken out.
+    MIDDLE.at(words, position)?.let { (_, used) -> return now.toLocalDate().withDayOfMonth(15).let { if (it < now.toLocalDate()) it.plusMonths(1) else it } to used }
     MONTH_EDGES.at(words, position)?.let { (edge, used) ->
         val month = now.toLocalDate().withDayOfMonth(1).plusMonths(edge.first)
         return (if (edge.second) month.plusMonths(1).minusDays(1) else month) to used
@@ -292,13 +314,16 @@ private fun clock(words: List<String>, position: Int): Pair<Said, Int>? {
     }
     val hour = hour(word) ?: return null
     val following = rest.getOrNull(1)
+    // "שבע אפס חמש", "eight oh five".
+    if (following in setOf("אפס", "oh")) rest.getOrNull(2)?.let { parseNumber(listOf(it)) }?.toInt()?.takeIf { it in 0..9 && (following == "אפס" || it > 0) }?.let { return said(hour, it, 3) }
     val minute = when (following) {
         "וחצי" -> 30
         "ורבע" -> 15
         null -> null
+        "עשרים", "שלושים", "ארבעים", "חמישים" -> parseNumber(listOf(following))?.toInt() // "שבע ארבעים וחמש"
         else -> if (following.startsWith("ו") || !following.isHebrew()) {
             // "6 45" is how a phone often writes what it heard. "8 20 eggs" is rare, and "8 3" is no time.
-            parseNumber(listOf(following))?.toInt()?.takeIf { it in 5..59 && (following.none(Char::isDigit) || word.all(Char::isDigit) && following.length == 2 && it % 5 == 0) }
+            parseNumber(listOf(following))?.toInt()?.takeIf { it in 5..59 && (following.startsWith("ו") || following.none(Char::isDigit) || word.all(Char::isDigit) && following.length == 2 && it % 5 == 0) }
         } else null
     } ?: return said(hour, 0, 1)
     val more = rest.getOrNull(2)?.let { parseNumber(listOf(it)) }?.toInt()?.takeIf { minute >= 20 && minute % 10 == 0 && it in 1..9 }
