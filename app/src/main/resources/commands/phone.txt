@@ -2,7 +2,7 @@
 
 [open_app]
 -> app=gallery
-en (show me|open|show) my (photos|pictures|gallery)
+en (show me|open|show) my [last|latest|recent] (photo|photos|picture|pictures|gallery)
 -> app=גלריה
 he (תראה לי|תראי לי|תפתח|תפתחי) את התמונות [שלי]
 ->

@@ -47,4 +47,11 @@ class PhoneWordingTest {
         check("memory_remember", "תזכור|תשמור", "שהקוד של השער ירוק", mapOf("text" to "הקוד של השער ירוק")); check("memory_remember/note_add", "תרשום פתק|פתק חדש|תיצור פתק|תשמור פתק", "לקנות מתנה", mapOf("text" to "לקנות מתנה"))
         check("memory_remember", "remember that|keep in mind that|don't forget that", "i like pizza", mapOf("text" to "i like pizza")); check("memory_remember/note_add", "take a note|new note|create a note|note to self", "buy a gift", mapOf("text" to "buy a gift"))
     }
+
+    @Test fun `cancelling one thing and doing another`() {
+        fun ids(text: String) = engine.parse(text, now).map { it.id }
+        org.junit.Assert.assertEquals(listOf("timer_cancel", "music_pause"), ids("cancel the timer and stop the music")); org.junit.Assert.assertEquals(listOf("timer_cancel", "music_pause"), ids("תבטל את הטיימר ותעצור את המוזיקה"))
+        check("alarm_cancel", "תבטל את השעון של שבע לא של שמונה"); check("volume_set", "תשים ווליום על 50 לא על 30", values = mapOf("percent" to 30.0))
+        check("fun_pick", "what should i do today|מה לעשות היום", values = mapOf("what" to "todo")); check("ringtone_set", "תשנה צלצול|change my ringtone"); check("phone_switch", "תפעיל נתונים", values = mapOf("kind" to "mobile_data")); check("open_app", "show me my last photo")
+    }
 }

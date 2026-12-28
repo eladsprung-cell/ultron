@@ -162,7 +162,7 @@ class CommandEngine @Inject constructor() {
         val text = Spoken.heard(said)
         val found = asSaid(text, now)
         // "Open what you do not know yet" has a "no" too, and is a command as it is.
-        Spoken.corrected(text) { one(it, now)?.call }?.let { new -> if (found.isEmpty() || found[0].id == new.id) return listOf(new) }
+        Spoken.corrected(text) { one(it, now)?.call }?.let { new -> if (found.isEmpty() || found[0].id == new.id || found[0].id == "later_cancel" || found[0].id.startsWith("home_") && !new.id.startsWith("home_")) return listOf(new) }
         // "Turn on turn on the flashlight" looks like a device with the name "turn on the flashlight".
         if (found.isEmpty() || found[0].id in ANY_NAME) Spoken.begunTwice(text)?.let { once -> asSaid(once, now).ifEmpty { null } }?.let { return it }
         // "Set" with Hebrew words after it looks like a color of a lamp.
@@ -180,7 +180,8 @@ class CommandEngine @Inject constructor() {
         val whole = one(text, now)
         // "Open YouTube and turn on the flashlight" also fits "open {name}". Two clear commands win
         // over a strange name or item. A reminder that ends with its own words keeps its "and".
-        if (whole != null && !whole.splittable) return listOf(whole.call)
+        // "Cancel the timer and stop the music": a waiting command takes any words, so two clear commands win here too.
+        if (whole != null && !whole.splittable && whole.call.id != "later_cancel") return listOf(whole.call)
         val split = split(text, now)
         return split ?: twoAlarms(text, now) ?: listOfNotNull(whole?.call)
     }

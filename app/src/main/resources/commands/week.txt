@@ -1857,3 +1857,18 @@ he [האם] (אתה|את) (צריך|צריכה) אינטרנט
 ->
 he (תעדכן|תעדכני|תתעדכן|תתעדכני) [את] (עצמך|האפליקציה שלך|אולטרון)
 en update (yourself|ultron|your app)
+
+[fun_pick]
+-> what=todo
+en what should (i|we) do (today|tonight)
+he מה (לעשות|כדאי לעשות) (היום|הערב)
+
+[ringtone_set]
+-> kind=ringtone
+he (תשנה|תשני|תחליף|תחליפי) [לי] צלצול [של הטלפון]
+
+[phone_switch]
+-> kind=mobile_data, on=true
+he (תפעיל|תפעילי|הפעל|תדליק|תדליקי) [את] (נתונים|הנתונים)
+-> kind=mobile_data, on=false
+he (תכבה|תכבי|כבה|תסגור|תסגרי) [את] (נתונים|הנתונים)
