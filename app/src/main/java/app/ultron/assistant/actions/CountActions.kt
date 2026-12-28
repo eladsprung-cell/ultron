@@ -10,6 +10,7 @@ import app.ultron.assistant.core.action.flag
 import app.ultron.assistant.core.action.number
 import app.ultron.assistant.core.action.text
 import app.ultron.assistant.core.handy.Counters
+import app.ultron.assistant.core.phone.Intervals
 import app.ultron.assistant.core.phone.Metronome
 import javax.inject.Inject
 
@@ -46,7 +47,17 @@ class CountActions @Inject constructor(private val counters: Counters, private v
             if (!metronome.start(beats)) return@action failed("הטלפון לא נתן לי להשמיע צליל.", "The phone did not let me play a sound.")
             done("$beats בדקה, עד ${Metronome.MINUTES} דקות. \"עצור\" עוצר.", "$beats a minute, for up to ${Metronome.MINUTES} minutes. \"Stop\" stops it.")
         },
-        action("metronome_stop", "עצירת המטרונום", "Stops the metronome") { if (metronome.stop()) done("עצרתי.", "Stopped.") else done("המטרונום לא פועל.", "The metronome is not on.") },
+        action(
+            "interval_start", "טיימר אימון", "Beeps through a training with work and rest, such as 30 seconds on and 10 off for 8 rounds",
+            number("work", "שניות עבודה", "Seconds of work"), number("rest", "שניות מנוחה", "Seconds of rest"), number("rounds", "סיבובים", "How many rounds. 8 when left out", required = false),
+        ) {
+            val plan = Intervals(it.number("work").toInt(), it.number("rest").toInt(), (it.numberOrNull("rounds") ?: 8.0).toInt())
+            if (plan.work < 5 || plan.rest < 3 || plan.rounds !in 1..60) return@action failed("צריך לפחות 5 שניות עבודה, 3 שניות מנוחה, ועד 60 סיבובים.", "It needs at least 5 seconds of work, 3 of rest, and up to 60 rounds.")
+            if (plan.seconds > Intervals.MOST) return@action failed("אימון יכול להיות עד שעה.", "A training can be up to an hour.")
+            if (!metronome.train(plan)) return@action failed("הטלפון לא נתן לי להשמיע צליל.", "The phone did not let me play a sound.")
+            done("${plan.rounds} סיבובים: ${plan.work} שניות עבודה, ${plan.rest} מנוחה. מתחילים בעוד ${Intervals.LEAD} שניות. כדאי להשאיר אותי על המסך.", "${plan.rounds} rounds: ${plan.work} seconds of work, ${plan.rest} of rest. Starting in ${Intervals.LEAD} seconds. Keep me on the screen.")
+        },
+        action("metronome_stop", "עצירת המטרונום", "Stops the metronome or the training timer") { if (metronome.stop()) done("עצרתי.", "Stopped.") else done("המטרונום וטיימר האימון לא פועלים.", "The metronome and the training timer are not on.") },
         action("letter_next", "האות הבאה", "The letter after or before a letter in the alphabet", text("letter", "אות", "One letter"), flag("before", "לפני", "true for the letter before it", required = false)) {
             val letter = letter(it.text("letter")); val row = ROWS.firstOrNull { row -> letter != null && letter in row }
             val place = row?.indexOf(letter!!) ?: return@action ActionResult.NotUnderstood(LocalizedText("לא הבנתי איזו אות.", "I did not understand which letter."))

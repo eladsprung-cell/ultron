@@ -1861,3 +1861,35 @@ en (do not disturb|dont disturb me|no interruptions)
 he {from:name} (שלח|שלחה|כתב|כתבה) לי (הודעה|משהו)
 he [האם] {from:name} (ענה|ענתה) לי
 en (did|has) {from:name} (answer|answered|reply|replied|text|texted) [me|to me] [back]
+
+[interval_start]
+en [start|set] [a|an] (workout|interval|training|hiit|exercise) timer [with|of|for] {work:duration} (on|work|of work) [and] {rest:duration} (off|rest|of rest) [for] {rounds:number} (rounds|times|sets)
+en [start|set] [a|an] (workout|interval|training|hiit|exercise) timer [with|of|for] {work:duration} (on|work|of work) [and] {rest:duration} (off|rest|of rest)
+en {work:duration} (on|work|of work) [and] {rest:duration} (off|rest|of rest) [for] {rounds:number} (rounds|times|sets)
+en [start|set] [a|an] (workout|interval|training|hiit|exercise) timer {work:number} {rest:number}
+he [תפעיל|תפעילי|שים|שימי|תשים|תשימי] [לי] טיימר (אימון|אימונים|אינטרוולים|הפוגות) [של] {work:duration} (עבודה|אימון|מאמץ) [ו]{rest:duration} מנוחה {rounds:number} (סיבובים|פעמים|סטים)
+he [תפעיל|תפעילי|שים|שימי|תשים|תשימי] [לי] טיימר (אימון|אימונים|אינטרוולים|הפוגות) [של] {work:duration} (עבודה|אימון|מאמץ) [ו]{rest:duration} מנוחה
+he {work:duration} (עבודה|אימון|מאמץ) [ו]{rest:duration} מנוחה {rounds:number} (סיבובים|פעמים|סטים)
+-> work=30, rest=10, rounds=8
+en [start|set] [a|an] (workout|interval|hiit) timer
+he [תפעיל|תפעילי|שים|שימי|תשים|תשימי] [לי] טיימר (אימון|אימונים|אינטרוולים|הפוגות)
+-> work=20, rest=10, rounds=8
+en [start|do|lets do] [a] tabata [timer|workout]
+he [תפעיל|תפעילי|שים|שימי|תשים|תשימי|נעשה] [לי] [טיימר|אימון] טבטה
+
+[metronome_stop]
+en stop the (workout|training|interval|tabata) [timer]
+en (end|stop) (my|the) workout
+he (תעצור|תעצרי|עצור|עצרי|תפסיק|תפסיקי) את (האימון|הטבטה|טיימר האימון)
+
+[count_aloud]
+-> down=true
+he ספירה לאחור מ{number:number}
+
+[tip_amount]
+->
+en [a] {percent:number} (percent|%) tip (on|for) {amount:number} [shekels|dollars|euros]
+
+[time_from_now]
+->
+he בעוד {seconds:duration} (מה תהיה השעה|איזו שעה תהיה|מה השעה תהיה)

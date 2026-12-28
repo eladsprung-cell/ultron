@@ -407,9 +407,11 @@ class FakeVoicePrints(override var ready: Boolean = true) : app.ultron.assistant
 }
 
 class FakeMetronome : app.ultron.assistant.core.phone.Metronome {
+    var plan: app.ultron.assistant.core.phone.Intervals? = null
+    override fun train(plan: app.ultron.assistant.core.phone.Intervals): Boolean { this.plan = plan; return true }
     var beats: Int? = null
     override fun start(beats: Int): Boolean { this.beats = beats; return true }
-    override fun stop() = (beats != null).also { beats = null }
+    override fun stop() = (beats != null || plan != null).also { beats = null; plan = null }
 }
 
 class FakeEarbuds(var name: String? = null) : app.ultron.assistant.core.phone.Earbuds {
