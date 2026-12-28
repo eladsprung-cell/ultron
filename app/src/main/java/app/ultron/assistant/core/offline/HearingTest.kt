@@ -44,17 +44,34 @@ internal fun wrongWords(right: String, heard: String): Int {
     return row.last()
 }
 
-data class Heard(val sentence: String, val android: String?, val ultron: String?)
+/** [androidRight] and [ultronRight]: the words that were heard give the same command as the sentence. Null for a sentence that is no command. */
+data class Heard(val sentence: String, val android: String?, val ultron: String?, val androidRight: Boolean? = null, val ultronRight: Boolean? = null)
 
 /** Percent of wrong words for each. Null when a recognizer gave nothing at all, so there is nothing to compare. */
-data class Comparison(val count: Int, val android: Int?, val ultron: Int?) {
+data class Comparison(val count: Int, val android: Int?, val ultron: Int?, val commands: Int = 0, val androidRight: Int? = null, val ultronRight: Int? = null) {
     companion object {
+        /** The numbers for the report. */
+        fun reading(results: List<Heard>): app.ultron.assistant.core.Accuracy.Reading {
+            val all = of(results)
+            fun wrong(pick: (Heard) -> String?) = results.sumOf { wrongWords(it.sentence, pick(it).orEmpty()) }
+            return app.ultron.assistant.core.Accuracy.Reading(results.size, results.sumOf { tokenize(it.sentence).size }, all.commands, all.android?.let { _ -> wrong { it.android } }, all.androidRight, all.ultron?.let { _ -> wrong { it.ultron } }, all.ultronRight)
+        }
+
         fun of(results: List<Heard>): Comparison {
             val words = results.sumOf { tokenize(it.sentence).size }.coerceAtLeast(1)
             fun score(pick: (Heard) -> String?) = if (results.all { pick(it).isNullOrBlank() }) null else results.sumOf { wrongWords(it.sentence, pick(it).orEmpty()) } * 100 / words
-            return Comparison(results.size, score { it.android }, score { it.ultron })
+            val commands = results.count { it.androidRight != null }
+            return Comparison(results.size, score { it.android }, score { it.ultron }, commands, results.count { it.androidRight == true }.takeIf { commands > 0 && results.any { one -> !one.android.isNullOrBlank() } }, results.count { it.ultronRight == true }.takeIf { commands > 0 && results.any { one -> !one.ultron.isNullOrBlank() } })
         }
     }
+}
+
+/** Would the heard words have done the same thing? The times are read at the same moment, so they can be compared. */
+internal fun app.ultron.assistant.core.command.CommandEngine.judged(heard: Heard, now: java.time.LocalDateTime = java.time.LocalDateTime.now()): Heard {
+    val wanted = parse(heard.sentence, now).map { it.id to it.arguments }
+    if (wanted.isEmpty()) return heard
+    fun right(text: String?) = !text.isNullOrBlank() && parse(text, now).map { it.id to it.arguments } == wanted
+    return heard.copy(androidRight = right(heard.android), ultronRight = right(heard.ultron))
 }
 
 /** Records one sentence and gives exactly the same sound to both recognizers. The sound is never saved. */

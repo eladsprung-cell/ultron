@@ -104,6 +104,10 @@ internal object Common {
         Rule("""what day (?:of the week )?(?:was|is|will be) (?:it on )?((?:january|february|march|april|may|june|july|august|september|october|november|december) \d.*)""", "what day of the week is $1", setOf("weekday_of")),
         // A time that has no hour: what to do is kept, and Ultron asks when.
         Rule("""(?:please )?remind me (?:after|before|when|at|during|on my|in my) (?!an?\b|noon|midnight|\d)(?:.{2,30}?) (to (?!me\b).+)""", "remind me $1", setOf("reminder_set")),
+        Rule("""(?:turn |switch )?(?:my |the )?(bluetooth|wi-?fi|hotspot|location|gps) (on|off)""", "turn $2 $1", setOf("open_connection", "phone_switch"), setOf("home_power", "open_app")),
+        Rule("""(?:the )?((?:kitchen|bedroom|living ?room|bathroom|hall(?:way)?|kids'? room|dining room|office|balcony|porch|garage) (?:lights?|lamp|fan|ac|air conditioner|heater)) (on|off)""", "turn $2 the $1", setOf("home_power"), setOf("open_app")),
+        Rule("""(?:מה (?:המצב של|מצב) הסוללה|כמה סוללה יש)[, ]+.{3,40}""", "מה מצב הסוללה", setOf("battery_status"), setOf("home_status")),
+        Rule("""ה?מסך (?:הזה )?(?:חשוך|כהה) (?:מדי|מידי|לי)?[, ]*(?:אני )?(?:לא|בקושי) (?:רואה|רואים)(?: כלום| טוב)?""", "תגביר את הבהירות", setOf("brightness_up"), setOf("brightness_up", "flashlight_on")),
         // Around what is meant: "what's going on with the weather", "enough with the music", "check if I have messages".
         Rule("""(?:מה (?:הולך|קורה|המצב) עם|תבדוק(?:י)?(?: לי)? את|תראה לי את|מה עם) מזג ה?אוויר(.*)""", "מה מזג האוויר$1", setOf("weather")),
         Rule("""(?:check|look up|what[’']?s (?:going on|up) with|how about) the weather(.*)""", "what's the weather$1", setOf("weather")),

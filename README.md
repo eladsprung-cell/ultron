@@ -1,11 +1,12 @@
 # U.L.T.R.O.N 1
 
-Bilingual Hebrew + English voice assistant for Android. Private code repository.
+Bilingual Hebrew + English voice assistant for Android.
 
 - [docs/SPEC.md](docs/SPEC.md): the original full spec
 - [docs/PROMPTS.md](docs/PROMPTS.md): the build, in 13 stages (0 to 12)
 - [docs/PROMPTS_V2.md](docs/PROMPTS_V2.md): version 2, in 8 more stages (13 to 20)
 - [docs/PROGRESS.md](docs/PROGRESS.md): what works, what is limited and what is not built yet
+- [docs/ACCURACY.md](docs/ACCURACY.md): how accurate Ultron is, with every measured number
 - [docs/RELEASE_SETUP.md](docs/RELEASE_SETUP.md): one-time setup of the signing key and releases
 
 ## Start

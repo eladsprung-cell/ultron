@@ -573,7 +573,7 @@
     <string name="offline_hear_auto">אוטומטי: הזיהוי של הטלפון, ובלי אינטרנט הזיהוי של אולטרון</string>
     <string name="offline_hear_android">תמיד הזיהוי של הטלפון</string>
     <string name="offline_hear_ultron">תמיד הזיהוי של אולטרון. הקול לא יוצא מהטלפון</string>
-    <string name="offline_test">השוואה בין שני הזיהויים</string>
+    <string name="offline_test">כמה טוב אני שומע</string>
     <string name="offline_test_how">צריך לקרוא כל משפט בקול. שני הזיהויים שומעים בדיוק את אותה הקלטה, והיא לא נשמרת. אפשר להפסיק בכל רגע.</string>
     <string name="offline_test_number">משפט %1$d מתוך %2$d</string>
     <string name="offline_test_read">לקרוא בקול</string>
@@ -1849,4 +1849,11 @@
     <string name="privacy_watch">המילים עוברות בין השעון לטלפון דרך Google Play services, מוצפנות. מה שנאמר בשעון הופך לטקסט בשירות הדיבור של השעון, והוא עשוי לשלוח את הקול לחברה שלו. בשעון לא נשמרים שיחות, הודעות או זיכרונות.</string>
     <string name="lock_personal">הרשימות, התזכורות והיומן שלי</string>
     <string name="lock_personal_note">אקריא אותם גם כשהטלפון נעול, ואגיד איפה נמצאים ומה מצב הבית החכם. אזיז גם תזכורות, אפעיל שגרות ואתריע מתי לצאת. כל מי שליד הטלפון יכול לבקש את זה.</string>
+    <string name="accuracy_open">למדוד כמה טוב אני שומע (2 דקות)</string>
+    <string name="accuracy_report">המספרים נכנסים לדוח בדיקת הטלפון: כמה מילים היו נכונות, וכמה פקודות היו מתבצעות נכון. עשרה משפטים מספיקים. כשהאינטרנט פועל נמדדת השמיעה עם אינטרנט.</string>
+    <string name="accuracy_commands">פקודות נכונות מתוך %1$d: הטלפון %2$s, אולטרון %3$s</string>
+    <string name="accuracy_everyday">בשימוש היומיומי</string>
+    <string name="accuracy_everyday_result">הצליח: בערך %1$d%% מתוך %2$d דברים שנאמרו בקול</string>
+    <string name="accuracy_everyday_none">עוד לא נספר דבר.</string>
+    <string name="accuracy_everyday_how">בטלפון נשמרים רק מספרים, אף פעם לא המילים. כשאותו דבר נאמר שוב תוך חצי דקה, זה נחשב כישלון. זו הערכה.</string>
 </resources>

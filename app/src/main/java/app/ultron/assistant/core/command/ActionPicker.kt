@@ -40,6 +40,8 @@ class ActionPicker @Inject constructor(private val engine: CommandEngine, privat
         const val MOST = 20
         /** Answers for when nobody can be asked. The AI knows all of this itself, and each one would use up part of the free limit. */
         val KNOWN_ANYWAY = setOf("know_about", "letter_next", "price_compare", "price_total", "change_due", "savings_plan", "fuel_need", "time_sum", "season_left", "country_compare", "shape_area", "card_pick", "food_calories", "city_distance", "sleep_times", "pace_speed", "distance_time", "cooking_weight", "percent_change", "chinese_year", "friday_13", "work_days", "country_fact", "capital_of", "general_fact", "element_fact", "month_days", "leap_year", "year_day", "time_here", "age_from_year", "star_sign", "number_write", "emergency_numbers", "joke_tell", "fun_fact", "riddle_tell", "riddle_answer", "kind_word", "small_talk", "hand_game", "random_letter", "year_left", "time_from_now", "time_left", "time_between", "time_difference", "age_exact", "date_part", "average_of", "prime_check", "factorial_of", "fraction_of", "percent_is", "word_play", "opposite_of", "animal_sound", "fun_pick", "color_pick", "team_split", "country_list", "count_aloud", "alphabet_say", "vat", "number_compare", "days_since", "number_work")
-        val ALWAYS = setOf("open_app", "timer_start", "alarm_set", "reminder_set", "list_add", "list_read", "memory_remember", "memory_list", "app_task", "cannot_do", "message_send", "call_contact", "did_you_mean")
+        val ALWAYS = setOf("open_app", "timer_start", "alarm_set", "reminder_set", "list_add", "list_read", "memory_remember", "memory_list", "app_task", "cannot_do", "message_send", "call_contact", "did_you_mean",
+            // Often asked for with words that name nothing: "I am in the mood for some Queen", "this screen burns my eyes".
+            "music_search", "volume_up", "volume_down", "brightness_up", "brightness_down", "do_not_disturb")
     }
 }

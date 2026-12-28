@@ -56,6 +56,7 @@ class UltronApplication : Application() {
     private fun begin() {
         ErrorLog.start(noBackupFilesDir)
         Speed.start(this)
+        app.ultron.assistant.core.Accuracy.start(this)
         quick.get().keepFresh()
         scope.launch { commands.warm() }
         scope.launch { routines.get().arm(); leaving.get().arm() }

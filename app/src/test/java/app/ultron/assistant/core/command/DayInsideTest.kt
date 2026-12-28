@@ -88,4 +88,15 @@ class DayInsideTest {
         assertEquals("home_power_minutes", engine.parse("turn on the boiler for half an hour", now).single().id)
         assertEquals(listOf("music_play", "volume_set"), engine.parse("play some music and turn the volume up to 50", now).map { it.id })
     }
+
+    /** What the check of 2026-12-29 got wrong. */
+    @Test fun `a room and its lamp, a singer without a song, and the battery until tonight`() {
+        fun ids(said: String) = engine.parse(said, now).map { it.id }
+        assertEquals(listOf("home_power"), ids("kitchen light on"))
+        assertEquals(listOf("phone_switch"), ids("turn bluetooth off"))
+        for (said in listOf("play something by coldplay", "play some music by coldplay")) assertEquals(said, mapOf("query" to "coldplay"), engine.parse(said, now).single().arguments)
+        assertEquals("yellow", engine.parse("play yellow by coldplay", now).single().arguments["query"])
+        assertEquals(listOf("battery_status"), ids("מה המצב של הסוללה, תספיק לי עד הערב?"))
+        assertEquals(listOf("brightness_up"), ids("המסך חשוך מדי, אני לא רואה כלום"))
+    }
 }

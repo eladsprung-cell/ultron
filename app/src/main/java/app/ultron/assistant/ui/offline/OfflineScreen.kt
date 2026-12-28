@@ -40,6 +40,10 @@ import app.ultron.assistant.core.offline.megabytes
 import app.ultron.assistant.core.offline.ModelUse
 import app.ultron.assistant.core.offline.OFFLINE_MODELS
 import app.ultron.assistant.core.offline.OfflineModel
+import app.ultron.assistant.core.Accuracy
+import app.ultron.assistant.core.action.DeviceState
+import app.ultron.assistant.core.command.CommandEngine
+import app.ultron.assistant.core.offline.judged
 import app.ultron.assistant.core.offline.SpeechComparison
 import app.ultron.assistant.core.offline.TEST_SENTENCES
 import app.ultron.assistant.core.settings.HearWith
@@ -73,7 +77,9 @@ data class TestState(val language: Language = Language.HEBREW, val at: Int = 0, 
 }
 
 @HiltViewModel
-class OfflineViewModel @Inject constructor(private val models: ModelStore, private val brain: LocalBrain, private val store: SettingsStore, private val comparison: SpeechComparison, private val wake: Wake, private val hearing: PhoneHearing) : ViewModel() {
+class OfflineViewModel @Inject constructor(private val models: ModelStore, private val brain: LocalBrain, private val store: SettingsStore, private val comparison: SpeechComparison, private val wake: Wake, private val hearing: PhoneHearing,
+    private val commands: CommandEngine, private val device: DeviceState,
+) : ViewModel() {
     val state = models.state
     val memory get() = models.memory
     val settings = store.settings.stateIn(viewModelScope, SharingStarted.Eagerly, UltronSettings())
@@ -103,7 +109,9 @@ class OfflineViewModel @Inject constructor(private val models: ModelStore, priva
                 val sound = try { comparison.record() } catch (_: IllegalStateException) { emptyList() } catch (_: SecurityException) { emptyList() }
                 test.update { it.copy(recording = false, working = sound.isNotEmpty(), silent = sound.isEmpty()) }
                 if (sound.isEmpty()) return@launch
-                val heard = comparison.compare(sentence, now.language, sound)
+                val online = device.isOnline()
+                val heard = comparison.compare(sentence, now.language, sound).let { commands.think { judged(it) } }
+                Accuracy.read(now.language, online, Comparison.reading(now.results[now.language].orEmpty() + heard))
                 test.update { it.copy(at = it.at + 1, results = it.results + (now.language to it.results[now.language].orEmpty() + heard)) }
             } finally {
                 wake.testing.value = false
@@ -206,6 +214,7 @@ fun HearingTestScreen(onBack: () -> Unit, viewModel: OfflineViewModel = hiltView
     Page(R.string.offline_test, { viewModel.stop(); onBack() }) {
         Panel {
             Text(stringResource(R.string.offline_test_how))
+            Hint(stringResource(R.string.accuracy_report))
             Column(Modifier.selectableGroup()) {
                 ChoiceRow(stringResource(R.string.language_hebrew), test.language == Language.HEBREW) { viewModel.choose(Language.HEBREW) }
                 ChoiceRow(stringResource(R.string.language_english), test.language == Language.ENGLISH) { viewModel.choose(Language.ENGLISH) }
@@ -230,11 +239,17 @@ fun HearingTestScreen(onBack: () -> Unit, viewModel: OfflineViewModel = hiltView
             Panel {
                 SectionTitle(if (language == Language.HEBREW) R.string.language_hebrew else R.string.language_english)
                 Text(stringResource(R.string.offline_test_result, result.count, result.android?.let { "$it%" } ?: "-", result.ultron?.let { "$it%" } ?: "-"))
+                if (result.commands > 0) Text(stringResource(R.string.accuracy_commands, result.commands, result.androidRight?.toString() ?: "-", result.ultronRight?.toString() ?: "-"))
                 val android = result.android
                 val ultron = result.ultron
                 Text(stringResource(if (ultron == null) R.string.offline_test_no_model else if (android == null || ultron < android) R.string.offline_test_best_ultron else R.string.offline_test_best_android))
                 if (ultron != null) OutlinedButton({ viewModel.change { it.copy(hearWith = if (android == null || ultron < android) HearWith.ULTRON else HearWith.AUTO) } }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.offline_test_use)) }
             }
+        }
+        Panel {
+            SectionTitle(R.string.accuracy_everyday)
+            Text(Accuracy.everyday()?.let { stringResource(R.string.accuracy_everyday_result, it, Accuracy.total) } ?: stringResource(R.string.accuracy_everyday_none))
+            Hint(stringResource(R.string.accuracy_everyday_how))
         }
     }
 }
