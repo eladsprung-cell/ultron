@@ -197,3 +197,9 @@ compass_read | איפה הצפון | Which way is north
 level_check | השולחן ישר | Is this level
 light_level | כמה אור יש פה | How bright is it in here
 air_pressure | מה לחץ האוויר | What's the air pressure
+counter_add | תוסיף אחד למונה | Add one to the counter
+counter_read | כמה במונה | What's the counter at
+counter_reset | תאפס את המונה | Reset the counter
+metronome_start | תפעיל מטרונום על 120 | Metronome at 120
+metronome_stop | תפסיק את המטרונום | Stop the metronome
+letter_next | מה האות אחרי ל | What letter comes after M

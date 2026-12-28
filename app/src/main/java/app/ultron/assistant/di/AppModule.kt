@@ -156,6 +156,7 @@ interface ActionsModule {
     @Binds @IntoSet fun timers(group: TimerActions): ActionGroup
     @Binds @IntoSet fun alarms(group: AlarmActions): ActionGroup
     @Binds @IntoSet fun reminders(group: ReminderActions): ActionGroup
+    @Binds @IntoSet fun counts(group: app.ultron.assistant.actions.CountActions): ActionGroup
     @Binds @IntoSet fun stopwatch(group: StopwatchActions): ActionGroup
     @Binds @IntoSet fun lists(group: ListActions): ActionGroup
     @Binds @IntoSet fun wake(group: WakeActions): ActionGroup
@@ -289,6 +290,7 @@ interface ServicesModule {
     @Binds fun addressFinder(impl: app.ultron.assistant.core.transit.AndroidAddressFinder): app.ultron.assistant.core.transit.AddressFinder
     @Binds fun liveBuses(impl: app.ultron.assistant.core.transit.StrideBuses): app.ultron.assistant.core.transit.LiveBuses
     @Binds fun alertBox(impl: AndroidAlertBox): AlertBox
+    @Binds fun metronome(impl: app.ultron.assistant.core.phone.AndroidMetronome): app.ultron.assistant.core.phone.Metronome
     @Binds fun earbuds(impl: AndroidEarbuds): Earbuds
     @Binds fun homeNet(impl: AndroidHomeNet): HomeNet
     @Binds fun placeFinder(impl: AndroidPlaceFinder): PlaceFinder
