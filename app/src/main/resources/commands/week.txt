@@ -1893,3 +1893,34 @@ en [a] {percent:number} (percent|%) tip (on|for) {amount:number} [shekels|dollar
 [time_from_now]
 ->
 he בעוד {seconds:duration} (מה תהיה השעה|איזו שעה תהיה|מה השעה תהיה)
+
+[small_talk]
+-> what=luck
+en wish me [good] luck
+en (i have|ive got) (a|an) (test|exam|interview|job interview) (today|tomorrow|soon)
+he (תאחל|תאחלי) לי (בהצלחה|הצלחה)
+he יש לי (מבחן|בחינה|ראיון|ראיון עבודה|מתכונת|בגרות) (היום|מחר|עוד מעט)
+-> what=cold
+en (im|i am) (cold|freezing|so cold)
+he קר (לי|לנו) [מאוד|נורא]
+-> what=hot
+en (im|i am) (hot|so hot|boiling|melting)
+he חם (לי|לנו) [מאוד|נורא]
+-> what=chat
+en (lets|can we) (talk|chat)
+en i want to (talk|chat)
+en talk (to|with) me
+he (בוא|בואי) נדבר [קצת]
+he (דבר|דברי|תדבר|תדברי) איתי
+he בא לי לדבר
+-> what=friend
+en (are you|will you be) my friend
+en do you like me
+he [האם] (אתה|את) (חבר|חברה) שלי
+he [האם] (אתה|את) (מחבב|אוהב) אותי
+-> what=not_funny
+en (thats|that was|it was) (not funny|a bad joke|lame)
+he (זה|זאת) (לא מצחיק|לא היה מצחיק|בדיחה גרועה|היתה בדיחה גרועה|הייתה בדיחה גרועה)
+-> what=internet
+en do you (need|use) [the] internet
+he [האם] (אתה|את) (צריך|צריכה) אינטרנט

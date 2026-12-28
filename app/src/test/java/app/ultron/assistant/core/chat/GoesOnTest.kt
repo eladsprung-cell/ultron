@@ -5,6 +5,7 @@ import app.ultron.assistant.core.command.CommandEngine
 import app.ultron.assistant.core.handy.Sums
 import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -44,5 +45,12 @@ class GoesOnTest {
         for ((said, result) in mapOf("times 2" to 16.0, "and minus 1" to 7.0, "חלקי 4" to 2.0, "כפול 10" to 80.0))
             assertEquals(said, result, Sums.value(GoesOn.first(said, last)!!.single().arguments["expression"].toString())!!, 0.0001)
         assertEquals(null, GoesOn.first("times 2", ActionCall("weather", emptyMap())))
+    }
+
+    @Test fun `another one, after something that is new every time`() {
+        for (said in listOf("another one", "עוד אחת", "one more", "haha, another one", "תספר לי עוד אחת")) assertEquals(said, "joke_tell", GoesOn.first(said, ActionCall("joke_tell", emptyMap()))?.single()?.id)
+        assertEquals("compliment", GoesOn.first("again", ActionCall("kind_word", mapOf("what" to "compliment")))?.single()?.arguments?.get("what"))
+        for (id in listOf("message_send", "call_contact", "list_add", "alarm_set")) assertNull(id, GoesOn.first("another one", ActionCall(id, emptyMap())))
+        assertNull(GoesOn.first("another one", null)); assertNull(GoesOn.first("another one bites the dust", ActionCall("joke_tell", emptyMap())))
     }
 }

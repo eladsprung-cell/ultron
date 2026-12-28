@@ -472,4 +472,5 @@ Line by line: `docs/V2_CHECK.md`. Version 2.0.0 waits for the user's phone repor
 | Twenty-ninth round (1.6.33) | working, not tested on a phone | Hebrew and English mixed in one command (`Mixed.kt`), "we ran out of milk", free space, settings of one app. |
 | Thirtieth round (1.6.34) | working, not tested on a phone | "Five more minutes" snoozed for ten and is now five. WhatsApp after the name, "אל תפריע" alone, "did Mom answer me". |
 | Thirty-first round (1.6.35) | limited, not tested on a phone | A training timer (`Intervals`): beeps for work and rest, ticks before each change, tabata. It is one long sound, so it keeps the time. Limited: Android may silence it when Ultron is not on the screen. |
+| Thirty-second round (1.6.36) | working, not tested on a phone | "Another one" after a joke, a riddle, a fact or a coin. More small talk without internet: luck, cold, hot, a chat, what needs internet. |
 | Alerts notice a meeting that was just added | working | Before, up to an hour late. With all alerts off the phone is no longer woken for them |
