@@ -209,6 +209,7 @@ class ActionsTest {
         now = 60_000
         assertEquals("pasta: 9 minutes left. 6 minutes left.", timers.run("timer_status").english())
         val reminders = registry(ReminderActions(scheduler))
+        assertTrue("What should I remind you of" in reminders.run("reminder_set").english())
         assertTrue("No alarm" in reminders.run("alarm_left").english())
         assertTrue("could not find" in reminders.run("time_shift", mapOf("kind" to "reminder", "seconds" to 60.0)).english())
         val first = scheduler.localNow().plusHours(5)

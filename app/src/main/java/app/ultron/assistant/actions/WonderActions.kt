@@ -45,6 +45,13 @@ class WonderActions @Inject constructor(private val now: Now, private val treats
             val then = moment().plusSeconds(seconds); val days = ChronoUnit.DAYS.between(moment().toLocalDate(), then.toLocalDate())
             done("השעה תהיה ${Say.time(then)}" + when (days) { 0L -> "."; 1L -> ", מחר."; else -> ", ${Say.date(then.toLocalDate()).hebrew}." }, "It will be ${Say.time(then)}" + when (days) { 0L -> "."; 1L -> ", tomorrow."; else -> ", ${Say.date(then.toLocalDate()).english}." })
         },
+        action("time_sum", "שעה ועוד זמן", "The time some hours or minutes before or after another time", text("time", "שעה", "The time to start from"), number("seconds", "שניות", "How much time"), flag("before", "לפני", "True for before it", required = false)) {
+            val from = saidTime(it.text("time"), moment())?.time ?: return@action unclearTime
+            val seconds = it.number("seconds").toLong(); if (seconds !in 1..86_400L) return@action failed("אני מחשב עד 24 שעות.", "I work out up to 24 hours.")
+            val before = it.values["before"] == true; val then = if (before) from.minusSeconds(seconds) else from.plusSeconds(seconds)
+            val day = ChronoUnit.DAYS.between(from.toLocalDate(), then.toLocalDate())
+            done("${Say.time(then)}${if (day > 0) ", ביום שאחרי" else if (day < 0) ", ביום שלפני" else ""}.", "${Say.time(then)}${if (day > 0) ", the day after" else if (day < 0) ", the day before" else ""}.")
+        },
         action("time_left", "כמה זמן עד", "How much time is left until a time or a date", text("date", "עד מתי", "A time or a date"), text("unit", "יחידה: days, weeks, hours, minutes", "days, weeks, hours or minutes", required = false)) {
             val then = saidTime(it.text("date"), moment()) ?: return@action unclearTime
             val target = if (then.onlyDay) then.time.toLocalDate().atStartOfDay() else then.time
@@ -100,10 +107,11 @@ class WonderActions @Inject constructor(private val now: Now, private val treats
             val (big, small) = maxOf(first, second) to minOf(first, second)
             if (big == small) done("הם שווים.", "They are equal.") else done("${Sums.show(big)} גדול מ-${Sums.show(small)}.", "${Sums.show(big)} is bigger than ${Sums.show(small)}.")
         },
-        action("number_work", "עיגול, גדול וקטן, מחלק משותף ועוד", "Rounds a number, finds the highest or lowest of some numbers, their greatest common divisor or least common multiple, a sine, cosine, tangent or logarithm, a decimal as a fraction, or reads a Roman numeral",
-            text("what", "מה", "One of: round, highest, lowest, gcd, lcm, sin, cos, tan, log, fraction, roman"), text("numbers", "מספרים", "The numbers, with spaces or commas, or the Roman numeral", required = false), number("number", "מספר", "The number, when there is only one", required = false)) {
+        action("number_work", "עיגול, גדול וקטן, מחלק משותף ועוד", "Rounds a number, finds the highest or lowest of some numbers, their greatest common divisor or least common multiple, a sine, cosine, tangent or logarithm, a decimal as a fraction, the remainder of a division, all factors, whether it is a perfect square, or reads a Roman numeral",
+            text("what", "מה", "One of: round, highest, lowest, gcd, lcm, sin, cos, tan, log, fraction, remainder, factors, square, roman"), text("numbers", "מספרים", "The numbers, with spaces or commas, or the Roman numeral", required = false), number("number", "מספר", "The number, when there is only one", required = false)) {
             val unclear = ActionResult.NotUnderstood(LocalizedText("לא הבנתי את המספרים.", "I did not understand the numbers."))
             val said = it.textOrNull("numbers").orEmpty().trim().trimEnd('?', '.')
+                .let { said -> if (it.text("what") == "remainder") said.replace(Regex("(?:divided by|by|חלקי|מחולק ב-?|/)"), " ") else said }
             if (it.text("what") == "roman") return@action WrittenNumbers.fromRoman(said)?.let { value -> done("$said = $value", "$said = $value") } ?: unclear
             val all = it.numberOrNull("number")?.let(::listOf) ?: if (said.isEmpty()) return@action unclear else numbers(said.replace(BETWEEN, " ")).ifEmpty { return@action unclear }
             val one = all[0]
@@ -124,6 +132,18 @@ class WonderActions @Inject constructor(private val now: Now, private val treats
                 "cos" -> shown(neat(kotlin.math.cos(Math.toRadians(one))))
                 "tan" -> if ((one - 90) % 180 == 0.0) failed("לטנגנס של הזווית הזו אין ערך.", "The tangent of that angle has no value.") else shown(neat(kotlin.math.tan(Math.toRadians(one))))
                 "log" -> if (one <= 0) failed("יש לוגריתם רק למספרים גדולים מאפס.", "Only numbers above zero have a logarithm.") else shown(neat(kotlin.math.log10(one)))
+                "remainder" -> {
+                    val whole = all.map { value -> whole(value) ?: return@action unclear }; if (whole.size != 2 || whole[1] == 0L) return@action unclear
+                    (whole[0] % whole[1]).let { rest -> done("${whole[0] / whole[1]}, ונשאר $rest.", "${whole[0] / whole[1]}, with $rest left over.") }
+                }
+                "factors" -> {
+                    val value = whole(one)?.takeIf { v -> v in 1..1_000_000L } ?: return@action failed("אני מפרק מספרים שלמים עד מיליון.", "I take apart whole numbers up to a million.")
+                    (1..value).filter { v -> value % v == 0L }.joinToString(", ").let { said -> done("המחלקים של $value: $said.", "The factors of $value: $said.") }
+                }
+                "square" -> {
+                    val value = whole(one)?.takeIf { v -> v in 0..1_000_000_000_000L } ?: return@action unclear; val root = Math.round(kotlin.math.sqrt(value.toDouble()))
+                    if (root * root == value) done("כן, $root כפול $root.", "Yes, $root times $root.") else done("לא. השורש הוא בערך ${Sums.show(Math.round(kotlin.math.sqrt(value.toDouble()) * 100) / 100.0)}.", "No. The root is about ${Sums.show(Math.round(kotlin.math.sqrt(value.toDouble()) * 100) / 100.0)}.")
+                }
                 "fraction" -> {
                     val exact = BigDecimal(one.toString()).stripTrailingZeros()
                     if (exact.scale() !in 1..6) return@action unclear

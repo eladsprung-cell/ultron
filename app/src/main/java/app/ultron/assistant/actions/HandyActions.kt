@@ -54,6 +54,31 @@ class MathActions @Inject constructor() : ActionGroup {
             val price = it.number("price"); val off = price * it.number("percent") / 100
             done("${money(price - off)} אחרי ההנחה. חוסכים ${money(off)}.", "${money(price - off)} after the discount. You save ${money(off)}.")
         },
+        action("price_compare", "מה יותר זול", "Which of two offers costs less for each one, such as 3 for 20 or 5 for 30", number("count1", "כמות ראשונה", "How many in the first offer"), number("price1", "מחיר ראשון", "Its price"), number("count2", "כמות שנייה", "How many in the second offer"), number("price2", "מחיר שני", "Its price")) {
+            val counts = listOf(it.number("count1"), it.number("count2")); val prices = listOf(it.number("price1"), it.number("price2"))
+            if ((counts + prices).any { one -> one <= 0 }) return@action failed("אני צריך כמויות ומחירים גדולים מאפס.", "I need amounts and prices above zero.")
+            val each = counts.zip(prices) { count, price -> price / count }; val best = if (each[0] <= each[1]) 0 else 1
+            fun offer(i: Int, word: String) = "${Sums.show(counts[i])} $word${Sums.show(prices[i])}"
+            if (Math.abs(each[0] - each[1]) < 1e-9) return@action done("זה אותו מחיר: ${money(each[0])} לאחד.", "The price is the same: ${money(each[0])} each.")
+            done("${offer(best, "ב-")} יותר זול: ${money(each[best])} לאחד, לעומת ${money(each[1 - best])}.", "${offer(best, "for ")} is cheaper: ${money(each[best])} each, against ${money(each[1 - best])}.")
+        },
+        action("price_total", "מחיר של כמה יחידות", "The price of several of the same thing", number("count", "כמות", "How many"), number("price", "מחיר", "The price of one")) {
+            money(it.number("count") * it.number("price")).let { all -> done("ביחד $all.", "$all in all.") }
+        },
+        action("change_due", "כמה עודף מגיע", "The change after paying", number("paid", "כמה שילמו", "What was paid"), number("price", "מחיר", "The price")) {
+            val change = it.number("paid") - it.number("price")
+            when { change > 0 -> done("העודף הוא ${money(change)}.", "The change is ${money(change)}."); change == 0.0 -> done("אין עודף, זה בדיוק.", "No change, it is exact."); else -> done("חסרים ${money(-change)}.", "${money(-change)} is missing.") }
+        },
+        action("savings_plan", "כמה כסף יצטבר", "How much money adds up when the same amount is saved every month, without interest", number("amount", "סכום לחודש", "Saved every month"), number("months", "חודשים", "How many months", required = false), number("years", "שנים", "How many years", required = false)) {
+            val months = ((it.values["months"] as? Number)?.toDouble() ?: 0.0) + ((it.values["years"] as? Number)?.toDouble() ?: 0.0) * 12
+            if (months <= 0) return@action failed("לכמה חודשים או שנים?", "For how many months or years?")
+            money(it.number("amount") * months).let { all -> done("יצטברו $all, בלי ריבית.", "It adds up to $all, without interest.") }
+        },
+        action("fuel_need", "כמה דלק צריך", "How much fuel a drive takes, and what it costs", number("km", "קילומטרים", "How far"), number("per_liter", "קילומטרים לליטר", "How far the car goes on one liter"), number("price", "מחיר לליטר", "The price of a liter", required = false)) {
+            val each = it.number("per_liter"); if (each <= 0) return@action failed("כמה קילומטרים הרכב עושה בליטר?", "How far does the car go on a liter?")
+            val liters = it.number("km") / each; val cost = (it.values["price"] as? Number)?.toDouble()?.let { price -> money(price * liters) }; val said = Sums.show(Math.round(liters * 10) / 10.0)
+            if (cost == null) done("בערך $said ליטר.", "About $said liters.") else done("בערך $said ליטר, שהם $cost.", "About $said liters, which cost $cost.")
+        },
         action("bill_split", "חלוקת חשבון", "Splits a bill between people, with a tip if wanted", number("amount", "סכום", "The bill"), number("people", "כמה אנשים", "How many people"), number("tip", "אחוז טיפ", "Tip in percent", required = false)) {
             val people = it.number("people"); if (people < 1) return@action failed("בין כמה אנשים?", "Between how many people?")
             val tip = it.numberOrNull("tip") ?: 0.0; val all = it.number("amount") * (1 + tip / 100)
