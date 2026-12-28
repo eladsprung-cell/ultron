@@ -5,6 +5,9 @@ import android.hardware.camera2.CameraAccessException
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.os.PowerManager
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -20,7 +23,7 @@ class Torch @Inject constructor(@ApplicationContext context: Context) {
 
     init {
         cameras.registerTorchCallback(context.mainExecutor, object : CameraManager.TorchCallback() {
-            override fun onTorchModeChanged(cameraId: String, enabled: Boolean) { if (cameraId == camera()) isOn = enabled }
+            override fun onTorchModeChanged(cameraId: String, enabled: Boolean) { if (cameraId == camera()) { isOn = enabled; if (!enabled) forget() } }
         })
     }
 
@@ -35,7 +38,20 @@ class Torch @Inject constructor(@ApplicationContext context: Context) {
     }
 
     /** False when there is no flash, or another app is using the camera. */
-    fun set(on: Boolean): Boolean = attempt { cameras.setTorchMode(it, on) }
+    fun set(on: Boolean): Boolean { forget(); return attempt { cameras.setTorchMode(it, on) } }
+
+    private val main = Handler(Looper.getMainLooper())
+    private val awake = context.getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ultron:torch").apply { setReferenceCounted(false) }
+    private val off = Runnable { set(false) }
+    private fun forget() { main.removeCallbacks(off); if (awake.isHeld) awake.release() }
+
+    /** On for a while. The phone stays awake for it, or the light would go on burning with the screen off. When Ultron is closed, Android turns the light off. */
+    fun setFor(seconds: Int): Boolean {
+        if (!set(true)) return false
+        awake.acquire(seconds * 1_000L + 5_000)
+        main.postDelayed(off, seconds * 1_000L)
+        return true
+    }
 
     /** Null when this phone cannot change the strength. */
     fun setLevel(percent: Int): Boolean? {

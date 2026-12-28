@@ -9,12 +9,22 @@ import java.time.LocalDateTime
  */
 internal object DayInside {
     private const val DAY = """מחרתיים|מחר|היום|הערב|ב?יום (?:ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת)(?: הבא| הקרוב)?|בשבת(?: הבאה| הקרובה)?"""
+    private const val EN_DAY = """tomorrow|today|tonight|(?:on )?(?:sun|mon|tues|wednes|thurs|fri|satur)day"""
     private const val HAVE = """יש (?:לי|לנו)|(?:אני )?(?:צריך|צריכה|חייב|חייבת)"""
     private val HE = Regex("""^(.*?(?:תזכיר|תזכירי|הזכר|הזכירי|תזכורת)(?: לי| לנו)?) (?:על זה )?ש(?:($DAY) )?($HAVE)(?: ($DAY))? (.+)$""")
-    private val EN_DAY = """tomorrow|today|tonight|(?:on )?(?:sun|mon|tues|wednes|thurs|fri|satur)day"""
     private val EN = Regex("""^(.*?\bremind me) (?:that )?(?:($EN_DAY) )?(i have|i[’']ve got|i need to|i have to)( .+)$""", RegexOption.IGNORE_CASE)
     /** "Remind me to buy tomorrow milk", "a reminder about tomorrow at eight that ...". */
     private val TO_DO = Regex("""^((?:תזכיר|תזכירי|הזכר|הזכירי)(?: לי| לנו)?) (ל\p{L}{2,}) ($DAY)(?: (ב(?:שעה )?-?(?!ית)\S+(?: (?:ו(?:חצי|רבע|עשרה|עשרים)|בבוקר|בערב|בצהריים|בלילה))*))? (.+)$""")
+    /** "Remind me tomorrow to call Mom at five" is about five, and not about nine with "at five" in the text. */
+    private val DAY_FIRST = Regex("""^((?:.* )?remind me|(?:תזכיר|תזכירי|הזכר|הזכירי)(?: לי| לנו)?) ($DAY|$EN_DAY) (to .+?|ל\p{L}{2,}(?: .+?)?) ((?:at |ב-?(?:שעה )?)\S+(?: (?:ו(?:חצי|רבע|עשרה|עשרים)|בבוקר|בערב|בצהריים|בלילה|[ap]\.?m\.?|thirty))*)$""", RegexOption.IGNORE_CASE)
+    private const val REMIND = """(?:.* )?remind me|(?:תזכיר|תזכירי|הזכר|הזכירי)(?: לי| לנו)?"""
+    /** "Ten minutes before five to leave": five is an hour and no event. */
+    private val BEFORE_HOUR = Regex("""^($REMIND) (.+?) (?:לפני|before) ((?:\S+ ){1,3}?)(ל\p{L}{2,}.*|to .+)$""", RegexOption.IGNORE_CASE)
+    private val WEEK_START = Regex("""^((?:תזכיר|תזכירי) לי) בתחילת ה?שבוע(?: הבא| הקרוב)? """)
+    private val WEEK_START_EN = Regex("""^(remind me) (?:at|in) the (?:beginning|start) of (?:the|next) week """, RegexOption.IGNORE_CASE)
+    private val MONTH = Regex("""^((?:תזכיר|תזכירי) לי) (?:בחודש )?(ב?(?:ינואר|פברואר|מרץ|אפריל|מאי|יוני|יולי|אוגוסט|ספטמבר|אוקטובר|נובמבר|דצמבר)) (?=ל)""")
+    private val MONTH_EN = Regex("""^(remind me) in (january|february|march|april|may|june|july|august|september|october|november|december) (?=to )""", RegexOption.IGNORE_CASE)
+    private val LUNCH = Regex("""^(remind me) (?:at|around) (?:lunch(?: ?time)?|noon time) """, RegexOption.IGNORE_CASE)
     private val ABOUT = Regex("""^(?:שים|שימי|תשים|תשימי|תוסיף|תוסיפי|תרשום|תרשמי|תיצור|תקבע|תקבעי)(?: לי)? תזכורת על (?=(?:$DAY) .*ש)""")
     private val EN_THAT = Regex("""^((?:.* )?remind me) (?=(?:i have|i[’']ve got) )""", RegexOption.IGNORE_CASE)
     private val HOUR = Regex("""^(.+?) (ב(?:שעה )?(?:-)?\S+(?: (?:ו\S+|בבוקר|בערב|בצהריים|אחר הצהריים|אחרי הצהריים|בלילה))*)$""")
@@ -23,6 +33,15 @@ internal object DayInside {
     /** The same words with the day and the hour first. The same text when the day is not in the middle. */
     fun order(text: String, now: LocalDateTime): String {
         val said = text.trim().trimEnd('.', '!').replace(ABOUT, "תזכיר לי ").replace(EN_THAT, "$1 that ")
+            .replace(WEEK_START, "$1 ביום ראשון ").replace(WEEK_START_EN, "$1 on sunday ").replace(MONTH, "$1 ב-1 $2 ").replace(MONTH_EN, "$1 on $2 1 ").replace(LUNCH, "$1 at noon ")
+        BEFORE_HOUR.matchEntire(said)?.destructured?.let { (start, long, hour, what) ->
+            val seconds = parseDuration(words(long)); val at = saidTime(hour, now)?.takeIf { !it.onlyDay }?.time
+            val time = if (seconds == null || at == null) null else at.minusSeconds(seconds).takeIf { it > now && it.toLocalDate() == at.toLocalDate() }
+            if (time != null && time.toLocalDate() <= now.toLocalDate().plusDays(1)) {
+                val clock = "%02d:%02d".format(java.util.Locale.US, time.hour, time.minute); val tomorrow = time.toLocalDate() > now.toLocalDate()
+                return if (what.startsWith("to ", true)) "$start ${if (tomorrow) "tomorrow " else ""}at $clock $what" else "$start ${if (tomorrow) "מחר " else ""}ב-$clock $what"
+            }
+        }
         TO_DO.matchEntire(said)?.destructured?.let { (start, verb, day, hour, what) ->
             val at = hour.takeIf { it.isNotEmpty() && parseTime(words("$day $it"), now) != null }
             val rest = if (at == null && hour.isNotEmpty()) "$hour $what" else what
@@ -30,6 +49,7 @@ internal object DayInside {
             // "To buy tomorrow at five": the end is the hour, and the words are only the verb.
             if (at != null || parseTime(words("$day $rest"), now) == null) return "$start ${if (day.startsWith("יום")) "ב" else ""}$day${at?.let { " $it" }.orEmpty()} $verb $rest"
         }
+        DAY_FIRST.matchEntire(said)?.destructured?.let { (start, day, what, hour) -> if (saidTime("$day $hour", now)?.onlyDay == false && saidTime(day, now)?.onlyDay == true) return "$start $day $hour $what" }
         (HE.matchEntire(said) ?: EN.matchEntire(said)?.takeIf { it.groups[2] != null })?.let { found ->
             // Five parts in Hebrew: the start, the day before, "I have", the day after, and what it is. English has no day after.
             val hebrew = found.groups.size == 6

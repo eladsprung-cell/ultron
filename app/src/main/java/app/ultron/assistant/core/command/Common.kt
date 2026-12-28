@@ -95,6 +95,15 @@ internal object Common {
         Rule("""(?:כמה זה|מה זה|תחשב|תחשבי)?\s*(\d+(?:\.\d+)?) ?(?:%|אחוז|אחוזים) (?:של )?טיפ (?:על|מ-?|מתוך) ?(\d[\d.,]*)(?: שקל(?:ים)?| ש"?ח| ₪)?""", "כמה זה $1 אחוז מ-$2", setOf("percent_of")),
         Rule("""(?:how much is|what[’']?s|calculate)?\s*(?:a |an )?(\d+(?:\.\d+)?) ?(?:%|percent) tip (?:on|for|of) \$?(\d[\d.,]*)(?: dollars| shekels)?""", "what is $1 percent of $2", setOf("percent_of")),
         Rule("""(?:כמה זה|כמה שווה|מה השער של|כמה עולה) ה?(דולר|יורו|אירו|לירה שטרלינג|ליש"?ט|פרנק|ין)(?: היום| עכשיו)?""", "שער ה$1", setOf("currency")),
+        Rule("""(?:please )?(?:don[’']?t let me (?:sleep|oversleep) (?:past|after|later than)|make sure i[’']?m up (?:by|at)|i (?:have to|must|need to) (?:be up|get up|wake up) (?:by|at|before)) (.+)""", "wake me at $1", setOf("alarm_set")),
+        Rule("""(?:אל תתן|אל תיתן|אל תתני|אל תיתני) לי לישון (?:אחרי|מעבר ל-?|יותר מ-?) ?(.+)""", "תעיר אותי ב$1", setOf("alarm_set")),
+        Rule("""(?:am i|is (?:my |the )?phone|is it) charging|(?:אני|הטלפון|זה) (?:ב)?טעינה|(?:הטלפון|זה) נטען""", "battery status", setOf("battery_status")),
+        Rule("""(?:open|launch|start) my camera""", "open the camera", emptySet(), setOf("open_app")),
+        Rule("""(?:say (?:that|it) again|repeat(?: that| it)?)[, ]+(?:but )?(?:slower|slowly|louder|more slowly)|(?:תגיד|תגידי|תחזור על) (?:את )?זה (?:שוב|עוד פעם) (?:לאט|יותר לאט|לאט יותר|בקול)""", "say that again", setOf("say_again")),
+        Rule("""what(?: is|[’']?s) the date (?:on |of )?((?:next |this )?(?:sun|mon|tues|wednes|thurs|fri|satur)day)""", "what day is $1", setOf("weekday_of")),
+        Rule("""what day (?:of the week )?(?:was|is|will be) (?:it on )?((?:january|february|march|april|may|june|july|august|september|october|november|december) \d.*)""", "what day of the week is $1", setOf("weekday_of")),
+        // A time that has no hour: what to do is kept, and Ultron asks when.
+        Rule("""(?:please )?remind me (?:after|before|when|at|during|on my|in my) (?!an?\b|noon|midnight|\d)(?:.{2,30}?) (to (?!me\b).+)""", "remind me $1", setOf("reminder_set")),
         // Around what is meant: "what's going on with the weather", "enough with the music", "check if I have messages".
         Rule("""(?:מה (?:הולך|קורה|המצב) עם|תבדוק(?:י)?(?: לי)? את|תראה לי את|מה עם) מזג ה?אוויר(.*)""", "מה מזג האוויר$1", setOf("weather")),
         Rule("""(?:check|look up|what[’']?s (?:going on|up) with|how about) the weather(.*)""", "what's the weather$1", setOf("weather")),

@@ -116,6 +116,8 @@ class CommandEngine @Inject constructor() {
         val time = LIGHT_FOR.matchEntire(text.trim().trimEnd('.', '!'))?.groupValues?.get(1)?.trim() ?: return null
         if (parseDuration(words(time)) == null) return null
         val off = if (time.any { it in 'א'..'ת' }) "תכבה את הפנס בעוד $time" else "turn off the flashlight in $time"
+        // The flashlight counts the time by itself.
+        if (one(text, now)?.call?.let { it.id == "flashlight_on" && "seconds" in it.arguments } == true) return null
         val later = one(off, now)?.call?.takeIf { it.id == "later_add" } ?: return null
         return listOf(ActionCall("flashlight_on", emptyMap()).also { it.said = text }, later)
     }

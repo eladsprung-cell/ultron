@@ -18,6 +18,7 @@ internal object Tidy {
     private val PLACE_AND_COLOR = Regex("""(\p{L}[\p{L} ]*) (?:ב|ל)(?:צבע )?(\p{L}+)""")
     private val WEEKEND = Regex("""סוף ה?שבוע|סופ"?ש""")
 
+    private val TORCH = Regex("""(?:the |my )?(?:flashlight|torch)|ה?פנס(?: של הטלפון)?""", RegexOption.IGNORE_CASE)
     fun fix(found: Grammar.Match, text: String = ""): Grammar.Match {
         val said = found.call.arguments
         when (found.call.id) {
@@ -33,6 +34,8 @@ internal object Tidy {
             // "מה הטמפרטורה בסלון" asks a sensor at home. No city has the name "the living room".
             "weather" -> if (ROOM.matches(said["city"].toString())) return found.with(ActionCall("home_status", mapOf("device" to if (said["city"].toString().any { it in 'א'..'ת' }) "טמפרטורה ${said["city"].toString().removePrefix("ה")}" else "${said["city"].toString().removePrefix("the ")} temperature")))
             else if (WEEKEND.matches(said["city"].toString())) return found.with(found.call.copy(arguments = said - "city" + ("day" to "שבת")))
+            // No lamp at home has the name "flashlight".
+            "home_power_minutes" -> if (TORCH.matches(said["device"].toString())) (said["minutes"] as? Number)?.let { return found.with(ActionCall("flashlight_on", mapOf("seconds" to it.toDouble() * 60))) }
             // "תצבע את האור בסלון בכחול": the room belongs to the light.
             "home_color" -> PLACE_AND_COLOR.matchEntire(said["color"].toString())?.let { return found.with(found.call.copy(arguments = said + mapOf("device" to "${said["device"]} ב${it.groupValues[1]}", "color" to it.groupValues[2]))) }
             // Every kind of appointment is read as a meeting, and keeps its own name.

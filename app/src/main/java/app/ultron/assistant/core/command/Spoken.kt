@@ -14,7 +14,9 @@ internal object Spoken {
     /** Only what can be changed without harm, and where a wrong guess is heard at once. Never the words of a message. A call and an event are asked about anyway. */
     private val CAN_CHANGE = setOf("alarm_set", "alarm_cancel", "timer_start", "timer_add", "reminder_set", "volume_set", "brightness_set", "home_temperature", "weather", "calendar_add", "call_contact", "open_app")
 
-    fun heard(text: String) = text.replace(CLOCK, "$1 $2מעורר")
+    fun heard(text: String) = text.replace(CLOCK, "$1 $2מעורר").replace(LIKE, "$1 ")
+    /** "In like ten minutes", "בעוד איזה עשר דקות". */
+    private val LIKE = Regex("""\b(in|for|at|around) (?:like|about|maybe|around|say) (?=(?:\d|a |an |half|one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|fifteen))""", RegexOption.IGNORE_CASE)
 
     /** "Wake me at seven, no, at eight": the last words are said again, and only one thing may change by that. */
     fun corrected(text: String, parse: (String) -> ActionCall?): ActionCall? {

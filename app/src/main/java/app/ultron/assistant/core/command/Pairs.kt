@@ -44,6 +44,13 @@ internal object Pairs {
         for (joint in AND.findAll(text)) {
             val before = text.substring(0, joint.range.first); val rest = text.substring(joint.range.last + 1).trim()
             val hebrew = rest.firstOrNull() in 'א'..'ת'
+            // "To call Mom at 5 and to buy milk at 6": both halves have words of their own and an hour of their own.
+            if (TO_DO.containsMatchIn(rest)) {
+                val first = one(before)?.takeIf(::whole)
+                val day = if (DAY.containsMatchIn(rest)) "" else DAY.find(before)?.value?.trim().orEmpty()
+                val second = if (first == null) null else one((if (hebrew) "תזכיר לי " else "remind me ") + rest)?.takeIf(::whole)?.let { _ -> one(listOf(if (hebrew) "תזכיר לי" else "remind me", day, rest).filter { it.isNotEmpty() }.joinToString(" "))?.takeIf(::whole) }
+                if (first != null && second != null) return listOf(first, second)
+            }
             // "ובקבוק" is no hour, and "ובשש" is.
             if (!(if (hebrew) AT_HE else AT_EN).containsMatchIn(rest)) continue
             val words = rest.split(' ')
@@ -144,6 +151,7 @@ internal object Pairs {
     private val READ_IT = Regex(""",? (?:and (?:then )?read (?:it|the list|it back)(?: to me)?|ו(?:אז )?(?:תקרא|תקראי|תקריא|תקריאי) (?:לי )?(?:אותה|את הרשימה)(?: לי)?)[.!]?$""", RegexOption.IGNORE_CASE)
     private val AND = Regex(""",? and |,? ו(?:גם )?(?=[א-ת\d])""", RegexOption.IGNORE_CASE)
     private val WHEN = Regex("""^(?:at |on |\d{1,2}(?::\d\d)?(?: ?[ap]m)? (?:on|every) |tomorrow|the day after|מחר|מחרתיים|ביום |יום |ב-?\d|ב\p{L}+(?: וחצי| ורבע)? (?:ב|כל ))""", RegexOption.IGNORE_CASE)
+    private val TO_DO = Regex("""^(?:to \p{L}|ל\p{L}{2,} )""", RegexOption.IGNORE_CASE)
     private val AT_HE = Regex("""^(?:ב|מחר|בעוד|עוד |כל |יום )""")
     private val AT_EN = Regex("""^(?:at |in |on |tomorrow|every |tonight|next )""", RegexOption.IGNORE_CASE)
     private val DAY = Regex("""(?<!\p{L})(?:tomorrow|on (?:sun|mon|tues|wednes|thurs|fri|satur)day|מחרתיים|מחר|ביום (?:ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת)|בשבת)(?!\p{L})""", RegexOption.IGNORE_CASE)
