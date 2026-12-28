@@ -27,13 +27,14 @@ class SituationsTest {
     private val settings = SettingsStore(FakePreferences())
     private val earbuds = FakeEarbuds()
     private var granted = true
+    private var millis = 1_000_000L
     private val noon = LocalDateTime.of(2026, 12, 28, 12, 0)
     private val calendar = FakeCalendar(CalendarEvent(1, "secret", noon.minusMinutes(10), noon.plusMinutes(20), false))
     private val modes = Situations(context, settings, calendar, object : DeviceState {
         override fun isGranted(permission: AppPermission) = granted
         override fun isOnline() = true
         override fun isLocked() = false
-    }, earbuds).apply { time = { noon }; silenced = { false }; noise = { 0f } }
+    }, earbuds).apply { time = { noon }; silenced = { false }; noise = { 0f }; playing = { false }; clock = { millis } }
 
     @Before fun reset() = runBlocking { settings.update { it.copy(autoModes = true, modesOff = emptySet()) } }
 
@@ -74,6 +75,49 @@ class SituationsTest {
         }
         assertNull(modes.now())
         assertEquals(setOf("NIGHT"), settings.current().modesOff)
+    }
+
+    @Test fun `two cut off answers make him brief for ten minutes`() = runBlocking {
+        modes.interrupted()
+        assertEquals(false, modes.brief())
+        millis += 400_000 // Too long ago to count together.
+        modes.interrupted()
+        assertNull(modes.now())
+        millis += 60_000
+        modes.interrupted()
+        assertEquals(true, modes.brief())
+        assertEquals(Situation.HURRY, modes.now())
+        millis += 601_000
+        assertNull(modes.now())
+        modes.interrupted(); modes.interrupted()
+        settings.update { it.copy(modesOff = setOf("HURRY")) }
+        assertEquals(false, modes.brief())
+    }
+
+    @Test fun `songs change without a word, and the volume only while something plays`() = runBlocking {
+        assertEquals(true, modes.wordless("music_next"))
+        assertEquals(false, modes.wordless("volume_up"))
+        modes.playing = { true }
+        assertEquals(true, modes.wordless("volume_up"))
+        assertEquals(Situation.MUSIC, modes.now())
+        assertEquals("an alarm is always answered", false, modes.wordless("alarm_set"))
+        settings.update { it.copy(modesOff = setOf("MUSIC")) }
+        assertEquals(false, modes.wordless("music_next"))
+        settings.update { it.copy(modesOff = emptySet(), autoModes = false) }
+        assertEquals(false, modes.wordless("music_next"))
+    }
+
+    @Test fun `what the user says about it wins for an hour`() = runBlocking {
+        settings.update { it.copy(autoModes = false) }
+        modes.choose(Situation.HURRY)
+        assertEquals(true, modes.brief())
+        modes.choose(Situation.MEETING)
+        assertEquals(Situation.MEETING, modes.now())
+        assertEquals(false, modes.brief())
+        millis += 3_601_000
+        assertNull(modes.now())
+        modes.choose(Situation.NIGHT); modes.choose(null)
+        assertNull(modes.now())
     }
 
     @Test fun `another command is no correction`() = runBlocking {

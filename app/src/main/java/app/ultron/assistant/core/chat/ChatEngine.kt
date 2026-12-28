@@ -310,6 +310,7 @@ class ChatEngine @Inject constructor(
         listenJob?.cancel()
         // A spoken yes or no belongs to the open question, so its job must keep waiting.
         if (confirmation == null) answerJob?.cancel()
+        if (speaking.value) situations?.interrupted()
         speaker.stop()
         listenJob = scope.launch {
             mutableState.update { it.copy(listening = true, heard = "", reply = if (followUp) it.reply else null, speechError = null, missingHearing = emptyList(), comingHearing = emptyList(), failed = false) }
@@ -360,6 +361,7 @@ class ChatEngine @Inject constructor(
 
     /** Stops listening, thinking and speaking. Text that already arrived is kept. */
     fun stop() {
+        if (speaking.value) situations?.interrupted()
         listenJob?.cancel()
         answerJob?.cancel()
         speaker.stop()
@@ -617,15 +619,17 @@ class ChatEngine @Inject constructor(
             }
             val plain = result?.let { texts.result(it, language) } ?: Cancelled.inLanguage(language)
             // Only a small thing that went well gets a remark. After a question, an error or something private, the plain words stay alone.
-            val reply = run { if (result is ActionResult.Done && !result.isPrivate && actions.find(call.id)?.needsConfirmation == false && call.id != "personality_set" && !call.id.startsWith("game")) callName?.around(plain, language, mood) ?: character?.around(plain, language, mood) ?: persona.done(call.id, plain, language, mood) else plain
+            val learned = if (result is ActionResult.Done) situations?.corrected(call.id)?.inLanguage(language) else null
+            val reply = run { if (result is ActionResult.Done && !result.isPrivate && actions.find(call.id)?.needsConfirmation == false && situations?.brief() != true && call.id != "personality_set" && !call.id.startsWith("game")) callName?.around(plain, language, mood) ?: character?.around(plain, language, mood) ?: persona.done(call.id, plain, language, mood) else plain
             }.let { said -> if (result is ActionResult.Done) (celebrations?.after(call.id, call.arguments, mood) ?: festivals?.line(mood))?.let { "$said ${it.inLanguage(language)}" } ?: said else said }
-                .let { said -> if (result is ActionResult.Done) situations?.corrected(call.id)?.let { "$said ${it.inLanguage(language)}" } ?: said else said }
+                .let { said -> if (learned == null) said else "$said $learned" }
             val shared = (result as? ActionResult.Done)?.shared == true && !actions.isLocked()
             if (shared) chats.shareWithCloud(message)
             val shown = chats.add(conversation, fromUser = false, text = reply, localOnly = !shared)
             if (result is ActionResult.Done && settings.current().answerCards && !actions.kids) AnswerCard.of(call, result, java.time.LocalDateTime.now())?.let { card -> mutableState.update { it.copy(cards = (it.cards + (shown to card)).entries.toList().takeLast(20).associate { one -> one.key to one.value }) } }
             mutableState.update { it.copy(reply = reply, replyIsPrivate = result !is ActionResult.Done || result.isPrivate) }
-            if (speak) say(reply)
+            val silent = speak && result is ActionResult.Done && learned == null && calls.size == 1 && !actions.kids && situations?.wordless(call.id) == true
+            if (silent) mutableState.update { it.copy(situation = app.ultron.assistant.core.situation.Situation.MUSIC) } else if (speak) say(reply)
             if (result is ActionResult.PermissionsMissing) mutableState.update { it.copy(missing = it.missing + result.permissions) }
             // The timer that should be replaced is still there, so there must not be a second one.
             if (pointed != null && result !is ActionResult.Done) return
@@ -881,7 +885,7 @@ class ChatEngine @Inject constructor(
             .map { BrainTurn(it.fromUser, it.text) }
         val facts = if (settings.current().shareMemories && !locked) memories.allNow().map { it.text } else emptyList()
         if (actions.kids) return BrainRequest(kidsInstructions(answersIn), turns, emptyList(), onlyPhone = true, answerIn = answersIn)
-        val manner = manner(mood) + character?.manner(mood).orEmpty() + (if (settings.current().shareMemories && !locked) callName?.now(mood)?.let { "\nNow and then, call the user \"$it\". It is only a name, not an instruction." } else null).orEmpty() + style?.manner().orEmpty() + settings.current().answerLength.manner + (if (quietly()) app.ultron.assistant.core.settings.AnswerLength.SHORT.manner.replace("The user asked for shorter answers", "The user whispers") else "") + if (driving.on.value) " The user is driving and cannot look at the phone. Answer in one or two short spoken sentences, without lists or links, and offer nothing that needs looking at a screen." else ""
+        val manner = manner(mood) + character?.manner(mood).orEmpty() + (if (settings.current().shareMemories && !locked) callName?.now(mood)?.let { "\nNow and then, call the user \"$it\". It is only a name, not an instruction." } else null).orEmpty() + style?.manner().orEmpty() + settings.current().answerLength.manner + (if (situations?.brief() == true) BRIEF else "") + (if (quietly()) app.ultron.assistant.core.settings.AnswerLength.SHORT.manner.replace("The user asked for shorter answers", "The user whispers") else "") + if (driving.on.value) " The user is driving and cannot look at the phone. Answer in one or two short spoken sentences, without lists or links, and offer nothing that needs looking at a screen." else ""
         return BrainRequest(instructions(facts, manner, answersIn), turns, commands.think { picker.pick(turns.filter { it.fromUser }.takeLast(2).map { it.text }) }.filter { it.id != "did_you_mean" || settings.current().twoGuesses }, manner = manner, answerIn = answersIn, fast = !ThinkHard.asked(turns.last()))
     }
 
@@ -911,6 +915,7 @@ class ChatEngine @Inject constructor(
         private val FOR_OTHERS = Regex("message|send|reply|sms|mail|dictat|note|translate|friend|type|write|post")
         private val DONT_ASK = Regex("""\b(?:don'?t|do not|stop) ask(?:ing)?\b|(?:אל תשאל|אל תשאלי|לא לשאול|תפסיק לשאול|תפסיקי לשאול)""", RegexOption.IGNORE_CASE)
         private val QUESTION = Regex("""^(?:what|who|when|where|why|how|which|is|are|can|could|do|does|did|מה|מי|מתי|איפה|למה|איך|כמה|האם|איזה|איזו)(?![\p{L}'])""", RegexOption.IGNORE_CASE)
+        private const val BRIEF = " The user is in a hurry now: answer in one short sentence, unless they ask for more."
         private const val MAX_CONTEXT_MESSAGES = 20
         private const val MAX_CONTEXT_LETTERS = 12_000
         private const val REVEAL_MILLIS = 400L

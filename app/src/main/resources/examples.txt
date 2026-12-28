@@ -205,4 +205,5 @@ interval_start | טיימר אימון 40 שניות עבודה 20 שניות מ
 metronome_stop | תפסיק את המטרונום | Stop the metronome
 letter_next | מה האות אחרי ל | What letter comes after M
 mode_now | באיזה מצב אתה | What mode are you in
+mode_set | אני ממהר | I'm in a hurry
 auto_modes | תכבה את המצבים האוטומטיים | Turn off automatic modes

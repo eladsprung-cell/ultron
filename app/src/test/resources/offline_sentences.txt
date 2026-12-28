@@ -502,3 +502,5 @@ train_next: when is the train to haifa
 fraction_of: a third of 90 | a quarter of 80
 memory_list: how old am i | when is my birthday | בן כמה אני | מתי יום ההולדת שלי
 cooking_weight: כמה גרם זה כף סוכר | כמה גרם זה כוס קמח
+answer_length: תענה בקצרה
+mode_set: אני ממהר | אני בפגישה | הילדים ישנים | תחזור למצב רגיל | i'm in a hurry | answer only on the screen

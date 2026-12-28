@@ -116,17 +116,25 @@ class UltronActions @Inject constructor(
             settings.update { now -> now.copy(strongLanguage = true) }
             done("פאק, סוף סוף. מעכשיו אני מקלל, גם אותך.", "Fuck yes, finally. From now on I curse, and at you too.")
         },
-        action("auto_modes", "מצבים אוטומטיים", "Whether Ultron notices meetings, noise and the night by himself and answers accordingly", on, unlock = true) {
+        action("auto_modes", "מצבים אוטומטיים", "Whether Ultron notices meetings, noise, the night, music and a hurry by himself and answers accordingly", on, unlock = true) {
             val on = it.flag("on")
-            if (on) set("אני שוב מתאים את עצמי לפגישות, לרעש וללילה.", "I adapt to meetings, noise and the night again.") { now -> now.copy(autoModes = true, modesOff = emptySet()) }
+            if (on) set("אני שוב מתאים את עצמי למה שקורה: פגישות, רעש, לילה, מוזיקה או כשממהרים.", "I adapt to what is going on again: meetings, noise, the night, music, or a hurry.") { now -> now.copy(autoModes = true, modesOff = emptySet()) }
             else set("בסדר, אני עונה תמיד אותו דבר.", "OK, I will always answer the same way.") { now -> now.copy(autoModes = false) }
         },
-        action("mode_now", "באיזה מצב אני", "Which mode Ultron chose by himself: meeting, noise or night") {
+        action("mode_now", "באיזה מצב אני", "Which mode Ultron chose by himself: meeting, noise, night, hurry or music") {
             val mode = situations.now()
             when {
                 mode != null -> done("מצב ${mode.title.hebrew}: ${mode.does.hebrew}.", "${mode.title.english} mode: ${mode.does.english}.")
                 settings.current().autoModes -> done("מצב רגיל.", "Normal mode.")
                 else -> done("המצבים האוטומטיים כבויים.", "The automatic modes are off.")
+            }
+        },
+        action("mode_set", "בחירת מצב", "The user says what is going on: meeting (answer only on the screen), noise (speak louder), night (speak softly), hurry (short answers) or normal. Lasts an hour", text("mode", "מצב", "meeting, noise, night, hurry or normal")) {
+            val mode = app.ultron.assistant.core.situation.Situation.entries.find { one -> one.name.equals(it.text("mode"), ignoreCase = true) }
+            when {
+                mode != null -> { situations.choose(mode); done("בסדר. בשעה הקרובה: ${mode.does.hebrew}.", "OK. For the next hour: ${mode.does.english}.") }
+                it.text("mode").equals("normal", ignoreCase = true) -> { situations.choose(null); done("חזרתי למצב רגיל.", "Back to normal.") }
+                else -> failed("המצבים הם פגישה, רעש, לילה, ממהרים ורגיל.", "The modes are meeting, noise, night, hurry and normal.")
             }
         },
         action("app_language", "שפת האפליקציה", "Changes the language of Ultron's screens", text("language", "שפה", "hebrew or english"), unlock = true) {

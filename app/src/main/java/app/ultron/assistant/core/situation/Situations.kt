@@ -20,6 +20,8 @@ enum class Situation(val title: LocalizedText, val does: LocalizedText, val mann
     MEETING(LocalizedText("פגישה", "Meeting"), LocalizedText("עונה רק על המסך", "answering only on the screen")),
     NOISE(LocalizedText("רעש", "Noise"), LocalizedText("מדבר חזק יותר", "speaking louder"), Manner.LOUD),
     NIGHT(LocalizedText("לילה", "Night"), LocalizedText("מדבר בשקט", "speaking softly"), Manner.SOFT),
+    HURRY(LocalizedText("ממהרים", "Hurry"), LocalizedText("עונה בקצרה", "answering briefly")),
+    MUSIC(LocalizedText("מוזיקה", "Music"), LocalizedText("מחליף שירים ומשנה את הקול בלי לדבר", "changing songs and the volume without a word")),
 }
 
 /** How loud the room is when nobody speaks. Only this one number is kept, and only in memory. The wake word measures it. */
@@ -28,6 +30,11 @@ object Ambient {
     @Volatile private var at = 0L
 
     fun heard(level: Float) { floor = level; at = System.nanoTime() }
+
+    @Volatile private var played = 0L
+    /** Listening may pause the music, so it is remembered for a moment that something was playing. */
+    fun music() { played = System.nanoTime() }
+    fun musicWasOn() = played != 0L && System.nanoTime() - played < 20_000_000_000
 
     /** 0 when nothing was measured in the last minute. */
     fun level() = if (at != 0L && System.nanoTime() - at < 60_000_000_000) floor else 0f
@@ -50,6 +57,37 @@ class Situations @Inject constructor(
     internal var time: () -> LocalDateTime = LocalDateTime::now
     internal var silenced: () -> Boolean = { context.getSystemService(AudioManager::class.java).ringerMode != AudioManager.RINGER_MODE_NORMAL }
     internal var noise: () -> Float = Ambient::level
+    internal var playing: () -> Boolean = { context.getSystemService(AudioManager::class.java).isMusicActive || Ambient.musicWasOn() }
+    internal var clock: () -> Long = { System.nanoTime() / 1_000_000 }
+    /** When the user cut off an answer. Two in five minutes: short answers for the next ten. */
+    private val cuts = ArrayDeque<Long>()
+    @Volatile private var hurryUntil = Long.MIN_VALUE
+
+    fun interrupted() = synchronized(cuts) {
+        val now = clock()
+        cuts.addLast(now)
+        while (now - cuts.first() > CUTS_MILLIS) cuts.removeFirst()
+        if (cuts.size >= 2) hurryUntil = now + HURRY_MILLIS
+    }
+
+    /** What the user said about it himself. It lasts for an hour, also when the automatic modes are off. */
+    @Volatile private var chosen: Pair<Situation, Long>? = null
+    fun choose(mode: Situation?) {
+        chosen = mode?.let { it to clock() + CHOSEN_MILLIS }
+        if (mode == null) synchronized(cuts) { cuts.clear(); hurryUntil = Long.MIN_VALUE }
+    }
+    private fun said() = chosen?.takeIf { clock() < it.second }?.first
+
+    private fun hurried(on: UltronSettings) = said() == Situation.HURRY || said() == null && on.autoModes && Situation.HURRY.name !in on.modesOff && clock() < hurryUntil
+    suspend fun brief() = hurried(settings.current())
+
+    /** "Next" and "louder" are heard in the music itself. Words over it would only disturb. */
+    suspend fun wordless(action: String): Boolean {
+        val on = settings.current()
+        if (!on.autoModes || Situation.MUSIC.name in on.modesOff) return false
+        return action in MUSIC_ITSELF || action in SOUND && playing()
+    }
+
     /** The mode of this answer, and the one of the answer before, which "louder" is about. */
     private var last: Pair<Situation, Long>? = null
     private var before: Pair<Situation, Long>? = null
@@ -58,6 +96,7 @@ class Situations @Inject constructor(
         val on = settings.current()
         before = last
         last = null
+        said()?.let { return it }
         if (!on.autoModes) return null
         return find(on)?.also { last = it to System.nanoTime() }
     }
@@ -72,6 +111,8 @@ class Situations @Inject constructor(
             allowed(Situation.MEETING) && silenced() && device.isGranted(AppPermission.CALENDAR) && inEvent(now) -> Situation.MEETING
             allowed(Situation.NOISE) && noise() >= Ambient.LOUD -> Situation.NOISE
             allowed(Situation.NIGHT) && (now.hour >= 23 || now.hour < 6) -> Situation.NIGHT
+            hurried(on) -> Situation.HURRY
+            allowed(Situation.MUSIC) && playing() -> Situation.MUSIC
             else -> null
         }
     }
@@ -93,5 +134,12 @@ class Situations @Inject constructor(
         )
     }
 
-    private companion object { val UNDO = mapOf(Situation.NIGHT to "volume_up", Situation.NOISE to "volume_down") }
+    private companion object {
+        const val CUTS_MILLIS = 300_000L
+        const val CHOSEN_MILLIS = 3_600_000L
+        const val HURRY_MILLIS = 600_000L
+        val MUSIC_ITSELF = setOf("music_next", "music_previous", "music_restart", "music_seek", "music_play")
+        val SOUND = setOf("volume_up", "volume_down", "volume_set", "music_pause")
+        val UNDO = mapOf(Situation.NIGHT to "volume_up", Situation.NOISE to "volume_down")
+    }
 }

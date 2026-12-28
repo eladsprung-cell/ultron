@@ -1088,7 +1088,9 @@
     <string name="mode_meeting">Meeting: an event in the calendar and a silenced phone. He answers only on the screen</string>
     <string name="mode_noise">Noise, such as a shower: he speaks louder</string>
     <string name="mode_night">Night, from 23:00 to 6:00: he speaks softly</string>
-    <string name="privacy_modes">Only when he is about to answer, Ultron checks the hour, whether an event is on now, whether the phone is silenced, and how loud the room is. He does not read the name of the event. The loudness is one number that stays in memory. Nothing is sent.</string>
+    <string name="mode_hurry">Hurry: after you cut him off twice, his answers are short for ten minutes</string>
+    <string name="mode_music">Music: he changes songs and the volume without talking over them</string>
+    <string name="privacy_modes">Only when he is about to answer, Ultron checks the hour, whether an event is on now, whether the phone is silenced, how loud the room is, whether something is playing, and whether you cut off his last answers. He does not read the name of the event. The loudness is one number that stays in memory. Nothing is sent.</string>
     <string name="wake_note_open">Hide the notification</string>
     <string name="abilities_title">Abilities</string>
     <string name="abilities_hint">One name for several things</string>
