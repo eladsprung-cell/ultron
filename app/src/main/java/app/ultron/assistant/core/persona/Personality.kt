@@ -34,7 +34,7 @@ private val SERIOUS = lines(
 )
 
 private enum class Topic(vararg val starts: String) {
-    TIME("timer_start", "timer_add", "alarm_set", "alarm_change", "reminder_set", "reminder_change", "stopwatch_start"),
+    TIME("timer_start", "timer_add", "alarm_set", "alarm_change", "reminder_set", "reminder_change", "time_shift", "stopwatch_start"),
     LIST("list_add", "list_check", "list_create"),
     LIGHT("flashlight_"),
     MUSIC("music_", "volume_"),

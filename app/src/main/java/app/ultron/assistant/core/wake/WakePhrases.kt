@@ -12,7 +12,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 
-data class WakePhrase(val id: String, val name: String, val builtIn: Boolean, /** Added to the threshold, for a model that wakes too easily, or less than 0 for one that misses. */ val stricter: Float = 0f)
+data class WakePhrase(val id: String, val name: String, val builtIn: Boolean, /** Added to the threshold, for a model that wakes too easily, or less than 0 for one that misses. */ val stricter: Float = 0f,
+    /** The same for the second model, which was trained with music and helps only while the phone plays some. Null when there is none. */ val withMusic: Float? = null)
 
 /** The wake word models that came with the app, and those the user added. */
 @Singleton
@@ -28,6 +29,9 @@ class WakePhrases @Inject constructor(@param:ApplicationContext private val cont
     fun features() = WakeFeatures(asset("mel.onnx"), asset("embedding.onnx"))
 
     fun load(phrase: WakePhrase) = WakeModel(phrase, if (phrase.builtIn) asset("${phrase.id}.onnx") else File(folder, "${phrase.id}.onnx").readBytes())
+
+    /** The second model of a phrase, for music. */
+    fun loadForMusic(phrase: WakePhrase) = WakeModel(phrase, asset("${phrase.id}_music.onnx"))
 
     private fun asset(name: String) = context.assets.open("wake/$name").use { it.readBytes() }
 
@@ -65,6 +69,6 @@ class WakePhrases @Inject constructor(@param:ApplicationContext private val cont
 
     companion object {
         private const val LARGEST = 10_000_000
-        val BUILT_IN = listOf(WakePhrase("hey_ultron", "Hey Ultron", true, stricter = -0.15f), WakePhrase("hey_ultron_he", "היי אולטרון", true))
+        val BUILT_IN = listOf(WakePhrase("hey_ultron", "Hey Ultron", true, stricter = -0.15f, withMusic = 0.55f), WakePhrase("hey_ultron_he", "היי אולטרון", true, withMusic = 0.6f))
     }
 }

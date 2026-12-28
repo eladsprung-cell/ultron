@@ -133,6 +133,7 @@ alarm_set | תעיר אותי ב-7:30 | Wake me up at 7:30
 reminder_set | תזכיר לי לשתות מים ב-7:30 | Remind me to drink water at 7:30
 reminder_cancel | תבטל את התזכורת על הרופא | Cancel the reminder about the doctor
 reminder_change | תשנה את התזכורת על הרופא ל7:30 | Change the reminder about the doctor to 7:30
+time_shift | תדחה את התזכורת בשעה | Postpone my reminder by an hour
 snippet_save | תשמור קטע חדש בשם כתובת עם הטקסט הרצל 5 חיפה | Save a new snippet called address as 5 Herzl Street
 snippet_put | תכתוב פה את הכתובת שלי | Write my address here
 snippet_delete | תמחק את הקטע כתובת | Delete the snippet address

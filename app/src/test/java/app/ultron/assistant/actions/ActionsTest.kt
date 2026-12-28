@@ -252,6 +252,13 @@ class ActionsTest {
         assertEquals("pasta: 9 minutes left. 6 minutes left.", timers.run("timer_status").english())
         val reminders = registry(ReminderActions(scheduler))
         assertTrue("No alarm" in reminders.run("alarm_left").english())
+        assertTrue("could not find" in reminders.run("time_shift", mapOf("kind" to "reminder", "seconds" to 60.0)).english())
+        val first = scheduler.localNow().plusHours(5)
+        val one = scheduler.plan(app.ultron.assistant.core.schedule.Kind.REMINDER, first, emptySet(), "drink")!!
+        reminders.run("time_shift", mapOf("kind" to "reminder", "seconds" to 3_600.0)); assertEquals(first.plusHours(1), scheduler.find(one.id)!!.time)
+        reminders.run("time_shift", mapOf("kind" to "reminder", "seconds" to 1_800.0, "earlier" to true)); assertEquals(first.plusMinutes(30), scheduler.find(one.id)!!.time)
+        assertTrue("already passed" in reminders.run("time_shift", mapOf("kind" to "reminder", "seconds" to 80_000.0, "earlier" to true)).english()); assertEquals(first.plusMinutes(30), scheduler.find(one.id)!!.time)
+        scheduler.delete(one.id)
         val month = reminders.run("reminder_months", mapOf("text" to "pay rent", "months" to 1.0, "day" to 10.0)).english()
         assertTrue(month, "every month: pay rent" in month && "10" in month)
         assertTrue("1 to 28" in reminders.run("reminder_months", mapOf("text" to "pay rent", "months" to 1.0, "day" to 31.0)).toString())

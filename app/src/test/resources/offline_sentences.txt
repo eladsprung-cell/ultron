@@ -272,3 +272,20 @@ pick_one: מי יתחיל דני או יוסי | who goes first dan or joe
 team_split: split us into teams dan joe ron gal
 timer_start: set a timer for the pasta 9 minutes
 torah_portion: מה פרשת השבוע | איזה פרשה השבוע | what's this week's parasha | מה הפרשה בשבוע הבא
+translate: איך כותבים תודה באנגלית
+currency: כמה זה 100 אירו | how much is 20 dollars
+maps_search: תמצא לי תחנת דלק | איפה יש חניה פה | find a gas station near me
+news: מה הכותרות
+weather: יהיה גשם בסוף השבוע
+sun_times: כמה זמן עד השקיעה
+open_app: תראה לי את הגלריה
+game_start: תעשה לי חידון
+time_shift: תדחה את התזכורת בשעה | postpone my reminder by an hour | תקדים את השעון בחצי שעה | move my alarm 30 minutes later | תעביר את התזכורת לשעה מאוחר יותר
+volume_set: turn the volume up all the way
+music_search: play some relaxing music
+maps_search: find a coffee shop
+travel_time: how far is eilat
+answer_language: תעבור לעברית | switch to english
+small_talk: מה עושים כשמשעמם
+list_clear: תמחק את הרשימה
+list_check: תסמן שקניתי חלב

@@ -890,3 +890,122 @@ he (מה|מהי|איזו|איזה) (הפרשה|פרשה|פרשת השבוע) (ב
 en [the] lights on
 -> on=false, device=lights
 en [the] lights (off|out)
+
+[translate]
+->
+-> to=אנגלית
+he איך (כותבים|רושמים) [את] [המילה] {text:text} באנגלית
+-> to=עברית
+he איך (כותבים|רושמים) [את] [המילה] {text:text} בעברית
+
+[currency]
+-> from=EUR
+he כמה (זה|שווים|הם) {amount:number} (אירו|יורו)
+en how much (is|are) {amount:number} (euro|euros)
+-> from=USD
+he כמה (זה|שווים|הם) {amount:number} (דולר|דולרים)
+en how much (is|are) {amount:number} (dollar|dollars)
+-> from=GBP
+he כמה (זה|שווים|הם) {amount:number} (פאונד|לירות סטרלינג|ליש״ט)
+en how much (is|are) {amount:number} (pounds sterling|british pounds)
+
+[maps_search]
+-> place=תחנת דלק
+he (תמצא|תמצאי|מצא|מצאי|תחפש|תחפשי|איפה יש|יש) [לי] תחנת דלק [פה|כאן|באזור|קרובה|בסביבה]
+-> place=חניון
+he (תמצא|תמצאי|מצא|מצאי|תחפש|תחפשי|איפה יש|יש) [לי] (חניון|חניה|מקום חניה) [פה|כאן|באזור|בסביבה]
+-> place=כספומט
+he (תמצא|תמצאי|מצא|מצאי|תחפש|תחפשי|איפה יש|יש) [לי] כספומט [פה|כאן|באזור|קרוב|בסביבה]
+-> place=בית מרקחת
+he (תמצא|תמצאי|מצא|מצאי|תחפש|תחפשי|איפה יש|יש) [לי] (בית מרקחת|בית מרקחת פתוח) [פה|כאן|באזור|קרוב|בסביבה]
+-> place=gas station
+en (find|find me|is there|where is) (a|the nearest) gas station [near me|nearby|around here]
+-> place=parking
+en (find|find me|where can i find) [a] parking [spot] [near me|nearby|around here]
+-> place=ATM
+en (find|find me|is there|where is) (an|the nearest) atm [near me|nearby|around here]
+
+[news]
+->
+he מה הכותרות [היום|בחדשות]
+
+[weather]
+-> day=week
+he (יהיה|ירד) גשם (בסוף השבוע|השבוע|בסופש)
+en will it rain (this weekend|on the weekend|this week)
+
+[sun_times]
+->
+he כמה זמן [נשאר] עד (השקיעה|הזריחה)
+en how long until (sunset|sunrise)
+
+[open_app]
+-> app=גלריה
+he (תראה|תראי) לי את הגלריה
+-> app=gallery
+en show me (the|my) gallery
+
+[game_start]
+-> game=trivia
+he (תעשה|תעשי) (לי|לנו) חידון
+
+[time_shift]
+-> kind=reminder
+en (postpone|delay|push|push back|move) [the|my] reminder [by|for] {seconds:duration}
+he (תדחה|תדחי|דחה|דחי|תזיז|תזיזי) [לי] [את] התזכורת ב{seconds:duration}
+he (תדחה|תדחי|דחה|דחי|תעביר|תעבירי) [לי] [את] התזכורת [ל]{seconds:duration} מאוחר יותר
+-> kind=alarm
+en (postpone|delay|push|push back|move) [the|my] alarm [by|for] {seconds:duration}
+he (תזיז|תזיזי) [לי] [את] (השעון|השעון המעורר|ההשכמה) ב{seconds:duration}
+-> kind=alarm, earlier=true
+en (move|make|set) [the|my] alarm {seconds:duration} earlier
+he (תקדים|תקדימי|הקדם|הקדימי) [לי] [את] (השעון|השעון המעורר|ההשכמה) ב{seconds:duration}
+-> kind=alarm
+en (move|make|set) [the|my] alarm {seconds:duration} later
+-> kind=reminder, earlier=true
+en (move|make|set) [the|my] reminder {seconds:duration} earlier
+he (תקדים|תקדימי|הקדם|הקדימי) [לי] [את] התזכורת ב{seconds:duration}
+
+[volume_set]
+-> stream=media, percent=100
+en (turn|put) [the] volume (up all the way|all the way up|to the max|to max)
+
+[music_search]
+-> query=relaxing music
+en play (some|) (relaxing|calm|chill|quiet) music
+
+[maps_search]
+-> place=coffee shop
+en (find|find me) (a|the nearest) (coffee shop|cafe) [near me|nearby|around here]
+-> place=pharmacy
+en (find|find me|where is) (a|the nearest) (pharmacy|drugstore) [near me|nearby|around here]
+-> place=supermarket
+en (find|find me|where is) (a|the nearest) (supermarket|grocery store) [near me|nearby|around here]
+
+[news]
+->
+en (whats|what is) (happening|going on) in the world [today]
+
+[battery_status]
+en (whats|what is) my battery (at|on)
+
+[open_connection]
+-> kind=bluetooth
+en connect to bluetooth
+
+[travel_time]
+->
+en how far (is|away is) {place:text} [from here]
+
+[small_talk]
+-> what=bored
+he מה (עושים|לעשות) כשמשעמם [לי]
+en what (should|can) i do when im bored
+
+[list_clear]
+-> list=shopping
+he (תמחק|תמחקי|מחק|מחקי) את (הרשימה|כל הרשימה)
+
+[list_check]
+-> list=shopping
+he (תסמן|תסמני|סמן|סמני) ש(קניתי|קנינו) [את] [ה]{item:name}

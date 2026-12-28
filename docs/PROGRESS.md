@@ -454,6 +454,7 @@ Line by line: `docs/V2_CHECK.md`. Version 2.0.0 waits for the user's phone repor
 | A song in the user's own app | limited | When no sound starts, `own_app_play` taps the item with the name of the song. Needs accessibility, and an app that shows names |
 | Twelfth round (1.6.16) | working | `event_alert` (a reminder or alarm counted from the calendar; it does not follow a meeting that moves), `screen_summary` without Gemini, `parking_note`. Not tried on a phone |
 | Thirteenth round (1.6.17) | working | `torah_portion` (`Portions.kt`, compared with the Hebcal library for all 1,148 weeks of 2024 to 2045), "the list" is the shopping list. Not tried on a phone |
+| Fourteenth round (1.6.18) | limited | A second wake word model for music (`MusicEar.kt`, `docs/WAKE_WORD.md`), used only while the phone plays something. `time_shift` moves an alarm or a reminder. Measured with computer voices and CC0 songs, not on a phone |
 | Alerts notice a meeting that was just added | working | Before, up to an hour late. With all alerts off the phone is no longer woken for them |
 
 ## Stage 21 - General abilities (2.1.0, not released)
