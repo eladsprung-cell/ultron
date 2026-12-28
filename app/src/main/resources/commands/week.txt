@@ -1925,3 +1925,60 @@ he איך אומרים {text:text}
 en how do you say {text:text}
 -> to=english
 en how do (i|you) say {text:text} in english
+
+[home_brightness_change]
+-> down=false
+en brighten the {device:name}
+he להבהיר את {device:name}
+-> down=true
+en darken the {device:name}
+he להחשיך את {device:name}
+-> down=false, device=האור
+he האור [כאן|פה] (חלש|חלש מדי|חלש מידי)
+-> down=true, device=האור
+he האור [כאן|פה] (חזק|חזק מדי|חזק מידי)
+
+[home_temperature_change]
+-> down=true, device=מזגן
+he (תעשה|תעשי) [לי] [כאן|פה] (יותר קר|קר יותר|קצת יותר קר)
+-> down=false, device=מזגן
+he (תעשה|תעשי) [לי] [כאן|פה] (יותר חם|חם יותר|קצת יותר חם)
+
+[battery_status]
+he (הטלפון|הפלאפון) (טעון|מלא)
+en is my phone (charged|fully charged|full)
+
+[storage_status]
+en do i have (enough|any) (storage|space|free space) [left]
+he יש לי (מקום|מספיק מקום) [פנוי] בטלפון
+
+[music_restart]
+en (repeat|replay) (this|the|that) (song|track)
+en play (it|that) again
+he (תחזור|תחזרי|חזור|חזרי) על השיר [הזה]
+he (תנגן|תנגני|נגן|נגני|תתחיל|תתחילי) [אותו|את זה] (מההתחלה|שוב|עוד פעם)
+
+[music_seek]
+he קדימה {seconds:duration}
+-> back=true
+he אחורה {seconds:duration}
+
+[percent_of]
+he כמה (עולה|יוצא|יוצאים) {percent:number} (אחוז|אחוזים|%) (מתוך |מ|של ){amount:number}
+
+[brightness_up]
+en (turn up|brighten) (the|my) (screen|phone) light
+
+[brightness_down]
+en (turn down|darken|dim) (the|my) (screen|phone) light
+
+[bus_to]
+he מתי (יוצא|מגיע|יש|עובר) האוטובוס הבא (ל|אל ){to:text}
+he מתי יש אוטובוס (ל|אל ){to:text}
+en (when does|when is) the next bus (leave|go|going|leaving) (to|for) {to:text}
+
+[hebrew_date]
+he מה (היום העברי|התאריך היהודי) [היום]
+
+[weather]
+he האם (לקחת|כדאי לקחת|צריך לקחת) (מטריה|מעיל|סוודר)

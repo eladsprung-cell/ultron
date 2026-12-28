@@ -163,7 +163,7 @@ class DateActions @Inject constructor(private val now: Now, private val info: In
         },
         action("jewish_holiday", "מתי החג", "When a Jewish holiday is, or which one is next", text("name", "שם החג", "The holiday. Leave out for the next one", required = false)) {
             val wanted = it.textOrNull("name")
-            val (name, day) = (if (wanted == null) Dates.nextHoliday(today()) else Dates.holiday(wanted, today())) ?: return@action failed("אני לא מכיר את החג הזה.", "I do not know that holiday.")
+            val (name, day) = (if (wanted == null) Dates.nextHoliday(today()) else Dates.holiday(wanted, today())) ?: return@action ActionResult.NotUnderstood(LocalizedText("אני לא מכיר את החג הזה.", "I do not know that holiday."))
             val when_ = inDays(ChronoUnit.DAYS.between(today(), day))
             done("${name.hebrew}: ${full(day).hebrew}, ${when_.hebrew}. מתחיל בערב שלפני.", "${name.english}: ${full(day).english}, ${when_.english}. It starts the evening before.")
         },

@@ -134,6 +134,29 @@ class ActionsTest {
         assertTrue(asked is ActionResult.ConfirmationRequired)
     }
 
+    @Test fun `a locked phone calls only contacts, on the loudspeaker, and shows no numbers`() = runTest {
+        device.locked = true
+        val allowed = object : app.ultron.assistant.core.action.Gate {
+            override fun blocks(id: String) = false
+            override fun blocksApp(packageName: String) = false
+            override suspend fun openWhileLocked(id: String) = id == "call_contact"
+        }
+        val open = ActionRegistry(CallActions(testContext(), people, device).actions.toSet(), device, allowed)
+        val telecom = shadowOf(testContext().getSystemService(android.telecom.TelecomManager::class.java))
+        assertTrue(open.run("call_contact", mapOf("contact" to "1900 123 456")) is ActionResult.Failed)
+        val choice = (open.run("call_contact", mapOf("contact" to "Dani")) as ActionResult.ChoiceRequired).pending
+        assertTrue(choice.options.none { "050" in it.label.toString() })
+        val asked = open.run("call_contact", mapOf("contact" to "אמא")) as ActionResult.ConfirmationRequired
+        assertTrue(telecom.allOutgoingCalls.isEmpty())
+        open.confirm(asked.pending)
+        val call = telecom.allOutgoingCalls.single()
+        assertEquals("050-3333333", call.address.schemeSpecificPart)
+        assertTrue(call.extras.getBoolean(android.telecom.TelecomManager.EXTRA_START_CALL_WITH_SPEAKERPHONE))
+        assertNull(lastIntent())
+        // Without the switch nothing happens.
+        assertTrue(calls.run("call_contact", mapOf("contact" to "אמא")) is ActionResult.UnlockRequired)
+    }
+
     private val outbox = FakeMessageSender()
     private val alerts = FakeAlerts(listOf(Alert("k", "com.whatsapp", "WhatsApp", "Noa", listOf(AlertLine("Noa", "Coming?", 5)), canReply = true, isMessage = true)))
     private val notes = VoiceNotes(NoRecorder(), FakeSpeaker(), Wake(testContext()) { error("not used") }, ScreenControl(), FakeEars(), SettingsStore(FakePreferences()), AndroidSpokenTexts(testContext()), CoroutineScope(Dispatchers.Unconfined))

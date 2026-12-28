@@ -261,12 +261,30 @@ class CallActions @Inject constructor(
         return Preparation.Ready(mapOf("contact" to name, "number" to call.number), LocalizedText("להתקשר אל $name?", "Call $name?"))
     }
 
+    /** Android's own call service works behind the lock screen, so nothing is unlocked. On the loudspeaker, because the phone is not in the hand. */
+    @android.annotation.SuppressLint("MissingPermission") // The registry checked it.
+    private fun callWhileLocked(number: String): Boolean {
+        val outputs = context.getSystemService(android.media.AudioManager::class.java).getDevices(android.media.AudioManager.GET_DEVICES_OUTPUTS)
+        val aloud = outputs.none { it.type in NEAR_THE_EAR }
+        return runCatching {
+            context.getSystemService(android.telecom.TelecomManager::class.java).placeCall(
+                android.net.Uri.fromParts("tel", number, null),
+                android.os.Bundle().apply { putBoolean(android.telecom.TelecomManager.EXTRA_START_CALL_WITH_SPEAKERPHONE, aloud) },
+            )
+        }.isSuccess
+    }
+
     private suspend fun choose(arguments: Arguments): Preparation {
         val wanted = arguments.text("contact")
         val loud = arguments.values["speaker"] == true
         fun values(name: String, number: String): Map<String, Any> = mapOf<String, Any>("contact" to name, "number" to number) + if (loud) mapOf("speaker" to true) else emptyMap()
         fun question(name: String) = if (loud) LocalizedText("להתקשר אל $name ברמקול?", "Call $name on the loudspeaker?") else LocalizedText("להתקשר אל $name?", "Call $name?")
-        asPhoneNumber(wanted)?.let { return Preparation.Ready(values(it, it), question(it)) }
+        // Someone else may hold a locked phone. They can reach the people that the user knows, and no paid numbers.
+        val locked = deviceState.isLocked()
+        asPhoneNumber(wanted)?.let {
+            return if (locked) Preparation.Rejected(LocalizedText("כשהטלפון נעול אני מתקשר רק לאנשי קשר.", "While the phone is locked I only call your contacts."))
+            else Preparation.Ready(values(it, it), question(it))
+        }
         if (!deviceState.isGranted(AppPermission.CONTACTS)) {
             return Preparation.Rejected(
                 LocalizedText(
@@ -281,7 +299,7 @@ class CallActions @Inject constructor(
             1 -> found[0].let { Preparation.Ready(values(it.name, it.number), question(it.name)) }
             else -> Preparation.Choose(
                 LocalizedText("למי להתקשר?", "Who should I call?"),
-                found.take(6).map { Choice("${it.name} · ${it.type} · ${it.number}", values(it.name, it.number)) },
+                found.take(6).map { Choice(if (locked) "${it.name} · ${it.type}" else "${it.name} · ${it.type} · ${it.number}", values(it.name, it.number)) },
             )
         }
     }
@@ -306,7 +324,14 @@ class CallActions @Inject constructor(
             flag("speaker", "ברמקול", "True to start the call on the loudspeaker", required = false),
             permissions = setOf(AppPermission.PHONE), unlock = true, confirm = true, prepare = ::choose,
         ) { chosen ->
-            dial(context, chosen.text("contact"), chosen.text("number"), chosen.values["speaker"] == true)
+            val number = chosen.text("number")
+            if (!deviceState.isLocked()) return@action dial(context, chosen.text("contact"), number, chosen.values["speaker"] == true)
+            val emergency = runCatching { context.getSystemService(TelephonyManager::class.java).isEmergencyNumber(number) }.getOrDefault(false)
+            when {
+                emergency -> failed("למספרי חירום לוחצים על \"חירום\" במסך הנעילה.", "For emergency numbers, press Emergency on the lock screen.")
+                !callWhileLocked(number) -> NotOpened
+                else -> done("מתקשר אל ${chosen.text("contact")}.", "Calling ${chosen.text("contact")}.")
+            }
         },
         action(
             "call_whatsapp", "שיחת וואטסאפ", "Calls a contact through WhatsApp, with voice or video", text("contact", "שם", "A contact's name"),
@@ -357,3 +382,8 @@ internal fun dial(context: Context, name: String, number: String, speaker: Boole
         else -> done("מתקשר אל $name.", "Calling $name.")
     }
 }
+
+private val NEAR_THE_EAR = setOf(
+    android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, android.media.AudioDeviceInfo.TYPE_BLUETOOTH_SCO, android.media.AudioDeviceInfo.TYPE_BLE_HEADSET,
+    android.media.AudioDeviceInfo.TYPE_WIRED_HEADSET, android.media.AudioDeviceInfo.TYPE_WIRED_HEADPHONES, android.media.AudioDeviceInfo.TYPE_USB_HEADSET,
+)

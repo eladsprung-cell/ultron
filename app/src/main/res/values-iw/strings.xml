@@ -465,6 +465,8 @@
     <string name="lock_reading_off">רק אחרי פתיחה</string>
     <string name="lock_reading_names">רק מי כתב</string>
     <string name="lock_reading_full">הכול, חוץ מקודים והודעות מהבנק</string>
+    <string name="lock_calls">שיחות לאנשי הקשר שלי</string>
+    <string name="lock_calls_note">אתקשר לאנשי קשר גם כשהטלפון נעול, ברמקול. תמיד אשאל קודם, עם השם המלא. מספר שלא באנשי הקשר עדיין דורש טלפון פתוח. כל מי שליד הטלפון יכול לבקש את זה, אבל לא במצב ילדים או כאורח.</string>
     <string name="lock_buttons">כפתורים במסך הנעילה</string>
     <string name="lock_buttons_note">התראה שקטה עם מיקרופון, פנס וטיימר. אף פעם לא מוצג בה טקסט פרטי.</string>
     <string name="lock_timer">כפתור הטיימר: %1$d דק\'</string>
@@ -1837,5 +1839,5 @@
     <string name="watch_voice_off">לא להקריא</string>
     <string name="privacy_watch">המילים עוברות בין השעון לטלפון דרך Google Play services, מוצפנות. מה שנאמר בשעון הופך לטקסט בשירות הדיבור של השעון, והוא עשוי לשלוח את הקול לחברה שלו. בשעון לא נשמרים שיחות, הודעות או זיכרונות.</string>
     <string name="lock_personal">הרשימות, התזכורות והיומן שלי</string>
-    <string name="lock_personal_note">אקריא אותם גם כשהטלפון נעול, ואגיד איפה נמצאים ומה מצב הבית החכם. כל מי שליד הטלפון יכול לבקש את זה.</string>
+    <string name="lock_personal_note">אקריא אותם גם כשהטלפון נעול, ואגיד איפה נמצאים ומה מצב הבית החכם. אזיז גם תזכורות, אפעיל שגרות ואתריע מתי לצאת. כל מי שליד הטלפון יכול לבקש את זה.</string>
 </resources>

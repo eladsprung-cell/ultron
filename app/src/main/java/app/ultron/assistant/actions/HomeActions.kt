@@ -143,6 +143,25 @@ class HomeActions @Inject constructor(private val hub: SmartHub, private val pho
                 }
             },
         ) { chosen -> execute(listOf(chosen.text("keys")), Order(Feature.TEMPERATURE, chosen.text("value"))) },
+        action(
+            "home_brightness_change", "אור חזק או חלש יותר בבית", "Makes a smart light brighter or dimmer than it is now", device, flag("down", "חלש יותר", "true for dimmer"), permissions = needed, confirm = true,
+            prepare = prepare@{ arguments ->
+                if (!hub.anyConnected()) return@prepare Preparation.NotUnderstood(NotConnected)
+                val found = hub.find(arguments.text("device"), Feature.BRIGHTNESS).devices.ifEmpty { return@prepare Preparation.NotUnderstood(nothing) }
+                val down = arguments.values["down"] == true
+                fun values(one: HubDevice): Map<String, Any>? {
+                    // A light that is off has no level. Brighter then means a soft light.
+                    val now = one.values[Feature.BRIGHTNESS]?.toDoubleOrNull()?.takeIf { it > 0 } ?: if (down) return null else 10.0
+                    return mapOf("keys" to one.key, "value" to (now + if (down) -20 else 20).roundToInt().coerceIn(1, 100).toString())
+                }
+                val able = found.mapNotNull { one -> values(one)?.let { one to it } }
+                when (able.size) {
+                    0 -> rejected("האור כבוי, או שאני לא יודע כמה הוא חזק עכשיו. אפשר להגיד למשל 30 אחוז.", "The light is off, or I do not know how bright it is now. You can say 30 percent, for example.")
+                    1 -> able.single().let { (one, chosen) -> "${hub.nameOf(one)}, ${chosen["value"]}%".let { said -> Preparation.Ready(chosen, LocalizedText("$said. לבצע?", "$said. Do it?"), harmless = true) } }
+                    else -> Preparation.Choose(LocalizedText("איזה אור?", "Which light?"), able.take(8).map { (one, chosen) -> Choice(hub.nameOf(one) + (one.room?.let { " · $it" } ?: ""), chosen) })
+                }
+            },
+        ) { chosen -> execute(listOf(chosen.text("keys")), Order(Feature.BRIGHTNESS, chosen.text("value"))) },
         order("home_mode", "מצב מזגן", "Sets the air conditioner's mode", Feature.MODE, text("mode", "קירור, חימום, אוטומטי, מאוורר או ייבוש", "cool, heat, auto, fan or dry")) { arguments -> MODES.entries.find { (names, _) -> arguments.text("mode").lowercase().trim() in names }?.let { Order(Feature.MODE, it.value) } },
         order("home_open", "פתיחת תריס, וילון או שער", "Opens a blind, a curtain or a gate", Feature.OPEN) { Order(Feature.OPEN, "open") },
         order("home_close", "סגירת תריס, וילון או שער", "Closes a blind, a curtain or a gate", Feature.OPEN) { Order(Feature.OPEN, "close") },

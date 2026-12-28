@@ -298,7 +298,12 @@ class CommandEngine @Inject constructor() {
      * turns out that there is no such app.
      */
     fun other(call: ActionCall, tried: Set<String>, now: LocalDateTime = LocalDateTime.now()): ActionCall? =
-        (if (call.id == "date_keep" || call.id == "date_forget") MemoryCommandParser.parse(call.said)?.takeIf { it.id !in tried }?.also { it.said = call.said } else null) ?: call.said.takeIf { it.isNotEmpty() }?.let { said -> match(said, now, tried)?.call?.also { it.said = said } }
+        (if (call.id == "date_keep" || call.id == "date_forget") MemoryCommandParser.parse(call.said)?.takeIf { it.id !in tried }?.also { it.said = call.said } else null) ?: call.said.takeIf { it.isNotEmpty() }?.let { said ->
+            val screen = call.id == "home_brightness_change" && call.arguments["device"].toString().lowercase() in JUST_LIGHT
+            val next = if (call.arguments["down"] == true) "brightness_down" else "brightness_up"
+            // "Turn up the light" at a home without smart lights is about the screen.
+            (if (screen && next !in tried) ActionCall(next, emptyMap()) else match(said, now, tried)?.call)?.also { it.said = said }
+        }
 
     private fun split(text: String, now: LocalDateTime): List<ActionCall>? {
         for (joint in JOINT.findAll(text)) {
@@ -336,6 +341,7 @@ class CommandEngine @Inject constructor() {
         private val YEARLY = Regex("birthday|anniversary|the date of|התאריך של|יום ה?הולדת|יום ה?(?:שנה|נישואים|נישואין)", RegexOption.IGNORE_CASE)
         val FILES = listOf("tones", "page", "everyday", "moment", "evening", "day", "phone", "sound", "time", "general", "shabbat", "drive", "switches", "mind", "lists", "messages", "control", "saved", "helper", "teach", "transit", "games", "wonder", "info", "home", "offline", "routines", "handy", "ownapps", "friends", "know", "week", "notes", "chats", "later", "ask")
         private val ANY_NAME = setOf("home_power", "open_app", "timer_start", "music_search")
+        private val JUST_LIGHT = setOf("האור", "אור", "light", "lights")
 
         /** Between two commands: "and", "then", a comma, or a Hebrew ו at the start of a word. */
         val JOINT = Regex("""\s*(?:,|;|\.)\s+(?:and |then |and then |ואז |אחר כך )?|\s+(?:and then|and|then|ואז|ואחר כך)\s+|\s+ו(?=[א-ת]{3}|מה |מי )""", RegexOption.IGNORE_CASE)

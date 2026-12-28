@@ -18,7 +18,7 @@ object GoesOn {
             """(?:את זה|אותו|אותה|אותם|אותן)(?: חזרה| בחזרה| שוב)?)(?: again| now| please| עכשיו| בבקשה)*""", RegexOption.IGNORE_CASE,
     )
     private val MORE = Regex("""(?:(?:and|ok|okay|yes|please|כן|אוקיי)[, ]+)*(?:(?:a )?(?:bit|little|little bit) more|even more|more|again|some more|עוד|עוד קצת|עוד טיפה|עוד פעם|עוד יותר|יותר|שוב)(?: please| בבקשה)?""", RegexOption.IGNORE_CASE)
-    private val STEPS = setOf("volume_up", "volume_down", "brightness_up", "brightness_down", "home_temperature_change", "music_next", "music_previous", "music_forward", "music_back")
+    private val STEPS = setOf("volume_up", "volume_down", "brightness_up", "brightness_down", "home_temperature_change", "home_brightness_change", "music_next", "music_previous", "music_forward", "music_back")
     /** "Another one", after something that is different every time. */
     private val ANOTHER = Regex("""(?:(?:and|ok|okay|yes|please|haha|lol|great|כן|אוקיי|חחח*|יופי|יאללה)[, ]+)*(?:another|another one|one more|one more time|again|next|next one|tell me another(?: one)?|give me another(?: one)?|do it again|עוד אח[דת]|עוד|שוב|עוד פעם|הבא|הבאה|(?:תן|תני|תספר|תספרי|תגיד|תגידי) (?:לי )?עוד(?: אח[דת])?)(?: please| בבקשה)?""", RegexOption.IGNORE_CASE)
     private val NEW_EACH_TIME = setOf("joke_tell", "riddle_tell", "fun_fact", "fun_pick", "kind_word", "coin_flip", "dice_roll", "random_number", "random_letter", "card_pick")

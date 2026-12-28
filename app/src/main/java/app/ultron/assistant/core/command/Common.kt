@@ -59,7 +59,23 @@ internal object Common {
     private val MUSIC = setOf("music_play", "music_search")
     private val MESSAGE = setOf("message_send"); private val VOLUME = setOf("volume_set")
 
+    private const val MINUTES_EN = """two|three|four|five|ten|fifteen|twenty|thirty|forty|forty[- ]five|\d{1,2}"""
+
     val RULES = listOf(
+        // A timer for five is five minutes. Hebrew has a word of its own for hours, "שעתיים", so this is no guess.
+        Rule("""((?:(?:$WRITE|$ON|תפעיל|תפעילי|הפעל|תכוון|תכווני) )?(?:לי )?(?:את ה)?טיימר) (?:ל-? ?|של )?(\d{1,2}|חמש|עשר|עשרים|שלושים|ארבעים|חמישים)""", "$1 ל-$2 דקות", setOf("timer_start"), setOf("timer_start", "music_search")),
+        Rule("""((?:(?:set|start|put|make|give me|create)(?: me)? )?(?:a |the )?timer) (?:for |to |of )?($MINUTES_EN)""", "$1 for $2 minutes", setOf("timer_start"), setOf("timer_start")),
+        Rule("""(.*)(?:כל יום|כל הימים)(.*?),? (?:חוץ|מלבד|פרט) (?:מ|ל)?(?:יום |ב|ל)?שבת(.*)""", "$1בימים ראשון עד שישי$2$3", setOf("alarm_set", "reminder_set"), setOf("alarm_set", "reminder_set")),
+        Rule("""(.*)(?:כל יום|כל הימים)(.*?),? (?:חוץ|מלבד|פרט) (?:מ|ל)?(?:סוף ה?שבוע|סופ["״]?ש|שישי ו?שבת|יום שישי ו?שבת)(.*)""", "$1בימים ראשון עד חמישי$2$3", setOf("alarm_set", "reminder_set"), setOf("alarm_set", "reminder_set")),
+        Rule("""(.*)every ?day(.*?),? (?:except|but|but not|besides)(?: for)?(?: on)? saturdays?(.*)""", "$1sunday to friday$2$3", setOf("alarm_set", "reminder_set"), setOf("alarm_set", "reminder_set")),
+        // "In ten" is ten minutes, and never ten o'clock.
+        Rule("""remind me in ($MINUTES_EN)((?: (?:to|that|about) .+)?)""", "remind me in $1 minutes$2", setOf("reminder_set"), setOf("reminder_set")),
+        Rule("""wake me (?:up )?in ($MINUTES_EN)""", "wake me up in $1 minutes", setOf("alarm_set"), setOf("alarm_set")),
+        Rule("""(תזכיר|תזכירי) לי (?:בעוד|עוד) (חמש|עשר|עשרים|שלושים|ארבעים|\d{1,2}) (ל\p{L}.+)""", "$1 לי בעוד $2 דקות $3", setOf("reminder_set"), setOf("reminder_set")),
+        Rule("""(?!.*(?:מסך|טלפון|פלאפון))(?:תגביר|תגבירי|הגבר|הגבירי|תחזק|תחזקי|תבהיר|תבהירי) (?:קצת )?(?:לי )?(?:את )?$LIGHT(?: קצת)?""", "להבהיר את $1", setOf("home_brightness_change"), setOf("brightness_up")),
+        Rule("""(?!.*(?:מסך|טלפון|פלאפון))(?:תנמיך|תנמיכי|הנמך|הנמיכי|תחליש|תחלישי|החלש|תחשיך|תחשיכי) (?:קצת )?(?:לי )?(?:את )?$LIGHT(?: קצת)?""", "להחשיך את $1", setOf("home_brightness_change"), setOf("brightness_down")),
+        Rule("""(?!.*(?:screen|phone|display))(?:turn up|brighten|raise|increase) (?:the |my )?$LIGHT_EN(?: a (?:bit|little))?|(?:make|turn) (?:the |my )?$LIGHT_EN (?:a (?:bit|little) )?(?:brighter|up)""", "brighten the $1$2", setOf("home_brightness_change"), setOf("home_color")),
+        Rule("""(?!.*(?:screen|phone|display))(?:turn down|darken|lower|reduce) (?:the |my )?$LIGHT_EN(?: a (?:bit|little))?|(?:make|turn) (?:the |my )?$LIGHT_EN (?:a (?:bit|little) )?(?:dimmer|darker|less bright|down)""", "darken the $1$2", setOf("home_brightness_change"), setOf("home_color")),
         Rule("(?:$ON) $TORCH", "תדליק את הפנס", setOf("flashlight_on")),
         Rule("(?:$OFF) $TORCH", "תכבה את הפנס", setOf("flashlight_off")),
         Rule("(?:turn on|switch on|put on|enable|activate|light up|open|start|use) $TORCH_EN|(?:turn|switch|put) $TORCH_EN on", "turn on the flashlight", setOf("flashlight_on")),
@@ -243,6 +259,6 @@ internal object Common {
     }
 
     /** These have a level, a color, a mode or a time, and were understood well. */
-    private val CERTAIN = setOf("home_brightness", "home_color", "home_mode", "home_temperature", "home_temperature_change", "home_position", "home_power_minutes", "home_scene", "home_status")
+    private val CERTAIN = setOf("home_brightness", "home_brightness_change", "home_color", "home_mode", "home_temperature", "home_temperature_change", "home_position", "home_power_minutes", "home_scene", "home_status")
     private val LOOSE = listOf("home_", "open_app", "app_close", "own_app_", "music_search")
 }

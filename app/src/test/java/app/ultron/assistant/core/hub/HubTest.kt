@@ -264,6 +264,28 @@ class HubTest {
         assertTrue(text(registry(hub).run("home_temperature_change", mapOf("device" to "AC", "degrees" to 50.0, "down" to false), byUser = true)).contains("10 degrees"))
     }
 
+    @Test fun `a light gets brighter and dimmer than it is now`() = runTest {
+        Locale.setDefault(Locale.ENGLISH)
+        store.change { it.copy(demo = true) }
+        val hub = hub()
+        hub.refresh()
+        val lamp = hub.state.value.all.first { it.address == "lamp" }
+        hub.run(lamp, Order(Feature.BRIGHTNESS, "50"))
+        fun now() = hub.state.value.all.first { it.address == "lamp" }.values[Feature.BRIGHTNESS]
+        registry(hub).run("home_brightness_change", mapOf("device" to lamp.name, "down" to false), byUser = true).let { assertEquals(text(it), "70", now()) }
+        repeat(5) { registry(hub).run("home_brightness_change", mapOf("device" to lamp.name, "down" to true), byUser = true) }
+        assertEquals("never all the way off", "1", now())
+    }
+
+    @Test fun `without a smart home a brighter light is the screen`() {
+        val engine = CommandEngine()
+        for (said in listOf("תגביר את האור", "תנמיך את האור")) {
+            val first = engine.parse(said).single()
+            assertEquals("home_brightness_change", first.id)
+            assertTrue(said, engine.other(first, setOf("home_brightness_change"))?.id.orEmpty().startsWith("brightness_"))
+        }
+    }
+
     @Test fun `an app name that does not exist can be a blind`() {
         val engine = CommandEngine()
         for ((said, id) in listOf("תפתח את השער" to "home_open", "open the gate" to "home_open")) {
