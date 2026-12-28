@@ -183,7 +183,7 @@ class CommandEngine @Inject constructor() {
         }
         // "תנגן בסלון" is a speaker at home, when there is one with that name. Otherwise it is asked for the next meaning.
         val speaker = if (found?.call?.id == "music_search" && SPEAKER.containsMatchIn(text)) matched(text, now, skip + "music_search")?.takeIf { it.call.id == "home_play" } else null
-        return (speaker ?: found)?.let { WakeHours.fix(EventWords.fix(withWords(That.fix(it, text)), text, now), text, now) }
+        return (speaker ?: found)?.let { WakeHours.fix(EventWords.fix(withWords(Tidy.fix(That.fix(it, text))), text, now), text, now) }
     }
 
     /** `Send Mom "I'm on my way"` and "write to Dani: call me": the words are marked. The question before sending shows both. */
@@ -203,6 +203,7 @@ class CommandEngine @Inject constructor() {
     private fun matched(text: String, now: LocalDateTime, skip: Set<String>): Grammar.Match? {
         val usual = forMe(text, now, skip) ?: matchedAsSaid(text, now, skip)
         if (usual == null || CLOCKS.none { usual.call.id.startsWith(it) } || usual.call.id == "timer_start" && NO_NAME.containsMatchIn(usual.call.arguments["name"]?.toString().orEmpty()) || usual.call.id == "alarm_cancel" && MORNING.containsMatchIn(text)) Plainer.clock(withoutPoliteness(text))?.let { matchedAsSaid(it, now, skip) }?.takeIf { it.call.id in FROM_CLOCK }?.let { return it }
+        Common.of(withoutPoliteness(text), usual?.call?.id)?.let { (plain, ids) -> matchedAsSaid(plain, now, skip)?.takeIf { it.call.id in ids }?.let { return it } }
         // "תדליק שעון מעורר" is no lamp of the smart home.
         val clock = usual != null && usual.call.id.startsWith("home_") && Plainer.isClock(usual.call.arguments["device"]?.toString().orEmpty())
         if (usual != null && !clock) return usual
@@ -304,7 +305,7 @@ class CommandEngine @Inject constructor() {
         /** "תזכיר לי בבקשה מחר ...", and "תדליק ת'פנס". */
         /** "בוקר טוב מה השעה" does not ask about a city that begins with a "ב". */
         val GREETS = Regex("""^(?:בוקר טוב|ערב טוב|לילה טוב|צהריים טובים|שלום|good (?:morning|evening|night|afternoon)|hello)[\s,.!]+\S""", RegexOption.IGNORE_CASE)
-        val PLEASE_INSIDE = Regex("""^(\p{L}+ לי(?= בבקשה )|ת\p{L}+(?= כבר )) (?:בבקשה|כבר) """)
+        val PLEASE_INSIDE = Regex("""^((?:תתקשר|תדליק|תכבה|תפתח|תשלח|תשים|תוסיף|תנגן|תפעיל|תגביר|תנמיך|תעיר|תזכיר)י?(?: (?:לי|אותי))?(?= בבקשה )|\p{L}+ לי(?= בבקשה )|ת\p{L}+(?= כבר )) (?:בבקשה|כבר) """)
         val SHORT_ET = Regex("""(?<=\s)ת['’׳]ה?(?=[א-ת])""")
         val POLITE_START = Regex(
             """^(?:(?:hey|hi|ok|okay|so|well|ultron|please|(?:can|could|would|will) you(?: please)?|i want you to|i need you to|(?:can|could|may) i (?:please )?(?:get|have)|i(?: would|['’]?d) like (?:you )?to|i want to|would you please|if you can|go ahead and|go ahead|do me a favou?r(?: and)?|let['’]?s|now|alright|all right|great|yeah|yes|thanks|thank you|good (?:morning|evening|night|afternoon)|i['’]?m going to (?:sleep|bed)|just|first of all|first|then|after that|""" +

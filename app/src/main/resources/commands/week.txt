@@ -1924,3 +1924,8 @@ he (זה|זאת) (לא מצחיק|לא היה מצחיק|בדיחה גרועה|�
 -> what=internet
 en do you (need|use) [the] internet
 he [האם] (אתה|את) (צריך|צריכה) אינטרנט
+
+[update_check]
+->
+he (תעדכן|תעדכני|תתעדכן|תתעדכני) [את] (עצמך|האפליקציה שלך|אולטרון)
+en update (yourself|ultron|your app)
