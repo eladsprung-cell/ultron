@@ -1451,3 +1451,68 @@ he עוד קצת [חזק]
 -> what=never_mind
 en (not now|no thanks|no thank you|one second|one moment|hold on|wait|wait a second|wait a minute|hang on)
 he (לא תודה|לא עכשיו|לא צריך|לא לא|רגע|רגע אחד|שנייה|שניה|שנייה אחת|תחכה|תחכי|תחכה רגע|תחכי רגע|חכה|חכי|חכה רגע|חכי רגע)
+
+[alarm_set]
+->
+en (put|turn|switch) (on an|an) alarm [on] (for|at) {time:time}
+
+[timer_start]
+en (count down|countdown) [from|for] {seconds:duration}
+he (תספור|תספרי|ספירה) לאחור (מ|של |){seconds:duration}
+
+[reminder_cancel_all]
+en (delete|cancel|remove|clear) my reminders
+
+[brightness_up]
+en make it brighter
+en [its|it is] (a bit|a little) brighter
+[brightness_down]
+en make it (dimmer|darker)
+
+[home_temperature_change]
+-> device=ac, down=false
+en make it (warmer|hotter) [in here]
+en [its|it is] (too cold|cold|freezing) in here
+-> device=ac, down=true
+en make it (cooler|colder) [in here]
+en [its|it is] (too hot|hot|too warm|boiling) in here
+-> device=מזגן, down=false
+he (קר|קר לי|קר מדי) (פה|כאן)
+-> device=מזגן, down=true
+he (חם|חם לי|חם מדי) (פה|כאן)
+
+[volume_up]
+->
+en (a bit|a little|a little bit|slightly) louder
+[volume_down]
+->
+en (a bit|a little|a little bit|slightly) (quieter|softer)
+
+[compass_read]
+->
+en (compass|use the compass|read the compass|open the compass)
+en (which|what) (way|direction) is (north|south|east|west)
+en wheres (north|south|east|west)
+en where is (north|south|east|west)
+en (which|what) (way|direction) am i (facing|looking|going)
+he (מצפן|תפתח מצפן|תפתחי מצפן|תפעיל מצפן|תפעילי מצפן)
+he (איפה|לאיזה כיוון|באיזה כיוון) (הצפון|צפון|הדרום|דרום|המזרח|מזרח|המערב|מערב)
+he לאיזה כיוון (אני פונה|אני מסתכל|אני מסתכלת|הטלפון פונה)
+
+[level_check]
+en (is (this|it|the table|the shelf|the surface) (level|straight|flat)|spirit level|bubble level|use the level|check the level)
+he (פלס|תפתח פלס|תפתחי פלס|תפעיל פלס|תפעילי פלס|תבדוק פלס)
+he (זה|השולחן|המדף|המשטח) (ישר|מאוזן|עקום)
+he האם (זה|השולחן|המדף|המשטח) (ישר|מאוזן|עקום)
+
+[light_level]
+en how (bright|dark) is it (in here|here|in this room)
+en (how much light is there|measure the light|light meter|whats the light level) [in here|here]
+he כמה (אור|מואר|חשוך) [יש] (פה|כאן|בחדר)
+he (תמדוד|תמדדי|תמדדו|תבדוק|תבדקי) (את האור|כמה אור יש) [פה|כאן|בחדר]
+he מד אור
+
+[air_pressure]
+en (whats|what is) the (air|atmospheric|barometric) pressure
+en (barometer|air pressure)
+he (מה לחץ האוויר|לחץ אוויר|מה הלחץ האטמוספרי|ברומטר)

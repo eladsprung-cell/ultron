@@ -434,3 +434,9 @@ class FakePhoneHearing(var known: app.ultron.assistant.core.offline.PhoneLanguag
     override suspend fun languages() = known
     override suspend fun download(language: Language) { asked += language }
 }
+
+class FakeSenses(vararg felt: Pair<app.ultron.assistant.core.sense.PhoneSenses.Sense, FloatArray?>) : app.ultron.assistant.core.sense.PhoneSenses {
+    private val felt = felt.toMap()
+    override fun has(sense: app.ultron.assistant.core.sense.PhoneSenses.Sense) = sense in felt
+    override suspend fun feel(sense: app.ultron.assistant.core.sense.PhoneSenses.Sense) = felt[sense]
+}

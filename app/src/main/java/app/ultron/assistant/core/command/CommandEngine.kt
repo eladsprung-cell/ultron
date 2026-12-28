@@ -121,8 +121,9 @@ class CommandEngine @Inject constructor() {
 
     private fun commands(said: String, now: LocalDateTime): List<ActionCall> {
         val text = Spoken.heard(said)
-        Spoken.corrected(text) { one(it, now)?.call }?.let { return listOf(it) }
         val found = asSaid(text, now)
+        // "Open what you do not know yet" has a "no" too, and is a command as it is.
+        Spoken.corrected(text) { one(it, now)?.call }?.let { new -> if (found.isEmpty() || found[0].id == new.id) return listOf(new) }
         // "Turn on turn on the flashlight" looks like a device with the name "turn on the flashlight".
         if (found.isEmpty() || found[0].id in ANY_NAME) Spoken.begunTwice(text)?.let { once -> asSaid(once, now).ifEmpty { null } }?.let { return it }
         return found.ifEmpty { Spoken.cleaned(text)?.let { asSaid(it, now) }.orEmpty() }
@@ -206,7 +207,7 @@ class CommandEngine @Inject constructor() {
     private fun matchedAsSaid(text: String, now: LocalDateTime, skip: Set<String>): Grammar.Match? {
         val direct = grammar.match(text, now, skip)
         // "תדליק את הפנס בבקשה": the "please" is no part of a name. Only what goes to another person keeps it.
-        val asSaid = if (direct != null && (direct.call.id in WORD_FOR_WORD || !THANKS.containsMatchIn(text) && !PLEASE_INSIDE.containsMatchIn(text) && !SHORT_ET.containsMatchIn(text))) direct else grammar.match(withoutPoliteness(text), now, skip) ?: direct
+        val asSaid = if (direct != null && (direct.call.id in WORD_FOR_WORD || !THANKS.containsMatchIn(text) && !(direct.call.id in ANY_NAME && AT_ONCE.containsMatchIn(text)) && !PLEASE_INSIDE.containsMatchIn(text) && !SHORT_ET.containsMatchIn(text))) direct else grammar.match(withoutPoliteness(text), now, skip) ?: direct
         // What goes to another person or into a text field stays exactly as it was said.
         if (asSaid != null && asSaid.call.id in WORD_FOR_WORD) return asSaid
         val plain = Slang.plain(Curses.withoutEmphasis(text))
@@ -271,7 +272,9 @@ class CommandEngine @Inject constructor() {
         val EVENT = Regex("""\b(?:meeting|appointment|interview|lunch|dinner|breakfast|event|visit|haircut|party|class|lesson|training|check-?up)\b|(?:^|\s)(?:פגישה|פגישת|ישיבה|ישיבת|תור|אירוע|ראיון|שיעור|חוג|מסיבה|מסיבת|תספורת|טיפול|בדיקה|בדיקת|אימון|ארוחת|מבחן)(?:\s|$)""", RegexOption.IGNORE_CASE)
         val ON_AND_DEGREES = Regex("""((?:turn on|switch on) (?:the )?|(?:תדליק|תדליקי|תפעיל|תפעילי|הדלק|הדליקי|הפעל|הפעילי) (?:את ה)?)(ac|air conditioner|מזגן(?: ב[\p{L} ]+?)?) (?:at |to |on |ל-?|על )(\d{2})(?: degrees| מעלות)?""", RegexOption.IGNORE_CASE)
         val ABOUT = Regex("""\s(?:about|regarding|על|בקשר ל|לגבי)(?!\p{L})""", RegexOption.IGNORE_CASE)
-        val THANKS = Regex("""[\s,.!?](?:please|thanks|thank you|now|right now|quickly|בבקשה|תודה|עכשיו|מיד)[\s,.!?]*$""", RegexOption.IGNORE_CASE)
+        /** "Turn on the lamp now": no lamp has the name "lamp now". */
+        val AT_ONCE = Regex("""[\s,.!?](?:now|right now|quickly|עכשיו|מיד)[\s,.!?]*$""", RegexOption.IGNORE_CASE)
+        val THANKS = Regex("""[\s,.!?](?:please|thanks|thank you|בבקשה|תודה)[\s,.!?]*$""", RegexOption.IGNORE_CASE)
         val SPEAKER = Regex("""^\s*(?:תנגן|תנגני|נגן|נגני) ב""")
 
         val PARKED = Regex("park|חני|חונה", RegexOption.IGNORE_CASE)

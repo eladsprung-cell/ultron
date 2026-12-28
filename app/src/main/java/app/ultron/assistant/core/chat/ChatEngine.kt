@@ -644,7 +644,7 @@ class ChatEngine @Inject constructor(
         private const val TOPIC_NANOS = 5 * 60_000_000_000L
         private const val CALM_NANOS = 15 * 60_000_000_000L
         /** After these, the microphone disturbs nothing. After a call, music or another app it could. */
-        private val TALK_ON = listOf("game_start", "timer_", "alarm_", "reminder_", "weather", "calendar_", "list_", "current_", "battery_", "flashlight_", "brightness_", "calculate", "percent_of", "unit_convert", "currency", "news", "personality_", "world_time", "days_until", "country_", "capital_of", "general_fact", "element_fact", "month_days", "leap_year", "year_day", "time_here", "joke_", "fun_fact", "riddle_", "small_talk")
+        private val TALK_ON = listOf("game_start", "timer_", "alarm_", "reminder_", "weather", "calendar_", "list_", "current_", "battery_", "flashlight_", "brightness_", "calculate", "percent_of", "unit_convert", "currency", "news", "personality_", "world_time", "days_until", "country_", "capital_of", "general_fact", "element_fact", "month_days", "leap_year", "year_day", "time_here", "compass_read", "level_check", "light_level", "air_pressure", "joke_", "fun_fact", "riddle_", "small_talk")
         val PASSING = setOf(BrainError.LIMIT, BrainError.SERVER, BrainError.OFFLINE)
         val NothingToCancel = LocalizedText("אין משהו אחרון שאני יכול לבטל.", "There is nothing recent that I can take back.")
         val OnlyCommands = LocalizedText("במצב ילדים אני עוזר עם טיימר, פנס, שעה, מזג אוויר ועוד קצת.", "In Kids Mode I help with timers, the flashlight, the time, the weather and a few more things.")
