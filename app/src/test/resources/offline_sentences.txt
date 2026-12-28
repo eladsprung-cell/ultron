@@ -407,3 +407,4 @@ flashlight_on: turn on הפנס
 list_add: we ran out of milk | i'm out of coffee
 do_not_disturb: אל תפריע
 list_read: מה המטלות שלי
+interval_start: תפעיל טבטה | start a workout timer 30 seconds on 10 seconds off 8 rounds | טיימר אימון 30 שניות עבודה 10 שניות מנוחה 8 סיבובים

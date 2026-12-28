@@ -43,7 +43,7 @@ data class ProfilesState(
 
 /** Everything a parent may allow. Nothing that sends, buys, deletes, opens locks or shows adult information is here. */
 val KID_CHOICES = listOf(
-    "timer_start", "timer_status", "timer_pause", "timer_resume", "timer_add", "timer_change", "alarm_left", "timer_cancel", "stopwatch_start", "stopwatch_stop", "stopwatch_status", "stopwatch_reset", "stopwatch_lap", "counter_add", "counter_read", "counter_reset", "metronome_start", "metronome_stop", "letter_next",
+    "timer_start", "timer_status", "timer_pause", "timer_resume", "timer_add", "timer_change", "alarm_left", "timer_cancel", "stopwatch_start", "stopwatch_stop", "stopwatch_status", "stopwatch_reset", "stopwatch_lap", "counter_add", "counter_read", "counter_reset", "metronome_start", "interval_start", "metronome_stop", "letter_next",
     "flashlight_on", "flashlight_off", "current_time", "current_date", "weather", "battery_status", "volume_up", "volume_down", "volume_set", "volume_mute", "volume_unmute",
     "music_play", "music_pause", "music_next", "music_previous", "translate", "open_camera", "list_add", "list_read", "find_phone", "open_app",
     "calculate", "unit_convert", "price_compare", "price_total", "change_due", "savings_plan", "fuel_need", "time_sum", "coin_flip", "dice_roll", "random_number", "pick_one", "spell_word", "world_time", "days_until", "weekday_of", "hebrew_date", "jewish_holiday", "torah_portion", "moon_phase", "who_are_you", "game_start",

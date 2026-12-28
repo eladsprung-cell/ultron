@@ -471,6 +471,7 @@ Line by line: `docs/V2_CHECK.md`. Version 2.0.0 waits for the user's phone repor
 | Twenty-eighth round (1.6.32) | working, not tested on a phone or with real devices | Two rooms in one sentence, blinds and lights halfway, the AC by a number of degrees without "ב", and a day said after the city in weather questions. |
 | Twenty-ninth round (1.6.33) | working, not tested on a phone | Hebrew and English mixed in one command (`Mixed.kt`), "we ran out of milk", free space, settings of one app. |
 | Thirtieth round (1.6.34) | working, not tested on a phone | "Five more minutes" snoozed for ten and is now five. WhatsApp after the name, "אל תפריע" alone, "did Mom answer me". |
+| Thirty-first round (1.6.35) | limited, not tested on a phone | A training timer (`Intervals`): beeps for work and rest, ticks before each change, tabata. It is one long sound, so it keeps the time. Limited: Android may silence it when Ultron is not on the screen. |
 | Alerts notice a meeting that was just added | working | Before, up to an hour late. With all alerts off the phone is no longer woken for them |
 
 ## Stage 21 - General abilities (2.1.0, not released)

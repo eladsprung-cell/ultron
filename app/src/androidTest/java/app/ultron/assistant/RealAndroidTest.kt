@@ -58,7 +58,7 @@ class RealAndroidTest {
 
     @Test fun a_spoken_sentence_is_answered_in_the_wake_window() {
         android.targetContext.startActivity(WakeActivity.intent(android.targetContext, WakeActivity.TYPE))
-        for (sentence in listOf("What time is it", "מה השעה", "Set a timer for 5 minutes", "תדליק את הפנס", "How much is 17 plus 28", "Tell me about the sea", "ספר לי על הים")) assertTrue(sentence, say(sentence, 90).isNotBlank())
+        for (sentence in listOf("What time is it", "מה השעה", "Set a timer for 5 minutes", "תדליק את הפנס", "How much is 17 plus 28", "tabata", "stop the workout", "Tell me about the sea", "ספר לי על הים")) assertTrue(sentence, say(sentence, 90).isNotBlank())
     }
 
     /** `-e part 0 -e parts 3` runs a third of them. */

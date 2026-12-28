@@ -201,5 +201,6 @@ counter_add | תוסיף אחד למונה | Add one to the counter
 counter_read | כמה במונה | What's the counter at
 counter_reset | תאפס את המונה | Reset the counter
 metronome_start | תפעיל מטרונום על 120 | Metronome at 120
+interval_start | טיימר אימון 40 שניות עבודה 20 שניות מנוחה 5 סיבובים | start a workout timer 40 seconds on 20 seconds off 5 rounds
 metronome_stop | תפסיק את המטרונום | Stop the metronome
 letter_next | מה האות אחרי ל | What letter comes after M
