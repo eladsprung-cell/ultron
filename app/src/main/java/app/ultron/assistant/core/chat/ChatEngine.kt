@@ -408,7 +408,7 @@ class ChatEngine @Inject constructor(
         val pointed = FollowUps.read(text, liveTopic()) ?: GoesOn.first(text, liveTopic())
         // The question "what should I write?" gets one answer only.
         if (topic?.let { it.id == "message_send" && it.arguments["message"] == null } == true) topic = null
-        val clear = pointed?.takeIf { it.isNotEmpty() } ?: commands.think { parse(FollowUps.withName(text, liveTopic())).ifEmpty { GoesOn.after(text, liveTopic()).orEmpty() } }
+        val clear = pointed?.takeIf { it.isNotEmpty() } ?: commands.think { Corrections.point(parse(FollowUps.withName(text, liveTopic())).ifEmpty { parse(text) }, liveTopic()).ifEmpty { GoesOn.after(text, liveTopic()).orEmpty() } }
             .ifEmpty { if (pointed == null) listOfNotNull(learned(text)?.also { usedLearned = text to System.nanoTime() }) else emptyList() }
         // Gemini understands almost any wording. When it cannot be asked, the phone takes its best guess.
         val guess = if (clear.isEmpty() && pointed == null && !Curses.isInsult(text) && !canAsk()) commands.think { guess(text) }

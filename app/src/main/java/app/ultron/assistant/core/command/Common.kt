@@ -226,6 +226,7 @@ internal object Common {
         Rule("""(?:the )?camera|(?:snap|shoot|grab) (?:a |me a )?(?:photo|picture|pic)|take a pic""", "take a photo", setOf("open_camera", "camera_shoot")),
         Rule("""screen off|turn screen off|lock screen|lock it""", "lock the screen", setOf("lock_phone")),
         Rule("""(?:ל|אל )מסך הבית""", "מסך הבית", setOf("go_home")),
+        Rule("""what(?: does|['’]?s| is) (?:the word )?([א-ת][א-ת '"]*?) mean(?: in english)?""", "translate $1 to english", setOf("translate")),
         Rule("""(?:תספר|תספרי|ספר|ספרי|תגיד|תגידי)(?: לי)? משהו (?:מצחיק|משעשע)|(?:עוד )?בדיחה(?: טובה)?""", "ספר לי בדיחה", setOf("joke_tell")),
         Rule("""tell (?:a|us a|another) joke|(?:have you )?got (?:any|a) (?:good )?jokes?|i want (?:to hear )?a joke""", "tell me a joke", setOf("joke_tell")),
         Rule("""(?:מה זה|כמה יוצא|כמה יוצאים|כמה עושה|כמה הם|כמה זה יוצא) (\d+(?:[.,]\d+)? ?(?:אחוז|אחוזים|%) ?(?:מ|של|מתוך).+)""", "כמה זה $1", setOf("percent_of", "calculate")),

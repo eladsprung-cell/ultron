@@ -12,6 +12,7 @@ internal object Misheard {
 
     /** These are wrong in every sentence that begins so. */
     private val ALWAYS = listOf(
+        rule("""^(תשתיקי?|תפסיקי?|תעצור|תעצרי) (טלפון|מוזיקה|שיר)$""", "$1 את ה$2"),
         rule("""(?<!\p{L})(?:teh|hte)(?!\p{L})""", "the"),
         rule("""^(open|launch|start) (?:what[’']?s up|what sap|whats sap|watts ?app|what[’']?s app|whats app)$""", "$1 whatsapp"),
         rule("""^(open|launch|start) you tube$""", "$1 youtube"),
@@ -64,7 +65,6 @@ internal object Misheard {
         rule("""^(כמה אחוז(?:י|ים)?) (?:סולה|סוללא|סולל)$""", "$1 סוללה"),
         rule("""ה(?:וולום|בוליום|ווליומ|וואליום|ולום|בלום)(?!\p{L})""", "הווליום"),
         rule("""ה(?:פנאס|פנאז|פנש|פאנס|פנז)(?!\p{L})""", "הפנס"),
-        rule("""^(תשתיקי?|תפסיקי?|תעצור|תעצרי) (טלפון|מוזיקה|שיר)$""", "$1 את ה$2"),
         // "תדליק תפנס" is how "את הפנס" sounds when it is said fast.
         rule("""^($VERBS) ת['’׳]?(?=\p{L}{3})""", "$1 את ה"),
     )

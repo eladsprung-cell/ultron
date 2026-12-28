@@ -26,6 +26,14 @@ object FollowUps {
     )
     private val PRONOUN_EN = Regex("""\b(call|phone|ring|text|message|tell|whatsapp|to) (?:him|her|them)\b""", RegexOption.IGNORE_CASE)
     private val PRONOUN_HE = Regex("""(?<=\s)(?:אליו|אליה|לו|לה)(?=\s|$)""")
+    private val ASKS = Regex("""^(?:and |so )?(?:how|what|which|who|do|is)\b|^ו?(?:כמה|מה|איזה|איזו|באיזה|מי|איך)(?=\s)""", RegexOption.IGNORE_CASE)
+    /** "Send a message to Noa, tell her that ..." already says who "her" is. */
+    private val NAMED = Regex("""^(?:tell|text|message|whatsapp|write|remind) (?!him\b|her\b|them\b)\p{L}+ .*\b(?:him|her|them)\b|\bto (?!him\b|her\b|them\b|me\b)\p{L}+ .*\b(?:him|her|them)\b|(?:^|\s)ל(?!ו\s|ה\s|י\s|הם\s)\p{L}{2,} .*\s(?:לו|לה|אליו|אליה)(?=\s|$)""", RegexOption.IGNORE_CASE)
+    /** "Five more minutes" is no day for the weather. */
+    private val SOON = Regex("""\b(?:minutes?|hours?|seconds?)\b|דקות|דקה|שעה|שעות|שעתיים|שניות""", RegexOption.IGNORE_CASE)
+    private val BACK = Regex("""\b(?:call|phone|ring) (?:him|her|them) back\b""", RegexOption.IGNORE_CASE)
+    private val THERE_EN = Regex("""\bthere(?=[?.! ]*$)""", RegexOption.IGNORE_CASE)
+    private val THERE_HE = Regex("""(?<=\s)שם(?=[?.! ]*$)""")
     private val WITH_CONTACT = setOf("call_contact", "message_send", "contact_number")
 
     /** Null when the sentence stands on its own. An empty list means that it points at something Ultron cannot take back. */
@@ -44,12 +52,12 @@ object FollowUps {
         MAKE_IT.find(said)?.let { found -> change(found.rest(), last, now)?.let { return it } }
         val about = ABOUT.find(said)?.rest()
         val day = (about ?: said).removePrefix("on ")
-        val isDay = parseTime(words(day), now) != null
+        val isDay = parseTime(words(day), now) != null && !SOON.containsMatchIn(day)
         return when (last.id) {
             "weather" -> when {
                 isDay -> listOf(ActionCall("weather", last.arguments + ("day" to day)))
                 // "And ..." begins many sentences, so only the clear forms can be a city.
-                about != null && Regex("""about|מה """).containsMatchIn(said) && words(about).size <= 3 && about.lowercase() !in PEOPLE -> listOf(ActionCall("weather", last.arguments + ("city" to about.removePrefix("in "))))
+                about != null && Regex("""about|מה (?:עם|לגבי|בקשר|בנוגע)""").containsMatchIn(said) && words(about).size <= 3 && about.lowercase() !in PEOPLE -> listOf(ActionCall("weather", last.arguments + ("city" to about.removePrefix("in "))))
                 else -> null
             }
             "calendar_read" -> if (isDay) listOf(ActionCall("calendar_read", mapOf("day" to day))) else null
@@ -59,8 +67,11 @@ object FollowUps {
 
     /** "Tell him that ..." after a call to Dan. The question before sending says the name. */
     fun withName(text: String, last: ActionCall?): String {
+        // "How many people live there", after a question about a country.
+        if (last?.id == "country_fact" && ASKS.containsMatchIn(text)) return last.arguments["place"]?.let { place -> text.replace(THERE_EN, "in $place").replace(THERE_HE, "ב$place") } ?: text
         val name = last?.takeIf { it.id in WITH_CONTACT }?.arguments?.get("contact") as? String ?: return text
-        return PRONOUN_HE.replace(PRONOUN_EN.replace(text) { "${it.groupValues[1]} $name" }, "ל$name")
+        if (NAMED.containsMatchIn(text)) return text
+        return PRONOUN_HE.replace(PRONOUN_EN.replace(BACK.replace(text, "call $name")) { "${it.groupValues[1]} $name" }, "ל$name")
     }
 
     private val PEOPLE = setOf("him", "her", "them", "it", "me", "you", "that", "איתו", "איתה", "זה", "אותו", "אותה")
@@ -77,7 +88,7 @@ object FollowUps {
                 listOf(ActionCall("timer_cancel", emptyMap()), ActionCall("timer_start", last.arguments + ("seconds" to seconds)))
             }
             "alarm_set" -> {
-                val time = parseTime(words, now) ?: return null
+                val time = (last.arguments["time"] as? String)?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() }?.let { WakeHours.near(value, it, now) } ?: parseTime(words, now) ?: return null
                 listOf(ActionCall("alarm_cancel", listOfNotNull(last.arguments["time"]?.let { "time" to it }).toMap()), ActionCall("alarm_set", last.arguments + ("time" to time.withNano(0).toString())))
             }
             "volume_set", "volume_up", "volume_down" -> number?.let { listOf(ActionCall("volume_set", last.arguments.filterKeys { it == "stream" } + ("percent" to it))) }
@@ -87,7 +98,7 @@ object FollowUps {
     }
 
     private fun undo(last: ActionCall): List<ActionCall> = when (last.id) {
-        "timer_start" -> ActionCall("timer_cancel", emptyMap())
+        "timer_start", "timer_add", "timer_change", "timer_status", "timer_pause", "timer_resume", "timer_restart" -> ActionCall("timer_cancel", emptyMap())
         "alarm_set" -> if (last.arguments["time"] == null) null else ActionCall("alarm_cancel", listOfNotNull(last.arguments["time"]?.let { "time" to it }).toMap())
         "reminder_set" -> ActionCall("reminder_cancel", emptyMap())
         "list_add" -> ActionCall("list_remove", last.arguments)

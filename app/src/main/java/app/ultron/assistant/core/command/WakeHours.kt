@@ -65,6 +65,21 @@ internal object WakeHours {
         return time.withHour(time.hour % CLOCK).let { if (it <= now) it.plusDays(1) else it }
     }
 
+    /**
+     * "Actually at eight", after an alarm or a reminder for [last]: the same day and the same half of it, unless something else was said.
+     * "To Sunday" keeps the hour.
+     */
+    fun near(text: String, last: LocalDateTime, now: LocalDateTime): LocalDateTime? {
+        val said = listOf(text, text.replace(Regex("""^(?:at|to|for|on) """, RegexOption.IGNORE_CASE), ""), text.replace(Regex("""^[לב]-?(?=\S)"""), "")).distinct().firstNotNullOfOrNull { saidTime(it, now) } ?: return null
+        if (said.onlyDay) return said.time.toLocalDate().atTime(last.toLocalTime()).takeIf { it > now }
+        val otherDay = DAY.containsMatchIn(text)
+        if (COUNTED.containsMatchIn(text)) return said.time.withSecond(0).withNano(0)
+        val day = if (otherDay) said.time.toLocalDate() else last.toLocalDate()
+        val hours = if (CERTAIN.containsMatchIn(text) || said.time.hour == 0 && !Regex("""12|twelve|שתים""").containsMatchIn(text) || Regex("""\b(?:1[3-9]|2[0-3])(?::|\b)""").containsMatchIn(text)) listOf(said.time.hour) else (said.time.hour % CLOCK).let { listOf(it, it + CLOCK) }
+        val near = hours.map { day.atTime(it, said.time.minute) }.minBy { java.time.Duration.between(last.toLocalTime().atDate(day), it).abs() }
+        return if (near > now) near else near.plusDays(1)
+    }
+
     /** A day in the sentence. Without one, "move the meeting to 11" keeps the day of the meeting. */
     private val DAY = Regex("""\b(?:today|tonight|tomorrow|next|week|(?:sun|mon|tues|wednes|thurs|fri|satur)day|january|february|march|april|may|june|july|august|september|october|november|december)\b|\bin (?:a|an|\d+)\b|\d[/.-]\d|היום|הערב|הלילה|מחר|יום|שבוע|בעוד|עוד|(?:ינואר|פברואר|מרץ|אפריל|מאי|יוני|יולי|אוגוסט|ספטמבר|אוקטובר|נובמבר|דצמבר)""", RegexOption.IGNORE_CASE)
 
