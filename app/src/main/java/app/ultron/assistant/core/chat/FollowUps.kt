@@ -15,7 +15,7 @@ object FollowUps {
         """^(?:(?:no|actually|wait|sorry|לא|בעצם|רגע)[, ]+)*(?:(?:make|change|set) (?:it|that)(?: to| for)? (.+)|(?:תעשה|תעשי|תשנה|תשני|שנה|שני|תשים|תשימי|שים|שימי|עשה|עשי) (?:את )?(?:זה|אותו|אותה) (?:ל ?-?)?(.+))$""",
         RegexOption.IGNORE_CASE,
     )
-    private val CANCEL = Regex("""^(?:(?:no|actually|wait|לא|בעצם|רגע)[, ]+)*(?:(?:cancel|undo|scratch|forget|delete) (?:that|it|this)|undo|never ?mind that|(?:תבטל|תבטלי|בטל|בטלי|תמחק|תמחקי) (?:את )?(?:זה|אותו|אותה)|עזוב את זה|עזבי את זה)$""", RegexOption.IGNORE_CASE)
+    private val CANCEL = Regex("""^(?:(?:no|actually|wait|לא|בעצם|רגע)[, ]+)*(?:(?:cancel|undo|scratch|forget|delete|remove) (?:that|it|this)|undo|never ?mind that|(?:תבטל|תבטלי|בטל|בטלי|תמחק|תמחקי) (?:את )?(?:זה|אותו|אותה)|עזוב את זה|עזבי את זה)$""", RegexOption.IGNORE_CASE)
     private val AGAIN_AND_AGAIN = setOf(
         "joke_tell", "fun_fact", "riddle_tell", "trivia", "truth_or_dare", "kind_word", "coin_flip", "dice_roll", "random_number", "random_letter", "pick_one", "fun_pick", "color_pick", "team_split", "animal_sound",
     )
@@ -97,7 +97,7 @@ object FollowUps {
         }
     }
 
-    private fun undo(last: ActionCall): List<ActionCall> = when (last.id) {
+    internal fun undo(last: ActionCall): List<ActionCall> = when (last.id) {
         "timer_start", "timer_add", "timer_change", "timer_status", "timer_pause", "timer_resume", "timer_restart" -> ActionCall("timer_cancel", emptyMap())
         "alarm_set" -> if (last.arguments["time"] == null) null else ActionCall("alarm_cancel", listOfNotNull(last.arguments["time"]?.let { "time" to it }).toMap())
         "reminder_set" -> ActionCall("reminder_cancel", emptyMap())

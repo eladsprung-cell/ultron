@@ -215,6 +215,8 @@ class CommandEngine @Inject constructor() {
 
     private fun one(text: String, now: LocalDateTime): Found? {
         (taught(text) ?: abilities(text))?.let { return Found(it, splittable = false) }
+        DayInside.statement(text, now) { said -> match(DayInside.order(said, now), now, emptySet())?.call }?.let { return Found(it.also { call -> call.said = text }, splittable = false) }
+        DayInside.order(text, now).takeIf { it != text }?.let { ordered -> match(ordered, now, emptySet())?.takeIf { it.call.id == "reminder_set" }?.let { return Found(it.call.also { call -> call.said = text }, splittable = false) } }
         if (finding && NEXT.matches(text.trim())) return Found(ActionCall("page_find_next", emptyMap()).also { it.said = text }, splittable = false)
         if (promises) app.ultron.assistant.core.routine.Promises.read(text, now)?.let { return Found(ActionCall("promise_remind", mapOf("said" to text)).also { it.said = text }, splittable = false) }
         if (sendLater) app.ultron.assistant.core.messages.MessageLater.read(text, now)?.let { return Found(ActionCall("message_schedule", mapOf("said" to text)).also { it.said = text }, splittable = false) }
@@ -423,8 +425,10 @@ class CommandEngine @Inject constructor() {
         val PLEASE_INSIDE = Regex("""^((?:תתקשר|תדליק|תכבה|תפתח|תשלח|תשים|תוסיף|תנגן|תפעיל|תגביר|תנמיך|תעיר|תזכיר)י?(?: (?:לי|אותי))?(?= בבקשה )|\p{L}+ לי(?= בבקשה )|ת\p{L}+(?= כבר )) (?:בבקשה|כבר) """)
         val SHORT_ET = Regex("""(?<=\s)ת['’׳]ה?(?=[א-ת])""")
         val POLITE_START = Regex(
-            """^(?:(?:hey|hi|ok|okay|so|well|ultron|please|(?:can|could|would|will) you(?: please)?|i want you to|i need you to|(?:can|could|may) i (?:please )?(?:get|have)|i(?: would|['’]?d) like (?:you )?to|i want to|would you please|if you can|go ahead and|go ahead|do me a favou?r(?: and)?|let['’]?s|now|alright|all right|great|yeah|yes|thanks|thank you|good (?:morning|evening|night|afternoon)|i['’]?m going to (?:sleep|bed)|just|first of all|first|then|after that|""" +
-                """היי|הי|אוקיי|אולטרון|עכשיו|יאללה|נו|אנא|תודה|תודה רבה|שלום|בוקר טוב|צהריים טובים|ערב טוב|לילה טוב|אני הול(?:ך|כת) לישון|אם אפשר|בבקשה|(?:אתה|את) (?:יכול|יכולה)|תוכל|תוכלי|אפשר|בוא|בואי|נא|אחי|אח שלי|גבר|תקשיב|תקשיבי|טוב|אז|אכפת לך|תעשה לי טובה|תעשי לי טובה|קודם כל|קודם|אחרי זה|אחר כך|ואז)(?=[\s,.!:-])[\s,.!:-]*|(?:אני רוצה|אני צריך|אני צריכה|יש מצב|בא לי) ש(?!עון|יר|קט))""",
+            """^(?:(?:hey|hi|ok|okay|so|well|ultron|please|(?:can|could|would|will) you(?: please)?|i want you to|i need you to|(?:can|could|may) i (?:please )?(?:get|have)|i(?: would|['’]?d) like (?:you )?to|i want to|would you please|if you can|maybe|perhaps|possibly|go ahead and|go ahead|do me a favou?r(?: and)?|let['’]?s|now|alright|all right|great|yeah|yes|thanks|thank you|good (?:morning|evening|night|afternoon)|i['’]?m (?:going|about) to (?:sleep|bed|(?:take|have) a nap|nap|rest)|just|first of all|first|then|after that|""" +
+                """היי|הי|אוקיי|אולטרון|עכשיו|יאללה|נו|אנא|תודה|תודה רבה|שלום|בוקר טוב|צהריים טובים|ערב טוב|לילה טוב|אני הול(?:ך|כת) לישון|אם אפשר|בבקשה|(?:אתה|את) (?:יכול|יכולה)|תוכל|תוכלי|אפשר|בוא|בואי|נא|אחי|אח שלי|גבר|תקשיב|תקשיבי|טוב|אז|אכפת לך|תעשה לי טובה|תעשי לי טובה|קודם כל|קודם|אחרי זה|אחר כך|ואז|אולי|רגע לא|לא רגע|רגע|אם (?:אתה|את) (?:יכול|יכולה)|אם תוכל|אם תוכלי|(?:מה קורה|מה נשמע|מה שלומך|מה המצב)(?=[\s,.!?]+\S+\s+\S+\s+\S))(?=[\s,.!?:-])[\s,.!?:-]*|(?:אני רוצה|אני צריך|אני צריכה|יש מצב|בא לי) ש(?!עון|יר|קט)|""" +
+            // "I forgot what time it is", "check how much battery I have": only what is asked counts.
+            """(?:תגידי? לי|תגידי?|(?:אני )?רוצה לדעת|אפשר לדעת|לדעת|(?:אני )?(?:שכחתי|לא זוכרת?|לא יודעת?|לא בטוחה?)|תבדוק(?:י)?(?: לי)?|בדוק|בדקי)[\s,]+(?=(?:מה|כמה|מתי|איפה|איזה|איזו|מי|איך|אם יש|האם|אתה|את|תוכל|תוכלי|אפשר)\s)|(?:i(?: just)? (?:forgot|don[’']?t (?:know|remember)|want to know|need to know|wonder|was wondering)|check|tell me)[\s,]+(?=(?:what|how|when|where|which|who|if)\b))""",
             RegexOption.IGNORE_CASE,
         )
         val POLITE_END = Regex(

@@ -40,6 +40,19 @@ class GoesOnTest {
         ).mapNotNull { (said, expected) -> then(said.first, said.second).takeIf { it != expected }?.let { "${said.first} > ${said.second}: $it" } }.let { assertEquals("", it.joinToString("\n")) }
     }
 
+    @Test fun `one more thing for a reminder or a message, and a single cancel`() {
+        fun next(first: String, then: String): String? { val last = engine.parse(first, now).last(); return (FollowUps.read(then, last, now) ?: GoesOn.first(then, last) ?: GoesOn.after(then, last, now))?.joinToString { "${it.id} ${it.arguments["text"] ?: it.arguments["contact"] ?: it.arguments["seconds"] ?: it.arguments["item"] ?: it.arguments["time"] ?: ""}".trim() } }
+        for ((said, wanted) in mapOf(
+            ("תזכיר לי בחמש לקנות חלב" to "וגם לחם") to "reminder_set לקנות לחם", ("תזכיר לי בחמש לקנות חלב" to "וגם להתקשר לאמא") to "reminder_set להתקשר לאמא",
+            ("remind me at 5 to buy milk" to "also bread") to "reminder_set buy bread", ("תזכיר לי בחמש לקנות חלב" to "תבטל") to "reminder_cancel",
+            ("text dani i'm late" to "and mom") to "message_send mom", ("תשלח לדני אני מאחר" to "ולאמא") to "message_send אמא",
+            ("טיימר לעשר דקות" to "תוסיף עוד חמש") to "timer_add 300.0", ("timer for 10 minutes" to "add 5 more") to "timer_add 300.0", ("timer for 10 minutes" to "cancel") to "timer_cancel",
+            ("add milk to the shopping list" to "actually no") to "list_remove milk", ("wake me at 7" to "and at 8 too") to "alarm_set 2026-12-23T08:00",
+        )) assertEquals(said.toString(), wanted, next(said.first, said.second))
+        // New commands and other talk are never taken for a name or a thing.
+        for ((first, then) in listOf("text dani i'm late" to "and turn on the light", "תשלח לדני אני מאחר" to "ומה השעה", "timer for 10 minutes" to "add milk", "what's the weather" to "cancel")) assertNull(then, next(first, then))
+    }
+
     @Test fun `a sum goes on from its result`() {
         val last = engine.parse("how much is 5 plus 3", now).single()
         for ((said, result) in mapOf("times 2" to 16.0, "and minus 1" to 7.0, "חלקי 4" to 2.0, "כפול 10" to 80.0))
