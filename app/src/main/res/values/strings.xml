@@ -466,6 +466,8 @@
     <string name="lock_reading_off">Only after unlocking</string>
     <string name="lock_reading_names">Only who wrote</string>
     <string name="lock_reading_full">Everything, except codes and bank messages</string>
+    <string name="lock_calls">Call my contacts</string>
+    <string name="lock_calls_note">I call people from your contacts while the phone is locked, on the loudspeaker. I always ask first, with the full name. Numbers that are not in your contacts still need an unlocked phone. Anyone near the phone can ask for this, but not in Kids Mode or as a guest.</string>
     <string name="lock_buttons">Buttons on the lock screen</string>
     <string name="lock_buttons_note">A silent notification with microphone, flashlight and timer. It never shows private text.</string>
     <string name="lock_timer">Timer button: %1$d min</string>
@@ -1080,5 +1082,5 @@
     <string name="privacy_modes">Only when he is about to answer, Ultron checks the hour, whether an event is on now, whether the phone is silenced, and how loud the room is. He does not read the name of the event. The loudness is one number that stays in memory. Nothing is sent.</string>
     <string name="wake_note_open">Hide the notification</string>
     <string name="lock_personal">My lists, reminders and calendar</string>
-    <string name="lock_personal_note">I read them on a locked phone too, and tell where you are and the state of the smart home. Anyone near the phone can ask for this.</string>
+    <string name="lock_personal_note">I read them on a locked phone too, and tell where you are and the state of the smart home. I also move reminders, run routines and warn when to leave. Anyone near the phone can ask for this.</string>
 </resources>

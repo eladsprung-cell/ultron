@@ -27,6 +27,7 @@ data class Profile(val id: Int, val name: String, val kind: ProfileKind, val lan
 /** Answers about the user that only read something. Nothing here opens an app, changes, sends or deletes. */
 internal val ON_THE_LOCK_SCREEN = setOf(
     "list_read", "list_find", "list_count", "reminder_list", "calendar_read", "calendar_next", "calendar_free", "calendar_find", "where_am_i", "bus_to", "say_again", "home_status", "ip_address",
+    "reminder_change", "time_shift", "leave_alert", "ride_alarm", "routine_run", "wake_pause",
 )
 
 data class ProfilesState(
@@ -82,7 +83,11 @@ class Profiles @Inject constructor(
     override val kids get() = mutable.value.kids
     override val kidsChat get() = mutable.value.kidChat
     override fun blocks(id: String) = kids && id !in KID_ALWAYS && !(id in mutable.value.kidActions && id in KID_CHOICES)
-    override suspend fun openWhileLocked(id: String) = !kids && id in ON_THE_LOCK_SCREEN && settings.get().current().lockedPersonal
+    override suspend fun openWhileLocked(id: String) = when {
+        kids -> false
+        id == "call_contact" -> mutable.value.now.kind != ProfileKind.GUEST && settings.get().current().lockedCalls
+        else -> id in ON_THE_LOCK_SCREEN && settings.get().current().lockedPersonal
+    }
     override fun blocksApp(packageName: String) = kids && packageName !in mutable.value.kidApps
 
     fun change(change: (ProfilesState) -> ProfilesState) {

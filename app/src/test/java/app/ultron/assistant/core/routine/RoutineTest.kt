@@ -392,6 +392,11 @@ class RoutineTest {
         settings.update { it.copy(lockedPersonal = true) }
         assertTrue(profiles.openWhileLocked("list_read") && profiles.openWhileLocked("calendar_read"))
         // What sends, deletes, opens an app or shows memories still needs an unlocked phone.
-        listOf("message_send", "list_remove", "open_app", "memory_list", "contact_number", "home_open", "chat_find").forEach { assertFalse(it, profiles.openWhileLocked(it)) }
+        listOf("message_send", "list_remove", "open_app", "memory_list", "contact_number", "home_open", "chat_find", "call_contact").forEach { assertFalse(it, profiles.openWhileLocked(it)) }
+        settings.update { it.copy(lockedPersonal = false, lockedCalls = true) }
+        assertTrue(profiles.openWhileLocked("call_contact"))
+        assertFalse(profiles.openWhileLocked("list_read"))
+        profiles.choose(GUEST)
+        assertFalse("not for a guest", profiles.openWhileLocked("call_contact"))
     }
 }

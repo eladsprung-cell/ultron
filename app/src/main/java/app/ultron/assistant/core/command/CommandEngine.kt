@@ -227,7 +227,12 @@ class CommandEngine @Inject constructor() {
      * turns out that there is no such app.
      */
     fun other(call: ActionCall, tried: Set<String>, now: LocalDateTime = LocalDateTime.now()): ActionCall? =
-        call.said.takeIf { it.isNotEmpty() }?.let { said -> match(said, now, tried)?.call?.also { it.said = said } }
+        call.said.takeIf { it.isNotEmpty() }?.let { said ->
+            val screen = call.id == "home_brightness_change" && call.arguments["device"].toString().lowercase() in JUST_LIGHT
+            val next = if (call.arguments["down"] == true) "brightness_down" else "brightness_up"
+            // "Turn up the light" at a home without smart lights is about the screen.
+            (if (screen && next !in tried) ActionCall(next, emptyMap()) else match(said, now, tried)?.call)?.also { it.said = said }
+        }
 
     private fun split(text: String, now: LocalDateTime): List<ActionCall>? {
         for (joint in JOINT.findAll(text)) {
@@ -262,6 +267,7 @@ class CommandEngine @Inject constructor() {
         const val MOST_LETTERS = 1_500; const val MOST_WORDS = 150; const val MOST_LOOSE = 7
         val WORD_FOR_WORD = setOf("message_send", "friend_send", "message_reply", "voice_note_send", "email_write", "screen_type", "say_text", "translate", "share_text", "send_text", "spell_word", "web_search", "youtube_search", "music_search", "own_app_play", "own_app_search", "calendar_add")
         private val ANY_NAME = setOf("home_power", "open_app", "timer_start", "music_search")
+        private val JUST_LIGHT = setOf("האור", "אור", "light", "lights")
         private val NOBODY = setOf("me", "us", "him", "her", "them", "it", "you", "the", "a", "everyone", "everybody", "someone", "people", "my", "your", "this", "that")
         val FILES = listOf("phone", "sound", "time", "lists", "messages", "control", "saved", "helper", "teach", "transit", "games", "wonder", "info", "home", "offline", "routines", "handy", "ownapps", "friends", "know", "week")
 

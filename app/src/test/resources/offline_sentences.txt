@@ -431,3 +431,10 @@ timer_start: תשים 5 דקות | תזמן לי 10 דקות | עשר דקות |
 weather: מה ללבוש היום | מה ללבוש מחר | what should i wear | do i need a jacket | צריך סוודר
 list_remove: תוריד מהרשימה חלב
 translate: איך אומרים כלב | how do you say dog
+timer_start: טיימר חמש | טיימר ל 5 | שים טיימר 10 | timer 10 | set a timer for 5
+alarm_set: תעיר אותי כל יום בשבע חוץ משבת | wake me up every day at 7 except saturday
+reminder_set: remind me in ten to check the oven | תזכיר לי בעוד עשר להוציא את העוף
+music_restart: תחזור על השיר | repeat this song | play it again
+music_seek: קדימה 30 שניות | אחורה 10 שניות
+hebrew_date: מה היום העברי
+battery_status: הטלפון טעון

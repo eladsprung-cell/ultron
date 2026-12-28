@@ -115,6 +115,8 @@ data class UltronSettings(
     val friendsLocked: Boolean = false,
     /** Whether lists, reminders and the calendar are read on a locked phone. */
     val lockedPersonal: Boolean = false,
+    /** Calls to contacts while the phone is locked. Each one is asked about first. */
+    val lockedCalls: Boolean = false,
     /** Ultron notices meetings, noise and the night, and answers accordingly. */
     val autoModes: Boolean = true,
     /** The names of the modes that are off. With a question mark: the user corrected it once. */
@@ -219,6 +221,7 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[FRIENDS_FAST] = new.friendsFast
             saved[FRIENDS_LOCKED] = new.friendsLocked
             saved[LOCKED_PERSONAL] = new.lockedPersonal
+            saved[LOCKED_CALLS] = new.lockedCalls
             saved[AUTO_MODES] = new.autoModes
             saved[MODES_OFF] = new.modesOff
             saved[OWN_APPS] = new.ownApps
@@ -297,6 +300,7 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             friendsFast = saved[FRIENDS_FAST] ?: defaults.friendsFast,
             friendsLocked = saved[FRIENDS_LOCKED] ?: defaults.friendsLocked,
             lockedPersonal = saved[LOCKED_PERSONAL] ?: defaults.lockedPersonal,
+            lockedCalls = saved[LOCKED_CALLS] ?: defaults.lockedCalls,
             autoModes = saved[AUTO_MODES] ?: defaults.autoModes,
             modesOff = saved[MODES_OFF] ?: defaults.modesOff,
             ownApps = saved[OWN_APPS] ?: defaults.ownApps,
@@ -335,6 +339,7 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val FRIENDS_NAME = stringPreferencesKey("friends_name")
         val FRIENDS_FAST = booleanPreferencesKey("friends_fast")
         val LOCKED_PERSONAL = booleanPreferencesKey("locked_personal")
+        val LOCKED_CALLS = booleanPreferencesKey("locked_calls")
         val AUTO_MODES = booleanPreferencesKey("auto_modes")
         val MODES_OFF = stringSetPreferencesKey("modes_off")
         val FRIENDS_LOCKED = booleanPreferencesKey("friends_locked")
