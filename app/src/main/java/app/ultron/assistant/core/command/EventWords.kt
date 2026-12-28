@@ -11,11 +11,22 @@ import java.time.LocalDateTime
 internal object EventWords {
     private val SMALL = Regex("""\s+(?:on|for|at|in)$""", RegexOption.IGNORE_CASE)
 
+    private val MEETING = Regex("""\b(?:meeting|event)\b|פגישה|ישיבה|אירוע""", RegexOption.IGNORE_CASE)
     private val LEVELS = setOf("brightness_set", "volume_set", "home_brightness")
     private val PERCENT = Regex("""%|percent|אחוז""", RegexOption.IGNORE_CASE)
     private val DAY = Regex("""today|tonight|tomorrow|next|this|(?:sun|mon|tues|wednes|thurs|fri|satur)day|(?:january|february|march|april|may|june|july|august|september|october|november|december)|ב?יום|היום|הערב|מחר|מחרתיים""", RegexOption.IGNORE_CASE)
 
-    fun fix(found: Grammar.Match, said: String, now: LocalDateTime): Grammar.Match {
+    fun fix(found: Grammar.Match, said: String, now: LocalDateTime): Grammar.Match = named(cut(found, said, now), said)
+
+    /** "A meeting with Dan" is called "Meeting with Dan", and not only "with Dan". */
+    private fun named(found: Grammar.Match, said: String): Grammar.Match {
+        val title = found.call.takeIf { it.id == "calendar_add" }?.arguments?.get("title") as? String ?: return found
+        if (!title.startsWith("with ", ignoreCase = true) && !title.startsWith("עם ")) return found
+        val kind = MEETING.find(said.substringBefore(title))?.value?.replaceFirstChar { it.uppercase() } ?: return found
+        return found.with(found.call.copy(arguments = found.call.arguments + ("title" to "$kind $title")).also { it.said = found.call.said })
+    }
+
+    private fun cut(found: Grammar.Match, said: String, now: LocalDateTime): Grammar.Match {
         val call = found.call
         // "Brightness to half" is 50 percent, and "0.5 percent" is what it says.
         val percent = call.arguments["percent"] as? Double
@@ -28,11 +39,12 @@ internal object EventWords {
         val after = said.substring(start + title.length).trim(' ', '.', '!', '?')
         if (after.isEmpty()) return found
         val words = title.split(' ')
-        for (first in 1 until words.size) {
+        for (first in words.indices) {
             // "ארוחת ערב" and "a morning run" are names. Only a day can be the start of the time.
             if (!DAY.matches(words[first])) continue
             val time = saidTime(words.drop(first).joinToString(" ") + " " + after, now) ?: continue
-            val name = words.take(first).joinToString(" ").replace(SMALL, "")
+            // "A meeting next thursday at 10" has no other name.
+            val name = if (first > 0) words.take(first).joinToString(" ").replace(SMALL, "") else MEETING.find(said.substring(0, start))?.value?.replaceFirstChar { it.uppercase() } ?: continue
             return found.with(call.copy(arguments = call.arguments + mapOf("title" to name, "time" to if (time.onlyDay) time.time.toLocalDate().toString() else time.time.toString())).also { it.said = call.said })
         }
         // "A dentist visit for monday morning".

@@ -85,6 +85,17 @@ class CalendarActions @Inject constructor(private val box: CalendarBox, private 
         action("calendar_read", "מה ביומן", "Reads the events of a day", text("day", "יום", "For example today, tomorrow, Sunday, weekend, or week for the coming 7 days", required = false), permissions = needed, unlock = true) { arguments ->
             val now = scheduler.localNow()
             val asked = arguments.textOrNull("day")?.trim()?.lowercase()
+            if (asked in NEXT_WEEK) {
+                // The week starts on Sunday.
+                val sunday = now.toLocalDate().with(java.time.temporal.TemporalAdjusters.next(java.time.DayOfWeek.SUNDAY)).atStartOfDay()
+                val coming = box.between(sunday, sunday.plusDays(7)).sortedBy { it.start }
+                if (coming.isEmpty()) return@action done("אין אירועים בשבוע הבא.", "There are no events next week.")
+                val days = coming.groupBy { maxOf(it.start.toLocalDate(), sunday.toLocalDate()) }.toSortedMap().map { (date, events) ->
+                    val name = moment(date.atTime(12, 0)).let { LocalizedText(it.hebrew.substringBefore(" ב-"), it.english.substringBefore(" at ")) }
+                    LocalizedText("${name.hebrew}:\n" + events.joinToString("\n") { "• ${texts.event(it).hebrew}" }, "${name.english}:\n" + events.joinToString("\n") { "• ${texts.event(it).english}" })
+                }
+                return@action ActionResult.Done(LocalizedText(days.joinToString("\n") { it.hebrew }, days.joinToString("\n") { it.english }), isPrivate = true)
+            }
             if (asked in WEEK || asked == "weekend") {
                 val today = now.toLocalDate(); val weekend = asked == "weekend"
                 // Friday and Saturday. On Saturday, what is left of it.
@@ -165,7 +176,9 @@ class CalendarActions @Inject constructor(private val box: CalendarBox, private 
                 val found = saidTime(arguments.text("time"), scheduler.localNow())
                 if (found == null) rejected("לא הבנתי מתי.", "I did not understand when.") else {
                     val at = found.time
-                    val said = if (found.onlyDay) moment(at).let { LocalizedText(it.hebrew.substringBefore(" ב-") + ", כל היום", it.english.substringBefore(" at ") + ", all day") } else moment(at)
+                    val said = (if (found.onlyDay) moment(at).let { LocalizedText(it.hebrew.substringBefore(" ב-") + ", כל היום", it.english.substringBefore(" at ") + ", all day") } else moment(at))
+                        // A length that was said is a part of the question.
+                        .let { on -> arguments.numberOrNull("minutes")?.takeIf { !found.onlyDay }?.let { long -> Say.time(at.plusMinutes(long.toLong())) }?.let { end -> LocalizedText("${on.hebrew} עד $end", "${on.english} until $end") } ?: on }
                     // The exact time is kept, so a yes a moment later means the same minute.
                     Preparation.Ready(arguments.values + ("time" to (if (found.onlyDay) at.toLocalDate() else at.withNano(0)).toString()), LocalizedText("להוסיף ליומן \"${title(arguments)}\", ${said.hebrew}?", "Add \"${title(arguments)}\" to the calendar, ${said.english}?"), clear = true)
                 }
@@ -203,7 +216,7 @@ class CalendarActions @Inject constructor(private val box: CalendarBox, private 
         ) { arguments -> val it = chosen(arguments) ?: return@action gone; if (box.delete(it)) done("מחקתי.", "Deleted.") else refused },
     )
 
-    private companion object { val HOUR = Regex("""^(\d{1,2}):(\d{2})$""") }
+    private companion object { val NEXT_WEEK = setOf("next week", "שבוע הבא", "השבוע הבא", "בשבוע הבא"); val HOUR = Regex("""^(\d{1,2}):(\d{2})$""") }
 }
 
 /** The free times of at least half an hour between 8:00 and 22:00, from [from] on. */

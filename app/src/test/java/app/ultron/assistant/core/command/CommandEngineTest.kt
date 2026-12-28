@@ -67,10 +67,10 @@ class CommandEngineTest {
 
     @Test fun `a meeting is written for the day that was said`() {
         fun event(said: String) = CommandEngine().parse(said, LocalDateTime.of(2026, 12, 22, 10, 0)).single().let { listOf(it.id, it.arguments["title"], it.arguments["time"]) }
-        assertEquals(listOf("calendar_add", "with dan", "2026-12-23T15:00"), event("schedule a meeting with dan tomorrow at 3"))
-        assertEquals(listOf("calendar_add", "with dan", "2026-12-24T10:00"), event("schedule a meeting with dan on thursday at 10"))
+        assertEquals(listOf("calendar_add", "Meeting with dan", "2026-12-23T15:00"), event("schedule a meeting with dan tomorrow at 3"))
+        assertEquals(listOf("calendar_add", "Meeting with dan", "2026-12-24T10:00"), event("schedule a meeting with dan on thursday at 10"))
         assertEquals(listOf("calendar_add", "lunch with dan", "2026-12-23T13:00"), event("add lunch with dan tomorrow at 1"))
-        assertEquals(listOf("calendar_add", "עם דני", "2026-12-23T15:00"), event("קבע פגישה עם דני מחר בשלוש"))
+        assertEquals(listOf("calendar_add", "פגישה עם דני", "2026-12-23T15:00"), event("קבע פגישה עם דני מחר בשלוש"))
     }
 
     @Test fun `half is fifty percent, and twice a day is two reminders`() {

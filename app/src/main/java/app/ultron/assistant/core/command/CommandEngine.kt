@@ -140,6 +140,8 @@ class CommandEngine @Inject constructor() {
         // "Remember where I parked" saves the place itself. Any other "remember" is a memory.
         if (PARKED.containsMatchIn(text)) match(text, now, emptySet())?.takeIf { it.call.id == "parking_save" }?.let { return Found(it.call.also { call -> call.said = text }, splittable = false) }
         MemoryCommandParser.parse(text)?.let { return Found(it, splittable = false) }
+        TimeRange.parse(text, now) { said -> match(said, now, emptySet())?.call }?.let { return Found(it, splittable = false) }
+        Pairs.question(text)?.let { return Found(it, splittable = true) }
         val match = match(text, now, emptySet()) ?: return null
         // "Open my game and start it" is one request: "it" is no app.
         return Found(match.call.also { it.said = text }, match.splittable && match.call.id != "own_app_start")
@@ -253,7 +255,7 @@ class CommandEngine @Inject constructor() {
         val PLAY = Regex("""play ([^,.;]{2,60})""", RegexOption.IGNORE_CASE)
         val QUOTED = Regex("""([^:"“”״]+?)(?:: ?| ?["“”״])(.+?)["“”״]?""")
         val NOTHING = setOf("up", "your", "you", "back", "again", "me", "השיר", "השיר הזה", "שיר", "the song", "this song")
-        val CALENDAR = Regex("""\b(?:calendar|(?:meeting|event) (?:called|named))\b|יומן|לו"?ז""", RegexOption.IGNORE_CASE)
+        val CALENDAR = Regex("""^schedule\b|\b(?:session|workshop|lesson|practice|class)\b|\b(?:calendar|(?:meeting|event) (?:called|named))\b|יומן|לו"?ז""", RegexOption.IGNORE_CASE)
         val EVENT = Regex("""\b(?:meeting|appointment|interview|lunch|dinner|breakfast|event|visit|haircut|party|class|lesson|training|check-?up)\b|(?:^|\s)(?:פגישה|פגישת|ישיבה|ישיבת|תור|אירוע|ראיון|שיעור|חוג|מסיבה|מסיבת|תספורת|טיפול|בדיקה|בדיקת|אימון|ארוחת|מבחן)(?:\s|$)""", RegexOption.IGNORE_CASE)
         val ON_AND_DEGREES = Regex("""((?:turn on|switch on) (?:the )?|(?:תדליק|תדליקי|תפעיל|תפעילי|הדלק|הדליקי|הפעל|הפעילי) (?:את ה)?)(ac|air conditioner|מזגן(?: ב[\p{L} ]+?)?) (?:at |to |on |ל-?|על )(\d{2})(?: degrees| מעלות)?""", RegexOption.IGNORE_CASE)
         val ABOUT = Regex("""\s(?:about|regarding|על|בקשר ל|לגבי)(?!\p{L})""", RegexOption.IGNORE_CASE)
