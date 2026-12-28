@@ -1758,3 +1758,42 @@ en a timer for {seconds:duration}
 [alarm_set]
 ->
 en an alarm (for|at) {time:time}
+
+[weather]
+->
+he [האם] יהיה (חם|קר|קריר|גשום|שמשי|נעים|חמים) {day:when}
+en will it be (hot|cold|warm|sunny|rainy|cloudy|windy) {day:when}
+
+[news]
+->
+he (תקריא|תקריאי) [לי] [את] (החדשות|חדשות|הכותרות|כותרות)
+
+[home_brightness]
+-> percent=50
+he (תעשה|תעשי|תשים|תשימי|שים|שימי) [את] {device:name} (חצי עוצמה|על חצי עוצמה|על חצי|לחצי)
+en (set|dim|turn) [the] {device:name} (to half|to half brightness|halfway)
+
+[home_position]
+-> percent=50
+he (תרים|תרימי|תוריד|תורידי|תפתח|תפתחי|תסגור|תסגרי) [את] {device:name} (חצי|עד החצי|לחצי|עד האמצע)
+en (open|close|raise|lower) [the] {device:name} (halfway|half way)
+
+[home_close]
+->
+he (תוריד|תורידי|תסגור|תסגרי) [את] {device:name} (עד הסוף|לגמרי)
+en close [the] {device:name} (completely|all the way)
+
+[home_open]
+->
+he (תרים|תרימי|תפתח|תפתחי) [את] {device:name} (עד הסוף|לגמרי)
+en open [the] {device:name} (completely|all the way)
+
+[home_temperature_change]
+-> device=מזגן, down=true
+he (תוריד|תורידי|תנמיך|תנמיכי) [את] (המזגן|הטמפרטורה) {degrees:number} מעלות
+-> device=מזגן, down=false
+he (תעלה|תעלי|תגביר|תגבירי) [את] (המזגן|הטמפרטורה) {degrees:number} מעלות
+
+[maps_search]
+->
+he איפה יש {place:text} (לידי|בסביבה|קרוב|באזור)

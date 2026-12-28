@@ -123,7 +123,13 @@ class SmartHub @Inject constructor(
         if (parts.size in 2..4) {
             // "האור בסלון ובמטבח": the light in the kitchen, and not everything in the kitchen.
             val thing = parts[0].substringBefore(" ב", "")
-            val found = parts.mapIndexed { i, part -> find(if (i > 0 && thing.isNotEmpty() && part.startsWith("ב") && ' ' !in part) "$thing $part" else part, feature) }
+            // "The lights in the kitchen and the living room", unless the second part is a thing by itself.
+            val things = Regex("""(.+?) in (?:the )?.+""", RegexOption.IGNORE_CASE).matchEntire(parts[0])?.groupValues?.get(1)
+            val found = parts.mapIndexed { i, part ->
+                if (i > 0 && thing.isNotEmpty() && part.startsWith("ב") && ' ' !in part) find("$thing $part", feature)
+                else if (i > 0 && things != null) find("$things in the ${part.removePrefix("in ").removePrefix("the ")}", feature).takeIf { it.devices.isNotEmpty() } ?: find(part, feature)
+                else find(part, feature)
+            }
             if (found.all { it.group || it.devices.size == 1 } && found.none { it.devices.isEmpty() }) return Match(found.flatMap { it.devices }.distinctBy { it.key }, true)
         }
 

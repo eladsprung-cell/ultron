@@ -87,6 +87,7 @@ class InfoTest {
         weatherPages()
         assertEquals("It is 14 degrees in Haifa now and feels like 11. Today: rain, 11 to 17 degrees, 70 percent chance of rain.\nSource: Open-Meteo.com, updated today at 7:30.", registry.run("weather", mapOf("city" to "Haifa")).english())
         assertEquals("Tomorrow in Haifa: clear, 10 to 19 degrees.\nSource: Open-Meteo.com, updated today at 7:30.", registry.run("weather", mapOf("city" to "Haifa", "day" to "tomorrow")).english())
+        assertEquals("a day after the city", registry.run("weather", mapOf("city" to "Haifa", "day" to "tomorrow")).english(), registry.run("weather", mapOf("city" to "Haifa tomorrow")).english())
         registry.run("weather", mapOf("city" to "Haifa", "day" to "week")).english().let { week -> assertTrue(week, week.startsWith("Haifa:\nToday: rain, 11 to 17 degrees, 70 percent chance of rain.\nTomorrow: clear, 10 to 19 degrees.")); assertTrue(week, "Source: Open-Meteo.com" in week) }
         assertTrue(web.asked.any { "latitude=32.82&longitude=34.99&" in it })
         weatherPages("null") // The source does not always know.

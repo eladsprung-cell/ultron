@@ -231,9 +231,16 @@ class CommandEngine @Inject constructor() {
             val rest = text.substring(joint.range.last + 1)
             // "Play jazz" alone can be a game or an app. After "turn the volume down and" it is music.
             val others = commands(rest, now).ifEmpty { PLAY.matchEntire(rest.trim())?.let { listOf(ActionCall("music_search", mapOf("query" to it.groupValues[1])).also { call -> call.said = rest }) } ?: continue }
-            return listOf(first.call) + others
+            return listOf(first.call) + others.map { sameThing(first.call, it) }
         }
         return null
+    }
+
+    /** "תדליק את האור בסלון ותכבה במטבח": in the kitchen it is the light too, and not everything there. */
+    private fun sameThing(first: ActionCall, second: ActionCall): ActionCall {
+        val room = second.arguments["device"]?.toString() ?: return second; val thing = first.arguments["device"]?.toString().orEmpty().substringBefore(" ב", "")
+        if (thing.isEmpty() || !second.id.startsWith("home_") || !room.startsWith("ב") || ' ' in room) return second
+        return ActionCall(second.id, second.arguments + ("device" to "$thing $room")).also { it.said = second.said }
     }
 
     private fun withoutPoliteness(text: String): String {
@@ -292,7 +299,7 @@ class CommandEngine @Inject constructor() {
             RegexOption.IGNORE_CASE,
         )
         val POLITE_END = Regex(
-            """[\s,.!?]+(?:please|ultron|now|right now|thanks|thank you|for me|quickly|בבקשה|אולטרון|עכשיו|תודה|מיד)[\s,.!?]*$""",
+            """[\s,.!?]+(?:please|ultron|now|right now|thanks|thank you|for me|quickly|a (?:little )?bit|a little|קצת|טיפה|בבקשה|אולטרון|עכשיו|תודה|מיד)[\s,.!?]*$""",
             RegexOption.IGNORE_CASE,
         )
     }

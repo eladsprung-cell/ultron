@@ -136,6 +136,8 @@ class HubTest {
         assertEquals(3, hub.find("all the lights", Feature.POWER).devices.size)
         fun two(said: String) = kotlinx.coroutines.runBlocking { hub.find(said, Feature.POWER).devices.map { it.address }.toSet() }
         assertEquals(setOf("climate.ac", "light.salon", "light.salon2"), two("AC and the lights in סלון")); assertEquals(setOf("light.salon", "light.salon2", "climate.ac"), two("האור בסלון ואת המזגן"))
+        assertEquals("the same lights in a second room", setOf("light.salon", "light.salon2"), two("lights in the סלון and סלון"))
+        assertEquals("the second part is a thing by itself", setOf("light.salon", "light.salon2", "climate.ac"), two("lights in the סלון and the AC"))
         assertTrue("one part is unknown", "climate.ac" !in two("AC and the zorblax"))
         hub.change { it.copy(nicknames = mapOf("HOME_ASSISTANT:light.salon2" to "ג'וני")) }
         assertEquals("light.salon2", hub.find("ג'וני", Feature.POWER).devices.single().address)

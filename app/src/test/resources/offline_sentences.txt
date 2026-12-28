@@ -390,3 +390,5 @@ alarm_set: אני הולך לישון תעיר אותי בעוד 20 דקות | �
 call_contact: go ahead and call mom
 current_time: בוקר טוב מה השעה
 open_app: אוקיי עכשיו תפתח וואטסאפ
+volume_up: תגביר את המוזיקה קצת
+weather: יהיה חם בשבת | will it be cold on friday

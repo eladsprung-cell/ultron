@@ -1,6 +1,7 @@
 package app.ultron.assistant.actions
 
 import app.ultron.assistant.core.Navigator
+import app.ultron.assistant.core.action.Arguments
 import app.ultron.assistant.core.action.ActionGroup
 import app.ultron.assistant.core.action.ActionResult
 import app.ultron.assistant.core.action.LocalizedText
@@ -39,11 +40,20 @@ class InfoActions @Inject constructor(
     private fun encoded(text: String) = URLEncoder.encode(text, "UTF-8").replace("+", "%20")
     private fun search(query: String) = if (link("https://www.google.com/search?q=${encoded(query)}")) done("אלה התוצאות בגוגל.", "Here are the results on Google.") else failed("לא מצאתי דפדפן.", "I found no browser.")
 
+    /** "חיפה מחר" is a city and a day. */
+    private fun withDay(said: Arguments, now: java.time.LocalDateTime): Arguments {
+        val city = said.textOrNull("city")?.trim()?.split(' ') ?: return said
+        if (said.textOrNull("day") != null) return said
+        val count = (minOf(3, city.size - 1) downTo 1).firstOrNull { saidTime(city.takeLast(it).joinToString(" "), now)?.onlyDay == true } ?: return said
+        return Arguments(said.values + mapOf("city" to city.dropLast(count).joinToString(" "), "day" to city.takeLast(count).joinToString(" ")))
+    }
+
     override val actions = listOf(
         action(
             "weather", "מזג האוויר", "Tells the weather now or on one of the next 6 days, from Open-Meteo. The answer is ready to be read as it is",
             text("city", "עיר", "The city. Leave it out for where the user is", required = false), text("day", "יום", "For example today, tomorrow, Friday, or week for the whole week", required = false),
-        ) { arguments ->
+        ) { said ->
+            val arguments = withDay(said, scheduler.localNow())
             val language = spoken.screenLanguage
             val today = scheduler.localNow()
             val week = arguments.textOrNull("day")?.trim()?.lowercase() in WEEK
