@@ -463,6 +463,7 @@ Line by line: `docs/V2_CHECK.md`. Version 2.0.0 waits for the user's phone repor
 | Twentieth round (1.6.24) | working | Tic-tac-toe by voice or on a board (`GameHost`, 300 played games in the tests), what time it is here when it is a given time elsewhere, the day of the year, perimeters, doubling, and degrees that were taken for money. |
 | Twenty-first round (1.6.25) | working | `Spoken.kt`: a corrected hour, number or name replaces the first one, stutters and "um" are dropped, and more misheard forms of the name and of "שעון מעורר" are understood. The words of messages are never touched (tested). Written sentences only, no real voices. |
 | Twenty-second round (1.6.26) | working, not tested on a phone | Compass, spirit level, light and air pressure from the phone's sensors (`PhoneSenses`, `SenseActions`). The math is tested with known values, a real sensor was never read. No permission is needed, each sensor is on for about a second. |
+| Twenty-third round (1.6.27) | working, not tested on a phone | Sentences that lean on the one before, all on the phone (`GoesOn`): "turn it off", "a bit more", "times 2", "and in London?", "and eggs". What is looked up has to be known, so another question is not taken for it. The screen test of tic-tac-toe waits for the opening sentence (it failed once on a busy computer). |
 | Alerts notice a meeting that was just added | working | Before, up to an hour late. With all alerts off the phone is no longer woken for them |
 
 ## Stage 21 - General abilities (2.1.0, not released)

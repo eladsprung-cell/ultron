@@ -7,6 +7,7 @@ internal object Spoken {
     private val CHANGE = Regex("""[\s,.]+(?:no wait|wait no|no sorry|oh sorry|i mean|make that|make it|no|sorry|wait|actually|לא סליחה|לא רגע|רגע לא|אני מתכוון|אני מתכוונת|התכוונתי|כלומר|סליחה|בעצם|לא|רגע)[\s,.]+""", RegexOption.IGNORE_CASE)
     private val FILLER = Regex("""(?<![\p{L}\d])(?:u+m+|u+h+|e+r+m*|hmm+|אה+|אמ+|אממ+|אהמ+|יעני|כאילו)(?![\p{L}\d])[\s,.]*""", RegexOption.IGNORE_CASE)
     private val AGAIN = Regex("""(?<![\p{L}\d])(\p{L}+(?: \p{L}+){0,2})(?:[\s,]+\1)+(?![\p{L}\d])""", RegexOption.IGNORE_CASE)
+    private val ALSO = Regex("""^(?:and also|and|also|but|ו(?=(?:מה|מי|כמה|מתי|איפה|איך|איזה|איזו|אל|ת\p{L}{3,})(?!\p{L})))\s*""", RegexOption.IGNORE_CASE)
     /** The recognizer writes other words that sound the same. A clock that is a fan does not exist. */
     private val CLOCK = Regex("""(שעון|השעון) (ה?)(?:מאורר|מורר|מעורער|מעוור|מתעורר|מעוררת|מאוררת|מערער)(?!\p{L})""")
 
@@ -40,8 +41,8 @@ internal object Spoken {
     /** "Turn on turn on the flashlight". Null when it does not begin with the same words twice. */
     fun begunTwice(text: String): String? = AGAIN.matchAt(text.trimStart(), 0)?.let { text.trimStart().replaceRange(it.range, it.groupValues[1]) }
 
-    /** Without "um", and without words that were said twice. Null when there is nothing of that. */
-    fun cleaned(text: String): String? = text.replace(FILLER, "").replace(AGAIN, "$1").trim().takeIf { it != text.trim() && it.isNotEmpty() }
+    /** Without "um", without the "and" that some begin with, and without words that were said twice. Null when there is nothing of that. */
+    fun cleaned(text: String): String? = text.replace(FILLER, "").replace(AGAIN, "$1").trim().replace(ALSO, "").takeIf { it != text.trim() && it.isNotEmpty() }
 
     private const val MOST_BEFORE = 5
     private const val MOST_AFTER = 5

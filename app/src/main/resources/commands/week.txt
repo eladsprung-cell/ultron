@@ -1455,3 +1455,22 @@ he מד אור
 en (whats|what is) the (air|atmospheric|barometric) pressure
 en (barometer|air pressure)
 he (מה לחץ האוויר|לחץ אוויר|מה הלחץ האטמוספרי|ברומטר)
+
+[list_add]
+-> list=shopping
+he (חסר|חסרים|חסרה) (לנו|לי|בבית) {item:text}
+he (תכתוב|תכתבי|תרשום|תרשמי) [לי] (ברשימה|ברשימת הקניות|לרשימה) {item:text}
+en (we are|were|i am|im) (missing|short on|running low on|almost out of) {item:text}
+
+[list_read]
+-> list=shopping
+he מה (חסר|חסר לנו|חסר בבית)
+en what (are we missing|do we need [to buy]|do i need to buy)
+
+[translate]
+-> to=עברית
+he מה זה אומר {text:text} בעברית
+
+[email_write]
+he (תשלח|תשלחי|שלח|שלחי|תכתוב|תכתבי) [לי] (אימייל|מייל)
+

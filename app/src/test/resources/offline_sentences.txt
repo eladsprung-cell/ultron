@@ -359,3 +359,7 @@ timer_start: count down from 5 minutes
 reminder_cancel_all: delete my reminders
 brightness_up: make it brighter
 volume_up: a bit louder
+list_add: חסר לנו חלב | תכתוב לי ברשימה חלב | we're running low on milk
+list_read: מה חסר | what are we missing
+email_write: תשלח אימייל
+current_time: and what time is it | ומה השעה

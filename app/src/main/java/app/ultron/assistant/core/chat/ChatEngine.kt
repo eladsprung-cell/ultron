@@ -327,7 +327,7 @@ class ChatEngine @Inject constructor(
 
     /** Someone else or a television may be talking, so without the wake word only a request counts. */
     private suspend fun isForUltron(text: String) =
-        game?.wants(text) == true || FollowUps.read(text, liveTopic()) != null || Curses.isInsult(text) || FollowUps.isForUltron(text) || FollowUps.instead(text) != null && unanswered() != null || commands.think { parse(text) }.isNotEmpty()
+        game?.wants(text) == true || FollowUps.read(text, liveTopic()) != null || GoesOn.first(text, liveTopic()) != null || GoesOn.after(text, liveTopic()) != null || Curses.isInsult(text) || FollowUps.isForUltron(text) || FollowUps.instead(text) != null && unanswered() != null || commands.think { parse(text) }.isNotEmpty()
 
     /** Stops listening, thinking and speaking. Text that already arrived is kept. */
     fun stop() {
@@ -455,10 +455,10 @@ class ChatEngine @Inject constructor(
         if (aboutEvent(text, speak, spoken)) return
         happenings?.heard(text)
         lastText = text
-        val pointed = FollowUps.read(text, liveTopic())
+        val pointed = FollowUps.read(text, liveTopic()) ?: GoesOn.first(text, liveTopic())
         // The question "what should I write?" gets one answer only.
         if (topic?.let { it.id == "message_send" && it.arguments["message"] == null } == true) topic = null
-        val clear = app.ultron.assistant.core.calls.CallWords.read(text)?.takeIf { callPhone?.active() == true && settings.current().callControls }?.also { it.said = text }?.let(::listOf) ?: pointed?.takeIf { it.isNotEmpty() } ?: commands.think { parse(FollowUps.withName(text, liveTopic())) }
+        val clear = app.ultron.assistant.core.calls.CallWords.read(text)?.takeIf { callPhone?.active() == true && settings.current().callControls }?.also { it.said = text }?.let(::listOf) ?: pointed?.takeIf { it.isNotEmpty() } ?: commands.think { parse(FollowUps.withName(text, liveTopic())).ifEmpty { GoesOn.after(text, liveTopic()).orEmpty() } }
         // Gemini understands almost any wording. When it cannot be asked, the phone takes its best guess.
         var guess = if (clear.isEmpty() && pointed == null && !Curses.isInsult(text) && !canAsk()) commands.think { guess(text) } else null
         var calls = guess?.let { listOf(it.call) } ?: clear

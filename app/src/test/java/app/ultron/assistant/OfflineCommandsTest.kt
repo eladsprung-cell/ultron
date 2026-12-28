@@ -247,6 +247,17 @@ class OfflineCommandsTest {
     @Test fun `spoken English works without internet`() = everything(Language.ENGLISH) { speak(it, Language.ENGLISH) }
     @Test fun `spoken Hebrew works without internet`() = everything(Language.HEBREW) { speak(it, Language.HEBREW) }
 
+    @Test fun `a sentence that leans on the one before works`() {
+        fun torch() = shadowOf(cameras).getTorchMode("0")
+        type("turn on the flashlight"); assertTrue(torch())
+        type("turn it off"); assertFalse(torch())
+        type("תדליק אותו שוב"); assertTrue(torch())
+        type("תוסיף חלב לרשימה"); type("וביצים")
+        assertTrue(runBlocking { lists.findItem("shopping", "ביצים") } != null)
+        assertTrue("16" in type("how much is 5 plus 3").let { type("times 2") })
+        type("מה השעה בטוקיו"); assertTrue("לונדון" in type("ובלונדון?"))
+    }
+
     @Test fun `it says exactly which small file is missing, and nothing big`() {
         engine.listen(); settle()
         val state = engine.state.value
