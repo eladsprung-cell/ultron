@@ -5,6 +5,9 @@ let play = (תנגן|תנגני|נגן|נגני|תשמיע|תשמיעי|תפעי
 let go = (נווט|נווטי|תנווט|תנווטי|לנווט|קח אותי|קחי אותי|תיקח אותי|תיקחי אותי)
 
 [weather]
+-> day=tomorrow
+en (whats|what is|how is|hows|what will) the weather [be] [like] tomorrow in {city:text}
+->
 -> day=weekend
 en (whats|what is|how is|hows|what will|how will) the weather [be] [like] (this|on the|for the|over the|at the) weekend
 en weather [forecast] (this|for the) weekend

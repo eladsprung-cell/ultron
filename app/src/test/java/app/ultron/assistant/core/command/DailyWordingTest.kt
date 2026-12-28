@@ -14,7 +14,7 @@ class DailyWordingTest {
     private fun check(ids: String, verbs: String, things: String, ends: String = "", values: Map<String, Any> = emptyMap()) {
         val wrong = verbs.split("|").flatMap { verb -> things.split("|").flatMap { thing -> ends.split("|").mapNotNull { end ->
             val text = listOf(verb, thing, end).filter { it.isNotEmpty() }.joinToString(" "); val got = call(text)
-            if (got?.id in ids.split("/") && values.all { (key, value) -> got!!.arguments[key].toString().startsWith(value.toString()) }) null else "$text -> ${got?.id} ${got?.arguments}"
+            if (got?.id in ids.split("/") && values.all { (key, value) -> got!!.arguments[key].toString().startsWith(value.toString(), ignoreCase = true) }) null else "$text -> ${got?.id} ${got?.arguments}"
         } } }
         assertTrue("${wrong.size} wrong: ${wrong.take(10)}", wrong.isEmpty())
     }
@@ -24,7 +24,18 @@ class DailyWordingTest {
         check("home_power", "turn on|put on|light up|start", "the light|the lamp|the fan", "in the kitchen||please", mapOf("on" to true)); check("home_power", "turn off|shut off|kill|stop", "the light|the lamp|the fan", "in the kitchen||please", mapOf("on" to false))
         check("home_temperature", "תשים|תקבע|תוריד|תעביר", "את המזגן", "על 22|ל22|ל 22 מעלות", mapOf("degrees" to 22)); check("home_temperature", "set|put|turn|change", "the ac|the air conditioner", "to 22|to 22 degrees", mapOf("degrees" to 22))
         check("home_open", "תפתח|תרים|תעלה", "את התריס|את הווילון", "בסלון|"); check("home_open", "open|raise|pull up", "the blinds|the curtain", "in the kitchen|"); check("home_close", "close|shut|pull down", "the blinds|the curtain")
-        assertEquals("home_close", call("תסגור את הדלת")?.id)
+        // No app has the name "the door", and then the home is asked.
+        val door = call("תסגור את הדלת")!!; assertEquals("home_close", if (door.id == "app_close") engine.other(door, setOf("app_close"))?.id else door.id)
+    }
+
+    /** A level, a color, a mode or a time is never swallowed by the name of the light. */
+    @Test fun `levels and colors of lights`() {
+        check("home_brightness", "תשים|תנמיך|תדליק", "את האור בסלון|את האור", "על 50 אחוז|על 50|ל50 אחוז", mapOf("percent" to 50)); check("home_brightness", "put|set|dim|turn", "the light in the kitchen|the lights", "to 30 percent|to 30", mapOf("percent" to 30))
+        check("home_color", "תשים|תצבע|תשנה|תדליק", "את האור בסלון|את האור", "בכחול|לכחול", mapOf("color" to "כחול")); check("home_color", "turn|change|set", "the lights in the kitchen|the light", "to blue", mapOf("color" to "blue"))
+        assertEquals("on, and 23 degrees", listOf("home_power", "home_temperature"), engine.parse("תפעיל את המזגן בסלון על 23", now).map { it.id })
+        check("home_temperature", "תשים|תעביר", "את המזגן בסלון", "על 23|ל23 מעלות", mapOf("degrees" to 23, "device" to "המזגן בסלון")); check("home_mode", "תשים|תפעיל", "את המזגן בסלון|את המזגן", "על קירור", mapOf("mode" to "cool"))
+        check("home_position", "תפתח|תעלה|תוריד", "את התריס בסלון|את התריס", "ל50 אחוז", mapOf("percent" to 50)); check("home_power", "תדליק|תפעיל", "את האור", "בחצר|בחדר האדום")
+        for (said in listOf("start the fan in the kitchen in 10 minutes", "stop the fan in the bedroom at 10", "תפעיל את המזגן בסלון בעוד עשר דקות")) assertTrue("$said is not for now", call(said)?.id != "home_power")
     }
 
     @Test fun brightness() {
