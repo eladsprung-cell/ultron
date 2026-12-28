@@ -126,6 +126,8 @@ class CommandEngine @Inject constructor() {
         Spoken.corrected(text) { one(it, now)?.call }?.let { new -> if (found.isEmpty() || found[0].id == new.id) return listOf(new) }
         // "Turn on turn on the flashlight" looks like a device with the name "turn on the flashlight".
         if (found.isEmpty() || found[0].id in ANY_NAME) Spoken.begunTwice(text)?.let { once -> asSaid(once, now).ifEmpty { null } }?.let { return it }
+        // "Set" with Hebrew words after it looks like a color of a lamp.
+        if (found.isEmpty() || found.any { it.id.startsWith("home_") || it.id == "open_app" }) Mixed.hebrew(text)?.let { hebrew -> asSaid(hebrew, now).takeIf { calls -> calls.isNotEmpty() && calls.none { it.id in WORD_FOR_WORD && it.id != "music_search" } } }?.let { calls -> return calls.onEach { it.said = text } }
         return found.ifEmpty { Spoken.cleaned(text)?.let { asSaid(it, now) }.orEmpty() }
     }
 
@@ -167,6 +169,8 @@ class CommandEngine @Inject constructor() {
             else if (first != null && listOf("device", "contact").any { (first.call.arguments[it] as? String)?.lowercase() in NOTHING }) matched(text, now, skip + first.call.id)
             // "Ten minutes before seven" is an hour, and no event has the name "seven".
             else if (first?.call?.id == "event_alert" && saidTime(first.call.arguments["event"]?.toString().orEmpty().removePrefix("ב").removePrefix("at "), now)?.onlyDay == false) matched(text, now, skip + "event_alert")
+            // "I ran out of time" is nothing to buy.
+            else if (first?.call?.id == "list_add" && OUT_OF.containsMatchIn(text)) matched(text, now, skip + "list_add")
             // "Call me boss" is a name for the user, and no contact.
             else if (first?.call?.id == "call_contact" && to.lowercase().startsWith("me ")) matched(text, now, skip + "call_contact")
             // "Tell Mom I am late" is a message. "Tell me a joke" is not.
@@ -276,7 +280,8 @@ class CommandEngine @Inject constructor() {
         val WITH_MUSIC = listOf("volume_", "flashlight_", "brightness_", "timer_", "home_")
         val PLAY = Regex("""play ([^,.;]{2,60})""", RegexOption.IGNORE_CASE)
         val QUOTED = Regex("""([^:"“”״]+?)(?:: ?| ?["“”״])(.+?)["“”״]?""")
-        val NOTHING = setOf("up", "your", "you", "back", "again", "me", "השיר", "השיר הזה", "שיר", "the song", "this song")
+        val OUT_OF = Regex("""\bout of (?:time|patience|ideas|energy|money|cash|battery|space|storage|gas|fuel|breath|luck|town|office|the .+|here|bed|control|data)\W*$""", RegexOption.IGNORE_CASE)
+        val NOTHING = setOf("my", "the last number", "the last item", "all apps", "all the apps", "up", "your", "you", "back", "again", "me", "השיר", "השיר הזה", "שיר", "the song", "this song")
         val CALENDAR = Regex("""^schedule\b|\b(?:session|workshop|lesson|practice|class)\b|\b(?:calendar|(?:meeting|event) (?:called|named))\b|יומן|לו"?ז""", RegexOption.IGNORE_CASE)
         val EVENT = Regex("""\b(?:meeting|appointment|interview|lunch|dinner|breakfast|event|visit|haircut|party|class|lesson|training|check-?up)\b|(?:^|\s)(?:פגישה|פגישת|ישיבה|ישיבת|תור|אירוע|ראיון|שיעור|חוג|מסיבה|מסיבת|תספורת|טיפול|בדיקה|בדיקת|אימון|ארוחת|מבחן)(?:\s|$)""", RegexOption.IGNORE_CASE)
         val ON_AND_DEGREES = Regex("""((?:turn on|switch on) (?:the )?|(?:תדליק|תדליקי|תפעיל|תפעילי|הדלק|הדליקי|הפעל|הפעילי) (?:את ה)?)(ac|air conditioner|מזגן(?: ב[\p{L} ]+?)?) (?:at |to |on |ל-?|על )(\d{2})(?: degrees| מעלות)?""", RegexOption.IGNORE_CASE)

@@ -469,4 +469,5 @@ Line by line: `docs/V2_CHECK.md`. Version 2.0.0 waits for the user's phone repor
 | Twenty-sixth round (1.6.30) | working, not tested on a phone | "Don't call Mom" is answered and does nothing. Questions about what is set (alarms, reminders, lists, the ringer), parts of a number, dates in weeks and months, and typed sums with brackets. |
 | Twenty-seventh round (1.6.31) | working, not tested on a phone | Greetings and polite openings before a command ("good night, wake me at 7", "go ahead and call Mom", "בוקר טוב מה השעה"), and two questions in one sentence. |
 | Twenty-eighth round (1.6.32) | working, not tested on a phone or with real devices | Two rooms in one sentence, blinds and lights halfway, the AC by a number of degrees without "ב", and a day said after the city in weather questions. |
+| Twenty-ninth round (1.6.33) | working, not tested on a phone | Hebrew and English mixed in one command (`Mixed.kt`), "we ran out of milk", free space, settings of one app. |
 | Alerts notice a meeting that was just added | working | Before, up to an hour late. With all alerts off the phone is no longer woken for them |
