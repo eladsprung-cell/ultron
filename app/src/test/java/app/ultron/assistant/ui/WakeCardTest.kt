@@ -59,6 +59,11 @@ class WakeCardTest {
         assertEquals(0, answered)
     }
 
+    @Test @Config(qualifiers = "iw-w360dp-h640dp-xhdpi") fun `a meeting is answered on the screen, and says why`() {
+        show(ChatState(reply = "השעה 12:10.", situation = app.ultron.assistant.core.situation.Situation.MEETING), "he-wake-meeting")
+        compose.onNodeWithText("פגישה: עונה רק על המסך").assertIsDisplayed()
+    }
+
     private fun missing(prefix: String, button: String) {
         val languages = listOf(app.ultron.assistant.core.speech.Language.HEBREW, app.ultron.assistant.core.speech.Language.ENGLISH)
         var fetched: app.ultron.assistant.core.speech.Language? = null

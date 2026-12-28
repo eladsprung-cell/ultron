@@ -109,6 +109,9 @@ internal fun WakeContent(state: ChatState, speaking: Boolean, answer: (Int?) -> 
             Modifier.heightIn(max = 240.dp).verticalScroll(rememberScrollState()).semantics { liveRegion = LiveRegionMode.Polite },
             style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
         )
+        state.situation?.takeIf { question == null && state.reply != null }?.let {
+            Text("${it.title.inLanguage(language)}: ${it.does.inLanguage(language)}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center)
+        }
         if (question != null && question.options.isEmpty()) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.weight(1f)) { BigButton(R.string.yes) { answer(0) } }

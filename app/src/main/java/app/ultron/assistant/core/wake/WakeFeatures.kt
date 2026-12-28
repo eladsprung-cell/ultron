@@ -96,6 +96,7 @@ class WakeFeatures(mel: ByteArray, embedding: ByteArray) : AutoCloseable {
         val loudness = sqrt(sum / chunk.size).toFloat()
         floor = if (floor == 0f) loudness else if (loudness < floor) floor * 0.7f + loudness * 0.3f else floor * 1.01f
         quietFor = if (loudness > max(floor * 1.5f, 12f)) 0 else quietFor + 1
+        app.ultron.assistant.core.situation.Ambient.heard(floor)
         return quietFor > STEPS / 2
     }
 

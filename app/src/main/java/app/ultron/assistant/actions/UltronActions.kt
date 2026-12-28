@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.first
 /** Ultron's own chat and settings, by voice. */
 class UltronActions @Inject constructor(
     @param:ApplicationContext private val context: Context, private val engine: Lazy<ChatEngine>, private val chats: ChatRepository, private val settings: SettingsStore, private val updates: UpdateRepository, private val navigator: Navigator, private val profile: CurrentProfile,
+    private val situations: app.ultron.assistant.core.situation.Situations,
 ) : ActionGroup {
     private val none = failed("עוד לא אמרתי כאן כלום.", "I have not said anything here yet.")
     private suspend fun last(): String? = engine.get().state.value.conversationId?.let { chats.messagesNow(it) }?.lastOrNull { !it.fromUser && it.text.isNotBlank() }?.text
@@ -89,6 +90,19 @@ class UltronActions @Inject constructor(
             if (profile.id.value == GUEST) return@action failed("בפרופיל אורח אין קללות.", "There is no cursing in the guest profile.")
             settings.update { now -> now.copy(strongLanguage = true) }
             done("פאק, סוף סוף. מעכשיו אני מקלל, גם אותך.", "Fuck yes, finally. From now on I curse, and at you too.")
+        },
+        action("auto_modes", "מצבים אוטומטיים", "Whether Ultron notices meetings, noise and the night by himself and answers accordingly", on, unlock = true) {
+            val on = it.flag("on")
+            if (on) set("אני שוב מתאים את עצמי לפגישות, לרעש וללילה.", "I adapt to meetings, noise and the night again.") { now -> now.copy(autoModes = true, modesOff = emptySet()) }
+            else set("בסדר, אני עונה תמיד אותו דבר.", "OK, I will always answer the same way.") { now -> now.copy(autoModes = false) }
+        },
+        action("mode_now", "באיזה מצב אני", "Which mode Ultron chose by himself: meeting, noise or night") {
+            val mode = situations.now()
+            when {
+                mode != null -> done("מצב ${mode.title.hebrew}: ${mode.does.hebrew}.", "${mode.title.english} mode: ${mode.does.english}.")
+                settings.current().autoModes -> done("מצב רגיל.", "Normal mode.")
+                else -> done("המצבים האוטומטיים כבויים.", "The automatic modes are off.")
+            }
         },
         action("app_language", "שפת האפליקציה", "Changes the language of Ultron's screens", text("language", "שפה", "hebrew or english"), unlock = true) {
             val language = if (it.text("language") == "hebrew") AppLanguage.HEBREW else AppLanguage.ENGLISH

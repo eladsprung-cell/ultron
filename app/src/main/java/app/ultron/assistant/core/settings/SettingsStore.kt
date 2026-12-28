@@ -115,6 +115,10 @@ data class UltronSettings(
     val friendsLocked: Boolean = false,
     /** Whether lists, reminders and the calendar are read on a locked phone. */
     val lockedPersonal: Boolean = false,
+    /** Ultron notices meetings, noise and the night, and answers accordingly. */
+    val autoModes: Boolean = true,
+    /** The names of the modes that are off. With a question mark: the user corrected it once. */
+    val modesOff: Set<String> = emptySet(),
     /** Links to the user's own apps. */
     val ownApps: Boolean = true,
     /** Trivia, Truth or Dare and 20 Questions. */
@@ -215,6 +219,8 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[FRIENDS_FAST] = new.friendsFast
             saved[FRIENDS_LOCKED] = new.friendsLocked
             saved[LOCKED_PERSONAL] = new.lockedPersonal
+            saved[AUTO_MODES] = new.autoModes
+            saved[MODES_OFF] = new.modesOff
             saved[OWN_APPS] = new.ownApps
             saved[GAMES] = new.games
             saved[GAME_AI] = new.gameAi
@@ -291,6 +297,8 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             friendsFast = saved[FRIENDS_FAST] ?: defaults.friendsFast,
             friendsLocked = saved[FRIENDS_LOCKED] ?: defaults.friendsLocked,
             lockedPersonal = saved[LOCKED_PERSONAL] ?: defaults.lockedPersonal,
+            autoModes = saved[AUTO_MODES] ?: defaults.autoModes,
+            modesOff = saved[MODES_OFF] ?: defaults.modesOff,
             ownApps = saved[OWN_APPS] ?: defaults.ownApps,
             games = saved[GAMES] ?: defaults.games,
             gameAi = saved[GAME_AI] ?: defaults.gameAi,
@@ -327,6 +335,8 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val FRIENDS_NAME = stringPreferencesKey("friends_name")
         val FRIENDS_FAST = booleanPreferencesKey("friends_fast")
         val LOCKED_PERSONAL = booleanPreferencesKey("locked_personal")
+        val AUTO_MODES = booleanPreferencesKey("auto_modes")
+        val MODES_OFF = stringSetPreferencesKey("modes_off")
         val FRIENDS_LOCKED = booleanPreferencesKey("friends_locked")
         val OWN_APPS = booleanPreferencesKey("own_apps")
         val GAMES = booleanPreferencesKey("games")

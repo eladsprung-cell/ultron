@@ -1933,3 +1933,21 @@ he [האם] (אתה|את) (צריך|צריכה) אינטרנט
 ->
 he (תעדכן|תעדכני|תתעדכן|תתעדכני) [את] (עצמך|האפליקציה שלך|אולטרון)
 en update (yourself|ultron|your app)
+
+[mode_now]
+en (what|which) mode are you [in] [now]
+en (what|which) mode is (on|active) [now]
+he באיזה מצב (אתה|את) [עכשיו]
+he איזה מצב (פעיל|דולק) [עכשיו]
+
+[auto_modes]
+-> on=true
+en turn on [the] (automatic|auto) modes
+en switch modes (by yourself|automatically)
+he (תפעיל|תפעילי|תדליק|תדליקי) [את] (המצבים האוטומטיים|מצבים אוטומטיים)
+he (תחליף|תחליפי) מצבים לבד
+-> on=false
+en turn off [the] (automatic|auto) modes
+en (stop|dont) (switching|switch) modes [by yourself|automatically]
+he (תכבה|תכבי) [את] (המצבים האוטומטיים|מצבים אוטומטיים)
+he אל (תחליף|תחליפי) מצבים לבד

@@ -39,12 +39,18 @@ data class VoiceOption(val name: String, val gender: VoiceGender?, val needsInte
 
 enum class VoiceStatus { READY, NEEDS_DOWNLOAD, NOT_SUPPORTED, NO_ENGINE }
 
+/** How loud and how fast an answer is. */
+enum class Manner(internal val volume: Float, internal val rate: Float) { NORMAL(1f, 1f), SOFT(0.5f, 0.94f), LOUD(1f, 0.96f) }
+
 /** Speaks text aloud, one piece after another. */
 interface Speaker {
     val speaking: StateFlow<Boolean>
     /** Without the character's voice, for someone who is upset. */
     var calm: Boolean
         get() = false
+        set(_) = Unit
+    var manner: Manner
+        get() = Manner.NORMAL
         set(_) = Unit
     fun say(text: String)
     fun stop()
@@ -76,6 +82,9 @@ class AndroidSpeaker @Inject constructor(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + ErrorLog.keepRunning("speech"))
     private val mutableSpeaking = MutableStateFlow(false)
     override var calm = false
+    override var manner = Manner.NORMAL
+    /** The volume before it was raised, and what it was raised to. */
+    private var raised: Pair<Int, Int>? = null
     override val speaking: StateFlow<Boolean> = mutableSpeaking
 
     private val waiting = ArrayDeque<String>()
@@ -113,6 +122,7 @@ class AndroidSpeaker @Inject constructor(
             val tts = engine() ?: return
             mutableSpeaking.value = true
             audio.requestAudioFocus(focus)
+            if (manner == Manner.LOUD) raise(audio)
             while (waiting.isNotEmpty()) {
                 val text = waiting.removeFirst()
                 val now = settings.current()
@@ -123,9 +133,26 @@ class AndroidSpeaker @Inject constructor(
             val me = kotlin.coroutines.coroutineContext[kotlinx.coroutines.Job]
             if (worker == null || worker === me) {
                 audio.abandonAudioFocusRequest(focus)
+                lower(audio)
                 quiet()
             }
         }
+    }
+
+    /** Three steps louder while he speaks in noise, but never close to the loudest. */
+    private fun raise(audio: AudioManager) {
+        if (raised != null) return
+        val now = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
+        val wanted = (now + 3).coerceAtMost(audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC) * 85 / 100)
+        // Do Not Disturb may forbid it. Then he speaks as usual.
+        if (now > 0 && wanted > now && runCatching { audio.setStreamVolume(AudioManager.STREAM_MUSIC, wanted, 0) }.isSuccess) raised = now to wanted
+    }
+
+    /** Not when the user changed the volume in the meantime. */
+    private fun lower(audio: AudioManager) {
+        val (before, wanted) = raised ?: return
+        raised = null
+        if (audio.getStreamVolume(AudioManager.STREAM_MUSIC) == wanted) runCatching { audio.setStreamVolume(AudioManager.STREAM_MUSIC, before, 0) }
     }
 
     private fun quiet() { mutableSpeaking.value = false; VoiceLevel.prepare() }
@@ -141,11 +168,11 @@ class AndroidSpeaker @Inject constructor(
         // Without a voice for this language, silence is better than unreadable noise.
         if (!ready) return
         val character = if (calm) Personality.SERIOUS else settings.personality
-        tts.setSpeechRate(settings.speechRate * character.rate)
+        tts.setSpeechRate(settings.speechRate * character.rate * manner.rate)
         tts.setPitch(character.pitch)
         VoiceLevel.prepare()
         if (!settings.robotic || !speakRobotic(tts, text)) {
-            utter(tts, text.length) { id -> tts.speak(text, TextToSpeech.QUEUE_ADD, Bundle(), id) }
+            utter(tts, text.length) { id -> tts.speak(text, TextToSpeech.QUEUE_ADD, Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, manner.volume) }, id) }
         }
     }
 
@@ -178,6 +205,7 @@ class AndroidSpeaker @Inject constructor(
             track.write(sound.samples, 0, sound.samples.size)
             VoiceLevel.prepare()
             VoiceLevel.add(sound.samples, sound.sampleRate)
+            track.setVolume(manner.volume)
             track.play()
             VoiceLevel.begin()
             val longest = sound.samples.size * 1_000L / sound.sampleRate + 500

@@ -88,6 +88,8 @@ data class ChatState(
     /** From a message until everything it asked for is done, also between the visible steps. */
     val working: Boolean = false,
     val modelChange: BrainEvent.ModelChanged? = null,
+    /** What Ultron noticed around the user, which changes how he answers. */
+    val situation: app.ultron.assistant.core.situation.Situation? = null,
 )
 
 /** A question only the user can answer. Without [options] it is a yes or no question. */
@@ -124,6 +126,7 @@ class ChatEngine @Inject constructor(
     private val persona: PersonaTexts = PersonaTexts(),
     private val game: GameHost? = null,
     private val models: ModelStore? = null,
+    private val situations: app.ultron.assistant.core.situation.Situations? = null,
 ) {
     /** What the last command was about, for "and tomorrow?". */
     private var topic: ActionCall? = null
@@ -371,7 +374,10 @@ class ChatEngine @Inject constructor(
 
     private suspend fun handle(text: String, spoken: Boolean) {
         startOverForNewPerson()
-        val speak = spoken || settings.current().speakTypedReplies
+        val situation = if (actions.kids) null else situations?.now()
+        speaker.manner = situation?.manner ?: app.ultron.assistant.core.speech.Manner.NORMAL
+        mutableState.update { it.copy(situation = situation) }
+        val speak = (spoken || settings.current().speakTypedReplies) && situation != app.ultron.assistant.core.situation.Situation.MEETING
         val mood = mood(text)
         if (game?.active == true) game.hear(text, mood, actions.kids, commands.think { parse(text) }.isNotEmpty())?.let { said -> return play(text, said, speak, spoken) }
         FollowUps.instead(text)?.let { wish ->
@@ -457,7 +463,9 @@ class ChatEngine @Inject constructor(
             if (result is ActionResult.Done || wordless) remember(call)
             val plain = result?.let { texts.result(it, language) } ?: Cancelled.inLanguage(language)
             // Only a small thing that went well gets a remark. After a question, an error or something private, the plain words stay alone.
-            val reply = if (result is ActionResult.Done && !result.isPrivate && actions.find(call.id)?.needsConfirmation == false && call.id != "personality_set" && !call.id.startsWith("game")) persona.done(call.id, plain, language, mood) else plain
+            val said = if (result is ActionResult.Done && !result.isPrivate && actions.find(call.id)?.needsConfirmation == false && call.id != "personality_set" && !call.id.startsWith("game")) persona.done(call.id, plain, language, mood) else plain
+            val learned = if (result is ActionResult.Done) situations?.corrected(call.id)?.inLanguage(language) else null
+            val reply = if (learned == null) said else "$said $learned"
             chats.add(conversation, fromUser = false, text = reply, localOnly = true)
             mutableState.update { it.copy(reply = reply, replyIsPrivate = result !is ActionResult.Done || result.isPrivate) }
             if (speak) say(reply)

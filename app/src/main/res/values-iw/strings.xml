@@ -1069,6 +1069,12 @@
     <string name="wake_advice_title">להסיר את ההתראה \"מקשיב\"</string>
     <string name="wake_advice">אנדרואיד מציג אותה כי אולטרון הוא לא העוזר הדיגיטלי של הטלפון כרגע. לוחצים על הכפתור, פותחים את אפליקציית העוזר הדיגיטלי ובוחרים באולטרון. אז הוא מאזין בלי התראה. הוא מחליף את Gemini או Bixby בלחצן, ואפשר להחזיר.</string>
     <string name="wake_advice_close">להשאיר</string>
+    <string name="extras_modes">מצבים שמתחלפים לבד</string>
+    <string name="extras_modes_note">אולטרון שם לב מה קורה סביבך ועונה בהתאם. אם מתקנים מצב פעמיים, הוא מכבה אותו.</string>
+    <string name="mode_meeting">פגישה: אירוע ביומן וטלפון מושתק. הוא עונה רק על המסך</string>
+    <string name="mode_noise">רעש, כמו מקלחת: הוא מדבר חזק יותר</string>
+    <string name="mode_night">לילה, מ-23:00 עד 6:00: הוא מדבר בשקט</string>
+    <string name="privacy_modes">רק כשאולטרון עומד לענות הוא בודק את השעה, אם יש עכשיו אירוע, אם הטלפון מושתק וכמה רועש בחדר. את שם האירוע הוא לא קורא. הרעש הוא מספר אחד שנשאר בזיכרון. שום דבר לא נשלח.</string>
     <string name="wake_note_open">להסתיר את ההתראה</string>
     <string name="lock_personal">הרשימות, התזכורות והיומן שלי</string>
     <string name="lock_personal_note">אקריא אותם גם כשהטלפון נעול, ואגיד איפה נמצאים ומה מצב הבית החכם. כל מי שליד הטלפון יכול לבקש את זה.</string>

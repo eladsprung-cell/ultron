@@ -42,7 +42,7 @@ enum class CoreState(@param:StringRes val label: Int, internal val turnMillis: I
     ERROR(R.string.core_error, 60_000, 1_100),
 }
 
-/** Ultron's symbol: a red ember inside three silver arcs, circled by ticks. Every personality moves in its own way. */
+/** Ultron's symbol: a red ember in a turning ball of linked points, inside three silver arcs, circled by ticks. Every personality moves in its own way. */
 @Composable
 fun UltronCore(state: CoreState, modifier: Modifier = Modifier, size: Dp = 220.dp, moving: Boolean = true) {
     val label = stringResource(state.label)
@@ -58,6 +58,8 @@ fun UltronCore(state: CoreState, modifier: Modifier = Modifier, size: Dp = 220.d
         song = around.song.takeIf { around.playing }.orEmpty()
     }
     val palette = look.personality.palette
+    // In a small core the points would only be noise.
+    val alive = look.living && size >= 120.dp
     Canvas(modifier.size(size).semantics { contentDescription = label }) {
         motion.frame // Draws again after every step.
         val radius = this.size.minDimension / 2
@@ -71,7 +73,8 @@ fun UltronCore(state: CoreState, modifier: Modifier = Modifier, size: Dp = 220.d
         if (state == CoreState.SPEAKING) ripples(radius, motion.beat, palette.soft)
         if (idle && around.charging) charge(radius, motion.beat, palette.soft)
         if (motion.flare > 0) drawCircle(palette.soft.copy(alpha = 0.6f * motion.flare), radius * (0.4f + 0.55f * (1 - motion.flare)), style = Stroke(radius * 0.02f))
-        ember(state, radius, color, palette.deep, motion)
+        ember(state, radius, color, palette.deep, motion, if (alive) 0.8f else 1f)
+        if (alive) MindSphere.draw(this, radius, if (state == CoreState.ERROR) color else palette.soft, UltronColors.Silver, light, motion)
     }
 }
 
@@ -151,9 +154,9 @@ private fun DrawScope.charge(radius: Float, beat: Float, color: Color) {
     drawCircle(color.copy(alpha = 0.35f * (1 - progress)), radius * (0.95f - 0.5f * (1 - progress)), style = Stroke(radius * 0.012f))
 }
 
-private fun DrawScope.ember(state: CoreState, radius: Float, color: Color, deep: Color, motion: Motion) {
+private fun DrawScope.ember(state: CoreState, radius: Float, color: Color, deep: Color, motion: Motion, scale: Float = 1f) {
     val strength = if (state == CoreState.IDLE) 0.03f else 0.05f
-    val size = radius * (0.35f + strength * motion.pulse + 0.1f * motion.level)
+    val size = scale * radius * (0.35f + strength * motion.pulse + 0.1f * motion.level)
     drawCircle(
         Brush.radialGradient(
             0f to Color(0xFFFFE9E4),
