@@ -155,6 +155,45 @@ class AppScreensTest {
     @Inject lateinit var deviceState: app.ultron.assistant.core.action.DeviceState
     private val cut = mutableListOf<String>()
 
+    @Inject lateinit var wake: app.ultron.assistant.core.wake.Wake
+
+    @Test fun `the chat shows how to remove the permanent notification`() {
+        listOf(AppLanguage.HEBREW to "he", AppLanguage.ENGLISH to "en").forEach { (language, prefix) ->
+            switchTo(language)
+            wake.shown.value = true
+            compose.waitUntil(5_000) { compose.mainClock.advanceTimeByFrame(); compose.onAllNodesWithText(text(R.string.wake_advice_title)).fetchSemanticsNodes().isNotEmpty() }
+            compose.mainClock.advanceTimeBy(500)
+            picture("$prefix-notification-advice")
+            wake.shown.value = false
+            compose.mainClock.advanceTimeBy(500)
+        }
+        wake.shown.value = true
+        wake.closeAdvice()
+        compose.mainClock.advanceTimeBy(500)
+        assertEquals(0, compose.onAllNodesWithText(text(R.string.wake_advice_title)).fetchSemanticsNodes().size)
+        assertEquals(emptyList<String>(), cut)
+    }
+
+    @Test fun `a notification that was swiped away does not come back`() {
+        shadowOf(compose.activity.application).grantPermissions(android.Manifest.permission.RECORD_AUDIO)
+        val manager = compose.activity.getSystemService(android.app.NotificationManager::class.java)
+        val service = org.robolectric.Robolectric.buildService(app.ultron.assistant.core.wake.WakeService::class.java, android.content.Intent()).create().startCommand(0, 1)
+        shadowOf(android.os.Looper.getMainLooper()).idle()
+        val shown = shadowOf(service.get()).lastForegroundNotification
+        assertEquals(text(R.string.wake_note_remove), shown.actions.last().title.toString())
+        manager.cancelAll()
+        service.get().onStartCommand(shadowOf(shown.deleteIntent).savedIntent, 0, 2)
+        wake.status.value = wake.status.value.copy(paused = app.ultron.assistant.core.wake.PauseReason.CALL)
+        shadowOf(android.os.Looper.getMainLooper()).idle()
+        assertEquals(0, manager.activeNotifications.size)
+        // The same change without the swipe shows the pause.
+        wake.dismissed = false
+        wake.status.value = wake.status.value.copy(paused = app.ultron.assistant.core.wake.PauseReason.BATTERY)
+        shadowOf(android.os.Looper.getMainLooper()).idle()
+        assertEquals(1, manager.activeNotifications.size)
+        service.destroy()
+    }
+
     @Before fun start() { hilt.inject(); setup.finish() }
 
     /** Text that does not fit its place, on the screen that is shown now. */

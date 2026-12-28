@@ -26,7 +26,11 @@ class ChatViewModel @Inject constructor(
     private val engine: ChatEngine,
     private val chats: ChatRepository,
     settings: app.ultron.assistant.core.settings.SettingsStore,
+    private val wake: app.ultron.assistant.core.wake.Wake,
 ) : ViewModel() {
+    /** The permanent notification is there, and the user was not told yet how to remove it. */
+    val notificationAdvice = kotlinx.coroutines.flow.combine(wake.shown, wake.adviceClosed) { shown, closed -> shown && !closed }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+    fun closeAdvice() = wake.closeAdvice()
     val state: StateFlow<ChatState> = engine.state
     val speaking: StateFlow<Boolean> = engine.speaking
     /** Whether the camera button is there. */
