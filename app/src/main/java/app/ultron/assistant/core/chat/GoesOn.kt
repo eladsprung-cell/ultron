@@ -24,7 +24,7 @@ object GoesOn {
     private val NEW_EACH_TIME = setOf("joke_tell", "riddle_tell", "fun_fact", "fun_pick", "kind_word", "coin_flip", "dice_roll", "random_number", "random_letter", "card_pick")
     private val SUM = Regex("""(?:(?:and|then|now|ו?עכשיו|ואז)[, ]+)*ו?-?(plus|minus|times|multiplied by|divided by|פלוס|ועוד|מינוס|פחות|כפול|חלקי|[-+*/×÷])\s*(-?\d[\d,.]*)""", RegexOption.IGNORE_CASE)
     private val SIGNS = mapOf("plus" to "+", "minus" to "-", "times" to "*", "multiplied by" to "*", "divided by" to "/", "פלוס" to "+", "ועוד" to "+", "מינוס" to "-", "פחות" to "-", "כפול" to "*", "חלקי" to "/", "×" to "*", "÷" to "/")
-    private val AND = Regex("""(?:(?:and|also|plus) (?:also )?|(?:and )?(?:what|how) about |ו?מה (?:עם|לגבי) |ו?גם |ועוד |ו(?=[א-ת]))(.+)""", RegexOption.IGNORE_CASE)
+    private val AND = Regex("""(?:(?:and|also|plus) (?:also )?|(?:and )?(?:what|how) about |ו?מה (?:עם|לגבי) |ו?גם |ועוד |ו(?=[א-ת])(?!ו|ידאו|ידיאו|יטמי|רוד|ניל|פל|ודקה|יסקי|רד|ילון))(.+)""", RegexOption.IGNORE_CASE)
     /** A new question or a word about people, and no thing to add or to look up. */
     private val OTHER = setOf(
         "what", "whats", "who", "how", "why", "when", "where", "which", "is", "are", "can", "could", "do", "does", "you", "i", "we", "he", "she", "they", "then", "now", "so", "that", "this", "it", "him", "her", "them", "me", "tell", "show",
@@ -40,6 +40,7 @@ object GoesOn {
             val word = found.groupValues.drop(1).first { it.isNotEmpty() }.lowercase()
             return switched(last, on = word == "on" || word.startsWith("תד") || word.startsWith("הד") || word.startsWith("תפ"))?.let(::listOf)
         }
+        Corrections.first(text, last)?.let { return it }
         if (last.id in STEPS && MORE.matches(said)) return listOf(ActionCall(last.id, last.arguments))
         if (last.id in NEW_EACH_TIME && ANOTHER.matches(said)) return listOf(ActionCall(last.id, last.arguments))
         if (last.id == "calculate") SUM.matchEntire(said)?.let { found ->
@@ -61,6 +62,7 @@ object GoesOn {
     fun after(text: String, last: ActionCall?, now: LocalDateTime = LocalDateTime.now()): List<ActionCall>? {
         if (last == null || text.length > 80) return null
         val said = text.trim().trimEnd('?', '.', '!', ' ')
+        Corrections.after(text, last, now)?.let { return it }
         val rest = AND.matchEntire(said)?.groupValues?.get(1)?.trim() ?: return null
         val spoken = words(rest)
         if (spoken.isEmpty() || spoken.size > MOST_WORDS || spoken[0] in OTHER) return null
@@ -77,7 +79,11 @@ object GoesOn {
             "list_add" -> new("item" to rest)
             "home_power" -> bare(rest).last().let { new("device" to it) }
             "alarm_set" -> parseTime(words(rest.removePrefix("another ").removePrefix("one ").removePrefix("at ").removePrefix("for ").removePrefix("אחד ").removePrefix("ב").removePrefix("ל")), now)
-                ?.let { time -> listOf(ActionCall("alarm_set", mapOf("time" to WakeHours.answer(time, rest, now).withSecond(0).withNano(0).toString()))) }
+                ?.let { time ->
+                    val before = (last.arguments["time"] as? String)?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() }
+                    val right = before?.let { WakeHours.near(rest.removePrefix("another ").removePrefix("one ").removePrefix("אחד "), it, now) } ?: WakeHours.answer(time, rest, now)
+                    listOf(ActionCall("alarm_set", mapOf("time" to right.withSecond(0).withNano(0).toString())))
+                }
             else -> null
         }
     }
@@ -85,7 +91,7 @@ object GoesOn {
     /** The words as they are, and then without "in the" and its Hebrew letters. */
     private fun bare(rest: String): List<String> {
         val english = rest.replace(Regex("""^(?:in|on|at|for|to|into|of) """, RegexOption.IGNORE_CASE), "").replace(Regex("""^(?:the|a|an) """, RegexOption.IGNORE_CASE), "")
-        val letter = english.removePrefix("את ").let { if (Regex("""[בל][א-ת]{2,}.*""").matches(it)) it.drop(1) else it }
+        val letter = english.removePrefix("את ").removePrefix("של ").let { if (Regex("""[בל][א-ת]{2,}.*""").matches(it)) it.drop(1) else it }
         return listOf(rest, letter)
     }
 }

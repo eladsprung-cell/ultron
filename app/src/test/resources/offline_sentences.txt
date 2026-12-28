@@ -486,3 +486,7 @@ alarm_left: עוד כמה זמן השעון יצלצל
 weekday_of: what date is next friday
 currency: כמה דולר זה 100 שקל | how many shekels is 20 dollars
 weather: is it windy | יש רוח בחוץ
+ip_address: מה האייפי שלי | מה כתובת האייפי שלי
+calendar_read: תראה לי את היומן | show me my calendar
+translate: what does שלום mean
+call_contact: תתקשר למספר 050 1234567

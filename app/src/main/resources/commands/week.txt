@@ -2139,3 +2139,13 @@ he (תגיד|תגידי|תכתוב|תכתבי|תשלח|תשלחי) ל{contact:na
 he (תגיד|תגידי|תכתוב|תכתבי|תשלח|תשלחי) ל{contact:name} (בוואטסאפ|בווטסאפ|בוואצאפ|בווצאפ) {message:text}
 en tell {contact:name} (on|in|over) whatsapp [that] {message:text}
 ->
+
+[ip_address]
+he מה (כתובת האייפי|האייפי) [שלי|של הטלפון]
+he (<show>|<say>) [לי] [את] כתובת האייפי [שלי]
+
+[calendar_read]
+-> day=today
+he (תראה|תראי|הצג|תציג|תציגי) [לי] [את] (היומן|לוח השנה|הלוז) [שלי|להיום|של היום]
+en show [me] (my|the) calendar
+->
