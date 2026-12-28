@@ -82,7 +82,10 @@ class CommandEngine @Inject constructor() {
         val found = loose.match(plain, now, tried + "open_app")?.call
         if (found != null) return Guess(found.also { it.said = text }, sure = true)
         // A slip of the finger: "flashligt on". The user is asked, because it is a guess.
-        if (tried.all { it.startsWith("home_") }) for (fixed in speller.fixes(plain)) commands(fixed, now).singleOrNull()?.takeIf { it.id !in tried }?.let { return Guess(it, sure = false, fixed) }
+        if (tried.all { it.startsWith("home_") }) speller.fixes(plain).asSequence()
+            .mapNotNull { fixed -> commands(fixed, now).singleOrNull()?.takeIf { it.id !in tried && keepsNames(it, plain) }?.let { Guess(it, sure = false, fixed) } }
+            // "The flashlight" is clearer than a device with the name "flashligt".
+            .let { all -> all.firstOrNull { !isVague(it.call) } ?: all.firstOrNull() }?.let { return it }
         return loose.match(plain, now, tried)?.call?.let { Guess(it.also { call -> call.said = text }, sure = true) }
     }
 
@@ -94,8 +97,14 @@ class CommandEngine @Inject constructor() {
         if (text.length > MOST_LETTERS || text.count { it == ' ' } > MOST_LOOSE) return emptyList()
         val plain = withoutPoliteness(text).trim().trimEnd('?', '!', '.')
         val begins = if (plain.any { it in 'א'..'ת' }) listOf("תדליק את", "תפתח את", "תקריא את", "תכבה את") else listOf("turn on", "open", "read", "turn off")
-        return (speller.fixes(plain) + begins.map { "$it $plain" }).mapNotNull { said -> commands(said, now).singleOrNull()?.let { Guess(it.also { call -> call.said = said }, sure = false, said) } }
+        return (speller.fixes(plain) + begins.map { "$it $plain" }).mapNotNull { said -> commands(said, now).singleOrNull()?.takeIf { keepsNames(it, plain) }?.let { Guess(it.also { call -> call.said = said }, sure = false, said) } }
             .distinctBy { it.call.id to it.call.arguments }
+    }
+
+    /** A correction is for the words of a command. It must not turn "לדני" into someone else, or change what is sent, written or bought. */
+    private fun keepsNames(call: ActionCall, said: String): Boolean {
+        val known = words(said).toSet()
+        return NAMES.mapNotNull { call.arguments[it] as? String }.all { name -> words(name).all { word -> word in known || known.any { it.endsWith(word) && it.length - word.length <= 2 } } }
     }
 
     /** [sure] is false when a word was corrected. Then [text] is what was understood, and the user is asked first. */
@@ -159,7 +168,7 @@ class CommandEngine @Inject constructor() {
     }
 
     private fun commands(said: String, now: LocalDateTime): List<ActionCall> {
-        val text = Spoken.heard(said)
+        val text = Spoken.heard(Misheard.always(said))
         val found = asSaid(text, now)
         // "Open what you do not know yet" has a "no" too, and is a command as it is.
         Spoken.corrected(text) { one(it, now)?.call }?.let { new -> if (found.isEmpty() || found[0].id == new.id || found[0].id == "later_cancel" || found[0].id.startsWith("home_") && !new.id.startsWith("home_")) return listOf(new) }
@@ -167,8 +176,13 @@ class CommandEngine @Inject constructor() {
         if (found.isEmpty() || found[0].id in ANY_NAME) Spoken.begunTwice(text)?.let { once -> asSaid(once, now).ifEmpty { null } }?.let { return it }
         // "Set" with Hebrew words after it looks like a color of a lamp.
         if (found.isEmpty() || found.any { it.id.startsWith("home_") || it.id == "open_app" }) Mixed.hebrew(text)?.let { hebrew -> asSaid(hebrew, now).takeIf { calls -> calls.isNotEmpty() && calls.none { it.id in WORD_FOR_WORD && it.id != "music_search" } } }?.let { calls -> return calls.onEach { it.said = text } }
+        // "Sat a timer", "תדליק תפנס". A real device or app with such a name keeps its meaning, because then the correction finds nothing better.
+        if (found.isEmpty() || found.any(::isVague)) Misheard.fix(text)?.let { heard -> asSaid(heard, now).takeIf { calls -> calls.isNotEmpty() && calls.none(::isVague) } }?.let { return it }
         return found.ifEmpty { Spoken.cleaned(text)?.let { asSaid(it, now) }.orEmpty() }
     }
+
+    /** Almost any word can be the name of a device or an app. */
+    private fun isVague(call: ActionCall) = call.id.startsWith("home_") || call.id == "open_app" || call.id == "music_search"
 
     private fun asSaid(text: String, now: LocalDateTime): List<ActionCall> {
         another(text, now)?.let { return it }
@@ -232,6 +246,8 @@ class CommandEngine @Inject constructor() {
         // "Message Dani about the movie" asks for words that Ultron cannot write by himself.
         val to = found.call.arguments["contact"]?.toString().orEmpty().trim()
         if (found.call.id == "message_send" && (to.substringBefore(' ').length == 1 || "message" !in found.call.arguments && ABOUT.containsMatchIn(to))) return matched(text, now, skip + "message_send")
+        // Ultron cannot attach a picture, and nobody is called "אמא תמונה".
+        if (found.call.id == "message_send" && PICTURE.containsMatchIn(to)) return matched(text, now, skip + "message_send")
         // "Shut up", "change your voice", "call back": none of these is a device or a person.
         if (listOf("device", "contact").any { (found.call.arguments[it] as? String)?.lowercase() in NOTHING }) return matched(text, now, skip + found.call.id)
         // "I ran out of time" is nothing to buy.
@@ -340,6 +356,8 @@ class CommandEngine @Inject constructor() {
         private val NEXT = Regex("""(?:next|go on|the next one|הבא|הבאה|הלאה|תמשיך|תמשיכי)[.!]?""", RegexOption.IGNORE_CASE)
         private val YEARLY = Regex("birthday|anniversary|the date of|התאריך של|יום ה?הולדת|יום ה?(?:שנה|נישואים|נישואין)", RegexOption.IGNORE_CASE)
         val FILES = listOf("tones", "page", "everyday", "moment", "evening", "day", "phone", "sound", "time", "general", "shabbat", "drive", "switches", "mind", "lists", "messages", "control", "saved", "helper", "teach", "transit", "games", "wonder", "info", "home", "offline", "routines", "handy", "ownapps", "friends", "know", "week", "notes", "chats", "later", "ask")
+        private val PICTURE = Regex("""(?:^|\s)(?:את )?ה?(?:תמונה|תמונות|סרטון|סרטונים|קובץ|מסמך|צילום מסך)(?:\s|$)|(?:^|\s)(?:pictures?|photos?|videos?|file|document|screenshot)(?:\s|$)""", RegexOption.IGNORE_CASE)
+        private val NAMES = listOf("contact", "message", "text", "item", "query", "title", "place", "name", "note", "device", "city")
         private val ANY_NAME = setOf("home_power", "open_app", "timer_start", "music_search")
         private val JUST_LIGHT = setOf("האור", "אור", "light", "lights")
 
@@ -411,14 +429,13 @@ internal class Speller(known: Collection<Set<String>>) {
 
     /** The whole text with its strange words corrected, the most likely first. Empty when there is nothing to correct. */
     fun fixes(text: String): List<String> {
-        var texts = listOf(emptyList<String>())
-        var changed = false
+        // How many words were changed, and the words. The fewer, the more likely.
+        var texts = listOf(0 to emptyList<String>())
         words(text).forEach { word ->
             val near = if (word.length < SHORTEST || word in words || word.any(Char::isDigit)) emptyList() else near(word)
-            if (near.isNotEmpty()) changed = true
-            texts = texts.flatMap { start -> near.ifEmpty { listOf(word) }.map { start + it } }.take(MOST_TEXTS)
+            texts = texts.flatMap { (count, start) -> listOf(count to start + word) + near.map { count + 1 to start + it } }.sortedBy { it.first }.take(MOST_TEXTS)
         }
-        return if (changed) texts.map { it.joinToString(" ") } else emptyList()
+        return texts.filter { it.first > 0 }.map { it.second.joinToString(" ") }
     }
 
     private fun near(word: String): List<String> {
@@ -445,7 +462,7 @@ internal class Speller(known: Collection<Set<String>>) {
         return last[b.length]
     }
 
-    private companion object { const val SHORTEST = 4; const val LONG = 8; const val MOST_WORDS = 4; const val MOST_TEXTS = 12 }
+    private companion object { const val SHORTEST = 4; const val LONG = 8; const val MOST_WORDS = 4; const val MOST_TEXTS = 40 }
 }
 
 private val SAMPLES = mapOf(

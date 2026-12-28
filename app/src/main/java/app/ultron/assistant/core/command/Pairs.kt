@@ -95,7 +95,7 @@ internal object Pairs {
 
     private val QUESTIONS = Regex("""((?:what['’]?s|what is|tell me|give me) the) (.+?) and (?:the )?(.+)""", RegexOption.IGNORE_CASE)
     private val QUESTIONS_HE = Regex("""(מה) (ה\S+) ו(ה\S+|מזג .+)""")
-    private val ASKED = setOf("current_time", "current_date", "weather", "hebrew_date", "battery_status", "news", "news_read")
+    private val ASKED = setOf("current_time", "current_date", "weather", "hebrew_date", "battery_status", "news")
 
     private val ASK = Regex("""(?:ask (\S+(?: \S+)?)|(?:תשאל|תשאלי|שאל|שאלי) את (\S+(?: \S+)?)) ((?:when|where|what|why|how|which|who|מתי|איפה|מה|למה|איך|כמה|איזה|איזו|מי)(?: .+)?)""", RegexOption.IGNORE_CASE)
     private val ABOUT_THEM = Regex("""(?<!\p{L})(?:he|she|they|his|her|their|him|them|i|הוא|היא|הם|הן|שלו|שלה|שלהם|לו|לה|להם)(?!\p{L})""", RegexOption.IGNORE_CASE)
