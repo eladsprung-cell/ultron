@@ -25,10 +25,17 @@ internal object Common {
     private const val DAY_EN = """(?:today|tomorrow|tonight|this weekend|this week|(?:on |this |next )?(?:sunday|monday|tuesday|wednesday|thursday|friday|saturday))"""
     private const val WHERE = """($DAY(?: .+)?|ב\p{L}.*)"""
     private const val WHERE_EN = """(?:for )?($DAY_EN(?: in .+)?|in (?!here\b|there\b|this\b|the (?:house|room)\b)\p{L}.*)"""
-    private const val LAMP = """(ה?(?:אור|אורות|מנורה|מנורות|נורה|נורות|תאורה|מזגן|מזגנים|דוד|מאוורר|חימום|תנור)(?: (?:ב|של ).+)?)"""
-    private const val LAMP_EN = """((?:light|lights|lamp|lamps|ac|a/c|air conditioner|air conditioning|boiler|fan|heater|heating)(?: (?:in|of|at) .+)?)"""
-    private const val BLIND = """(ה?(?:תריס|תריסים|וילון|ווילון|וילונות|ווילונות)(?: (?:ב|של ).+)?)"""
-    private const val BLIND_EN = """((?:blind|blinds|shutter|shutters|curtain|curtains)(?: (?:in|of|at) .+)?)"""
+    /** A name ends where a level, a color, a mode or a time begins: "האור בסלון על 50", "the fan in the kitchen in 10 minutes". */
+    private const val MORE = """\d|%| על | עד | אחוז| בעוד | בשעה | לשעה| לחצי| דקות| (?:ב|ל)(?:אדום|כחול|ירוק|צהוב|לבן|סגול|ורוד|כתום|תכלת|טורקיז|אחת|שתיים|שלוש|ארבע|חמש|שש|שבע|שמונה|תשע|עשר|בוקר|ערב|לילה|קירור|חימום|חצי)(?!\p{L})| (?:to|for|until|when|if|after|before|percent) | (?:now|later|tomorrow|tonight)(?!\p{L})| in (?:a|an|half|five|ten|twenty|thirty) | at (?:noon|midnight|one|two|three|four|five|six|seven|eight|nine|ten)(?!\p{L})"""
+    private const val PLACE = """(?: (?:ב|של )(?:(?!$MORE).)+)?"""
+    private const val PLACE_EN = """(?: (?:in|of|at) (?:(?!$MORE).)+)?"""
+    private const val LIGHT = """(ה?(?:אור|אורות|מנורה|מנורות|נורה|נורות|תאורה)$PLACE)"""
+    private const val LIGHT_EN = """((?:light|lights|lamp|lamps)$PLACE_EN)"""
+    private const val COLOR = """אדום|כחול|ירוק|צהוב|לבן|סגול|ורוד|כתום|תכלת|טורקיז"""
+    private const val LAMP = """(ה?(?:אור|אורות|מנורה|מנורות|נורה|נורות|תאורה|מזגן|מזגנים|דוד|מאוורר|חימום|תנור)$PLACE)"""
+    private const val LAMP_EN = """((?:light|lights|lamp|lamps|ac|a/c|air conditioner|air conditioning|boiler|fan|heater|heating)$PLACE_EN)"""
+    private const val BLIND = """(ה?(?:תריס|תריסים|וילון|ווילון|וילונות|ווילונות)$PLACE)"""
+    private const val BLIND_EN = """((?:blind|blinds|shutter|shutters|curtain|curtains)$PLACE_EN)"""
     private const val BRIGHT = """(?:לי )?(?:את )?(?:ה?בהירות(?: של)?(?: ה?מסך)?|ה?תאורה של המסך|תאורת המסך)"""
     private const val BRIGHT_EN = """(?:the |my )?(?:screen |phone |display )?brightness"""
     private const val CAL_EN = """(?: (?:in|on|to|into) (?:my|the) calendar)?"""
@@ -66,6 +73,12 @@ internal object Common {
         Rule("""(?:raise|boost|increase|crank up|pump up|bump up|turn up|bring up) $SOUND_EN(?: (?:a bit|a little|a little bit|more))?|(?:turn|crank|pump|bump|bring) $SOUND_EN up""", "turn up the volume", setOf("volume_up")),
         Rule("""(?:lower|reduce|decrease|turn down|bring down|drop) $SOUND_EN(?: (?:a bit|a little|a little bit|more))?|(?:turn|bring) $SOUND_EN down""", "turn down the volume", setOf("volume_down")),
 
+        Rule("""(?:שים|שימי|תשים|תשימי|תעביר|תעבירי|תכוון|תכווני|תקבע|תקבעי|תגביר|תגבירי|תנמיך|תנמיכי|תעמעם|תעמעמי|תעלה|תוריד|תדליק|הדלק) (?:לי )?(?:את )?$LIGHT (?:על |ל-?\s?|ב-?)(\d{1,3}|חצי|\p{L}+ ו\p{L}+|עשרים|שלושים|ארבעים|חמישים|שישים|שבעים|שמונים|תשעים|מאה)(?: אחוז| אחוזים|%)?""", "תשים את $1 על $2 אחוז", setOf("home_brightness")),
+        Rule("""(?:put|set|turn|change|dim|bring) (?:the |my )?$LIGHT_EN(?: down| up)? (?:to|at) (\d{1,3})(?: ?%| percent)?""", "set the $1 to $2 percent", setOf("home_brightness"), setOf("home_brightness")),
+        Rule("""(?:שים|שימי|תשים|תשימי|תעשה|תעשי|תצבע|תצבעי|תשנה|תשני|תחליף|תחליפי|תהפוך|תדליק|תדליקי|הדלק) (?:לי )?(?:את )?$LIGHT (?:ב|על |ל)(?:צבע )?($COLOR)""", "תצבע את $1 ב$2", setOf("home_color"), HOME),
+        Rule("""(?:שים|שימי|תשים|תשימי|תעביר|תעבירי|תקבע|תקבעי|תכוון|תוריד|תורידי|תעלה|תעלי|תגדיר|תשנה|תפעיל|תפעילי|הפעל|תדליק|תדליקי|הדלק) (?:לי )?(?:את )?(ה?מזגן$PLACE) (?:על |ל-?\s?|ב-?)([12]\d|3[0-2])(?: מעלות)?""", "תשים את $1 על $2 מעלות", setOf("home_temperature"), HOME),
+        Rule("""(?:תפעיל|תפעילי|הפעל|תדליק|תדליקי|הדלק|תעביר|תעבירי) (?:לי )?(?:את )?(ה?מזגן$PLACE) (?:על |ל|ב)(קירור|חימום)""", "תשים את $1 על $2", setOf("home_mode"), HOME),
+        Rule("""(?:תפתח|תפתחי|פתח|תעלה|תעלי|תרים|תרימי|תסגור|תסגרי|תוריד|תורידי|שים|תשים) (?:את )?$BLIND (?:ל-?\s?|על |עד ל?-?|ב-?)(\d{1,3})(?: אחוז| אחוזים|%)?""", "תפתח את $1 ב$2 אחוז", setOf("home_position")),
         Rule("""(?:סגור|סגרי|תסגור|תסגרי|לסגור|תפסיק|תפסיקי) (?:לי )?(?:את )?$LAMP""", "תכבה את $1", HOME),
         Rule("""(?:תפעיל|תפעילי|הפעל|הפעילי|להפעיל|תאיר|תאירי|תפתח|תפתחי|פתח|פתחי|שים|תשים) (?:לי )?(?:את )?$LAMP""", "תדליק את $1", HOME),
         Rule("""(?:put on|light up|start|activate|fire up|power on) (?:the |my )?$LAMP_EN""", "turn on the $1", HOME),
@@ -118,12 +131,15 @@ internal object Common {
         val whole = text.trim().trimEnd('.', '!', '?').replace(Regex("""\s+"""), " ")
         val strange = understood == null || LOOSE.any { understood.startsWith(it) }
         val said = whole.replace(PLEASE, "").replace(TELL, "")
-        for (rule in RULES) if (strange || understood in rule.instead) rule.said.matchEntire(said)?.let { found ->
+        val certain = understood in CERTAIN
+        for (rule in RULES) if (understood in rule.instead || strange && !(certain && rule.ids.isNotEmpty() && rule.ids.all { it.startsWith("home_") })) rule.said.matchEntire(said)?.let { found ->
             return NUMBER.replace(rule.usual) { found.groupValues[it.groupValues[1].toInt()] } to rule.ids
         }
         // "תנגן מוזיקה בבקשה" is no app with the name "בקשה", and "tell me what is on my list" asks what is on the list.
         return if (said != original.trim().trimEnd('.', '!', '?') && (understood == null || understood == "own_app_play")) said to ANY else null
     }
 
+    /** These have a level, a color, a mode or a time, and were understood well. */
+    private val CERTAIN = setOf("home_brightness", "home_color", "home_mode", "home_temperature", "home_temperature_change", "home_position", "home_power_minutes", "home_scene", "home_status")
     private val LOOSE = listOf("home_", "open_app", "own_app_", "music_search")
 }
