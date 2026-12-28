@@ -89,8 +89,10 @@ class ChatEngineTest {
     private val search = action("web_search", "חיפוש", "Search", text("query", "מה", "What")) { searched += it.text("query"); done("חיפשתי.", "Here it is.") }
     private var stopped = 0
     private val stopNow = action("stop_now", "עצירה", "Stops") { stopped++; done("בסדר.", "All right.") }
+    /** "I finished my homework" is asked of the habits first, and this one is none. */
+    private val habit = action("practice_done", "הרגל", "Habit", text("name", "שם", "Name")) { ActionResult.NotUnderstood(LocalizedText("אין הרגל כזה.", "There is no such habit.")) }
     private val registry = ActionRegistry(
-        setOf(stopNow, search, RememberAction(memories), RecallAction(memories), ForgetAction(memories), call) + ListActions(lists, androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()).actions, device,
+        setOf(habit, stopNow, search, RememberAction(memories), RecallAction(memories), ForgetAction(memories), call) + ListActions(lists, androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()).actions, device,
     )
     private val commands = CommandEngine().apply { thinking = kotlinx.coroutines.Dispatchers.Unconfined }
     private val ringing = Ringing()
@@ -152,6 +154,19 @@ class ChatEngineTest {
         settings.update { it.copy(learnWords = false) }
         engine.send(words); advanceUntilIdle()
         assertEquals(5, brain.requests.size)
+    }
+
+    @Test fun `a finished task is ticked, and talk about finishing is only talk`() = test {
+        lists.add("tasks", "לסיים שיעורי בית")
+        engine.send("סיימתי שיעורי בית"); advanceUntilIdle()
+        assertTrue(lists.itemsOf("tasks").single().done)
+        lists.add("tasks", "homework")
+        engine.send("I finished my homework"); advanceUntilIdle()
+        assertTrue(lists.itemsOf("tasks").all { it.done })
+        brain.script = { emit(BrainEvent.Text("בתיאבון.")) }
+        engine.send("סיימתי לאכול"); advanceUntilIdle()
+        assertEquals(1, brain.requests.size)
+        assertEquals("בתיאבון.", engine.state.value.reply)
     }
 
     @Test fun `an answer to a question of Gemini, a call and two actions teach nothing`() = test {

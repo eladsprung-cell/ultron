@@ -170,7 +170,6 @@ he כמה (ימים|זמן) (עברו|עבר|חלפו|חלף) (מאז |מ){date:
 -> days=1
 en (whats|what is|what will be) the date tomorrow
 en what (day|date) is it tomorrow
-en what date is tomorrow
 he (מה התאריך מחר|איזה תאריך מחר|איזה יום מחר|מה התאריך של מחר)
 -> past=true
 en what (date|day) was [it] {days:number} days ago

@@ -466,3 +466,23 @@ number_write: binary of 10
 general_fact: how many is a dozen | כמה זה תריסר
 season_left: כמה שבועות עד הקיץ
 small_talk: תעשה שקט | איפה אתה
+music_next: skip two songs | תעביר שני שירים קדימה | השיר הזה גרוע תעביר | i hate this song
+music_restart: תנגן את השיר מהתחלה
+brightness_down: המסך בוהק
+auto_rotate: תנעל את הסיבוב
+jewish_holiday: באיזה יום פסח
+list_check: סיימתי שיעורי בית
+tip_amount: טיפ של 12 אחוז על 240 שקל
+travel_time: כמה רחוק תל אביב
+stopwatch_start: תעשה לי סטופר
+volume_set: ring volume to 80 | alarm volume at 60
+flashlight_on: חושך פה | light please | its so dark in here
+ringer_mode: תבטל שקט | cancel silent mode
+recording_start: start recording my voice
+season_left: כמה ימים עד קיץ
+hebrew_date: איזה תאריך עברי היום
+list_share: תשתף את הרשימה
+alarm_left: עוד כמה זמן השעון יצלצל
+weekday_of: what date is next friday
+currency: כמה דולר זה 100 שקל | how many shekels is 20 dollars
+weather: is it windy | יש רוח בחוץ

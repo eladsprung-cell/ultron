@@ -68,5 +68,14 @@ class Weather @Inject constructor(private val cache: InfoCache) {
             in 95..99 -> LocalizedText("סופות רעמים", "thunderstorms")
             else -> LocalizedText("לא ידוע", "unknown")
         }
+
+        /** The names follow the Beaufort scale, in km/h. */
+        fun wind(speed: Int): LocalizedText = when {
+            speed < 6 -> LocalizedText("כמעט אין רוח עכשיו", "There is almost no wind now")
+            speed < 20 -> LocalizedText("יש רוח קלה עכשיו", "There is a light wind now")
+            speed < 39 -> LocalizedText("יש רוח בינונית עכשיו", "There is a moderate wind now")
+            speed < 62 -> LocalizedText("יש רוח חזקה עכשיו", "There is a strong wind now")
+            else -> LocalizedText("יש סערה עכשיו. עדיף להישאר בפנים", "It is stormy now. Better to stay inside")
+        }.let { LocalizedText("${it.hebrew}, $speed קמ\"ש.", "${it.english}, $speed km/h.") }
     }
 }

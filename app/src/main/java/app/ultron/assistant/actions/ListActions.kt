@@ -43,7 +43,7 @@ class ListActions @Inject constructor(private val lists: Lists, @param:Applicati
     private suspend fun ready(arguments: Arguments) = existing(arguments) { found, _ -> Preparation.Ready(arguments + ("list" to found)) }
 
     private suspend fun existingItem(arguments: Arguments) = existing(arguments) { found, title ->
-        val wanted = arguments.text("item")
+        val wanted = arguments.text("item").replace(Regex("^(?:my|the) ", RegexOption.IGNORE_CASE), "")
         val match = lists.findItem(found, wanted) ?: lists.itemsOf(found).filter { !it.done }.maxByOrNull { it.id }.takeIf { LAST.matches(wanted) }
         if (match == null) rejected("$wanted לא נמצא ברשימת ${title.hebrew}.", "$wanted is not on the ${title.english} list.")
         else Preparation.Ready(
@@ -76,7 +76,11 @@ class ListActions @Inject constructor(private val lists: Lists, @param:Applicati
             if (arguments.text("item").trim().lowercase() in EVERYTHING) existing(arguments) { found, title ->
                 if (lists.itemsOf(found).none { !it.done }) rejected("אין מה לסמן ברשימת ${title.hebrew}.", "There is nothing to mark on the ${title.english} list.")
                 else Preparation.Ready(mapOf("list" to found, "all" to true))
-            } else existingItem(arguments)
+            } else existingItem(arguments).let { found ->
+                // "I finished eating" is talk, and no task.
+                if (found is Preparation.Ready || arguments.text("list") != "tasks") found
+                else Preparation.NotUnderstood(LocalizedText("יפה. זה לא היה ברשימת המשימות.", "Nice. That was not on your task list."))
+            }
         }) {
             if (it.values["all"] == true) {
                 val open = lists.itemsOf(it.text("list")).filter { item -> !item.done }

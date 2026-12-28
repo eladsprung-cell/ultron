@@ -7,6 +7,7 @@ import app.ultron.assistant.core.action.ActionResult
 import app.ultron.assistant.core.action.LocalizedText
 import app.ultron.assistant.core.action.action
 import app.ultron.assistant.core.action.done
+import app.ultron.assistant.core.action.flag
 import app.ultron.assistant.core.action.failed
 import app.ultron.assistant.core.action.number
 import app.ultron.assistant.core.action.text
@@ -53,6 +54,7 @@ class InfoActions @Inject constructor(
         action(
             "weather", "מזג האוויר", "Tells the weather now or on one of the next 6 days, from Open-Meteo. The answer is ready to be read as it is",
             text("city", "עיר", "The city. Leave it out for where the user is", required = false), text("day", "יום", "For example today, tomorrow, Friday, weekend, or week for the whole week", required = false),
+            flag("wind", "רוח", "true when the question is about the wind", required = false),
         ) { said ->
             val arguments = withDay(said, scheduler.localNow())
             val language = spoken.screenLanguage
@@ -69,7 +71,7 @@ class InfoActions @Inject constructor(
             // Friday and Saturday. On Saturday only what is left of it.
             val both = if (weekend) listOf(day, day + 1).filter { it <= 6 && (it == day || today.dayOfWeek != DayOfWeek.SATURDAY) }.mapNotNull { texts.weather(place, found, it) } else emptyList()
             if (both.isNotEmpty()) return@action ActionResult.Done(LocalizedText(both.joinToString(" ") { it.hebrew }, both.joinToString(" ") { it.english }))
-            (if (week) texts.week(place, found) else texts.weather(place, found, day))?.let { ActionResult.Done(it) } ?: failed("התחזית ששמורה אצלי ישנה מדי, ואין חיבור.", "My saved forecast is too old, and the source does not answer.")
+            (if (week) texts.week(place, found) else texts.weather(place, found, day, wind = arguments.values["wind"] == true))?.let { ActionResult.Done(it) } ?: failed("התחזית ששמורה אצלי ישנה מדי, ואין חיבור.", "My saved forecast is too old, and the source does not answer.")
         },
         action("news", "חדשות", "Reads the newest headlines from the news sites the user chose", text("topic", "נושא", "Only headlines with this word", required = false)) { arguments ->
             if (settings.current().run { newsFeeds.isEmpty() && ownFeeds.isEmpty() }) return@action failed("לא נבחרו אתרי חדשות. בוחרים בהגדרות > מידע וחדשות.", "No news sites are chosen. Choose them in Settings > Information and news.")
