@@ -1311,11 +1311,6 @@ en how many (things|items) are [there] on (the|my) [shopping|grocery] list
 he כמה משימות (יש לי|נשארו|נשארו לי)
 en how many tasks (do i have|are left|do i have left)
 
-[list_share]
--> list=shopping
-he (תשלח|תשלחי|שלח|שלחי) [את] (הרשימה|רשימת הקניות) ל{_who:name}
-en send (the|my) [shopping|grocery] list to {_who:name}
-
 [alarm_set]
 ->
 he (תעיר|תעירי|להעיר) (אותי|אותנו)
@@ -2305,3 +2300,57 @@ he כמה (גרם|גרמים) (זה|יש ב|שוקלת) (כפית|כפית אח�
 -> unit=cup,amount=1
 he כמה (גרם|גרמים) (זה|יש ב|שוקלת) (כוס|כוס אחת) [של] {item:name}
 ->
+
+[list_send]
+-> list=shopping
+en (send|text|message|whatsapp) {contact:name} (the|my|our) (shopping|grocery) list
+en (send|share) (the|my|our) [shopping|grocery] list (to|with) {contact:name}
+he (תשלח|תשלחי|שלח|שלחי|תעביר|תעבירי) ל{contact:name} את (רשימת הקניות|רשימת קניות|הרשימה|הרשימה של הקניות)
+he (תשלח|תשלחי|שלח|שלחי|תעביר|תעבירי) את (רשימת הקניות|הרשימה|הרשימה של הקניות) ל{contact:name}
+he (תשתף|תשתפי|שתף|שתפי) את (רשימת הקניות|הרשימה) עם {contact:name}
+-> list=tasks
+en (send|text|message|whatsapp) {contact:name} (the|my|our) (task|to do|todo) list
+en (send|share) (the|my|our) (task|to do|todo) list (to|with) {contact:name}
+he (תשלח|תשלחי|שלח|שלחי|תעביר|תעבירי) ל{contact:name} את (רשימת המשימות|המשימות שלי)
+he (תשלח|תשלחי|שלח|שלחי|תעביר|תעבירי) את (רשימת המשימות|המשימות שלי) ל{contact:name}
+he (תשתף|תשתפי|שתף|שתפי) את רשימת המשימות עם {contact:name}
+
+[list_read]
+-> list=shopping
+en what else is on (the|my) (list|shopping list)
+en what is (missing|left) on (the|my) (list|shopping list)
+he מה עוד (חסר|נשאר|יש|צריך) ברשימה
+he מה (חסר|נשאר) ברשימה
+
+[list_clear]
+-> list=shopping
+he (תמחק|תמחקי|מחק|מחקי|תוריד|תורידי) [את] (הכל|הכול) מה(רשימה|קניות)
+he (סיימתי|גמרתי) (לקנות|את הקניות) (תמחק|תמחקי|תנקה|תנקי) (הכל מהרשימה|הכול מהרשימה|את הרשימה)
+en (im|i am) done shopping clear the list
+
+[music_restart]
+->
+en play (this|the) song again
+en play it again
+he (תשים|תשימי|שים|שימי|תנגן|תנגני) שוב את השיר [הזה]
+he (תשים|תשימי|שים|שימי|תנגן|תנגני) את השיר [הזה] (שוב|עוד פעם|מההתחלה)
+
+[music_seek]
+->
+he (תדלג|תדלגי|דלג|דלגי) קדימה {seconds:duration}
+-> back=true
+he (תדלג|תדלגי|דלג|דלגי|תחזור|תחזרי|חזור|חזרי) אחורה {seconds:duration}
+-> seconds=30
+he (תדלג|תדלגי|דלג|דלגי) קדימה [קצת]
+
+[news]
+->
+he (תשים|תשימי|שים|שימי) [לי] את החדשות
+he (תשים|תשימי|שים|שימי) [לי] חדשות
+
+[weather]
+->
+he (יורד|ירד|יהיה|צפוי|אמור לרדת) גשם [היום|עכשיו|בחוץ]
+en (is it|will it) (rain|raining|going to rain) [today|now|outside]
+-> day=מחר
+he (יורד|ירד|יהיה|צפוי|אמור לרדת) גשם מחר

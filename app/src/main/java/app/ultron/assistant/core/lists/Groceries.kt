@@ -9,6 +9,17 @@ internal object Groceries {
     fun has(item: String): Boolean = item.trim().lowercase().removePrefix("ה").let { it in WORDS || Handbook.food(it) != null }
 
     /** "חלב ביצים ולחם": nobody says the comma. Two foods alone can be one thing, such as "שוקולד חלב", so this needs a list that already has an "and". */
-    fun apart(parts: List<String>): List<String> =
-        if (parts.size < 2) parts else parts.flatMap { part -> part.split(' ').filter { it.isNotBlank() }.takeIf { words -> words.size in 2..8 && !has(part) && words.all(::has) } ?: listOf(part) }
+    fun apart(parts: List<String>): List<String> = if (parts.size < 2) parts else parts.flatMap { part ->
+        if (has(part)) return@flatMap listOf(part)
+        // "שתי ביצים" is one item: a number belongs to the food after it.
+        val items = mutableListOf<String>(); var count = ""
+        for (word in part.split(' ').filter { it.isNotBlank() }) when {
+            count.isEmpty() && (word.all(Char::isDigit) || word.lowercase() in COUNTS) -> count = word
+            has(word) -> { items += if (count.isEmpty()) word else "$count $word"; count = "" }
+            else -> return@flatMap listOf(part)
+        }
+        if (count.isEmpty() && items.size in 2..8) items else listOf(part)
+    }
+
+    private val COUNTS = "two three four five six seven eight nine ten שני שתי שלושה שלוש ארבעה ארבע חמישה חמש שישה שש שבעה שבע שמונה תשעה תשע עשרה עשר".split(' ').toSet()
 }

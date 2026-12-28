@@ -168,6 +168,7 @@ class CommandEngine @Inject constructor() {
         if (PARKED.containsMatchIn(text)) match(text, now, emptySet())?.takeIf { it.call.id == "parking_save" }?.let { return Found(it.call.also { call -> call.said = text }, splittable = false) }
         MemoryCommandParser.parse(text)?.let { return Found(it, splittable = false) }
         TimeRange.parse(text, now) { said -> match(said, now, emptySet())?.call }?.let { return Found(it, splittable = false) }
+        Asking.read(text)?.let { return Found(it.also { call -> call.said = text }, splittable = false) }
         Pairs.question(text)?.let { return Found(it, splittable = true) }
         val match = match(missing(text) ?: text, now, emptySet()) ?: return null
         // "Open my game and start it" is one request: "it" is no app.
@@ -288,7 +289,7 @@ class CommandEngine @Inject constructor() {
 
     private companion object {
         const val MOST_LETTERS = 1_500; const val MOST_WORDS = 150; const val MOST_LOOSE = 7
-        val WORD_FOR_WORD = setOf("message_send", "friend_send", "message_reply", "voice_note_send", "email_write", "screen_type", "say_text", "translate", "share_text", "send_text", "spell_word", "web_search", "youtube_search", "music_search", "own_app_play", "own_app_search", "calendar_add")
+        val WORD_FOR_WORD = setOf("list_send", "message_send", "friend_send", "message_reply", "voice_note_send", "email_write", "screen_type", "say_text", "translate", "share_text", "send_text", "spell_word", "web_search", "youtube_search", "music_search", "own_app_play", "own_app_search", "calendar_add")
         /** "אין חלב", "there are no eggs left". */
         private val MISSING = Regex("""(?:אין|נגמרו?|נגמרה|חסרה?|חסרים)(?: לנו| לי)?(?: בבית)? ה?(\S.*?)(?: בבית)?|(?:there(?:['’]?s| is| are)|we have|i have) no (\S.*?)(?: left| at home)?""", RegexOption.IGNORE_CASE)
         private val PICTURE = Regex("""(?:^|\s)(?:את )?ה?(?:תמונה|תמונות|סרטון|סרטונים|קובץ|מסמך|צילום מסך)(?:\s|$)|(?:^|\s)(?:pictures?|photos?|videos?|file|document|screenshot)(?:\s|$)""", RegexOption.IGNORE_CASE)

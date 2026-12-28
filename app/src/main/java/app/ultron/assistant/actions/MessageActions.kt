@@ -197,6 +197,7 @@ class SendActions @Inject constructor(
     private val saved: ChatMessageDao,
     private val notes: VoiceNotes,
     private val device: DeviceState,
+    private val lists: app.ultron.assistant.core.lists.Lists,
 ) : ActionGroup {
     private val contact = text("contact", "למי", "A contact's name, or a number")
     private val appName = text("app", "באיזו אפליקציה", "One of: whatsapp, sms, telegram. WhatsApp when left out", required = false)
@@ -242,6 +243,16 @@ class SendActions @Inject constructor(
         return choose(arguments) { to, _ -> LocalizedText("מה לכתוב ל-$to?", "What should I write to $to?") }
     }
 
+    private suspend fun send(chosen: Arguments): ActionResult {
+        val app = ChatApp.valueOf(chosen.text("app"))
+        val to = recipient(chosen)
+        val result = sender.send(app, to, chosen.text("message"))
+        if (result == SendResult.SENT && app != ChatApp.SMS) {
+            saved.add(ChatMessage(app = app, person = to.name, sender = "", text = chosen.text("message"), time = System.currentTimeMillis(), incoming = false, read = true))
+        }
+        return answer(result, app, to.name)
+    }
+
     private fun recipient(chosen: Arguments) = Recipient(chosen.text("contact"), chosen.textOrNull("number"))
 
     private fun noteQuestion(words: String?) = { name: String, app: ChatApp ->
@@ -258,15 +269,21 @@ class SendActions @Inject constructor(
                 val message = arguments.textOrNull("message") ?: return@action withoutWords(arguments)
                 choose(arguments) { name, app -> LocalizedText("לשלוח ל-$name ב-${app.hebrew}: \"$message\"?", "Send to $name with ${app.english}: \"$message\"?") }
             },
-        ) { chosen ->
-            val app = ChatApp.valueOf(chosen.text("app"))
-            val to = recipient(chosen)
-            val result = sender.send(app, to, chosen.text("message"))
-            if (result == SendResult.SENT && app != ChatApp.SMS) {
-                saved.add(ChatMessage(app = app, person = to.name, sender = "", text = chosen.text("message"), time = System.currentTimeMillis(), incoming = false, read = true))
-            }
-            answer(result, app, to.name)
-        },
+        ) { send(it) },
+        action(
+            "list_send", "שליחת רשימה", "Sends everything on one of Ultron's lists to a person with WhatsApp, SMS or Telegram",
+            contact, text("list", "רשימה", "The list. shopping for the shopping list, tasks for the tasks"), appName, knownNumber, text("message", "ההודעה", "Used only by Ultron", required = false),
+            unlock = true, confirm = true,
+            prepare = { arguments ->
+                val list = lists.find(arguments.text("list")) ?: return@action Preparation.NotUnderstood(LocalizedText("אין רשימה בשם ${arguments.text("list")}.", "There is no list called ${arguments.text("list")}."))
+                val title = listTitle(list)
+                val open = lists.itemsOf(list).filter { !it.done }.map { it.text }
+                if (open.isEmpty()) return@action rejected("רשימת ${title.hebrew} ריקה.", "The ${title.english} list is empty.")
+                val hebrew = open.any { item -> item.any { it in 'א'..'ת' } }
+                val words = (if (hebrew) "רשימת ${title.hebrew}:" else "${title.english} list:".replaceFirstChar(Char::uppercase)) + open.joinToString("") { "\n- $it" }
+                choose(Arguments(arguments.values + mapOf("list" to list, "message" to words))) { name, app -> LocalizedText("לשלוח ל-$name ב-${app.hebrew} את זה?\n$words", "Send this to $name with ${app.english}?\n$words") }
+            },
+        ) { send(it) },
         action(
             "voice_note_send", "הודעה קולית", "Records a real voice message in WhatsApp or Telegram. With words, Ultron says them. Without words, the user speaks",
             contact, appName, text("words", "מה להגיד", "What the recording should say. Leave out when the user wants to speak", required = false), knownNumber, inChat,
