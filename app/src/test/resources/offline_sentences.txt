@@ -506,3 +506,6 @@ music_restart: שים שוב את השיר הזה
 music_seek: תדלג קדימה 30 שניות
 news: תשים חדשות
 weather: יורד גשם היום | is it raining
+sun_alarm: תעיר אותי בזריחה | wake me at sunrise | תזכיר לי חצי שעה לפני השקיעה להדליק אור
+time_shift: תעיר אותי מחר חצי שעה מאוחר יותר
+stopwatch_status: כמה זמן עבר בסטופר

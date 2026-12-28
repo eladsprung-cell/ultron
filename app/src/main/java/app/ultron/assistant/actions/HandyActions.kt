@@ -113,7 +113,7 @@ class MathActions @Inject constructor() : ActionGroup {
 }
 
 /** Dates and times that can be worked out on the phone. */
-class DateActions @Inject constructor(private val now: Now, private val info: InfoTexts) : ActionGroup {
+class DateActions @Inject constructor(private val now: Now, private val info: InfoTexts, private val scheduler: app.ultron.assistant.core.schedule.Scheduler) : ActionGroup {
     private fun moment(): LocalDateTime = LocalDateTime.ofInstant(Instant.ofEpochMilli(now.millis()), ZoneId.systemDefault())
     private fun today() = moment().toLocalDate()
     private val date = text("date", "תאריך", "A date in the user's words or as 2026-12-31")
@@ -176,6 +176,22 @@ class DateActions @Inject constructor(private val now: Now, private val info: In
             val sun = Dates.sun(today().plusDays(after), place.latitude, place.longitude, ZoneId.systemDefault()) ?: return@action failed("ביום הזה השמש לא זורחת או לא שוקעת כאן.", "On that day the sun does not rise or set here.")
             val name = when (after) { 0L -> LocalizedText("", ""); 1L -> LocalizedText("מחר: ", "Tomorrow: "); else -> full(today().plusDays(after)).let { day -> LocalizedText("${day.hebrew}: ", "${day.english}: ") } }
             done("${name.hebrew}זריחה ב-${sun.first}, שקיעה ב-${sun.second}.", "${name.english}Sunrise at ${sun.first}, sunset at ${sun.second}.")
+        },
+        action(
+            "sun_alarm", "צלצול בזריחה או בשקיעה", "Sets an alarm, or a reminder when there is a text, for the next sunrise or sunset where the phone is",
+            text("event", "זריחה או שקיעה", "sunrise or sunset"), number("seconds", "כמה זמן לפני", "How many seconds before it", required = false), text("text", "מה להזכיר", "What to remind. Leave out for an alarm", required = false),
+            permissions = setOf(AppPermission.LOCATION),
+        ) {
+            val place = info.place(null, Language.HEBREW) ?: return@action failed("לא הצלחתי למצוא את המיקום.", "I could not find the location.")
+            val rise = it.text("event") == "sunrise"; val before = (it.numberOrNull("seconds") ?: 0.0).toLong().coerceIn(0, 12 * 3600)
+            val at = (0L..1L).firstNotNullOfOrNull { after ->
+                val day = today().plusDays(after)
+                Dates.sun(day, place.latitude, place.longitude, ZoneId.systemDefault())?.let { sun -> day.atTime(if (rise) sun.first else sun.second).minusSeconds(before) }?.takeIf { time -> time > moment() }
+            } ?: return@action failed("השמש לא זורחת או לא שוקעת כאן ביום הקרוב.", "The sun does not rise or set here in the next day.")
+            val label = it.textOrNull("text").orEmpty()
+            scheduler.plan(if (label.isEmpty()) app.ultron.assistant.core.schedule.Kind.ALARM else app.ultron.assistant.core.schedule.Kind.REMINDER, at, label = label) ?: return@action failed("השעה הזו כבר עברה.", "That time has already passed.")
+            val said = Say.moment(at, today())
+            if (label.isEmpty()) done("השעון המעורר יצלצל ${said.hebrew}.", "The alarm will ring ${said.english}.") else done("אזכיר ${said.hebrew}: $label", "I will remind you ${said.english}: $label")
         },
         action("moon_phase", "מצב הירח", "What the moon looks like tonight") {
             val phase = Dates.moon(Instant.ofEpochMilli(now.millis())); val full = Dates.daysToFullMoon(phase)

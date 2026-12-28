@@ -598,7 +598,8 @@ class ChatEngineTest {
         settings.update { it.copy(speakTypedReplies = true, autoModes = true) }
         engine.send("next song")
         advanceUntilIdle()
-        assertEquals("Next song.", engine.state.value.reply)
+        // The personality may add a word before it.
+        assertTrue(engine.state.value.reply.orEmpty().endsWith("Next song."))
         assertTrue(speaker.said.isEmpty())
         engine.stop() // He was not speaking, so this is no hurry.
         speaker.speaking.value = true

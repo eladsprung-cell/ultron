@@ -70,6 +70,16 @@ class CalendarActions @Inject constructor(private val box: CalendarBox, private 
         return events.filter { it.start == at.time || it.start < now.plusDays(1) && it.start.minute == at.time.minute && it.start.hour % 12 == at.time.hour % 12 }
     }
 
+    /** When an event is: its start, its end if a length was said, and only days for whole days. */
+    private fun span(at: LocalDateTime, wholeDay: Boolean, arguments: Arguments): LocalizedText {
+        val on = moment(at); val long = arguments.numberOrNull("minutes")?.toLong()
+        if (!wholeDay) return long?.let { Say.time(at.plusMinutes(it)) }?.let { end -> LocalizedText("${on.hebrew} עד $end", "${on.english} until $end") } ?: on
+        fun day(time: LocalDateTime) = moment(time).let { LocalizedText(it.hebrew.substringBefore(" ב-"), it.english.substringBefore(" at ")) }
+        val first = day(at); val days = (long ?: 0) / 1440
+        if (days < 2) return LocalizedText("${first.hebrew}, כל היום", "${first.english}, all day")
+        return day(at.plusDays(days - 1)).let { last -> LocalizedText("${first.hebrew} עד ${last.hebrew}", "${first.english} until ${last.english}") }
+    }
+
     private suspend fun chosen(arguments: Arguments): CalendarEvent? {
         val now = scheduler.localNow()
         return box.between(now, now.plusDays(90)).find { it.id == arguments.number("id").toLong() && !it.repeats && it.canChange }
@@ -176,16 +186,14 @@ class CalendarActions @Inject constructor(private val box: CalendarBox, private 
                 val found = saidTime(arguments.text("time"), scheduler.localNow())
                 if (found == null) rejected("לא הבנתי מתי.", "I did not understand when.") else {
                     val at = found.time
-                    val said = (if (found.onlyDay) moment(at).let { LocalizedText(it.hebrew.substringBefore(" ב-") + ", כל היום", it.english.substringBefore(" at ") + ", all day") } else moment(at))
-                        // A length that was said is a part of the question.
-                        .let { on -> arguments.numberOrNull("minutes")?.takeIf { !found.onlyDay }?.let { long -> Say.time(at.plusMinutes(long.toLong())) }?.let { end -> LocalizedText("${on.hebrew} עד $end", "${on.english} until $end") } ?: on }
+                    val said = span(at, found.onlyDay, arguments)
                     // The exact time is kept, so a yes a moment later means the same minute.
                     Preparation.Ready(arguments.values + ("time" to (if (found.onlyDay) at.toLocalDate() else at.withNano(0)).toString()), LocalizedText("להוסיף ליומן \"${title(arguments)}\", ${said.hebrew}?", "Add \"${title(arguments)}\" to the calendar, ${said.english}?"), clear = true)
                 }
             },
         ) { arguments ->
             val (at, whole) = saidTime(arguments.text("time"), scheduler.localNow()) ?: return@action failed("לא הבנתי מתי.", "I did not understand when.")
-            val said = moment(at)
+            val said = span(at, whole, arguments)
             if (box.add(title(arguments), at, arguments.numberOrNull("minutes")?.toInt() ?: if (whole) 1440 else 60, whole)) done("הוספתי ליומן: ${title(arguments)}, ${said.hebrew}.", "Added to the calendar: ${title(arguments)}, ${said.english}.")
             else failed("לא מצאתי יומן שאפשר לכתוב בו. צריך חשבון עם יומן בטלפון.", "I found no calendar I can write to. The phone needs an account with a calendar.")
         },

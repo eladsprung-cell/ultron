@@ -6,7 +6,7 @@ import java.time.LocalDateTime
 /** Two commands in one sentence, where the second one leaves out words that the first one already said. [one] understands a single command. */
 internal object Pairs {
     fun find(text: String, now: LocalDateTime, one: (String) -> ActionCall?): List<ActionCall>? =
-        (twoTimes(text, now, one) ?: timers(text, one) ?: manyTimers(text, one) ?: manyAlarms(text, one) ?: listAndRead(text, one) ?: days(text, one) ?: twoPeople(text, one) ?: sameVerb(text, one) ?: twoQuestions(text, one))?.onEach { it.said = text }
+        (twoTimes(text, now, one) ?: twoReminders(text, now, one) ?: timers(text, one) ?: manyTimers(text, one) ?: manyAlarms(text, one) ?: listAndRead(text, one) ?: days(text, one) ?: twoPeople(text, one) ?: sameVerb(text, one) ?: twoQuestions(text, one))?.onEach { it.said = text }
 
     /** "Ask Mom when dinner is": the question goes on as it was said. With "he" or "if" it would need other words, so that is left to the AI. */
     fun question(text: String): ActionCall? {
@@ -39,8 +39,32 @@ internal object Pairs {
         return null
     }
 
+    /** "Remind me at 5 to call Dan and at 6 to leave". The day may be said once, for both. */
+    private fun twoReminders(text: String, now: LocalDateTime, one: (String) -> ActionCall?): List<ActionCall>? {
+        for (joint in AND.findAll(text)) {
+            val before = text.substring(0, joint.range.first); val rest = text.substring(joint.range.last + 1).trim()
+            val hebrew = rest.firstOrNull() in 'א'..'ת'
+            // "ובקבוק" is no hour, and "ובשש" is.
+            if (!(if (hebrew) AT_HE else AT_EN).containsMatchIn(rest)) continue
+            val words = rest.split(' ')
+            if ((1..minOf(4, words.size - 1)).none { count -> readTime(words(words.take(count).joinToString(" ")), now) != null }) continue
+            val first = one(before)?.takeIf(::whole) ?: continue
+            val day = if (DAY.containsMatchIn(rest)) "" else DAY.find(before)?.value?.trim().orEmpty()
+            val second = one(listOf(if (hebrew) "תזכיר לי" else "remind me", day, rest).filter { it.isNotEmpty() }.joinToString(" "))?.takeIf(::whole) ?: continue
+            return listOf(first, second)
+        }
+        return null
+    }
+
+    private fun whole(call: ActionCall) = call.id == "reminder_set" && "time" in call.arguments && call.arguments["text"].toString().lowercase() !in setOf("null", "תזכורת", "reminder")
+
     /** "טיימר לביצים 6 דקות וטיימר לפסטה 10 דקות". */
     private fun timers(text: String, one: (String) -> ActionCall?): List<ActionCall>? {
+        ANOTHER.matchEntire(text.trim().trimEnd('.', '!'))?.destructured?.let { (first, long) ->
+            val unit = Regex("""(?:seconds?|minutes?|hours?|שניות|דקות|שעות)$""", RegexOption.IGNORE_CASE).find(first)?.value.orEmpty()
+            val time = if (long.all { it.isDigit() || it == ' ' } || ' ' !in long && unit.isNotEmpty() && one("timer for $long") == null && one("טיימר $long") == null) "$long $unit" else long
+            return listOf(first, if (time.any { it in 'א'..'ת' }) "טיימר $time" else "timer for $time").map { one(it) ?: return@let }.takeIf { both -> both.all { it.id == "timer_start" && "seconds" in it.arguments } }
+        }
         val (first, second) = TIMERS.matchEntire(text)?.destructured ?: return null
         return listOf(first, second).map { one(it) ?: return null }.takeIf { both -> both.all { it.id == "timer_start" && "seconds" in it.arguments } }
     }
@@ -78,7 +102,7 @@ internal object Pairs {
             val rest = text.substring(joint.range.last + 1).trim()
             if (!WHEN.containsMatchIn(rest)) continue
             val first = one(text.substring(0, joint.range.first))?.takeIf { it.id == "alarm_set" && "time" in it.arguments } ?: continue
-            val second = one((if (rest.any { it in 'א'..'ת' }) "תעיר אותי " else "wake me ") + rest)?.takeIf { it.id == "alarm_set" && "time" in it.arguments && "name" !in it.arguments } ?: continue
+            val second = one((if (rest.any { it in 'א'..'ת' }) "תעיר אותי " else if (rest[0].isDigit()) "wake me at " else "wake me ") + rest)?.takeIf { it.id == "alarm_set" && "time" in it.arguments && "name" !in it.arguments } ?: continue
             if (first.arguments["time"] != second.arguments["time"]) return listOf(first, second)
         }
         return null
@@ -117,7 +141,11 @@ internal object Pairs {
     private val MANY = Regex("""(?:(?:set|start|make|create|put) )?(?:me )?(?:two|three|four|2|3|4) timers,? (?:for |of |at )?(.+)||(?:(?:שים|שימי|תשים|תשימי|תפעיל|תפעילי|הפעל|הפעילי) )?(?:לי )?(?:שני|שלושה|שתי|ארבעה|2|3|4) טיימרים,? (?:של |ל-?)?(.+)""", RegexOption.IGNORE_CASE)
     private val READ_IT = Regex(""",? (?:and (?:then )?read (?:it|the list|it back)(?: to me)?|ו(?:אז )?(?:תקרא|תקראי|תקריא|תקריאי) (?:לי )?(?:אותה|את הרשימה)(?: לי)?)[.!]?$""", RegexOption.IGNORE_CASE)
     private val AND = Regex(""",? and |,? ו(?:גם )?(?=[א-ת\d])""", RegexOption.IGNORE_CASE)
-    private val WHEN = Regex("""^(?:at |on |tomorrow|the day after|מחר|מחרתיים|ביום |יום |ב-?\d)""", RegexOption.IGNORE_CASE)
+    private val WHEN = Regex("""^(?:at |on |\d{1,2}(?::\d\d)?(?: ?[ap]m)? (?:on|every) |tomorrow|the day after|מחר|מחרתיים|ביום |יום |ב-?\d|ב\p{L}+(?: וחצי| ורבע)? (?:ב|כל ))""", RegexOption.IGNORE_CASE)
+    private val AT_HE = Regex("""^(?:ב|מחר|בעוד|עוד |כל |יום )""")
+    private val AT_EN = Regex("""^(?:at |in |on |tomorrow|every |tonight|next )""", RegexOption.IGNORE_CASE)
+    private val DAY = Regex("""(?<!\p{L})(?:tomorrow|on (?:sun|mon|tues|wednes|thurs|fri|satur)day|מחרתיים|מחר|ביום (?:ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת)|בשבת)(?!\p{L})""", RegexOption.IGNORE_CASE)
+    private val ANOTHER = Regex("""(.*(?:timer|טיימר).*?),? (?:and |ו)(?:another one|another|one more|עוד טיימר|עוד אחד|אחד נוסף|אחד) (?:for |of |של |ל-?)(.+)""", RegexOption.IGNORE_CASE)
     private val VERB_HE = Regex("""(ת\p{L}+) (את \S.*?) ו(את \S.*)""")
     private val VERB = Regex("""((?:turn|switch) (?:on|off)|set|open|cancel) (\S.*?) and (\S+(?: \S+){0,4})""", RegexOption.IGNORE_CASE)
 }

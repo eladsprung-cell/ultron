@@ -167,6 +167,7 @@ class CommandEngine @Inject constructor() {
         // "Remember where I parked" saves the place itself. Any other "remember" is a memory.
         if (PARKED.containsMatchIn(text)) match(text, now, emptySet())?.takeIf { it.call.id == "parking_save" }?.let { return Found(it.call.also { call -> call.said = text }, splittable = false) }
         MemoryCommandParser.parse(text)?.let { return Found(it, splittable = false) }
+        TimeRange.days(text, now) { said -> match(said, now, emptySet())?.call }?.let { return Found(it, splittable = false) }
         TimeRange.parse(text, now) { said -> match(said, now, emptySet())?.call }?.let { return Found(it, splittable = false) }
         Asking.read(text)?.let { return Found(it.also { call -> call.said = text }, splittable = false) }
         Pairs.question(text)?.let { return Found(it, splittable = true) }
