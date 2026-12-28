@@ -339,3 +339,8 @@ unit_convert: כמה זה 30 מעלות בפרנהייט | כמה מעלות ז�
 year_day: what day of the year is it
 year_left: כמה ימים נשארו לשנה
 time_here: when it's 9 pm in london what time is it here | מה השעה כאן כשבלונדון תשע בערב
+alarm_set: אה תעיר תעיר אותי בשבע | תעיר אותי בשבע לא בשמונה | שעון מאורר לשבע
+flashlight_on: אני רוצה פנס | תדליק לי פנס רגע | okay so turn on the flashlight
+open_camera: תעשה סלפי
+parking_save: אני חניתי פה
+small_talk: לא תודה | רגע | not now | hold on

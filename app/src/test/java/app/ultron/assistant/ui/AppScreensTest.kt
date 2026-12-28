@@ -418,6 +418,7 @@ class AppScreensTest {
                 val five = compose.onNode(hasText("5") and hasClickAction())
                 compose.mainClock.autoAdvance = true
                 try { five.performScrollTo() } finally { compose.mainClock.autoAdvance = false }
+                compose.mainClock.advanceTimeBy(500)
                 five.performClick()
                 waitFor("✕")
                 picture("$prefix-tic")

@@ -119,7 +119,16 @@ class CommandEngine @Inject constructor() {
         return null
     }
 
-    private fun commands(text: String, now: LocalDateTime): List<ActionCall> {
+    private fun commands(said: String, now: LocalDateTime): List<ActionCall> {
+        val text = Spoken.heard(said)
+        Spoken.corrected(text) { one(it, now)?.call }?.let { return listOf(it) }
+        val found = asSaid(text, now)
+        // "Turn on turn on the flashlight" looks like a device with the name "turn on the flashlight".
+        if (found.isEmpty() || found[0].id in ANY_NAME) Spoken.begunTwice(text)?.let { once -> asSaid(once, now).ifEmpty { null } }?.let { return it }
+        return found.ifEmpty { Spoken.cleaned(text)?.let { asSaid(it, now) }.orEmpty() }
+    }
+
+    private fun asSaid(text: String, now: LocalDateTime): List<ActionCall> {
         another(text, now)?.let { return it }
         timesADay(text, now)?.let { return it }
         musicAnd(text, now)?.let { return it }
@@ -236,6 +245,7 @@ class CommandEngine @Inject constructor() {
     private companion object {
         const val MOST_LETTERS = 1_500; const val MOST_WORDS = 150; const val MOST_LOOSE = 7
         val WORD_FOR_WORD = setOf("message_send", "friend_send", "message_reply", "voice_note_send", "email_write", "screen_type", "say_text", "translate", "share_text", "send_text", "spell_word", "web_search", "youtube_search", "music_search", "own_app_play", "own_app_search", "calendar_add")
+        private val ANY_NAME = setOf("home_power", "open_app", "timer_start", "music_search")
         private val NOBODY = setOf("me", "us", "him", "her", "them", "it", "you", "the", "a", "everyone", "everybody", "someone", "people", "my", "your", "this", "that")
         val FILES = listOf("phone", "sound", "time", "lists", "messages", "control", "saved", "helper", "teach", "transit", "games", "wonder", "info", "home", "offline", "routines", "handy", "ownapps", "friends", "know", "week")
 
@@ -261,7 +271,7 @@ class CommandEngine @Inject constructor() {
         val EVENT = Regex("""\b(?:meeting|appointment|interview|lunch|dinner|breakfast|event|visit|haircut|party|class|lesson|training|check-?up)\b|(?:^|\s)(?:פגישה|פגישת|ישיבה|ישיבת|תור|אירוע|ראיון|שיעור|חוג|מסיבה|מסיבת|תספורת|טיפול|בדיקה|בדיקת|אימון|ארוחת|מבחן)(?:\s|$)""", RegexOption.IGNORE_CASE)
         val ON_AND_DEGREES = Regex("""((?:turn on|switch on) (?:the )?|(?:תדליק|תדליקי|תפעיל|תפעילי|הדלק|הדליקי|הפעל|הפעילי) (?:את ה)?)(ac|air conditioner|מזגן(?: ב[\p{L} ]+?)?) (?:at |to |on |ל-?|על )(\d{2})(?: degrees| מעלות)?""", RegexOption.IGNORE_CASE)
         val ABOUT = Regex("""\s(?:about|regarding|על|בקשר ל|לגבי)(?!\p{L})""", RegexOption.IGNORE_CASE)
-        val THANKS = Regex("""[\s,.!?](?:please|thanks|thank you|בבקשה|תודה)[\s,.!?]*$""", RegexOption.IGNORE_CASE)
+        val THANKS = Regex("""[\s,.!?](?:please|thanks|thank you|now|right now|quickly|בבקשה|תודה|עכשיו|מיד)[\s,.!?]*$""", RegexOption.IGNORE_CASE)
         val SPEAKER = Regex("""^\s*(?:תנגן|תנגני|נגן|נגני) ב""")
 
         val PARKED = Regex("park|חני|חונה", RegexOption.IGNORE_CASE)
@@ -270,12 +280,12 @@ class CommandEngine @Inject constructor() {
         val PLEASE_INSIDE = Regex("""^(\p{L}+ לי(?= בבקשה )|ת\p{L}+(?= כבר )) (?:בבקשה|כבר) """)
         val SHORT_ET = Regex("""(?<=\s)ת['’׳]ה?(?=[א-ת])""")
         val POLITE_START = Regex(
-            """^(?:(?:hey|hi|ok|okay|ultron|please|(?:can|could|would|will) you(?: please)?|i want you to|i need you to|go ahead and|just|first of all|first|then|after that|""" +
+            """^(?:(?:hey|hi|ok|okay|so|well|ultron|please|(?:can|could|would|will) you(?: please)?|i want you to|i need you to|go ahead and|just|first of all|first|then|after that|""" +
                 """היי|הי|אוקיי|אולטרון|בבקשה|(?:אתה|את) (?:יכול|יכולה)|תוכל|תוכלי|אפשר|בוא|בואי|נא|אחי|אח שלי|גבר|תקשיב|תקשיבי|טוב|אז|אכפת לך|תעשה לי טובה|תעשי לי טובה|קודם כל|קודם|אחרי זה|אחר כך|ואז)(?=[\s,.!:-])[\s,.!:-]*|(?:אני רוצה|אני צריך|אני צריכה|יש מצב|בא לי) ש(?!עון|יר|קט))""",
             RegexOption.IGNORE_CASE,
         )
         val POLITE_END = Regex(
-            """[\s,.!?]+(?:please|ultron|now|right now|thanks|thank you|for me|בבקשה|אולטרון|עכשיו|תודה|מיד)[\s,.!?]*$""",
+            """[\s,.!?]+(?:please|ultron|now|right now|thanks|thank you|for me|quickly|בבקשה|אולטרון|עכשיו|תודה|מיד)[\s,.!?]*$""",
             RegexOption.IGNORE_CASE,
         )
     }

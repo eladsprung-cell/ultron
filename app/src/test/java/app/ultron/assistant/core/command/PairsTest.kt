@@ -111,4 +111,35 @@ class PairsTest {
         listOf("add bread and milk to the list", "תזכיר לי מחר לקנות מתנה ולהתקשר לסבתא", "text mom that i am tired and hungry", "תשלח לדני שאני אביא חלב ולחם", "remind me to set the table and wash the dishes at 6", "play simon and garfunkel on spotify")
             .forEach { assertEquals(it, 1, engine.parse(it, now).size) }
     }
+
+    @Test fun `people begin again and change their mind`() {
+        val engine = CommandEngine(); val now = java.time.LocalDateTime.of(2026, 12, 22, 10, 0)
+        fun said(text: String) = engine.parse(text, now).joinToString(" + ") { call -> call.id + call.arguments.toSortedMap() }
+        for ((text, expected) in mapOf(
+            "תעיר תעיר אותי בשבע" to "alarm_set{time=2026-12-23T07:00}",
+            "תעיר אותי בשבע לא בשמונה" to "alarm_set{time=2026-12-23T08:00}",
+            "תעיר אותי בשבע, סליחה, בשמונה" to "alarm_set{time=2026-12-23T08:00}",
+            "תעיר אותי בשבע בבוקר בעצם בשמונה" to "alarm_set{time=2026-12-23T08:00}",
+            "שעון מאורר לשבע בבוקר" to "alarm_set{time=2026-12-23T07:00}",
+            "טיימר לעשר דקות לא לחמש דקות" to "timer_start{seconds=300.0}",
+            "set a timer for ten no fifteen minutes" to "timer_start{seconds=900.0}",
+            "wake me at 7 sorry 8" to "alarm_set{time=2026-12-23T08:00}",
+            "remind me to buy milk at 7 pm no 8 pm" to "reminder_set{text=buy milk, time=2026-12-22T20:00}",
+            "תזכיר לי בחמש סליחה בשש להתקשר לאמא" to "reminder_set{text=להתקשר לאמא, time=2026-12-22T18:00}",
+            "תזכיר לי מחר לא ביום ראשון להתקשר לאמא" to "reminder_set{text=להתקשר לאמא, time=2026-12-27T09:00}",
+            "תקבע פגישה מחר בעשר לא באחת עשרה" to "calendar_add{time=2026-12-23T11:00, title=פגישה}",
+            "תתקשר לדני לא לדנה" to "call_contact{contact=דנה}", "call dan i mean dana" to "call_contact{contact=dana}", "תפתח וואטסאפ לא יוטיוב" to "open_app{app=יוטיוב}",
+            "turn on turn on the flashlight" to "flashlight_on{}",
+            "set an um alarm for seven am" to "alarm_set{time=2026-12-23T07:00}",
+            "תדליק את הפנס עכשיו" to "flashlight_on{}", "תדליק לי פנס רגע" to "flashlight_on{}", "תגביר תגביר" to "volume_up{}",
+            // The words of a message, a memory or a reminder stay as they are.
+            "תשלח לאמא אני לא בבית" to "message_send{contact=אמא, message=אני לא בבית}",
+            "tell mom no wait for me" to "message_send{contact=mom, message=no wait for me}",
+            "remind me to buy milk no sugar" to "reminder_set{text=buy milk no sugar}",
+            "תזכיר לי מחר בשבע לקנות חלב לא סויה" to "reminder_set{text=לקנות חלב לא סויה, time=2026-12-23T07:00}",
+        )) assertEquals(text, expected, said(text))
+        assertEquals("turn on the light", app.ultron.assistant.core.wake.withoutWakeWord("hey ultra turn on the light"))
+        assertEquals("תדליק אור", app.ultron.assistant.core.wake.withoutWakeWord("היי אולטרה תדליק אור"))
+        assertEquals("ultra bright light", app.ultron.assistant.core.wake.withoutWakeWord("ultra bright light"))
+    }
 }
