@@ -383,3 +383,13 @@ bluetooth_connect: תתחבר לאוזניות | connect to my headphones
 open_connection: פתח וויפי
 messages_read: תראה הודעות מאמא
 battery_time_left: כמה זמן נשאר לסוללה
+small_talk: אל תתקשר לאמא | don't call mom | אל תכבה את האור | don't delete the shopping list | שיניתי את דעתי
+reminder_set: don't forget to buy milk | אל תשכח לקנות חלב
+alarm_list: האם יש לי שעון מעורר למחר | did i set an alarm
+next_alarm: באיזו שעה אני קם מחר
+reminder_list: יש לי תזכורות היום | do i have any reminders today
+list_find: יש חלב ברשימה | is milk on my list
+fraction_of: שני שליש מ90 | three quarters of 80
+date_after: מה התאריך בעוד 3 שבועות | what's the date in 2 months
+calculate: 100/4 | (5+3)*2
+phone_check: הטלפון על שקט | is my phone on silent

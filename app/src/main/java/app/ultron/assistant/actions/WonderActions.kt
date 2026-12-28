@@ -169,9 +169,9 @@ class WonderActions @Inject constructor(private val now: Now, private val treats
             val value = whole(it.number("number"))?.takeIf { one -> one in 0..20 } ?: return@action failed("אני מחשב עצרת של מספרים שלמים עד 20.", "I work out factorials of whole numbers up to 20.")
             (1..value).fold(1L) { all, one -> all * one }.let { said -> done("$value עצרת הם $said.", "$value factorial is $said.") }
         },
-        action("fraction_of", "חלק של מספר", "A half, third, quarter or another part of a number", number("parts", "לכמה חלקים", "2 for a half, 3 for a third, 4 for a quarter"), number("amount", "מספר", "The whole number")) {
+        action("fraction_of", "חלק של מספר", "A half, third, quarter or another part of a number", number("parts", "לכמה חלקים", "2 for a half, 3 for a third, 4 for a quarter"), number("amount", "מספר", "The whole number"), number("times", "כמה חלקים", "3 for three quarters. 1 when left out", required = false)) {
             val parts = it.number("parts"); if (parts == 0.0) return@action failed("אי אפשר לחלק באפס.", "Nothing can be divided by zero.")
-            Sums.show(it.number("amount") / parts).let { said -> done("$said.", "$said.") }
+            Sums.show(it.number("amount") * (it.numberOrNull("times") ?: 1.0) / parts).let { said -> done("$said.", "$said.") }
         },
         action("percent_is", "כמה אחוז זה", "What percent one number is of another", number("part", "החלק", "The part"), number("whole", "השלם", "The whole")) {
             if (it.number("whole") == 0.0) return@action failed("אי אפשר לחלק באפס.", "Nothing can be divided by zero.")

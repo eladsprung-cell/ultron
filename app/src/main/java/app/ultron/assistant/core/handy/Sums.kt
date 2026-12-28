@@ -75,7 +75,7 @@ object Sums {
         val asked = ASK.find(text)
         val rest = if (asked != null) text.substring(asked.range.last + 1) else text
         val inWords = WORDS.any { it.first.containsMatchIn(rest) }
-        if ((asked != null || inWords || TYPED.matches(rest.trim())) && value(rest) != null) return ActionCall("calculate", mapOf("expression" to rest.trim())).also { it.said = text }
+        if ((asked != null || inWords || TYPED.matches(rest.trim()) || BRACKETS.matches(rest.trim())) && value(rest) != null) return ActionCall("calculate", mapOf("expression" to rest.trim())).also { it.said = text }
         perOne(rest.trim().trimEnd('?', '.'), asked != null)?.let { return it.also { call -> call.said = text } }
         FEET.matchEntire(rest.trim().trimEnd('?', '.'))?.let { height ->
             val (feet, inches, to) = height.destructured
@@ -111,7 +111,9 @@ object Sums {
         return ActionCall("unit_convert", mapOf("amount" to (if (amount.isBlank()) 1.0 else parseNumber(amount.trim().lowercase().split(' ')) ?: return null), "from" to from, "to" to to))
     }
     /** "12 / 4", as it is typed. "12/4" without spaces is a date, and "050-1234567" a phone number. */
-    private val TYPED = Regex("""[\d.,]+(?:(?: ?[+*×÷^] ?| [-/] )[\d.,]+)+ ?=?\??""")
+    private val TYPED = Regex("""[\d.,]+(?:(?: ?[+*×÷^] ?| [-/] )[\d.,]+)+ ?=?\??|(?:3[2-9]|[4-9]\d|\d{3,}) ?/ ?\d{1,6} ?=?\??""")
+    /** "(5+3)*2". A phone number has brackets too, but nothing to add or multiply. */
+    private val BRACKETS = Regex("""(?=.*\()(?=.*[+*×÷^])[\d.,()+*×÷^/ -]+=?\??""")
     /** "How many days is 72 hours", "כמה קילו זה 150 פאונד". */
     private val IS_SO_MANY = Regex("""(?:how many|כמה) ([\p{L}'"״׳ ]+?) (?:is|are|זה|הם|יש ב) ?(\d[\d.,]*) ([\p{L}'"״׳ ]+)""", RegexOption.IGNORE_CASE)
     private val IS_ONE = Regex("""(?:how many|כמה) ([\p{L}'"״׳ ]+?) (?:is|are|זה|הם) (?:an? |one )?([\p{L}'"״׳ ]+)""", RegexOption.IGNORE_CASE)
