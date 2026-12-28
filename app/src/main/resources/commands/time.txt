@@ -178,10 +178,8 @@ he (אילו|איזה) (שעונים מעוררים|השכמות) יש [לי]
 he (תדחה|תדחי|דחה|דחי) את (השעון|השעון המעורר|ההשכמה) (ב|ל){seconds:duration}
 en snooze [the alarm|it]
 en (snooze|snooze the alarm|snooze it) for {seconds:duration}
-en (five|5) more minutes
 he (נודניק|תעשה נודניק|תעשי נודניק|תדחה את השעון|תדחי את השעון|תדחה את ההשכמה|תדחי את ההשכמה)
 he נודניק (ל|של ){seconds:duration}
-he עוד (חמש|5) דקות
 
 [ring_stop]
 he (תעצור|תעצרי|עצור|עצרי|תפסיק|תפסיקי) את השעון

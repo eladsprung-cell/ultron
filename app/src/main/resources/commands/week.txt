@@ -1084,9 +1084,6 @@ he (תעשה|תעשי) [קצת] (פחות חזק|יותר חלש|יותר בשק
 -> mode=silent
 he (תעשה|תעשי) (שיהיה שקט|שקט בטלפון)
 
-[alarm_snooze]
-he (תן|תני) לי עוד (חמש|5) דקות
-en give me (five|5) more minutes
 
 [weather]
 ->
@@ -1747,3 +1744,48 @@ en open [the] settings (for|of) {app:name}
 [screen_summary]
 ->
 en (summarize|sum up) this [for me]
+
+[alarm_snooze]
+-> seconds=300
+he [תן לי|תני לי|רק] עוד (חמש|5) דקות [לישון|שינה]
+en [just|give me] (five|5) more minutes [of sleep|to sleep]
+-> seconds=600
+he [תן לי|תני לי|רק] עוד (עשר|10) דקות [לישון|שינה]
+en [just|give me] (ten|10) more minutes [of sleep|to sleep]
+-> seconds=900
+he [תן לי|תני לי|רק] עוד רבע שעה [לישון|שינה]
+->
+he (תן לי|תני לי|אפשר) [עוד] לישון עוד {seconds:duration}
+en let me sleep [for] {seconds:duration} more
+
+[message_send]
+-> app=whatsapp
+he <tell> ל{contact:name} (וואטסאפ|ווטסאפ|וואצאפ|ווצאפ|whatsapp|בוואטסאפ|בווטסאפ|בוואצאפ) {message:text}
+he <tell> ל{contact:name} (וואטסאפ|ווטסאפ|וואצאפ|ווצאפ|whatsapp)
+he <tell> [הודעת] (וואטסאפ|ווטסאפ|וואצאפ|ווצאפ|whatsapp) ל{contact:name}
+
+[messages_missed]
+->
+he מה ההודעות [שלי|החדשות]
+he יש לי הודעות [חדשות]
+
+[list_read]
+-> list=tasks
+he (מה|אילו|איזה) [ה]מטלות [שלי|יש לי] [היום|להיום]
+
+[message_send]
+->
+he <tell> ל{contact:name} הודעה
+he <tell> ל{contact:name} הודעה (שאומרת|שכתוב בה|עם הטקסט) {message:text}
+he <tell> ל{contact:name} הודעה ש{message:text}
+
+[do_not_disturb]
+-> on=true
+he (אל תפריע|אל תפריעי|נא לא להפריע|מצב נא לא להפריע)
+en (do not disturb|dont disturb me|no interruptions)
+
+[messages_read]
+->
+he {from:name} (שלח|שלחה|כתב|כתבה) לי (הודעה|משהו)
+he [האם] {from:name} (ענה|ענתה) לי
+en (did|has) {from:name} (answer|answered|reply|replied|text|texted) [me|to me] [back]
