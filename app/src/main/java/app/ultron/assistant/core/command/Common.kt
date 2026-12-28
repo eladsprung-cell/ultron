@@ -100,6 +100,17 @@ internal object Common {
         Rule("""(?:יש|הגיעו|קיבלתי)(?: לי)? (?:מיילים|מייל|אימיילים|אימייל)(?: חדשים| חדש)?|(?:תבדוק|תבדקי|בדוק) (?:לי )?(?:את )?(?:ה)?(?:מיילים|מייל|אימיילים|אימייל)(?: שלי)?""", "תפתח את ג'ימייל", setOf("open_app")),
         Rule("""(?:is there(?: any)?|any|how(?:[’']?s| is)(?: the)?) (?:traffic|traffic jams)(?: now| today| right now)?""", "open waze", setOf("open_app")),
         Rule("""(?:יש|מה עם|איך|מה) (?:ה)?(?:פקקים|תנועה)(?: עכשיו| היום| בכבישים| בכביש)?""", "תפתח את וייז", setOf("open_app")),
+        Rule("""(?:השיר הזה|השיר|זה) (?:גרוע|נורא|זוועה|מעצבן|משעמם|לא טוב)(?:,? (?:תעביר|תעבירי|תחליף|תחליפי|הבא))""", "תעביר שיר", setOf("music_next")),
+        Rule("""(?:i (?:hate|don[’']?t like) this (?:song|track|one)|this song (?:sucks|is (?:bad|awful|terrible|boring)))(?:,? (?:skip(?: it)?|next(?: one)?))?""", "next song", setOf("music_next")),
+        Rule("""(?:אני )?(?:לא אוהב|לא אוהבת|שונא|שונאת) את השיר(?: הזה)?(?:,? (?:תעביר|תעבירי|תחליף|הבא))?""", "תעביר שיר", setOf("music_next")),
+        Rule("""(?:תנגן|תנגני|נגן|תשים|תשימי|שים) (?:לי )?את (?:השיר|זה|השיר הזה) (?:מהתחלה|מההתחלה|מחדש)""", "תנגן את השיר מההתחלה", setOf("music_restart"), setOf("music_search")),
+        Rule("""(?:המסך |זה )?(?:בוהק|מסנוור|מסנוור אותי|בוהק מדי|חזק מדי בעיניים)""", "המסך בהיר מדי", setOf("brightness_down")),
+        Rule("""(?:תנעל|תנעלי|נעל|תקבע|תקפיא) (?:את )?(?:הסיבוב|סיבוב המסך|הסיבוב של המסך)""", "תכבה את סיבוב המסך", setOf("auto_rotate"), setOf("home_lock")),
+        Rule("""(?:lock|stop|freeze) (?:the )?(?:screen )?rotation|(?:lock|stop) (?:the )?screen from rotating""", "turn off auto rotate", setOf("auto_rotate"), setOf("home_lock")),
+        Rule("""(?:ב?איזה|באיזה) (?:יום|תאריך) (?:יוצא |חל |יהיה |נופל )?(?:ה)?(פסח|ראש השנה|יום כיפור|סוכות|חנוכה|פורים|שבועות|ט["״]?ו בשבט|ל["״]?ג בעומר|יום העצמאות)(?: השנה)?""", "מתי $1", setOf("jewish_holiday")),
+        // "How many dollars is 100 shekels": the same question turned round.
+        Rule("""כמה (דולר|דולרים|יורו|שקל|שקלים|פאונד|ליש["״]?ט|ין) (?:זה|הם|שווים|יוצא|יוצאים) (\d[\d.,]*) (דולר|דולרים|יורו|שקל|שקלים|ש["״]?ח|פאונד|ליש["״]?ט|ין)""", "כמה זה $2 $3 ב$1", setOf("currency")),
+        Rule("""how many (dollars|euros|shekels|pounds|yen) (?:is|are|in|for) (\d[\d.,]*) (dollars|euros|shekels|pounds|yen)""", "how much is $2 $3 in $1", setOf("currency")),
         // "In ten" is ten minutes, and never ten o'clock.
         Rule("""remind me in ($MINUTES_EN)((?: (?:to|that|about) .+)?)""", "remind me in $1 minutes$2", setOf("reminder_set"), setOf("reminder_set")),
         Rule("""wake me (?:up )?in ($MINUTES_EN)""", "wake me up in $1 minutes", setOf("alarm_set"), setOf("alarm_set")),

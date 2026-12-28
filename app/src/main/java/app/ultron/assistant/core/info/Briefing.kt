@@ -60,7 +60,7 @@ class InfoTexts @Inject constructor(
         )
     }
 
-    fun weather(place: Place, found: Fetched<Forecast>, day: Int, short: Boolean = false): LocalizedText? {
+    fun weather(place: Place, found: Fetched<Forecast>, day: Int, short: Boolean = false, wind: Boolean = false): LocalizedText? {
         val today = scheduler.localNow().toLocalDate()
         // A saved forecast still knows the coming days, but its "now" is over.
         val wanted = found.value.days.find { it.date == today.plusDays(day.toLong()) } ?: return null
@@ -70,12 +70,13 @@ class InfoTexts @Inject constructor(
         val inHe = place.name.takeIf { it.isNotEmpty() }?.let { " ב$it" }.orEmpty()
         val inEn = place.name.takeIf { it.isNotEmpty() }?.let { " in $it" }.orEmpty()
         val whole = LocalizedText("${sky.hebrew}, בין ${wanted.low} ל-${wanted.high} מעלות$rainHe.", "${sky.english}, ${wanted.low} to ${wanted.high} degrees$rainEn.")
+        val blows = if (wind && day == 0 && !found.old) Weather.wind(found.value.wind) else null
         val text = if (day == 0 && !found.old) LocalizedText(
             "עכשיו$inHe ${found.value.degrees} מעלות, מרגיש כמו ${found.value.feels}. היום ${whole.hebrew}", "It is ${found.value.degrees} degrees$inEn now and feels like ${found.value.feels}. Today: ${whole.english}",
         ) else {
             val name = if (day == 0) LocalizedText("היום", "Today") else if (day == 1) LocalizedText("מחר", "Tomorrow") else Say.day(wanted.date.dayOfWeek)
             LocalizedText("${name.hebrew}$inHe: ${whole.hebrew}", "${name.english}$inEn: ${whole.english}")
-        }
+        }.let { all -> if (blows == null) all else LocalizedText("${blows.hebrew} ${all.hebrew}", "${blows.english} ${all.english}") }
         val note = sourceNote(Weather.SOURCE, found)
         return if (short && !found.old) text else LocalizedText("${text.hebrew}\n${note.hebrew}", "${text.english}\n${note.english}")
     }

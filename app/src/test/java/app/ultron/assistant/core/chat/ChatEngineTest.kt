@@ -154,6 +154,16 @@ class ChatEngineTest {
         assertEquals(5, brain.requests.size)
     }
 
+    @Test fun `a finished task is ticked, and talk about finishing is only talk`() = test {
+        lists.add("tasks", "לסיים שיעורי בית")
+        engine.send("סיימתי שיעורי בית"); advanceUntilIdle()
+        assertTrue(lists.itemsOf("tasks").single().done)
+        brain.script = { emit(BrainEvent.Text("בתיאבון.")) }
+        engine.send("סיימתי לאכול"); advanceUntilIdle()
+        assertEquals(1, brain.requests.size)
+        assertEquals("בתיאבון.", engine.state.value.reply)
+    }
+
     @Test fun `an answer to a question of Gemini, a call and two actions teach nothing`() = test {
         brain.script = { act -> act("list_read", mapOf("list" to "shopping")); emit(BrainEvent.Text("Anything else?")) }
         engine.send("hello my good friend there"); advanceUntilIdle()

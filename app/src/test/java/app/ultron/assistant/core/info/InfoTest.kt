@@ -72,6 +72,14 @@ class InfoTest {
             "daily":{"time":["2026-12-23","2026-12-24"],"weather_code":[61,0],"temperature_2m_max":[17.4,19.0],"temperature_2m_min":[10.5,9.6],"precipitation_probability_max":[$rain,5]}}"""
     }
 
+    @Test fun `the wind is said when it was asked about`() = runTest {
+        weatherPages()
+        val asked = registry.run("weather", mapOf("city" to "Haifa", "wind" to true)).english()
+        assertTrue(asked, asked.startsWith("There is a light wind now, 15 km/h. It is 14 degrees"))
+        assertFalse("wind" in registry.run("weather", mapOf("city" to "Haifa")).english())
+        assertTrue("strong" in Weather.wind(45).english && "חזקה" in Weather.wind(45).hebrew && "almost" in Weather.wind(0).english)
+    }
+
     @Test fun `an alert before an event is counted from the calendar`() = runTest {
         val first = registry.run("event_alert", mapOf("seconds" to 600.0))
         assertTrue(first.english(), "15:50" in first.english() && "רופא שיניים" in first.english() && (first as ActionResult.Done).isPrivate)

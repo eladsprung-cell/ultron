@@ -29,7 +29,13 @@ class MusicActions @Inject constructor(private val players: Players, private val
         key("music_pause", "עצירת המוזיקה", "Pauses the music", MusicKey.PAUSE, LocalizedText("עצרתי את המוזיקה.", "Paused.")),
         // Android may already have paused the song while Ultron listens, so this never claims that something was playing.
         action("stop_now", "עצירה", "Stops what is playing on the phone, after a single word such as stop") { if (metronome?.stop() != true) players.press(MusicKey.PAUSE); done("בסדר.", "All right.") },
-        key("music_next", "השיר הבא", "Skips to the next song", MusicKey.NEXT, LocalizedText("השיר הבא.", "Next song.")),
+        action("music_next", "השיר הבא", "Skips to the next song, or over several", number("times", "כמה שירים", "How many songs. 1 when left out", required = false), permissions = needed) {
+            val times = (it.numberOrNull("times")?.toInt() ?: 1).coerceIn(1, 20)
+            if (!players.press(MusicKey.NEXT)) return@action failed("אין כרגע נגן פתוח. קודם פותחים אפליקציית מוזיקה.", "No player is open now. Open a music app first.")
+            // A player needs a moment between two songs, or it skips only one.
+            repeat(times - 1) { kotlinx.coroutines.delay(400); players.press(MusicKey.NEXT) }
+            if (times == 1) done("השיר הבא.", "Next song.") else done("דילגתי על $times שירים.", "Skipped $times songs.")
+        },
         key("music_previous", "השיר הקודם", "Goes back to the previous song", MusicKey.PREVIOUS, LocalizedText("השיר הקודם.", "Previous song.")),
         action("music_restart", "השיר מההתחלה", "Plays the song again from its beginning", permissions = needed) { if (players.seek(0)) done("מההתחלה.", "From the beginning.") else cannot },
         action("music_seek", "קפיצה קדימה או אחורה", "Jumps forward or back in a song, a video or a podcast", number("seconds", "שניות", "Seconds. Below zero goes back"), flag("back", "אחורה", "True to go back", required = false), permissions = needed) {

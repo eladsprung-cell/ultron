@@ -2107,3 +2107,83 @@ he כמה זמן (לעבודה|עד העבודה|לוקח לעבודה)
 he כמה זמן (הביתה|עד הבית|לוקח הביתה)
 -> place=home
 en how long (home|to get home|until im home|till i get home)
+
+[list_check]
+-> list=tasks
+he סיימתי [את] {item:name}
+he (עשיתי|גמרתי) [כבר] את {item:name}
+en i (finished|completed) [the|my] {item:name}
+en i am done with [the|my] {item:name}
+
+[music_next]
+en skip [the next|ahead|forward] {times:number} (songs|tracks)
+en go forward {times:number} (songs|tracks)
+he (תעביר|תעבירי|תדלג|תדלגי|דלג|דלגי|תקפוץ) [על] {times:number} שירים [קדימה]
+
+[tip_amount]
+he [כמה זה] טיפ של {percent:number} (אחוז|אחוזים|%) על {amount:number} (שקל|שקלים|שח|ש״ח|דולר|יורו)
+
+[weather]
+en is it (cloudy|sunny|foggy|snowing) [outside|now|today]
+he [האם] יש (עננים|שמש|ערפל) [בחוץ|היום|עכשיו]
+-> wind=true
+en is it windy [outside|now|today]
+en how (windy is it|strong is the wind) [outside|now|today]
+en (whats|what is) the wind [speed] [outside|now|today]
+he [האם] יש רוח [חזקה] [בחוץ|היום|עכשיו]
+he (מה|כמה) [היא] (מהירות הרוח|חזקה הרוח) [בחוץ|היום|עכשיו]
+
+[travel_time]
+he כמה (רחוק|רחוקה) (מפה|מכאן|) [ל|עד ל]{place:text}
+
+[stopwatch_start]
+he (תעשה|תעשי|עשה|שים|שימי|תשים|תשימי|תן|תני) [לי] (סטופר|שעון עצר)
+
+[open_connection]
+-> kind=wifi
+he (תפתח|תפתחי|פתח|פתחי) [את] [ה]הגדרות (של|) [ה](וויפיי|ווייפיי|ויפי|וואיפיי|wifi)
+
+[volume_set]
+-> stream=ring
+en (ring|ringer|ringtone) [volume] (to|at) {percent:number} [percent|%]
+-> stream=alarm
+en alarm volume (to|at) {percent:number} [percent|%]
+-> stream=media
+en (media|music) volume (to|at) {percent:number} [percent|%]
+
+[recording_start]
+en (start|begin) recording [my voice|me|sound|audio|now]
+
+[flashlight_on]
+en (light|lights|some light|a light|flash) please
+en give me [some] light
+en (its|it is) (too|so|really|very|) dark [in] here
+he (חושך|חשוך) [פה|כאן|לי] [לגמרי|מאוד|נורא]
+he (לא רואים|אני לא רואה) [פה|כאן] כלום
+
+[ringer_mode]
+-> mode=normal
+he (תבטל|תבטלי|בטל|תוריד|תורידי) [את] [מצב] [ה](שקט|רטט)
+en (turn off|cancel|end) (silent|silent mode|vibrate|vibrate mode)
+en unsilence [the|my] (phone|ringer)
+
+[alarm_left]
+he (עוד כמה זמן|תוך כמה זמן|בעוד כמה זמן) (השעון|השעון המעורר|ההשכמה) (יצלצל|מצלצל|יעיר אותי|תצלצל)
+
+[hebrew_date]
+he (איזה תאריך עברי|מה התאריך העברי|איזה יום עברי) [זה|היום|יש היום|אנחנו]
+
+[season_left]
+-> what=summer
+he כמה (ימים|זמן) [נשאר|נשארו|יש] (עד|ל) קיץ
+-> what=winter
+he כמה (ימים|זמן) [נשאר|נשארו|יש] (עד|ל) חורף
+
+[list_share]
+-> list=shopping
+he (תשתף|תשתפי|שתף|שתפי) [לי] את הרשימה
+en share (the|my) list
+
+[weekday_of]
+en (what|which) date is {date:when}
+en (whats|what is) the date (on|of) {date:when}

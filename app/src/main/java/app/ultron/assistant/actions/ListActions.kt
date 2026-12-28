@@ -76,7 +76,11 @@ class ListActions @Inject constructor(private val lists: Lists, @param:Applicati
             if (arguments.text("item").trim().lowercase() in EVERYTHING) existing(arguments) { found, title ->
                 if (lists.itemsOf(found).none { !it.done }) rejected("אין מה לסמן ברשימת ${title.hebrew}.", "There is nothing to mark on the ${title.english} list.")
                 else Preparation.Ready(mapOf("list" to found, "all" to true))
-            } else existingItem(arguments)
+            } else existingItem(arguments).let { found ->
+                // "I finished eating" is talk, and no task.
+                if (found is Preparation.Ready || arguments.text("list") != "tasks") found
+                else Preparation.NotUnderstood(LocalizedText("יפה. זה לא היה ברשימת המשימות.", "Nice. That was not on your task list."))
+            }
         }) {
             if (it.values["all"] == true) {
                 val open = lists.itemsOf(it.text("list")).filter { item -> !item.done }
