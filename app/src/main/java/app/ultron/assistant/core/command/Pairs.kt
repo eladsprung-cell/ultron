@@ -6,7 +6,7 @@ import java.time.LocalDateTime
 /** Two commands in one sentence, where the second one leaves out words that the first one already said. [one] understands a single command. */
 internal object Pairs {
     fun find(text: String, now: LocalDateTime, one: (String) -> ActionCall?): List<ActionCall>? =
-        (twoTimes(text, now, one) ?: timers(text, one) ?: manyTimers(text, one) ?: listAndRead(text, one) ?: days(text, one) ?: twoPeople(text, one) ?: sameVerb(text, one) ?: twoQuestions(text, one))?.onEach { it.said = text }
+        (twoTimes(text, now, one) ?: timers(text, one) ?: manyTimers(text, one) ?: manyAlarms(text, one) ?: listAndRead(text, one) ?: days(text, one) ?: twoPeople(text, one) ?: sameVerb(text, one) ?: twoQuestions(text, one))?.onEach { it.said = text }
 
     /** "Ask Mom when dinner is": the question goes on as it was said. With "he" or "if" it would need other words, so that is left to the AI. */
     fun question(text: String): ActionCall? {
@@ -55,6 +55,17 @@ internal object Pairs {
         return parts.map { part -> (if (' ' in part) part else "$part $unit").let { time -> one(if (hebrew) "טיימר $time" else "timer for $time") }?.takeIf { it.id == "timer_start" && "seconds" in it.arguments } ?: return null }
     }
 
+    /** "Set alarms at 7 and 7:30", "שני שעונים, בשבע ובשמונה". */
+    private fun manyAlarms(text: String, one: (String) -> ActionCall?): List<ActionCall>? {
+        val rest = ALARMS.matchEntire(text.trim().trimEnd('.', '!', '?'))?.groupValues?.drop(1)?.firstOrNull { it.isNotEmpty() } ?: return null
+        val hebrew = rest.any { it in 'א'..'ת' }
+        // "שבע וחצי" is one hour.
+        val parts = rest.split(Regex(""",\s*(?:and |ו-?(?!חצי|רבע))?|\s+and\s+|\s+ו-?(?=\S)(?!חצי|רבע|עשר|עשרים|חמישה|חמש דקות)""", RegexOption.IGNORE_CASE)).map { it.trim() }.filter { it.isNotEmpty() }
+        if (parts.size !in 2..6) return null
+        return parts.map { part -> one(if (hebrew) "תעיר אותי ב" + part.removePrefix("ב").removePrefix("ל").removePrefix("-") else "wake me at " + part.removePrefix("at ").removePrefix("for "))?.takeIf { it.id == "alarm_set" && "time" in it.arguments && "name" !in it.arguments } ?: return null }
+            .distinctBy { it.arguments["time"] }.takeIf { it.size > 1 }
+    }
+
     /** "Add milk to the list and read it to me". */
     private fun listAndRead(text: String, one: (String) -> ActionCall?): List<ActionCall>? {
         val added = one(READ_IT.find(text)?.let { text.substring(0, it.range.first) } ?: return null)?.takeIf { it.id == "list_add" } ?: return null
@@ -100,10 +111,11 @@ internal object Pairs {
     private val ASK = Regex("""(?:ask (\S+(?: \S+)?)|(?:תשאל|תשאלי|שאל|שאלי) את (\S+(?: \S+)?)) ((?:when|where|what|why|how|which|who|מתי|איפה|מה|למה|איך|כמה|איזה|איזו|מי)(?: .+)?)""", RegexOption.IGNORE_CASE)
     private val ABOUT_THEM = Regex("""(?<!\p{L})(?:he|she|they|his|her|their|him|them|i|הוא|היא|הם|הן|שלו|שלה|שלהם|לו|לה|להם)(?!\p{L})""", RegexOption.IGNORE_CASE)
     private val TIMERS = Regex("""(.*(?:timer|טיימר).*?),? (?:and |ו)((?:a |another )?(?:[\p{L}]+ )?(?:timer|טיימר) .+)""", RegexOption.IGNORE_CASE)
+    private val ALARMS = Regex("""(?:please )?(?:(?:set|make|put|create|give) (?:me )?)?(?:(?:two|three|four|\d|some|a few|several) )?alarms (?:at|for) (.+)|(?:(?:תשים|תשימי|שים|שימי|תכוון|תכווני|כוון|תפעיל|תפעילי|תגדיר|תעשה|תעשי) (?:לי )?)?(?:(?:שני|שתי|שלושה|שלוש|ארבעה|כמה|\d) )?(?:שעונים מעוררים|שעונים|השכמות|אזעקות),? (.+)""", RegexOption.IGNORE_CASE)
     private val MANY = Regex("""(?:(?:set|start|make|create|put) )?(?:me )?(?:two|three|four|2|3|4) timers,? (?:for |of |at )?(.+)||(?:(?:שים|שימי|תשים|תשימי|תפעיל|תפעילי|הפעל|הפעילי) )?(?:לי )?(?:שני|שלושה|שתי|ארבעה|2|3|4) טיימרים,? (?:של |ל-?)?(.+)""", RegexOption.IGNORE_CASE)
     private val READ_IT = Regex(""",? (?:and (?:then )?read (?:it|the list|it back)(?: to me)?|ו(?:אז )?(?:תקרא|תקראי|תקריא|תקריאי) (?:לי )?(?:אותה|את הרשימה)(?: לי)?)[.!]?$""", RegexOption.IGNORE_CASE)
     private val AND = Regex(""",? and |,? ו(?:גם )?(?=[א-ת\d])""", RegexOption.IGNORE_CASE)
     private val WHEN = Regex("""^(?:at |on |tomorrow|the day after|מחר|מחרתיים|ביום |יום |ב-?\d)""", RegexOption.IGNORE_CASE)
     private val VERB_HE = Regex("""(ת\p{L}+) (את \S.*?) ו(את \S.*)""")
-    private val VERB = Regex("""((?:turn|switch) (?:on|off)|set|open) (\S.*?) and (\S+(?: \S+){0,4})""", RegexOption.IGNORE_CASE)
+    private val VERB = Regex("""((?:turn|switch) (?:on|off)|set|open|cancel) (\S.*?) and (\S+(?: \S+){0,4})""", RegexOption.IGNORE_CASE)
 }

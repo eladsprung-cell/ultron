@@ -481,3 +481,15 @@ ip_address: מה האייפי שלי | מה כתובת האייפי שלי
 calendar_read: תראה לי את היומן | show me my calendar
 translate: what does שלום mean
 call_contact: תתקשר למספר 050 1234567
+list_add: תקנה חלב | נגמר החלב | אין חלב | אין לנו ביצים | חסר לנו לחם | אין נייר טואלט | there is no milk | we have no eggs left
+waze_home: תפתח וויז הביתה
+navigate: תפתח ווייז לתל אביב
+alarm_list: באיזה שעה קבעתי שעון
+alarm_set: תעיר אותי לעבודה | wake me up for work
+games_open: תשחק איתי
+tip_amount: טיפ 12 אחוז על 180
+recording_start: תקליט הודעה
+train_next: when is the train to haifa
+fraction_of: a third of 90 | a quarter of 80
+memory_list: how old am i | when is my birthday | בן כמה אני | מתי יום ההולדת שלי
+cooking_weight: כמה גרם זה כף סוכר | כמה גרם זה כוס קמח
