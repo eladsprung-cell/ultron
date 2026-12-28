@@ -73,6 +73,7 @@ object Facts {
         "spider_legs" to t("שמונה.", "Eight."),
         "insect_legs" to t("שש.", "Six."),
         "rainbow" to t("אדום, כתום, צהוב, ירוק, תכלת, כחול וסגול.", "Red, orange, yellow, green, blue, indigo and violet."),
+        "dozen" to t("תריסר הוא 12.", "A dozen is 12."),
         "pi" to t("3.14159265 בערך.", "About 3.14159265."),
         "alphabet_en" to t("26.", "26."),
         "alphabet_he" to t("22, ועוד 5 אותיות סופיות.", "22, and 5 more shapes for the end of a word."),

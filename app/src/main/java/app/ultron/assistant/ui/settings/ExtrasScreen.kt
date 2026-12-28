@@ -1,18 +1,23 @@
 package app.ultron.assistant.ui.settings
 
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ultron.assistant.R
+import app.ultron.assistant.core.chat.Learned
 import app.ultron.assistant.ui.components.BigButton
 import app.ultron.assistant.ui.components.Hint
 import app.ultron.assistant.ui.components.Page
@@ -32,6 +37,17 @@ fun ExtrasScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: Assistan
                     null, mode.name !in settings.modesOff,
                 ) { on -> viewModel.change { it.copy(modesOff = it.modesOff - "${mode.name}?" - mode.name + if (on) emptySet() else setOf(mode.name)) } }
             }
+        }
+        Panel {
+            SwitchRow(R.string.extras_learn, R.string.extras_learn_note, settings.learnWords) { on -> viewModel.change { it.copy(learnWords = on) } }
+            val words = remember(settings.learned) { Learned.read(settings.learned).filter { it.known } }
+            words.takeLast(30).asReversed().forEach { one ->
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(one.text, Modifier.weight(1f))
+                    TextButton({ viewModel.change { it.copy(learned = Learned.write(Learned.forget(Learned.read(it.learned), one.text))) } }) { Text(stringResource(R.string.extras_learn_forget)) }
+                }
+            }
+            if (settings.learned.length > 2) BigButton(R.string.extras_learn_forget_all) { viewModel.change { it.copy(learned = "") } }
         }
         Panel {
             SwitchRow(R.string.extras_save, R.string.extras_save_note, settings.saveScreens) { on -> viewModel.change { it.copy(saveScreens = on) } }

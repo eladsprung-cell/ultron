@@ -95,9 +95,15 @@ class TimerActions @Inject constructor(private val scheduler: Scheduler, private
             it.timer()?.let { timer -> if (timer.pausedMillis != null) scheduler.resume(timer) } ?: return@action ActionResult.Failed(None)
             done("הטיימר ממשיך.", "The timer continues.")
         },
-        action("timer_add", "הוספת זמן לטיימר", "Adds time to a timer", number("seconds", "שניות", "Seconds to add"), name, prepare = ::choose) {
+        action("timer_add", "הוספת זמן לטיימר", "Adds time to a timer, or takes from it", number("seconds", "שניות", "Seconds to add"), flag("less", "להוריד", "true to take away", required = false), name, prepare = ::choose) {
             val more = it.number("seconds").toLong()
-            scheduler.addTime(it.timer() ?: return@action ActionResult.Failed(None), more)
+            val timer = it.timer() ?: return@action ActionResult.Failed(None)
+            if (it.flag("less")) {
+                if (timer.remaining(now.millis()) <= more * 1_000) return@action failed("בטיימר נשאר פחות מזה.", "The timer has less than that left.")
+                scheduler.addTime(timer, -more)
+                return@action Say.duration(more).let { said -> done("הורדתי ${said.hebrew}.", "Took off ${said.english}.") }
+            }
+            scheduler.addTime(timer, more)
             Say.duration(more).let { said -> done("הוספתי ${said.hebrew}.", "Added ${said.english}.") }
         },
         action("timer_change", "שינוי הזמן של טיימר", "Changes how much time is left on a running timer", number("seconds", "שניות", "How much time should be left, in seconds"), name, prepare = ::choose) {

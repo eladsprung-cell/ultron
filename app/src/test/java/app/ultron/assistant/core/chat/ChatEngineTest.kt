@@ -132,6 +132,38 @@ class ChatEngineTest {
         assertEquals("LIMIT", dao.saved.value.last().error)
     }
 
+    @Test fun `what Gemini understood twice is done by the phone, until it was wrong`() = test {
+        lists.add("shopping", "milk")
+        val words = "what are we short of these days"
+        brain.script = { act -> act("list_read", mapOf("list" to "shopping")); emit(BrainEvent.Text("There.")) }
+        repeat(2) { engine.send(words); advanceUntilIdle() }
+        assertEquals(2, brain.requests.size)
+        // The third time works without Gemini.
+        engine.send("What are we short of these days?"); advanceUntilIdle()
+        assertEquals(2, brain.requests.size)
+        assertTrue(engine.state.value.reply.orEmpty(), "milk" in engine.state.value.reply.orEmpty())
+        engine.send("that's not what I meant"); advanceUntilIdle()
+        assertEquals(2, brain.requests.size)
+        assertEquals(ChatEngine.Forgotten.english, engine.state.value.reply)
+        engine.send(words); advanceUntilIdle()
+        assertEquals(3, brain.requests.size)
+        // Switched off, nothing is learned or used.
+        engine.send(words); advanceUntilIdle()
+        settings.update { it.copy(learnWords = false) }
+        engine.send(words); advanceUntilIdle()
+        assertEquals(5, brain.requests.size)
+    }
+
+    @Test fun `an answer to a question of Gemini, a call and two actions teach nothing`() = test {
+        brain.script = { act -> act("list_read", mapOf("list" to "shopping")); emit(BrainEvent.Text("Anything else?")) }
+        engine.send("hello my good friend there"); advanceUntilIdle()
+        brain.script = { act -> act("list_read", mapOf("list" to "shopping")); act("list_read", mapOf("list" to "tasks")); emit(BrainEvent.Text("There.")) }
+        repeat(2) { engine.send("read me the whole lot"); advanceUntilIdle() }
+        brain.script = { act -> act("web_search", mapOf("query" to "cats")); emit(BrainEvent.Text("There.")) }
+        repeat(2) { engine.send("cats would be nice now"); advanceUntilIdle() }
+        assertTrue(app.ultron.assistant.core.chat.Learned.read(settings.current().learned).none { it.known })
+    }
+
     @Test fun `a follow-up needs no wake word, and ends quietly`() = test {
         settings.update { it.copy(followUpSeconds = 8) }
         val said = ArrayDeque(listOf(SpeechEvent.Final("Who was Newton"), SpeechEvent.Final("And Einstein"), SpeechEvent.Failed(app.ultron.assistant.core.speech.SpeechError.NOTHING_HEARD)))
