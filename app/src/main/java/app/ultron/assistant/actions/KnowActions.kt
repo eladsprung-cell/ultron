@@ -10,6 +10,7 @@ import app.ultron.assistant.core.action.failed
 import app.ultron.assistant.core.action.number
 import app.ultron.assistant.core.action.text
 import app.ultron.assistant.core.command.saidTime
+import app.ultron.assistant.core.handy.Dates
 import app.ultron.assistant.core.handy.Sums
 import app.ultron.assistant.core.know.Calendars
 import app.ultron.assistant.core.know.Countries
@@ -96,6 +97,19 @@ class KnowActions @Inject constructor(private val now: Now, private val treats: 
                 val year = moment().year; val days = Year.of(year).atMonth(2).lengthOfMonth()
                 done("ב$hebrew יש 28 ימים, ובשנה מעוברת 29. השנה, $year: $days.", "$english has 28 days, and 29 in a leap year. This year, $year: $days.")
             } else done("ב$hebrew יש ${month.minLength()} ימים.", "$english has ${month.minLength()} days.")
+        },
+        action("time_here", "מה השעה אצלי כשבעיר אחרת שעה מסוימת", "What time it is here when it is a given time in another city", text("time", "שעה", "The time there, like 21:00"), text("city", "עיר", "City or country")) {
+            // "When it is 9 pm in London, what time is it here": the question is not a part of the name.
+            val city = it.text("city").replace(Regex(""",? (?:what time is it|what is the time|whats the time|מה השעה).*""", RegexOption.IGNORE_CASE), "")
+            val zone = Dates.zone(city) ?: return@action failed("אני לא מכיר את השעה ב$city.", "I do not know the time in $city.")
+            val said = it.text("time"); val there = runCatching { LocalDateTime.parse(said) }.getOrNull() ?: saidTime(said, moment())?.takeIf { time -> !time.onlyDay }?.time ?: return@action ActionResult.NotUnderstood(LocalizedText("איזו שעה?", "What time?"))
+            val here = there.atZone(zone).withZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime()
+            val day = ChronoUnit.DAYS.between(there.toLocalDate(), here.toLocalDate())
+            done("כשב$city ${Say.time(there)}, כאן ${Say.time(here)}" + when (day) { 1L -> ", ביום שאחרי."; -1L -> ", ביום שלפני."; else -> "." }, "When it is ${Say.time(there)} in $city, it is ${Say.time(here)} here" + when (day) { 1L -> ", on the next day."; -1L -> ", on the day before."; else -> "." })
+        },
+        action("year_day", "היום הכמה בשנה", "The number of today in the year, and how many days are left in it") {
+            val day = moment().toLocalDate(); val left = day.lengthOfYear() - day.dayOfYear
+            done("היום הוא היום ה-${day.dayOfYear} בשנה. " + (if (left == 0) "זה היום האחרון." else if (left == 1) "נשאר עוד יום אחד." else "נשארו עוד $left ימים."), "Today is day ${day.dayOfYear} of the year. " + (if (left == 0) "It is the last one." else if (left == 1) "One more day is left." else "$left more days are left."))
         },
         action("leap_year", "האם השנה מעוברת", "Whether a year has 366 days", number("year", "שנה", "The year. This year when left out", required = false)) {
             val year = (it.numberOrNull("year")?.let { said -> whole(said) ?: return@action failed("איזו שנה?", "Which year?") } ?: moment().year.toLong()).toInt()

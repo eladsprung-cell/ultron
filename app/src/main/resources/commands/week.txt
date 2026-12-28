@@ -1320,3 +1320,44 @@ he (תשים|תשימי|שים|שימי) [את הטלפון] [ל|על |ב]מצב
 -> on=true
 he (תשים|תשימי|שים|שימי|תעביר|תעבירי) [את הטלפון] [ל|על |ב](מצב נא לא להפריע|נא לא להפריע|מצב לא להפריע|אל תפריע)
 he (תפסיק|תפסיקי) להפריע [לי]
+
+[number_work]
+-> what=double
+en double {number:number}
+en (whats|what is) double {number:number}
+en (whats|what is) twice {number:number}
+he [כמה זה] (כפול של|פעמיים|הכפול של) {number:number}
+-> what=circumference
+en [whats|what is] [the] (circumference|perimeter) of a circle (with|of) [a] radius [of] {number:number}
+he [מה] [ה]היקף של (עיגול|מעגל) (ברדיוס |עם רדיוס ){number:number}
+-> what=perimeter
+en [whats|what is] [the] perimeter of a (rectangle|room) [of] {numbers:text}
+en [whats|what is] [the] perimeter of a square (with|of) [a] side [of] {number:number}
+he [מה] [ה]היקף של [ה](מלבן|חדר) [של] {numbers:text}
+he [מה] [ה]היקף של ריבוע (עם צלע |בצלע ){number:number}
+-> what=gcd
+he [מה] [ה](מחלק המשותף|מחלק משותף) (הגדול|הגדול ביותר|גדול|מקסימלי|המקסימלי) (של|בין) {numbers:text}
+
+[unit_convert]
+-> from=צלזיוס, to=פרנהייט
+he (כמה|מה) (זה|הם) {amount:number} (מעלות|מעלות צלזיוס) (בפרנהייט|במעלות פרנהייט)
+he (תמיר|תמירי|המר) {amount:number} מעלות (לפרנהייט|למעלות פרנהייט)
+-> from=פרנהייט, to=צלזיוס
+he כמה מעלות (זה|הם) {amount:number} [מעלות] פרנהייט
+he כמה (זה|הם) {amount:number} [מעלות] פרנהייט במעלות
+-> from=fahrenheit, to=celsius
+en how (hot|cold|warm) is {amount:number} [degrees] fahrenheit
+
+[year_day]
+en (what|which) (day|number) of the year is (it|today|this)
+he (היום הכמה|איזה יום|כמה ימים עברו) (בשנה|מתחילת השנה) [היום]
+
+[year_left]
+he כמה ימים (נשארו|נותרו) (לשנה|בשנה)
+
+[time_here]
+en [what time is it here|whats the time here] when (it is|its|is it) {time:time} in {city:text}
+en if (it is|its) {time:time} in {city:text} what time is it here
+en (what is|whats) {time:time} in {city:text} (here|in my time|my time)
+he מה השעה (כאן|פה|אצלי|אצלנו|בישראל) כשב{city:text} {time:time}
+he (אם|כש) ב{city:text} {time:time} מה השעה (כאן|פה|אצלי|אצלנו|בישראל)

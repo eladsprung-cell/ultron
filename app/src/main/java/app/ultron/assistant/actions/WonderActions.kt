@@ -108,10 +108,10 @@ class WonderActions @Inject constructor(private val now: Now, private val treats
             if (big == small) done("הם שווים.", "They are equal.") else done("${Sums.show(big)} גדול מ-${Sums.show(small)}.", "${Sums.show(big)} is bigger than ${Sums.show(small)}.")
         },
         action("number_work", "עיגול, גדול וקטן, מחלק משותף ועוד", "Rounds a number, finds the highest or lowest of some numbers, their greatest common divisor or least common multiple, a sine, cosine, tangent or logarithm, a decimal as a fraction, the remainder of a division, all factors, whether it is a perfect square, or reads a Roman numeral",
-            text("what", "מה", "One of: round, highest, lowest, gcd, lcm, sin, cos, tan, log, fraction, remainder, factors, square, roman"), text("numbers", "מספרים", "The numbers, with spaces or commas, or the Roman numeral", required = false), number("number", "מספר", "The number, when there is only one", required = false)) {
+            text("what", "מה", "One of: round, highest, lowest, gcd, lcm, sin, cos, tan, log, fraction, remainder, factors, square, roman, double, circumference (of a circle with that radius), perimeter (of a rectangle with those sides, or a square with that side)"), text("numbers", "מספרים", "The numbers, with spaces or commas, or the Roman numeral", required = false), number("number", "מספר", "The number, when there is only one", required = false)) {
             val unclear = ActionResult.NotUnderstood(LocalizedText("לא הבנתי את המספרים.", "I did not understand the numbers."))
             val said = it.textOrNull("numbers").orEmpty().trim().trimEnd('?', '.')
-                .let { said -> if (it.text("what") == "remainder") said.replace(Regex("(?:divided by|by|חלקי|מחולק ב-?|/)"), " ") else said }
+                .let { said -> if (it.text("what") == "remainder") said.replace(Regex("(?:divided by|by|חלקי|מחולק ב-?|/)"), " ") else if (it.text("what") == "perimeter") said.replace(Regex("(?<!\\p{L})(?:by|times|x|על|כפול)(?!\\p{L})"), " ") else said }
             if (it.text("what") == "roman") return@action WrittenNumbers.fromRoman(said)?.let { value -> done("$said = $value", "$said = $value") } ?: unclear
             val all = it.numberOrNull("number")?.let(::listOf) ?: if (said.isEmpty()) return@action unclear else numbers(said.replace(BETWEEN, " ")).ifEmpty { return@action unclear }
             val one = all[0]
@@ -119,6 +119,9 @@ class WonderActions @Inject constructor(private val now: Now, private val treats
             when (it.text("what")) {
                 "round" -> shown(BigDecimal(one.toString()).setScale(0, RoundingMode.HALF_UP).toDouble())
                 "highest" -> shown(all.max())
+                "double" -> shown(one * 2)
+                "circumference" -> if (one <= 0) unclear else shown(Math.round(one * 2 * Math.PI * 100) / 100.0)
+                "perimeter" -> if (all.any { side -> side <= 0 } || all.size > 2) unclear else shown(2 * (one + all.last()))
                 "lowest" -> shown(all.min())
                 "gcd", "lcm" -> {
                     val whole = all.map { value -> whole(value)?.takeIf { v -> v in 1..1_000_000_000L } ?: return@action unclear }

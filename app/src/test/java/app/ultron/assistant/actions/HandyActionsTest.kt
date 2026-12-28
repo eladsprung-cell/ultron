@@ -193,4 +193,19 @@ class HandyActionsTest {
         asked.clear()
         assertTrue(tools(screen = Page("Sign in", secret = true), translator = translator).run("screen_translate", emptyMap()) is ActionResult.Failed); assertTrue(asked.isEmpty())
     }
+
+    @Test fun `hours elsewhere, the year and shapes`() = runTest {
+        val zone = ZoneId.of("Asia/Jerusalem"); val before = java.util.TimeZone.getDefault(); java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone(zone))
+        try {
+            val clock = object : app.ultron.assistant.core.schedule.Now { override fun millis() = LocalDateTime.of(2026, 12, 22, 10, 0).atZone(zone).toInstant().toEpochMilli() }
+            val dates = registry(KnowActions(clock, app.ultron.assistant.core.know.Fun()))
+            assertEquals("When it is 21:00 in london, it is 23:00 here.", dates.run("time_here", mapOf("time" to "2026-12-22T21:00", "city" to "london what time is it here")).english())
+            assertEquals("When it is 21:00 in new york, it is 4:00 here, on the next day.", dates.run("time_here", mapOf("time" to "9 pm", "city" to "new york")).english())
+            assertEquals("Today is day 356 of the year. 9 more days are left.", dates.run("year_day").english())
+            val shapes = registry(WonderActions(clock, app.ultron.assistant.core.know.Fun()))
+            suspend fun say(what: String, vararg more: Pair<String, Any>) = shapes.run("number_work", mapOf("what" to what, *more)).english()
+            assertEquals("96.", say("double", "number" to 48.0)); assertEquals("31.42.", say("circumference", "number" to 5.0))
+            assertEquals("20.", say("perimeter", "numbers" to "4 על 6")); assertEquals("20.", say("perimeter", "number" to 5.0)); assertEquals("6.", say("gcd", "numbers" to "12 ו18"))
+        } finally { java.util.TimeZone.setDefault(before) }
+    }
 }

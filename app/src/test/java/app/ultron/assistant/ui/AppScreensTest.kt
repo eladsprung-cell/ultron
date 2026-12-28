@@ -458,6 +458,19 @@ class AppScreensTest {
             see(text(expected))
             if (link == R.string.feedback) waitFor("Recent errors:", part = true)
             picture("$prefix-$name")
+            if (link == R.string.games_title) {
+                tap(R.string.game_tic)
+                waitFor(text(R.string.game_give_up))
+                val five = compose.onNode(hasText("5") and hasClickAction())
+                compose.mainClock.autoAdvance = true
+                try { five.performScrollTo() } finally { compose.mainClock.autoAdvance = false }
+                compose.mainClock.advanceTimeBy(500)
+                five.performClick()
+                waitFor("✕")
+                picture("$prefix-tic")
+                tap(R.string.game_end)
+                waitFor(text(R.string.games_what))
+            }
             if (link == R.string.personality) {
                 // The other two, and back to the first for the rest of the pictures.
                 app.ultron.assistant.core.persona.Personality.entries.reversed().forEach { who ->
