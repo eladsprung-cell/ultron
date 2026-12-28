@@ -47,6 +47,8 @@ class CommandEngine @Inject constructor() {
         // Nobody says this much in one command, and the rules would work on it for minutes. It goes to the chat.
         if (text.length > MOST_LETTERS || text.count { it == ' ' } > MOST_WORDS) return emptyList()
         Sums.parse(text)?.let { return listOf(it) }
+        // "How much is 5 plus 3 and how much is 10 times 2".
+        TWO_SUMS.find(text)?.let { middle -> Sums.parse(text.substring(0, middle.range.first))?.let { first -> Sums.parse(text.substring(middle.range.first).trim().removePrefix("and ").removePrefix("ו"))?.let { return listOf(first, it) } } }
         if (SUM.matches(text)) return listOf(ActionCall("calculate", mapOf("expression" to text.trim())).also { it.said = text })
         RoutineParser.parse(text) { commands(it, now) }?.let { return listOf(it) }
         return commands(text, now)
@@ -122,6 +124,7 @@ class CommandEngine @Inject constructor() {
         timesADay(text, now)?.let { return it }
         musicAnd(text, now)?.let { return it }
         coolRoom(text, now)?.let { return it }
+        Pairs.find(text) { one(it, now)?.call }?.let { return it }
         val whole = one(text, now)
         // "Open YouTube and turn on the flashlight" also fits "open {name}". Two clear commands win
         // over a strange name or item. A reminder that ends with its own words keeps its "and".
@@ -238,6 +241,7 @@ class CommandEngine @Inject constructor() {
         /** "7*8". A minus or a slash alone is also a phone number or a date. */
         val SUM = Regex("""\s*\d[\d.,]*(?:\s*[+*×]\s*\d[\d.,]*)+\s*""")
 
+        val TWO_SUMS = Regex("""\s(?:and (?=how much is |what's |whats |what is )|ו(?=כמה זה |כמה הם ))""", RegexOption.IGNORE_CASE)
         val TWO_HOURS = Regex("""(\D+?)(\d{1,2}(?::\d\d)?(?: ?[ap]m| בבוקר| בערב)?) ?(?:,? and (?:at |for |another at )?|,? ו(?:גם )?[לב]?-?)(\d{1,2}(?::\d\d)?(?: ?[ap]m| בבוקר| בערב)?)((?: tomorrow| מחר| every day| כל יום)?)[.!]?""", RegexOption.IGNORE_CASE)
         val ANOTHER = Regex("""(.*\b(alarm|timer)\b.*?),? and (?:another|one more)(?: one| alarm| timer)? (?:for|at) (.+)""", RegexOption.IGNORE_CASE)
         val ANOTHER_HE = Regex("""(.*(שעון|טיימר).*?) ו(?:עוד|גם)(?: אחד| אחת)? ל-?(.+)""")
@@ -262,8 +266,8 @@ class CommandEngine @Inject constructor() {
         val PLEASE_INSIDE = Regex("""^(\p{L}+ לי(?= בבקשה )|ת\p{L}+(?= כבר )) (?:בבקשה|כבר) """)
         val SHORT_ET = Regex("""(?<=\s)ת['’׳]ה?(?=[א-ת])""")
         val POLITE_START = Regex(
-            """^(?:(?:hey|hi|ok|okay|ultron|please|(?:can|could|would|will) you(?: please)?|i want you to|i need you to|go ahead and|just|""" +
-                """היי|הי|אוקיי|אולטרון|בבקשה|(?:אתה|את) (?:יכול|יכולה)|תוכל|תוכלי|אפשר|בוא|בואי|נא|אחי|אח שלי|גבר|תקשיב|תקשיבי|טוב|אז)(?=[\s,.!:-])[\s,.!:-]*|(?:אני רוצה|אני צריך|אני צריכה) ש(?!עון|יר|קט))""",
+            """^(?:(?:hey|hi|ok|okay|ultron|please|(?:can|could|would|will) you(?: please)?|i want you to|i need you to|go ahead and|just|first of all|first|then|after that|""" +
+                """היי|הי|אוקיי|אולטרון|בבקשה|(?:אתה|את) (?:יכול|יכולה)|תוכל|תוכלי|אפשר|בוא|בואי|נא|אחי|אח שלי|גבר|תקשיב|תקשיבי|טוב|אז|קודם כל|קודם|אחרי זה|אחר כך|ואז)(?=[\s,.!:-])[\s,.!:-]*|(?:אני רוצה|אני צריך|אני צריכה) ש(?!עון|יר|קט))""",
             RegexOption.IGNORE_CASE,
         )
         val POLITE_END = Regex(
