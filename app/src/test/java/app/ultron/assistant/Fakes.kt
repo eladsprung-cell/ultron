@@ -406,6 +406,12 @@ class FakeVoicePrints(override var ready: Boolean = true) : app.ultron.assistant
     override suspend fun of(sound: List<ShortArray>) = sound.firstOrNull()?.let { if (it[0].toInt() == 0) null else if (it[0] > 0) floatArrayOf(1f, it[0] / 100f) else floatArrayOf(-1f, 1f) }
 }
 
+class FakeMetronome : app.ultron.assistant.core.phone.Metronome {
+    var beats: Int? = null
+    override fun start(beats: Int): Boolean { this.beats = beats; return true }
+    override fun stop() = (beats != null).also { beats = null }
+}
+
 class FakeEarbuds(var name: String? = null) : app.ultron.assistant.core.phone.Earbuds {
     var rang = 0
     var seen: app.ultron.assistant.core.phone.SeenEarbuds? = null

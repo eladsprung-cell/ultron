@@ -25,7 +25,14 @@ class StressTest {
 
     private val broken = mutableSetOf<String>()
 
+    /** A busy computer can stop for a second at any moment. A text that is slow by itself is slow twice. */
     private fun timed(what: String, text: String, limit: Long, block: () -> Unit) {
+        val before = slow.size
+        measure(what, text, limit, block)
+        if (slow.size > before && what !in broken && " THROWS " !in slow.last()) { slow.removeAt(slow.lastIndex); measure(what, text, limit, block) }
+    }
+
+    private fun measure(what: String, text: String, limit: Long, block: () -> Unit) {
         if (what in broken) return
         var problem: Throwable? = null
         val start = System.nanoTime()

@@ -357,3 +357,9 @@ list_add: חסר לנו חלב | תכתוב לי ברשימה חלב | we're run
 list_read: מה חסר | what are we missing
 email_write: תשלח אימייל
 current_time: and what time is it | ומה השעה
+counter_add: תוסיף אחד למונה | תוריד 2 מהמונה | תוסיף אחד למונה של שכיבות סמיכה | add one to the counter | add 5 to my pushups counter
+counter_read: כמה במונה | what's the counter at
+counter_reset: תאפס את המונה | reset the counter
+metronome_start: תפעיל מטרונום על 120 | מטרונום | metronome at 100
+metronome_stop: תפסיק את המטרונום | stop the metronome
+letter_next: מה האות אחרי ל | what letter comes after m

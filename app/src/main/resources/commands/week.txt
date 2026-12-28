@@ -1535,3 +1535,66 @@ he מה זה אומר {text:text} בעברית
 [email_write]
 he (תשלח|תשלחי|שלח|שלחי|תכתוב|תכתבי) [לי] (אימייל|מייל)
 
+
+[counter_add]
+en (add|plus) (one|1) [more] to [the|my] counter
+he (תוסיף|תוסיפי|הוסף|הוסיפי) (אחד|1|עוד אחד) למונה
+he (תעלה|תעלי) את המונה [באחד]
+en (add|plus) {by:number} to [the|my] counter
+he (תוסיף|תוסיפי|הוסף|הוסיפי) {by:number} למונה
+en (add|plus) (one|1) [more] to [the|my] {name:text} counter
+en (add|plus) {by:number} to [the|my] {name:text} counter
+en count (one|1) more {name:text}
+he (תוסיף|תוסיפי|הוסף|הוסיפי) (אחד|1|עוד אחד) למונה של {name:text}
+he (תוסיף|תוסיפי|הוסף|הוסיפי) {by:number} למונה של {name:text}
+-> down=true
+en (take|subtract|remove) (one|1) from [the|my] counter
+en (take|subtract|remove) {by:number} from [the|my] counter
+he (תוריד|תורידי|הורד|הורידי) (אחד|1) (מהמונה|מן המונה)
+he (תוריד|תורידי|הורד|הורידי) {by:number} (מהמונה|מן המונה)
+
+[counter_read]
+en (what is|whats|where is|wheres) [the|my] counter [at|on|now]
+en what does [the|my] counter (say|show)
+en (read|show) [me] [the|my] (counter|counters)
+en (what is|whats) [the|my] {name:text} counter [at|on|now]
+he (כמה יש|כמה|מה) במונה [עכשיו]
+he על כמה המונה [עכשיו]
+he (מה|תקריא|תקריאי) [את] (המונה|המונים) [שלי]
+he (כמה יש|כמה|מה) במונה של {name:text}
+
+[counter_reset]
+en (reset|clear|zero|restart) [the|my] counter
+en (set|put) [the|my] counter to (zero|0)
+en (reset|clear|zero|restart) [the|my] {name:text} counter
+en (start|make) [me] a [new] counter
+he (תאפס|תאפסי|אפס|אפסי|תנקה|תנקי) את המונה
+he (תאפס|תאפסי|אפס|אפסי|תנקה|תנקי) את המונה של {name:text}
+he (תפתח|תפתחי|תתחיל|תתחילי|תפעיל|תפעילי) מונה [חדש]
+
+[metronome_start]
+en (start|turn on|play|open|give me) [a|the] metronome
+en [start|turn on|play|set] [a|the] metronome (at|to|on|with) {beats:number} [bpm|beats per minute|beats a minute]
+en metronome {beats:number} [bpm]
+he (תפעיל|תפעילי|הפעל|הפעילי|תדליק|תדליקי|תשים|תשימי|שים|תתחיל|תתחילי) [לי] מטרונום
+he [תפעיל|תפעילי|הפעל|הפעילי|תדליק|תדליקי|תשים|תשימי|שים|תתחיל|תתחילי] [לי] [את] (מטרונום|המטרונום) (על|של) {beats:number} [פעימות|פעימות בדקה|ביפיאם|בדקה|bpm]
+he [תפעיל|תפעילי|הפעל|הפעילי|תדליק|תדליקי|תשים|תשימי|שים|תתחיל|תתחילי] [לי] [את] (מטרונום|המטרונום) ב{beats:number} [פעימות|פעימות בדקה|ביפיאם|בדקה|bpm]
+he מטרונום
+en metronome
+
+[metronome_stop]
+en (stop|turn off|end|close) [the|my] metronome
+he (תפסיק|תפסיקי|תעצור|תעצרי|עצור|עצרי|תכבה|תכבי|כבה|כבי|הפסק|הפסיקי) את המטרונום
+he (תפסיק|תפסיקי|תעצור|תעצרי|עצור|עצרי|תכבה|תכבי|כבה|כבי|הפסק|הפסיקי) מטרונום
+
+[letter_next]
+en (what|which) [letter] (comes|is|goes) after [the letter] {letter:text} in the [english|hebrew] alphabet
+en (what|which) letter (comes|is|goes) after [the letter] {letter:text}
+en (what is|whats|which is) the letter after {letter:text}
+he (מה|איזו|איזה) [היא] (האות|אות) (באה|שבאה|נמצאת|שנמצאת) אחרי [האות] {letter:text}
+he (מה|איזו|איזה) [היא] (האות|אות) אחרי [האות] {letter:text}
+-> before=true
+en (what|which) letter (comes|is|goes) before [the letter] {letter:text}
+en (what is|whats|which is) the letter before {letter:text}
+he (מה|איזו|איזה) [היא] (האות|אות) (באה|שבאה|נמצאת|שנמצאת) לפני [האות] {letter:text}
+he (מה|איזו|איזה) [היא] (האות|אות) לפני [האות] {letter:text}
