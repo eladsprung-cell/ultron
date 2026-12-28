@@ -545,3 +545,9 @@ class FakeWatchNet : app.ultron.assistant.core.watch.WatchNet {
     val sent = mutableListOf<Pair<String, app.ultron.watchlink.ToWatch>>()
     override suspend fun send(node: String, path: String, bytes: ByteArray) { sent += node to checkNotNull(app.ultron.watchlink.ToWatch.read(bytes)) }
 }
+
+class FakeSenses(vararg felt: Pair<app.ultron.assistant.core.sense.PhoneSenses.Sense, FloatArray?>) : app.ultron.assistant.core.sense.PhoneSenses {
+    private val felt = felt.toMap()
+    override fun has(sense: app.ultron.assistant.core.sense.PhoneSenses.Sense) = sense in felt
+    override suspend fun feel(sense: app.ultron.assistant.core.sense.PhoneSenses.Sense) = felt[sense]
+}

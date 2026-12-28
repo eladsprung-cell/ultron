@@ -350,3 +350,12 @@ flashlight_on: אני רוצה פנס | תדליק לי פנס רגע | okay so 
 camera_shoot: תעשה סלפי
 parking_save: אני חניתי פה
 small_talk: לא תודה | רגע | not now | hold on
+compass_read: which way is north | איפה הצפון | מצפן
+level_check: is this level | פלס | השולחן ישר
+light_level: how bright is it in here | כמה אור יש פה
+air_pressure: what's the air pressure | מה לחץ האוויר
+alarm_set: put an alarm on for 7 | turn on an alarm for 7
+timer_start: count down from 5 minutes
+reminder_cancel_all: delete my reminders
+brightness_up: make it brighter
+volume_up: a bit louder

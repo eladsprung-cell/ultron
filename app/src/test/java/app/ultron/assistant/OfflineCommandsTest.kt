@@ -136,6 +136,7 @@ class OfflineCommandsTest {
     @BindValue val surroundings: app.ultron.assistant.core.helper.Surroundings = app.ultron.assistant.FakeSurroundings()
     @BindValue val smallModel: app.ultron.assistant.core.helper.SmallModel = app.ultron.assistant.core.helper.SmallModel { null }
     @BindValue val pictureReader: app.ultron.assistant.core.look.PictureReader = app.ultron.assistant.FakePictureReader("Open daily 9-17\nPlease ring the bell")
+    @BindValue val phoneSenses: app.ultron.assistant.core.sense.PhoneSenses = app.ultron.assistant.FakeSenses(app.ultron.assistant.core.sense.PhoneSenses.Sense.LIGHT to floatArrayOf(120f))
     @BindValue val transitHardware: app.ultron.assistant.core.transit.TransitHardware = app.ultron.assistant.FakeTransitHardware()
     @BindValue val friendNet: app.ultron.assistant.core.friends.FriendNet = app.ultron.assistant.FakeFriendNet()
     @BindValue val watchNet: app.ultron.assistant.core.watch.WatchNet = app.ultron.assistant.FakeWatchNet()

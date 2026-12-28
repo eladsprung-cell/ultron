@@ -6,6 +6,7 @@ import app.ultron.assistant.actions.DateActions
 import app.ultron.assistant.actions.KnowActions
 import app.ultron.assistant.actions.SumActions
 import app.ultron.assistant.actions.HandbookActions
+import app.ultron.assistant.actions.SenseActions
 import app.ultron.assistant.actions.WonderActions
 import app.ultron.assistant.actions.MathActions
 import app.ultron.assistant.core.phone.Earbuds
@@ -170,6 +171,7 @@ interface ActionsModule {
     @Binds @IntoSet fun routines(group: RoutineActions): ActionGroup
     @Binds @IntoSet fun math(group: MathActions): ActionGroup
     @Binds @IntoSet fun sums(group: SumActions): ActionGroup
+    @Binds @IntoSet fun senses(group: SenseActions): ActionGroup
     @Binds @IntoSet fun handbook(group: HandbookActions): ActionGroup
     @Binds @IntoSet fun wonder(group: WonderActions): ActionGroup
     @Binds @IntoSet fun know(group: KnowActions): ActionGroup
@@ -274,6 +276,7 @@ interface ServicesModule {
     @Binds fun phoneModel(impl: LiteRtModel): PhoneModel
     @Binds fun voicePrints(impl: SherpaVoicePrints): VoicePrints
     @Binds fun ownerCheck(impl: AndroidOwnerCheck): OwnerCheck
+    @Binds fun phoneSenses(impl: app.ultron.assistant.core.sense.AndroidPhoneSenses): app.ultron.assistant.core.sense.PhoneSenses
     @Binds fun routineHardware(impl: AndroidRoutineHardware): RoutineHardware
     @Binds fun transitHardware(impl: app.ultron.assistant.core.transit.AndroidTransitHardware): app.ultron.assistant.core.transit.TransitHardware
     @Binds fun friendNet(impl: app.ultron.assistant.core.friends.NtfyNet): app.ultron.assistant.core.friends.FriendNet
