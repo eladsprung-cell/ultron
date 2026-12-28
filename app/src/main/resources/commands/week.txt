@@ -1139,3 +1139,35 @@ en read this [to me|out loud]
 [list_read]
 -> list=shopping
 en (show|show me|read|read me|open|whats on|what is on|check) (the|my) list
+
+[message_reply]
+en (reply|answer|respond|reply to|respond to|write back to|tell) (him|her|them) (that|saying|with) {message:text}
+en (reply|answer|respond) (him|her|them) {message:text}
+he (תגיב|תגיבי|הגב|הגיבי|תחזיר|תחזירי) (לו|לה|להם) ש{message:text}
+he (תגיב|תגיבי|הגב|הגיבי|תחזיר|תחזירי) (לו|לה|להם) {message:text}
+he (תגיב|תגיבי|הגב|הגיבי) ל{contact:name} ש{message:text}
+
+[message_send]
+en let {contact:name} know [that] {message:text}
+en tell {contact:name} to {message:text}
+he (תגיד|תגידי|תאמר|תאמרי) ל{contact:name} (שוב|בבקשה) ש{message:text}
+
+[messages_read]
+he (תקרא|תקראי|תקריא|תקריאי) לי מה {from:name} (כתב|כתבה|כתבו|שלח|שלחה)
+
+[calendar_read]
+-> day=next week
+en (what do i have|whats on|what is on|what have i got|what are my plans) [on|for] next week
+en (whats|what is) [on] my (calendar|schedule|agenda) (|for )next week
+he מה (יש לי|יש) [ביומן] (בשבוע הבא|לשבוע הבא|שבוע הבא)
+he מה (הלוז|התוכניות|התכניות) שלי (בשבוע הבא|לשבוע הבא)
+
+[calendar_find]
+en when is my {event:text} (appointment|meeting)
+en when do i have [a|an|my|the] {event:text} (appointment|meeting)
+
+[calendar_delete]
+he (מחק|מחקי|תמחק|תמחקי|בטל|בטלי|תבטל|תבטלי) את התור (ל|אצל |של ){event:text}
+
+[calendar_move]
+he (תזיז|תזיזי|הזז|הזיזי|תעביר|תעבירי|תדחה|תדחי|דחה|דחי) את (הפגישה|האירוע|התור) (עם |אצל |ל|של ){event:text} ל{time:time}

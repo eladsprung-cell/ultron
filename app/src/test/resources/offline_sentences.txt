@@ -315,3 +315,7 @@ alarm_skip: don't wake me tomorrow
 open_camera: take a picture of me
 screen_read: read this
 list_read: what's on my list | read me the list
+messages_read: תקרא לי מה דני כתב
+calendar_read: what do i have next week | מה יש לי בשבוע הבא
+calendar_find: when is my dentist appointment
+calendar_delete: תבטל את התור לרופא שיניים

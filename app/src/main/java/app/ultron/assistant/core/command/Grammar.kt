@@ -246,8 +246,11 @@ class Grammar(phrases: List<Phrase>) {
                 val slot = same.first()
                 // "ארוחת ערב ביום שישי": this evening is part of the name, not of the time.
                 if (slot.type == SlotType.WHEN && tokens.getOrNull(position - 1)?.word in MEAL) continue
+                val timed = slot.type == SlotType.WHEN || slot.type == SlotType.TIME
+                if (timed && isTeen(tokens.getOrNull(position - 1)?.word, first)) continue
                 val next = same.mapTo(LinkedHashSet()) { it.next }
                 for (end in position + 1..tokens.size) {
+                    if (timed && isTeen(tokens[end - 1].word, tokens.getOrNull(end)?.word)) continue
                     val words = listOf(first.drop(slot.prefix.length)) + tokens.subList(position + 1, end).map { it.word }
                     val from = tokens[position].start + slot.prefix.length
                     // A message goes out as it was written: "are you coming?" keeps its question mark, and an emoji stays.

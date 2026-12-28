@@ -24,8 +24,49 @@ class PairsTest {
             "add milk to the list and read it to me" to "list_add{item=milk, list=shopping} + list_read{list=shopping}",
             "תוריד את הווליום לעשרים ואת הבהירות לשלושים" to "volume_set{percent=20.0, stream=media} + brightness_set{percent=30.0}",
             "תכבה את הוויי פיי ואת הבלוטוס" to "phone_switch{kind=wifi, on=false} + phone_switch{kind=bluetooth, on=false}",
+            "תשלח לרון ולדני שאני מאחר" to "message_send{contact=רון, message=אני מאחר} + message_send{contact=דני, message=אני מאחר}",
+            "ask mom when is dinner" to "message_send{contact=mom, message=when is dinner?}",
+            "תשאל את אמא מתי ארוחת ערב" to "message_send{contact=אמא, message=מתי ארוחת ערב?}",
+            "answer her that i can't" to "message_reply{message=i can't}",
+            "תגיב לו תודה" to "message_reply{message=תודה}",
+            "tell dan to come at 8" to "message_send{contact=dan, message=come at 8}",
+            "let ron know i'm late" to "message_send{contact=ron, message=i'm late}",
             "turn off the wifi and the bluetooth" to "phone_switch{kind=wifi, on=false} + phone_switch{kind=bluetooth, on=false}",
         ).let { all -> assertEquals(all.entries.joinToString("\n") { "${it.key} -> ${it.value}" }, all.keys.joinToString("\n") { "$it -> ${said(it)}" }) }
+    }
+
+    @Test fun `a question about somebody needs other words, so it is not sent as it was said`() {
+        listOf("ask dan where he is", "ask dan if he is coming", "תשאל את דני איפה הוא", "תשאל את דני אם הוא בא", "ask me what is new").forEach { said -> assertEquals(said, 0, engine.parse(said, now).count { it.id == "message_send" }) }
+    }
+
+    @Test fun `eleven and twelve are two words in Hebrew`() {
+        mapOf(
+            "תעיר אותי באחת עשרה" to "alarm_set{time=2026-12-22T11:00}",
+            "תעיר אותי מחר בשתים עשרה" to "alarm_set{time=2026-12-23T12:00}",
+            "תעיר אותי מחר באחת עשרה וחצי" to "alarm_set{time=2026-12-23T11:30}",
+            "תזכיר לי באחת עשרה לשתות מים" to "reminder_set{text=לשתות מים, time=2026-12-22T11:00}",
+            "תזכיר לי מחר בשתיים עשרה בצהריים לאכול" to "reminder_set{text=לאכול, time=2026-12-23T12:00}",
+            "תזכיר לי ברבע לאחת עשרה לצאת" to "reminder_set{text=לצאת, time=2026-12-22T10:45}",
+            "תזכיר לי בעשרה לשתים עשרה לצאת" to "reminder_set{text=לצאת, time=2026-12-22T11:50}",
+            "תזכיר לי כל יום באחת עשרה בלילה לישון" to "reminder_set{days=MONDAY,TUESDAY,WEDNESDAY,THURSDAY,FRIDAY,SATURDAY,SUNDAY, text=לישון, time=2026-12-22T23:00}",
+            "תעיר אותי בשבע ועשרה" to "alarm_set{time=2026-12-23T07:10}",
+        ).let { all -> assertEquals(all.entries.joinToString("\n") { "${it.key} -> ${it.value}" }, all.keys.joinToString("\n") { "$it -> ${said(it)}" }) }
+    }
+
+    @Test fun `a meeting can have an end`() {
+        mapOf(
+            "schedule a meeting next thursday from 10 to 11" to listOf("Meeting", "T10:00", 60.0),
+            "תקבע פגישה ביום חמישי הבא בעשר עד אחת עשרה" to listOf("פגישה", "T10:00", 60.0),
+            "schedule a meeting with dan tomorrow from 3 to 5 pm" to listOf("meeting with dan", "T15:00", 120.0),
+            "schedule a workshop tomorrow from 11 am to 2 pm" to listOf("workshop", "T11:00", 180.0),
+            "תקבע פגישה עם דני מחר מ-9:00 עד 10:30" to listOf("פגישה עם דני", "T09:00", 90.0),
+        ).forEach { (said, wanted) ->
+            val call = engine.parse(said, now).single()
+            assertEquals(said, listOf("calendar_add") + wanted, listOf(call.id, call.arguments["title"], call.arguments["time"].toString().substring(10), call.arguments["minutes"]))
+        }
+        assertEquals("reminder_set{text=לקנות מתנה, time=2026-12-24T10:00}", said("תזכיר לי ביום חמישי הבא בעשר לקנות מתנה"))
+        // Without a range nothing changes: this is ten minutes before seven.
+        assertEquals("alarm_set{time=2026-12-23T06:50}", said("wake me at ten to seven"))
     }
 
     @Test fun `one command that has an and stays one`() {

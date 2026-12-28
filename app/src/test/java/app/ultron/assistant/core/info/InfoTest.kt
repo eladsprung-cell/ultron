@@ -170,6 +170,16 @@ class InfoTest {
         assertTrue(registry.run("calendar_delete", mapOf("event" to "gym"), byUser = true).english().startsWith("This event repeats"))
     }
 
+    @Test fun `an end is a part of the question, and next week starts on sunday`() = runTest {
+        val ask = registry.run("calendar_add", mapOf("title" to "Work", "time" to "tomorrow at 10:00", "minutes" to 90.0)) as ActionResult.ConfirmationRequired
+        assertEquals("Add \"Work\" to the calendar, tomorrow at 10:00 until 11:30?", ask.pending.question.english)
+        val sunday = java.time.LocalDate.of(2026, 12, 23).with(java.time.temporal.TemporalAdjusters.next(java.time.DayOfWeek.SUNDAY))
+        calendar.add("Far away", sunday.plusDays(8).atTime(9, 0), 60, false)
+        calendar.add("Next one", sunday.atTime(9, 0), 60, false)
+        val said = registry.run("calendar_read", mapOf("day" to "next week")).english()
+        assertTrue(said, "Next one" in said && "Far away" !in said && "רופא" !in said)
+    }
+
     @Test fun `a meeting can be named by its time`() = runTest {
         suspend fun asked(id: String, vararg values: Pair<String, Any>) = (registry.run(id, mapOf(*values), byUser = true) as ActionResult.ConfirmationRequired).pending.question.english
         assertEquals("Delete \"רופא שיניים\", today at 16:00?", asked("calendar_delete", "event" to "4 pm"))

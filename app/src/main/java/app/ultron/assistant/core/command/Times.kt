@@ -96,8 +96,23 @@ private fun nextWeek(input: List<String>, now: LocalDateTime): LocalDateTime? {
 fun saidTime(text: String, now: LocalDateTime): SaidTime? =
     runCatching { SaidTime(LocalDateTime.parse(text), false) }.recoverCatching { SaidTime(LocalDate.parse(text).atTime(9, 0), true) }.getOrNull() ?: readTime(words(text), now)
 
-fun readTime(input: List<String>, now: LocalDateTime): SaidTime? {
-    if (input.isEmpty()) return null
+private val TEN_MORE = mapOf("אחת" to 11, "שתים" to 12, "שתיים" to 12, "שלוש" to 13, "ארבע" to 14, "חמש" to 15, "שש" to 16, "שבע" to 17, "שמונה" to 18, "תשע" to 19)
+private fun tenMore(word: String): Pair<String, Int>? = (0..minOf(2, word.length)).firstNotNullOfOrNull { cut -> TEN_MORE[word.drop(cut)]?.takeIf { word.take(cut).all { it in "בלהומ" } }?.let { word.take(cut) to it } }
+
+/** Whether [next] belongs to the hour before it: "אחת עשרה" is eleven, and not one o'clock and ten. */
+internal fun isTeen(word: String?, next: String?) = next == "עשרה" && word != null && tenMore(word) != null
+
+/** "באחת עשרה" as "ב11". */
+private fun joinTeens(input: List<String>): List<String> = buildList {
+    var i = 0
+    while (i < input.size) {
+        if (isTeen(input[i], input.getOrNull(i + 1))) { val (prefix, hour) = tenMore(input[i])!!; add(prefix + hour); i += 2 } else add(input[i++])
+    }
+}
+
+fun readTime(said: List<String>, now: LocalDateTime): SaidTime? {
+    if (said.isEmpty()) return null
+    val input = joinTeens(said)
     relative(input)?.let { return SaidTime(now.plusSeconds(it).truncatedTo(ChronoUnit.MINUTES).let { t -> if (it % 60 == 0L && it >= 60) t else now.plusSeconds(it) }, false) }
 
     monthsAhead(input, now)?.let { return SaidTime(it.truncatedTo(ChronoUnit.MINUTES), false) }
@@ -111,7 +126,7 @@ fun readTime(input: List<String>, now: LocalDateTime): SaidTime? {
     if (words.isEmpty()) return null
     var date: LocalDate? = null
     var part: Part? = null
-    var said: Said? = null
+    var hourSaid: Said? = null
     var named = false
     var position = 0
     while (position < words.size) {
@@ -129,14 +144,16 @@ fun readTime(input: List<String>, now: LocalDateTime): SaidTime? {
             weekday != null && date == null -> {
                 date = now.toLocalDate().with(TemporalAdjusters.next(weekday.first))
                 position += weekday.second + next
+                // "ביום חמישי הבא" is the same as "next thursday".
+                if (words.getOrNull(position) in setOf("הבא", "הבאה")) position++
                 named = true
             }
             partHere != null && part == null -> { part = partHere.first; position += partHere.second }
-            clock != null && said == null -> { said = clock.first; position += clock.second }
+            clock != null && hourSaid == null -> { hourSaid = clock.first; position += clock.second }
             else -> return null
         }
     }
-    val time = said ?: return LocalDateTime.of(date ?: now.toLocalDate(), LocalTime.of(part?.hour ?: 9, 0))
+    val time = hourSaid ?: return LocalDateTime.of(date ?: now.toLocalDate(), LocalTime.of(part?.hour ?: 9, 0))
         .let { if (date == null && it <= now) it.plusDays(1) else it }
         // "This evening", said when it is evening: in an hour, as long as that is still today.
         .let { if (part != null && it <= now && date == now.toLocalDate()) now.plusHours(1).withSecond(0).withNano(0).takeIf { later -> later.toLocalDate() == date } ?: it else it }

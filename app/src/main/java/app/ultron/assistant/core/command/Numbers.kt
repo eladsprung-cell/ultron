@@ -4,7 +4,7 @@ private fun numbers(vararg entries: Pair<String, Int>) =
     entries.flatMap { (names, value) -> names.split(' ').map { it to value } }.toMap()
 
 private val SMALL = numbers(
-    "אפס zero" to 0, "אחת אחד one a an" to 1, "שתיים שניים שתי שני two" to 2, "שלוש שלושה שלושת three" to 3,
+    "אפס zero" to 0, "אחת אחד one a an" to 1, "שתיים שתים שניים שתי שני two" to 2, "שלוש שלושה שלושת three" to 3,
     "ארבע ארבעה ארבעת four" to 4, "חמש חמישה חמשת five" to 5, "שש שישה ששת six" to 6, "שבע שבעה שבעת seven" to 7,
     "שמונה שמונת eight" to 8, "תשע תשעה תשעת nine" to 9, "עשר עשרה עשרת ten" to 10, "eleven" to 11, "twelve" to 12,
     "thirteen" to 13, "fourteen" to 14, "fifteen" to 15, "sixteen" to 16, "seventeen" to 17, "eighteen" to 18,
