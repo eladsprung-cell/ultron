@@ -385,3 +385,8 @@ fraction_of: שני שליש מ90 | three quarters of 80
 date_after: מה התאריך בעוד 3 שבועות | what's the date in 2 months
 calculate: 100/4 | (5+3)*2
 phone_check: הטלפון על שקט | is my phone on silent
+timer_start: can i get a timer for 10 minutes | let's set a timer for 10 minutes | אני רוצה לישון חצי שעה | i want to sleep for 20 minutes
+alarm_set: אני הולך לישון תעיר אותי בעוד 20 דקות | לילה טוב תעיר אותי בשבע | i'd like you to wake me at 7 tomorrow
+call_contact: go ahead and call mom
+current_time: בוקר טוב מה השעה
+open_app: אוקיי עכשיו תפתח וואטסאפ

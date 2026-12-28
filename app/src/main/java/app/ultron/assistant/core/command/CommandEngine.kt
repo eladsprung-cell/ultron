@@ -207,7 +207,7 @@ class CommandEngine @Inject constructor() {
     private fun matchedAsSaid(text: String, now: LocalDateTime, skip: Set<String>): Grammar.Match? {
         val direct = grammar.match(text, now, skip)
         // "תדליק את הפנס בבקשה": the "please" is no part of a name. Only what goes to another person keeps it.
-        val asSaid = if (direct != null && (direct.call.id in WORD_FOR_WORD || !THANKS.containsMatchIn(text) && !(direct.call.id in ANY_NAME && AT_ONCE.containsMatchIn(text)) && !PLEASE_INSIDE.containsMatchIn(text) && !SHORT_ET.containsMatchIn(text))) direct else grammar.match(withoutPoliteness(text), now, skip) ?: direct
+        val asSaid = if (direct != null && (direct.call.id in WORD_FOR_WORD || !THANKS.containsMatchIn(text) && !(direct.call.id in ANY_NAME && AT_ONCE.containsMatchIn(text)) && !PLEASE_INSIDE.containsMatchIn(text) && !SHORT_ET.containsMatchIn(text) && !GREETS.containsMatchIn(text))) direct else grammar.match(withoutPoliteness(text), now, skip) ?: direct
         // What goes to another person or into a text field stays exactly as it was said.
         if (asSaid != null && asSaid.call.id in WORD_FOR_WORD) return asSaid
         val plain = Slang.plain(Curses.withoutEmphasis(text))
@@ -225,6 +225,8 @@ class CommandEngine @Inject constructor() {
 
     private fun split(text: String, now: LocalDateTime): List<ActionCall>? {
         for (joint in JOINT.findAll(text)) {
+            // "Go ahead and call Mom" is one command with a polite beginning.
+            if (withoutPoliteness(text.substring(0, joint.range.last + 1) + "x") == "x") continue
             val first = one(text.substring(0, joint.range.first), now) ?: continue
             val rest = text.substring(joint.range.last + 1)
             // "Play jazz" alone can be a game or an app. After "turn the volume down and" it is music.
@@ -280,11 +282,13 @@ class CommandEngine @Inject constructor() {
         val PARKED = Regex("park|חני|חונה", RegexOption.IGNORE_CASE)
 
         /** "תזכיר לי בבקשה מחר ...", and "תדליק ת'פנס". */
+        /** "בוקר טוב מה השעה" does not ask about a city that begins with a "ב". */
+        val GREETS = Regex("""^(?:בוקר טוב|ערב טוב|לילה טוב|צהריים טובים|שלום|good (?:morning|evening|night|afternoon)|hello)[\s,.!]+\S""", RegexOption.IGNORE_CASE)
         val PLEASE_INSIDE = Regex("""^(\p{L}+ לי(?= בבקשה )|ת\p{L}+(?= כבר )) (?:בבקשה|כבר) """)
         val SHORT_ET = Regex("""(?<=\s)ת['’׳]ה?(?=[א-ת])""")
         val POLITE_START = Regex(
-            """^(?:(?:hey|hi|ok|okay|so|well|ultron|please|(?:can|could|would|will) you(?: please)?|i want you to|i need you to|go ahead and|just|first of all|first|then|after that|""" +
-                """היי|הי|אוקיי|אולטרון|בבקשה|(?:אתה|את) (?:יכול|יכולה)|תוכל|תוכלי|אפשר|בוא|בואי|נא|אחי|אח שלי|גבר|תקשיב|תקשיבי|טוב|אז|אכפת לך|תעשה לי טובה|תעשי לי טובה|קודם כל|קודם|אחרי זה|אחר כך|ואז)(?=[\s,.!:-])[\s,.!:-]*|(?:אני רוצה|אני צריך|אני צריכה|יש מצב|בא לי) ש(?!עון|יר|קט))""",
+            """^(?:(?:hey|hi|ok|okay|so|well|ultron|please|(?:can|could|would|will) you(?: please)?|i want you to|i need you to|(?:can|could|may) i (?:please )?(?:get|have)|i(?: would|['’]?d) like (?:you )?to|i want to|would you please|if you can|go ahead and|go ahead|do me a favou?r(?: and)?|let['’]?s|now|alright|all right|great|yeah|yes|thanks|thank you|good (?:morning|evening|night|afternoon)|i['’]?m going to (?:sleep|bed)|just|first of all|first|then|after that|""" +
+                """היי|הי|אוקיי|אולטרון|עכשיו|יאללה|נו|אנא|תודה|תודה רבה|שלום|בוקר טוב|צהריים טובים|ערב טוב|לילה טוב|אני הול(?:ך|כת) לישון|אם אפשר|בבקשה|(?:אתה|את) (?:יכול|יכולה)|תוכל|תוכלי|אפשר|בוא|בואי|נא|אחי|אח שלי|גבר|תקשיב|תקשיבי|טוב|אז|אכפת לך|תעשה לי טובה|תעשי לי טובה|קודם כל|קודם|אחרי זה|אחר כך|ואז)(?=[\s,.!:-])[\s,.!:-]*|(?:אני רוצה|אני צריך|אני צריכה|יש מצב|בא לי) ש(?!עון|יר|קט))""",
             RegexOption.IGNORE_CASE,
         )
         val POLITE_END = Regex(
