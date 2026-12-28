@@ -35,7 +35,7 @@ class EverydayWordingTest {
 
     @Test fun `every loose wording reaches its own action`() {
         val wrong = engine.loosePhrases.flatMap { phrase ->
-            phrase.sentences.map { it.replace("{item:text}", "milk").replace("{app:name}", "spotify") }
+            phrase.sentences.map { it.replace("{item:text}", "milk").replace("{app:name}", "spotify").replace("{seconds:duration}", if (it.any { c -> c in 'א'..'ת' }) "5 דקות" else "5 minutes") }
                 .filter { engine.parse(it, now).isEmpty() && engine.guess(it, now)?.call?.id != phrase.action }.map { "$it -> ${engine.guess(it, now)}, expected ${phrase.action}" }
         }
         assertEquals("", wrong.joinToString("\n"))

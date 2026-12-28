@@ -19,6 +19,12 @@ he (השעה|שעה)
 en how long left
 he (כמה נשאר|כמה עוד)
 
+[timer_start]
+en {seconds:duration}
+en give me {seconds:duration}
+he {seconds:duration}
+he (תן|תני) לי {seconds:duration}
+
 [music_pause]
 en (pause|pause it)
 he (פאוז|פאוזה|השהה|תשהה|תשהי)

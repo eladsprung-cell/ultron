@@ -20,4 +20,10 @@ Android's recognizer also sends each word a little late.
 **Real phone:** not measured yet. Send Feedback shows "Last word to action" from this version on.
 
 Without internet, Ultron's own recognizer hears in steps of about 1.3 seconds, so 1.5 seconds is the least there.
-Questions to Gemini also take the time of Google's server.
+Questions to Gemini also take the time of Google's server. Since 1.6.46:
+
+- **Less thinking:** Google's docs (read on 2026-12-28) say that Gemini 3.8 Flash thinks at "medium" when nothing is asked for. Everyday talk now asks for "low". "Think hard", "step by step", long texts and pictures keep the usual level. A model that refuses the setting is asked again without it.
+- **The connection is opened when the microphone opens.** On the build computer that takes 60 ms. On a phone with mobile data it takes longer. The request holds no key and no words.
+- **The robotic voice** is made sentence by sentence.
+
+How much sooner the answer starts was not measured, because there is no Gemini key here. Send Feedback shows it on the phone.

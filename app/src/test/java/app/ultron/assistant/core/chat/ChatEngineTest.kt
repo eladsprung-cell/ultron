@@ -544,4 +544,10 @@ class ChatEngineTest {
         assertFalse(feed.open)
         assertNotNull(engine.state.value.reply)
     }
+
+    @Test fun `hard questions get time to think`() {
+        fun hard(text: String) = ThinkHard.asked(app.ultron.assistant.core.brain.BrainTurn(true, text))
+        listOf("תחשוב טוב ותגיד לי מה עדיף", "Solve this equation", "think hard about it", "a".repeat(301)).forEach { assertTrue(it, hard(it)) }
+        listOf("מי היה ראש הממשלה הראשון?", "What is a black hole?", "מה אתה חושב על פיצה?").forEach { assertFalse(it, hard(it)) }
+    }
 }

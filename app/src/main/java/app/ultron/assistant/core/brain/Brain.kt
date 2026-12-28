@@ -26,6 +26,8 @@ data class BrainRequest(
     val answerIn: app.ultron.assistant.core.speech.Language? = null,
     /** A short summary. A small, fast model is good enough, and it does not use up the few free questions of the best one. */
     val quick: Boolean = false,
+    /** Everyday talk. The cloud should think only a little before it answers, because the user is waiting. */
+    val fast: Boolean = false,
     /** How to talk, for the model on the phone. The cloud gets it inside the instructions. */
     val manner: String = "",
 )
@@ -52,6 +54,9 @@ interface Brain {
 
     /** Models this key can use for chat, the recommended one first. */
     suspend fun models(): List<BrainModel>
+
+    /** The user started to talk, so a question may come. Opens the way to the server. Sends nothing about the user. */
+    fun prepare() = Unit
 
     /**
      * Streams an answer and throws [BrainException] on failure. When the AI wants an action, it can

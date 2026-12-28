@@ -180,6 +180,7 @@ internal class WithoutThoughts {
 /** The cloud when there is internet and a key, otherwise the phone. */
 @Singleton
 class SwitchingBrain @Inject constructor(private val cloud: GeminiBrain, private val phone: LocalBrain, private val settings: SettingsStore, private val device: DeviceState) : Brain {
+    override fun prepare() { if (device.isOnline()) cloud.prepare() }
     override val ready get() = cloud.ready || phone.ready
     override val cloudReady get() = cloud.ready
     override val phoneReady get() = phone.ready
