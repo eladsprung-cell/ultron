@@ -47,7 +47,7 @@ data class UltronSettings(
     val speechLanguage: SpeechLanguage = SpeechLanguage.AUTO,
     /** AUTO answers in the language of the question. */
     val answerLanguage: SpeechLanguage = SpeechLanguage.AUTO,
-    val silenceSeconds: Int = 3,
+    val silenceSeconds: Int = 2,
     val speakTypedReplies: Boolean = false,
     val interruptByVoice: Boolean = false,
     /** For how many seconds Ultron listens again after a spoken answer, without the wake word. 0 is off. */
@@ -316,6 +316,8 @@ data class UltronSettings(
     val friendsFast: Boolean = true,
     /** Read aloud also when the phone is locked. */
     val friendsLocked: Boolean = false,
+    /** Whether lists, reminders and the calendar are read on a locked phone. */
+    val lockedPersonal: Boolean = false,
     /** Links to the user's own apps. */
     val ownApps: Boolean = true,
     /** Trivia, Truth or Dare and 20 Questions. */
@@ -366,7 +368,7 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[ownFlag(SHARE_MEMORIES)] = new.shareMemories
             saved[ownText(SPEECH_LANGUAGE)] = new.speechLanguage.name
             saved[ownText(ANSWER_LANGUAGE)] = new.answerLanguage.name
-            saved[SILENCE] = new.silenceSeconds
+            saved[SILENCE_2] = new.silenceSeconds
             saved[ownFlag(SPEAK_TYPED)] = new.speakTypedReplies
             saved[ownFlag(INTERRUPT)] = new.interruptByVoice
             saved[ownText(FOLLOW_UP_SECONDS)] = new.followUpSeconds.toString()
@@ -588,6 +590,7 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[FRIENDS_NAME] = new.friendsName
             saved[FRIENDS_FAST] = new.friendsFast
             saved[FRIENDS_LOCKED] = new.friendsLocked
+            saved[LOCKED_PERSONAL] = new.lockedPersonal
             saved[OWN_APPS] = new.ownApps
             saved[GAMES] = new.games
             saved[GAME_AI] = new.gameAi
@@ -611,7 +614,7 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             shareMemories = saved[ownFlag(SHARE_MEMORIES)] ?: defaults.shareMemories,
             speechLanguage = SpeechLanguage.entries.find { it.name == saved[ownText(SPEECH_LANGUAGE)] } ?: defaults.speechLanguage,
             answerLanguage = SpeechLanguage.entries.find { it.name == saved[ownText(ANSWER_LANGUAGE)] } ?: defaults.answerLanguage,
-            silenceSeconds = saved[SILENCE] ?: defaults.silenceSeconds,
+            silenceSeconds = saved[SILENCE_2] ?: saved[SILENCE]?.takeIf { it != 3 } ?: defaults.silenceSeconds,
             speakTypedReplies = saved[ownFlag(SPEAK_TYPED)] ?: defaults.speakTypedReplies,
             interruptByVoice = saved[ownFlag(INTERRUPT)] ?: defaults.interruptByVoice,
             followUpSeconds = saved[ownText(FOLLOW_UP_SECONDS)]?.toIntOrNull() ?: defaults.followUpSeconds,
@@ -836,6 +839,7 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             friendsName = saved[FRIENDS_NAME] ?: defaults.friendsName,
             friendsFast = saved[FRIENDS_FAST] ?: defaults.friendsFast,
             friendsLocked = saved[FRIENDS_LOCKED] ?: defaults.friendsLocked,
+            lockedPersonal = saved[LOCKED_PERSONAL] ?: defaults.lockedPersonal,
             ownApps = saved[OWN_APPS] ?: defaults.ownApps,
             games = saved[GAMES] ?: defaults.games,
             gameAi = saved[GAME_AI] ?: defaults.gameAi,
@@ -1036,6 +1040,7 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val FRIENDS = booleanPreferencesKey("friends")
         val FRIENDS_NAME = stringPreferencesKey("friends_name")
         val FRIENDS_FAST = booleanPreferencesKey("friends_fast")
+        val LOCKED_PERSONAL = booleanPreferencesKey("locked_personal")
         val FRIENDS_LOCKED = booleanPreferencesKey("friends_locked")
         val OWN_APPS = booleanPreferencesKey("own_apps")
         val GAMES = booleanPreferencesKey("games")
@@ -1063,7 +1068,9 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val SHARE_MEMORIES = booleanPreferencesKey("share_memories")
         val SPEECH_LANGUAGE = stringPreferencesKey("speech_language")
         val ANSWER_LANGUAGE = stringPreferencesKey("answer_language")
+        /** Until 1.6.41. Three seconds were the default, which was too slow. */
         val SILENCE = intPreferencesKey("silence_seconds")
+        val SILENCE_2 = intPreferencesKey("silence_seconds_2")
         val SPEAK_TYPED = booleanPreferencesKey("speak_typed")
         val INTERRUPT = booleanPreferencesKey("interrupt_by_voice")
         val FOLLOW_UP_SECONDS = stringPreferencesKey("follow_up_seconds")

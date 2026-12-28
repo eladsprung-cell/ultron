@@ -113,7 +113,7 @@ class UltronActions @Inject constructor(
             if (!it.flag("on")) return@action set("בלי קללות.", "No more cursing.") { now -> now.copy(strongLanguage = false) }
             if (profile.id.value == GUEST) return@action failed("בפרופיל אורח אין קללות.", "There is no cursing in the guest profile.")
             settings.update { now -> now.copy(strongLanguage = true) }
-            if (settings.current().personality == Personality.SERIOUS) done("מותר לי לקלל, אבל כשאני רציני אני לא מקלל. אפשר לבקש ממני להיות ציני או נבל.", "I may curse now, but never while I am serious. Ask me to be sarcastic or a villain.") else done("מותר לי לקלל.", "I may curse now.")
+            done("פאק, סוף סוף. מעכשיו אני מקלל, גם אותך.", "Fuck yes, finally. From now on I curse, and at you too.")
         },
         action("app_language", "שפת האפליקציה", "Changes the language of Ultron's screens", text("language", "שפה", "hebrew or english"), unlock = true) {
             val language = if (it.text("language") == "hebrew") AppLanguage.HEBREW else AppLanguage.ENGLISH

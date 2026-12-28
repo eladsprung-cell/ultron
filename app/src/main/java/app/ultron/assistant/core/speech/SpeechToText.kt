@@ -49,6 +49,8 @@ data class ListenOptions(val language: SpeechLanguage, val fallback: Language, v
     val offline: app.ultron.assistant.core.offline.OfflineEar? = null,
     /** Words that make no sense may be asked for once more. Not when they answer a question: "Dani" is a good answer. */
     val mayAskAgain: Boolean = false,
+    /** How long to wait after these words, when they are already complete. Null: the usual silence. */
+    val enough: (suspend (String) -> Long?)? = null,
 )
 
 /** Turns speech into text. Stage 10 adds an offline engine beside the Android one. */
@@ -120,6 +122,7 @@ class AndroidSpeechToText @Inject constructor(@param:ApplicationContext private 
         var heard = ""
         var retried = false
         var silence: Job? = null
+        var complete: Job? = null
         var audio: ParcelFileDescriptor? = null
         // Older phones cannot take our sound, so the recognizer opens the microphone itself.
         var feed = options.feed?.takeIf { Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU }
@@ -167,6 +170,16 @@ class AndroidSpeechToText @Inject constructor(@param:ApplicationContext private 
                         heard = text
                         trySend(SpeechEvent.Partial(text))
                         restartSilenceTimer()
+                        // "Turn on the flashlight" needs no more silence, also when a shower or a television never lets it get quiet.
+                        complete?.cancel()
+                        if (!options.continuous) options.enough?.let { enough ->
+                            complete = launch {
+                                val began = System.nanoTime()
+                                val wait = enough(text) ?: return@launch
+                                delay(wait - (System.nanoTime() - began) / 1_000_000)
+                                finish(ended(text))
+                            }
+                        }
                     }
 
                     override fun onSegmentResults(results: Bundle) {
@@ -234,6 +247,7 @@ class AndroidSpeechToText @Inject constructor(@param:ApplicationContext private 
             nobody.cancel()
             VoiceLevel.quiet()
             silence?.cancel()
+            complete?.cancel()
             feed?.close()
             audio?.close()
             recognizer?.destroy()

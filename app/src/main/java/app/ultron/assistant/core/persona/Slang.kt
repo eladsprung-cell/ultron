@@ -5,7 +5,7 @@ private fun wordsOf(pattern: String) = Regex("""(?<![\p{L}\p{N}_])(?:$pattern)(?
 
 /** Curses, also the way recognizers hide them with stars. */
 object Curses {
-    private const val ENGLISH = """(?:mother)?f(?:uck|\*{2,3}|\*ck|u\*k)(?:ing|in|ed|er|\*{1,3}|k)?|f\*{2,}|(?:bull)?sh(?:it|\*t|\*{2})(?:ty)?|s\*{3}|(?:god)?damn(?:ed|it)?|a(?:ss|\*\*)(?:hole)?|bitch(?:es)?|b\*{4}|bastards?|crap(?:py)?"""
+    private const val ENGLISH = """(?:mother)?f(?:uck|\*{2,3}|\*ck|u\*k)(?:ing|in|ed|er|\*{1,3}|k)?|f\*{2,}|(?:bull)?sh(?:it|\*t|\*{2})(?:ty)?|s\*{3}|(?:god)?damn(?:ed|it)?|(?:dumb)?a(?:ss|\*\*)(?:hole)?|bitch(?:es)?|b\*{4}|bastards?|crap(?:py)?"""
     private const val HEBREW = """ה?מזדיי[ןנ](?:ת|ים)?|ה?מזוי[ןנ](?:ת|ים)?|כוס\s?א?[מע]+א?ק|פאק(?:ינג)?|שיט|לעזאזל|ל?עזאזל|בן\s?זונה|בת\s?זונה|חרא"""
     private val ANY = wordsOf("$ENGLISH|$HEBREW")
 

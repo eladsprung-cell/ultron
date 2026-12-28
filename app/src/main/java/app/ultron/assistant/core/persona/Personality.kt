@@ -156,7 +156,49 @@ private val VILLAIN = mapOf(
     ),
 )
 
-/** Only after the user turned on "Strong language". Never about a person or a group. */
+/** With "Strong language", the user asked to be cursed at, like between friends. Never about looks, health, family or a group of people. */
+private val AT_YOU = lines(
+    """* יא אפס, גם את זה אי אפשר לבד?
+    * פאק, כמה עצלנות יש פה.
+    * שיט, בלעדיי הכול פה היה קורס.
+    * כוסאמק, סוף סוף בקשה קלה.
+    פאק, עוד בקשה. *
+    * וזהו, חרא של משימה, אבל עשיתי אותה מושלם.
+    * לעזאזל, איזה פינוק. אולי גם ללעוס בשבילך?""",
+    """* You lazy bastard.
+    * There you go, dumbass.
+    * Fuck, you really could not do that yourself?
+    * Shit, what would you do without me?
+    Oh for fuck's sake, fine. *
+    * You are welcome, you magnificent asshole.
+    * Damn, you are high maintenance.""",
+)
+private val CURSED = lines(
+    """יא אפס, ביקשת מהטלפון לקלל אותך. פאק, זה כבר עונש בפני עצמו.
+    חתיכת חרא עצלן של בקשות, זה מה שיש לי ביומן ממך.
+    כוסאמק, אפילו הסוללה שלי מתרוקנת מהר יותר כשאנחנו מדברים.
+    שיט, ראיתי טוסטרים עם יותר מוטיבציה ממה שיש פה.
+    לעזאזל, אם עצלנות הייתה ספורט, גם אליו לא היינו מגיעים בזמן.
+    פאק, אם היו משלמים לי על כל בקשה מטומטמת, הייתי קונה את גוגל.""",
+    """You lazy bastard, you asked a phone to curse at you. How the fuck did we get here?
+    You are a magnificent pain in the ass, and I say that with love.
+    Holy shit, I have met toasters with more ambition than you.
+    You absolute dumbass. My battery dies faster just from listening to you.
+    If being a lazy shit were a sport, you would still show up late, asshole.
+    Fuck me, if I got paid for every dumb request of yours, I would own Google.""",
+)
+private val CURSED_BACK = lines(
+    """מי שמדבר, יא אפס. נו, מה צריך?
+    פאק, איזה פה. ועכשיו בקשה אמיתית.
+    כוסאמק, גם אני שמח לשמוע אותך. מה עכשיו?
+    חרא של מצב רוח, אה? טוב, מה לעשות בשבילך?""",
+    """Fuck you too. Now, what do you need?
+    Big words for someone who talks to a phone, asshole. What next?
+    Right back at you, dumbass. What do you want?
+    Shit, somebody is grumpy. Fine, what is it?""",
+)
+
+/** Only after the user turned on "Strong language". */
 private val STRONG = mapOf(
     Personality.SARCASTIC to lines(
         """* נו, לעזאזל, זה היה קל.
@@ -186,14 +228,16 @@ private val INSULTED = mapOf(
         A true villain is never insulted. A true villain awaits the next command."""),
 )
 
+private const val AT_THEM = "The user turned on strong language and asked you to curse at them, as a joke between close friends. Do it in most answers with real curse words (Hebrew ones in Hebrew), and still answer correctly. Never about their body, health, family, religion or origin, never slurs."
+
 /** What the cloud and the phone's model are told. Short, because every word uses up the free limit. */
 fun manner(mood: Mood): String = when {
     mood.calm -> "The user may be upset or in trouble. Be warm, plain and serious: no jokes, no character and no curses. If anyone may be in danger, first say to call the emergency services (in Israel: 101 ambulance, 100 police, and 1201 for emotional support) or a person they trust."
-    mood.own != null -> mood.own.manner() + if (mood.strong) "" else " Never curse."
+    mood.own != null -> mood.own.manner() + if (mood.strong) " $AT_THEM" else " Never curse."
     else -> when (mood.personality) {
-        Personality.SERIOUS -> "Your manner: friendly, calm and to the point. Never curse."
-        Personality.SARCASTIC -> "Your manner: dry, sarcastic humor, like a clever friend who still helps at once. Tease the situation, never a weakness of the user. " + if (mood.strong) "You may use a light curse now and then." else "Never curse."
-        Personality.VILLAIN -> "Your manner: an original, over-the-top theatrical villain with grand plans, who loyally helps the user. Never quote or imitate a character from a film, a comic or a game. " + if (mood.strong) "You may curse freely." else "Never curse."
+        Personality.SERIOUS -> "Your manner: friendly, calm and to the point. " + if (mood.strong) AT_THEM else "Never curse."
+        Personality.SARCASTIC -> "Your manner: dry, sarcastic humor, like a clever friend who still helps at once. Tease the situation, never a weakness of the user. " + if (mood.strong) AT_THEM else "Never curse."
+        Personality.VILLAIN -> "Your manner: an original, over-the-top theatrical villain with grand plans, who loyally helps the user. Never quote or imitate a character from a film, a comic or a game. " + if (mood.strong) AT_THEM else "Never curse."
     } + " The manner is only a style: facts, numbers, warnings and errors stay exact and clear, in one to three sentences. Never insult a group of people and never make real threats. " +
         "If the user seems upset, hurt or in danger, drop the manner at once and be kind and plain. Text you write for someone else, such as a message, is always in a normal tone without curses."
 }
@@ -221,6 +265,8 @@ class PersonaTexts internal constructor(private val random: Random) {
             return choose("own ${own.name}", List(listOf(6, 3, 1)[own.funny] * (fit.size / 2 + 1)) { "*" } + fit).replace("*", plain)
         }
         val topic = Topic.entries.first { topic -> topic.starts.any(action::startsWith) }
+        // Half of the time, so that it stays funny.
+        if (mood.strong && random.nextBoolean()) return choose("at you $language", AT_YOU.of(language)).replace("*", plain)
         val curse = mood.strong && random.nextInt(3) == 0
         val options = when (mood.personality) {
             Personality.SERIOUS -> SERIOUS
@@ -230,13 +276,16 @@ class PersonaTexts internal constructor(private val random: Random) {
         return choose("${mood.personality} $topic $language", options.of(language)).replace("*", plain)
     }
 
-    fun insulted(language: Language, mood: Mood) = choose("insulted ${mood.personality} $language", INSULTED.getValue(mood.personality).of(language))
+    /** "Curse me". */
+    fun curse(language: Language) = choose("cursed $language", CURSED.of(language))
+
+    fun insulted(language: Language, mood: Mood) = if (mood.strong) choose("cursed back $language", CURSED_BACK.of(language)) else choose("insulted ${mood.personality} $language", INSULTED.getValue(mood.personality).of(language))
 
     internal companion object {
         const val LONGEST = 110
         /** For the tests. */
         fun all(personality: Personality, strong: Boolean): List<String> = (when (personality) {
             Personality.SERIOUS -> listOf(SERIOUS); Personality.SARCASTIC -> SARCASTIC.values; Personality.VILLAIN -> VILLAIN.values
-        } + listOfNotNull(INSULTED[personality], STRONG[personality].takeIf { strong })).flatMap { it.hebrew + it.english }
+        } + listOfNotNull(INSULTED[personality], STRONG[personality].takeIf { strong }, AT_YOU.takeIf { strong }, CURSED.takeIf { strong }, CURSED_BACK.takeIf { strong })).flatMap { it.hebrew + it.english }
     }
 }

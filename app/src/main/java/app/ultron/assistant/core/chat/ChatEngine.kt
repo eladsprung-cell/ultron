@@ -33,6 +33,7 @@ import app.ultron.assistant.core.names.NameMatcher
 import app.ultron.assistant.core.permission.AppPermission
 import app.ultron.assistant.core.schedule.Ringing
 import app.ultron.assistant.core.settings.SettingsStore
+import app.ultron.assistant.core.speech.SentenceEnd
 import app.ultron.assistant.core.speech.Language
 import app.ultron.assistant.core.speech.ListenOptions
 import app.ultron.assistant.core.speech.SentenceSplitter
@@ -276,6 +277,16 @@ class ChatEngine @Inject constructor(
     /** [feed] is sound that starts before this call, from right after the wake word. */
     fun listen(feed: AudioFeed? = null) = listen(feed, followUp = false)
 
+    private var lastWord = 0L
+
+    /** Understands while the user is still speaking, so that a complete command does not wait for silence. */
+    private suspend fun enough(heard: String): Long? {
+        val text = withoutWakeWord(heard)
+        if (text.isBlank() || game?.active == true) return null
+        if (confirmation != null) return if (parseYesNo(text) != null) SentenceEnd.ANSWER else null
+        return SentenceEnd.after(text, commands.think { parse(text) })
+    }
+
     /** A [followUp] nobody asked for ends quietly when nobody speaks. */
     private fun listen(feed: AudioFeed?, followUp: Boolean, round: Int = 1) {
         val music = nothingToStop
@@ -286,7 +297,7 @@ class ChatEngine @Inject constructor(
         listenJob = scope.launch {
             mutableState.update { it.copy(listening = true, heard = "", reply = if (followUp) it.reply else null, speechError = null, missingHearing = emptyList(), comingHearing = emptyList(), failed = false) }
             val current = settings.current()
-            val options = ListenOptions(current.speechLanguage, texts.screenLanguage, current.silenceSeconds, feed, waitSeconds = (if (game?.listens == true) maxOf(current.followUpSeconds, GAME_SECONDS) else current.followUpSeconds).takeIf { followUp }, mayAskAgain = confirmation == null && !followUp)
+            val options = ListenOptions(current.speechLanguage, texts.screenLanguage, current.silenceSeconds, feed, waitSeconds = (if (game?.listens == true) maxOf(current.followUpSeconds, GAME_SECONDS) else current.followUpSeconds).takeIf { followUp }, mayAskAgain = confirmation == null && !followUp, enough = ::enough)
             var again: Language? = null
             var unheard = false
             try {
@@ -295,7 +306,7 @@ class ChatEngine @Inject constructor(
                     when (event) {
                         SpeechEvent.Ready -> if (feed != null) Speed.listeningStarted()
                         SpeechEvent.Cancelled -> stopRinging(music)
-                        is SpeechEvent.Partial -> mutableState.update { it.copy(heard = event.text) }
+                        is SpeechEvent.Partial -> { lastWord = System.nanoTime(); mutableState.update { it.copy(heard = event.text) } }
                         is SpeechEvent.Failed -> if (event.next != null) again = event.next else if (followUp) unheard = event.error == SpeechError.NOTHING_HEARD else mutableState.update { it.copy(speechError = event.error, missingHearing = if (models == null) emptyList() else event.missing) }
                         is SpeechEvent.Final -> if (followUp && isGoodbye(event.text)) Unit else if (followUp && !isForUltron(event.text)) unheard = true else {
                             if (feed != null) who?.listenTo(feed.heard())
@@ -473,6 +484,8 @@ class ChatEngine @Inject constructor(
         }
         val message = chats.add(conversation, fromUser = true, text = saved, localOnly = calls.isNotEmpty() || pointed != null || !actions.kids && Curses.isInsult(text))
         val ready = when {
+            // "Curse me", with strong language on.
+            mood.strong && calls.singleOrNull()?.let { it.id == "fun_pick" && it.arguments["what"] == "tease" } == true -> persona.curse(languageOf(text))
             calls.isNotEmpty() || actions.kids -> null
             pointed != null -> NothingToCancel.inLanguage(languageOf(text))
             Curses.isInsult(text) -> persona.insulted(languageOf(text), mood)
@@ -529,6 +542,8 @@ class ChatEngine @Inject constructor(
             var result = runWithQuestions(call.id, call.arguments, language, speak, byUser = true)
             // The call is declined. What the user wanted to say is asked and sent like every other message.
             if (call.id == "call_decline_text" && result is ActionResult.Done) app.ultron.assistant.core.calls.Declining.take()?.let { result = runWithQuestions(it.id, it.arguments, language, speak, byUser = true) }
+            if (lastWord > 0 && result is ActionResult.Done && confirmation == null && actions.find(call.id)?.needsConfirmation == false) Speed.note(Speed.Kind.HEARD, (System.nanoTime() - lastWord) / 1_000_000)
+            lastWord = 0
             val tried = mutableSetOf(call.id)
             while (result is ActionResult.NotUnderstood) {
                 val next = commands.think { other(call, tried) } ?: break

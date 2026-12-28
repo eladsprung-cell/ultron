@@ -56,6 +56,7 @@ fun LockScreen(onBack: () -> Unit, viewModel: AssistantViewModel = hiltViewModel
             Text(stringResource(R.string.lock_how_text))
         }
         ReadingChoice(settings.lockedReading) { choice -> viewModel.change { it.copy(lockedReading = choice) } }
+        Panel { SwitchRow(R.string.lock_personal, R.string.lock_personal_note, settings.lockedPersonal) { on -> viewModel.change { it.copy(lockedPersonal = on) } } }
         Panel {
             SwitchRow(R.string.lock_buttons, R.string.lock_buttons_note, settings.lockButtons) { on -> viewModel.change { it.copy(lockButtons = on) } }
             val timer = stringResource(R.string.lock_timer, settings.quickTimerMinutes)

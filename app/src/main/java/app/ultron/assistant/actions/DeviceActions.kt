@@ -125,25 +125,25 @@ class DeviceActions @Inject constructor(
                 else -> ActionResult.NotUnderstood(LocalizedText("לא הבנתי.", "I did not understand."))
             }
         },
-        action("brightness_set", "בהירות באחוזים", "Sets the screen brightness", percent, permissions = settingsNeeded, unlock = true) { setBrightness(it.number("percent").toInt()) },
-        action("brightness_up", "הגברת הבהירות", "Makes the screen brighter", permissions = settingsNeeded, unlock = true) { setBrightness(brightness() + 20) },
-        action("brightness_down", "הפחתת הבהירות", "Makes the screen darker", permissions = settingsNeeded, unlock = true) { setBrightness(brightness() - 20) },
-        action("auto_brightness", "בהירות אוטומטית", "Switches automatic brightness", flag("on", "להפעיל", "true for on"), permissions = settingsNeeded, unlock = true) {
+        action("brightness_set", "בהירות באחוזים", "Sets the screen brightness", percent, permissions = settingsNeeded) { setBrightness(it.number("percent").toInt()) },
+        action("brightness_up", "הגברת הבהירות", "Makes the screen brighter", permissions = settingsNeeded) { setBrightness(brightness() + 20) },
+        action("brightness_down", "הפחתת הבהירות", "Makes the screen darker", permissions = settingsNeeded) { setBrightness(brightness() - 20) },
+        action("auto_brightness", "בהירות אוטומטית", "Switches automatic brightness", flag("on", "להפעיל", "true for on"), permissions = settingsNeeded) {
             val on = it.flag("on")
             system(Settings.System.SCREEN_BRIGHTNESS_MODE, if (on) Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC else Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL)
             if (on) done("הבהירות אוטומטית.", "Brightness is automatic.") else done("הבהירות כבר לא אוטומטית.", "Brightness is no longer automatic.")
         },
-        action("auto_rotate", "סיבוב המסך", "Switches automatic screen rotation", flag("on", "להפעיל", "true for on"), permissions = settingsNeeded, unlock = true) {
+        action("auto_rotate", "סיבוב המסך", "Switches automatic screen rotation", flag("on", "להפעיל", "true for on"), permissions = settingsNeeded) {
             val on = it.flag("on")
             system(Settings.System.ACCELEROMETER_ROTATION, if (on) 1 else 0)
             if (on) done("המסך יסתובב עם הטלפון.", "The screen will turn with the phone.") else done("המסך לא יסתובב.", "The screen will not turn.")
         },
-        action("screen_timeout", "זמן עד כיבוי המסך", "Sets how long the screen stays on", number("seconds", "שניות", "Seconds"), permissions = settingsNeeded, unlock = true) {
+        action("screen_timeout", "זמן עד כיבוי המסך", "Sets how long the screen stays on", number("seconds", "שניות", "Seconds"), permissions = settingsNeeded) {
             val seconds = it.number("seconds").toLong().coerceIn(15, 3_600)
             system(Settings.System.SCREEN_OFF_TIMEOUT, (seconds * 1_000).toInt())
             Say.duration(seconds).let { said -> done("המסך יכבה אחרי ${said.hebrew}.", "The screen will turn off after ${said.english}.") }
         },
-        action("ringer_mode", "שקט, רטט או צלצול", "Sets the ringer", text("mode", "מצב", "One of: silent, vibrate, normal"), permissions = ringerNeeded, unlock = true) {
+        action("ringer_mode", "שקט, רטט או צלצול", "Sets the ringer", text("mode", "מצב", "One of: silent, vibrate, normal"), permissions = ringerNeeded) {
             val mode = it.text("mode")
             sound.setRinger(mode)
             when (mode) {
@@ -152,7 +152,7 @@ class DeviceActions @Inject constructor(
                 else -> done("הטלפון יצלצל כרגיל.", "The phone will ring.")
             }
         },
-        action("do_not_disturb", "נא לא להפריע", "Switches Do Not Disturb", flag("on", "להפעיל", "true for on"), permissions = ringerNeeded, unlock = true) {
+        action("do_not_disturb", "נא לא להפריע", "Switches Do Not Disturb", flag("on", "להפעיל", "true for on"), permissions = ringerNeeded) {
             val on = it.flag("on")
             sound.doNotDisturb(on)
             if (on) done("נא לא להפריע פועל.", "Do Not Disturb is on.") else done("נא לא להפריע כבוי.", "Do Not Disturb is off.")

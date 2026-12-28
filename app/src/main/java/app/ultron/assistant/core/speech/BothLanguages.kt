@@ -82,7 +82,7 @@ class BothLanguages @Inject constructor(@ApplicationContext context: Context, pr
             val replay = AudioFeed(sound.takeLast(REPLAY_PIECES) + List(SILENT_PIECES) { ShortArray(SILENT_PIECE) }).also { it.close() }
             var second: SpeechEvent? = null
             val inTime = withTimeoutOrNull(REPLAY_MILLIS) {
-                one(options.copy(language = other.only(), feed = replay)).collect { if (it is SpeechEvent.Final || it is SpeechEvent.Cancelled) second = it }
+                one(options.copy(language = other.only(), feed = replay, enough = null)).collect { if (it is SpeechEvent.Final || it is SpeechEvent.Cancelled) second = it }
                 true
             }
             if (inTime == null || replay.refused) {

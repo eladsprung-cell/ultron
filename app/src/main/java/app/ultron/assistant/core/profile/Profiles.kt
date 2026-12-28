@@ -24,6 +24,11 @@ enum class ProfileKind { OWNER, PERSON, GUEST, KID }
 /** [hasVoice] is true after this person agreed and recorded their voice profile. */
 data class Profile(val id: Int, val name: String, val kind: ProfileKind, val language: AppLanguage? = null, val hasVoice: Boolean = false)
 
+/** Answers about the user that only read something. Nothing here opens an app, changes, sends or deletes. */
+internal val ON_THE_LOCK_SCREEN = setOf(
+    "list_read", "list_find", "list_count", "reminder_list", "calendar_read", "calendar_next", "calendar_free", "calendar_find", "where_am_i", "bus_to", "say_again", "home_status", "ip_address",
+)
+
 data class ProfilesState(
     val people: List<Profile> = listOf(Profile(OWNER, "", ProfileKind.OWNER), Profile(GUEST, "", ProfileKind.GUEST)),
     /** Chosen by hand or by a command. */
@@ -87,6 +92,7 @@ class Profiles @Inject constructor(
     override val kids get() = mutable.value.kids
     override val kidsChat get() = mutable.value.kidChat
     override fun blocks(id: String) = kids && id !in KID_ALWAYS && !(id in mutable.value.kidActions && id in KID_CHOICES)
+    override suspend fun openWhileLocked(id: String) = !kids && id in ON_THE_LOCK_SCREEN && settings.get().current().lockedPersonal
     override fun blocksApp(packageName: String) = kids && packageName !in mutable.value.kidApps
 
     fun change(change: (ProfilesState) -> ProfilesState) {

@@ -11,7 +11,7 @@ import java.util.Locale
  */
 object Speed {
     enum class Kind(val label: String) {
-        START("App start to first screen"), WAKE("Wake word to listening"), COMMAND("Command to its answer"), CLOUD("Question to first word, Gemini"), PHONE("Question to first word, phone model"),
+        START("App start to first screen"), WAKE("Wake word to listening"), HEARD("Last word to action"), COMMAND("Command to its answer"), CLOUD("Question to first word, Gemini"), PHONE("Question to first word, phone model"),
     }
 
     private var file: SharedPreferences? = null

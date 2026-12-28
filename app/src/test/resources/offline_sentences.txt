@@ -429,3 +429,7 @@ current_date: איזה יום זה | tell me the date
 note_add: פתק חדש לקנות מתנה לדנה
 memory_remember: תשמור שהרכב בקומה 2 | keep in mind that my car is on level 2
 notifications_dismiss: תעיף את ההתראות | get rid of my notifications
+timer_status: מתי נגמר הטיימר | is the timer done
+alarm_list: מתי השעון מצלצל | when does my alarm go off
+list_clear: תאפס את הרשימה | delete everything on my list
+fun_pick: תקלל אותי | curse me
