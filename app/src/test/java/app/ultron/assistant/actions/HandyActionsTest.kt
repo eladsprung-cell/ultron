@@ -91,6 +91,16 @@ class HandyActionsTest {
         assertEquals("No call is coming in.", tools.run("call_answer", byUser = true).english())
     }
 
+    @Test fun `everything on a list can be marked at once, and nothing is deleted`() = runTest {
+        val lists = Lists(FakeListDao()); val actions = registry(ListActions(lists, testContext()))
+        actions.run("list_add", mapOf("list" to "shopping", "item" to "milk and bread"))
+        assertEquals("Marked everything as done: 2.", actions.run("list_check", mapOf("list" to "shopping", "item" to "everything")).english())
+        assertEquals("The shopping list has 0 open items.", actions.run("list_count", mapOf("list" to "shopping")).english())
+        assertTrue(actions.run("list_check", mapOf("list" to "shopping", "item" to "הכל")) is ActionResult.Failed)
+        actions.run("list_uncheck", mapOf("list" to "shopping", "item" to "milk"))
+        assertEquals("The shopping list has 1 open items.", actions.run("list_count", mapOf("list" to "shopping")).english())
+    }
+
     @Test fun `lists move, count and are renamed`() = runTest {
         val lists = Lists(FakeListDao()); val actions = registry(ListActions(lists, testContext()))
         lists.create("trip")

@@ -26,6 +26,8 @@ fun listTitle(list: String) = when (list) {
     else -> LocalizedText(list, list)
 }
 
+private val EVERYTHING = setOf("הכל", "הכול", "כל", "כול", "כל הרשימה", "כל המשימות", "everything", "all of it", "all", "it all")
+
 class ListActions @Inject constructor(private val lists: Lists, @param:ApplicationContext private val context: Context) : ActionGroup {
     private val list = text("list", "שם הרשימה", "tasks, shopping, or the name of a list the user made")
     private val item = text("item", "הפריט", "The item, in the user's words")
@@ -67,7 +69,18 @@ class ListActions @Inject constructor(private val lists: Lists, @param:Applicati
                 isPrivate = true,
             )
         },
-        action("list_check", "סימון כבוצע", "Marks an item on a list as done", list, item, prepare = ::existingItem) {
+        action("list_check", "סימון כבוצע", "Marks an item on a list as done, or everything on it", list, item, prepare = { arguments ->
+            // "I bought everything". A mark can be taken back, so there is no question.
+            if (arguments.text("item").trim().lowercase() in EVERYTHING) existing(arguments) { found, title ->
+                if (lists.itemsOf(found).none { !it.done }) rejected("אין מה לסמן ברשימת ${title.hebrew}.", "There is nothing to mark on the ${title.english} list.")
+                else Preparation.Ready(mapOf("list" to found, "all" to true))
+            } else existingItem(arguments)
+        }) {
+            if (it.values["all"] == true) {
+                val open = lists.itemsOf(it.text("list")).filter { item -> !item.done }
+                open.forEach { item -> lists.setDone(item.id, true) }
+                return@action done("סימנתי הכול: ${open.size}.", "Marked everything as done: ${open.size}.")
+            }
             lists.setDone(it.id(), true)
             done("סימנתי: ${it.text("item")}.", "Done: ${it.text("item")}.")
         },
@@ -89,6 +102,8 @@ class ListActions @Inject constructor(private val lists: Lists, @param:Applicati
         },
         action("list_create", "רשימה חדשה", "Creates a new list", text("list", "שם", "The new list's name")) {
             val name = it.text("list").trim()
+            // "Make a new list": nobody means a list that is called "new".
+            if (name.lowercase() in setOf("חדשה", "new")) return@action failed("איך לקרוא לרשימה? למשל: תיצור רשימה בשם טיול.", "What should the list be called? For example: create a list called trip.")
             lists.create(name)
             done("יצרתי את הרשימה $name.", "Created the list $name.")
         },

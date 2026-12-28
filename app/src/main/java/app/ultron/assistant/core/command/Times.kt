@@ -299,21 +299,23 @@ private fun clock(words: List<String>, position: Int): Pair<Said, Int>? {
         else -> parseNumber(listOf(word))?.toInt()?.takeIf { it in 1..29 }
     }
     if (offset != null) {
-        val skip = if (rest.getOrNull(1) in setOf("minutes", "דקות")) 2 else 1
+        val skip = if (rest.getOrNull(1) in setOf("minutes", "דקות") || word == "רבע" && rest.getOrNull(1) == "שעה") 2 else 1
         val link = rest.getOrNull(skip)
         val target = when {
-            link in setOf("to", "past", "אחרי") -> hour(rest.getOrNull(skip + 1))
+            link in setOf("to", "past", "אחרי", "לפני", "before") -> hour(rest.getOrNull(skip + 1))
             link != null && link.startsWith("ל") -> hour(link.drop(1))
             else -> null
         }
         if (target != null) {
-            val used = skip + if (link!!.startsWith("ל")) 1 else 2
-            val before = link == "to" || link.startsWith("ל")
+            val used = skip + if (link!!.startsWith("ל") && link != "לפני") 1 else 2
+            val before = link == "to" || link == "before" || link.startsWith("ל")
             return if (before) said(if (target <= 1) target + 11 else target - 1, 60 - offset, used) else said(target, offset, used)
         }
     }
     val hour = hour(word) ?: return null
     val following = rest.getOrNull(1)
+    // "שבע פחות רבע", "שמונה פחות עשרה".
+    if (following == "פחות") rest.getOrNull(2)?.let { if (it == "רבע") 15 else parseNumber(listOf(it))?.toInt() }?.takeIf { it in 1..29 }?.let { return said(if (hour <= 1) hour + 11 else hour - 1, 60 - it, if (rest.getOrNull(3) == "דקות") 4 else 3) }
     // "שבע אפס חמש", "eight oh five".
     if (following in setOf("אפס", "oh")) rest.getOrNull(2)?.let { parseNumber(listOf(it)) }?.toInt()?.takeIf { it in 0..9 && (following == "אפס" || it > 0) }?.let { return said(hour, it, 3) }
     val minute = when (following) {
@@ -350,6 +352,13 @@ fun parseDays(words: List<String>): List<DayOfWeek>? {
         else -> {
             val rest = words.dropWhile { it in setOf("every", "on", "כל", "לכל", "בכל", "בימי", "בימים", "לימי", "לימים", "ימי", "ימים") }
             if (rest.size == words.size && words.size < 2) return null
+            // "Sunday to Thursday", "ראשון עד חמישי".
+            val until = rest.indexOfFirst { it in setOf("עד", "to", "through", "till", "until") }
+            if (until > 0) {
+                fun day(said: List<String>) = said.map { it.removeSuffix("s") }.let { one -> WEEKDAYS.at(one, 0)?.takeIf { it.second == one.size }?.first ?: WEEKDAYS.at(listOf("יום") + one, 0)?.takeIf { it.second == one.size + 1 }?.first }
+                val from = day(rest.take(until)) ?: return null; val to = day(rest.drop(until + 1)) ?: return null
+                return generateSequence(from) { if (it == to) null else it.plus(1) }.toList()
+            }
             val found = mutableListOf<DayOfWeek>()
             var at = 0
             while (at < rest.size) {

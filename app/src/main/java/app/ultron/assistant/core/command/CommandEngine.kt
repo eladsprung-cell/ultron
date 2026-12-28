@@ -222,6 +222,8 @@ class CommandEngine @Inject constructor() {
         if (listOf("device", "contact").any { (found.call.arguments[it] as? String)?.lowercase() in NOTHING }) return matched(text, now, skip + found.call.id)
         // "Call me boss" is a name for the user, and no contact.
         if (found.call.id == "call_contact" && to.lowercase().startsWith("me ")) return matched(text, now, skip + "call_contact")
+        // "Ten minutes before seven" is an hour, and no event has the name "seven".
+        if (found.call.id == "event_alert" && saidTime(found.call.arguments["event"]?.toString().orEmpty().removePrefix("ב").removePrefix("at "), now)?.onlyDay == false) return match(text, now, skip + "event_alert")
         // "תנגן בסלון" is a speaker at home, when there is one with that name. Otherwise it is asked for the next meaning.
         if (found.call.id == "music_search" && SPEAKER.containsMatchIn(text)) matched(text, now, skip + "music_search")?.takeIf { it.call.id == "home_play" }?.let { found = it }
         // "מה זה אומר serendipity" asks for a meaning and teaches nothing.
@@ -345,7 +347,7 @@ class CommandEngine @Inject constructor() {
         val SHORT_ET = Regex("""(?<=\s)ת['’׳]ה?(?=[א-ת])""")
         val POLITE_START = Regex(
             """^(?:(?:hey|hi|ok|okay|ultron|please|(?:can|could|would|will) you(?: please)?|i want you to|i need you to|go ahead and|just|first of all|first|then|after that|""" +
-                """היי|הי|אוקיי|אולטרון|בבקשה|(?:אתה|את) (?:יכול|יכולה)|תוכל|תוכלי|אפשר|בוא|בואי|נא|אחי|אח שלי|גבר|תקשיב|תקשיבי|טוב|אז|קודם כל|קודם|אחרי זה|אחר כך|ואז)(?=[\s,.!:-])[\s,.!:-]*|(?:אני רוצה|אני צריך|אני צריכה) ש(?!עון|יר|קט))""",
+                """היי|הי|אוקיי|אולטרון|בבקשה|(?:אתה|את) (?:יכול|יכולה)|תוכל|תוכלי|אפשר|בוא|בואי|נא|אחי|אח שלי|גבר|תקשיב|תקשיבי|טוב|אז|אכפת לך|תעשה לי טובה|תעשי לי טובה|קודם כל|קודם|אחרי זה|אחר כך|ואז)(?=[\s,.!:-])[\s,.!:-]*|(?:אני רוצה|אני צריך|אני צריכה|יש מצב|בא לי) ש(?!עון|יר|קט))""",
             RegexOption.IGNORE_CASE,
         )
         val POLITE_END = Regex(

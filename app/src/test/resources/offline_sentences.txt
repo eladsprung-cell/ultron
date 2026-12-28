@@ -321,3 +321,21 @@ calendar_find: when is my dentist appointment
 calendar_delete: תבטל את התור לרופא שיניים
 brightness_set: תנמיך את הבהירות לעשרים אחוז | תגביר את הבהירות לשמונים | dim the screen to 20 percent | turn the brightness down to 30
 reminder_months: remind me on the 1st of every month to pay rent | remind me on the 15th of each month to pay taxes
+volume_down: חלש יותר
+volume_up: חזק יותר
+memory_list: מה אמרתי לך לזכור | מה אתה זוכר
+list_create: תיצור רשימה חדשה לטיול
+open_connection: תפתח הגדרות ווי פיי
+alarm_set: i need an alarm for 6 am
+list_read: תקרא את רשימת הקניות | תקרא לי את המשימות
+list_check: קניתי את הכל | i bought everything | סיימתי להתקשר לבנק
+list_count: כמה דברים יש ברשימה | how many things are on my list | כמה משימות נשארו לי
+list_share: תשלח את הרשימה לאמא | send the list to mom
+alarm_set: תעיר אותי | תעיר אותנו בשבע | תכוון לי את השעון לשש וחצי | יש מצב שתעיר אותי בשבע | תדאג שאני אקום בשבע
+alarm_cancel: תבטל את השכמה של מחר
+reminder_set: שים תזכורת למחר בחמש לקנות חלב | תעשה לי תזכורת למחר בחמש | אני צריך לזכור לקנות חלב מחר
+timer_start: תודיע לי בעוד חמש דקות | תגיד לי כשעברו חמש דקות | let me know in ten minutes | טיימר של רבע שעה לפיצה
+phone_switch: תדליק ווי פיי
+ringer_mode: תשים מצב שקט | תעביר את הטלפון לרטט | תפעיל מצב שקט
+do_not_disturb: תשים מצב נא לא להפריע | תפסיק להפריע לי
+open_connection: תשים מצב טיסה

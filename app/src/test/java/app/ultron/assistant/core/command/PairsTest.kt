@@ -66,6 +66,16 @@ class PairsTest {
     @Test fun `hours are said in many ways`() {
         mapOf(
             "wake me in seven hours" to "alarm_set{time=2026-12-22T17:00}",
+            "get me up at 7" to "alarm_set{time=2026-12-23T07:00}",
+            "make sure i'm up by 7" to "alarm_set{time=2026-12-23T07:00}",
+            "תעיר אותי עשר דקות לפני שבע" to "alarm_set{time=2026-12-23T06:50}",
+            "wake me ten minutes before seven" to "alarm_set{time=2026-12-23T06:50}",
+            "תעיר אותי בשבע פחות עשרה" to "alarm_set{time=2026-12-23T06:50}",
+            "תעיר אותי בשבע פחות רבע" to "alarm_set{time=2026-12-23T06:45}",
+            "תעשה השכמה לשבע" to "alarm_set{time=2026-12-23T07:00}",
+            "תעיר אותי בימים ראשון עד חמישי בשבע" to "alarm_set{days=SUNDAY,MONDAY,TUESDAY,WEDNESDAY,THURSDAY, time=2026-12-23T07:00}",
+            "wake me every monday to friday at 7" to "alarm_set{days=MONDAY,TUESDAY,WEDNESDAY,THURSDAY,FRIDAY, time=2026-12-23T07:00}",
+            "תזכיר לי עשר דקות לפני הפגישה" to "event_alert{event=next, seconds=600.0}",
             "תעיר אותי בעוד שבע שעות" to "alarm_set{time=2026-12-22T17:00}",
             "תעיר אותי בעוד 8 שעות" to "alarm_set{time=2026-12-22T18:00}",
             "תעיר אותי בשבע ארבעים וחמש" to "alarm_set{time=2026-12-23T07:45}",
