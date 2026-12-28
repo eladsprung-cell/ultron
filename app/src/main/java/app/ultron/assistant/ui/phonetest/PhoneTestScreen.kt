@@ -35,6 +35,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import app.ultron.assistant.ui.nav.SettingsRoute
 import app.ultron.assistant.R
 import app.ultron.assistant.core.phonetest.PHONE_TESTS
 import app.ultron.assistant.core.phonetest.PhoneTest
@@ -98,6 +99,7 @@ fun PhoneTestScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: Phone
             Text(stringResource(if (long) R.string.phone_test_progress_long else R.string.phone_test_progress, done, tests.size), style = MaterialTheme.typography.titleMedium)
             LinearProgressIndicator({ done.toFloat() / tests.size }, Modifier.fillMaxWidth())
             Hint(stringResource(R.string.phone_test_how))
+            OutlinedButton({ open(SettingsRoute.HEARING_TEST) }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.accuracy_open)) }
         }
         if (current != null) TestCard(current, results[current.id], open) { answer, note ->
             viewModel.answer(current, answer, note)

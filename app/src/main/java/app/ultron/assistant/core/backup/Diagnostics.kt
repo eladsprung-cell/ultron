@@ -40,6 +40,7 @@ class Diagnostics @Inject constructor(
             val memory = android.app.ActivityManager.MemoryInfo().also(context.getSystemService(android.app.ActivityManager::class.java)::getMemoryInfo)
             appendLine("Memory: Ultron uses ${android.os.Debug.getPss() / 1024} MB, ${memory.availMem / 1_048_576} MB free in the phone${if (memory.lowMemory) ", which is low" else ""}")
             Speed.report().forEach(::appendLine)
+            app.ultron.assistant.core.Accuracy.report().forEach(::appendLine)
             appendLine("Recent errors:")
             append(ErrorLog.read().joinToString("\n").ifEmpty { "none" })
         }

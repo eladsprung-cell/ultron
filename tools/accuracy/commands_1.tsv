@@ -1,0 +1,36 @@
+אני רוצה לקום מחר בשבע אבל בשקט, תסדר לי את זה	alarm_set
+יש לי עוגה בתנור, היא צריכה ארבעים דקות	timer_start
+אסור לי לשכוח להחזיר ספר לספרייה מחר בעשר	reminder_set
+נגמר לנו החלב והביצים, שים את זה איפה שצריך	list_add
+אני לא שומע כלום מהטלפון	volume_up|volume_set|volume_max|ringer_mode
+העיניים שלי שורפות מהמסך הזה	brightness_down|brightness_set|open_settings
+יש לי ישיבה עכשיו, שהטלפון לא יצפצף	ringer_mode|do_not_disturb|dnd_on|open_connection
+תעשה לי סדר, מה נשאר לי לעשות היום	calendar_read|list_read|briefing|reminder_list|day_summary
+תגיד לדני שאני לא מגיע הערב	message_send
+בא לי לשמוע קצת עומר אדם	music_search
+איך אני מגיע מפה לתחנה המרכזית	navigate|transit_route|transit_plan
+שמור לך שהאוטו חונה ברחוב הרצל	memory_remember|parking_save
+אין פה טיפת אור, תעזור לי	flashlight_on
+החבר הכי טוב שלי הוא יואב, שתדע	memory_remember
+תקפיץ לי את האפליקציה של המפות	open_app|navigate
+אני צריך שתזכיר לי כל יום שני להוציא את הפח	reminder_set
+השיר הזה מעצבן, משהו אחר	music_next
+תבדוק אם מישהו כתב לי משהו	messages_read|messages_unread|notifications_read
+i need to be out of bed by 6:45 tomorrow	alarm_set
+the pasta needs nine minutes	timer_start
+i keep forgetting to water the plants on fridays, help me with that	reminder_set
+we ran out of coffee and sugar	list_add
+this screen is burning my eyes	brightness_down|brightness_set|open_settings
+i'm walking into a movie, keep the phone from making noise	ringer_mode|do_not_disturb|dnd_on
+let sarah know i'm running ten minutes behind	message_send
+i'm in the mood for some queen	music_search
+get me to the airport	navigate|transit_route|transit_plan
+i left the car on the third floor, don't forget it	memory_remember|parking_save
+it's pitch black in here	flashlight_on
+this song is awful, give me another one	music_next
+did anybody text me	messages_read|messages_unread|notifications_read
+put my dentist appointment in for tuesday at 4pm	calendar_add
+crank it up	volume_up|volume_set|volume_max
+what's left on my to-do list	list_read
+my wife's birthday is june 3rd, keep that in mind	memory_remember
+pull up my photos	open_app|open_gallery

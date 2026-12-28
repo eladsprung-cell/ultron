@@ -17,6 +17,9 @@ internal object Tidy {
     private val PLACE_AND_COLOR = Regex("""(\p{L}[\p{L} ]*) (?:ב|ל)(?:צבע )?(\p{L}+)""")
     private val WEEKEND = Regex("""סוף ה?שבוע|סופ"?ש""")
 
+    private const val ANY_SONG = """(?:something|anything|(?:some |a |any )?(?:songs?|music|tracks?))"""
+    private val NO_SONG = Regex(ANY_SONG, RegexOption.IGNORE_CASE)
+    private val NO_SONG_BY = Regex("""$ANY_SONG (?:by|from) (.+)""", RegexOption.IGNORE_CASE)
     private val TORCH = Regex("""(?:the |my )?(?:flashlight|torch)|ה?פנס(?: של הטלפון)?""", RegexOption.IGNORE_CASE)
     fun fix(found: Grammar.Match, text: String = ""): Grammar.Match {
         val said = found.call.arguments
@@ -27,6 +30,8 @@ internal object Tidy {
                 val kind = when { query.startsWith("של ") && "פלייליסט" in text -> "פלייליסט " + query.removePrefix("של "); (query.startsWith("האחרון") || query.startsWith("החדש")) && "אלבום" in text -> "האלבום $query"; (query.startsWith("האחרון") || query.startsWith("החדש")) && "שיר" in text -> "השיר $query"; else -> null }
                 if (kind != null) return found.with(found.call.copy(arguments = said + ("query" to kind)))
                 val clean = said.mapValues { (key, value) -> if (value is String && key in setOf("query", "artist")) value.replace(PLEASE, "").removePrefix("את ").removePrefix("me ") else value }
+                // "Something by Coldplay" names no song. Only the singer is worth a search.
+                (if (NO_SONG.matches(clean["query"].toString())) clean["artist"] as? String else NO_SONG_BY.matchEntire(clean["query"].toString())?.groupValues?.get(1))?.let { return found.with(found.call.copy(arguments = clean - "artist" + ("query" to it))) }
                 val any = "artist" !in clean && "app" !in clean && ANY_MUSIC.matches(clean["query"].toString())
                 return if (any) found.with(ActionCall("music_play", emptyMap())) else if (clean == said) found else found.with(found.call.copy(arguments = clean))
             }

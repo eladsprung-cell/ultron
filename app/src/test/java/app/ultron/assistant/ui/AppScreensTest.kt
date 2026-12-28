@@ -468,6 +468,14 @@ class AppScreensTest {
                 tap(R.string.game_end)
                 waitFor(text(R.string.games_what))
             }
+            if (link == R.string.phone_test) {
+                tap(R.string.accuracy_open)
+                see(text(R.string.accuracy_everyday_how))
+                picture("$prefix-hearing-test")
+                compose.onNodeWithContentDescription(text(R.string.back)).performClick()
+                compose.mainClock.advanceTimeBy(1_000)
+                see(text(expected))
+            }
             if (link == R.string.personality) {
                 // The other two, and back to the first for the rest of the pictures.
                 app.ultron.assistant.core.persona.Personality.entries.reversed().forEach { who ->

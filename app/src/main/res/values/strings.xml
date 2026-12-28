@@ -574,7 +574,7 @@
     <string name="offline_hear_auto">Automatic: the phone\'s recognizer, and Ultron\'s own without internet</string>
     <string name="offline_hear_android">Always the phone\'s recognizer</string>
     <string name="offline_hear_ultron">Always Ultron\'s own. Your voice never leaves the phone</string>
-    <string name="offline_test">Compare the two recognizers</string>
+    <string name="offline_test">How well I hear you</string>
     <string name="offline_test_how">Read each sentence aloud. Both recognizers hear exactly the same recording, and it is not saved. You can stop at any time.</string>
     <string name="offline_test_number">Sentence %1$d of %2$d</string>
     <string name="offline_test_read">Read it aloud</string>
@@ -1092,4 +1092,11 @@
     <string name="wake_note_open">Hide the notification</string>
     <string name="lock_personal">My lists, reminders and calendar</string>
     <string name="lock_personal_note">I read them on a locked phone too, and tell where you are and the state of the smart home. I also move reminders, run routines and warn when to leave. Anyone near the phone can ask for this.</string>
+    <string name="accuracy_open">Measure how well I hear you (2 minutes)</string>
+    <string name="accuracy_report">The numbers go into the phone test report: how many words were right, and how many commands would have been done correctly. Ten sentences are enough. With the internet on it measures hearing with internet.</string>
+    <string name="accuracy_commands">Right commands out of %1$d: phone %2$s, Ultron %3$s</string>
+    <string name="accuracy_everyday">In everyday use</string>
+    <string name="accuracy_everyday_result">Went well: about %1$d%% of %2$d things said aloud</string>
+    <string name="accuracy_everyday_none">Nothing was counted yet.</string>
+    <string name="accuracy_everyday_how">Only counts are kept on the phone, never your words. Saying the same thing again within half a minute counts as a miss. This is an estimate.</string>
 </resources>
