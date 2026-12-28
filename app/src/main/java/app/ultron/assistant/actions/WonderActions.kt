@@ -52,7 +52,7 @@ class WonderActions @Inject constructor(private val now: Now, private val treats
             val day = ChronoUnit.DAYS.between(from.toLocalDate(), then.toLocalDate())
             done("${Say.time(then)}${if (day > 0) ", ביום שאחרי" else if (day < 0) ", ביום שלפני" else ""}.", "${Say.time(then)}${if (day > 0) ", the day after" else if (day < 0) ", the day before" else ""}.")
         },
-        action("time_left", "כמה זמן עד", "How much time is left until a time or a date", text("date", "עד מתי", "A time or a date"), text("unit", "יחידה: days, weeks, hours, minutes", "days, weeks, hours or minutes", required = false)) {
+        action("time_left", "כמה זמן עד", "How much time is left until a time or a date", text("date", "עד מתי", "A time or a date"), text("unit", "יחידה: days, weeks, months, hours, minutes", "days, weeks, months, hours or minutes", required = false)) {
             val then = saidTime(it.text("date"), moment()) ?: return@action unclearTime
             val target = if (then.onlyDay) then.time.toLocalDate().atStartOfDay() else then.time
             val minutes = ChronoUnit.MINUTES.between(moment().truncatedTo(ChronoUnit.MINUTES), target)
@@ -60,6 +60,11 @@ class WonderActions @Inject constructor(private val now: Now, private val treats
             if (minutes < 0 && days <= 0) return@action failed("זה כבר עבר.", "That has already passed.")
             when (it.textOrNull("unit")) {
                 "weeks" -> { val more = days % 7; done("${count(days / 7, WEEKS).hebrew}" + (if (more > 0) " ו-${count(more, DAYS).hebrew}" else "") + ".", count(days / 7, WEEKS).english + (if (more > 0) " and ${count(more, DAYS).english}" else "") + ".") }
+                "months" -> {
+                    val today = moment().toLocalDate(); val months = ChronoUnit.MONTHS.between(today, target.toLocalDate()); val more = ChronoUnit.DAYS.between(today.plusMonths(months), target.toLocalDate())
+                    if (months == 0L) count(days, DAYS).let { said -> done("${said.hebrew}.", "${said.english}.") }
+                    else done("${count(months, MONTHS).hebrew}" + (if (more > 0) " ו-${count(more, DAYS).hebrew}" else "") + ".", count(months, MONTHS).english + (if (more > 0) " and ${count(more, DAYS).english}" else "") + ".")
+                }
                 "minutes" -> count(minutes, MINUTES).let { said -> done("${said.hebrew}.", "${said.english}.") }
                 "hours" -> span(minutes, inDays = false).let { said -> done("${said.hebrew}.", "${said.english}.") }
                 "days" -> count(days, DAYS).let { said -> done("${said.hebrew}.", "${said.english}.") }
@@ -236,7 +241,7 @@ class WonderActions @Inject constructor(private val now: Now, private val treats
     internal companion object {
         /** Since 1 January 2025. The answer always says it, so that a change is noticed. */
         const val VAT = 18
-        private val WEEKS = Triple("שבוע", "שבועות", "week"); private val DAYS = Triple("יום", "ימים", "day"); private val MINUTES = Triple("דקה", "דקות", "minute"); private val HOURS = Triple("שעה", "שעות", "hour")
+        private val MONTHS = Triple("חודש", "חודשים", "month"); private val WEEKS = Triple("שבוע", "שבועות", "week"); private val DAYS = Triple("יום", "ימים", "day"); private val MINUTES = Triple("דקה", "דקות", "minute"); private val HOURS = Triple("שעה", "שעות", "hour")
         private val COLORS = listOf("אדום" to "Red", "כחול" to "Blue", "ירוק" to "Green", "צהוב" to "Yellow", "כתום" to "Orange", "סגול" to "Purple", "ורוד" to "Pink", "שחור" to "Black", "לבן" to "White", "טורקיז" to "Turquoise", "כסוף" to "Silver", "זהוב" to "Gold", "חום" to "Brown", "בורדו" to "Burgundy")
 
         fun count(amount: Long, unit: Triple<String, String, String>) = LocalizedText(

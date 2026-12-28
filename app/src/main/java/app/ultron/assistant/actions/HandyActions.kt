@@ -123,8 +123,15 @@ class DateActions @Inject constructor(private val now: Now, private val info: In
     private val unclear = failed("לא הבנתי את התאריך.", "I did not understand the date.")
 
     override val actions: List<UltronAction> = listOf(
-        action("world_time", "מה השעה בעיר אחרת", "The time in another city or country", text("city", "עיר", "City or country")) {
+        action("world_time", "מה השעה בעיר אחרת", "The time in another city or country", text("city", "עיר", "City or country"), text("time", "שעה", "Another time than now, as a local date and time", required = false)) {
             val zone = Dates.zone(it.text("city")) ?: return@action failed("אני לא מכיר את השעה ב${it.text("city")}.", "I do not know the time in ${it.text("city")}.")
+            it.textOrNull("time")?.let { said ->
+                val at = saidTime(said, moment())?.time ?: return@action ActionResult.NotUnderstood(LocalizedText("לא הבנתי את השעה.", "I did not understand the time."))
+                val other = at.atZone(ZoneId.systemDefault()).withZoneSameInstant(zone)
+                val shift = when (ChronoUnit.DAYS.between(at.toLocalDate(), other.toLocalDate())) { 1L -> LocalizedText(" למחרת", " the next day"); -1L -> LocalizedText(" ביום הקודם", " the day before"); else -> LocalizedText("", "") }
+                val city = it.text("city"); val (first, second) = Say.time(at) to Say.time(other.toLocalDateTime())
+                return@action done("כשכאן $first, ב$city $second${shift.hebrew}.", "When it is $first here, it is $second${shift.english} in $city.")
+            }
             val there = Instant.ofEpochMilli(now.millis()).atZone(zone).toLocalDateTime()
             val day = ChronoUnit.DAYS.between(today(), there.toLocalDate())
             done("ב${it.text("city")} השעה ${Say.time(there)}" + when (day) { 1L -> ", כבר מחר."; -1L -> ", עדיין אתמול."; else -> "." }, "It is ${Say.time(there)} in ${it.text("city")}" + when (day) { 1L -> ", already tomorrow."; -1L -> ", still yesterday."; else -> "." })

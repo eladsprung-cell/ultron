@@ -130,7 +130,7 @@ class CommandEngine @Inject constructor() {
     }
 
     private fun commands(said: String, now: LocalDateTime): List<ActionCall> {
-        val text = Spoken.heard(Misheard.always(said))
+        val text = Repeats.plain(Spoken.heard(Misheard.always(said)), now)
         val found = asSaid(text, now)
         // "Open what you do not know yet" has a "no" too, and is a command as it is.
         Spoken.corrected(text) { one(it, now)?.call }?.let { new -> if (found.isEmpty() || found[0].id == new.id) return listOf(new) }

@@ -139,6 +139,12 @@ he מה השעה [עכשיו] (ב|אצל ){city:text}
 he איזו שעה [עכשיו] ב{city:text}
 he <say> [לי] מה השעה ב{city:text}
 
+[world_time]
+en what time is it in {city:text} (when|if) its {time:time} here
+en what time will it be in {city:text} at {time:time}
+he מה השעה ב{city:text} (כשפה|כשכאן|כשאצלנו|אם פה|אם כאן) {time:time}
+he מה (תהיה|תהייה) השעה ב{city:text} ב{time:time}
+
 [days_until]
 he בעוד כמה ימים {date:when}
 en how many days (until|till|to|before|left until) {date:when}

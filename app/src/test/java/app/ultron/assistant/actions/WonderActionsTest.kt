@@ -57,6 +57,7 @@ class WonderActionsTest {
         assertEquals("ירידה של 20 אחוז.", ask("בכמה אחוזים ירד מ-100 ל-80").first)
         assertTrue(ask("what chinese year is it").second.startsWith("2026 is the year of the horse"))
         assertTrue(ask("what is the chinese zodiac for 2000").second.startsWith("2000 is the year of the dragon"))
+        assertEquals("6 months and 4 days.", ask("how many months until july").second); assertEquals("6 חודשים ו-4 ימים.", ask("כמה חודשים עד יולי").first)
         assertEquals("August 13 2027.", ask("when is the next friday the 13th").second)
         // From Sunday the 27th to Thursday the 31st, without the 31st.
         assertTrue(ask("how many work days until december 31").second.startsWith("4 days"))
