@@ -13,6 +13,10 @@ object MemoryCommandParser {
         // "Write down that ..." is something to remember. "Write down milk" is for the shopping list.
         Regex(START_EN + """(?:write down|make a note|note|take a note) that (.+)$""", RegexOption.IGNORE_CASE),
         Regex(START_EN + """(?:write|make|take|add) (?:me )?a note[:,]? (?:to |about |that )?(.+)$""", RegexOption.IGNORE_CASE),
+        Regex(START_EN + """(?:keep in mind|bear in mind|don['’]?t forget) that (.+)$""", RegexOption.IGNORE_CASE),
+        Regex(START_EN + """(?:new note|note to self|note:|(?:create|start|save) a (?:new )?note)[:,]? (?:to |that )?(.+)$""", RegexOption.IGNORE_CASE),
+        Regex(START_HE + """(?:תשמור|תשמרי|שמור|שמרי|אל תשכח|אל תשכחי)(?: לי)? (ש(?:ה\p{L}+|אני|אנחנו|יש|אין|הוא|היא|הם) .+)$"""),
+        Regex(START_HE + """(?:פתק חדש|(?:תיצור|תיצרי|צור|צרי|תשמור|תשמרי|שמור|תפתח|תפתחי|פתח|תעשה|תעשי)(?: לי)? פתק(?: חדש)?)[:,]? (?!חדש$)(.+)$"""),
         Regex(START_HE + """(?:תרשום|תרשמי|רשום|רשמי|תכתוב|תכתבי|כתוב|כתבי)(?: לי| לעצמי)? (ש(?:ה\p{L}+|אני|אנחנו|יש|אין|צריך|צריכה|הוא|היא|הם) .+)$"""),
         Regex(START_HE + """(?:תרשום|תרשמי|רשום|רשמי|תכתוב|תכתבי|כתוב|כתבי|תוסיף|תוסיפי)(?: לי)? (?:פתק|הערה)[:,]? (?:ש(?=ה|אני |יש |אין |צריך ))?(.+)$"""),
     )
