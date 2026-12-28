@@ -103,6 +103,21 @@ class InfoTest {
         } finally { java.util.TimeZone.setDefault(before) }
     }
 
+    @Test fun `the air and the radiation now`() = runTest {
+        weatherPages()
+        web.pages["https://air-quality-api.open-meteo.com"] = """{"current_units":{"pm10":"μg/m³"},"current":{"time":"2026-12-23T07:30","interval":3600,"european_aqi":67,"pm10":141.6,"pm2_5":38.2,"dust":120.0,"uv_index":6.6}}"""
+        val air = registry.run("air_quality", mapOf("city" to "Haifa")).english()
+        assertTrue(air, air.startsWith("The air quality in Haifa is poor now: index 67. In micrograms per cubic meter: fine particles 38, coarse particles 142, desert dust 120.") && "CAMS" in air)
+        assertTrue(registry.run("air_quality", mapOf("city" to "Haifa", "what" to "uv")).english().startsWith("The UV index in Haifa is 7 now, which is high."))
+    }
+
+    @Test fun `an unknown number of the air is not made up`() = runTest {
+        weatherPages()
+        web.pages["https://air-quality-api.open-meteo.com"] = """{"current":{"european_aqi":12,"pm10":null,"pm2_5":4.0,"dust":null,"uv_index":null}}"""
+        assertTrue(registry.run("air_quality", mapOf("city" to "Haifa")).english().startsWith("The air quality in Haifa is good now: index 12. In micrograms per cubic meter: fine particles 4."))
+        assertTrue(registry.run("air_quality", mapOf("city" to "Haifa", "what" to "uv")) is ActionResult.Failed)
+    }
+
     @Test fun `the wind is said when it was asked about`() = runTest {
         weatherPages()
         val asked = registry.run("weather", mapOf("city" to "Haifa", "wind" to true)).english()

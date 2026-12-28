@@ -523,3 +523,7 @@ flashlight_on: אולטרון בבקשה תוכל אולי להדליק לי א�
 weather: מה הולך עם מזג האוויר | check the weather for tomorrow
 current_time: שכחתי מה השעה
 music_pause: די עם המוזיקה
+calendar_add: יש לי תור לרופא שיניים ביום שלישי בארבע וחצי | i have a dentist appointment on tuesday at 4:30
+volume_down: תוריד קצת | קצת יותר שקט
+percent_of: כמה זה 15% טיפ על 230 שקל | how much is a 15 percent tip on 80
+storage_status: כמה דיסק פנוי יש לי

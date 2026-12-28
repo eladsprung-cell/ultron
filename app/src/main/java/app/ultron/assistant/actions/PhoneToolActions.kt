@@ -67,7 +67,7 @@ class PhoneToolActions @Inject constructor(
     override val actions: List<UltronAction> = listOf(
         action("contact_number", "מספר של איש קשר", "Tells someone's phone number. Shown only on the phone", text("contact", "שם", "The person's name"), permissions = setOf(AppPermission.CONTACTS), unlock = true) {
             // "What's Dani's number" arrives as "danis".
-            val wanted = it.text("contact"); val found = contacts.find(wanted).ifEmpty { if (wanted.endsWith("s", true)) contacts.find(wanted.dropLast(1)) else emptyList() }.take(6)
+            val wanted = it.text("contact"); val found = contacts.find(wanted).ifEmpty { if (wanted.endsWith("s", true)) contacts.find(wanted.dropLast(1).trimEnd('\'', '’')) else emptyList() }.take(6)
             if (found.isEmpty()) return@action ActionResult.NotUnderstood(LocalizedText("לא מצאתי את ${it.text("contact")} באנשי הקשר.", "I could not find ${it.text("contact")} in your contacts."))
             val lines = found.joinToString("\n") { one -> "${one.name}: ${one.number}" }
             ActionResult.Done(LocalizedText(lines, lines), isPrivate = true)
