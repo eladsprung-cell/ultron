@@ -1951,3 +1951,34 @@ en turn off [the] (automatic|auto) modes
 en (stop|dont) (switching|switch) modes [by yourself|automatically]
 he (תכבה|תכבי) [את] (המצבים האוטומטיים|מצבים אוטומטיים)
 he אל (תחליף|תחליפי) מצבים לבד
+
+[music_next]
+en (skip|change) (a|the|this|one|my) (song|track|tune)
+en (another|a different|different) (song|track) [please]
+en (put on|play) (another|a different) (song|track)
+en go to the next (song|track)
+he [תשים|תשימי|שים|שימי] שיר (אחר|אחר בבקשה)
+he (תדלג|תדלגי|דלג|דלגי) [על] שיר [אחד]
+he (תדלג|תדלגי|דלג|דלגי) לשיר הבא
+he (תחליף|תחליפי|תחליפו) [את] השיר [הזה]
+
+[timer_start]
+he (תשים|תשימי|שים|שימי|תזמן|תזמני) [לי] {seconds:duration}
+
+[weather]
+en what (should|do|can) i wear (|outside|today)
+en do i need (a jacket|a coat|a sweater|long sleeves) [today|outside]
+en do i need (a jacket|a coat|a sweater|long sleeves) {day:when}
+he מה (ללבוש|כדאי ללבוש|לובשים) [היום|בחוץ]
+he מה (ללבוש|כדאי ללבוש) {day:when}
+he (צריך|צריכה|לקחת) (סוודר|ז'קט|שרוול ארוך) [היום]
+
+[list_remove]
+-> list=shopping
+he (תמחק|תמחקי|תסיר|תסירי|תוריד|תורידי) מהרשימה [את] {item:name}
+
+[translate]
+he איך אומרים {text:text}
+en how do you say {text:text}
+-> to=english
+en how do (i|you) say {text:text} in english

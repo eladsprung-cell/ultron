@@ -62,6 +62,8 @@ class GeminiBrain @Inject constructor(
     /** Overloaded a moment ago. Others are asked first for a while. */
     private val busy = ConcurrentHashMap<String, Long>()
     private fun isBusy(model: String) = (busy[model] ?: 0) > System.currentTimeMillis()
+    /** Models that refused to think less. */
+    private val alwaysThinks: MutableSet<String> = ConcurrentHashMap.newKeySet()
     private var known: Triple<String, Long, List<BrainModel>>? = null
 
     /** The list hardly ever changes, so it is not loaded again for every question. */
@@ -73,6 +75,15 @@ class GeminiBrain @Inject constructor(
     private suspend fun quickModel(key: String): String? = try { smallModel(knownModels(key).filterNot { rests(key, it.id) || isBusy(it.id) }) } catch (_: BrainException) { null }
 
     override val ready get() = keys.hasKey.value
+
+    /** A new secure connection takes a few trips to the server. OkHttp keeps it open for five minutes, and the question uses it. */
+    override fun prepare() {
+        if (!ready) return
+        client.newCall(Request.Builder().url(baseUrl).head().build()).enqueue(object : okhttp3.Callback {
+            override fun onFailure(call: okhttp3.Call, e: IOException) = Unit
+            override fun onResponse(call: okhttp3.Call, response: Response) = response.close()
+        })
+    }
 
     override suspend fun test(key: String) {
         listModels(key)
@@ -180,10 +191,20 @@ class GeminiBrain @Inject constructor(
 
     private class Answer(val parts: List<JSONObject>, val calls: List<JSONObject>)
 
-    private suspend fun FlowCollector<BrainEvent>.stream(key: String, model: String, body: JSONObject): Answer {
+    private suspend fun FlowCollector<BrainEvent>.stream(key: String, model: String, body: JSONObject): Answer = try {
+        streamOnce(key, model, body)
+    } catch (e: BrainException) {
+        // A model that does not know the setting. The same question without it.
+        if (e.error != BrainError.REJECTED || !body.has("generationConfig") || model !in alwaysThinks) throw e
+        streamOnce(key, model, body)
+    }
+
+    private suspend fun FlowCollector<BrainEvent>.streamOnce(key: String, model: String, body: JSONObject): Answer {
+        // Gemini 3.8 Flash thinks at "medium" when nothing is asked for. Every current model has "low". Older ones may not know the setting.
+        if (body.has(FAST)) if (thinks(model) && model !in alwaysThinks) body.put("generationConfig", JSONObject().put("thinkingConfig", JSONObject().put("thinkingLevel", "LOW"))) else body.remove("generationConfig")
         val request = Request.Builder()
             .url("$baseUrl/v1beta/models/$model:streamGenerateContent?alt=sse")
-            .post(body.toString().toRequestBody("application/json".toMediaType()))
+            .post(JSONObject(body.toString()).apply { remove(FAST) }.toString().toRequestBody("application/json".toMediaType()))
         counter.add()
         return call(request, key, model) { response ->
             val parts = mutableListOf<JSONObject>()
@@ -274,6 +295,7 @@ class GeminiBrain @Inject constructor(
     private fun failure(code: Int, error: JSONObject?, key: String, model: String?): Exception {
         val message = error?.optString("message").orEmpty()
         val limit = if (code == 429 && model != null) rest(key, model, error) else ""
+        if (code == 400 && model != null && message.contains("thinking", ignoreCase = true)) alwaysThinks += model
         ErrorLog.note(if (limit.isNotEmpty()) "gemini 429 $model $limit" else "gemini $code ${error?.optString("status").orEmpty()} ${reason(message, key)}${if (code == 429) " $model" else ""}".trim())
         return when {
             "API_KEY_INVALID" in error.toString() || code == 401 -> BrainException(BrainError.WRONG_KEY)
@@ -295,6 +317,7 @@ class GeminiBrain @Inject constructor(
         .put("systemInstruction", JSONObject().put("parts", JSONArray().put(textPart(Secrets.hide(request.instructions)))))
         .put("contents", contents)
         .apply {
+            if (request.fast || request.quick) put(FAST, true)
             if (request.actions.isNotEmpty()) {
                 val functions = JSONArray(request.actions.map(::declaration))
                 put("tools", JSONArray().put(JSONObject().put("functionDeclarations", functions)))
@@ -338,6 +361,9 @@ class GeminiBrain @Inject constructor(
         JSONObject().put("role", role).put("parts", JSONArray(parts.toList()))
 
     private companion object {
+        /** Only between the functions here. It is never sent. */
+        const val FAST = "ultron_fast"
+        fun thinks(model: String) = model.startsWith("gemini-") && !model.startsWith("gemini-1") && !model.startsWith("gemini-2")
         /** Stops an AI that keeps asking for actions without answering. */
         const val MAX_ROUNDS = 5
         const val SILENT_SECONDS = 20L

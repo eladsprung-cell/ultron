@@ -69,6 +69,38 @@ class GeminiBrainTest {
         assertEquals("/v1beta/models/gemini-3.8-flash:streamGenerateContent", sent.url.encodedPath)
     }
 
+    private fun level() = server.takeRequest().body!!.utf8().let { sent ->
+        assertFalse(sent, "ultron_fast" in sent)
+        JSONObject(sent).optJSONObject("generationConfig")?.getJSONObject("thinkingConfig")?.getString("thinkingLevel")
+    }
+
+    @Test fun `everyday talk asks for little thinking, and only from models that know it`() = runBlocking {
+        chunks("""{"text":"Hi"}"""); brain.reply(request.copy(fast = true)) { _, _ -> "" }.toList()
+        assertEquals("LOW", level())
+        chunks("""{"text":"Hi"}"""); replies()
+        assertEquals(null, level())
+        settings.update { it.copy(model = "gemini-2.0-flash") }
+        chunks("""{"text":"Hi"}"""); brain.reply(request.copy(fast = true)) { _, _ -> "" }.toList()
+        assertEquals(null, level())
+    }
+
+    @Test fun `a model that refuses the setting is asked again without it`() = runBlocking {
+        json(400, """{"error":{"code":400,"message":"Thinking level is not supported for this model.","status":"INVALID_ARGUMENT"}}""")
+        chunks("""{"text":"Hi"}""")
+        assertEquals(listOf(BrainEvent.Text("Hi")), brain.reply(request.copy(fast = true)) { _, _ -> "" }.toList())
+        assertEquals(listOf("LOW", null), listOf(level(), level()))
+    }
+
+    @Test fun `getting ready sends no key and no words, and the question uses the same connection`() = runBlocking {
+        json(404, ""); brain.prepare()
+        val first = server.takeRequest(5, TimeUnit.SECONDS)!!
+        assertEquals("HEAD", first.method)
+        assertEquals(null, first.headers["x-goog-api-key"])
+        Thread.sleep(200)
+        chunks("""{"text":"Hi"}"""); replies()
+        assertEquals(first.connectionIndex, server.takeRequest().connectionIndex)
+    }
+
     @Test fun `runs an action and returns its report with the signature`() {
         chunks("""{"functionCall":{"id":"c1","name":"wave","args":{"times":2}},"thoughtSignature":"sig"}""")
         chunks("""{"text":"Done"}""")

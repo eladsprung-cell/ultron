@@ -426,3 +426,8 @@ list_clear: תאפס את הרשימה | delete everything on my list
 fun_pick: תקלל אותי | curse me
 mode_now: באיזה מצב אתה | what mode are you in
 auto_modes: תכבה את המצבים האוטומטיים | turn off automatic modes
+music_next: שיר אחר | דלג שיר | תחליף את השיר | תדלג שיר אחד | skip a song | change the song | another song | put on another song
+timer_start: תשים 5 דקות | תזמן לי 10 דקות | עשר דקות | 5 minutes | תן לי חמש דקות
+weather: מה ללבוש היום | מה ללבוש מחר | what should i wear | do i need a jacket | צריך סוודר
+list_remove: תוריד מהרשימה חלב
+translate: איך אומרים כלב | how do you say dog

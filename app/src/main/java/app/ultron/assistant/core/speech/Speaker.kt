@@ -21,6 +21,9 @@ import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -83,6 +86,8 @@ class AndroidSpeaker @Inject constructor(
     private val mutableSpeaking = MutableStateFlow(false)
     override var calm = false
     override var manner = Manner.NORMAL
+    /** Sentences that are only made now and heard later. */
+    private val making: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
     /** The volume before it was raised, and what it was raised to. */
     private var raised: Pair<Int, Int>? = null
     override val speaking: StateFlow<Boolean> = mutableSpeaking
@@ -176,14 +181,34 @@ class AndroidSpeaker @Inject constructor(
         }
     }
 
-    private suspend fun speakRobotic(tts: TextToSpeech, text: String): Boolean {
-        val file = File(context.cacheDir, "speech-${UUID.randomUUID()}.wav")
-        try {
-            if (!utter(tts, text.length) { id -> tts.synthesizeToFile(text, Bundle(), file, id) }) return false
-            val sound = withContext(Dispatchers.Default) { readWav(file.readBytes())?.let(::robotic) } ?: return false
+    /** Sentence by sentence, so that he starts after the first one and not after the whole answer. The next one is made while this one plays. */
+    private suspend fun speakRobotic(tts: TextToSpeech, text: String): Boolean = coroutineScope {
+        val pieces = SentenceSplitter().let { all -> all.add(text) + listOfNotNull(all.finish()) }
+        if (pieces.isEmpty()) return@coroutineScope false
+        var next: Deferred<Sound?> = async { roboticSound(tts, pieces.first()) }
+        pieces.indices.forEach { i ->
+            val sound = next.await()
+            if (sound == null) {
+                if (i == 0) return@coroutineScope false
+                // Better the rest in the usual voice than half an answer.
+                utter(tts, text.length) { id -> tts.speak(pieces.drop(i).joinToString(" "), TextToSpeech.QUEUE_ADD, Bundle(), id) }
+                return@coroutineScope true
+            }
+            if (i < pieces.lastIndex) next = async { roboticSound(tts, pieces[i + 1]) }
             play(sound)
-            return true
+        }
+        true
+    }
+
+    private suspend fun roboticSound(tts: TextToSpeech, text: String): Sound? {
+        val file = File(context.cacheDir, "speech-${UUID.randomUUID()}.wav")
+        val id = UUID.randomUUID().toString()
+        making += id
+        try {
+            if (!utter(tts, text.length, id) { tts.synthesizeToFile(text, Bundle(), file, it) }) return null
+            return withContext(Dispatchers.Default) { readWav(file.readBytes())?.let(::robotic) }
         } finally {
+            making -= id
             file.delete()
         }
     }
@@ -222,8 +247,7 @@ class AndroidSpeaker @Inject constructor(
     private fun TextToSpeech.usedVoice(): Voice? = runCatching { voice }.getOrNull()
 
     /** Runs one speech request and waits for its end. An engine that never answers must not leave Ultron "speaking" for ever. */
-    private suspend fun utter(tts: TextToSpeech, letters: Int, request: (String) -> Int): Boolean {
-        val id = UUID.randomUUID().toString()
+    private suspend fun utter(tts: TextToSpeech, letters: Int, id: String = UUID.randomUUID().toString(), request: (String) -> Int): Boolean {
         val end = CompletableDeferred<Boolean>()
         finished[id] = end
         try {
@@ -284,9 +308,9 @@ class AndroidSpeaker @Inject constructor(
             private var rate = 0
             override fun onBeginSynthesis(id: String, sampleRateInHz: Int, audioFormat: Int, channelCount: Int) { rate = if (audioFormat == AudioFormat.ENCODING_PCM_16BIT && channelCount == 1) sampleRateInHz else 0 }
             override fun onAudioAvailable(id: String, audio: ByteArray) {
-                if (rate > 0) VoiceLevel.add(ShortArray(audio.size / 2) { i -> ((audio[i * 2 + 1].toInt() shl 8) or (audio[i * 2].toInt() and 0xFF)).toShort() }, rate)
+                if (rate > 0 && id !in making) VoiceLevel.add(ShortArray(audio.size / 2) { i -> ((audio[i * 2 + 1].toInt() shl 8) or (audio[i * 2].toInt() and 0xFF)).toShort() }, rate)
             }
-            override fun onStart(id: String) = VoiceLevel.begin()
+            override fun onStart(id: String) { if (id !in making) VoiceLevel.begin() }
             override fun onDone(id: String) { finished[id]?.complete(true) }
             override fun onStop(id: String, interrupted: Boolean) { finished[id]?.complete(false) }
             @Deprecated("Required by Android")
