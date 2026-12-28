@@ -160,7 +160,7 @@
     <string name="personality_villain_line">At last, a worthy ally! Tremble, unfinished tasks!</string>
     <string name="personality_note">You can also say \"be sarcastic\" or \"be serious\". Numbers, warnings, errors and questions before an action stay plain in every personality. If you sound upset, I stop the act.</string>
     <string name="strong_language">Strong language</string>
-    <string name="strong_language_note">I may curse: lightly when sarcastic, freely as a villain, never when serious. Never about groups of people, on the lock screen, for children or guests, or in messages I write for you.</string>
+    <string name="strong_language_note">I curse, and at you too, with every personality. Never about groups of people, on the lock screen, for children or guests, or in messages I write for you.</string>
     <string name="strong_language_guest">Strong language is off in the guest profile.</string>
     <string name="living_core">Living core</string>
     <string name="living_core_note">The circle moves with your voice and mine, and changes gently with the battery, charging, the hour and music. For music I only see play, pause and a new song, because Android gives no beats without recording. Stops when you remove animations in Android.</string>
@@ -460,7 +460,7 @@
     <string name="settings_lock">Lock screen and widgets</string>
     <string name="settings_lock_hint">What works while the phone is locked</string>
     <string name="lock_how">While the phone is locked</string>
-    <string name="lock_how_text">Works without unlocking: timers, alarms, flashlight, volume, music, weather, news, general questions and adding to a list.\nNeeds unlocking: opening apps, sending, calls, memories, chat history, the calendar and changing settings. Ultron shows Android\'s own lock screen, and continues after you unlock. He never sees the PIN.</string>
+    <string name="lock_how_text">Works without unlocking: timers, alarms, flashlight, volume, music, weather, news, general questions, adding to a list, brightness, Do Not Disturb and silent mode.\nNeeds unlocking: opening apps, sending, calls, memories, chat history, the calendar and changing other settings. Reading lists, reminders and the calendar can be allowed below. Ultron shows Android\'s own lock screen, and continues after you unlock. He never sees the PIN.</string>
     <string name="lock_reading">Reading notifications aloud while locked</string>
     <string name="lock_reading_note">Anyone near the phone can ask for this.</string>
     <string name="lock_reading_off">Only after unlocking</string>
@@ -1068,4 +1068,6 @@
     <string name="wake_note_how">Without the permanent notification: choose Ultron as the phone\'s assistant, above. Android shows a notification while Ultron listens, and an app cannot remove it by itself. It never appears on the lock screen. To hide it completely, tap the button and turn it off there. \"Hey Ultron\" keeps working.</string>
     <string name="wake_note_hidden">The notification is hidden, and \"Hey Ultron\" keeps working. To pause it, use the switch at the top of this page.</string>
     <string name="wake_note_open">Hide the notification</string>
+    <string name="lock_personal">My lists, reminders and calendar</string>
+    <string name="lock_personal_note">I read them on a locked phone too, and tell where you are and the state of the smart home. Anyone near the phone can ask for this.</string>
 </resources>

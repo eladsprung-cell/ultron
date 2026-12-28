@@ -254,7 +254,10 @@ class LocalSpeech @Inject constructor(private val engine: HearingEngine, private
                 val listening = Listening(hearing, options)
                 try {
                     (options.feed?.sound() ?: microphone.sound()).collect { piece ->
-                        listening.add(piece).forEach { emit(it) }
+                        listening.add(piece).forEach { event ->
+                            emit(event)
+                            if (event is SpeechEvent.Partial) listening.complete = options.enough?.invoke(event.text) != null
+                        }
                         if (listening.over) throw Over()
                     }
                     listening.end().forEach { emit(it) }
@@ -286,6 +289,8 @@ internal class Listening(private val hearing: Hearing, private val options: List
     private var quiet = 0L
     var over = false
         private set
+    /** What was heard is a whole command, so only new words that are late have to be waited for. */
+    var complete = false
 
     fun add(piece: ShortArray): List<SpeechEvent> {
         VoiceLevel.heard(piece)
@@ -295,13 +300,14 @@ internal class Listening(private val hearing: Hearing, private val options: List
         if (text != heard) {
             heard = text
             quiet = 0
+            complete = false
             return if (text.isBlank()) emptyList() else listOf(SpeechEvent.Partial(text))
         }
         val seconds = quiet.toFloat() / SAMPLE_RATE
         return when {
             heard.isBlank() -> if (seconds > (options.waitSeconds?.toFloat() ?: NOBODY) + options.silenceSeconds) end() else emptyList()
             options.continuous -> if (seconds > PAUSE + LATE) listOf(SpeechEvent.Final(hearing.finish().ifBlank { heard })).also { heard = ""; quiet = 0 } else emptyList()
-            seconds > maxOf(options.silenceSeconds.toFloat(), LATE) -> end()
+            seconds > if (complete) LATE else maxOf(options.silenceSeconds.toFloat(), LATE) -> end()
             else -> emptyList()
         }
     }

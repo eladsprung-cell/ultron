@@ -603,6 +603,10 @@ he (תן|תני) לי (אימון|תרגיל כושר) [קצר]
 he (אימון קצר|אימון ביתי|תרגיל כושר)
 -> what=tease
 en (insult me|roast me|tease me)
+en (curse|swear) (me|at me) [out]
+en (curse me out|cuss me out|say something mean to me|call me names)
+he (תקלל|תקללי|קלל|קללי) אותי
+he (תגיד|תגידי) לי קללה
 he (תרד|תרדי|רד|רדי) (עליי|עלי)
 he (תעליב|תעליבי|תקניט|תקניטי) אותי
 -> what=word

@@ -386,4 +386,12 @@ class RoutineTest {
         assertEquals(listOf(false), routines.allNow().map { it.enabled })
         settings.current().let { assertEquals(listOf<Any?>("Haifa", 1.25f, setOf("x"), 5), listOf(it.city, it.speechRate, it.wakePhrases, it.silenceSeconds)) }
     }
+
+    @Test fun `a locked phone reads personal things only when the user allowed it`() = runBlocking {
+        assertFalse(profiles.openWhileLocked("list_read"))
+        settings.update { it.copy(lockedPersonal = true) }
+        assertTrue(profiles.openWhileLocked("list_read") && profiles.openWhileLocked("calendar_read"))
+        // What sends, deletes, opens an app or shows memories still needs an unlocked phone.
+        listOf("message_send", "list_remove", "open_app", "memory_list", "contact_number", "home_open", "chat_find").forEach { assertFalse(it, profiles.openWhileLocked(it)) }
+    }
 }

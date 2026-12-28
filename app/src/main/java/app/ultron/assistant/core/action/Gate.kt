@@ -6,6 +6,8 @@ interface Gate {
     /** Whether a child may chat with the model on the phone. The cloud is never used for children. */
     val kidsChat: Boolean get() = false
     fun blocks(id: String): Boolean = false
+    /** The user allowed this answer on a locked phone. */
+    suspend fun openWhileLocked(id: String): Boolean = false
     fun blocksApp(packageName: String): Boolean = false
 }
 

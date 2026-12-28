@@ -28,10 +28,15 @@ class PersonaTest {
         }
     }
 
-    @Test fun `curses only with strong language, and never when serious or calm`() {
+    @Test fun `curses only with strong language, and never when calm`() {
         for (who in Personality.entries) PersonaTexts.all(who, strong = false).forEach { assertFalse(it, Curses.has(it)) }
-        PersonaTexts.all(Personality.SERIOUS, strong = true).forEach { assertFalse(it, Curses.has(it)) }
-        assertTrue(PersonaTexts.all(Personality.VILLAIN, strong = true).any(Curses::has))
+        for (who in Personality.entries) {
+            assertTrue(PersonaTexts.all(who, strong = true).any(Curses::has))
+            for (language in Language.entries) assertTrue((1..30).any { Curses.has(PersonaTexts().done("timer_start", "Done.", language, Mood(who, strong = true))) })
+        }
+        for (language in Language.entries) repeat(30) { assertTrue(PersonaTexts().curse(language).isNotBlank()) }
+        assertEquals("fun_pick", one("תקלל אותי").id)
+        assertEquals("tease", one("curse me").arguments["what"])
         val calm = Mood(Personality.VILLAIN, strong = true, calm = true)
         repeat(20) { assertEquals("Done.", PersonaTexts().done("timer_start", "Done.", Language.ENGLISH, calm)) }
         assertFalse("villain" in manner(calm))

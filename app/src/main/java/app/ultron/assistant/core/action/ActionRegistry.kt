@@ -104,7 +104,7 @@ class ActionRegistry @Inject constructor(
         return when {
             missing.isNotEmpty() -> ActionResult.PermissionsMissing(missing)
             definition.needsInternet && !device.isOnline() -> ActionResult.NoInternet
-            definition.needsUnlock && device.isLocked() && (unattended || !device.unlock()) -> ActionResult.UnlockRequired
+            definition.needsUnlock && device.isLocked() && !gate.openWhileLocked(definition.id) && (unattended || !device.unlock()) -> ActionResult.UnlockRequired
             else -> null
         }
     }
