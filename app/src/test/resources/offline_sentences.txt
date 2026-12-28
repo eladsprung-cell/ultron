@@ -307,3 +307,11 @@ weather: כדאי לקחת מעיל | יהיה קר בערב
 connection_status: אין לי קליטה | למה האינטרנט איטי | האינטרנט לא עובד
 battery_status: נגמרת לי הסוללה
 messages_missed: מישהו חיפש אותי
+timer_start: i want a five minute timer
+brightness_down: it's too bright
+connection_status: my internet is slow
+calendar_read: what are my plans today
+alarm_skip: don't wake me tomorrow
+open_camera: take a picture of me
+screen_read: read this
+list_read: what's on my list | read me the list

@@ -1097,7 +1097,7 @@ en will it be (cold|hot|warm) (tonight|today|this evening)
 
 [connection_status]
 en (i have no|theres no|no) (signal|reception|internet)
-en [why is] (the|my) internet (is not working|isnt working|slow|so slow|not working)
+en [why is] (the|my) internet [is] (not working|isnt working|slow|so slow|down)
 he אין [לי] (קליטה|אינטרנט|רשת)
 he [למה] האינטרנט [שלי] (לא עובד|איטי|נפל)
 
@@ -1108,3 +1108,34 @@ en my battery is (dying|low|almost dead)
 [messages_missed]
 he מישהו (חיפש|כתב|שלח לי|כתב לי) [אותי]
 en did anyone (text|message|write to|look for) me
+
+[timer_start]
+->
+en i (want|need) a {seconds:duration} timer
+en i (want|need) a timer for {seconds:duration}
+
+[brightness_down]
+en its too bright
+en the screen is too bright
+
+[brightness_up]
+en its too dark
+en the screen is too dark
+
+[calendar_read]
+-> day=today
+en what are my plans [for] today
+-> day=tomorrow
+en what are my plans [for] tomorrow
+
+[open_camera]
+-> mode=photo
+en take a (picture|photo) of (me|us|this)
+
+[screen_read]
+->
+en read this [to me|out loud]
+
+[list_read]
+-> list=shopping
+en (show|show me|read|read me|open|whats on|what is on|check) (the|my) list
