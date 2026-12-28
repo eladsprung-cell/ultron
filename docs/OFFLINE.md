@@ -53,3 +53,12 @@ Typed or heard, a sentence first meets the exact phrases. Only when nobody can b
 - **So Hebrew goes through English:** ML Kit translates the question, the model answers in English, and ML Kit translates the answer. Everything stays on the phone. Without the translation files Ultron says so, and does not let the model invent an answer.
 - **The translated Hebrew was not measured:** ML Kit runs only on Android.
 - The first instructions told the models to say "I am not sure" when they are not sure. Both then refused even the capital of France. The instructions are now short.
+
+## Encyclopedia on the phone
+
+"What is gravity" and "מי היה בן גוריון" are answered without internet, and when Gemini's free limit is used up. The file holds the first sentences of the best known Wikipedia articles: 50,000 in Hebrew (4.6 MB) and 40,000 in simple English (2.9 MB). "Best known" means long articles that many other articles name.
+
+- Source: Wikimedia's own copy of November 2023 on Hugging Face (`wikimedia/wikipedia`), CC BY-SA. The credit is in Settings > Offline, and every answer ends with "Wikipedia, 2023", because some facts change.
+- Made with `tools/encyclopedia/make.py`. Lists, dates and adult topics are left out.
+- A search reads the file from start to end: about 0.4 seconds on the build computer. Not measured on a phone.
+- It answers "what" and "who", not "why" or "how". Kids Mode does not use it, because nobody checked 90,000 articles for children.

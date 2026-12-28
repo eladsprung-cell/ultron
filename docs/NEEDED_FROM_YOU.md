@@ -186,10 +186,5 @@ Version 2.17.0, when it is published:
 ## Approvals
 
 - Version 2.0.0 is not released before your phone test report.
-
-## A choice for later: Wikipedia
-
-When Gemini's free limit is used up, Ultron could answer "who was Newton" from Wikipedia, free and without a key. I did not build it, because its pages are blocked here and I must check its rules first. If you want it, allow these addresses in this environment: `www.mediawiki.org`, `foundation.wikimedia.org`, `he.wikipedia.org`, `en.wikipedia.org`.
-
 ## Asked for on 2026-12-28, worked on in the rounds
 1. A more interesting core. 2 and 8. Quicker answers (0.1 seconds instead of 2). 3. Really strong language. 4. More modes that switch by themselves. 5. More things done and learned automatically. 6. More without internet. 7 and 9. Better quality and understanding. 10. Hearing through background noise, such as a shower. 11. More on a locked phone.

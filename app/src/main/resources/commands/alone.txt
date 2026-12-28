@@ -74,6 +74,14 @@ en i (dont|do not) understand
 he (זה|) לא נכון
 he (טעית|לא לזה התכוונתי|לא הבנתי|לא הבנת)
 
+# The small encyclopedia on the phone.
+[know_about]
+en (what is|whats|what are|what was|who is|whos|who was|who were|define|explain|explain what is|tell me about|what do you know about) {topic:text}
+he (מה זה|מה זאת|מהו|מהי|מהם|מהן|מי זה|מי זאת|מי היה|מי הייתה|מיהו|מיהי|מי הוא|מי היא|מה הם|מה הן) {topic:text}
+he (תסביר|תסבירי|הסבר|תגיד|תגידי) [לי] (מה זה|מי זה|מהו|מהי|על) {topic:text}
+he (ספר|ספרי|תספר|תספרי) [לי] (על|מי זה|מה זה) {topic:text}
+he מה (אתה|את) (יודע|יודעת) על {topic:text}
+
 [open_app]
 en show me {app:name}
 en (turn on|put on) {app:name}

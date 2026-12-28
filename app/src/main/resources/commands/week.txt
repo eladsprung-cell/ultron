@@ -1982,3 +1982,36 @@ he מה (היום העברי|התאריך היהודי) [היום]
 
 [weather]
 he האם (לקחת|כדאי לקחת|צריך לקחת) (מטריה|מעיל|סוודר)
+
+[music_previous]
+he (תעביר|תעבירי|עבור|תעבור|תעברי) (לשיר הקודם|לקודם|לשיר קודם)
+
+[music_pause]
+he (תעצור|תעצרי|עצור|עצרי) רגע
+
+[volume_up]
+en i (cant|can not|cannot) hear (it|you|anything|the music|the song)
+
+[home_mode]
+-> device=מזגן, mode=heat
+he [ה]מזגן על (חום|חימום)
+-> device=מזגן, mode=cool
+he [ה]מזגן על (קור|קירור)
+
+[list_read]
+he (תקרא|תקראי|תקריא|תקריאי) [לי] [את] רשימת {list:name}
+
+[say_again]
+he לא שמעתי [מה אמרת] [אותך]
+he לא הבנתי מה אמרת
+
+[weather]
+-> day=שבת
+he מה (התחזית|מזג האוויר) (לסוף השבוע|לסופש)
+
+[who_are_you]
+he מה (שמך|השם שלך)
+
+[calendar_read]
+he כמה (פגישות|אירועים) יש לי {day:when}
+en how many (meetings|events|appointments) do i have {day:when}

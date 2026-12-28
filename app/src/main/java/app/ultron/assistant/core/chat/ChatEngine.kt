@@ -478,7 +478,9 @@ class ChatEngine @Inject constructor(
         if (topic?.let { it.id == "message_send" && it.arguments["message"] == null } == true) topic = null
         val clear = app.ultron.assistant.core.calls.CallWords.read(text)?.takeIf { callPhone?.active() == true && settings.current().callControls }?.also { it.said = text }?.let(::listOf) ?: pointed?.takeIf { it.isNotEmpty() } ?: commands.think { parse(FollowUps.withName(text, liveTopic())).ifEmpty { GoesOn.after(text, liveTopic()).orEmpty() } }
         // Gemini understands almost any wording. When it cannot be asked, the phone takes its best guess.
-        var guess = if (clear.isEmpty() && pointed == null && !Curses.isInsult(text) && !canAsk()) commands.think { guess(text) } else null
+        var guess = if (clear.isEmpty() && pointed == null && !Curses.isInsult(text) && !canAsk()) commands.think { guess(text) }
+            // The small model on the phone invents facts. The encyclopedia does not.
+            else if (clear.isEmpty() && pointed == null && !actions.kids && !(brain.cloudReady && actions.isOnline())) commands.think { guess(text) }?.takeIf { it.call.id == "know_about" } else null
         var calls = guess?.let { listOf(it.call) } ?: clear
         mind?.understood(calls, actions, guess != null)
         // Words for someone else are not words for Ultron.
