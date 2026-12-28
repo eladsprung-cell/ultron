@@ -21,6 +21,22 @@ internal object Common {
     private const val APPS = """וואטסאפ|ווטסאפ|אינסטגרם|פייסבוק|טיקטוק|טלגרם|ספוטיפיי|ספוטיפי|יוטיוב|ווייז|וויז|גוגל|כרום|נטפליקס|מסנג'ר|סנאפצ'אט|דיסקורד|זום|ג'ימייל"""
     private const val APPS_EN = """whatsapp|instagram|facebook|tik ?tok|telegram|spotify|youtube|waze|google|google maps|chrome|netflix|messenger|snapchat|discord|zoom|gmail"""
 
+    private const val DAY = """(?:היום|מחר|מחרתיים|הערב|הלילה|השבוע|בסוף השבוע|בסופש|ביום \p{L}+|בשבת|בראשון|בשני|בשלישי|ברביעי|בחמישי|בשישי)"""
+    private const val DAY_EN = """(?:today|tomorrow|tonight|this weekend|this week|(?:on |this |next )?(?:sunday|monday|tuesday|wednesday|thursday|friday|saturday))"""
+    private const val WHERE = """($DAY(?: .+)?|ב\p{L}.*)"""
+    private const val WHERE_EN = """(?:for )?($DAY_EN(?: in .+)?|in (?!here\b|there\b|this\b|the (?:house|room)\b)\p{L}.*)"""
+    private const val LAMP = """(ה?(?:אור|אורות|מנורה|מנורות|נורה|נורות|תאורה|מזגן|מזגנים|דוד|מאוורר|חימום|תנור)(?: (?:ב|של ).+)?)"""
+    private const val LAMP_EN = """((?:light|lights|lamp|lamps|ac|a/c|air conditioner|air conditioning|boiler|fan|heater|heating)(?: (?:in|of|at) .+)?)"""
+    private const val BLIND = """(ה?(?:תריס|תריסים|וילון|ווילון|וילונות|ווילונות)(?: (?:ב|של ).+)?)"""
+    private const val BLIND_EN = """((?:blind|blinds|shutter|shutters|curtain|curtains)(?: (?:in|of|at) .+)?)"""
+    private const val BRIGHT = """(?:לי )?(?:את )?(?:ה?בהירות(?: של)?(?: ה?מסך)?|ה?תאורה של המסך|תאורת המסך)"""
+    private const val BRIGHT_EN = """(?:the |my )?(?:screen |phone |display )?brightness"""
+    private const val CAL_EN = """(?: (?:in|on|to|into) (?:my|the) calendar)?"""
+
+    /** Any command may come out. */
+    val ANY = emptySet<String>()
+    private val CALENDAR = setOf("calendar_add"); private val READ = setOf("calendar_read"); private val WEATHER = setOf("weather"); private val HOME = setOf("home_power")
+    private val MUSIC = setOf("music_play", "music_search")
     private val MESSAGE = setOf("message_send"); private val VOLUME = setOf("volume_set")
 
     val RULES = listOf(
@@ -50,18 +66,63 @@ internal object Common {
         Rule("""(?:raise|boost|increase|crank up|pump up|bump up|turn up|bring up) $SOUND_EN(?: (?:a bit|a little|a little bit|more))?|(?:turn|crank|pump|bump|bring) $SOUND_EN up""", "turn up the volume", setOf("volume_up")),
         Rule("""(?:lower|reduce|decrease|turn down|bring down|drop) $SOUND_EN(?: (?:a bit|a little|a little bit|more))?|(?:turn|bring) $SOUND_EN down""", "turn down the volume", setOf("volume_down")),
 
+        Rule("""(?:סגור|סגרי|תסגור|תסגרי|לסגור|תפסיק|תפסיקי) (?:לי )?(?:את )?$LAMP""", "תכבה את $1", HOME),
+        Rule("""(?:תפעיל|תפעילי|הפעל|הפעילי|להפעיל|תאיר|תאירי|תפתח|תפתחי|פתח|פתחי|שים|תשים) (?:לי )?(?:את )?$LAMP""", "תדליק את $1", HOME),
+        Rule("""(?:put on|light up|start|activate|fire up|power on) (?:the |my )?$LAMP_EN""", "turn on the $1", HOME),
+        Rule("""(?:shut off|kill|stop|shut down|power off|cut) (?:the |my )?$LAMP_EN""", "turn off the $1", HOME),
+        Rule("""(?:תפתח|תפתחי|פתח|פתחי|לפתוח|תעלה|תעלי|העלה|העלי|להעלות) (?:לי )?(?:את )?$BLIND""", "תרים את $1", setOf("home_open")),
+        Rule("""(?:open|open up|pull up|roll up) (?:the |my )?$BLIND_EN""", "raise the $1", setOf("home_open")),
+        Rule("""(?:pull down|roll down|shut) (?:the |my )?$BLIND_EN""", "close the $1", setOf("home_close")),
+        Rule("""(?:תקבע|תקבעי|קבע|קבעי|תשנה|תשני|שנה|הגדר|הגדירי) (?:את )?(ה?מזגן(?: ב\p{L}.*?)?) (?:ל-?\s?|על )(\d{2}|\p{L}+ ו\p{L}+|עשרים)(?: מעלות)?""", "תשים את $1 על $2", setOf("home_temperature")),
+        Rule("""(?:put|turn|change|adjust|bring) (?:the |my )?(ac|a/c|air conditioner|air conditioning)(?: down| up)? (?:to|at|on) (\d{2})(?: degrees)?""", "set the $1 to $2 degrees", setOf("home_temperature")),
+
+        Rule("""(?:תגביר|תגבירי|הגבר|הגבירי|תעלה|תעלי|העלה|העלי|תרים|תרימי|תחזק) $BRIGHT(?: (?:קצת|טיפה|עוד|עוד קצת))?""", "תגביר את הבהירות", setOf("brightness_up")),
+        Rule("""(?:תנמיך|תנמיכי|הנמך|הנמיכי|תוריד|תורידי|הורד|הורידי|תחליש|תחלישי|החלש|תעמעם|עמעם) $BRIGHT(?: (?:קצת|טיפה|עוד|עוד קצת))?""", "תנמיך את הבהירות", setOf("brightness_down")),
+        Rule("""(?:raise|increase|boost|turn up|bring up) $BRIGHT_EN(?: (?:a bit|a little|a little bit|more))?""", "turn up the brightness", setOf("brightness_up")),
+        Rule("""(?:lower|reduce|decrease|dim|turn down|bring down) $BRIGHT_EN(?: (?:a bit|a little|a little bit|more))?""", "turn down the brightness", setOf("brightness_down")),
+        Rule("""(?:שים|שימי|תשים|תשימי|תעביר|תעבירי|תעלה|תוריד|תורידי|תקבע|תקבעי|קבע|תכוון|תכווני|תגדיר|תגדירי|הגדר|תגביר|תנמיך|תשנה|תרים|תרימי|העלה|הורד) $BRIGHT (?:ל-?\s?|על |עד )($HOW_MUCH)(?: אחוז| אחוזים|%)?""", "תשים בהירות על $1", setOf("brightness_set"), setOf("brightness_up", "brightness_down")),
+        Rule("""(?:change|make|set|turn|put|bring|raise|lower) $BRIGHT_EN (?:to|at) (?:the )?(max|maximum|full|half|minimum|\d{1,3})(?: ?%| percent)?""", "set the brightness to $1", setOf("brightness_set")),
+
+        Rule("""(?:מה (?:ה?תחזית(?: מזג האוויר| ל?מזג האוויר)?|הטמפרטורה|הטמפ|מזג האוויר|יהיה מזג האוויר|מזג האוויר יהיה)|איך (?:יהיה )?מזג האוויר|איזה מזג אוויר(?: יהיה| צפוי| יש)?|כמה (?:מעלות|חם|קר))(?: יש| יהיו| יהיה| תהיה| צפויה| צפוי)? $WHERE""", "מה מזג האוויר $1", WEATHER),
+        Rule("""(?:האם )?(?:יהיה|ירד|יירד|צפוי|צפוי לרדת|אמור לרדת|עומד לרדת|אמור להיות|הולך להיות) (?:חם|קר|גשם|גשום|שמש|רוח|שלג|שרב|חמסין|נעים) $WHERE""", "מה מזג האוויר $1", WEATHER),
+        Rule("""(?:what(?:[’']?s| is| will)? |how(?:[’']?s| is| will)? )?(?:the )?(?:weather|forecast|weather forecast|temperature|hot|cold|warm)(?: is it| will it be| going to be| be like| look like| like| be)? $WHERE_EN""", "what's the weather $1", WEATHER),
+        Rule("""(?:will it|is it|is it going to|is it gonna|will there be|any chance of|does it)(?: be| get)? (?:rain|raining|rainy|hot|cold|warm|sunny|windy|snow|snowing|cloudy) $WHERE_EN""", "what's the weather $1", WEATHER),
+
+        Rule("""(?:תקבע|תקבעי|קבע|קבעי|לקבוע|תרשום|תרשמי|רשום|רשמי|תזמן|תזמני|זמן|תוסיף|תוסיפי|הוסף|תכניס|תכניסי|הכנס|שים|תשים|תיצור|צור) (?:לי )?((?:פגישה|תור|ישיבה|אירוע)(?: .+?)??)(?: (?:ביומן|ליומן)(?: שלי)?)? ((?:היום|מחר|מחרתיים|הערב|[בל]יום \p{L}+|בשעה|ב-?\d).*?)(?: (?:ביומן|ליומן)(?: שלי)?)?""", "תקבע $1 $2", CALENDAR, CALENDAR),
+        Rule("""(?:schedule|add|set|set up|create|book|put|put in|make|arrange|plan) (?:me )?(?:a |an |the )?(?:new )?(?:meeting|appointment)( (?:with|about|regarding) .+?)?$CAL_EN (?:for )?((?:on |at |next )?(?:today|tomorrow|tonight|sunday|monday|tuesday|wednesday|thursday|friday|saturday|\d).*?)$CAL_EN""", "schedule a meeting$1 $2", CALENDAR, CALENDAR),
+        Rule("""(?:מה (?:יש |קורה |כתוב )?(?:ביומן|בלוז|בלו"ז)|תקריאי? (?:לי )?את היומן|תראה לי את היומן|מה (?:התוכניות|הלוז|הלו"ז|התכניות|הפגישות)|(?:איזה|אילו) (?:תוכניות|תכניות|פגישות|אירועים) יש(?: לי)?|יש לי (?:פגישות|אירועים|תורים))(?: שלי)? ($DAY)""", "מה יש לי $1", READ),
+        Rule("""(?:(?:do i have |are there |have i got )?any(?: \p{L}+)? (?:meetings|appointments|events|plans)|what are my (?:plans|meetings|appointments)|(?:read|show|check|open)(?: me)? my (?:calendar|schedule|agenda)|what(?:[’']?s| is) my (?:schedule|agenda|calendar|day)(?: like)?|what (?:meetings|appointments|events) do i have) (?:for )?($DAY_EN)""", "what do i have $1", READ),
+
+        Rule("""(?:תראה|תראי|הקרא|תקריא|תקריאי|מה)(?: לי)?(?: את)? (רשימת הקניות|הרשימה)(?: שלי)?""", "תקריא את $1", setOf("list_read")),
+        Rule("""(?:השמע|השמיעי|תשמיע|תשמיעי|תנגן|תנגני|נגן|נגני|לנגן|תפעיל|תפעילי|הפעל|שים|שימי|תשים|תשימי|בא לי לשמוע|אני רוצה לשמוע) (?:לי )?(?:את )?(?:קצת |איזה |איזשהו )?(?:מוזיקה|שיר|שירים)(?: כלשהו| כלשהי| טוב)?""", "תנגן מוזיקה", MUSIC),
+        Rule("""(?:תשמיע|תשמיעי|השמע|תקריא|תקריאי|תפעיל|בא לי לשמוע|אני רוצה לשמוע) (?:לי )?(?:את )?החדשות""", "מה החדשות", setOf("news"), setOf("music_search")),
+        Rule("""(?:play|hear|listen to|put on)(?: me)? the (?:news|headlines)""", "read me the news", setOf("news"), setOf("music_search")),
+        Rule("""(?:השמע|השמיעי|להשמיע|בא לי לשמוע|אני רוצה לשמוע) (?:לי )?(?:את )?(.+)""", "תנגן $1", MUSIC),
+        Rule("""(?:play|put on|start|listen to|(?:i want|i'd like) to (?:hear|listen to)|let me hear|let[’']?s hear|hear)(?: me)? (?:some |a |any |a few )?(?:music|song|songs|tunes)""", "play music", MUSIC),
+        Rule("""(?:play me|listen to|(?:i want|i'd like) to (?:hear|listen to)|let me hear|let[’']?s hear|hear) (?!from |about |my |the message|messages|a story|it\b|this\b)(.+)""", "play $1", MUSIC),
+        Rule("""(?:put on|start) ((?:a song|songs|music|something) by .+|(?:quiet|relaxing|calm|happy|sad|party|workout) music)""", "play $1", MUSIC),
+        Rule("""(?:תעביר|תעבירי|העבר|תחליף|תחליפי|החלף|דלג|דלגי|תדלג|תדלגי|תעבור|תעברי|עבור) (?:על |את )?(?:ה|ל)?שיר(?: הבא| הזה| אחר)?""", "תעביר שיר", setOf("music_next")),
+        Rule("""(?:change|skip|switch|go to|move to|next)(?: to)?(?: the| this)?(?: next)? (?:song|track)""", "next song", setOf("music_next")),
+        Rule("""(?:hold|halt|freeze|kill|cut|shut off|stop|pause) (?:the |this )?(?:music|song|track)""", "pause the music", setOf("music_pause")),
+        Rule("""(?:תכבה|תכבי|כבה|כבי|סגור|תסגור|תסגרי|תשהה|תשהי|השהה) (?:את )?(?:ה?מוזיקה|השיר|השירים)""", "תעצור את המוזיקה", setOf("music_pause")),
         Rule("""(?:תפעיל|תפעילי|הפעל|הפעילי|תעלה|תעלי|תריץ|תריצי|הרץ|תראה לי|תראי לי|תראה|תראי|תעבור ל|תעברי ל|עבור ל|תיכנס|תיכנסי|היכנס|היכנסי|כנס|כנסי|להיכנס) ?(?:את |ל|אל )?($APPS)""", "תפתח $1", setOf("open_app")),
         Rule("""(?:bring up|pull up|show me|switch to|load|load up|go into|hop on|fire up|jump to|take me to) (?:the |my )?($APPS_EN)(?: app)?""", "open $1", setOf("open_app")),
     )
 
-    /** The usual forms of [text] that may count, given what it was understood as. */
-    fun of(text: String, understood: String?): Pair<String, Set<String>>? {
-        val said = text.trim().trimEnd('.', '!', '?').replace(Regex("""\s+"""), " ")
+    private val PLEASE = Regex("""[\s,]+(?:בבקשה|please)$""", RegexOption.IGNORE_CASE)
+    private val TELL = Regex("""^(?:תגיד|תגידי|תאמר|תאמרי|ספר|ספרי|תספר|תספרי|תראה|תראי|tell|show|let me know|give)(?: לי| לנו| me| us)? (?=(?:מה|איך|מתי|כמה|איפה|מי|איזה|האם|what|how|when|where|who|which|is|are|will|the weather|the forecast)(?!\p{L}))""", RegexOption.IGNORE_CASE)
+    private val NUMBER = Regex("""\$(\d)""")
+
+    /** The usual form of [text] with the commands that may come out of it ([ANY] is all), given what it was [understood] as. The [original] still has its "please" and "tell me". */
+    fun of(original: String, text: String, understood: String?): Pair<String, Set<String>>? {
+        val whole = text.trim().trimEnd('.', '!', '?').replace(Regex("""\s+"""), " ")
         val strange = understood == null || LOOSE.any { understood.startsWith(it) }
+        val said = whole.replace(PLEASE, "").replace(TELL, "")
         for (rule in RULES) if (strange || understood in rule.instead) rule.said.matchEntire(said)?.let { found ->
-            return Regex("""\$(\d)""").replace(rule.usual) { found.groupValues[it.groupValues[1].toInt()] } to rule.ids
+            return NUMBER.replace(rule.usual) { found.groupValues[it.groupValues[1].toInt()] } to rule.ids
         }
-        return null
+        // "תנגן מוזיקה בבקשה" is no app with the name "בקשה", and "tell me what is on my list" asks what is on the list.
+        return if (said != original.trim().trimEnd('.', '!', '?') && (understood == null || understood == "own_app_play")) said to ANY else null
     }
 
     private val LOOSE = listOf("home_", "open_app", "own_app_", "music_search")

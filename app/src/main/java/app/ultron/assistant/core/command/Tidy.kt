@@ -1,5 +1,7 @@
 package app.ultron.assistant.core.command
 
+import app.ultron.assistant.core.action.ActionCall
+
 /** Small words that belong to the sentence and not to the name in it: "תוסיף לי חלב", "call Mom now", "open up WhatsApp". */
 internal object Tidy {
     private val AT_ONCE = Regex("""[\s,]+(?:right now|now|immediately|asap|please|on (?:the )?(?:loud)?speaker|עכשיו|מיד|בבקשה|דחוף|(?:ב|על )רמקול)$""", RegexOption.IGNORE_CASE)
@@ -8,7 +10,25 @@ internal object Tidy {
     private val FOR_ME = Regex("""^(?:לי|לנו)\s+(?=\S)""")
     private val UP = Regex("""^up\s+(?=\S)(?:the\s+)?""", RegexOption.IGNORE_CASE)
 
-    fun fix(found: Grammar.Match): Grammar.Match {
+    private val PLEASE = Regex("""[\s,]+(?:please|בבקשה)$""", RegexOption.IGNORE_CASE)
+    private val ANY_MUSIC = Regex("""(?:some |a |any |קצת |איזה )?(?:music|song|songs|מוזיקה|שיר|שירים)""", RegexOption.IGNORE_CASE)
+    private val ROOM = Regex("""(?:the |my |our )?(?:living ?room|kitchen|bed ?room|bath ?room|kids[’']? room|office|house|garage|room|baby[’']?s room)|ה?(?:סלון|מטבח|חדר|חדר .+|מקלחת|אמבטיה|בית|מרפסת|משרד|ממד|ממ"ד)""", RegexOption.IGNORE_CASE)
+    private val WEEKEND = Regex("""סוף ה?שבוע|סופ"?ש""")
+
+    fun fix(found: Grammar.Match, text: String = ""): Grammar.Match {
+        val said = found.call.arguments
+        when (found.call.id) {
+            "music_search" -> {
+                val clean = said.mapValues { (key, value) -> if (value is String && key in setOf("query", "artist")) value.replace(PLEASE, "").removePrefix("את ").removePrefix("me ") else value }
+                val any = "artist" !in clean && ANY_MUSIC.matches(clean["query"].toString())
+                return if (any) found.with(ActionCall("music_play", emptyMap())) else if (clean == said) found else found.with(found.call.copy(arguments = clean))
+            }
+            // "מה הטמפרטורה בסלון" asks a sensor at home. No city has the name "the living room".
+            "weather" -> if (ROOM.matches(said["city"].toString())) return found.with(ActionCall("home_status", mapOf("device" to if (said["city"].toString().any { it in 'א'..'ת' }) "טמפרטורה ${said["city"].toString().removePrefix("ה")}" else "${said["city"].toString().removePrefix("the ")} temperature")))
+            else if (WEEKEND.matches(said["city"].toString())) return found.with(found.call.copy(arguments = said - "city" + ("day" to "שבת")))
+            // Every kind of appointment is read as a meeting, and keeps its own name.
+            "calendar_add" -> if (said["title"].toString().startsWith("Meeting") && text.contains("appointment", ignoreCase = true)) return found.with(found.call.copy(arguments = said + ("title" to said["title"].toString().replaceFirst("Meeting", "Appointment"))))
+        }
         val (key, change) = when (found.call.id) {
             "list_add" -> "item" to { item: String -> item.replace(TO_LIST, "").replace(FOR_ME, "") }
             "call_contact" -> "contact" to { name: String -> name.replace(AT_ONCE, "") }

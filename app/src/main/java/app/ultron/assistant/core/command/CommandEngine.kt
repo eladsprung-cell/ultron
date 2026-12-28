@@ -183,7 +183,7 @@ class CommandEngine @Inject constructor() {
         }
         // "תנגן בסלון" is a speaker at home, when there is one with that name. Otherwise it is asked for the next meaning.
         val speaker = if (found?.call?.id == "music_search" && SPEAKER.containsMatchIn(text)) matched(text, now, skip + "music_search")?.takeIf { it.call.id == "home_play" } else null
-        return (speaker ?: found)?.let { WakeHours.fix(EventWords.fix(withWords(Tidy.fix(That.fix(it, text))), text, now), text, now) }
+        return (speaker ?: found)?.let { WakeHours.fix(EventWords.fix(withWords(Tidy.fix(That.fix(it, text), text)), text, now), text, now) }
     }
 
     /** `Send Mom "I'm on my way"` and "write to Dani: call me": the words are marked. The question before sending shows both. */
@@ -203,7 +203,7 @@ class CommandEngine @Inject constructor() {
     private fun matched(text: String, now: LocalDateTime, skip: Set<String>): Grammar.Match? {
         val usual = forMe(text, now, skip) ?: matchedAsSaid(text, now, skip)
         if (usual == null || CLOCKS.none { usual.call.id.startsWith(it) } || usual.call.id == "timer_start" && NO_NAME.containsMatchIn(usual.call.arguments["name"]?.toString().orEmpty()) || usual.call.id == "alarm_cancel" && MORNING.containsMatchIn(text)) Plainer.clock(withoutPoliteness(text))?.let { matchedAsSaid(it, now, skip) }?.takeIf { it.call.id in FROM_CLOCK }?.let { return it }
-        Common.of(withoutPoliteness(text), usual?.call?.id)?.let { (plain, ids) -> matchedAsSaid(plain, now, skip)?.takeIf { it.call.id in ids }?.let { return it } }
+        Common.of(text, withoutPoliteness(text), usual?.call?.id)?.let { (plain, ids) -> matchedAsSaid(plain, now, skip)?.takeIf { ids.isEmpty() || it.call.id in ids }?.let { return EventWords.fix(it, plain, now) } }
         // "תדליק שעון מעורר" is no lamp of the smart home.
         val clock = usual != null && usual.call.id.startsWith("home_") && Plainer.isClock(usual.call.arguments["device"]?.toString().orEmpty())
         if (usual != null && !clock) return usual

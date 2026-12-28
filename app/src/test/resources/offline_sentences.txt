@@ -401,3 +401,14 @@ do_not_disturb: אל תפריע
 list_read: מה המטלות שלי
 interval_start: תפעיל טבטה | start a workout timer 30 seconds on 10 seconds off 8 rounds | טיימר אימון 30 שניות עבודה 10 שניות מנוחה 8 סיבובים
 small_talk: תאחל לי בהצלחה | קר לי | בוא נדבר | do you need internet | that's not funny
+weather: מה התחזית מחר | יהיה חם מחר | tell me the weather tomorrow | is it going to rain tomorrow
+calendar_read: מה ביומן מחר | תקריא את היומן היום | do i have any meetings tomorrow | what are my plans on sunday
+calendar_add: תרשום פגישה עם דני מחר בעשר | create a meeting with dan tomorrow at 10 | book an appointment tomorrow at 10
+music_next: דלג שיר | תחליף לשיר הבא | change song
+music_pause: תכבה את המוזיקה | hold the music
+brightness_set: תקבע את הבהירות על 50 | change the screen brightness to maximum
+message_send: תשלח סמס לאמא שאני מאחר | shoot a text to mom i'm late
+call_contact: תעשה שיחה לאמא | give a call to mom
+flashlight_on: תאיר את הפנס | light up the torch
+volume_up: תרים את הווליום | crank up the volume
+list_add: תכתוב חלב ברשימה | throw milk on my shopping list
