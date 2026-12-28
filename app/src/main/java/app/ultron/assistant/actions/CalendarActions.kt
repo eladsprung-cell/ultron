@@ -196,7 +196,7 @@ class CalendarActions @Inject constructor(private val box: CalendarBox, private 
                     val at = found.time
                     val said = span(at, found.onlyDay, arguments)
                     // The exact time is kept, so a yes a moment later means the same minute.
-                    val plain = Preparation.Ready(arguments.values + ("time" to (if (found.onlyDay) at.toLocalDate() else at.withNano(0)).toString()), LocalizedText("להוסיף ליומן \"${arguments.text("title")}\", ${said.hebrew}?", "Add \"${arguments.text("title")}\" to the calendar, ${said.english}?"), clear = true)
+                    val plain = Preparation.Ready(arguments.values + ("time" to (if (found.onlyDay) at.toLocalDate() else at.withNano(0)).toString()), LocalizedText("להוסיף ליומן \"${arguments.text("title")}\", ${said.hebrew}?", "Add \"${arguments.text("title")}\" to the calendar, ${said.english}?"), clear = arguments.values["stated"] != true)
                     if (found.onlyDay) plain else clash(plain, at.withNano(0), arguments.numberOrNull("minutes")?.toLong() ?: 60, arguments.text("title"), null)
                 }
             },

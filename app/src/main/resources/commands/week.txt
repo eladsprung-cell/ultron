@@ -2405,3 +2405,22 @@ he הסוללה [שלי] (נגמרת|עומדת להיגמר|כמעט נגמרה
 ->
 en i (have|need) to (wake|get) up early [tomorrow]
 he אני (צריך|צריכה|חייב|חייבת) לקום מוקדם [מחר]
+
+[air_quality]
+-> what=uv
+en (whats|what is|how high is|how strong is) the (uv|uv index|uv level|suns radiation) [today|now|outside]
+en (uv index|uv level) [today|now]
+en do i need [to put on|to wear] sunscreen [today|now]
+he (מה|כמה|מה רמת|מה מדד) (הקרינה|קרינה|הקרינה בחוץ|ה uv|uv) [היום|עכשיו|בחוץ]
+he (צריך|צריכה|אני צריך|אני צריכה|כדאי) [לשים] קרם הגנה [היום|עכשיו]
+->
+en (hows|how is|whats|what is) the air [quality] [today|now|outside]
+en air quality [today|now]
+en is the air (clean|good|bad|polluted|dirty) [today|now|outside]
+en is there [a lot of|much|any] (dust|haze|pollution|smog) [in the air] [today|now|outside]
+en (hows|how is|whats|what is) the air quality in {city:text}
+he (מה|איך) (איכות האוויר|מצב האוויר|האוויר בחוץ|זיהום האוויר) [היום|עכשיו|בחוץ]
+he איכות [ה]אוויר [היום|עכשיו]
+he (מה|איך) איכות האוויר ב{city:text}
+he (יש|האם יש) [הרבה] (אבק|אובך|זיהום אוויר|זיהום) [באוויר|בחוץ] [היום|עכשיו]
+he (האוויר נקי|האוויר מזוהם) [היום|עכשיו|בחוץ]

@@ -216,6 +216,7 @@ class CommandEngine @Inject constructor() {
     private fun one(text: String, now: LocalDateTime): Found? {
         (taught(text) ?: abilities(text))?.let { return Found(it, splittable = false) }
         DayInside.statement(text, now) { said -> match(DayInside.order(said, now), now, emptySet())?.call }?.let { return Found(it.also { call -> call.said = text }, splittable = false) }
+        Stated.read(text) { said -> match(DayInside.order(said, now), now, emptySet())?.call }?.let { return Found(it.also { call -> call.said = text }, splittable = false) }
         DayInside.order(text, now).takeIf { it != text }?.let { ordered -> match(ordered, now, emptySet())?.takeIf { it.call.id == "reminder_set" }?.let { return Found(it.call.also { call -> call.said = text }, splittable = false) } }
         if (finding && NEXT.matches(text.trim())) return Found(ActionCall("page_find_next", emptyMap()).also { it.said = text }, splittable = false)
         if (promises) app.ultron.assistant.core.routine.Promises.read(text, now)?.let { return Found(ActionCall("promise_remind", mapOf("said" to text)).also { it.said = text }, splittable = false) }

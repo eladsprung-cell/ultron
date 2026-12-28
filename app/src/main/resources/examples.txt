@@ -210,3 +210,4 @@ letter_next | מה האות אחרי ל | What letter comes after M
 mode_now | באיזה מצב אתה | What mode are you in
 mode_set | אני ממהר | I'm in a hurry
 auto_modes | תכבה את המצבים האוטומטיים | Turn off automatic modes
+air_quality | מה איכות האוויר | How is the air quality

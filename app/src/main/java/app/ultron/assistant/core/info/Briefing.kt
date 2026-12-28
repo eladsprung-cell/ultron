@@ -81,6 +81,27 @@ class InfoTexts @Inject constructor(
         return if (short && !found.old) text else LocalizedText("${text.hebrew}\n${note.hebrew}", "${text.english}\n${note.english}")
     }
 
+    /** The air or the sun's radiation now. Null when the place has no such number. */
+    fun air(place: Place, found: Fetched<Air>, uv: Boolean): LocalizedText? {
+        val inHe = place.name.takeIf { it.isNotEmpty() }?.let { " ב$it" }.orEmpty()
+        val inEn = place.name.takeIf { it.isNotEmpty() }?.let { " in $it" }.orEmpty()
+        val air = found.value
+        val text = if (uv) {
+            val index = air.uv?.let { Math.round(it).toInt() } ?: return null
+            val level = Weather.uvLevel(index)
+            LocalizedText("הקרינה$inHe ${level.hebrew} עכשיו: מדד $index.", "The UV index$inEn is $index now, which is ${level.english}.")
+        } else {
+            val level = Weather.airLevel(air.index)
+            val parts = listOf(Triple(air.fine, "חלקיקים עדינים", "fine particles"), Triple(air.coarse, "חלקיקים גסים", "coarse particles"), Triple(air.dust, "אבק מדברי", "desert dust")).mapNotNull { (value, he, en) -> value?.let { Triple(Math.round(it), he, en) } }
+            LocalizedText(
+                "איכות האוויר$inHe ${level.hebrew} עכשיו: מדד ${air.index}." + if (parts.isEmpty()) "" else " במיקרוגרם למטר מעוקב: ${parts.joinToString(", ") { "${it.second} ${it.first}" }}.",
+                "The air quality$inEn is ${level.english} now: index ${air.index}." + if (parts.isEmpty()) "" else " In micrograms per cubic meter: ${parts.joinToString(", ") { "${it.third} ${it.first}" }}.",
+            )
+        }
+        val note = sourceNote(Weather.AIR_SOURCE, found)
+        return LocalizedText("${text.hebrew}\n${note.hebrew}", "${text.english}\n${note.english}")
+    }
+
     fun event(event: CalendarEvent): LocalizedText {
         val title = event.title.ifBlank { null }
         val at = Say.time(event.start)
