@@ -27,6 +27,28 @@ internal object TimeRange {
         return if (minutes == 0) null else call.copy(arguments = call.arguments + ("minutes" to minutes.toDouble())).also { it.said = text }
     }
 
+    /** "A vacation from January 1 to January 5" is one event of five whole days. */
+    fun days(text: String, now: LocalDateTime, one: (String) -> ActionCall?): ActionCall? {
+        val said = text.trim().trimEnd('.', '!')
+        val hebrew = DAYS_HE.matchEntire(said); val (what, from, to, end) = (hebrew ?: DAYS_EN.matchEntire(said))?.destructured ?: return null
+        // "From 1 to 5 January", and "from January 1 to 5".
+        val alone = Regex("""\d{1,2}(?:st|nd|rd|th)?"""); val month = Regex("""\p{L}{3,}""")
+        val start = if (alone.matches(from) && month.containsMatchIn(to)) to.replace(alone, from) else from
+        val stop = if (alone.matches(to) && month.containsMatchIn(from)) from.replace(alone, to) else to
+        fun day(words: String) = (if (hebrew != null) saidTime("ב$words", now) ?: saidTime(words, now) else saidTime("on $words", now) ?: saidTime(words, now))?.takeIf { it.onlyDay }?.time?.toLocalDate()
+        val first = day(start) ?: return null; var last = day(stop) ?: return null
+        // "From Sunday to Tuesday" is the Tuesday after that Sunday.
+        if (last < first) last = if (stop.any(Char::isDigit)) last.plusYears(1) else last.plusWeeks(1)
+        val count = ChronoUnit.DAYS.between(first, last) + 1
+        if (count !in 2..90) return null
+        fun event(where: String) = one((if (hebrew != null) "$what$where ב$start$end" else "$what$end$where on $start").trim())?.takeIf { it.id == "calendar_add" }
+        val call = event("") ?: event(if (hebrew != null) " ליומן" else " to my calendar") ?: return null
+        return call.copy(arguments = call.arguments + mapOf("time" to first.toString(), "minutes" to count * 1440.0)).also { it.said = text }
+    }
+
+    private val DAYS_EN = Regex("""(.+?) (?:from|between) (?:the )?((?:\S+ ){0,2}\S+?) (?:to|until|till|through|and) (?:the )?((?:\S+ ){0,2}?\S+?)( (?:to|in|on) (?:my|the) calendar)?""", RegexOption.IGNORE_CASE)
+    private val DAYS_HE = Regex("""(.+) (?:מ|בין )ה?-?((?:\S+ ){0,2}\S+?) (?:ועד|עד|ל)-? ?ה?-?((?:\S+ ){0,2}?\S+?)( (?:ביומן|ליומן))?""")
+
     /** Minutes since midnight. */
     private fun number(hour: String, now: LocalDateTime): Int? {
         val day = now.truncatedTo(ChronoUnit.DAYS)

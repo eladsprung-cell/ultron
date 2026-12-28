@@ -233,6 +233,7 @@ class CommandEngine @Inject constructor() {
                 ?.let { return Found(it.call.also { call -> call.said = text }, splittable = false) }
             return Found(memory, splittable = false)
         }
+        TimeRange.days(text, now) { said -> match(said, now, emptySet())?.call }?.let { return Found(it, splittable = false) }
         TimeRange.parse(text, now) { said -> match(said, now, emptySet())?.call }?.let { return Found(it, splittable = false) }
         Asking.read(text)?.let { return Found(it.also { call -> call.said = text }, splittable = false) }
         Pairs.question(text)?.let { return Found(it, splittable = true) }

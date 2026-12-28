@@ -2290,5 +2290,38 @@ he (תשים|תשימי|שים|שימי) [לי] חדשות
 ->
 he (יורד|ירד|יהיה|צפוי|אמור לרדת) גשם [היום|עכשיו|בחוץ]
 en (is it|will it) (rain|raining|going to rain) [today|now|outside]
--> day=מחר
-he (יורד|ירד|יהיה|צפוי|אמור לרדת) גשם מחר
+
+[sun_alarm]
+-> event=sunrise
+en (wake me|wake me up|wake us|set an alarm|alarm) (at|for) [the] (sunrise|sun rise)
+en (wake me|wake me up|set an alarm) {seconds:duration} before [the] (sunrise|sun rise)
+en (wake me|wake me up) when the sun (rises|comes up)
+he (תעיר|תעירי) אותי ב(זריחה|זריחת השמש)
+he (תעיר|תעירי) אותי {seconds:duration} לפני הזריחה
+he (תעיר|תעירי) אותי כשהשמש זורחת
+he (תשים|תשימי|שים|שימי) [לי] שעון [מעורר] לזריחה
+en remind me at [the] sunrise to {text:text}
+he (תזכיר|תזכירי) לי בזריחה {text:text}
+-> event=sunset
+en (set an alarm|alarm) (at|for) [the] (sunset|sun set)
+en remind me at [the] sunset to {text:text}
+en remind me {seconds:duration} before [the] sunset to {text:text}
+he (תזכיר|תזכירי) לי בשקיעה {text:text}
+he (תזכיר|תזכירי) לי {seconds:duration} לפני השקיעה {text:text}
+he (תשים|תשימי|שים|שימי) [לי] שעון [מעורר] לשקיעה
+
+[stopwatch_status]
+he כמה זמן (עבר|רץ) (בסטופר|בשעון העצר)
+en (how much time|how long) (is|has passed) on the stopwatch
+
+[time_shift]
+-> kind=alarm
+en (wake me|wake me up) {seconds:duration} later tomorrow
+en tomorrow (wake me|wake me up) {seconds:duration} later
+he (תעיר|תעירי) אותי מחר {seconds:duration} (יותר מאוחר|מאוחר יותר)
+he מחר (תעיר|תעירי) אותי {seconds:duration} (יותר מאוחר|מאוחר יותר)
+-> kind=alarm, earlier=true
+en (wake me|wake me up) {seconds:duration} earlier tomorrow
+en tomorrow (wake me|wake me up) {seconds:duration} earlier
+he (תעיר|תעירי) אותי מחר {seconds:duration} (יותר מוקדם|מוקדם יותר)
+he מחר (תעיר|תעירי) אותי {seconds:duration} (יותר מוקדם|מוקדם יותר)

@@ -181,6 +181,7 @@ chat_find | תמצא את השיחה על הטיול | Find the chat about the t
 alarm_cancel | תבטל את השעון המעורר של 7:30 | Cancel the 7:30 alarm
 call_whatsapp | תתקשר לדני בוואטסאפ | Call Dani on WhatsApp
 alarm_skip | תדלג על השעון המעורר של מחר | Skip tomorrow's alarm
+sun_alarm | תעיר אותי בזריחה | Wake me at sunrise
 call_back | תתקשר חזרה | Call back
 whatsapp_chat | תפתח את הצ'אט עם דני בוואטסאפ | Open the WhatsApp chat with Dani
 reminder_list | אילו תזכורות יש לי | What are my reminders

@@ -72,11 +72,31 @@ class InfoTest {
             "daily":{"time":["2026-12-23","2026-12-24"],"weather_code":[61,0],"temperature_2m_max":[17.4,19.0],"temperature_2m_min":[10.5,9.6],"precipitation_probability_max":[$rain,5]}}"""
     }
 
+    @Test fun `the question for an event of several days names the last day too`() = runTest {
+        val open = ActionRegistry(CalendarActions(calendar, scheduler, texts).actions.toSet(), FakeDevice(granted = true))
+        val values = mapOf("title" to "Vacation", "time" to "2027-01-01", "minutes" to 7200.0)
+        val asked = (open.run("calendar_add", values) as ActionResult.ConfirmationRequired).pending.question.english
+        val told = (open.run("calendar_add", values, byUser = true) as ActionResult.Done).message!!.english
+        for (words in listOf(asked, told)) { assertTrue(words, Regex("""January.* until .*January""").containsMatchIn(words)); assertTrue(words, "00:00" !in words && "5" in words) }
+    }
+
+    @Test fun `an alarm at the next sunrise, and a reminder before the sunset`() = runTest {
+        val near = InfoTexts(Weather(cache), News(cache, settings), { Place("Haifa", 32.8, 35.0) }, calendar, scheduler, settings, FakeDevice(granted = true), clock)
+        val dates = app.ultron.assistant.core.action.ActionRegistry(app.ultron.assistant.actions.DateActions(clock, near, scheduler).actions.toSet(), FakeDevice(granted = true))
+        assertTrue(dates.run("sun_alarm", mapOf("event" to "sunrise")) is ActionResult.Done)
+        assertTrue(dates.run("sun_alarm", mapOf("event" to "sunset", "seconds" to 1800.0, "text" to "close")) is ActionResult.Done)
+        val saved = scheduler.allNow().filter { it.label == "close" || it.kind == app.ultron.assistant.core.schedule.Kind.ALARM }
+        assertEquals(2, saved.size)
+        assertTrue(saved.first { it.label.isEmpty() }.time.hour in 3..9)
+        assertTrue(saved.first { it.label == "close" }.time.hour in 14..19)
+        assertTrue(saved.all { it.time > scheduler.localNow() })
+    }
+
     @Test fun `what time it is there when it is eight here`() = runTest {
         val before = java.util.TimeZone.getDefault()
         try {
             java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Asia/Jerusalem"))
-            val dates = app.ultron.assistant.core.action.ActionRegistry(app.ultron.assistant.actions.DateActions(clock, texts).actions.toSet(), device)
+            val dates = app.ultron.assistant.core.action.ActionRegistry(app.ultron.assistant.actions.DateActions(clock, texts, scheduler).actions.toSet(), device)
             suspend fun there(city: String, time: String) = (dates.run("world_time", mapOf("city" to city, "time" to time)) as app.ultron.assistant.core.action.ActionResult.Done).message!!.english
             assertTrue(there("london", "2026-12-28T08:00").let { it.startsWith("When it is") && Regex("""\b0?6:00""").containsMatchIn(it) })
             assertTrue(there("new york", "2026-12-28T05:00").let { "the day before" in it && "22:00" in it })
