@@ -21,7 +21,7 @@ internal object EventWords {
     /** "A meeting with Dan" is called "Meeting with Dan", and not only "with Dan". */
     private fun named(found: Grammar.Match, said: String): Grammar.Match {
         val title = found.call.takeIf { it.id == "calendar_add" }?.arguments?.get("title") as? String ?: return found
-        if (!title.startsWith("with ", ignoreCase = true) && !title.startsWith("עם ")) return found
+        if (listOf("with ", "about ", "עם ", "על ", "לגבי ", "בנושא ").none { title.startsWith(it, ignoreCase = true) }) return found
         val kind = MEETING.find(said.substringBefore(title))?.value?.replaceFirstChar { it.uppercase() } ?: return found
         return found.with(found.call.copy(arguments = found.call.arguments + ("title" to "$kind $title")).also { it.said = found.call.said })
     }

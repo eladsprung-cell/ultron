@@ -129,6 +129,17 @@ class HubTest {
         assertTrue(found.getValue("lock.code").features.isEmpty())
     }
 
+    @Test fun `the temperature of a room is asked from its sensor`() = runTest {
+        home()
+        net.answers = listOf(net.answers[0].dropLast(1) + """,{"entity_id":"sensor.t1","state":"23.5","attributes":{"friendly_name":"טמפרטורה","device_class":"temperature","unit_of_measurement":"°C"}},
+            {"entity_id":"sensor.t2","state":"19","attributes":{"friendly_name":"Kitchen temperature","device_class":"temperature","unit_of_measurement":"°C"}}]""", net.answers[1], net.answers[2],
+            net.answers[3].dropLast(1) + """,{"entity_id":"sensor.t1","area_id":"s"}]""", net.answers[4])
+        val hub = hub()
+        assertEquals(listOf("sensor.t1"), hub.find("טמפרטורה סלון", null).devices.map { it.address })
+        assertEquals(listOf("sensor.t2"), hub.find("kitchen temperature", null).devices.map { it.address })
+        assertEquals("a room without a sensor", emptyList<String>(), hub.find("טמפרטורה מקלחת", null).devices.map { it.address })
+    }
+
     @Test fun `lights in a room are found in both languages and all of them are switched`() = runTest {
         home()
         val hub = hub()
@@ -255,14 +266,13 @@ class HubTest {
 
     @Test fun `an app name that does not exist can be a blind`() {
         val engine = CommandEngine()
-        for ((said, id) in listOf("תפתח את התריס בסלון" to "home_open", "open the blinds" to "home_open")) {
+        for ((said, id) in listOf("תפתח את השער" to "home_open", "open the gate" to "home_open")) {
             val first = engine.parse(said).single()
             assertEquals("open_app", first.id)
             assertEquals(id, engine.other(first, setOf("open_app"))!!.id)
         }
         val two = engine.parse("תכבי את האור בסלון ותפתחי את התריס")
-        assertEquals(listOf("home_power", "open_app"), two.map { it.id })
-        assertEquals("home_open", engine.other(two[1], setOf("open_app"))!!.id)
+        assertEquals("a blind is known at once", listOf("home_power", "home_open"), two.map { it.id })
         assertEquals("flashlight_on", engine.parse("תדליק את הפנס").single().id)
         assertEquals("home_power", engine.parse("Turn off living room lights").single().id)
         assertEquals("home_scene", engine.parse("Movie mode").single().id)

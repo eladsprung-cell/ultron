@@ -74,3 +74,6 @@ en (turn on|put on) {app:name}
 en {app:name}
 he (תפעיל|תפעילי|הפעל|הפעילי|תראה לי|תראי לי|שים|שימי|תשים|תשימי) [לי] [את] {app:name}
 he {app:name}
+
+[music_search]
+en (play|listen to) {query:text}
