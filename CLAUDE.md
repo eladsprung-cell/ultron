@@ -60,7 +60,8 @@ Answers the user gave after Prompt 0:
 - Without internet: every phone command must work without Gemini. New everyday wordings go in `app/src/test/resources/offline_sentences.txt`, and `OfflineCommandsTest` runs the whole app offline. Loose wordings (`alone.txt`) count only when nobody can be asked. Only the small hearing file of the missing language is offered, never a chat model.
 - Profiles: memories, chats, language and voice are per person. Lists, routines, places and the smart home are shared. Kids Mode never uses the cloud AI (Google's age rule). Measurements: `docs/PROFILES.md`.
 - Stage 12: spec check in `docs/SPEC_CHECK.md`, developer verification in `docs/DEVELOPER_VERIFICATION.md` (limited distribution is recommended). Speed and battery are measured by the app itself (`Speed.kt`), shown in Send Feedback.
-- "Always on" needs the user to choose Ultron as the phone's assistant. Android lets no other ordinary app reopen the microphone from the background.
+- "Always on" without a notification works in two ways: Ultron is the phone's assistant, or his accessibility service is on (`Wake.quiet`). Android lets no other ordinary app reopen the microphone from the background. `android.yml` measures both in the emulator.
+- Encyclopedia without internet: `tools/encyclopedia` makes `wiki_he.gz` and `wiki_en.gz` (Wikipedia, 2023, CC BY-SA). `know_about` is only for when nobody can be asked, every answer names its source and year, and Kids Mode does not get it.
 - Ideas from similar projects, and their bugs checked here: `docs/SIMILAR_PROJECTS.md`. Follow-up talk: `FollowUps.kt`.
 - Everything that goes to Gemini passes `Secrets.hide`.
 - When Gemini is overloaded or a free limit is used up: one retry, then other free models, never paid ones. Google's docs are at `aistudio.google.com/docs` (moved from `ai.google.dev`).

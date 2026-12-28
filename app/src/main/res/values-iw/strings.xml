@@ -590,6 +590,7 @@
     <string name="offline_think_cloud">תמיד הענן</string>
     <string name="offline_think_phone">תמיד הטלפון. המילים לא יוצאות ממנו</string>
     <string name="offline_think_note">המודל בטלפון קטן. הוא מתאים לשיחה פשוטה, טועה לא מעט ולא מבצע פקודות. הוא חושב באנגלית, ולכן עברית מתורגמת בטלפון הלוך וחזור. הפקודות תמיד עובדות בלעדיו.</string>
+    <string name="offline_wiki">הסברים קצרים בלי אינטרנט: מתוך ויקיפדיה, מאת הכותבים שלה, נובמבר 2023, בקיצור. CC BY-SA 4.0\nhttps://creativecommons.org/licenses/by-sa/4.0</string>
     <string name="offline_credits">קרדיטים ורישיונות</string>
     <string name="chat_by_phone">בטלפון, ייתכנו טעויות</string>
     <string name="chat_by_cloud">Gemini</string>

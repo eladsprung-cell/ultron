@@ -156,6 +156,7 @@ fun OfflineScreen(onBack: () -> Unit, openTest: () -> Unit, viewModel: OfflineVi
         Panel {
             SectionTitle(R.string.offline_credits)
             OFFLINE_MODELS.filter { !it.old }.forEach { Hint("${it.credit}\n${it.source}") }
+            Hint(stringResource(R.string.offline_wiki))
             Hint("sherpa-onnx, k2-fsa. Apache 2.0\nLiteRT-LM, Google. Apache 2.0\naioswitcher, Tomer Figenblat. Apache 2.0")
         }
     }

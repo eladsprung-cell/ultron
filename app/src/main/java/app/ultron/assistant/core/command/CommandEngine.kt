@@ -110,7 +110,7 @@ class CommandEngine @Inject constructor() {
     /** "Play jazz and turn the volume up": the second half is no part of the song. Only what goes with music counts, because names of songs have an "and" too. */
     private fun musicAnd(text: String, now: LocalDateTime): List<ActionCall>? {
         if (!PLAYS.containsMatchIn(text)) return null
-        for (joint in JOINT.findAll(text)) {
+        for (joint in JOINT.findAll(text).take(JOINTS)) {
             val second = one(text.substring(joint.range.last + 1), now)?.call?.takeIf { call -> WITH_MUSIC.any { call.id.startsWith(it) } } ?: continue
             val said = text.substring(0, joint.range.first)
             val first = one(said, now)?.call ?: PLAY.matchEntire(said.trim())?.let { ActionCall("music_search", mapOf("query" to it.groupValues[1])).also { call -> call.said = said } } ?: continue
@@ -235,7 +235,7 @@ class CommandEngine @Inject constructor() {
         }
 
     private fun split(text: String, now: LocalDateTime): List<ActionCall>? {
-        for (joint in JOINT.findAll(text)) {
+        for (joint in JOINT.findAll(text).take(JOINTS)) {
             // "Go ahead and call Mom" is one command with a polite beginning.
             if (withoutPoliteness(text.substring(0, joint.range.last + 1) + "x") == "x") continue
             val first = one(text.substring(0, joint.range.first), now) ?: continue
@@ -272,6 +272,8 @@ class CommandEngine @Inject constructor() {
         val FILES = listOf("phone", "sound", "time", "lists", "messages", "control", "saved", "helper", "teach", "transit", "games", "wonder", "info", "home", "offline", "routines", "handy", "ownapps", "friends", "know", "week")
 
         /** Between two commands: "and", "then", a comma, or a Hebrew ו at the start of a word. */
+        /** The first of several commands ends early. Trying every "and" of a long text is slow, and finds nothing. */
+        const val JOINTS = 12
         val JOINT = Regex("""\s*(?:,|;|\.)\s+(?:and |then |and then |ואז |אחר כך )?|\s+(?:and then|and|then|ואז|ואחר כך)\s+|\s+ו(?=[א-ת]{3}|מה |מי )""", RegexOption.IGNORE_CASE)
 
         /** "7*8". A minus or a slash alone is also a phone number or a date. */

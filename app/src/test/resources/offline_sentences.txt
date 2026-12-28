@@ -438,3 +438,12 @@ music_restart: תחזור על השיר | repeat this song | play it again
 music_seek: קדימה 30 שניות | אחורה 10 שניות
 hebrew_date: מה היום העברי
 battery_status: הטלפון טעון
+music_previous: תעביר לשיר הקודם
+music_pause: תעצור רגע
+volume_up: i cant hear it
+list_read: תקרא את רשימת טיול
+say_again: לא שמעתי
+calendar_read: כמה פגישות יש לי היום | how many meetings do i have tomorrow
+pick_one: תבחר בשבילי פיצה או המבורגר | pick for me pizza or sushi
+who_are_you: מה שמך
+know_about: מה זה כבידה | what is gravity

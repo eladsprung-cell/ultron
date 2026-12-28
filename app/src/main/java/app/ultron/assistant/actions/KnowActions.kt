@@ -38,6 +38,17 @@ class KnowActions @Inject constructor(private val now: Now, private val treats: 
 
     override val actions: List<UltronAction> = listOf(
         action(
+            "know_about", "מה זה ומי זה", "Explains in two sentences what or who something is, from a small encyclopedia on the phone. Only when nobody else can be asked",
+            text("topic", "נושא", "A thing, a person or a place"),
+        ) {
+            val found = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { app.ultron.assistant.core.know.Encyclopedia.find(it.text("topic")) }
+                ?: return@action ActionResult.NotUnderstood(LocalizedText("בלי אינטרנט אני לא יודע מה זה ${it.text("topic")}.", "Without internet I do not know about ${it.text("topic")}."))
+            // Texts of 2023 can be old by now, for example about who is in office.
+            val hebrew = found.text.any { letter -> letter in 'א'..'ת' }
+            val other = found.other?.let { name -> if (hebrew) " יש גם $name." else " There is also $name." }.orEmpty()
+            (found.text + other + if (hebrew) " (ויקיפדיה, 2023)" else " (Wikipedia, 2023)").let { text -> done(text, text) }
+        },
+        action(
             "country_compare", "השוואה בין שתי מדינות", "Says which of two countries is larger and which has more people, without internet",
             text("first", "מדינה ראשונה", "The first country"), text("second", "מדינה שנייה", "The second country"),
         ) {

@@ -242,9 +242,9 @@ class AppScreensTest {
 
     private fun chat(prefix: String) {
         val (question, answer) = if (prefix == "he") {
-            "מה זה YouTube?" to "אתר סרטונים של Google. אפשר לצפות בו בחינם."
+            "למה YouTube בחינם?" to "כי הוא מתפרנס מפרסומות. אפשר לשלם כדי לצפות בלי."
         } else {
-            "What is YouTube?" to "A video site by Google. Watching is free."
+            "Why is YouTube free?" to "It earns money from ads. You can pay to watch without them."
         }
         fakeBrain.script = { emit(BrainEvent.Text(answer)) }
         compose.onNode(hasSetTextAction()).performTextInput(question)
@@ -661,7 +661,9 @@ class AppScreensTest {
 
     @Test fun `every phrase has a real action, and every action has phrases`() {
         val memory = setOf("memory_forget")
-        assertEquals(commands.phrases.map { it.action }.toSet(), registry.definitions.map { it.id }.toSet() - memory)
+        // Only for when nobody can be asked.
+        assertEquals(true, commands.loosePhrases.any { it.action == "know_about" })
+        assertEquals(commands.phrases.map { it.action }.toSet() + "know_about", registry.definitions.map { it.id }.toSet() - memory)
     }
 
     @Test fun `every value in the phrase files is one the action accepts`() {

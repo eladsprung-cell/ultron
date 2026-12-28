@@ -288,9 +288,15 @@ class OfflineCommandsTest {
         assertTrue(torch())
     }
 
+    @Test fun `what and who are answered from the encyclopedia on the phone`() {
+        fakeBrain.script = { throw app.ultron.assistant.core.brain.BrainException(app.ultron.assistant.core.brain.BrainError.OFFLINE) }
+        assertTrue("relativity" in type("Who was Einstein"))
+        assertTrue("מסה" in type("מה זה כבידה"))
+    }
+
     @Test fun `a real question says that there is no internet`() {
         fakeBrain.script = { throw app.ultron.assistant.core.brain.BrainException(app.ultron.assistant.core.brain.BrainError.OFFLINE) }
-        for (question in listOf("Who was Einstein", "Rome", "למה השמיים כחולים")) {
+        for (question in listOf("Rome", "למה השמיים כחולים", "who is winning the game right now")) {
             val reply = type(question)
             assertTrue(reply, "internet" in reply || "אינטרנט" in reply)
         }

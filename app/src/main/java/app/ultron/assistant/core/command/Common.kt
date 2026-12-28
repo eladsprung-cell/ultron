@@ -65,6 +65,8 @@ internal object Common {
         Rule("""(.*)(?:כל יום|כל הימים)(.*?),? (?:חוץ|מלבד|פרט) (?:מ|ל)?(?:יום |ב|ל)?שבת(.*)""", "$1בימים ראשון עד שישי$2$3", setOf("alarm_set", "reminder_set"), setOf("alarm_set", "reminder_set")),
         Rule("""(.*)(?:כל יום|כל הימים)(.*?),? (?:חוץ|מלבד|פרט) (?:מ|ל)?(?:סוף ה?שבוע|סופ["״]?ש|שישי ו?שבת|יום שישי ו?שבת)(.*)""", "$1בימים ראשון עד חמישי$2$3", setOf("alarm_set", "reminder_set"), setOf("alarm_set", "reminder_set")),
         Rule("""(.*)every ?day(.*?),? (?:except|but|but not|besides)(?: for)?(?: on)? saturdays?(.*)""", "$1sunday to friday$2$3", setOf("alarm_set", "reminder_set"), setOf("alarm_set", "reminder_set")),
+        Rule("""(?:תבחר|תבחרי|בחר|בחרי|תחליט|תחליטי) (?:בשבילי|במקומי|לי):? (.+ או .+)""", "תבחר בין $1", setOf("pick_one")),
+        Rule("""(?:pick|choose|decide) for me:? (.+ or .+)""", "pick between $1", setOf("pick_one")),
         // "In ten" is ten minutes, and never ten o'clock.
         Rule("""remind me in ($MINUTES_EN)((?: (?:to|that|about) .+)?)""", "remind me in $1 minutes$2", setOf("reminder_set"), setOf("reminder_set")),
         Rule("""wake me (?:up )?in ($MINUTES_EN)""", "wake me up in $1 minutes", setOf("alarm_set"), setOf("alarm_set")),

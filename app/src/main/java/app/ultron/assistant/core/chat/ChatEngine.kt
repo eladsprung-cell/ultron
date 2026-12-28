@@ -392,7 +392,9 @@ class ChatEngine @Inject constructor(
         if (topic?.let { it.id == "message_send" && it.arguments["message"] == null } == true) topic = null
         val clear = pointed?.takeIf { it.isNotEmpty() } ?: commands.think { parse(FollowUps.withName(text, liveTopic())).ifEmpty { GoesOn.after(text, liveTopic()).orEmpty() } }
         // Gemini understands almost any wording. When it cannot be asked, the phone takes its best guess.
-        val guess = if (clear.isEmpty() && pointed == null && !Curses.isInsult(text) && !canAsk()) commands.think { guess(text) } else null
+        val guess = if (clear.isEmpty() && pointed == null && !Curses.isInsult(text) && !canAsk()) commands.think { guess(text) }
+            // The small model on the phone invents facts. The encyclopedia does not.
+            else if (clear.isEmpty() && pointed == null && !actions.kids && !(brain.cloudReady && actions.isOnline())) commands.think { guess(text) }?.takeIf { it.call.id == "know_about" } else null
         val calls = guess?.let { listOf(it.call) } ?: clear
         // Something the user asked to remember may be a password. Do not keep it in the history.
         val saved = if (calls.any { it.id == "memory_remember" } && MemoryRepository.looksSecret(text)) HIDDEN else text
