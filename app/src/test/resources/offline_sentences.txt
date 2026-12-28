@@ -456,3 +456,13 @@ calendar_read: כמה פגישות יש לי היום | how many meetings do i h
 pick_one: תבחר בשבילי פיצה או המבורגר | pick for me pizza or sushi
 who_are_you: מה שמך
 know_about: מה זה כבידה | what is gravity
+timer_add: תוריד דקה מהטיימר | take 2 minutes off the timer | shorten the timer by a minute
+unit_convert: how much is 5 miles | כמה זה 5 מייל | what is 6 feet | מה הגובה של 180 סנטימטר ברגל
+calculate: תחלק 100 ב 7
+alarm_snooze: עוד דקה | one more minute
+call_contact: get me mom | אני רוצה לדבר עם דני | תחייג אמא
+list_check: יש לי כבר חלב | we already have milk
+number_write: binary of 10
+general_fact: how many is a dozen | כמה זה תריסר
+season_left: כמה שבועות עד הקיץ
+small_talk: תעשה שקט | איפה אתה

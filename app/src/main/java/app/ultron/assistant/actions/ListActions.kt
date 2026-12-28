@@ -44,13 +44,15 @@ class ListActions @Inject constructor(private val lists: Lists, @param:Applicati
 
     private suspend fun existingItem(arguments: Arguments) = existing(arguments) { found, title ->
         val wanted = arguments.text("item")
-        val match = lists.findItem(found, wanted)
+        val match = lists.findItem(found, wanted) ?: lists.itemsOf(found).filter { !it.done }.maxByOrNull { it.id }.takeIf { LAST.matches(wanted) }
         if (match == null) rejected("$wanted לא נמצא ברשימת ${title.hebrew}.", "$wanted is not on the ${title.english} list.")
         else Preparation.Ready(
             mapOf("id" to match.id, "item" to match.text),
             LocalizedText("למחוק את \"${match.text}\" מרשימת ${title.hebrew}?", "Remove \"${match.text}\" from the ${title.english} list?"),
         )
     }
+
+    private val LAST = Regex("(?:the )?last (?:one|item|thing)|(?:ה?פריט |ה?דבר )?האחרון", RegexOption.IGNORE_CASE)
 
     private fun Arguments.id() = (values.getValue("id") as Number).toLong()
 

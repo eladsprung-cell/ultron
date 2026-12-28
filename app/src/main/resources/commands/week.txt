@@ -2015,3 +2015,38 @@ he מה (שמך|השם שלך)
 [calendar_read]
 he כמה (פגישות|אירועים) יש לי {day:when}
 en how many (meetings|events|appointments) do i have {day:when}
+
+[timer_add]
+-> less=true
+he (תוריד|תורידי|הורד|הורידי|תקצר|תקצרי|תפחית) {seconds:duration} מהטיימר
+he (תקצר|תקצרי|קצר|קצרי) את הטיימר ב{seconds:duration}
+en (take|remove|subtract|knock) {seconds:duration} (off|from|off of) (the|my) timer
+en shorten (the|my) timer by {seconds:duration}
+
+[alarm_snooze]
+-> seconds=60
+he [תן לי|תני לי|רק] עוד דקה
+en (one|a|1) more minute
+
+[season_left]
+-> what=summer
+he כמה שבועות [נשאר|נשארו|יש] עד הקיץ
+
+[small_talk]
+-> what=home
+he איפה (אתה|את) [נמצא|נמצאת]
+-> what=here
+en (hello|hey|hi) are you (there|here)
+
+[maps_search]
+->
+he (איזה|אילו) {place:text} יש (באזור|בסביבה|לידי|באיזור)
+he {place:text} (באזור|בסביבה|לידי|באיזור|הכי קרובה|הכי קרוב|הקרוב אליי|הקרובה אליי)
+
+[travel_time]
+-> place=עבודה
+he כמה זמן (לעבודה|עד העבודה|לוקח לעבודה)
+-> place=הביתה
+he כמה זמן (הביתה|עד הבית|לוקח הביתה)
+-> place=home
+en how long (home|to get home|until im home|till i get home)

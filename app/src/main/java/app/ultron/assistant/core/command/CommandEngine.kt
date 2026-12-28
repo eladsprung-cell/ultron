@@ -249,7 +249,7 @@ class CommandEngine @Inject constructor() {
         // "Tell Mom I am late" is a message. "Tell me a joke" is not.
         if (found.call.id == "message_send" && (found.call.arguments["contact"] as? String)?.lowercase() in NOBODY) return matched(text, now, skip + "message_send")
         // "Turn the volume down and play jazz": this is no color. "Light blue" is.
-        if (found.call.id == "home_color" && found.call.arguments["color"].toString().let { color -> color.count { it == ' ' } > 1 || color.any(Char::isDigit) }) return matched(text, now, skip + "home_color")
+        if (found.call.id == "home_color" && found.call.arguments["color"].toString().let { color -> color.count { it == ' ' } > 1 || color.any(Char::isDigit) || color.lowercase() in setOf("up", "down", "on", "off", "over", "back") }) return matched(text, now, skip + "home_color")
         return WakeHours.fix(EventWords.fix(withWords(Tidy.fix(HomeWords.fix(That.fix(found, text)), text)), text, now), text, now)
     }
 
@@ -274,7 +274,7 @@ class CommandEngine @Inject constructor() {
     private fun matched(text: String, now: LocalDateTime, skip: Set<String>): Grammar.Match? {
         val usual = forMe(text, now, skip) ?: matchedAsSaid(text, now, skip)
         if (usual == null || CLOCKS.none { usual.call.id.startsWith(it) } || usual.call.id == "timer_start" && NO_NAME.containsMatchIn(usual.call.arguments["name"]?.toString().orEmpty()) || usual.call.id == "alarm_cancel" && MORNING.containsMatchIn(text)) Plainer.clock(withoutPoliteness(text))?.let { matchedAsSaid(it, now, skip) }?.takeIf { it.call.id in FROM_CLOCK }?.let { return it }
-        Common.of(text, withoutPoliteness(text), usual?.call?.id)?.let { (plain, ids) -> matchedAsSaid(plain, now, skip)?.takeIf { ids.isEmpty() || it.call.id in ids }?.let { return EventWords.fix(it, plain, now) } }
+        Common.of(text, withoutPoliteness(text), usual?.call?.id)?.let { (plain, ids) -> (Sums.parse(plain)?.let { Grammar.Match(it, 0, splittable = false, textWords = 0) } ?: matchedAsSaid(plain, now, skip))?.takeIf { ids.isEmpty() || it.call.id in ids }?.let { return EventWords.fix(it, plain, now) } }
         // "תדליק שעון מעורר" is no lamp of the smart home.
         val clock = usual != null && usual.call.id.startsWith("home_") && Plainer.isClock(usual.call.arguments["device"]?.toString().orEmpty())
         if (usual != null && !clock) return usual

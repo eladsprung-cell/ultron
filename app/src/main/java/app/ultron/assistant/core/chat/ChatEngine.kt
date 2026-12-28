@@ -164,6 +164,20 @@ class ChatEngine @Inject constructor(
     /** "Spell the name": the person of the last command. */
     val lastName get() = liveTopic()?.arguments?.get("contact") as? String
 
+    /** The learned wording that was just used, in case it was wrong. */
+    private var usedLearned: Pair<String, Long>? = null
+
+    private suspend fun learned(text: String): ActionCall? {
+        val now = settings.current()
+        if (!now.learnWords || now.learned.isEmpty() || actions.kids) return null
+        return Learned.find(Learned.read(now.learned), text)?.takeIf { actions.find(it.id)?.needsConfirmation == false }
+    }
+
+    private suspend fun learn(text: String, call: ActionCall) {
+        if (!settings.current().learnWords || actions.kids || !Learned.mayLearn(text, call, actions.find(call.id)?.needsConfirmation != false)) return
+        settings.update { it.copy(learned = Learned.write(Learned.add(Learned.read(it.learned), text, call))) }
+    }
+
     private var calmUntil = 0L
     /** The last spoken sentence was a whisper. */
     @Volatile private var whispered = false
@@ -473,10 +487,15 @@ class ChatEngine @Inject constructor(
         if (aboutEvent(text, speak, spoken)) return
         happenings?.heard(text)
         lastText = text
+        // "That is not what I meant", right after a learned wording: it is forgotten, and the next time Gemini is asked again.
+        val wrong = usedLearned?.takeIf { (_, at) -> System.nanoTime() - at < WRONG_NANOS && Learned.isWrong(text) }?.first
+        usedLearned = null
+        if (wrong != null) settings.update { it.copy(learned = Learned.write(Learned.forget(Learned.read(it.learned), wrong))) }
         val pointed = FollowUps.read(text, liveTopic()) ?: GoesOn.first(text, liveTopic())
         // The question "what should I write?" gets one answer only.
         if (topic?.let { it.id == "message_send" && it.arguments["message"] == null } == true) topic = null
         val clear = app.ultron.assistant.core.calls.CallWords.read(text)?.takeIf { callPhone?.active() == true && settings.current().callControls }?.also { it.said = text }?.let(::listOf) ?: pointed?.takeIf { it.isNotEmpty() } ?: commands.think { parse(FollowUps.withName(text, liveTopic())).ifEmpty { GoesOn.after(text, liveTopic()).orEmpty() } }
+            .ifEmpty { if (pointed == null) listOfNotNull(learned(text)?.also { usedLearned = text to System.nanoTime() }) else emptyList() }
         // Gemini understands almost any wording. When it cannot be asked, the phone takes its best guess.
         var guess = if (clear.isEmpty() && pointed == null && !Curses.isInsult(text) && !canAsk()) commands.think { guess(text) }
             // The small model on the phone invents facts. The encyclopedia does not.
@@ -493,6 +512,7 @@ class ChatEngine @Inject constructor(
         }
         val message = chats.add(conversation, fromUser = true, text = saved, localOnly = calls.isNotEmpty() || pointed != null || !actions.kids && Curses.isInsult(text))
         val ready = when {
+            wrong != null -> Forgotten.inLanguage(languageOf(text))
             // "Curse me", with strong language on.
             mood.strong && calls.singleOrNull()?.let { it.id == "fun_pick" && it.arguments["what"] == "tease" } == true -> persona.curse(languageOf(text))
             calls.isNotEmpty() || actions.kids -> null
@@ -755,11 +775,12 @@ class ChatEngine @Inject constructor(
         var error: BrainError? = null
         var rescued: String? = null
         var acted = false
+        val did = mutableListOf<ActionCall?>()
         var onPhone: Boolean? = null
         val began = System.nanoTime() / 1_000_000
         mutableState.update { it.copy(thinking = true, answer = null) }
         try {
-            brain.reply(request(conversation, mood)) { id, arguments -> acted = true; act(conversation, id, arguments, language, spoken) }
+            brain.reply(request(conversation, mood)) { id, arguments -> acted = true; act(conversation, id, arguments, language, spoken).also { report -> did += ActionCall(id, arguments).takeIf { report.startsWith("Done.") } } }
                 .collect { event ->
                     when (event) {
                         is BrainEvent.Answering -> { onPhone = event.onPhone; mind?.answering(event.onPhone) }
@@ -772,6 +793,8 @@ class ChatEngine @Inject constructor(
                     }
                 }
             if (spoken) sentences.finish()?.let { say(fit(it)) }
+            // "The big one", after a question of Gemini, means nothing without the question.
+            if (chats.messagesNow(conversation).dropLastWhile { it.fromUser }.lastOrNull()?.text?.trimEnd()?.endsWith('?') != true) did.singleOrNull()?.let { learn(text, it) }
         } catch (e: BrainException) {
             // "Add milk" needs no AI. When the free limit is used up, the phone does what it understands.
             if (e.error in PASSING && !acted && answer.isEmpty() && !actions.kids) rescued = byPhone(text, language, spoken)
@@ -895,6 +918,7 @@ class ChatEngine @Inject constructor(
         private const val GAME_SECONDS = 15
         private const val GAME_ROUNDS = 6
         private val NoAnswer = LocalizedText("לא שמעתי תשובה, אז הפסקתי להקשיב. המשחק ממשיך: אומרים \"היי אולטרון\" ואז את התשובה, או לוחצים על המיקרופון.", "I heard no answer, so I stopped listening. The game goes on: say \"Hey Ultron\" and then the answer, or tap the microphone.")
+        private const val WRONG_NANOS = 90_000_000_000L
         private const val TOPIC_NANOS = 5 * 60_000_000_000L
         private const val CALM_NANOS = 15 * 60_000_000_000L
         /** After these, the microphone disturbs nothing. After a call, music or another app it could. */
@@ -902,6 +926,7 @@ class ChatEngine @Inject constructor(
         val PASSING = setOf(BrainError.LIMIT, BrainError.SERVER, BrainError.OFFLINE)
         val NothingToCancel = LocalizedText("אין משהו אחרון שאני יכול לבטל.", "There is nothing recent that I can take back.")
         val OnlyCommands = LocalizedText("במצב ילדים אני עוזר עם טיימר, פנס, שעה, מזג אוויר ועוד קצת.", "In Kids Mode I help with timers, the flashlight, the time, the weather and a few more things.")
+        val Forgotten = LocalizedText("הבנתי, טעיתי. שכחתי את זה, ובפעם הבאה אחשוב מחדש.", "I see, I got that wrong. I forgot it, and next time I will think again.")
         val Cancelled = LocalizedText("בסדר, לא עשיתי כלום.", "All right, I did nothing.")
     }
 }

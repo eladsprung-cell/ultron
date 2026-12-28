@@ -279,6 +279,9 @@ he כמה רגליים יש (לחרק|לחרקים|לנמלה|לנמלים)
 -> what=rainbow
 en (what are the colors of the rainbow|what colors are in the rainbow|what are the colours of the rainbow)
 he (מה הם צבעי הקשת|מה צבעי הקשת|אילו צבעים יש בקשת|מה הצבעים של הקשת)
+-> what=dozen
+en (how many|how much|what) is [in] a dozen
+he (כמה|מה) זה תריסר
 -> what=pi
 he (מה זה פאי|כמה זה פאי|מה הערך של פאי)
 en (whats|what is) [the value of] pi

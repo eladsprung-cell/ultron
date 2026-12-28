@@ -836,6 +836,11 @@
     <string name="privacy_helper">• Off until you turn it on. It reads the screen only in memory, and saves nothing but an offer you accept.\n• It keeps numbers for you: screens read, offers, and in which apps an offer was ignored. No text.\n• Gemini gets text only when you tap a reply, a summary or an explanation, or in chat apps where you allowed automatic use.</string>
     <string name="extras">Smart extras</string>
     <string name="extras_hint">Remember this, group catch-up, questions about a picture</string>
+    <string name="extras_learn">Learn my way of speaking</string>
+    <string name="extras_learn_note">When Gemini understands a sentence the same way twice, Ultron remembers it. From then on he does it at once, also without internet. Only for small things such as light, volume, music and apps. Say \"that\'s not what I meant\" and he forgets it.</string>
+    <string name="extras_learn_forget">Forget</string>
+    <string name="extras_learn_forget_all">Forget everything learned</string>
+    <string name="privacy_learn">• Sentences that Gemini turned into a small command are kept on this phone, for each person, up to 200. They are part of a backup.\n• Never learned: messages, calls, reminders, notes, passwords, or anything that needs a yes.\n• Nothing more is sent to Gemini because of this. Less is sent, because the phone does it alone.\n• You can see and forget them in Settings &gt; Smart extras.</string>
     <string name="extras_save">Remember this</string>
     <string name="extras_save_note">Say \"Hey Ultron, remember this\" on any screen. Logins, banks and codes are never saved.</string>
     <string name="extras_groups">What did I miss in the group</string>

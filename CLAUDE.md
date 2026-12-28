@@ -62,6 +62,7 @@ Answers the user gave after Prompt 0:
 - Profiles: memories, chats, language and voice are per person. Lists, routines, places and the smart home are shared. Kids Mode never uses the cloud AI (Google's age rule). Measurements: `docs/PROFILES.md`.
 - Stage 12: spec check in `docs/SPEC_CHECK.md`, developer verification in `docs/DEVELOPER_VERIFICATION.md` (limited distribution is recommended). Speed and battery are measured by the app itself (`Speed.kt`), shown in Send Feedback.
 - "Always on" without a notification works in two ways: Ultron is the phone's assistant, or his accessibility service is on (`Wake.quiet`). Android lets no other ordinary app reopen the microphone from the background. `android.yml` measures both in the emulator.
+- `Learned`: a wording is learned only from the user's own words, after Gemini did the same small thing for it twice. Only ids in its `HARMLESS` list, never anything that sends, calls, writes, deletes, has a date or needs a yes.
 - Encyclopedia without internet: `tools/encyclopedia` makes `wiki_he.gz` and `wiki_en.gz` (Wikipedia, 2023, CC BY-SA). `know_about` is only for when nobody can be asked, every answer names its source and year, and Kids Mode does not get it.
 - Ideas from similar projects, and their bugs checked here: `docs/SIMILAR_PROJECTS.md`. Follow-up talk: `FollowUps.kt`.
 - Everything that goes to Gemini passes `Secrets.hide`.
@@ -111,5 +112,6 @@ Answers the user gave after Prompt 0:
 - Android builds notifications and widgets itself and refuses unknown classes there, even a plain `View`. Every such layout needs a test that calls `RemoteViews.apply` (`PopupsTest`).
 - Phrases: never an optional word right before `{time:when}`, and a Hebrew prefix is glued to its slot (`ל{x}`). `WakeHours` decides morning or evening when it was not said.
 - Kotlin stays on 2.4 until Hilt can read Kotlin 2.5 metadata.
+- `UltronSettings` is near Java's limit of 255 values. New on/off switches go into `ExtraSwitches`, with a getter in `UltronSettings`.
 - Tests replace `ServicesModule` with the fakes in `Fakes.kt`. Put anything that touches the network, microphone or phone hardware there.
 - Raise `CURRENT_STAGE` in `AppPermission.kt` when a stage starts using its permissions, and add their checks to `PermissionManager`.

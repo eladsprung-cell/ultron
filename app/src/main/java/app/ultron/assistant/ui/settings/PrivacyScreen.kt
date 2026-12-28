@@ -123,6 +123,7 @@ fun PrivacyScreen(onBack: () -> Unit, viewModel: AssistantViewModel = hiltViewMo
         Section(R.string.privacy_helper_title, R.string.privacy_helper)
         Section(R.string.privacy_extras_title, R.string.privacy_extras)
         Section(R.string.extras_modes, R.string.privacy_modes)
+        Section(R.string.extras_learn, R.string.privacy_learn)
         Section(R.string.privacy_talk_title, R.string.privacy_talk)
         Panel {
             SwitchRow(R.string.privacy_share_memories, R.string.privacy_share_memories_note, settings.shareMemories) { on ->
