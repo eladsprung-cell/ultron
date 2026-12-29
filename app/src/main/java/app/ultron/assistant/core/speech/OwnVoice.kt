@@ -24,7 +24,7 @@ import org.json.JSONObject
 /** A voice that the user trained from recordings, made by tools/voice/pack.py. English only: docs/MY_VOICE.md says why. It works without internet. */
 @Singleton
 class OwnVoice @Inject constructor(@ApplicationContext context: Context) {
-    enum class Opened { DONE, NOT_A_VOICE, NO_CONSENT, TOO_BIG, NO_ROOM, SILENT }
+    enum class Opened { DONE, NOT_A_VOICE, TOO_BIG, NO_ROOM, SILENT }
 
     private val folder = File(context.filesDir, "own_voice")
     private val fresh = File(context.filesDir, "own_voice_new")
@@ -54,7 +54,6 @@ class OwnVoice @Inject constructor(@ApplicationContext context: Context) {
                 if (read(fresh) == null || !NEEDED.all { File(fresh, it).length() > 0 }) return@withLock Opened.NOT_A_VOICE
                 val about = JSONObject(File(fresh, "voice.json").readText())
                 if (about.optString("language") != "en") return@withLock Opened.NOT_A_VOICE
-                if (!about.optBoolean("consent")) return@withLock Opened.NO_CONSENT
                 trying.createNewFile()
                 val voice = try { load(fresh) } catch (_: RuntimeException) { null }
                 val works = voice != null && voice.generate("Hello, I am Ultron.", 0, 1f).samples.any { it > 0.01f || it < -0.01f }

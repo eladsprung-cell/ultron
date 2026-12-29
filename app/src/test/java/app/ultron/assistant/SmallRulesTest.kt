@@ -57,16 +57,15 @@ class SmallRulesTest {
         return runBlocking { voice.open(uri) }.also { assertNull(voice.name.value); assertFalse(File(context.filesDir, "own_voice_new").exists()) }
     }
 
-    private fun about(consent: Boolean, language: String = "en") = "voice.json" to """{"ultron_voice":1,"name":"Dana","language":"$language","consent":$consent}"""
+    private fun about(language: String = "en") = "voice.json" to """{"ultron_voice":1,"name":"Dana","language":"$language"}"""
     private val parts = listOf("model.onnx", "tokens.txt", "espeak-ng-data/phondata", "espeak-ng-data/phontab", "espeak-ng-data/phonindex", "espeak-ng-data/en_dict").map { it to "x" }.toTypedArray()
 
-    @Test fun `an own voice opens only with consent, and a file cannot leave its folder`() {
-        assertEquals(OwnVoice.Opened.NO_CONSENT, open(about(consent = false), *parts))
-        assertEquals("another language", OwnVoice.Opened.NOT_A_VOICE, open(about(consent = true, language = "he"), *parts))
-        assertEquals("a part is missing", OwnVoice.Opened.NOT_A_VOICE, open(about(consent = true)))
+    @Test fun `an own voice opens only when it is complete, and a file cannot leave its folder`() {
+        assertEquals("another language", OwnVoice.Opened.NOT_A_VOICE, open(about(language = "he"), *parts))
+        assertEquals("a part is missing", OwnVoice.Opened.NOT_A_VOICE, open(about()))
         assertEquals(OwnVoice.Opened.NOT_A_VOICE, open("voice.json" to "nonsense", *parts))
         assertEquals(OwnVoice.Opened.NOT_A_VOICE, open())
-        for (name in listOf("../evil.txt", "espeak-ng-data/../../evil.txt", "/evil.txt", "other.sh")) assertEquals(name, OwnVoice.Opened.NOT_A_VOICE, open(about(consent = true), *parts, name to "x"))
+        for (name in listOf("../evil.txt", "espeak-ng-data/../../evil.txt", "/evil.txt", "other.sh")) assertEquals(name, OwnVoice.Opened.NOT_A_VOICE, open(about(), *parts, name to "x"))
         assertFalse(File(context.filesDir.parentFile, "evil.txt").exists()); assertFalse(File(context.filesDir, "evil.txt").exists())
     }
 

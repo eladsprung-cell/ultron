@@ -1,12 +1,11 @@
 """Makes the file that Ultron opens in Settings > My own voice, from a voice that Piper trained and exported.
 
     pip install piper-tts onnx numpy soundfile sherpa-onnx==1.13.8
-    python pack.py --model my_voice.onnx --config config.json --name "Dana" --consent consent.wav --out my_voice.zip
+    python pack.py --model my_voice.onnx --config config.json --name "Dana" --out my_voice.zip
 
 sherpa-onnx has to be the version in gradle/libs.versions.toml: from 2.0 on it cannot read English letters by itself any more.
 
-It only works with an English voice. docs/MY_VOICE.md says why. --consent is the recording of the sentence of agreement. It is
-checked for length and stays with you: only the fact that it exists goes into the file.
+It only works with an English voice. docs/MY_VOICE.md says why. Use only your own voice, or the voice of a person who agreed.
 """
 import argparse, json, pathlib, shutil, sys, tempfile, zipfile
 
@@ -19,13 +18,10 @@ MOST = 150_000_000
 
 def main():
     ask = argparse.ArgumentParser()
-    for name in ("model", "config", "name", "consent", "out"):
+    for name in ("model", "config", "name", "out"):
         ask.add_argument("--" + name, required=True)
     args = ask.parse_args()
 
-    seconds = soundfile.info(args.consent).duration
-    if not 1.5 <= seconds <= 60:
-        sys.exit(f"The consent recording is {seconds:.1f} seconds long. Record the whole sentence, and only it.")
     config = json.load(open(args.config, encoding="utf-8"))
     language = config["espeak"]["voice"]
     if not language.startswith("en"):
@@ -56,7 +52,7 @@ def main():
         (target / "lang" / "gmw").mkdir(parents=True)
         for one in (rules / "lang" / "gmw").glob("en*"):
             shutil.copy(one, target / "lang" / "gmw" / one.name)
-        (folder / "voice.json").write_text(json.dumps({"ultron_voice": 1, "name": args.name.strip()[:30], "language": "en", "consent": True}, ensure_ascii=False), encoding="utf-8")
+        (folder / "voice.json").write_text(json.dumps({"ultron_voice": 1, "name": args.name.strip()[:30], "language": "en"}, ensure_ascii=False), encoding="utf-8")
         test(folder, args.out)
         with zipfile.ZipFile(args.out, "w", zipfile.ZIP_DEFLATED) as out:
             for file in sorted(folder.rglob("*")):

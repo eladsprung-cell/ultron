@@ -16,7 +16,6 @@ So Hebrew keeps the phone's voice. Recording the Hebrew sentences now gives noth
 
 - Record only yourself, or a person who agrees and knows what it is for.
 - Never an actor, a celebrity, or sound from films, shows or the internet.
-- The first recording is the sentence of agreement, said by the person whose voice it is: **"I agree that my voice is used for Ultron."** / **"אני מסכים שהקול שלי ישמש את אולטרון."** / **"אני מסכימה שהקול שלי ישמש את אולטרון."** Save it as `consent.wav`. Without it the packing stops.
 - The recordings and the voice stay with you. Do not put them in the `ultron` repository: it is public.
 
 ## 1. Record (about two hours of work for 50 minutes of voice)
@@ -75,7 +74,7 @@ pip install piper-tts onnx numpy soundfile sherpa-onnx==1.13.8
 ```
 
 ```bash
-python pack.py --model my_voice.onnx --config config.json --name "My voice" --consent consent.wav --out my_voice.zip
+python pack.py --model my_voice.onnx --config config.json --name "My voice" --out my_voice.zip
 ```
 
 It also writes `my_voice.sample.wav`. Listen to it first. Then send `my_voice.zip` to the phone, and open it in **Settings > Smart extras > My own voice**.

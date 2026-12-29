@@ -496,7 +496,7 @@ KEEP THE SCREEN ON
 A VOICE FROM MY OWN RECORDING
 - I want Ultron to speak in a voice made from recordings of me, or of a friend who agrees. FIRST check the current free options for training a custom voice from recordings in Hebrew and English (for example Piper or other VITS voices that sherpa-onnx can run on the phone): license, how many minutes of recording they need, where training runs for free, and the quality in Hebrew. Write docs/MY_VOICE.md, and give me a clear recording script (sentences in both languages) and step-by-step instructions.
 - Training runs off the phone with free tools. The finished voice runs on the phone, offline, as one more voice in the voice settings, and works with the effects from stage 23 (deep, metallic, echo).
-- Before recording, the person being recorded must say a consent sentence on the recording ("אני מסכים שהקול שלי ישמש את אולטרון" / "I agree that my voice is used for Ultron"). Never use recordings of an actor, a celebrity or anyone who did not agree, or audio taken from films, shows or the internet.
+- Never use recordings of an actor, a celebrity or anyone who did not agree, or audio taken from films, shows or the internet.
 - If the Hebrew quality is not good enough, tell me honestly and mark it "limited" (for example English only).
 
 FOR ALL OF THEM

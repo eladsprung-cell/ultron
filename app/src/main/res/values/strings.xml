@@ -1614,12 +1614,11 @@
     <string name="privacy_ownvoice">The finished voice is a file on this phone. It is not in the backup and never leaves the phone. Recording and training are done by you, outside the app.</string>
     <string name="ownvoice_note">A voice made from recordings of you, or of someone who agrees. You record and train it on a computer with free tools, and open the finished file here. The steps are in docs/MY_VOICE.md in Ultron\'s repository.</string>
     <string name="ownvoice_limited">Limited: English only. Hebrew keeps the phone\'s voice.</string>
-    <string name="ownvoice_consent">Only a person who said the sentence of agreement on the recording. Never an actor, a celebrity, or sound from films and the internet.</string>
+    <string name="ownvoice_consent">Only your own voice, or the voice of a person who agreed. Never an actor, a celebrity, or sound from films and the internet.</string>
     <string name="ownvoice_open">Open a voice file</string>
     <string name="ownvoice_busy">Checking the voice. This can take a minute.</string>
     <string name="ownvoice_done">The voice is ready.</string>
     <string name="ownvoice_bad">This is not a voice file for Ultron, or it is not English.</string>
-    <string name="ownvoice_no_consent">The file does not say that the person agreed, so I did not open it.</string>
     <string name="ownvoice_big">The file is too big. Train the \"medium\" quality.</string>
     <string name="ownvoice_room">I could not save the voice. There may not be enough space.</string>
     <string name="ownvoice_silent">The voice in this file does not speak.</string>

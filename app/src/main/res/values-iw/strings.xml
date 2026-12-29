@@ -1611,12 +1611,11 @@
     <string name="privacy_ownvoice">הקול המוכן הוא קובץ בטלפון הזה. הוא לא בגיבוי ולא יוצא מהטלפון. ההקלטה והאימון נעשים על ידך, מחוץ לאפליקציה.</string>
     <string name="ownvoice_note">קול שנוצר מהקלטות שלך, או של מישהו שמסכים. מקליטים ומאמנים אותו במחשב עם כלים חינמיים, ופותחים כאן את הקובץ המוכן. השלבים כתובים ב-docs/MY_VOICE.md במאגר של אולטרון.</string>
     <string name="ownvoice_limited">מוגבל: אנגלית בלבד. בעברית נשאר הקול של הטלפון.</string>
-    <string name="ownvoice_consent">רק קול של מי שאמר בהקלטה את משפט ההסכמה. אף פעם לא שחקן, אדם מפורסם, או קול מסרטים ומהאינטרנט.</string>
+    <string name="ownvoice_consent">רק הקול שלך, או של מי שהסכים לזה. אף פעם לא שחקן, אדם מפורסם, או קול מסרטים ומהאינטרנט.</string>
     <string name="ownvoice_open">פתיחת קובץ קול</string>
     <string name="ownvoice_busy">בודק את הקול. זה יכול לקחת דקה.</string>
     <string name="ownvoice_done">הקול מוכן.</string>
     <string name="ownvoice_bad">זה לא קובץ קול של אולטרון, או שהוא לא באנגלית.</string>
-    <string name="ownvoice_no_consent">לא כתוב בקובץ שהאדם הסכים, אז לא פתחתי אותו.</string>
     <string name="ownvoice_big">הקובץ גדול מדי. מאמנים באיכות \"medium\".</string>
     <string name="ownvoice_room">לא הצלחתי לשמור את הקול. אולי אין מספיק מקום.</string>
     <string name="ownvoice_silent">הקול בקובץ הזה לא מדבר.</string>
