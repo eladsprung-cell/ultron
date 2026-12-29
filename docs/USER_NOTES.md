@@ -58,4 +58,4 @@ Quotes are the user's words. "Done" means built and tested on a computer. Only t
 ## The voice (2026-12-29)
 
 - The user wants Ultron to speak with a voice made from one short recording, not from 480 sentences. The spoken agreement sentence was removed at the user's request. The voice must still be the user's own or of a person who agreed.
-- The user sent a recording of themselves saying film lines, and chose to use the samples made from it. It can be opened from 2.11.0 with `tools/voice/copy_voice.py`, but some sentences break, because the recording is acted. A new, even recording was asked for. The recording and the voice file are private and are not in this repository.
+- The user sent a recording of themselves saying film lines, and chose to use the samples made from it. It can be opened from 2.11.0 with `tools/voice/copy_voice.py`, but some sentences break, because the recording is acted. The user was told this and chose to keep the voice. Do not ask for another recording. The recording and the voice file are private and are not in this repository.

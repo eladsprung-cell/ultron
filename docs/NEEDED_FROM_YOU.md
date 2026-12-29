@@ -20,7 +20,7 @@ No counting and no tests of an hour. Just use Ultron, and tell what goes wrong, 
 
 ## Only if you want it
 
-- Your own voice for Ultron: `MY_VOICE.md` on the work branch. English only. About two hours of recording 480 sentences, then training on a free graphics card. It can be used from version 2.11.0.
+- Your own voice: keep the file `my_voice.zip` that Claude sent on 2026-12-29. From version 2.11.0 it opens in Settings > Smart extras > My own voice.
 - Ultron and your own apps: paste the prompts from `MY_APPS.md` into each app's repository.
 - Remove the Gemini key from the network secrets of the cloud environment, when nobody measures Gemini any more. The key in the app stays.
 
