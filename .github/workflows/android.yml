@@ -281,6 +281,15 @@ jobs:
     env:
       RELEASES_REPO: ${{ github.repository_owner }}/ultron-releases
     steps:
+      - name: How long the publishing token still works
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: |
+          # GitHub sends the date with every answer. The token itself is never shown.
+          ends=$(gh api -i "repos/$RELEASES_REPO" | tr -d '\r' | sed -n 's/^github-authentication-token-expiration: //Ip')
+          if [ -z "$ends" ]; then echo "::notice::The publishing token has no end date."; exit 0; fi
+          days=$(( ($(date -d "$ends" +%s) - $(date +%s)) / 86400 ))
+          if [ $days -lt 21 ]; then echo "::warning::The publishing token ends in $days days, on $ends. See docs/RELEASE_SETUP.md, part 4."; else echo "::notice::The publishing token ends on $ends, in $days days."; fi
       - uses: actions/checkout@v7
 
       - name: Check that the release secrets exist

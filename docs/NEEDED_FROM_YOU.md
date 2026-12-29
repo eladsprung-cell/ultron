@@ -16,7 +16,6 @@ No counting and no tests of an hour. Just use Ultron, and tell what goes wrong, 
 
 ## Once, when there is time
 
-- A second copy of the signing key outside GitHub (`RELEASE_SETUP.md`, part 2). If the key is lost, nobody can update Ultron any more.
 - A reminder for the day the token `ultron-releases publisher` expires (`RELEASE_SETUP.md`, part 4). After that day nothing is published until it is renewed.
 - Android developer verification, before Google's step in 2027: `DEVELOPER_VERIFICATION.md`. Free, no ID with "limited distribution".
 
@@ -24,7 +23,6 @@ No counting and no tests of an hour. Just use Ultron, and tell what goes wrong, 
 
 - Your own voice for Ultron: `MY_VOICE.md` on the work branch. English only. About two hours of recording 480 sentences, then training on a free graphics card. It can be used from version 2.11.0.
 - Ultron and your own apps: paste the prompts from `MY_APPS.md` into each app's repository.
-- Connecting a friend, in Settings > Friends. Needs a second phone with Ultron.
 - Remove the Gemini key from the network secrets of the cloud environment, when nobody measures Gemini any more. The key in the app stays.
 
 ## Ideas for tests, by version
@@ -56,13 +54,6 @@ Version 1.6.0, alone:
 
 - Settings > Wake word > The permanent notification: hide it, lock the phone, and check that "Hey Ultron" still works.
 - In airplane mode, type and say everyday commands. If one does not work, write down the exact words.
-
-Version 1.6.0, together with one friend who installs it too:
-
-- Connect in Settings > Friends, and compare the number on both phones.
-- Send a message each way, also after the screen was off for 10 minutes.
-- Play trivia with two people.
-- Update שירינוש with its prompt from `docs/MY_APPS.md`, and say "play (a song) in שירינוש".
 
 Before version 2.0.0:
 
