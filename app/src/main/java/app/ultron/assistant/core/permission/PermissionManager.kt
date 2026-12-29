@@ -42,11 +42,15 @@ class PermissionManager @Inject constructor(@param:ApplicationContext private va
         permission == AppPermission.NOTIFICATION_ACCESS -> notifications.isNotificationListenerAccessGranted(notificationService(context))
         permission == AppPermission.OVERLAY -> Settings.canDrawOverlays(context)
         permission == AppPermission.FULL_SCREEN ->
-            Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE || notifications.canUseFullScreenIntent()
+            // Either one is enough, see openOverLock.
+            Settings.canDrawOverlays(context) || fullScreenSwitch()
         permission == AppPermission.LOCATION_ALWAYS -> listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_BACKGROUND_LOCATION).all { context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
         // Not declared in the manifest yet, so Android cannot have granted them.
         else -> false
     }
+
+    /** Android's own switch, which can go off by itself. */
+    fun fullScreenSwitch() = Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE || notifications.canUseFullScreenIntent()
 
     /** The system screen where this permission is switched on or off. */
     fun settingsIntent(permission: AppPermission): Intent = when (permission) {

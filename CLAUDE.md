@@ -6,6 +6,7 @@ Bilingual Hebrew + English voice assistant for Android, built in stages 0-12 (ve
 - `docs/PROMPTS.md`: one prompt per stage. Where it differs from the spec, **PROMPTS.md wins**.
 - `docs/PROMPTS_V2.md`: the prompts for stages 13-20. It is newer, so for version 2 features it wins over both.
 - Do not change these files unless the user asks.
+- `docs/HANDOVER.md`: where things stand, the branches, and how to work. `docs/USER_NOTES.md`: what the user asked for. Keep both up to date, because other AIs work on this project too.
 - `docs/PROGRESS.md`: status of every feature. Update it at the end of every stage.
 - Work on one stage at a time. Do not build features from later stages early.
 - The rules below are copied word for word from Prompt 0. "Me" and "I" mean the user.

@@ -219,6 +219,25 @@ jobs:
           recording | tee wake-again.txt
           adb shell dumpsys notification | grep -c 'pkg=app.ultron.assistant.*channel=wake' | tee -a wake-again.txt || true
           [ "$before" != "$after" ]
+      - name: An alarm covers the lock screen, also when Android turned the full screen switch off
+        if: matrix.part == 'restart'
+        run: |
+          PATH="$PATH:$ANDROID_HOME/platform-tools"
+          adb root && sleep 5
+          ring() { adb shell am start-foreground-service -n app.ultron.assistant/.core.schedule.RingService -a "$1" > /dev/null; sleep 6; }
+          covers() { adb shell dumpsys activity activities | grep -iE 'ResumedActivity' | grep -q RingActivity; }
+          op() { adb shell appops set app.ultron.assistant "$1" "$2"; }
+          round() { adb shell input keyevent HOME; sleep 2; adb shell input keyevent SLEEP; sleep 15; ring find; covers && echo "$1: covers" || echo "$1: does not cover"; adb exec-out screencap -p > "$2"; ring stop; adb shell input keyevent WAKEUP; sleep 2; }
+          op USE_FULL_SCREEN_INTENT deny; op SYSTEM_ALERT_WINDOW deny
+          round "both off" lock-none.png | tee cover.txt
+          op SYSTEM_ALERT_WINDOW allow
+          round "only show over other apps" lock-overlay.png | tee -a cover.txt
+          # Does an update change the switch? Only to know.
+          for mode in deny allow; do
+            op USE_FULL_SCREEN_INTENT $mode; adb install -r -g apk/debug/app-debug.apk > /dev/null
+            echo "$mode, and after an update: $(adb shell appops get app.ultron.assistant USE_FULL_SCREEN_INTENT | tr '\n' ' ')" | tee -a cover.txt
+          done
+          grep -q '^only show over other apps: covers' cover.txt
       - name: A timer rings after a restart, before the first unlock
         if: matrix.part == 'restart'
         run: |
@@ -246,6 +265,7 @@ jobs:
           path: |
             *.txt
             ringing.png
+            lock-*.png
             screens
 
   release:

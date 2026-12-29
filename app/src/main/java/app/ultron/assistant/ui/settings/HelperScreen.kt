@@ -30,6 +30,7 @@ import app.ultron.assistant.R
 import app.ultron.assistant.core.action.DeviceState
 import app.ultron.assistant.core.dictation.isMoneyApp
 import app.ultron.assistant.core.helper.HelperMemory
+import app.ultron.assistant.core.helper.OfferKind
 import app.ultron.assistant.core.helper.OfferRules
 import app.ultron.assistant.core.permission.AppPermission
 import app.ultron.assistant.core.phone.AppEntry
@@ -40,6 +41,7 @@ import app.ultron.assistant.ui.components.Page
 import app.ultron.assistant.ui.components.Panel
 import app.ultron.assistant.ui.components.SectionTitle
 import app.ultron.assistant.ui.components.SwitchRow
+import app.ultron.assistant.ui.lists.screenLanguage
 import app.ultron.assistant.ui.nav.SettingsRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -76,6 +78,11 @@ fun HelperScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: Assistan
         }
         if (settings.helperOn) {
             Panel {
+                SectionTitle(R.string.helper_kinds)
+                Hint(stringResource(R.string.helper_kinds_note))
+                OfferKind.entries.forEach { kind -> NameSwitch(kind.label.inLanguage(screenLanguage()), kind.name !in settings.helperOff) { on -> viewModel.change { it.copy(helperOff = if (on) it.helperOff - kind.name else it.helperOff + kind.name) } } }
+            }
+            Panel {
                 SectionTitle(R.string.helper_today)
                 Text(stringResource(R.string.helper_numbers, numbers.screens, numbers.average, numbers.shown, numbers.accepted))
                 NumberSlider(stringResource(R.string.helper_per_hour, settings.helperPerHour), settings.helperPerHour, 1..20) { new -> viewModel.change { it.copy(helperPerHour = new) } }
@@ -106,9 +113,12 @@ private fun NumberSlider(label: String, value: Int, range: IntRange, save: (Int)
 }
 
 @Composable
-private fun AppSwitch(app: AppEntry, on: Boolean, change: (Boolean) -> Unit) = Row(
+private fun AppSwitch(app: AppEntry, on: Boolean, change: (Boolean) -> Unit) = NameSwitch(app.name, on, change)
+
+@Composable
+private fun NameSwitch(name: String, on: Boolean, change: (Boolean) -> Unit) = Row(
     Modifier.fillMaxWidth().heightIn(min = 52.dp).toggleable(on, role = Role.Switch, onValueChange = change), verticalAlignment = Alignment.CenterVertically,
 ) {
-    Text(app.name, Modifier.weight(1f))
+    Text(name, Modifier.weight(1f))
     Switch(on, onCheckedChange = null)
 }

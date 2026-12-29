@@ -35,6 +35,7 @@ class Diagnostics @Inject constructor(
             appendLine("Downloaded: ${models.state.value.filterValues { it == ModelState.Ready }.keys.joinToString().ifEmpty { "nothing" }}")
             appendLine("Wake word: ${if (now.wakeOn) "on, sensitivity ${now.wakeSensitivity}" else "off"}, listening ${wake.how}, default assistant: ${isDefaultAssistant(context)}, chosen in the settings: ${context.getSystemService(android.app.role.RoleManager::class.java).isRoleHeld(android.app.role.RoleManager.ROLE_ASSISTANT)}")
             AppPermission.entries.groupBy { permissions.status(it) }.forEach { (status, all) -> appendLine("Permissions $status: ${all.joinToString()}") }
+            appendLine("Android's full screen switch: ${if (permissions.fullScreenSwitch()) "on" else "off"}")
             if (now.helperOn) helper.numbers.value.let { appendLine("Screen helper today: ${it.screens} screens, ${it.average} ms each, ${it.shown} offers, ${it.accepted} accepted, ${it.automatic} automatic requests") }
             appendLine("Requests to Gemini today: ${requests.today.value}")
             val memory = android.app.ActivityManager.MemoryInfo().also(context.getSystemService(android.app.ActivityManager::class.java)::getMemoryInfo)

@@ -20,6 +20,7 @@ import app.ultron.assistant.R
 import app.ultron.assistant.core.phone.Torch
 import app.ultron.assistant.di.MainScope
 import app.ultron.assistant.ui.ring.RingActivity
+import app.ultron.assistant.core.permission.openOverLock
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -85,6 +86,7 @@ class RingService : Service() {
         val more = item?.let { command(this, SNOOZE, if (it.kind == Kind.TIMER) 1 else SNOOZE_MINUTES) }
         val notification = notifier.ringing(context, item, state.findPhone, show, command(this, STOP), more)
         ServiceCompat.startForeground(this, 7, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED)
+        openOverLock(Intent(this, RingActivity::class.java))
         if (player == null) startNoise(state.findPhone)
         limit?.cancel()
         // Nobody is there. A phone that rings all day only empties its battery.

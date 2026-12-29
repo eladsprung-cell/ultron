@@ -57,7 +57,7 @@
     <string name="perm_overlay_title">Show over other apps</string>
     <string name="perm_overlay_reason">To show the glowing core over any app. Without it, you only hear Ultron there.</string>
     <string name="perm_fullscreen_title">Full screen when locked</string>
-    <string name="perm_fullscreen_reason">To show Ultron when the phone is locked. Without it, you get a notification.</string>
+    <string name="perm_fullscreen_reason">To show alarms and Ultron over the lock screen. Android can turn this switch off by itself, so \"Show over other apps\" is enough: with it, this counts as on.</string>
     <string name="perm_bluetooth_title">Nearby devices</string>
     <string name="perm_bluetooth_reason">For routines that start when the phone connects to the car or a speaker, and to remember when earbuds were last connected. Without it, only these are off.</string>
     <string name="perm_notif_access_title">Read notifications</string>
@@ -96,6 +96,10 @@
     <string name="update_ready">Version %1$s was downloaded and checked.</string>
     <string name="update_install">Install</string>
     <string name="update_allow_first">To install from here, first allow Ultron to install updates, then come back.</string>
+    <string name="update_news_title">Ultron %1$s is out</string>
+    <string name="update_news_tap">Tap to update.</string>
+    <string name="update_news_switch">Tell me about new versions</string>
+    <string name="update_news_note">One notification for each new version, with what is new. Ultron looks every few hours. Not in Kids Mode.</string>
     <string name="update_note">Ultron reads the public releases page on GitHub. Nothing about you is sent.</string>
     <string name="update_err_offline">Could not reach GitHub. Check the internet connection and try again.</string>
     <string name="update_err_none">No version has been published yet.</string>
@@ -818,6 +822,8 @@
     <string name="helper_auto_note">Off for every chat app at first. It would send a message that your friends wrote, and Google may use what is sent in the free plan. Turn on an app only if that is fine with you. Then an unclear message about a plan can be sent without a tap.</string>
     <string name="helper_used">Used today: %1$d of %2$d</string>
     <string name="helper_budget">Automatic requests in a day: up to %1$d</string>
+    <string name="helper_kinds">What to offer</string>
+    <string name="helper_kinds_note">Turn off a kind and Ultron never offers it, in any app.</string>
     <string name="helper_apps">Where to look</string>
     <string name="helper_apps_note">Turn off an app and Ultron never reads it for offers. Banks are not in the list, because they are always skipped.</string>
     <string name="helper_on_now">Reading the screen to offer help</string>

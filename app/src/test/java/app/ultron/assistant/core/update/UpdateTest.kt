@@ -79,4 +79,34 @@ class UpdateTest {
         repository.check()
         assertEquals(UpdateState.Failed(UpdateError.OFFLINE), repository.state.value)
     }
+
+    @Test fun `every new version is announced once, with what is new`() = runTest {
+        val phone = ApplicationProvider.getApplicationContext<android.app.Application>()
+        org.robolectric.Shadows.shadowOf(phone).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+        val shown = org.robolectric.Shadows.shadowOf(phone.getSystemService(android.app.NotificationManager::class.java))
+        val settings = app.ultron.assistant.core.settings.SettingsStore(app.ultron.assistant.FakePreferences())
+        val profiles = app.ultron.assistant.core.profile.Profiles(phone, app.ultron.assistant.core.profile.CurrentProfile(), app.ultron.assistant.FakeSecretBox(), app.ultron.assistant.FakeChatDao(), app.ultron.assistant.FakeMemoryDao(), { settings }, { error("not used") })
+        var version = "99.0.0"
+        val source = object : ReleaseSource {
+            override suspend fun latest() = Release(AppVersion.parse(version)!!, "https://github.com/x", 1, "ab", "## עברית\n**חדש:** שלום\n\n## English\n**New:** hello\n")
+            override suspend fun download(release: Release, target: File, onProgress: (Float) -> Unit) = Unit
+        }
+        val repository = UpdateRepository(phone, source)
+        val news = UpdateNews(phone, source, repository, settings, profiles, app.ultron.assistant.core.permission.PermissionManager(phone))
+        settings.update { it.copy(updateNews = false) }
+        assertEquals(false, news.look())
+        settings.update { it.copy(updateNews = true) }
+        assertTrue(news.look())
+        val note = shown.allNotifications.single()
+        assertTrue(note.extras.getCharSequence("android.title").toString().contains("99.0.0"))
+        assertTrue(note.extras.getCharSequence("android.bigText").toString(), "hello" in note.extras.getCharSequence("android.bigText").toString())
+        assertTrue("The page already offers it", repository.state.value is UpdateState.Available)
+        assertEquals("Only once", false, news.look())
+        version = "99.0.1"
+        assertTrue("The next one again", news.look())
+        version = app.ultron.assistant.BuildConfig.VERSION_NAME
+        assertEquals("Nothing new", false, news.look())
+        assertEquals("חדש: שלום", UpdateNews.whatsNew(source.latest().notes, hebrew = true))
+        assertEquals("", UpdateNews.whatsNew("", hebrew = true))
+    }
 }

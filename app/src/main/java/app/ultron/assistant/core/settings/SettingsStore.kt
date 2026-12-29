@@ -138,12 +138,16 @@ data class UltronSettings(
     val transitSpare: Int = 3,
     /** See MyBus. */
     val myBus: String = "",
+    /** One notification for every new version. */
+    val updateNews: Boolean = true,
     /** The screen helper. Only the user turns it on, after an explanation. */
     val helperOn: Boolean = false,
     val helperPerHour: Int = 6,
     val helperBudget: Int = 10,
     val helperCloudApps: Set<String> = emptySet(),
     val helperSkipped: Set<String> = emptySet(),
+    /** Names of [app.ultron.assistant.core.helper.OfferKind] that the user turned off. */
+    val helperOff: Set<String> = emptySet(),
 ) {
     fun voice(language: Language) = if (language == Language.HEBREW) hebrewVoice else englishVoice
 }
@@ -236,11 +240,13 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[TRANSIT_LIVE] = new.transitLive
             saved[TRANSIT_SPARE] = new.transitSpare
             saved[MY_BUS] = new.myBus
+            saved[UPDATE_NEWS] = new.updateNews
             saved[HELPER_ON] = new.helperOn
             saved[HELPER_PER_HOUR] = new.helperPerHour
             saved[HELPER_BUDGET] = new.helperBudget
             saved[HELPER_CLOUD_APPS] = new.helperCloudApps
             saved[HELPER_SKIPPED] = new.helperSkipped
+            saved[HELPER_OFF] = new.helperOff
             if (new.alertsToCloud == null) saved -= ALERTS_TO_CLOUD else saved[ALERTS_TO_CLOUD] = new.alertsToCloud
         }
     }
@@ -317,11 +323,13 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             transitLive = saved[TRANSIT_LIVE] ?: defaults.transitLive,
             transitSpare = saved[TRANSIT_SPARE] ?: defaults.transitSpare,
             myBus = saved[MY_BUS] ?: defaults.myBus,
+            updateNews = saved[UPDATE_NEWS] ?: defaults.updateNews,
             helperOn = saved[HELPER_ON] ?: defaults.helperOn,
             helperPerHour = saved[HELPER_PER_HOUR] ?: defaults.helperPerHour,
             helperBudget = saved[HELPER_BUDGET] ?: defaults.helperBudget,
             helperCloudApps = saved[HELPER_CLOUD_APPS] ?: defaults.helperCloudApps,
             helperSkipped = saved[HELPER_SKIPPED] ?: defaults.helperSkipped,
+            helperOff = saved[HELPER_OFF] ?: defaults.helperOff,
         )
     }
 
@@ -335,11 +343,13 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val SAVE_SCREENS = booleanPreferencesKey("save_screens")
         val GROUP_CATCH_UP = booleanPreferencesKey("group_catch_up")
         val MY_NAME = stringPreferencesKey("my_name")
+        val UPDATE_NEWS = booleanPreferencesKey("update_news")
         val HELPER_ON = booleanPreferencesKey("helper_on")
         val HELPER_PER_HOUR = intPreferencesKey("helper_per_hour")
         val HELPER_BUDGET = intPreferencesKey("helper_budget")
         val HELPER_CLOUD_APPS = stringSetPreferencesKey("helper_cloud_apps")
         val HELPER_SKIPPED = stringSetPreferencesKey("helper_skipped")
+        val HELPER_OFF = stringSetPreferencesKey("helper_off")
         val ASK_PICTURES = booleanPreferencesKey("ask_pictures")
         val TEACH_TASKS = booleanPreferencesKey("teach_tasks")
         val FRIENDS = booleanPreferencesKey("friends")

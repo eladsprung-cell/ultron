@@ -13,18 +13,18 @@ import app.ultron.assistant.core.saved.ScreenReader
 import app.ultron.assistant.core.speech.Language
 import java.time.LocalDateTime
 
-/** What the card asks, and what stands on its button, so that it is clear what a tap does. */
-enum class OfferKind(val question: LocalizedText, val button: LocalizedText, val needsCloud: Boolean = false) {
-    REMINDER(LocalizedText("לקבוע תזכורת לזה?", "Set a reminder for this?"), LocalizedText("לקבוע תזכורת", "Set reminder")),
-    EVENT(LocalizedText("להוסיף את זה ליומן?", "Add this to your calendar?"), LocalizedText("להוסיף ליומן", "Add to calendar")),
-    NAVIGATE(LocalizedText("לנווט לכתובת הזאת?", "Navigate to this address?"), LocalizedText("לנווט", "Navigate")),
-    CALL(LocalizedText("להתקשר למספר הזה?", "Call this number?"), LocalizedText("להתקשר", "Call")),
-    TRACK(LocalizedText("לעקוב אחרי המשלוח הזה?", "Track this parcel?"), LocalizedText("לעקוב", "Track")),
-    REPLY(LocalizedText("להציע תשובות להודעה הזאת?", "Suggest replies to this message?"), LocalizedText("להציע תשובות", "Suggest replies"), true),
-    TRANSLATE(LocalizedText("לתרגם את הטקסט הזה?", "Translate this text?"), LocalizedText("לתרגם", "Translate")),
+/** Its name in the settings, what the card asks, and what stands on its button, so that it is clear what a tap does. */
+enum class OfferKind(val label: LocalizedText, val question: LocalizedText, val button: LocalizedText, val needsCloud: Boolean = false) {
+    REMINDER(LocalizedText("תזכורות", "Reminders"), LocalizedText("לקבוע תזכורת לזה?", "Set a reminder for this?"), LocalizedText("לקבוע תזכורת", "Set reminder")),
+    EVENT(LocalizedText("אירועים ליומן", "Calendar events"), LocalizedText("להוסיף את זה ליומן?", "Add this to your calendar?"), LocalizedText("להוסיף ליומן", "Add to calendar")),
+    NAVIGATE(LocalizedText("ניווט לכתובות", "Navigation to addresses"), LocalizedText("לנווט לכתובת הזאת?", "Navigate to this address?"), LocalizedText("לנווט", "Navigate")),
+    CALL(LocalizedText("שיחות למספרים", "Calls to numbers"), LocalizedText("להתקשר למספר הזה?", "Call this number?"), LocalizedText("להתקשר", "Call")),
+    TRACK(LocalizedText("מעקב אחרי משלוחים", "Parcel tracking"), LocalizedText("לעקוב אחרי המשלוח הזה?", "Track this parcel?"), LocalizedText("לעקוב", "Track")),
+    REPLY(LocalizedText("הצעות תשובה", "Suggested replies"), LocalizedText("להציע תשובות להודעה הזאת?", "Suggest replies to this message?"), LocalizedText("להציע תשובות", "Suggest replies"), true),
+    TRANSLATE(LocalizedText("תרגום", "Translation"), LocalizedText("לתרגם את הטקסט הזה?", "Translate this text?"), LocalizedText("לתרגם", "Translate")),
     /** Without Gemini the phone picks the main sentences itself. */
-    SUMMARIZE(LocalizedText("לסכם את הטקסט הזה?", "Summarize this text?"), LocalizedText("לסכם", "Summarize")),
-    EXPLAIN(LocalizedText("להסביר את ההודעה במילים פשוטות?", "Explain this message in simple words?"), LocalizedText("להסביר", "Explain"), true),
+    SUMMARIZE(LocalizedText("סיכום", "Summaries"), LocalizedText("לסכם את הטקסט הזה?", "Summarize this text?"), LocalizedText("לסכם", "Summarize")),
+    EXPLAIN(LocalizedText("הסבר על הודעות ארוכות", "Explaining long messages"), LocalizedText("להסביר את ההודעה במילים פשוטות?", "Explain this message in simple words?"), LocalizedText("להסביר", "Explain"), true),
 }
 
 /** [text] is what stands on the screen. It lives only in memory. */
@@ -78,8 +78,8 @@ object OfferRules {
         return Offer(OfferKind.valueOf(found.groupValues[1]), text, app, time = SaidTime(time, false))
     }
 
-    /** Best first, at most three. [mine] is the language of the user's screens. */
-    fun find(view: ScreenView, now: LocalDateTime, mine: Language): List<Offer> {
+    /** Best first, at most three. [mine] is the language of the user's screens, [off] the kinds that are turned off. */
+    fun find(view: ScreenView, now: LocalDateTime, mine: Language, off: Set<String> = emptySet()): List<Offer> {
         val chat = isChat(view.app)
         val texts = view.items.filter { !it.field && it.label.length > 1 }
         val offers = mutableListOf<Offer>()
@@ -97,7 +97,7 @@ object OfferRules {
         if (!view.app.contains("dialer") && !view.app.contains("contacts")) facts.filter { chat || it.length < 300 }.firstNotNullOfOrNull(ScreenReader::phone)?.let { offers += Offer(OfferKind.CALL, it, view.app) }
         if (chat) {
             val last = messages.lastOrNull()
-            if (last != null && !isMine(last, view) && last.label.contains('?') && offers.none { it.kind == OfferKind.EVENT }) offers += Offer(OfferKind.REPLY, messages.joinToString("\n") { (if (isMine(it, view)) "ME: " else "THEM: ") + clean(it.label) }, view.app, value = clean(last.label))
+            if (last != null && !isMine(last, view) && last.label.contains('?') && offers.none { it.kind == OfferKind.EVENT && it.kind.name !in off }) offers += Offer(OfferKind.REPLY, messages.joinToString("\n") { (if (isMine(it, view)) "ME: " else "THEM: ") + clean(it.label) }, view.app, value = clean(last.label))
         }
         val body = (if (chat) texts.filter { !isMine(it, view) }.takeLast(1) else texts.filter { it.label.length > 40 }).joinToString("\n") { it.label }
         val language = Language.dominant(body)
@@ -105,7 +105,7 @@ object OfferRules {
         else if (mine == Language.ENGLISH && language == Language.HEBREW && body.length > (if (chat) 40 else 200)) offers += Offer(OfferKind.TRANSLATE, body.take(3_000), view.app, value = start(body))
         if (!chat && body.length > LONG) offers += Offer(OfferKind.SUMMARIZE, body.take(8_000), view.app, value = start(body))
         if (chat && (messages.lastOrNull()?.label?.length ?: 0) > 350) offers += Offer(OfferKind.EXPLAIN, clean(messages.last().label), view.app)
-        return offers.distinctBy { it.kind }.sortedBy { it.kind }.take(3)
+        return offers.filter { it.kind.name !in off }.distinctBy { it.kind }.sortedBy { it.kind }.take(3)
     }
 
     /** The beginning of a long text, cut after a whole word. */

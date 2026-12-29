@@ -26,9 +26,11 @@ import app.ultron.assistant.ui.components.BigButton
 import app.ultron.assistant.ui.components.Hint
 import app.ultron.assistant.ui.components.Page
 import app.ultron.assistant.ui.components.Panel
+import app.ultron.assistant.ui.components.SwitchRow
 
 @Composable
-fun UpdatesScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
+fun UpdatesScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel(), assistant: AssistantViewModel = hiltViewModel()) {
+    val settings by assistant.settings.collectAsStateWithLifecycle()
     val state by viewModel.update.collectAsStateWithLifecycle()
     val permissions by viewModel.permissions.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -71,6 +73,7 @@ fun UpdatesScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMod
         if (state is UpdateState.UpToDate || state is UpdateState.Failed || state is UpdateState.NotChecked) {
             BigButton(R.string.update_check, onClick = viewModel::checkForUpdate)
         }
+        Panel { SwitchRow(R.string.update_news_switch, R.string.update_news_note, settings.updateNews) { on -> assistant.change { it.copy(updateNews = on) } } }
         Hint(stringResource(R.string.update_note))
     }
 }
