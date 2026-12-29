@@ -37,7 +37,7 @@ Until 2.0.0 is out, nothing of stages 21-37 may go to `main`.
 1. Write 50 to 100 everyday sentences, and see how they are understood: `tools/sentences/survey.sh my.txt`.
 2. First check on **both** branches, in all of `app/src/main/resources/commands/`, that the action does not exist already.
 3. Fix or add. New wordings go in a phrase file, `Common.kt` (whole sentences rewritten to a usual one) or one of the small readers next to it.
-4. `tools/sentences/survey.sh check` shows what changed in 23,800 known sentences. The saved meanings are those of `main`. On the work branch first save your own, before a change.
+4. `tools/sentences/survey.sh check` shows what changed in 23,800 known sentences. Each branch has its own saved meanings.
 5. Add the sentences to `offline_sentences.txt`, run all tests and lint.
 6. Release (below), then merge into the work branch and run its tests too.
 

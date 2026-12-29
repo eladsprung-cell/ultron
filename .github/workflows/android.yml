@@ -226,7 +226,8 @@ jobs:
           adb root && sleep 5
           ring() { adb shell am start-foreground-service -n app.ultron.assistant/.core.schedule.RingService -a "$1" > /dev/null; sleep 6; }
           covers() { adb shell dumpsys activity activities | grep -iE 'ResumedActivity' | grep -q RingActivity; }
-          op() { adb shell appops set app.ultron.assistant "$1" "$2"; }
+          # Android keeps a mode for the package and one for the whole app, and the second one wins.
+          op() { adb shell appops set app.ultron.assistant "$1" "$2"; adb shell appops set --uid app.ultron.assistant "$1" "$2"; adb shell appops get app.ultron.assistant "$1" | tr '\n' ' '; echo; }
           round() { adb shell input keyevent HOME; sleep 2; adb shell input keyevent SLEEP; sleep 15; ring find; covers && echo "$1: covers" || echo "$1: does not cover"; adb exec-out screencap -p > "$2"; ring stop; adb shell input keyevent WAKEUP; sleep 2; }
           op USE_FULL_SCREEN_INTENT deny; op SYSTEM_ALERT_WINDOW deny
           round "both off" lock-none.png | tee cover.txt
@@ -237,6 +238,8 @@ jobs:
             op USE_FULL_SCREEN_INTENT $mode; adb install -r -g apk/debug/app-debug.apk > /dev/null
             echo "$mode, and after an update: $(adb shell appops get app.ultron.assistant USE_FULL_SCREEN_INTENT | tr '\n' ' ')" | tee -a cover.txt
           done
+          # Without the first line the second one would prove nothing.
+          grep -q '^both off: does not cover' cover.txt
           grep -q '^only show over other apps: covers' cover.txt
       - name: A timer rings after a restart, before the first unlock
         if: matrix.part == 'restart'
