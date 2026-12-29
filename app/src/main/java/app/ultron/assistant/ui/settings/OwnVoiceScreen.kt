@@ -40,7 +40,7 @@ class OwnVoiceViewModel @Inject constructor(private val voice: OwnVoice, private
     val result = MutableStateFlow<OwnVoice.Opened?>(null)
 
     fun open(from: Uri) { if (busy.value) return; busy.value = true; result.value = null; viewModelScope.launch {
-        try { result.value = voice.open(from).also { if (it == OwnVoice.Opened.DONE) use(true) } } finally { busy.value = false }
+        try { result.value = voice.open(from).also { if (it == OwnVoice.Opened.DONE || it == OwnVoice.Opened.SLOW) use(true) } } finally { busy.value = false }
     } }
     fun use(on: Boolean) { viewModelScope.launch {
         store.update { it.copy(englishVoice = if (on) OwnVoice.ID else null) }
@@ -65,7 +65,7 @@ fun OwnVoiceScreen(onBack: () -> Unit, viewModel: OwnVoiceViewModel = hiltViewMo
             BigButton(R.string.ownvoice_open, enabled = !busy) { opener.launch(arrayOf("application/zip", "application/octet-stream")) }
             if (busy) Text(stringResource(R.string.ownvoice_busy))
             result?.let { Text(stringResource(when (it) {
-                OwnVoice.Opened.DONE -> R.string.ownvoice_done; OwnVoice.Opened.NOT_A_VOICE -> R.string.ownvoice_bad
+                OwnVoice.Opened.DONE -> R.string.ownvoice_done; OwnVoice.Opened.SLOW -> R.string.ownvoice_slow; OwnVoice.Opened.NOT_A_VOICE -> R.string.ownvoice_bad
                 OwnVoice.Opened.TOO_BIG -> R.string.ownvoice_big; OwnVoice.Opened.NO_ROOM -> R.string.ownvoice_room; OwnVoice.Opened.SILENT -> R.string.ownvoice_silent
             })) }
         }

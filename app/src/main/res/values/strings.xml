@@ -1611,13 +1611,14 @@
     <string name="pvoice_keep">Keep these voice settings for this personality</string>
     <string name="pvoice_forget">Back to the ready-made voice</string>
     <string name="ownvoice_title">My own voice</string>
-    <string name="privacy_ownvoice">The finished voice is a file on this phone. It is not in the backup and never leaves the phone. Recording and training are done by you, outside the app.</string>
-    <string name="ownvoice_note">A voice made from recordings of you, or of someone who agrees. You record and train it on a computer with free tools, and open the finished file here. The steps are in docs/MY_VOICE.md in Ultron\'s repository.</string>
+    <string name="privacy_ownvoice">The finished voice is a file on this phone, and it can include a short recording of you. It is not in the backup and never leaves the phone.</string>
+    <string name="ownvoice_note">A voice made from recordings of you, or of someone who agrees. It is made on a computer with free tools, and you open the finished file here. The steps are in docs/MY_VOICE.md in Ultron\'s repository.</string>
     <string name="ownvoice_limited">Limited: English only. Hebrew keeps the phone\'s voice.</string>
     <string name="ownvoice_consent">Only your own voice, or the voice of a person who agreed. Never an actor, a celebrity, or sound from films and the internet.</string>
     <string name="ownvoice_open">Open a voice file</string>
     <string name="ownvoice_busy">Checking the voice. This can take a minute.</string>
     <string name="ownvoice_done">The voice is ready.</string>
+    <string name="ownvoice_slow">The voice is ready, but this phone makes it slower than it speaks. There may be gaps. You can turn it off below.</string>
     <string name="ownvoice_bad">This is not a voice file for Ultron, or it is not English.</string>
     <string name="ownvoice_big">The file is too big. Train the \"medium\" quality.</string>
     <string name="ownvoice_room">I could not save the voice. There may not be enough space.</string>

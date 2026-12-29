@@ -27,7 +27,17 @@ So Hebrew keeps the phone's voice. Recording the Hebrew sentences now gives noth
 - The words came out clear in a check with the app's own English hearing model.
 - How close it gets, measured with a speaker model (1 is the same, about 0 is another person): 0.62 to 0.73 with an ordinary recording. A recording that was acted, with whispers and shouts, gave only 0.2 to 0.4, and some words were wrong. So the recording must be ordinary, even talking.
 
-It is not in the app. The rules above count here too: the user's own voice or a person who agreed, never an actor or sound from a film.
+- The recording decides almost everything. Nine sentences with the same settings (seed 4, temperature 0.7, which the app uses): an ordinary recording gave 5 wrong words of 75 and no broken sentence, the acted one gave 14 and one broken sentence. With seed 2 and temperature 0.4 it was 7 against 34, with 4 broken sentences.
+- **Not run on a phone yet**: not the speed, and not this kind of voice inside the app. The tests check only the opening of the file.
+- It sounds a little different from one sentence to the next (0.4 to 0.5 likeness between its own sentences).
+
+To make such a voice, download the files of the model into a folder and run this in `tools/voice`:
+
+```bash
+python copy_voice.py --model pocket --recording me.wav --name "My voice" --out my_voice.zip
+```
+
+Then open `my_voice.zip` in **Settings > Smart extras > My own voice** (from 2.11.0). Ultron measures the speed when it opens, and says so if the phone is too slow. **Never put this file or the recording on GitHub: the recording is inside.** The rules above count here too: the user's own voice or a person who agreed, never an actor or sound from a film.
 
 ## 1. Record (about two hours of work for 50 minutes of voice)
 

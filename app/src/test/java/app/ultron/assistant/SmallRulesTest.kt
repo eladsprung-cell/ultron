@@ -65,6 +65,7 @@ class SmallRulesTest {
         assertEquals("a part is missing", OwnVoice.Opened.NOT_A_VOICE, open(about()))
         assertEquals(OwnVoice.Opened.NOT_A_VOICE, open("voice.json" to "nonsense", *parts))
         assertEquals(OwnVoice.Opened.NOT_A_VOICE, open())
+        assertEquals("a copied voice needs its own parts", OwnVoice.Opened.NOT_A_VOICE, open("voice.json" to """{"ultron_voice":1,"name":"Dana","language":"en","kind":"copied"}""", *parts, "reference.wav" to "x"))
         for (name in listOf("../evil.txt", "espeak-ng-data/../../evil.txt", "/evil.txt", "other.sh")) assertEquals(name, OwnVoice.Opened.NOT_A_VOICE, open(about(), *parts, name to "x"))
         assertFalse(File(context.filesDir.parentFile, "evil.txt").exists()); assertFalse(File(context.filesDir, "evil.txt").exists())
     }

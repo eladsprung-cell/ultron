@@ -3,9 +3,12 @@ package app.ultron.assistant.core.speech
 import android.content.Context
 import android.net.Uri
 import app.ultron.assistant.core.ErrorLog
+import com.k2fsa.sherpa.onnx.GeneratedAudio
+import com.k2fsa.sherpa.onnx.GenerationConfig
 import com.k2fsa.sherpa.onnx.OfflineTts
 import com.k2fsa.sherpa.onnx.OfflineTtsConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig
+import com.k2fsa.sherpa.onnx.OfflineTtsPocketModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
@@ -21,10 +24,13 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
-/** A voice that the user trained from recordings, made by tools/voice/pack.py. English only: docs/MY_VOICE.md says why. It works without internet. */
+/**
+ * The user's own voice. English only: docs/MY_VOICE.md says why. It works without internet. There are two kinds of files:
+ * a voice that was trained for hours (tools/voice/pack.py), and one that follows a short recording inside the file (tools/voice/copy_voice.py).
+ */
 @Singleton
 class OwnVoice @Inject constructor(@ApplicationContext context: Context) {
-    enum class Opened { DONE, NOT_A_VOICE, TOO_BIG, NO_ROOM, SILENT }
+    enum class Opened { DONE, SLOW, NOT_A_VOICE, TOO_BIG, NO_ROOM, SILENT }
 
     private val folder = File(context.filesDir, "own_voice")
     private val fresh = File(context.filesDir, "own_voice_new")
@@ -36,6 +42,9 @@ class OwnVoice @Inject constructor(@ApplicationContext context: Context) {
     private val mutable = MutableStateFlow(read(folder))
     /** The name of the voice, or null without one. */
     val name: StateFlow<String?> = mutable
+
+    /** Such a voice has no speed of its own, and a new start in the middle of a sentence can swallow a word. So the player sets the speed, and it gets whole texts. */
+    val follows: Boolean get() = copied(folder)
 
     init {
         // Everything here is a file of Ultron's own, so nothing of the user's is lost: the packed voice is still where it came from.
@@ -51,12 +60,15 @@ class OwnVoice @Inject constructor(@ApplicationContext context: Context) {
             try {
                 val problem = unpack(uri)
                 if (problem != null) return@withLock problem
-                if (read(fresh) == null || !NEEDED.all { File(fresh, it).length() > 0 }) return@withLock Opened.NOT_A_VOICE
+                if (read(fresh) == null || !(if (copied(fresh)) COPIED else NEEDED).all { File(fresh, it).length() > 0 }) return@withLock Opened.NOT_A_VOICE
                 val about = JSONObject(File(fresh, "voice.json").readText())
                 if (about.optString("language") != "en") return@withLock Opened.NOT_A_VOICE
                 trying.createNewFile()
                 val voice = try { load(fresh) } catch (_: RuntimeException) { null }
-                val works = voice != null && voice.generate("Hello, I am Ultron.", 0, 1f).samples.any { it > 0.01f || it < -0.01f }
+                val began = System.nanoTime()
+                val sound = voice?.let { speak(it, fresh, "Hello, I am Ultron. This is a short test.", 1f) { 1 } }
+                val took = (System.nanoTime() - began) / 1e9
+                val works = sound != null && sound.samples.any { it > 0.01f || it < -0.01f }
                 voice?.release()
                 trying.delete()
                 if (!works) return@withLock Opened.SILENT
@@ -64,7 +76,8 @@ class OwnVoice @Inject constructor(@ApplicationContext context: Context) {
                 folder.deleteRecursively()
                 if (!fresh.renameTo(folder)) return@withLock Opened.NO_ROOM
                 mutable.value = read(folder)
-                Opened.DONE
+                // Slower than it speaks means gaps between the words.
+                if (took > sound.samples.size.toDouble() / sound.sampleRate) Opened.SLOW else Opened.DONE
             } catch (_: IOException) { Opened.NO_ROOM } finally { fresh.deleteRecursively() }
         }
     }
@@ -91,9 +104,27 @@ class OwnVoice @Inject constructor(@ApplicationContext context: Context) {
 
     suspend fun delete() = withContext(Dispatchers.IO) { lock.withLock { loaded?.release(); loaded = null; folder.deleteRecursively(); mutable.value = null } }
 
-    private fun load(from: File) = OfflineTts(config = OfflineTtsConfig(model = OfflineTtsModelConfig(
+    /** A voice that follows a short recording, and not one that was trained. */
+    private fun copied(from: File) = runCatching { JSONObject(File(from, "voice.json").readText()).optString("kind") == "copied" }.getOrDefault(false)
+
+    private fun load(from: File) = if (copied(from)) OfflineTts(config = OfflineTtsConfig(model = OfflineTtsModelConfig(
+        pocket = OfflineTtsPocketModelConfig(
+            lmFlow = "$from/lm_flow.int8.onnx", lmMain = "$from/lm_main.int8.onnx", encoder = "$from/encoder.onnx", decoder = "$from/decoder.int8.onnx",
+            textConditioner = "$from/text_conditioner.onnx", vocabJson = "$from/vocab.json", tokenScoresJson = "$from/token_scores.json",
+        ), numThreads = 4,
+    ))) else OfflineTts(config = OfflineTtsConfig(model = OfflineTtsModelConfig(
         vits = OfflineTtsVitsModelConfig(model = "$from/model.onnx", tokens = "$from/tokens.txt", dataDir = "$from/espeak-ng-data"), numThreads = 2,
     )))
+
+    private fun speak(voice: OfflineTts, from: File, text: String, rate: Float, piece: (FloatArray) -> Int): GeneratedAudio {
+        if (!copied(from)) return voice.generateWithCallback(text, 0, rate, piece)
+        val sound = readWav(File(from, "reference.wav").readBytes()) ?: throw IOException("reference")
+        // The same seed each time: the voice changes less from one sentence to the next.
+        return voice.generateWithConfigAndCallback(text, GenerationConfig(
+            speed = rate, referenceAudio = FloatArray(sound.samples.size) { sound.samples[it] / 32_768f }, referenceSampleRate = sound.sampleRate, numSteps = 5,
+            extra = mapOf("max_reference_audio_len" to "30", "seed" to "4", "temperature" to "0.7"),
+        ), piece)
+    }
 
     /** Gives the sound in pieces while it is made. [more] returns false to stop. Returns false when nothing could be said. */
     suspend fun say(text: String, rate: Float, begin: (Int) -> Unit, more: (ShortArray) -> Boolean): Boolean = withContext(Dispatchers.Default) {
@@ -102,7 +133,7 @@ class OwnVoice @Inject constructor(@ApplicationContext context: Context) {
             val voice = loaded ?: try { trying.createNewFile(); load(folder).also { loaded = it } } catch (_: RuntimeException) { return@withLock false } finally { trying.delete() }
             begin(voice.sampleRate())
             var said = false
-            voice.generateWithCallback(text, 0, rate.coerceIn(0.4f, 2.5f)) { sound ->
+            speak(voice, folder, text, rate.coerceIn(0.4f, 2.5f)) { sound ->
                 said = true
                 if (more(ShortArray(sound.size) { i -> (sound[i].coerceIn(-1f, 1f) * Short.MAX_VALUE).toInt().toShort() })) 1 else 0
             }
@@ -115,6 +146,7 @@ class OwnVoice @Inject constructor(@ApplicationContext context: Context) {
         const val ID = "ultron-own-voice"
         private const val MOST = 260_000_000L
         private val NEEDED = listOf("model.onnx", "tokens.txt", "voice.json", "espeak-ng-data/phondata", "espeak-ng-data/phontab", "espeak-ng-data/phonindex", "espeak-ng-data/en_dict")
-        private val NAME = Regex("""(?:model\.onnx|tokens\.txt|voice\.json|espeak-ng-data/(?:lang/[a-z]{2,4}/)?[A-Za-z0-9_-]{1,40})""")
+        private val COPIED = listOf("voice.json", "reference.wav", "lm_flow.int8.onnx", "lm_main.int8.onnx", "encoder.onnx", "decoder.int8.onnx", "text_conditioner.onnx", "vocab.json", "token_scores.json")
+        private val NAME = Regex("""(?:model\.onnx|tokens\.txt|voice\.json|reference\.wav|(?:lm_flow|lm_main|decoder)\.int8\.onnx|encoder\.onnx|text_conditioner\.onnx|vocab\.json|token_scores\.json|LICENSE|espeak-ng-data/(?:lang/[a-z]{2,4}/)?[A-Za-z0-9_-]{1,40})""")
     }
 }

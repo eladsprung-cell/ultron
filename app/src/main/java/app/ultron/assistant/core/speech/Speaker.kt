@@ -206,17 +206,19 @@ class AndroidSpeaker @Inject constructor(
         val pieces = Pieces()
         val rate = settings.speechRate * character.rate * (if (whisper) 0.92f else manner.rate) * if (slow) 0.65f else 1f
         val pitch = (character.pitch * settings.voicePitch * (if (settings.voiceDeep) DEEP else 1f) * if (whisper) 0.94f else 1f).coerceIn(0.4f, 2f)
+        val whole = own.follows
         VoiceLevel.prepare()
         return coroutineScope {
             val job = coroutineContext[Job]
             val made = async {
                 try {
-                    phrases(text, settings).all { one ->
+                    if (whole) own.say(text, 1f, { pieces.rate = it }) { sound -> pieces.add(sound); job?.isActive != false }
+                    else phrases(text, settings).all { one ->
                         own.say(one.text, rate * one.rate, { pieces.rate = it }) { sound -> pieces.add(sound, one.gain); job?.isActive != false }.also { if (it) pieces.rest(one.pause) }
                     }
                 } finally { pieces.sound.close() }
             }
-            val played = play(pieces, settings.robotic, settings.voiceEcho, human(settings), pitch)
+            val played = play(pieces, settings.robotic, settings.voiceEcho, human(settings), pitch, if (whole) rate.coerceIn(0.5f, 2f) else 1f)
             made.await() && played
         }
     }
@@ -313,7 +315,7 @@ class AndroidSpeaker @Inject constructor(
         }
     }
 
-    private suspend fun play(pieces: Pieces, robotic: Boolean, echo: Boolean, human: Float, pitch: Float = 1f): Boolean = withContext(Dispatchers.Default) {
+    private suspend fun play(pieces: Pieces, robotic: Boolean, echo: Boolean, human: Float, pitch: Float = 1f, speed: Float = 1f): Boolean = withContext(Dispatchers.Default) {
         var track: AudioTrack? = null
         var effect: VoiceEffect? = null
         var written = 0
@@ -337,7 +339,7 @@ class AndroidSpeaker @Inject constructor(
                     track = AudioTrack.Builder().setAudioAttributes(attributes).setAudioFormat(format).setTransferMode(AudioTrack.MODE_STREAM).setBufferSizeInBytes(least * 2).build()
                     effect = VoiceEffect(pieces.rate, robotic, echo, human)
                     track.setVolume(if (whisper) QUIET else manner.volume)
-                    if (pitch != 1f) runCatching { track.playbackParams = android.media.PlaybackParams().setPitch(pitch).setSpeed(1f) }
+                    if (pitch != 1f || speed != 1f) runCatching { track.playbackParams = android.media.PlaybackParams().setPitch(pitch).setSpeed(speed) }
                     track.play()
                     VoiceLevel.begin()
                 }
@@ -348,7 +350,7 @@ class AndroidSpeaker @Inject constructor(
             val playing = track ?: return@withContext false
             effect?.end()?.let { write(it) }
             playing.stop() // Plays what is still waiting, and then ends.
-            var left = written * 1_000L / pieces.rate.coerceAtLeast(1) + 500
+            var left = (written * 1_000L / pieces.rate.coerceAtLeast(1) / speed).toLong() + 500
             while (playing.playbackHeadPosition < written && left > 0) { delay(20); left -= 20; if (playing.playState == AudioTrack.PLAYSTATE_STOPPED && playing.playbackHeadPosition == 0) break }
             true
         } finally {

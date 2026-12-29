@@ -12,3 +12,7 @@ keystore.properties
 *.p12
 .kotlin/
 __pycache__/
+
+# Voices and recordings are private
+tools/voice/*.zip
+tools/voice/*.wav
