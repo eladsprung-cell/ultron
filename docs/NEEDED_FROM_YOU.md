@@ -1,16 +1,14 @@
 # What Ultron needs from you
 
-Updated on 2026-12-29, at version 1.6.64. Finished items are removed.
+Updated on 2026-12-29, with the test build of 2.17.0. Finished items are removed.
 
-## Now (before 2.0.0)
+## Now
 
-1. Install 1.6.64. Later versions then announce themselves with a notification.
-2. Set a timer for one minute, lock the phone, and see that it fills the screen.
-3. Look at the reminders and alarms that were set before 1.6.62, and correct wrong times.
-4. Settings > Phone test > "Measure how well I hear you": ten sentences in Hebrew with internet. English if you like.
-5. In the same page, test again what failed: speaking Hebrew, free control of an app, "stop" in the middle of an answer, the living core, a voice note. Then the tests that are still open, as many as you want.
-6. "Copy results", and send them in the chat.
-7. Say yes or no to releasing 2.0.0, after the fixes from the report.
+1. Make a backup in Ultron, and then install the test build of 2.17.0 that Claude sent. It goes over 1.6.x.
+2. Install the watch app (`release/WATCH.md`), and open `my_voice.zip` in Settings > Smart extras > My own voice.
+3. Settings > Phone test. Skip what you do not use. "Measure how well I hear you" is in the same page.
+4. "Copy results", and send them in the chat. Everything is then fixed at once.
+5. Say yes or no to publishing 2.x to everybody.
 
 No counting and no tests of an hour. Just use Ultron, and tell what goes wrong, with the exact words you said.
 

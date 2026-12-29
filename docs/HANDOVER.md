@@ -16,13 +16,14 @@ Published APKs are in the public repository `ultron-releases`. The signing key a
 
 ## What comes next
 
-1. The user's phone test report (Settings > Phone test > Copy results).
-2. Fix what it shows, as 1.6.x on `main`, and merge that into the work branch.
-3. Add the user's hearing numbers to `ACCURACY.md`.
-4. Bring `release/notes/2.0.0.md` and the privacy lines of `release/INSTALL.md` from the work branch to `main`. **Ask the user before releasing 2.0.0.**
-5. Then stages 21-37, one version each: 2.1.0 to 2.17.0. The watch app comes with 2.5.0, the recorded wake word with 2.9.0.
+On 2026-12-29 the user chose to test everything at once, and to get all fixes at once.
 
-Until 2.0.0 is out, nothing of stages 21-37 may go to `main`.
+1. The user has a test build of 2.17.0 with everything (`main` and the friends stay on 1.6.x). It was made by the job `try_out` in `android.yml`: put "[test apk]" in a commit message on the work branch, and download the artifact.
+2. The report comes from Settings > Phone test > Copy results. Fix everything on the work branch as 2.17.1. That number must be higher than 2.17.0, or it cannot be installed over the test build.
+3. Add the user's hearing numbers to `ACCURACY.md`.
+4. **Ask the user before publishing any 2.x to everybody.** Then merge the work branch into `main`. The watch app is published with it.
+
+Until then nothing of stages 21-37 may go to `main`. A phone with the test build cannot go back to 1.6.x without deleting the app and its data.
 
 ## Building and testing
 

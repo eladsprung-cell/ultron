@@ -273,6 +273,63 @@ jobs:
             lock-*.png
             screens
 
+  # The signed app and watch app for the user's own phone test. Nothing is published, and nobody else is offered an update.
+  # Asked for with "[test apk]" in the commit message.
+  try_out:
+    needs: [test, android]
+    if: ${{ !cancelled() && needs.test.result == 'success' && needs.android.result == 'success' && github.event_name == 'push' && startsWith(github.ref, 'refs/heads/claude/') && contains(github.event.head_commit.message, '[test apk]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Libraries that were downloaded before
+        # Keyed by the list of libraries. "cache: gradle" also counts the app's version number, so every release began with nothing.
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+            ~/.m2/repository
+          key: deps-release-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            deps-release-
+            deps-
+
+      - name: Build the signed APK
+        id: build
+        env:
+          KEYSTORE: ${{ secrets.ULTRON_KEYSTORE_BASE64 }}
+          ULTRON_KEYSTORE_PASSWORD: ${{ secrets.ULTRON_KEYSTORE_PASSWORD }}
+          ULTRON_KEYSTORE_FILE: ${{ runner.temp }}/ultron-release.p12
+        run: |
+          trap 'rm -f "$ULTRON_KEYSTORE_FILE"' EXIT
+          printf '%s' "$KEYSTORE" | base64 --decode > "$ULTRON_KEYSTORE_FILE"
+          # The configuration cache would write the password to disk.
+          bash .github/gradle.sh --no-configuration-cache :app:assembleRelease :wear:assembleRelease
+          version=$(./gradlew --no-configuration-cache -q :app:printVersion | tail -n 1)
+          apk="$RUNNER_TEMP/ultron-$version.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$apk"
+          watch="$RUNNER_TEMP/ultron-watch-$version.apk"
+          cp wear/build/outputs/apk/release/wear-release.apk "$watch"
+          signer="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/apksigner"
+          "$signer" verify --print-certs "$apk"
+          "$signer" verify --print-certs "$watch"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "apk=$apk" >> "$GITHUB_OUTPUT"
+          echo "watch=$watch" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: try-out-${{ steps.build.outputs.version }}
+          retention-days: 3
+          path: |
+            ${{ steps.build.outputs.apk }}
+            ${{ steps.build.outputs.watch }}
+
   release:
     needs: [passed, test, android]
     if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (needs.passed.outputs.already == 'true' || (needs.test.result == 'success' && needs.android.result == 'success')) }}

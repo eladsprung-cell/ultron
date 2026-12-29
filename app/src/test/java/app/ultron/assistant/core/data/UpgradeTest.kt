@@ -21,8 +21,8 @@ class UpgradeTest {
     private fun JSONArray.all() = List(length()) { getJSONObject(it) }
 
     /** One row in every table. Returns the names of the tables. */
-    private fun old(version: Int, file: File): Map<String, List<String>> {
-        val schema = JSONObject(File("schemas/app.ultron.assistant.core.data.UltronDatabase/$version.json").readText()).getJSONObject("database")
+    private fun old(version: Int, file: File, database: String = "data.UltronDatabase", own: Map<String, Any> = emptyMap()): Map<String, List<String>> {
+        val schema = JSONObject(File("schemas/app.ultron.assistant.core.$database/$version.json").readText()).getJSONObject("database")
         file.parentFile!!.mkdirs(); file.delete()
         val tables = schema.getJSONArray("entities").all()
         SQLiteDatabase.openOrCreateDatabase(file, null).use { sql ->
@@ -34,11 +34,27 @@ class UpgradeTest {
             tables.forEach { table ->
                 val row = ContentValues()
                 table.getJSONArray("fields").all().forEach { field -> field.getString("columnName").let { if (field.getString("affinity") == "INTEGER") row.put(it, 1) else row.put(it, "שלום $it") } }
+                own.forEach { (name, value) -> if (value is Long) row.put(name, value) else row.put(name, value.toString()) }
                 assertTrue(sql.insertOrThrow(table.getString("tableName"), null, row) > 0)
             }
             sql.version = version
         }
         return tables.associate { table -> table.getString("tableName") to table.getJSONArray("fields").all().map { it.getString("columnName") } }
+    }
+
+    /** Alarms and reminders are kept in a file of their own. */
+    @Test fun `alarms and reminders survive an update`() = runBlocking {
+        val file = testContext().getDatabasePath("upgrade_schedule.db")
+        old(1, file, "schedule.ScheduleDatabase", mapOf("kind" to "ALARM", "label" to "לקום", "local" to "2026-12-30T07:00", "at" to 1_798_606_800_000L, "days" to "SUNDAY,MONDAY", "enabled" to 1L, "snoozed" to 0L))
+        val database = Room.databaseBuilder<app.ultron.assistant.core.schedule.ScheduleDatabase>(testContext(), file.name).setDriver(AndroidSQLiteDriver()).build()
+        val alarm = database.items().allNow().single()
+        database.close()
+        assertEquals(app.ultron.assistant.core.schedule.Kind.ALARM, alarm.kind)
+        assertEquals("לקום", alarm.label)
+        assertEquals("2026-12-30T07:00", alarm.local)
+        assertEquals(1_798_606_800_000L, alarm.at)
+        assertEquals(setOf(java.time.DayOfWeek.SUNDAY, java.time.DayOfWeek.MONDAY), alarm.repeatDays)
+        assertTrue(alarm.enabled); assertEquals(0, alarm.followed)
     }
 
     @Test fun `every older version keeps all its data`() = runBlocking {
