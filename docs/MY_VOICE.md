@@ -18,6 +18,17 @@ So Hebrew keeps the phone's voice. Recording the Hebrew sentences now gives noth
 - Never an actor, a celebrity, or sound from films, shows or the internet.
 - The recordings and the voice stay with you. Do not put them in the `ultron` repository: it is public.
 
+## A shorter way, tried on 2026-12-29
+
+[PocketTTS](https://huggingface.co/kyutai/pocket-tts) by Kyutai (CC BY 4.0) copies a voice from 20 to 30 seconds, without training. sherpa-onnx 1.13.8, which is in the app, can run it. English, not Hebrew.
+
+- Files: 198 MB ([int8](https://huggingface.co/csukuangfj2/sherpa-onnx-pocket-tts-int8-2026-01-26)).
+- Speed on the computer with 2 threads: about 0.7 seconds of work for each second of speech, and 1 to 2 seconds until the first sound. **Not measured on a phone**, where it will be slower.
+- The words came out clear in a check with the app's own English hearing model.
+- How close it gets to a real voice is **not known yet**: no suitable recording was tried.
+
+It is not in the app. The rules above count here too: the user's own voice or a person who agreed, never an actor or sound from a film.
+
 ## 1. Record (about two hours of work for 50 minutes of voice)
 
 1. A quiet room with soft things in it, no fan, phone on silent. Always the same microphone, the same distance (a hand and a half) and the same mood.
