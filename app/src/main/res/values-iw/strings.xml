@@ -54,7 +54,7 @@
     <string name="perm_overlay_title">הצגה מעל אפליקציות אחרות</string>
     <string name="perm_overlay_reason">כדי להציג את הליבה הזוהרת מעל כל אפליקציה. בלעדיה רק שומעים שם את אולטרון.</string>
     <string name="perm_fullscreen_title">מסך מלא כשהטלפון נעול</string>
-    <string name="perm_fullscreen_reason">כדי להציג את אולטרון כשהטלפון נעול. בלעדיה תופיע התראה.</string>
+    <string name="perm_fullscreen_reason">כדי להציג שעון מעורר ואת אולטרון מעל מסך הנעילה. אנדרואיד יכול לכבות את המתג הזה בעצמו, ולכן מספיקה ההרשאה \"הצגה מעל אפליקציות אחרות\": כשהיא פועלת, גם זו נחשבת פועלת.</string>
     <string name="perm_bluetooth_title">מכשירים בקרבת מקום</string>
     <string name="perm_bluetooth_reason">לשגרות שמתחילות כשהטלפון מתחבר לרכב או לרמקול, וכדי לזכור מתי האוזניות היו מחוברות. בלעדיה רק הדברים האלה כבויים.</string>
     <string name="perm_notif_access_title">קריאת התראות</string>
@@ -93,6 +93,10 @@
     <string name="update_ready">גרסה %1$s הורדה ונבדקה.</string>
     <string name="update_install">התקנה</string>
     <string name="update_allow_first">כדי להתקין מכאן, צריך קודם לאשר לאולטרון להתקין עדכונים, ואז לחזור לכאן.</string>
+    <string name="update_news_title">יצאה גרסה %1$s של אולטרון</string>
+    <string name="update_news_tap">נגיעה פותחת את העדכון.</string>
+    <string name="update_news_switch">להודיע על גרסאות חדשות</string>
+    <string name="update_news_note">התראה אחת לכל גרסה חדשה, עם מה שחדש בה. אולטרון בודק כל כמה שעות. לא במצב ילדים.</string>
     <string name="update_note">אולטרון קורא את דף הגרסאות הציבורי ב-GitHub. לא נשלח שום מידע עליך.</string>
     <string name="update_err_offline">אין גישה ל-GitHub. כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.</string>
     <string name="update_err_none">עדיין לא פורסמה אף גרסה.</string>
@@ -817,6 +821,8 @@
     <string name="helper_auto_note">כבוי בהתחלה בכל אפליקציות הצ\'אט. זה היה שולח הודעה שחברים כתבו, ו-Google יכולה להשתמש במה שנשלח בתוכנית החינמית. כדאי להפעיל אפליקציה רק אם זה מקובל עליך. אז הודעה לא ברורה על תוכנית יכולה להישלח בלי נגיעה.</string>
     <string name="helper_used">נוצלו היום: %1$d מתוך %2$d</string>
     <string name="helper_budget">בקשות אוטומטיות ביום: עד %1$d</string>
+    <string name="helper_kinds">מה להציע</string>
+    <string name="helper_kinds_note">סוג כבוי לא יוצע באף אפליקציה.</string>
     <string name="helper_apps">איפה להסתכל</string>
     <string name="helper_apps_note">באפליקציה כבויה אולטרון לא קורא לצורך הצעות. בנקים לא ברשימה, כי מדלגים עליהם תמיד.</string>
     <string name="helper_on_now">קורא את המסך כדי להציע עזרה</string>

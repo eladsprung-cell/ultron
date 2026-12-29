@@ -13,7 +13,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONException
 import org.json.JSONObject
 
-data class Release(val version: AppVersion, val apkUrl: String, val sizeBytes: Long, val sha256: String)
+data class Release(val version: AppVersion, val apkUrl: String, val sizeBytes: Long, val sha256: String, val notes: String = "")
 
 enum class UpdateError { OFFLINE, NO_RELEASE, RATE_LIMIT, SERVER, DAMAGED_FILE }
 
@@ -100,6 +100,7 @@ internal fun parseRelease(json: String): Release = try {
         apkUrl = apk.getString("browser_download_url").also { require(it.startsWith("https://github.com/")) },
         sizeBytes = apk.getLong("size").also { require(it > 0) },
         sha256 = apk.getString("digest").also { require(it.startsWith("sha256:")) }.removePrefix("sha256:"),
+        notes = release.optString("body"),
     )
 } catch (e: JSONException) {
     throw UpdateException(UpdateError.SERVER, e)

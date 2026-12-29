@@ -43,6 +43,10 @@ enum class AnswerLength(val hebrew: String, val english: String, val manner: Str
 
 /** Switches of the Smart extras page. A block of their own, because Java allows only 255 values in the constructor and copy of [UltronSettings]. New switches go here. */
 data class ExtraSwitches(
+    /** One notification for every new version. */
+    val updateNews: Boolean = true,
+    /** Names of [app.ultron.assistant.core.helper.OfferKind] that the user turned off. */
+    val helperOff: Set<String> = emptySet(),
     val bootShow: Boolean = false,
     /** The screen saver while charging. */
     val standby: Boolean = false,
@@ -353,6 +357,8 @@ data class UltronSettings(
     val helperSkipped: Set<String> = emptySet(),
     val extras: ExtraSwitches = ExtraSwitches(),
 ) {
+    val updateNews get() = extras.updateNews
+    val helperOff get() = extras.helperOff
     val bootShow get() = extras.bootShow
     val standby get() = extras.standby
     val standbySide get() = extras.standbySide
@@ -681,11 +687,13 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
             saved[TRANSIT_LIVE] = new.transitLive
             saved[TRANSIT_SPARE] = new.transitSpare
             saved[MY_BUS] = new.myBus
+            saved[UPDATE_NEWS] = new.updateNews
             saved[HELPER_ON] = new.helperOn
             saved[HELPER_PER_HOUR] = new.helperPerHour
             saved[HELPER_BUDGET] = new.helperBudget
             saved[HELPER_CLOUD_APPS] = new.helperCloudApps
             saved[HELPER_SKIPPED] = new.helperSkipped
+            saved[HELPER_OFF] = new.helperOff
             if (new.alertsToCloud == null) saved -= ALERTS_TO_CLOUD else saved[ALERTS_TO_CLOUD] = new.alertsToCloud
         }
     }
@@ -694,6 +702,8 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val defaults = UltronSettings()
         return UltronSettings(
             extras = ExtraSwitches(
+                updateNews = saved[UPDATE_NEWS] ?: defaults.updateNews,
+                helperOff = saved[HELPER_OFF] ?: defaults.helperOff,
                 bootShow = saved[BOOT_SHOW] ?: defaults.bootShow,
                 standby = saved[STANDBY] ?: defaults.standby,
                 standbySide = saved[STANDBY_SIDE] ?: defaults.standbySide,
@@ -955,11 +965,13 @@ class SettingsStore @Inject constructor(private val store: DataStore<Preferences
         val SAVE_SCREENS = booleanPreferencesKey("save_screens")
         val GROUP_CATCH_UP = booleanPreferencesKey("group_catch_up")
         val MY_NAME = stringPreferencesKey("my_name")
+        val UPDATE_NEWS = booleanPreferencesKey("update_news")
         val HELPER_ON = booleanPreferencesKey("helper_on")
         val HELPER_PER_HOUR = intPreferencesKey("helper_per_hour")
         val HELPER_BUDGET = intPreferencesKey("helper_budget")
         val HELPER_CLOUD_APPS = stringSetPreferencesKey("helper_cloud_apps")
         val HELPER_SKIPPED = stringSetPreferencesKey("helper_skipped")
+        val HELPER_OFF = stringSetPreferencesKey("helper_off")
         val ASK_PICTURES = booleanPreferencesKey("ask_pictures")
         val TEACH_TASKS = booleanPreferencesKey("teach_tasks")
         val GENERAL = booleanPreferencesKey("general")

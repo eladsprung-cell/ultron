@@ -117,6 +117,27 @@ class ScreenHelperTest {
         profiles.choose(profiles.add("Noa", ProfileKind.KID).id); silent("kid")
     }
 
+    @Test fun `each kind of offer can be turned off alone`() = runBlocking {
+        val both = "Dinner at my place tomorrow at 19:30? Call me at 052-3456789"
+        theirs(both); helper.look()
+        assertEquals(OfferKind.EVENT, helper.offer.value?.kind)
+        helper.close()
+        settings.update { it.copy(extras = it.extras.copy(helperOff = setOf("EVENT"))) }
+        theirs("$both ok"); helper.look()
+        assertEquals("The next useful thing", OfferKind.CALL, helper.offer.value?.kind)
+        helper.close()
+        settings.update { it.copy(extras = it.extras.copy(helperOff = OfferKind.entries.map { kind -> kind.name }.toSet())) }
+        theirs("$both bye"); helper.look()
+        assertNull(helper.offer.value)
+        keys.save("key")
+        settings.update { it.copy(extras = it.extras.copy(helperOff = setOf("EVENT", "REMINDER")), helperCloudApps = setOf("com.whatsapp")) }
+        theirs("dinner at my place on the weekend after eight"); helper.look()
+        assertTrue("Nobody is asked about kinds that are off", brain.requests.isEmpty())
+        settings.update { it.copy(extras = it.extras.copy(helperOff = emptySet())) }
+        theirs("$both again"); helper.look()
+        assertEquals(OfferKind.EVENT, helper.offer.value?.kind)
+    }
+
     @Test fun `ignored offers stop, and there is a limit in an hour`() = runBlocking {
         repeat(4) { mine("I'll call you tomorrow at ${it + 1}pm"); helper.look(); helper.ignored(helper.offer.value!!) }
         mine("I'll call you tomorrow at 9am"); helper.look()

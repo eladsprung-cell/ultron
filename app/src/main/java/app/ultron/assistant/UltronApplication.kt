@@ -36,6 +36,7 @@ class UltronApplication : Application() {
     @Inject lateinit var rings: Lazy<app.ultron.assistant.ui.core.TimerRings>
     @Inject lateinit var charge: Lazy<app.ultron.assistant.ui.core.ChargeShow>
     @Inject lateinit var rules: Lazy<app.ultron.assistant.core.routine.IfThens>
+    @Inject lateinit var news: Lazy<app.ultron.assistant.core.update.UpdateNews>
     @Inject lateinit var profile: Lazy<CurrentProfile>
     @Inject lateinit var engine: Lazy<ChatEngine>
     @Inject lateinit var commands: CommandEngine
@@ -69,6 +70,7 @@ class UltronApplication : Application() {
         popups.get().begin()
         gestures.get().begin()
         rings.get().begin()
+        scope.launch(kotlinx.coroutines.Dispatchers.IO) { news.get().start() }
         scope.launch { profile.get().id.collect { engine.get().startOverForNewPerson() } }
     }
 }

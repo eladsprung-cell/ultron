@@ -40,6 +40,12 @@ class UpdateRepository @Inject constructor(
             if (release.version > installed) UpdateState.Available(release) else UpdateState.UpToDate
     }
 
+    /** Found by [UpdateNews], so that the page already offers it. Never in the way of a download. */
+    fun found(release: Release) {
+        val now = mutableState.value
+        if (now is UpdateState.NotChecked || now is UpdateState.UpToDate || now is UpdateState.Failed) mutableState.compareAndSet(now, UpdateState.Available(release))
+    }
+
     suspend fun download(release: Release) = exclusively {
         mutableState.value = UpdateState.Downloading(release, 0f)
         val folder = File(context.cacheDir, "updates").apply { deleteRecursively(); mkdirs() }
