@@ -55,7 +55,7 @@ It will hold only APKs, release notes and the install guide.
 4. Permissions, Repository permissions: **Contents** = **Read and write**. Leave the rest as is.
 5. Generate it and copy it. GitHub shows it only once.
 
-When it expires, make a new one the same way and replace the secret. The app itself is not affected.
+The current token has no expiration date (the user checked on 2026-12-29). If it is ever replaced or expires, make a new one the same way and replace the secret. The app itself is not affected.
 
 ## 5. Add three secrets to the private repo
 

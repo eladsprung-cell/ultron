@@ -16,7 +16,6 @@ No counting and no tests of an hour. Just use Ultron, and tell what goes wrong, 
 
 ## Once, when there is time
 
-- A reminder for the day the token `ultron-releases publisher` expires (`RELEASE_SETUP.md`, part 4). After that day nothing is published until it is renewed.
 - Android developer verification, before Google's step in 2027: `DEVELOPER_VERIFICATION.md`. Free, no ID with "limited distribution".
 
 ## Only if you want it
