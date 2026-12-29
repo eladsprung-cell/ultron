@@ -25,7 +25,7 @@ So Hebrew keeps the phone's voice. Recording the Hebrew sentences now gives noth
 - Files: 198 MB ([int8](https://huggingface.co/csukuangfj2/sherpa-onnx-pocket-tts-int8-2026-01-26)).
 - Speed on the computer with 2 threads: about 0.7 seconds of work for each second of speech, and 1 to 2 seconds until the first sound. **Not measured on a phone**, where it will be slower.
 - The words came out clear in a check with the app's own English hearing model.
-- How close it gets to a real voice is **not known yet**: no suitable recording was tried.
+- How close it gets, measured with a speaker model (1 is the same, about 0 is another person): 0.62 to 0.73 with an ordinary recording. A recording that was acted, with whispers and shouts, gave only 0.2 to 0.4, and some words were wrong. So the recording must be ordinary, even talking.
 
 It is not in the app. The rules above count here too: the user's own voice or a person who agreed, never an actor or sound from a film.
 
