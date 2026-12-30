@@ -33,7 +33,12 @@ The user opened the free limited account. It refuses `app.ultron.assistant`: "Yo
 - **Keep the name.** From some day in 2027 each phone needs the "advanced flow" once.
 - **Full distribution:** $25 and an ID. Not free, so not used.
 
-The user decides. Until then the ID stays, and no build with another ID may be installed or published anywhere.
+**Decided on 2026-12-30: a new ID** (the user left the choice to Claude: "As long as it's the same app with the same features and everything"). The order matters:
+
+1. The user registers `app.ultron.voiceassistant` in the console, with the fingerprint below. **No phone may see a build with this ID before Google shows it as registered.** Not in a test either.
+2. The fixes from the phone report come out as 2.17.1 with the old ID. That version's backup also gets alarms and reminders, so that they move along.
+3. Then the ID changes, for the phone and the watch together (the namespace in the code stays). Check everything that compares with the old ID: `AppTasks.OWN`, `PlayerButtons`, `AppIcon`, `android.yml`, the watch link and the updater.
+4. The last version with the old ID tells its users how to move: backup, install the new app, open the backup, delete the old app. Both apps must not listen at the same time.
 
 ## Your steps (Claude does not do these)
 

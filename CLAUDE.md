@@ -46,7 +46,7 @@ Dark red + silver on near-black. A glowing circular core is the app's symbol. It
 
 Answers the user gave after Prompt 0:
 
-- The permanent application ID is `app.ultron.assistant`. Never change it.
+- The application ID is `app.ultron.assistant`. On 2026-12-30 it was decided to change it once, to `app.ultron.voiceassistant`, because Google's free account refuses the present one. The order of the steps is in `docs/DEVELOPER_VERIFICATION.md`: never build an APK with the new ID before the user says that Google registered it.
 - In Hebrew, Ultron speaks about himself as male ("אני מקשיב"). He must understand and answer when spoken to as male or female ("תזכור" / "תזכרי"). Address the user in neutral wording.
 - After a stage's tests pass, Claude may merge it into `main`. Releases are built only from `main`.
 - Do not stop for approval between stages (the user changed this on 2026-12-22). Where a prompt asks the user to choose, use the recommended option, write it down here, and list it for the user. Phone checks stay open in docs/PROGRESS.md until the user reports them.

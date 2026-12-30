@@ -14,7 +14,7 @@ No counting and no tests of an hour. Just use Ultron, and tell what goes wrong, 
 
 ## Once, when there is time
 
-- Android developer verification, before Google's step in 2027: `DEVELOPER_VERIFICATION.md`. Free, no ID with "limited distribution".
+- Register the new name `app.ultron.voiceassistant` in the Android Developer Console (`DEVELOPER_VERIFICATION.md`), and tell Claude when it says "Registered".
 
 ## Only if you want it
 
