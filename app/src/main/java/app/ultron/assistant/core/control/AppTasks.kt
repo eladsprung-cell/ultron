@@ -541,7 +541,7 @@ class AppTasks @Inject constructor(
 
     companion object {
         val SEARCH_NAMES = listOf("#search_button", "#menu_search", "Search settings", "Search", "חיפוש בהגדרות", "חיפוש", "חפש")
-        private const val OWN = "app.ultron.assistant"
+        private const val OWN = app.ultron.assistant.BuildConfig.APPLICATION_ID
         const val MOST_STEPS = 40
         private const val MOST_MILLIS = 6 * 60_000L
         /** Below this the normal AI looks too. An estimate until it is measured: docs/GENERAL.md */

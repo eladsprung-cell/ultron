@@ -1,5 +1,7 @@
 package app.ultron.assistant.core.backup
 
+import app.ultron.assistant.core.schedule.Kind
+import app.ultron.assistant.core.schedule.Scheduled
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -72,10 +74,10 @@ object BackupFile {
 
 data class BackupContents(val date: String, val memories: Int, val lists: Int, val items: Int, val routines: Int, val places: Int, val people: Int, val settings: Int, internal val json: JSONObject)
 
-/** Memory, saved things without their pictures, lists, routines, places, people and settings. Never keys, smart home tokens, voices, messages or chats. */
+/** Memory, saved things without their pictures, alarms, reminders, lists, routines, places, people and settings. Never keys, smart home tokens, voices, messages or chats. */
 class Backup @Inject constructor(
     private val memories: MemoryDao, private val lists: ListDao, private val routineDao: RoutineDao, private val routines: Routines,
-    private val places: PlaceBook, private val profiles: Profiles, private val settings: DataStore<Preferences>, private val saved: SavedDao, private val taught: app.ultron.assistant.core.teach.TaughtDao, private val abilities: app.ultron.assistant.core.general.AbilityDao, private val phrases: app.ultron.assistant.core.command.PhraseDao, private val notes: app.ultron.assistant.core.notes.NoteDao? = null,
+    private val places: PlaceBook, private val profiles: Profiles, private val settings: DataStore<Preferences>, private val saved: SavedDao, private val taught: app.ultron.assistant.core.teach.TaughtDao, private val abilities: app.ultron.assistant.core.general.AbilityDao, private val phrases: app.ultron.assistant.core.command.PhraseDao, private val notes: app.ultron.assistant.core.notes.NoteDao? = null, private val schedule: app.ultron.assistant.core.schedule.Scheduler? = null,
 ) {
     suspend fun create(password: String): ByteArray = withContext(Dispatchers.Default) { BackupFile.seal(json().toString(), password) }
 
@@ -91,6 +93,10 @@ class Backup @Inject constructor(
             .put("abilities", array(abilities.everyone().filter { it.profile != GUEST }) { JSONObject().put("name", it.name).put("steps", it.steps).put("profile", it.profile) })
             .put("shortcuts", array(phrases.everyone().filter { it.profile != GUEST }) { JSONObject().put("said", it.said).put("means", it.means).put("profile", it.profile) })
             .put("notes", array(notes?.everyone().orEmpty().filter { it.profile != GUEST }) { JSONObject().put("topic", it.topic).put("text", it.text).put("at", it.at).put("diary", it.diary).put("profile", it.profile) })
+            // Not timers, and not the repeated question of a reminder that nobody answered.
+            .put("alarms", array(schedule?.allNow().orEmpty().filter { it.kind != Kind.TIMER && it.followed == 0 }) {
+                JSONObject().put("kind", it.kind.name).put("label", it.label).put("local", it.local).put("days", it.days).put("seconds", it.seconds).put("on", it.enabled)
+            })
             .put("lists", JSONArray(lists.listsNow().map { it.name }))
             .put("items", array(lists.items().first()) { JSONObject().put("list", it.list).put("text", it.text).put("done", it.done) })
             .put("routines", array(routineDao.allNow()) { JSONObject().put("name", it.name).put("trigger", it.trigger).put("steps", it.steps).put("on", it.enabled) })
@@ -133,6 +139,7 @@ class Backup @Inject constructor(
         if (json.has("shortcuts")) all("shortcuts").forEach { it.getString("said"); it.getString("means"); it.getInt("profile") }
         if (json.has("abilities")) all("abilities").forEach { it.getString("name"); it.getString("steps"); it.getInt("profile") }
         if (json.has("notes")) all("notes").forEach { it.getString("topic"); it.getString("text"); it.getLong("at"); it.getBoolean("diary"); it.getInt("profile") }
+        alarms(json)
         json.getJSONArray("lists").let { names -> repeat(names.length()) { names.getString(it) } }
         all("items").forEach { it.getString("list"); it.getString("text"); it.getBoolean("done") }
         all("routines").forEach { it.getString("name"); it.getString("trigger"); it.getString("steps"); it.getBoolean("on") }
@@ -140,7 +147,17 @@ class Backup @Inject constructor(
         json.getJSONObject("settings").let { settings -> settings.keys().forEach { settings.getJSONObject(it) } }
     }
 
-    /** [replace] deletes what is on the phone first. Otherwise only what is missing is added, and settings stay. */
+    /** Backups made before version 2.17.1 have none. */
+    private fun alarms(json: JSONObject): List<Scheduled> = json.optJSONArray("alarms")?.let { list -> List(list.length()) { list.getJSONObject(it) } }.orEmpty().map { one ->
+        try {
+            Scheduled(kind = Kind.valueOf(one.getString("kind")), label = one.getString("label"), local = one.getString("local"), at = 0, days = one.getString("days"), seconds = one.getLong("seconds"), enabled = one.getBoolean("on"))
+                .also { it.time; it.repeatDays }
+        } catch (e: java.time.DateTimeException) {
+            throw IllegalArgumentException(e)
+        }
+    }
+
+    /** Alarms and reminders are only added, also with [replace]. [replace] deletes the rest of what is on the phone first. Otherwise only what is missing is added, and settings stay. */
     suspend fun restore(contents: BackupContents, replace: Boolean) {
         val json = contents.json
         fun all(name: String) = json.getJSONArray(name).let { list -> List(list.length()) { list.getJSONObject(it) } }
@@ -208,6 +225,7 @@ class Backup @Inject constructor(
         }
         PlaceBook.read(json.getJSONArray("places").toString()).filter { place -> places.places.value.none { it.name == place.name } }.forEach(places::save)
         if (replace) settings.edit { saved -> saved.clear(); json.getJSONObject("settings").let { all -> all.keys().forEach { name -> put(saved, person(name, people) ?: return@forEach, all.getJSONObject(name)) } } }
+        alarms(json).forEach { schedule?.adopt(it) }
         routines.arm()
     }
 

@@ -245,7 +245,7 @@ Statuses:
 | Profiles for several people | working | |
 | Optional on-device speaker recognition | limited | Works after the wake word only. Test numbers and why real life will be worse: docs/PROFILES.md. |
 | Kids Mode | limited | Limits Ultron, not the rest of the phone. No Gemini, because of Google's age rule. |
-| Encrypted backup and restore, merge or replace | working | Not inside: keys, smart home, voices, chats, alarms, reminders. |
+| Encrypted backup and restore, merge or replace | working | Not inside: keys, smart home, voices, chats, timers. Alarms and reminders are inside since 2.17.1, and opening a backup only adds them. |
 | Send Feedback diagnostics with preview | working | |
 
 ## Stage 12 - Final check and the APK for friends

@@ -8,6 +8,8 @@ plugins {
 
 // The one place to change the version. 0.<stage + 1>.<fix>; stage 12 becomes 1.0.0.
 val appVersion = "2.17.0"
+/** The name that Android and Google know. Phone, watch and android.yml (APP_ID) must have the same one: AppIdTest checks it. See docs/DEVELOPER_VERIFICATION.md before changing it. */
+val appId = "app.ultron.assistant"
 val (major, minor, patch) = appVersion.split(".").map(String::toInt)
 
 // The permanent signing key is passed in by GitHub Actions. It is never stored in this repo.
@@ -24,7 +26,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "app.ultron.assistant"
+        applicationId = appId
         minSdk = 31
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         targetSdk = 37

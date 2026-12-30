@@ -30,7 +30,7 @@ class PlayerButtons @Inject constructor(private val players: Players, private va
     private suspend fun wait(fits: (String) -> Boolean): ScreenItem? = withTimeoutOrNull(4_000) {
         var item: ScreenItem? = null
         while (item == null) {
-            item = screen.read()?.takeIf { !it.hasSecret && it.app != "app.ultron.assistant" }?.items?.firstOrNull { it.clickable && !it.field && it.name.length < 40 && !COSTS.containsMatchIn(it.name) && fits(it.name.trim()) }
+            item = screen.read()?.takeIf { !it.hasSecret && it.app != app.ultron.assistant.BuildConfig.APPLICATION_ID }?.items?.firstOrNull { it.clickable && !it.field && it.name.length < 40 && !COSTS.containsMatchIn(it.name) && fits(it.name.trim()) }
             if (item == null) delay(250)
         }
         item

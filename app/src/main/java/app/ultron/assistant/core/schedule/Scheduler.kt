@@ -116,12 +116,31 @@ class Scheduler @Inject constructor(
      * the user stopping this one.
      */
     suspend fun fired(item: Scheduled) {
-        val next = if (item.kind == Kind.TIMER) null else if (item.kind == Kind.REMINDER && item.seconds < 0) nextMonths(item.time, -item.seconds, localNow()) else if (item.kind == Kind.REMINDER && item.seconds >= DAY) nextDays(item.time, item.seconds / DAY, localNow()) else if (item.kind == Kind.REMINDER && item.seconds > 0) nextInDay(localNow(), item.seconds) else item.repeatDays.takeIf { it.isNotEmpty() }?.let { nextTime(item.time, it, maxOf(localNow(), item.time.minusNanos(1))) }
+        val next = after(item)
         when {
             next != null -> change(item.copy(local = next.toString(), at = next.toMillis(), snoozed = false))
             item.kind == Kind.ALARM -> change(item.copy(enabled = false, snoozed = false))
             else -> delete(item.id)
         }
+    }
+
+    /** The next time of something that comes back. Null when it was the only time. */
+    private fun after(item: Scheduled): LocalDateTime? =
+        if (item.kind == Kind.TIMER) null else if (item.kind == Kind.REMINDER && item.seconds < 0) nextMonths(item.time, -item.seconds, localNow()) else if (item.kind == Kind.REMINDER && item.seconds >= DAY) nextDays(item.time, item.seconds / DAY, localNow()) else if (item.kind == Kind.REMINDER && item.seconds > 0) nextInDay(localNow(), item.seconds) else item.repeatDays.takeIf { it.isNotEmpty() }?.let { nextTime(item.time, it, maxOf(localNow(), item.time.minusNanos(1))) }
+
+    /**
+     * An alarm or a reminder from a backup. It is only ever added: what is on the phone stays as it is. False when it is
+     * here already, or when its only time has passed.
+     */
+    suspend fun adopt(item: Scheduled): Boolean {
+        if (item.kind == Kind.TIMER) return false
+        fun same(other: Scheduled) = other.kind == item.kind && other.label == item.label && other.days == item.days && other.seconds == item.seconds &&
+            // "Every hour" is the same reminder whatever its next hour is.
+            (if (item.seconds in 1 until DAY) true else if (item.days.isNotBlank() || item.seconds != 0L) other.time.toLocalTime() == item.time.toLocalTime() else other.local == item.local)
+        if (dao.allNow().any { it.kind != Kind.TIMER && same(it) }) return false
+        val time = if (item.time > localNow() || !item.enabled) item.time else after(item) ?: return false
+        save(item.copy(id = 0, local = time.toString(), at = time.toMillis(), snoozed = false, pausedMillis = null, followed = 0))
+        return true
     }
 
     /**

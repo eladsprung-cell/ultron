@@ -449,6 +449,29 @@ class RoutineTest {
         settings.current().let { assertEquals(listOf<Any?>("Haifa", 1.25f, setOf("x"), 5), listOf(it.city, it.speechRate, it.wakePhrases, it.silenceSeconds)) }
     }
 
+    @Test fun `alarms and reminders move to another phone, and nothing there is deleted`() = runBlocking {
+        fun backup(schedule: app.ultron.assistant.core.schedule.Scheduler) = Backup(people, database.lists(), database.routines(), routines, places, profiles, preferences, database.saved(), database.taught(), database.abilities(), database.phrases(), schedule = schedule)
+        fun phone(time: java.time.LocalDateTime, clock: app.ultron.assistant.FakeAlarmClock) =
+            app.ultron.assistant.core.schedule.Scheduler(app.ultron.assistant.FakeScheduleDao(), clock, app.ultron.assistant.FakeNotifier()) { time.atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() }
+        val alarm = app.ultron.assistant.core.schedule.Kind.ALARM; val reminder = app.ultron.assistant.core.schedule.Kind.REMINDER
+        val day = java.time.LocalDateTime.of(2026, 12, 30, 12, 0) // A Wednesday.
+        val old = phone(day, app.ultron.assistant.FakeAlarmClock())
+        old.plan(alarm, day.withHour(7), java.time.DayOfWeek.entries.toSet(), "school")
+        old.enable(old.plan(alarm, day.plusDays(1).withHour(9), label = "off")!!, false)
+        old.plan(reminder, day.plusHours(1), label = "too late"); old.plan(reminder, day.plusDays(5), label = "dentist")
+        old.planEvery(3_600, "water"); old.startTimer(600, "eggs"); old.follow("nobody answered", 1, 10)
+
+        val clock = app.ultron.assistant.FakeAlarmClock(); val later = day.plusDays(2); val new = phone(later, clock)
+        new.plan(alarm, later.plusHours(3), label = "already here")
+        val file = backup(old).create("a long password")
+        repeat(2) { backup(new).run { restore(open(file, "a long password")!!, replace = it == 1) } }
+        assertEquals(listOf("already here", "dentist", "off", "school", "water"), new.allNow().map { it.label }.sorted())
+        val on = new.allNow().filter { it.enabled }
+        assertTrue("nothing rings at once", on.all { it.time > later && it.at > later.atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() })
+        assertEquals(later.plusDays(1).withHour(7), on.first { it.label == "school" }.time)
+        assertFalse(new.allNow().first { it.label == "off" }.enabled)
+    }
+
     @Test fun `a locked phone reads personal things only when the user allowed it`() = runBlocking {
         assertFalse(profiles.openWhileLocked("list_read"))
         settings.update { it.copy(lockedPersonal = true) }

@@ -12,6 +12,10 @@ concurrency:
   group: android-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
+env:
+  # The same as appId in app/build.gradle.kts.
+  APP_ID: app.ultron.assistant
+
 jobs:
   # main only ever gets a commit that already passed on its branch. Checking the same commit twice would use up the free minutes.
   passed:
@@ -172,9 +176,9 @@ jobs:
         run: |
           PATH="$PATH:$ANDROID_HOME/platform-tools"
           adb logcat -G 16M && adb logcat -c
-          adb shell am instrument -w ${{ matrix.run }} app.ultron.assistant.test/androidx.test.runner.AndroidJUnitRunner | tee result.txt
+          adb shell am instrument -w ${{ matrix.run }} $APP_ID.test/androidx.test.runner.AndroidJUnitRunner | tee result.txt
           adb logcat -d > logcat.txt
-          adb pull /sdcard/Android/data/app.ultron.assistant/files/screens screens || true
+          adb pull /sdcard/Android/data/$APP_ID/files/screens screens || true
           grep -E 'UltronTest' logcat.txt || true
           # "am instrument" succeeds also when tests fail, or when the app closes.
           grep -qE '^OK \([1-9]' result.txt
@@ -182,54 +186,54 @@ jobs:
         if: matrix.part == 'restart'
         run: |
           PATH="$PATH:$ANDROID_HOME/platform-tools"
-          service() { adb shell dumpsys activity services app.ultron.assistant/.core.wake.WakeService | grep -q 'isForeground=true'; }
-          recording() { adb shell dumpsys audio | grep 'pack:app.ultron.assistant' | grep -v 'rec start\|rec stop\|rec update'; }
+          service() { adb shell dumpsys activity services $APP_ID/app.ultron.assistant.core.wake.WakeService | grep -q 'isForeground=true'; }
+          recording() { adb shell dumpsys audio | grep "pack:$APP_ID" | grep -v 'rec start\|rec stop\|rec update'; }
           # He hears real sound and not Android's silence, and there is no notification.
-          listens() { for i in $(seq 60); do if recording | grep -q 'silenced:false' && ! service; then echo "hears, without a notification"; return 0; fi; sleep 2; done; adb shell dumpsys audio | grep -i 'record\|pack:' | tail -n 30; adb shell dumpsys activity services app.ultron.assistant | grep -E 'ServiceRecord|isForeground' ; return 1; }
+          listens() { for i in $(seq 60); do if recording | grep -q 'silenced:false' && ! service; then echo "hears, without a notification"; return 0; fi; sleep 2; done; adb shell dumpsys audio | grep -i 'record\|pack:' | tail -n 30; adb shell dumpsys activity services $APP_ID | grep -E 'ServiceRecord|isForeground' ; return 1; }
           adb root && sleep 5
-          adb shell am instrument -w -e restart yes -e class app.ultron.assistant.RealAndroidTest#the_wake_word_is_switched_on app.ultron.assistant.test/androidx.test.runner.AndroidJUnitRunner | tee wake.txt
+          adb shell am instrument -w -e restart yes -e class app.ultron.assistant.RealAndroidTest#the_wake_word_is_switched_on $APP_ID.test/androidx.test.runner.AndroidJUnitRunner | tee wake.txt
           grep -qE '^OK \([1-9]' wake.txt
           # First without being the assistant: only the accessibility service is on.
-          adb shell settings put secure enabled_accessibility_services app.ultron.assistant/app.ultron.assistant.core.phone.UltronAccessibilityService
+          adb shell settings put secure enabled_accessibility_services $APP_ID/app.ultron.assistant.core.phone.UltronAccessibilityService
           adb shell settings put secure accessibility_enabled 1
-          adb shell am start -W -n app.ultron.assistant/.MainActivity
+          adb shell am start -W -n $APP_ID/app.ultron.assistant.MainActivity
           listens
           adb shell input keyevent HOME && sleep 40
           listens
           adb shell input keyevent SLEEP && sleep 90
           listens
-          adb shell kill -9 $(adb shell pidof app.ultron.assistant) && sleep 3
+          adb shell kill -9 $(adb shell pidof $APP_ID) && sleep 3
           listens
           recording | tee wake-accessibility.txt
           adb shell input keyevent WAKEUP
           adb shell settings delete secure enabled_accessibility_services
-          adb shell am force-stop app.ultron.assistant
+          adb shell am force-stop $APP_ID
           # And now as the assistant.
-          adb shell cmd role add-role-holder android.app.role.ASSISTANT app.ultron.assistant
-          adb shell am start -W -n app.ultron.assistant/.MainActivity
+          adb shell cmd role add-role-holder android.app.role.ASSISTANT $APP_ID
+          adb shell am start -W -n $APP_ID/app.ultron.assistant.MainActivity
           listens
           # Longer than Ultron waits before he goes back to the notification.
           adb shell input keyevent HOME && sleep 40
           listens
           adb shell input keyevent SLEEP && sleep 20
           listens
-          before=$(adb shell pidof app.ultron.assistant)
+          before=$(adb shell pidof $APP_ID)
           adb shell kill -9 $before && sleep 3
           listens
-          after=$(adb shell pidof app.ultron.assistant)
+          after=$(adb shell pidof $APP_ID)
           echo "killed $before, listening again as $after"
           recording | tee wake-again.txt
-          adb shell dumpsys notification | grep -c 'pkg=app.ultron.assistant.*channel=wake' | tee -a wake-again.txt || true
+          adb shell dumpsys notification | grep -c "pkg=$APP_ID.*channel=wake" | tee -a wake-again.txt || true
           [ "$before" != "$after" ]
       - name: An alarm covers the lock screen, also when Android turned the full screen switch off
         if: matrix.part == 'restart'
         run: |
           PATH="$PATH:$ANDROID_HOME/platform-tools"
           adb root && sleep 5
-          ring() { adb shell am start-foreground-service -n app.ultron.assistant/.core.schedule.RingService -a "$1" > /dev/null; sleep 6; }
+          ring() { adb shell am start-foreground-service -n $APP_ID/app.ultron.assistant.core.schedule.RingService -a "$1" > /dev/null; sleep 6; }
           covers() { adb shell dumpsys activity activities | grep -iE 'ResumedActivity' | grep -q RingActivity; }
           # Android keeps a mode for the package and one for the whole app, and the second one wins.
-          op() { adb shell appops set app.ultron.assistant "$1" "$2"; adb shell appops set --uid app.ultron.assistant "$1" "$2"; adb shell appops get app.ultron.assistant "$1" | tr '\n' ' '; echo; }
+          op() { adb shell appops set $APP_ID "$1" "$2"; adb shell appops set --uid $APP_ID "$1" "$2"; adb shell appops get $APP_ID "$1" | tr '\n' ' '; echo; }
           round() { adb shell input keyevent HOME; sleep 2; adb shell input keyevent SLEEP; sleep 15; ring find; covers && echo "$1: covers" || echo "$1: does not cover"; adb exec-out screencap -p > "$2"; ring stop; adb shell input keyevent WAKEUP; sleep 2; }
           op USE_FULL_SCREEN_INTENT deny; op SYSTEM_ALERT_WINDOW deny
           round "both off" lock-none.png | tee cover.txt
@@ -238,7 +242,7 @@ jobs:
           # Does an update change the switch? Only to know.
           for mode in deny allow; do
             op USE_FULL_SCREEN_INTENT $mode; adb install -r -g apk/debug/app-debug.apk > /dev/null
-            echo "$mode, and after an update: $(adb shell appops get app.ultron.assistant USE_FULL_SCREEN_INTENT | tr '\n' ' ')" | tee -a cover.txt
+            echo "$mode, and after an update: $(adb shell appops get $APP_ID USE_FULL_SCREEN_INTENT | tr '\n' ' ')" | tee -a cover.txt
           done
           # Without the first line the second one would prove nothing.
           grep -q '^both off: does not cover' cover.txt
@@ -247,7 +251,7 @@ jobs:
         if: matrix.part == 'restart'
         run: |
           PATH="$PATH:$ANDROID_HOME/platform-tools"
-          adb shell am instrument -w -e restart yes -e class app.ultron.assistant.RealAndroidTest#a_timer_waits_for_the_restart app.ultron.assistant.test/androidx.test.runner.AndroidJUnitRunner | tee timer.txt
+          adb shell am instrument -w -e restart yes -e class app.ultron.assistant.RealAndroidTest#a_timer_waits_for_the_restart $APP_ID.test/androidx.test.runner.AndroidJUnitRunner | tee timer.txt
           grep -qE '^OK \([1-9]' timer.txt
           adb shell locksettings set-pin 1111
           adb reboot
@@ -255,7 +259,7 @@ jobs:
           adb shell dumpsys user | grep -E 'State: ' | tee state.txt
           grep -q RUNNING_LOCKED state.txt
           for i in $(seq 100); do
-            if adb shell dumpsys activity services app.ultron.assistant/.core.schedule.RingService | grep -q 'isForeground=true'; then rings=yes; break; fi
+            if adb shell dumpsys activity services $APP_ID/app.ultron.assistant.core.schedule.RingService | grep -q 'isForeground=true'; then rings=yes; break; fi
             sleep 3
           done
           adb exec-out screencap -p > ringing.png

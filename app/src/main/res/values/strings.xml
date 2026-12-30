@@ -700,9 +700,9 @@
     <string name="kids_leave_note">Fingerprint or PIN of this phone</string>
     <string name="kids_limit">This limits Ultron only. To limit the other apps on the phone, use Samsung Kids or pin the app.</string>
     <string name="backup">Backup</string>
-    <string name="backup_hint">Memory, lists, routines and settings in one encrypted file</string>
-    <string name="backup_what">One encrypted file with the memories, saved things (without pictures), lists, routines, places, people and settings. You can save it to Google Drive in Android\'s window.</string>
-    <string name="backup_not">Not inside: API keys, smart home connections, voice profiles, chats, messages, alarms and reminders.</string>
+    <string name="backup_hint">Memory, alarms, lists, routines and settings in one encrypted file</string>
+    <string name="backup_what">One encrypted file with the memories, saved things (without pictures), alarms, reminders, lists, routines, places, people and settings. Opening it only adds alarms and reminders, and never deletes the ones on this phone. You can save it to Google Drive in Android\'s window.</string>
+    <string name="backup_not">Not inside: API keys, smart home connections, voice profiles, chats, messages and timers.</string>
     <string name="backup_password">Password for the file</string>
     <string name="backup_password_note">At least 8 characters. Ultron does not keep it. Without it nobody can open the file, not even you.</string>
     <string name="backup_save">Save a backup</string>

@@ -18,7 +18,7 @@ android {
 
     defaultConfig {
         // The same name and signature as the phone app. Without that Google does not let them talk.
-        applicationId = "app.ultron.assistant"
+        applicationId = checkNotNull(Regex("val appId = \"([a-z.]+)\"").find(rootProject.file("app/build.gradle.kts").readText())).groupValues[1]
         // Wear OS 4. The Galaxy Watch 7 came with Wear OS 5.
         minSdk = 33
         targetSdk = 37
