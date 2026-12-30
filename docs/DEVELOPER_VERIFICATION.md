@@ -27,6 +27,12 @@ There is no need to hurry, but it should be done before the 2027 step.
 
 ## Your steps (Claude does not do these)
 
+Read again on 2026-12-30. The free account needs: a Google account with 2-step verification, a Google payments profile (legal name and address), and a contact email. No government ID. Google's page does not mention a card. If it asks for one, stop.
+
+The SHA-256 fingerprint of the signing key, which the console asks for (it is public, it is in every APK):
+`BD:AD:E1:E4:2A:61:AD:DB:76:C6:B6:72:D8:6E:29:6B:EC:62:4D:D1:21:63:E5:3D:E3:AB:D2:88:7C:B6:A7:46`
+
+
 1. Open the Android Developer Console from Google's guide above and choose the limited distribution account.
 2. Register the package name `app.ultron.assistant`.
 3. Google asks for an APK signed with the permanent key, as proof of ownership. Claude can help to prepare it. Never paste the key or its password in a chat.
