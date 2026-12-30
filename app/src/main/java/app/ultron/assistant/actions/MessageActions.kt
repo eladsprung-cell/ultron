@@ -275,7 +275,7 @@ class SendActions @Inject constructor(
     override val actions: List<UltronAction> = listOf(
         action(
             "message_send", "שליחת הודעה", "Sends a text message to a person with WhatsApp, SMS or Telegram",
-            contact, text("message", "ההודעה", "The message, in the user's words. Always give it", required = false), appName, knownNumber, inChat,
+            contact, text("message", "ההודעה", "The message, in the user's words. Always give it. It is read by the receiver, so \"tell Matan that he is late\" is \"you are late\" (\"אתה מאחר\"), unless he is someone else", required = false), appName, knownNumber, inChat,
             unlock = true, confirm = true,
             prepare = { arguments ->
                 val message = arguments.textOrNull("message") ?: return@action withoutWords(arguments)

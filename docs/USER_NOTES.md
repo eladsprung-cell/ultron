@@ -63,3 +63,9 @@ Quotes are the user's words. "Done" means built and tested on a computer. Only t
 ## One report for everything (2026-12-29)
 
 - "Continue for now to everything after 2.0.0 like the watch, voice, etc. I'll send you the report for everything". So the user got a build with everything, for themselves only. Friends get nothing from it until the user says yes.
+
+## 2026-12-30, before the phone test of 2.17.x
+
+- Asking for a song on Spotify only opened the search. 2.17.2 checks that something plays, and otherwise presses the fitting result (`SongStarter`). Not tried with the real Spotify: phone test `play_song`.
+- "Tell Matan on WhatsApp that he is ..." was sent as "he is ...". The user: "it's not understanding context". 2.17.2 writes it to the receiver (`Asking.told`), and Gemini is told to do the same. Unclear cases stay as they were said.
+- The user wants an INSTALL file for Windows that puts the newest Ultron on the phone over USB, like the one for the watch.

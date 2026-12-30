@@ -58,7 +58,7 @@ class CommandEngine @Inject constructor() {
     suspend fun warm() = think { grammar; Unit }
 
     /** The commands in [text], in order. Empty when the sentence is not clearly a command. */
-    fun parse(text: String, now: LocalDateTime = LocalDateTime.now()): List<ActionCall> = understand(shortcuts(text) ?: text, now)
+    fun parse(text: String, now: LocalDateTime = LocalDateTime.now()): List<ActionCall> = understand((shortcuts(text) ?: text).replace(WHATSAPP, "$1וואטסאפ"), now)
 
     /** Without the user's own words, so that one of them never leads to another. */
     fun understand(text: String, now: LocalDateTime = LocalDateTime.now()): List<ActionCall> {
@@ -244,7 +244,7 @@ class CommandEngine @Inject constructor() {
         Pairs.question(text)?.let { return Found(it, splittable = true) }
         val match = match(missing(text) ?: text, now, emptySet()) ?: return null
         // "Open my game and start it" is one request: "it" is no app.
-        return Found(match.call.also { it.said = text }, match.splittable && match.call.id !in setOf("own_app_start", "pair_open", "call_decline_text"))
+        return Found(Asking.told(match.call.also { it.said = text }, text), match.splittable && match.call.id !in setOf("own_app_start", "pair_open", "call_decline_text"))
     }
 
     /** "אין חלב" belongs on the shopping list. "אין אינטרנט" and "אין בעיה" do not, so it has to be something that is bought. */
@@ -366,6 +366,8 @@ class CommandEngine @Inject constructor() {
 
     private companion object {
         const val MOST_LETTERS = 1_500; const val MOST_WORDS = 150; const val MOST_LOOSE = 7
+        /** Everybody writes it in another way: "וואצפ", "ווצאפ", "ווטסאפ". */
+        val WHATSAPP = Regex("""(?<![א-ת])([בלהמש]?)(?:ווא?|וא)(?:ט[סצ]|צ|ס)א?[פף](?![א-ת])""")
         val WORD_FOR_WORD = setOf("contact_save", "list_send", "message_send", "message_invite", "friend_send", "message_reply", "voice_note_send", "email_write", "screen_type", "say_text", "translate", "share_text", "send_text", "spell_word", "web_search", "youtube_search", "day_plan", "name_say", "note_add", "app_search", "music_search", "own_app_play", "own_app_search", "calendar_add")
         private val NEXT = Regex("""(?:next|go on|the next one|הבא|הבאה|הלאה|תמשיך|תמשיכי)[.!]?""", RegexOption.IGNORE_CASE)
         private val YEARLY = Regex("birthday|anniversary|the date of|התאריך של|יום ה?הולדת|יום ה?(?:שנה|נישואים|נישואין)", RegexOption.IGNORE_CASE)

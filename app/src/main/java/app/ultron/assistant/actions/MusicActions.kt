@@ -14,11 +14,13 @@ import app.ultron.assistant.core.music.MusicKey
 import app.ultron.assistant.core.music.PlayerButton
 import app.ultron.assistant.core.music.Players
 import app.ultron.assistant.core.music.Pressed
+import app.ultron.assistant.core.music.SongStarter
+import app.ultron.assistant.core.music.Started
 import app.ultron.assistant.core.permission.AppPermission
 import javax.inject.Inject
 
 /** Any player that shows itself to Android. Reading the players needs notification access: that is Android's rule. */
-class MusicActions @Inject constructor(private val players: Players, private val buttons: app.ultron.assistant.core.music.PlayerButtons? = null, private val songs: SongFinder? = null, private val settings: app.ultron.assistant.core.settings.SettingsStore? = null, private val metronome: app.ultron.assistant.core.phone.Metronome? = null) : ActionGroup {
+class MusicActions @Inject constructor(private val players: Players, private val buttons: app.ultron.assistant.core.music.PlayerButtons? = null, private val songs: SongFinder? = null, private val settings: app.ultron.assistant.core.settings.SettingsStore? = null, private val metronome: app.ultron.assistant.core.phone.Metronome? = null, private val starter: SongStarter? = null) : ActionGroup {
     private val needed = setOf(AppPermission.NOTIFICATION_ACCESS)
     private fun key(id: String, hebrew: String, english: String, key: MusicKey, said: LocalizedText) = action(id, hebrew, english, permissions = needed) {
         if (players.press(key)) ActionResult.Done(said) else failed("אין כרגע נגן פתוח. קודם פותחים אפליקציית מוזיקה.", "No player is open now. Open a music app first.")
@@ -85,9 +87,13 @@ class MusicActions @Inject constructor(private val players: Players, private val
         ) { arguments ->
             val query = listOfNotNull(arguments.text("query"), arguments.textOrNull("artist")).joinToString(" ")
             val app = when (arguments.textOrNull("app")?.lowercase()?.replace(" ", "")) { null -> null; "spotify", "ספוטיפיי", "ספוטיפי" -> "com.spotify.music"; else -> "com.google.android.apps.youtube.music" }
-            // Android does not tell whether the app found it, so Ultron does not claim that it did.
-            if (players.search(query, app)) done("ביקשתי מאפליקציית המוזיקה לנגן \"${query}\".", "I asked the music app to play \"${query}\".")
-            else failed("לא מצאתי אפליקציית מוזיקה שמקבלת בקשה כזו.", "I found no music app that accepts this.")
+            when (val now = starter?.play(query, app) ?: if (players.search(query, app)) Started.Unknown else Started.NoApp) {
+                is Started.Playing -> listOf(now.now.title, now.now.artist).filter(String::isNotBlank).joinToString(" - ").let { song -> done("מתנגן $song.", "Playing $song.") }
+                // Android does not tell whether the app found it, so Ultron does not claim that it did.
+                Started.Unknown -> done("ביקשתי מאפליקציית המוזיקה לנגן \"${query}\".", "I asked the music app to play \"${query}\".")
+                Started.OnlySearch -> failed("אפליקציית המוזיקה פתחה את החיפוש של \"${query}\", אבל השיר לא התחיל. צריך לגעת בו.", "The music app opened the search for \"${query}\", but the song did not start. Tap it to play.")
+                Started.NoApp -> failed("לא מצאתי אפליקציית מוזיקה שמקבלת בקשה כזו.", "I found no music app that accepts this.")
+            }
         },
     )
 }

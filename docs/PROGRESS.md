@@ -821,3 +821,4 @@ On 2026-12-26, on the computer: 593 tests, 0 failed, 2 skipped, and lint passed.
 - **Help:** topics of two words, such as "free time", were never found.
 - New tests: `PlansAndFilesTest`, `FixWritingTest`, and events from a screenshot in `GeneralTest`, with an order hidden in the picture.
 - Drafts for 2.0.0: `release/notes/2.0.0.md` and two privacy lines in `release/INSTALL.md`.
+- 2.17.2: a song that only opens the search is pressed (`SongStarter`), and "tell Dani that he is late" is sent as "you are late" (`Asking.told`). Tested with a pretend music app only. How Spotify names its rows for accessibility is from memory.

@@ -20,6 +20,56 @@ internal object Asking {
         return ActionCall("message_send", buildMap { put("contact", who.removePrefix("my ")); put("message", "$words?"); with?.let { put("app", it) } })
     }
 
+    /**
+     * "Tell Dani that he is late" is a message to Dani: "you are late". Left as it was said when "he" is certainly somebody else
+     * ("tell Mom that he is late"), when two people are in it, and when the words were not told on ("write to Dani: he is late").
+     * The question before sending shows the exact words.
+     */
+    fun told(call: ActionCall, text: String): ActionCall {
+        if (call.id !in TELLS) return call
+        val message = (call.arguments["message"] as? String)?.trim() ?: return call
+        val (he, hebrew) = when {
+            message.startsWith("הוא ") && "שהוא " in text -> true to true
+            message.startsWith("היא ") && "שהיא " in text -> false to true
+            THAT_HE.containsMatchIn(text) && message.startsWith("he", true) && HE_EN.containsMatchIn(message) -> true to false
+            THAT_HE.containsMatchIn(text) && SHE_EN.containsMatchIn(message) -> false to false
+            else -> return call
+        }
+        val name = (call.arguments["contact"] as? String).orEmpty().trim().lowercase().removePrefix("my ")
+        if (if (he) isWoman(name) else name in MEN) return call
+        val words = (if (hebrew) hebrew("אם $message") else statement(message)) ?: return call
+        return call.copy(arguments = call.arguments + ("message" to words)).also { it.said = call.said }
+    }
+
+    private val TELLS = setOf("message_send", "message_reply", "voice_note_send", "send_text")
+    private val THAT_HE = Regex("""\b(?:that|saying|says) (?:s?he)(?=['’ ])""", RegexOption.IGNORE_CASE)
+    private val HE_EN = Regex("""^he(?=['’ ])""", RegexOption.IGNORE_CASE); private val SHE_EN = Regex("""^she(?=['’ ])""", RegexOption.IGNORE_CASE)
+    private val WOMEN = setOf("אמא", "אימא", "אמא שלי", "אחותי", "אחות שלי", "סבתא", "סבתא שלי", "אשתי", "אישתי", "דודה", "דודה שלי", "הבת שלי", "בתי", "החברה שלי", "mom", "mum", "mother", "sister", "grandma", "wife", "aunt", "daughter", "girlfriend")
+    private val MEN = setOf("אבא", "אבא שלי", "אחי", "אח שלי", "סבא", "סבא שלי", "בעלי", "דוד שלי", "הבן שלי", "החבר שלי", "dad", "father", "brother", "grandpa", "husband", "uncle", "son", "boyfriend")
+    /** Men's names that end like most women's names. */
+    private val MEN_TOO = setOf("משה", "יהודה", "אריה", "שלמה", "יונה", "עזרא", "ירמיה", "ישעיה", "נחמיה", "אליה", "joshua", "luca", "ezra", "elisha", "yehuda", "jonah", "noah", "micah", "elijah", "isaiah", "jeremiah")
+    private fun isWoman(name: String): Boolean {
+        val first = name.substringBefore(' ')
+        return name in WOMEN || first !in MEN_TOO && name !in MEN && first.length > 2 && (first.endsWith("ה") || first.endsWith("ית") || first.endsWith("a") || first.endsWith("ah"))
+    }
+
+    private val OTHER = Regex("""\b(?:his|her)\b""", RegexOption.IGNORE_CASE)
+    private val SAYS = Regex("""^s?he (?:(really|also|just|always|never|still|only) )?(\p{L}+)(?= |$)(.*)$""", RegexOption.IGNORE_CASE)
+    private fun statement(message: String): String? {
+        // "He likes her" is about somebody else too, and "she forgot her bag" is not.
+        val she = message.startsWith("she", true)
+        fun mine(end: String) = end.replace(Regex(if (she) """\bher\b""" else """\bhis\b""", RegexOption.IGNORE_CASE), "your").takeIf { !PERSON.containsMatchIn(it) && !OTHER.containsMatchIn(it) }
+        IS.matchEntire(message)?.let { return mine(it.groupValues[1])?.let { end -> "you are$end" } }
+        WILL.matchEntire(message)?.let { return mine(it.groupValues[1])?.let { end -> "you will $end" } }
+        val (often, verb, rest) = SAYS.matchEntire(message)?.destructured ?: return null
+        val yours = when (val said = verb.lowercase()) {
+            "is" -> "are"; "was" -> "were"; "has" -> "have"; "does" -> "do"; "goes" -> "go"; "doesn" -> return null
+            "always", "this", "less", "pass", "miss" -> said
+            else -> if (said.endsWith("ies") && said.length > 4) said.dropLast(3) + "y" else if (Regex("(?:sh|ch|ss|x|zz)es$").containsMatchIn(said)) said.dropLast(2) else if (said.endsWith("s") && !said.endsWith("ss")) said.dropLast(1) else said
+        }
+        return mine(rest)?.let { listOf("you", often, yours + it).filter(String::isNotEmpty).joinToString(" ") }
+    }
+
     // English: "if he's coming" is "are you coming".
     private val IS = Regex("""^(?:he|she|they)(?:['’]s|['’]re| is| are|s|re)(?= |$)(.*)$""", RegexOption.IGNORE_CASE)
     private val HELPER = Regex("""^(?:he|she|they) (can|could|will|would|should|did|was|were)(?= |$)(.*)$""", RegexOption.IGNORE_CASE)
@@ -49,9 +99,12 @@ internal object Asking {
         "היה" to "היית", "הייתה" to "היית", "עשה" to "עשית", "עשתה" to "עשית", "שכח" to "שכחת", "שכחה" to "שכחת", "דיבר" to "דיברת", "דיברה" to "דיברת", "שלח" to "שלחת", "שלחה" to "שלחת", "קיבל" to "קיבלת", "קיבלה" to "קיבלת",
         "לקח" to "לקחת", "לקחה" to "לקחת", "יצא" to "יצאת", "יצאה" to "יצאת", "התקשר" to "התקשרת", "התקשרה" to "התקשרת", "חזר" to "חזרת", "חזרה" to "חזרת", "אמר" to "אמרת", "אמרה" to "אמרת", "הלך" to "הלכת", "הלכה" to "הלכת",
         "מצא" to "מצאת", "מצאה" to "מצאת", "סגר" to "סגרת", "סגרה" to "סגרת", "נעל" to "נעלת", "נעלה" to "נעלת", "הזמין" to "הזמנת", "הזמינה" to "הזמנת", "שילם" to "שילמת", "שילמה" to "שילמת",
+        "צדק" to "צדקת", "צדקה" to "צדקת", "טעה" to "טעית", "טעתה" to "טעית", "איחר" to "איחרת", "איחרה" to "איחרת", "ניצח" to "ניצחת", "ניצחה" to "ניצחת", "הפסיד" to "הפסדת", "הפסידה" to "הפסדת", "הצליח" to "הצלחת", "הצליחה" to "הצלחת",
+        "נתן" to "נתת", "נתנה" to "נתת", "כתב" to "כתבת", "כתבה" to "כתבת", "הביא" to "הבאת", "הביאה" to "הבאת", "הבטיח" to "הבטחת", "הבטיחה" to "הבטחת", "השאיר" to "השארת", "השאירה" to "השארת", "גמר" to "גמרת", "גמרה" to "גמרת",
+        "עבר" to "עברת", "עברה" to "עברת", "זכה" to "זכית", "זכתה" to "זכית", "נרדם" to "נרדמת", "נרדמה" to "נרדמת",
     )
     /** The present and what looks like the future but is not. */
-    private val NOW = setOf("יכול", "יודע", "יוצא", "ישן", "יושב", "יורד", "יפה", "יקר", "יחד", "ילד", "תקוע", "תקועה", "תופסת")
+    private val NOW = setOf("יכול", "יודע", "יוצא", "ישן", "יושב", "יורד", "יפה", "יקר", "יחד", "ילד", "תקוע", "תקועה", "תופסת", "יותר", "יחיד", "יהודי", "ישראלי", "ירוק", "יבש", "ישר", "יצירתי", "ידידותי", "ילדותי", "תמיד", "תותחית", "תמימה", "תלמידה", "תינוקת")
     private val MINE = mapOf("לו" to "לך", "לה" to "לך", "שלו" to "שלך", "שלה" to "שלך", "אצלו" to "אצלך", "אצלה" to "אצלך", "איתו" to "איתך", "איתה" to "איתך", "שלומו" to "שלומך", "שלומה" to "שלומך", "בשבילו" to "בשבילך", "בשבילה" to "בשבילך")
     private val ENDS = mapOf('ך' to 'כ', 'ם' to 'מ', 'ן' to 'נ', 'ף' to 'פ', 'ץ' to 'צ')
     private val OTHERS = setOf("הוא", "היא", "הם", "הן", "אותו", "אותה", "אותם", "להם", "שלהם")
@@ -63,13 +116,15 @@ internal object Asking {
         if (rest.size < 2) return null
         val at = rest.indexOfFirst { it == "הוא" || it == "היא" }
         if (at >= 0) {
-            val he = rest[at] == "הוא"; val verb = rest.getOrNull(at + 1)
+            // "הוא לא יבוא" is "לא תבוא".
+            val next = if (rest.getOrNull(at + 1) == "לא") at + 2 else at + 1
+            val he = rest[at] == "הוא"; val verb = rest.getOrNull(next)
             when {
                 verb == null -> rest[at] = if (he) "אתה" else "את"
-                verb in PAST -> { rest[at + 1] = PAST.getValue(verb); rest.removeAt(at) }
+                verb in PAST -> { rest[next] = PAST.getValue(verb); rest.removeAt(at) }
                 // "הוא יבוא" is "תבוא", and "היא תבוא" is "תבואי".
-                he && verb.length > 2 && verb[0] == 'י' && verb !in NOW -> { rest[at + 1] = "ת" + verb.drop(1); rest.removeAt(at) }
-                !he && verb.length > 2 && verb[0] == 'ת' && verb !in NOW -> { rest[at + 1] = verb.removeSuffix("ה").let { it.dropLast(1) + (ENDS[it.last()] ?: it.last()) } + "י"; rest.removeAt(at) }
+                he && verb.length > 2 && verb[0] == 'י' && verb !in NOW -> { rest[next] = "ת" + verb.drop(1); rest.removeAt(at) }
+                !he && verb.length > 2 && verb[0] == 'ת' && verb !in NOW -> { rest[next] = verb.removeSuffix("ה").let { it.dropLast(1) + (ENDS[it.last()] ?: it.last()) } + "י"; rest.removeAt(at) }
                 else -> rest[at] = if (he) "אתה" else "את"
             }
         } else if (rest[0] in PAST) rest[0] = PAST.getValue(rest[0]) else if (!open && rest.getOrNull(1) in PAST) rest[1] = PAST.getValue(rest[1])

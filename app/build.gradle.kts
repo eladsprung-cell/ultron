@@ -7,7 +7,7 @@ plugins {
 }
 
 // The one place to change the version. 0.<stage + 1>.<fix>; stage 12 becomes 1.0.0.
-val appVersion = "2.17.1"
+val appVersion = "2.17.2"
 /** The name that Android and Google know. Phone, watch and android.yml (APP_ID) must have the same one: AppIdTest checks it. See docs/DEVELOPER_VERIFICATION.md before changing it. */
 val appId = "app.ultron.voiceassistant"
 val (major, minor, patch) = appVersion.split(".").map(String::toInt)

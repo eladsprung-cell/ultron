@@ -24,6 +24,8 @@ interface Players {
     fun press(key: MusicKey): Boolean
     /** Asks a music app to search and play. Returns false when no app accepts it. */
     fun search(query: String, app: String?): Boolean
+    /** Whether any app makes music now. Needs no permission, but does not tell which song. */
+    fun active(): Boolean = false
     /** Where the song is and how long it is, in milliseconds. Null when the player does not tell. */
     fun position(): Pair<Long, Long>? = null
     fun seek(to: Long): Boolean = false
@@ -110,6 +112,8 @@ class AndroidPlayers @Inject constructor(@param:ApplicationContext private val c
         }
         return true
     }
+
+    override fun active() = context.getSystemService(android.media.AudioManager::class.java).isMusicActive
 
     override fun search(query: String, app: String?): Boolean {
         val request = Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH)
