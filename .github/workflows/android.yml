@@ -14,7 +14,7 @@ concurrency:
 
 env:
   # The same as appId in app/build.gradle.kts.
-  APP_ID: app.ultron.assistant
+  APP_ID: app.ultron.voiceassistant
 
 jobs:
   # main only ever gets a commit that already passed on its branch. Checking the same commit twice would use up the free minutes.

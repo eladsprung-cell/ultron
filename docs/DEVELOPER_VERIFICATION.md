@@ -35,7 +35,7 @@ The user opened the free limited account. It refuses `app.ultron.assistant`: "Yo
 
 **Decided on 2026-12-30: a new ID** (the user left the choice to Claude: "As long as it's the same app with the same features and everything"). The order matters:
 
-1. The user registers `app.ultron.voiceassistant` in the console, with the fingerprint below. **No phone may see a build with this ID before Google shows it as registered.** Not in a test either.
+1. **Done: Google shows it as Registered, and the key as Verified (2026-12-30).** The user registers `app.ultron.voiceassistant` in the console, with the fingerprint below. **No phone may see a build with this ID before Google shows it as registered.** Not in a test either.
 2. The user wants to do the phone test on the new app. So 2.17.1 gets the new ID as soon as Google registered it, for the phone and the watch together. The ID is one setting: `appId` in `app/build.gradle.kts` (the watch reads it from there) and `APP_ID` in `android.yml`. `AppIdTest` checks that they agree. The namespace in the code stays.
 3. The backup has alarms and reminders since 2.17.1. Before friends move, their old app needs this too, so it must also go into a last 1.6.x. That one also has to know that the next version is another app: its updater must not offer the new APK as a normal update.
 4. The last version with the old ID tells its users how to move: backup, install the new app, open the backup, delete the old app. Both apps must not listen at the same time.

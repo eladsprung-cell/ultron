@@ -14,7 +14,7 @@ No counting and no tests of an hour. Just use Ultron, and tell what goes wrong, 
 
 ## Once, when there is time
 
-- Register the new name `app.ultron.voiceassistant` in the Android Developer Console (`DEVELOPER_VERIFICATION.md`), and tell Claude when it says "Registered".
+- Later, before 2.x goes to friends: approve each friend's phone in the Android Developer Console, tab Devices (`DEVELOPER_VERIFICATION.md`). Claude says when.
 
 ## Only if you want it
 
