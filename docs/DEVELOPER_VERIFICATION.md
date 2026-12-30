@@ -25,6 +25,16 @@ Read on 2026-12-22 from Google's [guide](https://developer.android.com/developer
 
 There is no need to hurry, but it should be done before the 2027 step.
 
+## The name is refused (2026-12-30)
+
+The user opened the free limited account. It refuses `app.ultron.assistant`: "You can only register new package names that have never been seen before on Android using a limited distribution account." The app is already on phones, so the recommendation above does not work with today's name. What is left:
+
+- **A new application ID** for 2.x, registered before any phone has seen it. To Android it is another app: everybody installs it once and moves their data with a backup. The backup has no alarms, reminders, chats, API key or smart home connections. The watch app needs the same new ID.
+- **Keep the name.** From some day in 2027 each phone needs the "advanced flow" once.
+- **Full distribution:** $25 and an ID. Not free, so not used.
+
+The user decides. Until then the ID stays, and no build with another ID may be installed or published anywhere.
+
 ## Your steps (Claude does not do these)
 
 Read again on 2026-12-30. The free account needs: a Google account with 2-step verification, a Google payments profile (legal name and address), and a contact email. No government ID. Google's page does not mention a card. If it asks for one, stop.
