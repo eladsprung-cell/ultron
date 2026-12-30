@@ -18,8 +18,8 @@ Published APKs are in the public repository `ultron-releases`. The signing key a
 
 On 2026-12-29 the user chose to test everything at once, and to get all fixes at once.
 
-1. The user has a test build of 2.17.0 with everything (`main` and the friends stay on 1.6.x). It was made by the job `try_out` in `android.yml`: put "[test apk]" in a commit message on the work branch, and download the artifact.
-2. The report comes from Settings > Phone test > Copy results. Fix everything on the work branch as 2.17.1. That number must be higher than 2.17.0, or it cannot be installed over the test build.
+1. On 2026-12-30 the user got 2.17.1, the first build with the new application ID, and does the phone test on it. Before that the user had a test build of 2.17.0 with everything (`main` and the friends stay on 1.6.x). It was made by the job `try_out` in `android.yml`: put "[test apk]" in a commit message on the work branch, and download the artifact.
+2. The report comes from Settings > Phone test > Copy results. Fix everything on the work branch as 2.17.2. That number must be higher than 2.17.1, or it cannot be installed over the test build.
 3. Add the user's hearing numbers to `ACCURACY.md`.
 4. The application ID changes before 2.x goes to everybody. Follow the order in `DEVELOPER_VERIFICATION.md`.
 5. **Ask the user before publishing any 2.x to everybody.** Then merge the work branch into `main`. The watch app is published with it.
