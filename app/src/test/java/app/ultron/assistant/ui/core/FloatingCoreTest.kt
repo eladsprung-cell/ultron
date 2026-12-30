@@ -55,7 +55,7 @@ class FloatingCoreTest {
         assertTrue(rules.mayShow())
         for ((what, bad) in listOf(
             "password" to page("com.whatsapp", secret = true), "login" to page("com.shop", ScreenItem(1, "Email", field = true), ScreenItem(2, "Sign in", clickable = true)),
-            "bank" to page("com.leumi.leumiwallet"), "PayPal" to page("com.paypal.android.p2pmobile"), "private app" to page("com.diary"), "Ultron himself" to page("app.ultron.assistant"), "unknown" to null,
+            "bank" to page("com.leumi.leumiwallet"), "PayPal" to page("com.paypal.android.p2pmobile"), "private app" to page("com.diary"), "Ultron himself" to page(app.ultron.assistant.BuildConfig.APPLICATION_ID), "unknown" to null,
         )) { view = bad; assertFalse(what, rules.mayShow()) }
         view = chat
         around.busyNow = true; assertFalse("video or game", rules.mayShow()); around.busyNow = false
