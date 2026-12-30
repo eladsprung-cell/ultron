@@ -43,6 +43,15 @@ class PersonaTest {
         assertTrue("1201" in manner(calm))
     }
 
+    @Test fun `a curse belongs to what was said`() {
+        val strong = Mood(Personality.SARCASTIC, strong = true)
+        // The user was asked how it is going, and heard "There you go, dumbass".
+        val told = (1..200).map { PersonaTexts().done("small_talk", "All systems are running. How about you?", Language.ENGLISH, strong, "how") }.toSet()
+        assertTrue(told.any(Curses::has)); assertTrue(told.none { "There you go" in it || "do that yourself" in it }); assertTrue(told.all { it.endsWith("How about you?") })
+        for (action in listOf("current_time", "timer_status", "music_status", "small_talk", "joke_tell")) repeat(60) { assertEquals("Plain.", PersonaTexts().done(action, "Plain.", Language.ENGLISH, strong, "age")) }
+        repeat(100) { assertTrue("neighbors" !in PersonaTexts().done("music_pause", "Paused.", Language.ENGLISH, strong)) }
+    }
+
     @Test fun `long and many-line answers get no jokes`() {
         val list = "Milk\nBread"
         assertEquals(list, PersonaTexts().done("list_read", list, Language.ENGLISH, Mood(Personality.VILLAIN)))

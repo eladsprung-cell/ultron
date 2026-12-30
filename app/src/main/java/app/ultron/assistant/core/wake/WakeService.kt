@@ -150,6 +150,8 @@ class Wake @Inject constructor(@param:ApplicationContext private val context: Co
     val alwaysOn get() = assistant || control
     /** For diagnostics. */
     val how get() = when { !status.value.running -> "not running"; withNotification -> "with the notification"; assistant -> "as the assistant"; control -> "through accessibility"; else -> "without a service" }
+    /** Both are gone after several crashes in a row: Android then stops starting the services of an app again. */
+    val connected get() = "assistant ${if (assistant) "yes" else "no"}, accessibility ${if (control) "yes" else "no"}${if (blockedHere) ", and only silence was heard without the notification" else ""}"
     val hasNotification get() = withNotification
 
     fun assistantReady() { assistant = true }

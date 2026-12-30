@@ -60,6 +60,9 @@ class SmallRulesTest {
     private fun about(language: String = "en") = "voice.json" to """{"ultron_voice":1,"name":"Dana","language":"$language"}"""
     private val parts = listOf("model.onnx", "tokens.txt", "espeak-ng-data/phondata", "espeak-ng-data/phontab", "espeak-ng-data/phonindex", "espeak-ng-data/en_dict").map { it to "x" }.toTypedArray()
 
+    /** The voice library asks for exactly this method, and closes the whole app when it is missing. */
+    @Test fun `the voice library finds what takes the sound`() = assertEquals(Class.forName("java.lang.Integer"), Class.forName("app.ultron.assistant.core.speech.OwnVoice\$Pieces").getDeclaredMethod("invoke", FloatArray::class.java).returnType)
+
     @Test fun `an own voice opens only when it is complete, and a file cannot leave its folder`() {
         assertEquals("another language", OwnVoice.Opened.NOT_A_VOICE, open(about(language = "he"), *parts))
         assertEquals("a part is missing", OwnVoice.Opened.NOT_A_VOICE, open(about()))

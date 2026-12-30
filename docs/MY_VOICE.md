@@ -28,7 +28,7 @@ So Hebrew keeps the phone's voice. Recording the Hebrew sentences now gives noth
 - How close it gets, measured with a speaker model (1 is the same, about 0 is another person): 0.62 to 0.73 with an ordinary recording. A recording that was acted, with whispers and shouts, gave only 0.2 to 0.4, and some words were wrong. So the recording must be ordinary, even talking.
 
 - The recording decides almost everything. Nine sentences with the same settings (seed 4, temperature 0.7, which the app uses): an ordinary recording gave 5 wrong words of 75 and no broken sentence, the acted one gave 14 and one broken sentence. With seed 2 and temperature 0.4 it was 7 against 34, with 4 broken sentences.
-- **Not run on a phone yet**: not the speed, and not this kind of voice inside the app. The tests check only the opening of the file.
+- **On the phone (2.17.2, S22) every own voice closed the whole app.** sherpa-onnx looks for a method `invoke(float[])` on what takes the sound, and a lambda of today's Kotlin has none. Since 2.17.3 it is a class with a name (`OwnVoice.Pieces`). Checked with the real files through the app's own code on a computer, where it was slower than it speaks. The speed on a phone is still unknown. The usual tests check only that method and the opening of the file.
 - It sounds a little different from one sentence to the next (0.4 to 0.5 likeness between its own sentences).
 
 To make such a voice, download the files of the model into a folder and run this in `tools/voice`:

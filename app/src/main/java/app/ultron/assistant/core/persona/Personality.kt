@@ -35,9 +35,9 @@ private val SERIOUS = lines(
 
 private enum class Topic(vararg val starts: String) {
     TIME("timer_start", "timer_add", "alarm_set", "alarm_change", "reminder_set", "reminder_change", "time_shift", "stopwatch_start"),
-    LIST("list_add", "list_check", "list_create"),
-    LIGHT("flashlight_"),
-    MUSIC("music_", "volume_"),
+    LIST("list_add", "list_create"),
+    LIGHT("flashlight_on", "flashlight_toggle"),
+    MUSIC("music_play", "music_search", "music_next", "volume_up"),
     WEATHER("weather"),
     ANY(""),
 }
@@ -173,6 +173,45 @@ private val AT_YOU = lines(
     * You are welcome, you magnificent asshole.
     * Damn, you are high maintenance.""",
 )
+/** These say something about what was just done, so each stands only where it makes sense. */
+private val AT_YOU_ABOUT = mapOf(
+    Topic.TIME to lines(
+        """* ואם גם זה יישכח, זה כבר לא באשמתי, לעזאזל.
+        * פאק, מישהו פה צריך שיזכירו לו הכול.""",
+        """* If you still fucking forget, that is on you.
+        * One of us has to remember your shit.""",
+    ),
+    Topic.LIST to lines(
+        """* ועכשיו גם צריך לקנות את זה, לעזאזל.
+        * פאק, הרשימה הזאת רק גדלה.""",
+        """* Now get off your ass and actually buy it.
+        * Damn, this list only ever grows.""",
+    ),
+    Topic.LIGHT to lines(
+        """* עכשיו רואים את כל הבלגן, לעזאזל.""",
+        """* Now you can see your own damn mess.""",
+    ),
+    Topic.MUSIC to lines(
+        """* פאק, השכנים מתים עליך.
+        * לעזאזל, סוף סוף קצת רעש פה.""",
+        """* The neighbors are going to fucking love you.
+        * Finally, some damn noise in here.""",
+    ),
+)
+/** Small talk is answered, not decorated: a remark about a finished task makes no sense after "how are you". */
+private val TALK_BACK = mapOf(
+    "how" to lines("""פאק, מעולה. לפחות עד הבקשה הבאה. מה איתך?
+        חי, עובד, ולא מקבל שקל על החרא הזה. מה איתך?""", """Pretty damn good, until you ask me for something. How about you?
+        Alive, working, and not paid shit for it. How about you?"""),
+    "hello" to lines("""היי, יא אפס. מה צריך?
+        שלום. נו, איזה חרא צריך לסדר היום?""", """Hey, dumbass. What do you need?
+        Hello. What the hell are we fixing today?"""),
+    "thanks" to lines("""בבקשה, לעזאזל. סוף סוף קצת נימוס.""", """You are welcome. Damn, manners. That is new."""),
+    "morning" to lines("""בוקר טוב. פאק, כבר בוקר?""", """Good morning. Shit, is it morning already?"""),
+    "night" to lines("""לילה טוב. ועכשיו לעזוב את הטלפון, לעזאזל.""", """Good night. Now put the damn phone down."""),
+    "bye" to lines("""להתראות, יא אפס.""", """Goodbye, asshole."""),
+    "praise" to lines("""ברור, לעזאזל. אני מעולה.""", """Damn right. I am great."""),
+)
 private val CURSED = lines(
     """יא אפס, ביקשת מהטלפון לקלל אותך. פאק, זה כבר עונש בפני עצמו.
     חתיכת חרא עצלן של בקשות, זה מה שיש לי ביומן ממך.
@@ -228,7 +267,7 @@ private val INSULTED = mapOf(
         A true villain is never insulted. A true villain awaits the next command."""),
 )
 
-private const val AT_THEM = "The user turned on strong language and asked you to curse at them, as a joke between close friends. Do it in most answers with real curse words (Hebrew ones in Hebrew), and still answer correctly. Never about their body, health, family, religion or origin, never slurs."
+private const val AT_THEM = "The user turned on strong language and asked you to curse at them, as a joke between close friends. Use real curse words (Hebrew ones in Hebrew), and still answer correctly. A curse has to belong to what was just said: put it inside the sentence, or answer to the point with it. Never tack one on at the end, and leave it out when nothing fits. Never about their body, health, family, religion or origin, never slurs."
 
 /** What the cloud and the phone's model are told. Short, because every word uses up the free limit. */
 fun manner(mood: Mood): String = when {
@@ -256,7 +295,7 @@ class PersonaTexts internal constructor(private val random: Random) {
     }
 
     /** [plain] stays whole inside the answer. Only for things that went well. */
-    fun done(action: String, plain: String, language: Language, mood: Mood): String {
+    fun done(action: String, plain: String, language: Language, mood: Mood, /** What kind of small talk it was. */ talk: String? = null): String {
         // A long answer is information. A joke around it would only make it longer.
         if (mood.calm || plain.length > LONGEST || '\n' in plain) return plain
         // The user's own phrases are only added around the sentence, and never a curse that is not allowed.
@@ -264,9 +303,12 @@ class PersonaTexts internal constructor(private val random: Random) {
             val fit = own.phrases.filter { mood.strong || !Curses.has(it) }.map { if (it.last().isLetterOrDigit()) "$it." else it }.flatMap { listOf("* $it", "$it *") }
             return choose("own ${own.name}", List(listOf(6, 3, 1)[own.funny] * (fit.size / 2 + 1)) { "*" } + fit).replace("*", plain)
         }
+        if (action == "small_talk") return TALK_BACK[talk]?.takeIf { mood.strong && random.nextBoolean() }?.let { choose("talk $talk $language", it.of(language)) } ?: plain
+        // A time, a sum or a fact is an answer. "It was hard, but I survived" fits only after something was done.
+        if (!did(action)) return plain
         val topic = Topic.entries.first { topic -> topic.starts.any(action::startsWith) }
-        // Half of the time, so that it stays funny.
-        if (mood.strong && random.nextBoolean()) return choose("at you $language", AT_YOU.of(language)).replace("*", plain)
+        // Less than half of the time, so that it stays funny. Often about this very thing.
+        if (mood.strong && random.nextInt(5) < 2) return (AT_YOU_ABOUT[topic]?.takeIf { random.nextBoolean() }?.let { choose("at you $topic $language", it.of(language)) } ?: choose("at you $language", AT_YOU.of(language))).replace("*", plain)
         val curse = mood.strong && random.nextInt(3) == 0
         val options = when (mood.personality) {
             Personality.SERIOUS -> SERIOUS
@@ -283,9 +325,13 @@ class PersonaTexts internal constructor(private val random: Random) {
 
     internal companion object {
         const val LONGEST = 110
+        private val DOES = Regex("^(?:timer|alarm|reminder|stopwatch|list|flashlight|music|volume|brightness|home|bluetooth|open|app|note|counter|countdown|time_shift|sleep_timer|ringer|do_not_disturb|take|metronome|weather)")
+        private val TELLS = Regex("(?:_status|_list|_left|_read|_count|_find|_names|_info|_version|_whats_on|_whats_open|_energy|_refresh|_level|_panel|_that_can)$")
+        /** Whether something was done, and not only told. The weather has remarks of its own. */
+        fun did(action: String) = DOES.containsMatchIn(action) && !TELLS.containsMatchIn(action)
         /** For the tests. */
         fun all(personality: Personality, strong: Boolean): List<String> = (when (personality) {
             Personality.SERIOUS -> listOf(SERIOUS); Personality.SARCASTIC -> SARCASTIC.values; Personality.VILLAIN -> VILLAIN.values
-        } + listOfNotNull(INSULTED[personality], STRONG[personality].takeIf { strong }, AT_YOU.takeIf { strong }, CURSED.takeIf { strong }, CURSED_BACK.takeIf { strong })).flatMap { it.hebrew + it.english }
+        } + listOfNotNull(INSULTED[personality], STRONG[personality].takeIf { strong }, AT_YOU.takeIf { strong }) + (if (strong) AT_YOU_ABOUT.values + TALK_BACK.values else emptyList()) + listOfNotNull(CURSED.takeIf { strong }, CURSED_BACK.takeIf { strong })).flatMap { it.hebrew + it.english }
     }
 }

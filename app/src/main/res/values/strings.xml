@@ -1865,4 +1865,19 @@
     <string name="accuracy_everyday_result">Went well: about %1$d%% of %2$d things said aloud</string>
     <string name="accuracy_everyday_none">Nothing was counted yet.</string>
     <string name="accuracy_everyday_how">Only counts are kept on the phone, never your words. Saying the same thing again within half a minute counts as a miss. This is an estimate.</string>
+    <string name="people_title">Learn my contacts</string>
+    <string name="people_hint">So that Ultron understands names of people and apps</string>
+    <string name="people_what">Ultron learns the names of your contacts and apps. Then he hears them better, finds the right person when a name was heard a little wrong, and knows which Dani you usually mean. Before a call or a message he still asks, with the real name.</string>
+    <string name="people_calls">With the call history permission, he also learns who you talk to most. New contacts are added once a day.</string>
+    <string name="people_learn">Learn now</string>
+    <string name="people_again">Learn again</string>
+    <string name="people_forget">Forget everything here</string>
+    <string name="people_needs">This needs permission to read your contacts.</string>
+    <string name="people_busy">Learning…</string>
+    <string name="people_failed">That did not work. Check the contacts permission and try again.</string>
+    <string name="people_knows">Ultron knows %1$d people and %2$d apps. Learned on %3$s.</string>
+    <string name="privacy_people">Only after you press the button. Names and the number of calls are kept on this phone, not in the backup, and never go to Gemini. While you speak, the names go to the phone\'s speech service, usually by Google or Samsung, so that it expects them. It may use the internet. Ultron does not keep phone numbers or messages here.</string>
+    <string name="settings_search">Search the settings</string>
+    <string name="settings_search_clear">Clear the search</string>
+    <string name="settings_search_none">Nothing found. Try another word, in Hebrew or English.</string>
 </resources>

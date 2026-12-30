@@ -101,7 +101,7 @@ internal fun attempts(options: ListenOptions, sdk: Int = Build.VERSION.SDK_INT):
 }
 
 @Singleton
-class AndroidSpeechToText @Inject constructor(@param:ApplicationContext private val context: Context) : SpeechToText {
+class AndroidSpeechToText @Inject constructor(@param:ApplicationContext private val context: Context, private val people: app.ultron.assistant.core.names.KnownPeople) : SpeechToText {
 
     override fun listen(options: ListenOptions): Flow<SpeechEvent> = callbackFlow {
         if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
@@ -263,6 +263,8 @@ class AndroidSpeechToText @Inject constructor(@param:ApplicationContext private 
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, if (options.continuous) PAUSE_MILLIS else options.silenceSeconds * 1_000)
             // Curses arrive as they were said. Android hides them with stars unless asked not to.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) putExtra(RecognizerIntent.EXTRA_MASK_OFFENSIVE_WORDS, false)
+            // The names of contacts and apps, only after the user asked Ultron to learn them.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) people.hints(attempt.tag.startsWith("he") || attempt.tag.startsWith("iw")).takeIf { it.isNotEmpty() }?.let { putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, it) }
             if (options.continuous && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS)
             }

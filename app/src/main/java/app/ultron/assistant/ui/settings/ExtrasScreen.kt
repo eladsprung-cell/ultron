@@ -148,6 +148,7 @@ fun ExtrasScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: Assistan
             SwitchRow(R.string.notes_title, R.string.notes_note, settings.notebook) { on -> viewModel.change { it.copy(extras = it.extras.copy(notebook = on)) } }
             BigButton(R.string.notes_open, enabled = settings.notebook) { open("notes") }
             SwitchRow(R.string.who_title, R.string.who_note, settings.whosWho) { on -> viewModel.change { it.copy(whosWho = on) } }
+            BigButton(R.string.people_title) { open("learn_people") }
             BigButton(R.string.who_open, enabled = settings.whosWho) { open("relatives") }
             SwitchRow(R.string.diary_title, R.string.diary_note, settings.diary) { on -> viewModel.change { it.copy(diary = on) } }
             BigButton(R.string.diary_open, enabled = settings.diary) { open("diary") }

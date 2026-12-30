@@ -76,6 +76,7 @@ internal object HelpTopics {
         HelpTopic("sleep|quiet hours|שינה|ישן|ישנה", listOf(R.string.sleeplearn_note), "sleep_times", AppPermission.USAGE, on = { it.sleepLearn }),
         HelpTopic("hum|humming|song|לזמזם|זמזום|שיר", listOf(R.string.hum_note), EXTRAS, on = { it.humOn }),
         HelpTopic("font|letters|גופן|אותיות", listOf(R.string.scifont_note), EXTRAS, on = { it.sciFont }),
+        HelpTopic("learn my contacts|contacts|names|אנשי קשר|שמות", listOf(R.string.people_what), "learn_people", AppPermission.CONTACTS),
         HelpTopic("sparks|ניצוצות", listOf(R.string.sparks_note), EXTRAS, on = { it.touchSparks }),
         HelpTopic("data|gigabytes|internet usage|גלישה|נתונים", listOf(R.string.datause_note), "data_use", AppPermission.USAGE, on = { it.dataOn }),
         HelpTopic("translate|translation|language|תרגום|לתרגם|שפה", listOf(R.string.translatein_note), "translate_from", AppPermission.NOTIFICATION_ACCESS, on = { it.translateIn }),

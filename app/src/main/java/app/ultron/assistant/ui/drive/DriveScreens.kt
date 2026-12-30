@@ -115,7 +115,7 @@ fun DrivingSettingsScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel:
         Panel {
             Hint(stringResource(R.string.driving_car_note))
             val devices = remember { paired(context) }
-            if (devices.isEmpty()) { Hint(stringResource(R.string.driving_no_devices)); BigButton(R.string.permissions) { open("permissions") } }
+            if (devices.isEmpty()) { Hint(stringResource(R.string.driving_no_devices)); BigButton(R.string.permissions) { open(app.ultron.assistant.ui.nav.SettingsRoute.PERMISSIONS) } }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 (devices + settings.cars).distinct().forEach { one -> FilterChip(one in settings.cars, { viewModel.change { it.copy(cars = if (one in it.cars) it.cars - one else it.cars + one) } }, { Text(one) }) }
             }
@@ -139,7 +139,7 @@ fun CallerScreen(onBack: () -> Unit, open: (String) -> Unit, viewModel: Assistan
             SwitchRow(R.string.caller_locked, R.string.caller_locked_note, settings.callerLocked) { on -> viewModel.change { it.copy(callerLocked = on) } }
             SwitchRow(R.string.caller_numbers, null, settings.callerNumbers) { on -> viewModel.change { it.copy(callerNumbers = on) } }
         }
-        Panel { Hint(stringResource(R.string.caller_quiet)); Hint(stringResource(R.string.caller_needs)); BigButton(R.string.permissions) { open("permissions") } }
+        Panel { Hint(stringResource(R.string.caller_quiet)); Hint(stringResource(R.string.caller_needs)); BigButton(R.string.permissions) { open(app.ultron.assistant.ui.nav.SettingsRoute.PERMISSIONS) } }
     }
 }
 

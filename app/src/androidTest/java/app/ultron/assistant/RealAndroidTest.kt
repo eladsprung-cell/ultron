@@ -56,6 +56,9 @@ class RealAndroidTest {
         Log.i(TAG, "commands loaded after ${System.currentTimeMillis() - start} ms")
     }
 
+    /** sherpa-onnx looks for it by name, and Android closes the app when it is missing. */
+    @Test fun ownVoiceTakesTheSound() { org.junit.Assert.assertEquals(Class.forName("java.lang.Integer"), Class.forName("app.ultron.assistant.core.speech.OwnVoice\$Pieces").getDeclaredMethod("invoke", FloatArray::class.java).returnType) }
+
     @Test fun a_spoken_sentence_is_answered_in_the_wake_window() {
         android.targetContext.startActivity(WakeActivity.intent(android.targetContext, WakeActivity.TYPE))
         for (sentence in listOf("What time is it", "מה השעה", "Set a timer for 5 minutes", "תדליק את הפנס", "How much is 17 plus 28", "tabata", "stop the workout", "Tell me about the sea", "ספר לי על הים")) assertTrue(sentence, say(sentence, 90).isNotBlank())

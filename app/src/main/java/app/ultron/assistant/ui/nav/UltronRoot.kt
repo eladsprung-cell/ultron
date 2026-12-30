@@ -134,15 +134,18 @@ internal val ALL_SCREENS = listOf(
     CHAT_MAIN, CHAT_HISTORY, CHAT_CAPABILITIES, Tab.MESSAGES.route, HUB_MAIN, HUB_CONNECT, HUB_SCENES, Tab.LISTS.route, Tab.MIND.route, SettingsRoute.MAIN, SettingsRoute.BRAIN, SettingsRoute.OFFLINE,
     SettingsRoute.HEARING_TEST, SettingsRoute.VOICE, SettingsRoute.PERSONALITY, SettingsRoute.ROUTINES, SettingsRoute.PROACTIVE, SettingsRoute.PROFILES, SettingsRoute.BACKUP, SettingsRoute.FEEDBACK, SettingsRoute.PHONE_TEST, SettingsRoute.WAKE,
     SettingsRoute.DICTATION, SettingsRoute.LOCK, SettingsRoute.INFO, SettingsRoute.TRANSLATE, SettingsRoute.CONTROL, SettingsRoute.CONTROL_TESTS, SettingsRoute.ALERTS, SettingsRoute.MEMORY,
-    SettingsRoute.PRIVACY, SettingsRoute.PERMISSIONS, SettingsRoute.GUIDE, SettingsRoute.UPDATES, SettingsRoute.CORE, SettingsRoute.EXTRAS, SettingsRoute.HELPER, "taught", "abilities", "unable", "phrases", "driving", "drive_settings", "caller", "side_key", "transit", "games", "friends", "snippets", "scheduled", "sleep_times", "data_use", "translate_from", "usual_apps", "stickers", "files", "held", "quiet", "replies", "looks", "persona", "saidnames", "notes", "qr", "events", "own_wake", "own_voice", "dates", "habits", "levels", "diary", "relatives", SAVED, LOOK, CATCH_UP,
+    SettingsRoute.PRIVACY, SettingsRoute.PERMISSIONS, SettingsRoute.GUIDE, SettingsRoute.UPDATES, SettingsRoute.CORE, SettingsRoute.EXTRAS, SettingsRoute.HELPER, "taught", "abilities", "unable", "phrases", "driving", "drive_settings", "caller", "side_key", "transit", "games", "friends", "snippets", "scheduled", "sleep_times", "data_use", "translate_from", "usual_apps", "stickers", "files", "held", "quiet", "replies", "looks", "persona", "saidnames", "notes", "qr", "events", "own_wake", "own_voice", "learn_people", "dates", "habits", "levels", "diary", "relatives", SAVED, LOOK, CATCH_UP,
 )
+
+/** A button with a wrong name must never close the whole app. It is written down, and a test looks for such buttons. */
+private fun androidx.navigation.NavController.go(route: String) = try { navigate(route) { launchSingleTop = true } } catch (_: IllegalArgumentException) { app.ultron.assistant.core.ErrorLog.note("no such page: ${route.substringBefore('?').take(30)}") }
 
 @Composable
 fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
     val nav = rememberNavController()
     val screen by wanted.collectAsStateWithLifecycle()
     LaunchedEffect(screen) {
-        screen?.let { name -> SCREENS[name] ?: name.takeIf { it.startsWith("device:") }?.let { hubDevice(it.removePrefix("device:")) } ?: name.takeIf { it in ALL_SCREENS } }?.let { nav.navigate(it) { launchSingleTop = true } }
+        screen?.let { name -> SCREENS[name] ?: name.takeIf { it.startsWith("device:") }?.let { hubDevice(it.removePrefix("device:")) } ?: name.takeIf { it in ALL_SCREENS } }?.let { nav.go(it) }
         onShown()
     }
     val entry by nav.currentBackStackEntryAsState()
@@ -184,10 +187,10 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
             navigation(startDestination = CHAT_MAIN, route = Tab.CHAT.route) {
                 composable(CHAT_MAIN) {
                     ChatScreen(
-                        openHistory = { nav.navigate(CHAT_HISTORY) { launchSingleTop = true } },
-                        openPermissions = { nav.navigate(SettingsRoute.PERMISSIONS) { launchSingleTop = true } },
-                        openCamera = { nav.navigate(LOOK) { launchSingleTop = true } },
-                        open = { route -> nav.navigate(route) { launchSingleTop = true } },
+                        openHistory = { nav.go(CHAT_HISTORY) },
+                        openPermissions = { nav.go(SettingsRoute.PERMISSIONS) },
+                        openCamera = { nav.go(LOOK) },
+                        open = { route -> nav.go(route) },
                     )
                 }
                 composable(CHAT_CAPABILITIES) { CapabilitiesScreen(onBack = { nav.popBackStack() }) }
@@ -197,6 +200,7 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
             composable("notes") { app.ultron.assistant.ui.notes.NotesScreen({ nav.popBackStack() }) }
             composable("levels") { app.ultron.assistant.ui.levels.LevelsScreen({ nav.popBackStack() }) }
             composable("habits") { app.ultron.assistant.ui.habits.HabitsScreen({ nav.popBackStack() }) }
+            composable("learn_people") { app.ultron.assistant.ui.people.LearnPeopleScreen({ nav.popBackStack() }, open = nav::go) }
             composable("own_voice") { app.ultron.assistant.ui.settings.OwnVoiceScreen({ nav.popBackStack() }) }
             composable("sleep_times") { app.ultron.assistant.ui.settings.SleepTimesScreen({ nav.popBackStack() }) }
             composable("data_use") { app.ultron.assistant.ui.settings.DataUseScreen({ nav.popBackStack() }) }
@@ -218,40 +222,40 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
             composable("replies") { app.ultron.assistant.ui.messages.RepliesScreen({ nav.popBackStack() }) }
             composable("files") { app.ultron.assistant.ui.files.FilesScreen({ nav.popBackStack() }) }
             composable(SAVED) { app.ultron.assistant.ui.saved.SavedScreen({ nav.popBackStack() }) }
-            composable(LOOK) { app.ultron.assistant.ui.look.LookScreen({ nav.popBackStack() }, { nav.navigate("events") { launchSingleTop = true } }) }
+            composable(LOOK) { app.ultron.assistant.ui.look.LookScreen({ nav.popBackStack() }, { nav.go("events") }) }
             composable(CATCH_UP) { app.ultron.assistant.ui.messages.CatchUpScreen({ nav.popBackStack() }) }
-            composable(Tab.MESSAGES.route) { MessagesScreen(openPermissions = { nav.navigate(SettingsRoute.PERMISSIONS) { launchSingleTop = true } }) }
+            composable(Tab.MESSAGES.route) { MessagesScreen(openPermissions = { nav.go(SettingsRoute.PERMISSIONS) }) }
             navigation(startDestination = HUB_MAIN, route = Tab.SMART_HUB.route) {
                 val back: () -> Unit = { nav.popBackStack() }
-                composable(HUB_MAIN) { HubScreen(openDevice = { nav.navigate(hubDevice(it)) }, openConnect = { nav.navigate(HUB_CONNECT) }, openScenes = { nav.navigate(HUB_SCENES) }) }
+                composable(HUB_MAIN) { HubScreen(openDevice = { nav.go(hubDevice(it)) }, openConnect = { nav.go(HUB_CONNECT) }, openScenes = { nav.go(HUB_SCENES) }) }
                 composable(HUB_CONNECT) { HubConnectScreen(back) }
                 composable(HUB_SCENES) { HubScenesScreen(back) }
                 composable("$HUB_DEVICE/{key}") { HubDeviceScreen(it.arguments?.getString("key").orEmpty(), back) }
             }
             composable(Tab.LISTS.route) {
-                ListsScreen(openPermissions = { nav.navigate(SettingsRoute.PERMISSIONS) { launchSingleTop = true } })
+                ListsScreen(openPermissions = { nav.go(SettingsRoute.PERMISSIONS) })
             }
-            composable(Tab.MIND.route) { app.ultron.assistant.ui.mind.MindScreen(open = { nav.navigate(it) { launchSingleTop = true } }) }
+            composable(Tab.MIND.route) { app.ultron.assistant.ui.mind.MindScreen(open = { nav.go(it) }) }
             navigation(startDestination = SettingsRoute.MAIN, route = Tab.SETTINGS.route) {
                 val back: () -> Unit = { nav.popBackStack() }
-                composable(SettingsRoute.MAIN) { SettingsScreen(open = { nav.navigate(it) { launchSingleTop = true } }) }
+                composable(SettingsRoute.MAIN) { SettingsScreen(open = { nav.go(it) }) }
                 composable(SettingsRoute.BRAIN) { BrainScreen(back) }
-                composable(SettingsRoute.OFFLINE) { OfflineScreen(back, { nav.navigate(SettingsRoute.HEARING_TEST) }) }
+                composable(SettingsRoute.OFFLINE) { OfflineScreen(back, { nav.go(SettingsRoute.HEARING_TEST) }) }
                 composable(SettingsRoute.HEARING_TEST) { HearingTestScreen(back) }
-                composable(SettingsRoute.ROUTINES) { RoutinesScreen(back, openPermissions = { nav.navigate(SettingsRoute.PERMISSIONS) }) }
+                composable(SettingsRoute.ROUTINES) { RoutinesScreen(back, openPermissions = { nav.go(SettingsRoute.PERMISSIONS) }) }
                 composable(SettingsRoute.PROACTIVE) { ProactiveScreen(back) }
-                composable(SettingsRoute.PROFILES) { ProfilesScreen(back, openOffline = { nav.navigate(SettingsRoute.OFFLINE) }) }
+                composable(SettingsRoute.PROFILES) { ProfilesScreen(back, openOffline = { nav.go(SettingsRoute.OFFLINE) }) }
                 composable(SettingsRoute.BACKUP) { BackupScreen(back) }
                 composable(SettingsRoute.FEEDBACK) { FeedbackScreen(back) }
-                composable(SettingsRoute.PHONE_TEST) { PhoneTestScreen(back, open = { nav.navigate(it) { launchSingleTop = true } }) }
+                composable(SettingsRoute.PHONE_TEST) { PhoneTestScreen(back, open = { nav.go(it) }) }
                 composable(SettingsRoute.VOICE) { VoiceScreen(back) }
-                composable(SettingsRoute.PERSONALITY) { app.ultron.assistant.ui.settings.PersonalityScreen(back, nav::navigate) }
-                composable(SettingsRoute.WAKE) { WakeScreen(back, openPermissions = { nav.navigate(SettingsRoute.PERMISSIONS) }, openOwn = { nav.navigate("own_wake") }) }
-                composable(SettingsRoute.DICTATION) { DictationScreen(back, openPermissions = { nav.navigate(SettingsRoute.PERMISSIONS) }) }
+                composable(SettingsRoute.PERSONALITY) { app.ultron.assistant.ui.settings.PersonalityScreen(back, nav::go) }
+                composable(SettingsRoute.WAKE) { WakeScreen(back, openPermissions = { nav.go(SettingsRoute.PERMISSIONS) }, openOwn = { nav.go("own_wake") }) }
+                composable(SettingsRoute.DICTATION) { DictationScreen(back, openPermissions = { nav.go(SettingsRoute.PERMISSIONS) }) }
                 composable(SettingsRoute.LOCK) { LockScreen(back) }
                 composable(SettingsRoute.INFO) { InfoScreen(back) }
                 composable(SettingsRoute.TRANSLATE) { TranslateScreen(back) }
-                composable(SettingsRoute.CONTROL) { ControlScreen(back, openTests = { nav.navigate(SettingsRoute.CONTROL_TESTS) { launchSingleTop = true } }) }
+                composable(SettingsRoute.CONTROL) { ControlScreen(back, openTests = { nav.go(SettingsRoute.CONTROL_TESTS) }) }
                 composable(SettingsRoute.CONTROL_TESTS) { ControlTestScreen(back) }
                 composable(SettingsRoute.ALERTS) { AlertsScreen(back) }
                 composable(SettingsRoute.MEMORY) { MemoryScreen(back) }
@@ -262,16 +266,16 @@ fun UltronRoot(wanted: StateFlow<String?>, onShown: () -> Unit) {
                 composable("friends") { app.ultron.assistant.ui.friends.FriendsScreen(back) }
                 composable("games") { app.ultron.assistant.ui.game.GamesScreen(back) }
                 composable("transit") { app.ultron.assistant.ui.transit.TransitScreen(back) }
-                composable("abilities") { app.ultron.assistant.ui.general.AbilitiesScreen(back, openChat = { nav.navigate(CHAT_MAIN) { launchSingleTop = true } }) }
+                composable("abilities") { app.ultron.assistant.ui.general.AbilitiesScreen(back, openChat = { nav.go(CHAT_MAIN) }) }
                 composable("driving") { app.ultron.assistant.ui.drive.DrivingScreen(back) }
-                composable("drive_settings") { app.ultron.assistant.ui.drive.DrivingSettingsScreen(back, open = { nav.navigate(it) { launchSingleTop = true } }) }
-                composable("caller") { app.ultron.assistant.ui.drive.CallerScreen(back, open = { nav.navigate(it) { launchSingleTop = true } }) }
+                composable("drive_settings") { app.ultron.assistant.ui.drive.DrivingSettingsScreen(back, open = { nav.go(it) }) }
+                composable("caller") { app.ultron.assistant.ui.drive.CallerScreen(back, open = { nav.go(it) }) }
                 composable("side_key") { app.ultron.assistant.ui.drive.SideKeyScreen(back) }
                 composable("phrases") { app.ultron.assistant.ui.general.PhrasesScreen(back) }
                 composable("unable") { app.ultron.assistant.ui.general.UnableScreen(back) }
                 composable("taught") { app.ultron.assistant.ui.teach.TaughtScreen(back) }
-                composable(SettingsRoute.HELPER) { app.ultron.assistant.ui.settings.HelperScreen(back, open = { nav.navigate(it) { launchSingleTop = true } }) }
-                composable(SettingsRoute.EXTRAS) { app.ultron.assistant.ui.settings.ExtrasScreen(back, open = { nav.navigate(it) { launchSingleTop = true } }) }
+                composable(SettingsRoute.HELPER) { app.ultron.assistant.ui.settings.HelperScreen(back, open = { nav.go(it) }) }
+                composable(SettingsRoute.EXTRAS) { app.ultron.assistant.ui.settings.ExtrasScreen(back, open = { nav.go(it) }) }
                 composable(SettingsRoute.CORE) { CorePreviewScreen(back) }
             }
         }

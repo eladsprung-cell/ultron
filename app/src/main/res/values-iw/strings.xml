@@ -1862,4 +1862,19 @@
     <string name="accuracy_everyday_result">הצליח: בערך %1$d%% מתוך %2$d דברים שנאמרו בקול</string>
     <string name="accuracy_everyday_none">עוד לא נספר דבר.</string>
     <string name="accuracy_everyday_how">בטלפון נשמרים רק מספרים, אף פעם לא המילים. כשאותו דבר נאמר שוב תוך חצי דקה, זה נחשב כישלון. זו הערכה.</string>
+    <string name="people_title">הכרת אנשי הקשר שלי</string>
+    <string name="people_hint">כדי שאולטרון יבין שמות של אנשים ואפליקציות</string>
+    <string name="people_what">אולטרון לומד את השמות של אנשי הקשר והאפליקציות. כך הוא שומע אותם טוב יותר, מוצא את האדם הנכון גם כששם נשמע קצת אחרת, ויודע לאיזה דני מתכוונים בדרך כלל. לפני שיחה או הודעה הוא עדיין שואל, עם השם האמיתי.</string>
+    <string name="people_calls">עם הרשאה להיסטוריית השיחות הוא לומד גם עם מי מדברים הכי הרבה. אנשי קשר חדשים מתווספים פעם ביום.</string>
+    <string name="people_learn">ללמוד עכשיו</string>
+    <string name="people_again">ללמוד שוב</string>
+    <string name="people_forget">לשכוח את כל מה שכאן</string>
+    <string name="people_needs">בשביל זה צריך הרשאה לקרוא את אנשי הקשר.</string>
+    <string name="people_busy">לומד…</string>
+    <string name="people_failed">זה לא הצליח. כדאי לבדוק את ההרשאה לאנשי הקשר ולנסות שוב.</string>
+    <string name="people_knows">אולטרון מכיר %1$d אנשים ו-%2$d אפליקציות. נלמד ב-%3$s.</string>
+    <string name="privacy_people">רק אחרי לחיצה על הכפתור. השמות ומספר השיחות נשמרים בטלפון הזה, לא נכנסים לגיבוי, ואף פעם לא מגיעים ל-Gemini. בזמן הדיבור השמות עוברים לשירות הדיבור של הטלפון, בדרך כלל של Google או Samsung, כדי שיצפה להם. הוא עשוי להשתמש באינטרנט. מספרי טלפון והודעות לא נשמרים כאן.</string>
+    <string name="settings_search">חיפוש בהגדרות</string>
+    <string name="settings_search_clear">ניקוי החיפוש</string>
+    <string name="settings_search_none">לא נמצא כלום. אפשר לנסות מילה אחרת, בעברית או באנגלית.</string>
 </resources>

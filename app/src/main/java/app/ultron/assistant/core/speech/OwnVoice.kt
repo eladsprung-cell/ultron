@@ -66,7 +66,7 @@ class OwnVoice @Inject constructor(@ApplicationContext context: Context) {
                 trying.createNewFile()
                 val voice = try { load(fresh) } catch (_: RuntimeException) { null }
                 val began = System.nanoTime()
-                val sound = voice?.let { speak(it, fresh, "Hello, I am Ultron. This is a short test.", 1f) { 1 } }
+                val sound = voice?.let { speak(it, fresh, "Hello, I am Ultron. This is a short test.", 1f, Pieces { 1 }) }
                 val took = (System.nanoTime() - began) / 1e9
                 val works = sound != null && sound.samples.any { it > 0.01f || it < -0.01f }
                 voice?.release()
@@ -116,7 +116,7 @@ class OwnVoice @Inject constructor(@ApplicationContext context: Context) {
         vits = OfflineTtsVitsModelConfig(model = "$from/model.onnx", tokens = "$from/tokens.txt", dataDir = "$from/espeak-ng-data"), numThreads = 2,
     )))
 
-    private fun speak(voice: OfflineTts, from: File, text: String, rate: Float, piece: (FloatArray) -> Int): GeneratedAudio {
+    private fun speak(voice: OfflineTts, from: File, text: String, rate: Float, piece: Pieces): GeneratedAudio {
         if (!copied(from)) return voice.generateWithCallback(text, 0, rate, piece)
         val sound = readWav(File(from, "reference.wav").readBytes()) ?: throw IOException("reference")
         // The same seed each time: the voice changes less from one sentence to the next.
@@ -133,13 +133,19 @@ class OwnVoice @Inject constructor(@ApplicationContext context: Context) {
             val voice = loaded ?: try { trying.createNewFile(); load(folder).also { loaded = it } } catch (_: RuntimeException) { return@withLock false } finally { trying.delete() }
             begin(voice.sampleRate())
             var said = false
-            speak(voice, folder, text, rate.coerceIn(0.4f, 2.5f)) { sound ->
+            speak(voice, folder, text, rate.coerceIn(0.4f, 2.5f), Pieces { sound ->
                 said = true
                 if (more(ShortArray(sound.size) { i -> (sound[i].coerceIn(-1f, 1f) * Short.MAX_VALUE).toInt().toShort() })) 1 else 0
-            }
+            })
             said
         }
     }
+
+    /**
+     * sherpa-onnx looks for a method "invoke" that takes the sound itself. A lambda of today's Kotlin has only the one that takes any object,
+     * and then Android closes the whole app in the middle of the first word. So this has to be a class with a name, and never a lambda.
+     */
+    private class Pieces(private val take: (FloatArray) -> Int) : (FloatArray) -> Int { override fun invoke(samples: FloatArray): Int = take(samples) }
 
     companion object {
         /** The name in the list of voices and in the settings. */

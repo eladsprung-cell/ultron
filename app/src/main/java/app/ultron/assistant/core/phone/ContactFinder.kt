@@ -22,14 +22,20 @@ interface Contacts {
     suspend fun all(): List<ContactNumber>
     /** The contact that the user calls "my brother". */
     suspend fun known(said: String): String? = null
+    /** Of several people with one name, the one who is certainly the usual one. All of them when that is not certain. */
+    suspend fun usual(names: List<String>): List<String> = names
+    /** Who a name that fits nobody probably was. Empty until the user let Ultron learn the contacts. */
+    suspend fun guess(said: String, names: List<String>): List<String> = emptyList()
     /** Who can be called with WhatsApp, as WhatsApp itself wrote it in the contacts. */
     suspend fun whatsApp(video: Boolean): List<AppCall> = emptyList()
     /** Names and their email addresses. */
     suspend fun emails(): List<Pair<String, String>> = emptyList()
 }
 
-class AndroidContacts @Inject constructor(@param:ApplicationContext private val context: Context, private val relatives: app.ultron.assistant.core.names.Relatives) : Contacts {
+class AndroidContacts @Inject constructor(@param:ApplicationContext private val context: Context, private val relatives: app.ultron.assistant.core.names.Relatives, private val learned: app.ultron.assistant.core.names.KnownPeople) : Contacts {
     override suspend fun known(said: String) = relatives.name(said)
+    override suspend fun usual(names: List<String>) = learned.usual(names)
+    override suspend fun guess(said: String, names: List<String>) = learned.guess(said, names)
 
     override suspend fun all(): List<ContactNumber> = withContext(Dispatchers.IO) {
         val columns = arrayOf(Phone.DISPLAY_NAME, Phone.NUMBER, Phone.TYPE, Phone.LABEL, Phone.IS_SUPER_PRIMARY)
@@ -80,18 +86,24 @@ fun asPhoneNumber(text: String): String? {
     return digits.takeIf { it.length >= 3 && text.none(Char::isLetter) }
 }
 
+/** The names that fit. What was learned about the contacts settles which Dani is meant, and what a misheard name was. Every call and message still asks with the real name. */
+private suspend fun Contacts.fitting(wanted: String, names: List<String>): List<String> {
+    val found = NameMatcher.find(wanted, names) { listOf(it) }
+    return if (found.isEmpty()) guess(wanted, names) else if (found.size > 1) usual(found) else found
+}
+
 /** The addresses of the people that fit [wanted]. */
 suspend fun Contacts.findEmails(wanted: String): List<Pair<String, String>> {
     val people = emails().groupBy { it.first }
     val known = known(wanted)
-    return (listOfNotNull(known?.takeIf(people::containsKey)).ifEmpty { NameMatcher.find(known ?: wanted, people.keys.toList()) { listOf(it) } }).flatMap(people::getValue)
+    return (listOfNotNull(known?.takeIf(people::containsKey)).ifEmpty { fitting(known ?: wanted, people.keys.toList()) }).flatMap(people::getValue)
 }
 
 /** The people that WhatsApp can call and that fit [wanted]. */
 suspend fun Contacts.findWhatsApp(wanted: String, video: Boolean): List<AppCall> {
     val people = whatsApp(video).groupBy { it.name }
     val known = known(wanted)
-    return (listOfNotNull(known?.takeIf(people::containsKey)).ifEmpty { NameMatcher.find(known ?: wanted, people.keys.toList()) { listOf(it) } }).flatMap(people::getValue)
+    return (listOfNotNull(known?.takeIf(people::containsKey)).ifEmpty { fitting(known ?: wanted, people.keys.toList()) }).flatMap(people::getValue)
 }
 
 /** The numbers that fit [wanted]. One entry per number, and only the default one of a person who has a default. */
@@ -99,7 +111,7 @@ suspend fun Contacts.find(wanted: String): List<ContactNumber> {
     val people = all().groupBy { it.name }
     val known = known(wanted)
     // The exact contact that was chosen, also when others have a similar name.
-    return (listOfNotNull(known?.takeIf(people::containsKey)).ifEmpty { NameMatcher.find(known ?: wanted, people.keys.toList()) { listOf(it) } }).flatMap { name ->
+    return (listOfNotNull(known?.takeIf(people::containsKey)).ifEmpty { fitting(known ?: wanted, people.keys.toList()) }).flatMap { name ->
         val numbers = people.getValue(name).distinctBy { PhoneNumberUtils.stripSeparators(it.number).takeLast(9) }
         numbers.filter { it.isDefault }.take(1).ifEmpty { numbers }
     }

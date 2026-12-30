@@ -71,7 +71,7 @@ fun Panel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> 
 @Composable
 fun SectionTitle(@StringRes text: Int) = Text(
     stringResource(text),
-    Modifier.padding(top = 8.dp).semantics { heading() },
+    Modifier.wanted(text).padding(top = 8.dp).semantics { heading() },
     color = MaterialTheme.colorScheme.primary,
     style = MaterialTheme.typography.titleMedium,
 )
@@ -85,7 +85,7 @@ fun Hint(text: String) = Text(
 
 @Composable
 fun BigButton(@StringRes text: Int, enabled: Boolean = true, onClick: () -> Unit) =
-    Button(onClick, Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = enabled) {
+    Button(onClick, Modifier.wanted(text).fillMaxWidth().heightIn(min = 56.dp), enabled = enabled) {
         Text(stringResource(text), style = MaterialTheme.typography.titleMedium)
     }
 
@@ -107,7 +107,7 @@ fun ConfirmDialog(
 /** A setting that is on or off. The whole row can be tapped. */
 @Composable
 fun SwitchRow(@StringRes title: Int, @StringRes note: Int?, checked: Boolean, onChange: (Boolean) -> Unit) = Row(
-    Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(checked, role = Role.Switch, onValueChange = onChange),
+    Modifier.wanted(title).fillMaxWidth().heightIn(min = 56.dp).toggleable(checked, role = Role.Switch, onValueChange = onChange),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(12.dp),
 ) {

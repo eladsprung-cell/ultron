@@ -86,10 +86,13 @@ object NameMatcher {
      * The items whose name fits [wanted], best first, and only those that are about equally good.
      * One result means a clear match. Several mean that the user should be asked.
      */
-    fun <T> find(wanted: String, items: List<T>, names: (T) -> List<String>): List<T> {
+    fun <T> find(wanted: String, items: List<T>, names: (T) -> List<String>): List<T> = find(wanted, items, MINIMUM, names)
+
+    /** With another [minimum]: lower only where the user is asked anyway. */
+    fun <T> find(wanted: String, items: List<T>, minimum: Double, names: (T) -> List<String>): List<T> {
         val scored = items.map { item -> Scored(item, names(item).maxOfOrNull { score(wanted, it) } ?: 0.0) }
         val best = scored.maxOfOrNull { it.score } ?: return emptyList()
-        if (best < MINIMUM) return emptyList()
+        if (best < minimum) return emptyList()
         val margin = if (best == 1.0) 0.001 else 0.05
         return scored.filter { it.score >= best - margin }.sortedByDescending { it.score }.map { it.item }
     }

@@ -822,3 +822,4 @@ On 2026-12-26, on the computer: 593 tests, 0 failed, 2 skipped, and lint passed.
 - New tests: `PlansAndFilesTest`, `FixWritingTest`, and events from a screenshot in `GeneralTest`, with an order hidden in the picture.
 - Drafts for 2.0.0: `release/notes/2.0.0.md` and two privacy lines in `release/INSTALL.md`.
 - 2.17.2: a song that only opens the search is pressed (`SongStarter`), and "tell Dani that he is late" is sent as "you are late" (`Asking.told`). Tested with a pretend music app only. How Spotify names its rows for accessibility is from memory.
+- 2.17.3: first fixes from the phone (see `docs/USER_NOTES.md`), learning the contacts and searching the settings. **Not tested on a phone:** whether the phone's speech service really uses the names (Android calls it optional), the speed of the own voice, and whether the listening notification stays away.

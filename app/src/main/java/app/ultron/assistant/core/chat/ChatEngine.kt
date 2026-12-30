@@ -632,7 +632,7 @@ class ChatEngine @Inject constructor(
             val plain = result?.let { texts.result(it, language) } ?: Cancelled.inLanguage(language)
             // Only a small thing that went well gets a remark. After a question, an error or something private, the plain words stay alone.
             val learned = if (result is ActionResult.Done) situations?.corrected(call.id)?.inLanguage(language) else null
-            val reply = run { if (result is ActionResult.Done && !result.isPrivate && actions.find(call.id)?.needsConfirmation == false && situations?.brief() != true && call.id != "personality_set" && !call.id.startsWith("game")) callName?.around(plain, language, mood) ?: character?.around(plain, language, mood) ?: persona.done(call.id, plain, language, mood) else plain
+            val reply = run { if (result is ActionResult.Done && !result.isPrivate && actions.find(call.id)?.needsConfirmation == false && situations?.brief() != true && call.id != "personality_set" && !call.id.startsWith("game")) callName?.around(plain, language, mood) ?: character?.around(plain, language, mood) ?: persona.done(call.id, plain, language, mood, call.arguments["what"] as? String) else plain
             }.let { said -> if (result is ActionResult.Done) (celebrations?.after(call.id, call.arguments, mood) ?: festivals?.line(mood))?.let { "$said ${it.inLanguage(language)}" } ?: said else said }
                 .let { said -> if (learned == null) said else "$said $learned" }
             val shared = (result as? ActionResult.Done)?.shared == true && !actions.isLocked()

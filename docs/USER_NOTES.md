@@ -69,3 +69,12 @@ Quotes are the user's words. "Done" means built and tested on a computer. Only t
 - Asking for a song on Spotify only opened the search. 2.17.2 checks that something plays, and otherwise presses the fitting result (`SongStarter`). Not tried with the real Spotify: phone test `play_song`.
 - "Tell Matan on WhatsApp that he is ..." was sent as "he is ...". The user: "it's not understanding context". 2.17.2 writes it to the receiver (`Asking.told`), and Gemini is told to do the same. Unclear cases stay as they were said.
 - The user wants an INSTALL file for Windows that puts the newest Ultron on the phone over USB, like the one for the watch.
+
+## 2026-12-31, first notes on 2.17.2 (Galaxy S22). The full phone test report is still to come
+
+- It crashed a few times: the "Permissions" button in "Who is calling" opened a page that does not exist. Fixed in 2.17.3, with a guard in `UltronRoot` and a test for every button.
+- The touch sparks got stuck on the screen. Fixed.
+- A curse came after "how are you", where it made no sense. Curses now depend on what was done (`Personality.kt`).
+- Wishes, built in 2.17.3: a button that learns the contacts (`KnownPeople`), and a search in the settings (`SettingsSearch`).
+- Found in the troubleshooting text, not mentioned by the user: the own voice closed the app (fixed), and the listening notification was back although Ultron is the assistant. Probably Android stopped both of Ultron's services after two crashes within a minute. Not proven. The report now says whether they are connected and why Android closed the app.
+- The user also put 2.17.2 on a Xiaomi. Nothing was reported from it yet.

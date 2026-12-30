@@ -637,6 +637,20 @@ class AppScreensTest {
         runBlocking { helperSettings.update { it.copy(bigText = false) } }
         assertEquals("", cut.joinToString("\n"))
     }
+    private fun searching(language: AppLanguage, prefix: String, words: String) {
+        switchTo(language)
+        compose.runOnUiThread { navigator.open("settings/main") }; waitFor(text(R.string.settings_search)); compose.mainClock.advanceTimeBy(900)
+        compose.onNode(hasSetTextAction() and androidx.compose.ui.test.hasText(text(R.string.settings_search))).performTextInput(words)
+        waitFor(text(R.string.sparks_title)); picture("$prefix-search")
+        press(text(R.string.sparks_title))
+        waitFor(text(R.string.sparks_note)); compose.mainClock.advanceTimeBy(900)
+        // The page scrolled by itself, so the setting is on the screen.
+        compose.onNodeWithText(text(R.string.sparks_title)).assertIsDisplayed()
+        picture("$prefix-search-found")
+    }
+    @Test fun `a searched setting is shown on its page`() = searching(AppLanguage.ENGLISH, "en", "sparks")
+    @Test fun `a searched setting is shown on its page in Hebrew`() = searching(AppLanguage.HEBREW, "he", "ניצוצות")
+
     @Test fun `the newer screens open in English, also in big text`() = newScreens(AppLanguage.ENGLISH, "en")
     @Test fun `the newer screens open in Hebrew, also in big text`() = newScreens(AppLanguage.HEBREW, "he")
 
@@ -863,6 +877,6 @@ class AppScreensTest {
     }
 
     private companion object {
-        val NEWER = listOf("chat", "levels", "habits", "notes", "own_voice", "sleep_times", "data_use", "translate_from", "scheduled", "snippets", "usual_apps", "stickers", "dates", "own_wake", "events", "qr", "diary", "relatives", "persona", "saidnames", "looks", "driving", "settings/main", "settings/extras", "settings/privacy")
+        val NEWER = listOf("chat", "levels", "habits", "notes", "own_voice", "learn_people", "sleep_times", "data_use", "translate_from", "scheduled", "snippets", "usual_apps", "stickers", "dates", "own_wake", "events", "qr", "diary", "relatives", "persona", "saidnames", "looks", "driving", "settings/main", "settings/extras", "settings/privacy")
     }
 }
