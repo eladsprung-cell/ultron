@@ -78,3 +78,4 @@ Quotes are the user's words. "Done" means built and tested on a computer. Only t
 - Wishes, built in 2.17.3: a button that learns the contacts (`KnownPeople`), and a search in the settings (`SettingsSearch`).
 - Found in the troubleshooting text, not mentioned by the user: the own voice closed the app (fixed), and the listening notification was back although Ultron is the assistant. Probably Android stopped both of Ultron's services after two crashes within a minute. Not proven. The report now says whether they are connected and why Android closed the app.
 - The user also put 2.17.2 on a Xiaomi. Nothing was reported from it yet.
+- 2026-12-31: "Publish 2.17.3 now please". The user said that everybody with the app already has 2.17.2, so the update installs in place. Whoever still has 1.6.x (the old application ID) is offered it too, and gets a second, empty app: the steps for moving are in `docs/DEVELOPER_VERIFICATION.md`.
